@@ -84,7 +84,7 @@ gantt
 | # | Aufgabe | Wer | Was genau wird benötigt | Ab wann |
 | :--- | :--- | :--- | :--- | :--- |
 | 0.1 | Godot-Projekt anlegen: Ordnerstruktur (`game/`, `tools/`, `sim/`, `docs/`), `.csproj`, `.gitignore`, `.gitattributes` mit Git LFS für Binärdateien | **C** | – | sofort |
-| 0.2 | Godot 4 .NET (aktuelle stabile 4.x, mind. 4.3) und .NET 8 SDK lokal installieren | **S + E** | Download godotengine.org (Variante „.NET“), .NET 8 SDK von Microsoft | sofort |
+| 0.2 | Godot 4.7.2 .NET (aktuelle stabile Version, festgelegt in Phase 0) und .NET 8 SDK lokal installieren | **S + E** | Download godotengine.org (Variante „.NET“), .NET 8 SDK von Microsoft | sofort |
 | 0.3 | Godot .NET + .NET SDK im Cloud-Container verfügbar machen (Setup-Skript der Umgebung), damit Claude kompilieren und headless testen kann | **C + S** | Claude schreibt das Setup-Skript; Sebastian trägt es in den Umgebungs-Einstellungen ein und erlaubt Netzwerkzugriff auf die Download-Quellen | sofort |
 | 0.4 | GitHub Actions: Build (Windows + Linux), Unit-Tests, headless Smoke-Test; Build-Artefakte zum Herunterladen | **C** | GitHub Actions im Repo aktiviert (**S**, ein Klick) | nach 0.1 |
 | 0.5 | Git LFS für `.glb`, `.png`, `.wav`, `.ogg` einrichten | **C + E** | GitHub LFS-Kontingent (1 GB frei; bei Bedarf Datenpaket ca. 5 $/Monat, **S** bucht) | nach 0.1 |

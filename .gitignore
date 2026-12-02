@@ -1,0 +1,20 @@
+# Godot
+.godot/
+*.translation
+export_credentials.cfg
+
+# .NET
+bin/
+obj/
+*.user
+.vs/
+.idea/
+TestResults/
+
+# Builds
+build/
+
+# Steam-Zugangsdaten und lokale Secrets nie einchecken
+steam_appid.txt
+*.vdf.local
+.env
