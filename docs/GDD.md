@@ -284,6 +284,7 @@ Ein Fahrzeug zum Start, weitere werden mit Trinkgeld freigeschaltet. Zum **Early
 | Hochzeitslimousine | lang, schwer zu lenken | Dosenkette am Heck schadet allem, was folgt |
 | Müllwagen | panzerhaft, sehr langsam | Sammelt Gegnerreste, die die Sonderwaffe aufladen |
 | Feuerwehr-Oldtimer | mittel, starke Bremse | Wasserkanone schiebt Gegner weg statt sie zu treffen |
+| Fahrschulwagen (freischaltbar, Zeitpunkt offen) | brav, präzise | Doppelpedal: Beide können bremsen; der Rollentausch („Der Lehrer greift ein“) hat eine kürzere Abklingzeit. Spielt auf den Titel „Zwei am Steuer“ an. **(Vorschlag für die Werte)** |
 
 Fahrzeuge und Gegner werden nicht per Keyframes animiert, sondern prozedural (Federphysik für Body Roll, Vertex-Shader für Hoppeln, Squash & Stretch).
 
@@ -562,27 +563,24 @@ Die Schwellen sind eigene Zielwerte, keine Branchenstandards.
 | Early Access | Ja. EA-Start mit Biomen 1–3 und vier Fahrzeugen, 1.0 mit fünf Biomen und sechs Fahrzeugen | 9, 10.2, 14, 16.2 |
 | Vulkan-Freizeitpark und Finalboss | kommen erst mit Version 1.0 | 10.2, 10.3, 14 |
 | Team | bleibt Solo-Pipeline mit Claude Code | 15.5 |
-| Friend's Pass vs. Duo-Paket | Friend's Pass als Hauptweg, Duo-Paket als Geschenk-Option (Empfehlung, von Sebastian angefragt) | 14 |
-| Boxenstopp und Drive-Thru | eine Zone: Lieferstopp (Empfehlung) | 5.3, 11.2 |
-| Kapitäns-Token und Kompromiss-Karten | Token darf auch Kompromiss-Karten durchdrücken, Veto ist die Bremse (Empfehlung) | 7.2, 7.3 |
-| Sonderwaffe | Ladung über Zeit, keine Munition (Empfehlung) | 4, 9 |
-| Belohnung 1. Boss | Evolutions-Kiste, Bedingung bleibt (Empfehlung) | 7.1, 10.3 |
-| Schwerer Unterboden | Nachteil +30 % Treibstoffverbrauch (Empfehlung) | 7.3 |
-| Dritte Prototyp-Waffe | Streuselkanone (Empfehlung) | 16.1 |
-| Solo-Doppelsteuerung | Auto-Gas, Belegung wie in 12 (Empfehlung) | 12 |
-| Kamera-Umschalter | Prototyp: `F1`; fertiges Spiel: Option in den Einstellungen (Empfehlung) | 5.5 |
+| Friend's Pass vs. Duo-Paket | Friend's Pass als Hauptweg, Duo-Paket als Geschenk-Option | 14 |
+| Setting | Eiswagen/Speedy Späti bleibt; Fahrschulwagen kommt als freischaltbares Fahrzeug dazu | 3, 9 |
+| Boxenstopp und Drive-Thru | eine Zone: Lieferstopp | 5.3, 11.2 |
+| Kapitäns-Token und Kompromiss-Karten | Token darf auch Kompromiss-Karten durchdrücken, Veto ist die Bremse | 7.2, 7.3 |
+| Sonderwaffe | Ladung über Zeit, keine Munition | 4, 9 |
+| Belohnung 1. Boss | Evolutions-Kiste, Bedingung bleibt | 7.1, 10.3 |
+| Schwerer Unterboden | Nachteil +30 % Treibstoffverbrauch | 7.3 |
+| Dritte Prototyp-Waffe | Streuselkanone | 16.1 |
+| Solo-Doppelsteuerung | Auto-Gas, Belegung wie in 12 | 12 |
+| Kamera-Umschalter | Prototyp: `F1`; fertiges Spiel: Option in den Einstellungen | 5.5 |
 | Engine | Godot 4.3+ mit C# | 15.1 |
 
-Die als Empfehlung markierten Punkte hat Sebastian zur Entscheidung an Claude gegeben. Sie gelten, bis er etwas anderes sagt.
+Die Mechanik-Punkte hat Claude empfohlen, Sebastian hat sie am selben Tag bestätigt.
 
 ### 17.2 Noch offen
 
 1. **Preis der Erweiterungen nach 1.0:** noch unklar, eher günstiger als 2,99 $.
-2. **Setting:** Eiswagen/Speedy Späti ist die Arbeitsgrundlage. Alternativen, die zum Spiel passen würden:
-   - **Fahrschule:** Fahrlehrer und Fahrschüler im Doppelpedal-Auto. Erklärt den Titel „Zwei am Steuer“ wörtlich, der Rollentausch ist „der Lehrer greift ein“, die Chefin wird zum Prüfer.
-   - **Umzug:** Paar zieht mit dem Transporter um, Waffen aus Möbeln und Kartons. Trifft die Zielgruppe Paare und den Streit-Humor direkt.
-   - **Rentnerpaar im Wohnmobil:** Dauerurlaub, Navi-Streit, Campingtisch-Waffen. Eigener Look, passt zu Campingplatz und Strand.
-   - Empfehlung: Eiswagen behalten, weil er im Clip am stärksten lesbar ist (bunt, Eis fliegt überall hin) und alle Waffen und Karten darauf aufbauen. Ein Fahrschulwagen passt aber gut als freischaltbares Fahrzeug. Wer unsicher ist, kann im Clip-Test (Phase 2) zwei Settings mit Standbildern gegeneinander testen.
+2. **Setting-Test (optional):** Im Clip-Test (Phase 2) können zur Absicherung Standbilder alternativer Settings (Fahrschule, Umzug, Rentnerpaar im Wohnmobil) gegen den Eiswagen getestet werden.
 3. **„Handgemacht“ und Steam-Hinweis:** Vor dem Online-Gang der Steam-Seite die aktuellen Steam-Regeln prüfen, ob „KI-Blockout, Feinschliff von Hand“ ohne KI-Hinweis auskommt.
 4. **Sprachaufnahmen der Chefin:** selbst einsprechen oder Sprecherin buchen.
 5. **Eigenveröffentlichung oder Publisher?** Weiterhin offen (CloverPit hatte einen).
