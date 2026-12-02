@@ -3,4 +3,5 @@
 Koop-Survivors-like für genau zwei Spieler in einem Fahrzeug: einer fährt, einer schießt.
 
 - **Game Design Document (Gesamtstand):** [docs/GDD.md](docs/GDD.md)
+- **Umsetzungsplan:** [docs/UMSETZUNGSPLAN.md](docs/UMSETZUNGSPLAN.md) (Phasen, Meilensteine, wer macht was)
 - **Quellen:** [docs/quellen/](docs/quellen/) (ursprüngliches Konzept-PDF und ausgearbeitete Tech-Spec)
