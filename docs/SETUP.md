@@ -24,6 +24,8 @@
 5. **Prüfen:** Szene läuft (F5) und zeigt Sandboden mit grauem Klotz. In der Konsole steht `Zwei am Steuer startet. Godot 4.7.2 …`.
 6. Tests ohne Godot: im Repo-Ordner `dotnet test tests/ZweiAmSteuer.Core.Tests`.
 
+Hinweis: Der Godot-Editor entfernt Einstellungen, die dem Standard entsprechen, aus `project.godot` (z. B. den 60-Hz-Physiktakt). Das ist gewollt; der Smoke-Test prüft den Takt trotzdem.
+
 Smoke-Test wie in CI: `Godot_v4.7.2-stable_mono_win64_console.exe --headless --path game -- --smoke-test`
 
 ## Cloud-Umgebung (Claude Code)
@@ -43,12 +45,12 @@ Hinweis: `builds.dotnet.microsoft.com` (offizielles .NET-Installationsskript) is
 
 | Werkzeug | Status (laut Sebastian / geprüft) | Wofür | Wie Claude es nutzt |
 | :--- | :--- | :--- | :--- |
-| Godot | installiert (Version nicht geprüft) | Engine | Cloud: headless; lokal: Sebastian spielt an |
-| Blockbench | installiert | 3D-Blockout und Feinschliff | über ein Blockbench-MCP (siehe unten) |
-| Aseprite + MCP | installiert | Texturen, Effekte, UI | lokal über MCP oder `aseprite -b` CLI |
-| Blender + MCP | installiert (Ordner `BlenderMCP` vorhanden) | optional: Prüfen/Konvertieren von `.glb`, Renders für Store | lokal über MCP |
+| Godot | 4.7.2 .NET unter `E:\Game Engine\Godot_v4.7.2-stable_mono_win64\` (plus 4.7.2 ohne .NET) | Engine | Cloud: headless; lokal: Sebastian spielt an |
+| Blockbench | 5.2.4, MCP-Plugin (jasonjgardner) geladen, in Claude Code als `blockbench` eingetragen | 3D-Blockout und Feinschliff | über ein Blockbench-MCP (siehe unten) |
+| Aseprite + MCP | 1.3.18.6, `C:\Program Files\Aseprite\`; MCP verbunden. CLI nicht im PATH | Texturen, Effekte, UI | lokal über MCP oder `aseprite -b` CLI |
+| Blender + MCP | 5.3.0, Addon `blender_mcp` installiert, MCP verbunden | optional: Prüfen/Konvertieren von `.glb`, Renders für Store | lokal über MCP |
 | Gemini-Bild-MCP | in der Claude-Desktop-App aktiv | Konzeptbilder, Referenzen | nur für Entwürfe, nie als finales Asset (Steam-KI-Regeln, GDD 15.5) |
-| Meshy | als Skill verfügbar | KI-3D-Generierung | nur Referenz/Ideenfindung; vollständig KI-generierte Modelle wären auf Steam kennzeichnungspflichtig |
+| Meshy | MCP verbunden (`@meshy-ai/meshy-mcp-server`) | KI-3D-Generierung | nur Referenz/Ideenfindung; vollständig KI-generierte Modelle wären auf Steam kennzeichnungspflichtig |
 
 **Wichtig:** Die lokalen MCP-Server (Blockbench, Aseprite, Blender) laufen auf Sebastians Rechner. Ein Claude in der Cloud erreicht sie nicht direkt. Sie sind nutzbar, wenn Claude Code **auf dem Rechner selbst** läuft, z. B. als Remote-Control-Sitzung oder in Claude Code lokal im Ordner `E:\Claude\Two-behind-the-wheel`.
 

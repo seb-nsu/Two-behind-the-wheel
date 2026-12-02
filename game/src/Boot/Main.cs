@@ -34,10 +34,13 @@ public partial class Main : Node3D
         var stat = new ModifiableStat(10f);
         stat.AddModifier(new StatModifier(StatModifierKind.PercentAdditive, 1f, "smoke"));
         bool coreOk = Mathf.IsEqualApprox(stat.Value, 20f);
+        // GDD 15.1: fester 60-Hz-Takt. Godot-Standard, steht daher nicht in project.godot.
+        bool tickOk = Engine.PhysicsTicksPerSecond == 60;
 
-        GD.Print(coreOk
-            ? $"SMOKE-TEST OK: {_physicsFrames} Physik-Frames, Core-Bibliothek geladen."
-            : "SMOKE-TEST FEHLER: Core-Bibliothek liefert falschen Wert.");
-        GetTree().Quit(coreOk ? 0 : 1);
+        if (coreOk && tickOk)
+            GD.Print($"SMOKE-TEST OK: {_physicsFrames} Physik-Frames, Core-Bibliothek geladen.");
+        else
+            GD.PrintErr($"SMOKE-TEST FEHLER: Core ok={coreOk}, Physik {Engine.PhysicsTicksPerSecond} Hz statt 60.");
+        GetTree().Quit(coreOk && tickOk ? 0 : 1);
     }
 }
