@@ -80,4 +80,6 @@ Geprüft am 02.12.2026 anhand der READMEs und `package.json` beider Repos. Stern
 
 **sosadly/blockbench-mcp als Ausweichlösung**, falls der glTF-Export über das andere Plugin nicht direkt geht. Beide können parallel laufen (Ports 3000 und 8787). Auch hier `execute_script` ausschalten.
 
-**Noch zu prüfen auf Sebastians Rechner (Aufgabe 0.7):** Plugin laden, in Claude Code verbinden, einen Test-Würfel mit freiem Mesh bauen, als `.glb` exportieren und in Godot importieren. Erst dann gilt die Pipeline als bestätigt.
+**Bestätigt am 02.12.2026 auf Sebastians Rechner (Aufgabe 0.7):** Blockbench 5.2.4 + Plugin 1.10.1, `risky_eval` aus. Ablauf über MCP: `create_project` (Format `free`) → `place_cube` / `place_mesh` (freie Vertices und Flächen) → `capture_screenshot` → `export_model` mit `codec_id: "gltf"`, `options: {encoding: "binary", embed_textures: true}`. Ergebnis: gültiges `.glb`, Objektnamen werden zu Node-Namen, Godot 4.7.2 .NET importiert ohne Fehler oder Warnungen. Blockbench muss dafür laufen; die MCP-Werkzeuge erscheinen erst in einer Claude-Code-Sitzung, die nach dem Start von Blockbench geöffnet wurde. Testexporte gehören nach `game/assets/test/` (per `.gitignore` ausgeschlossen).
+
+Noch offen: Texturen/Materialien über MCP (`create_texture`, `create_pbr_material`) und ob der headless-Modus plus eigenes `.bbmodel`→`.glb`-Skript Blockbench für Blockouts ganz ersetzen kann.
