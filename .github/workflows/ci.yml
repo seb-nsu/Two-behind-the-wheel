@@ -68,7 +68,8 @@ jobs:
 
       - name: Smoke-Test (headless)
         run: |
-          "$GODOT" --headless --path game -- --smoke-test 2>&1 | tee smoke.log
+          # Zeitlimit: Ohne gebaute C#-Assembly läuft das Smoke-Skript nicht und Godot beendet sich nie.
+          timeout 300 "$GODOT" --headless --path game -- --smoke-test 2>&1 | tee smoke.log
           grep -q "SMOKE-TEST OK" smoke.log
 
       - name: Export-Vorlagen aus dem Cache
@@ -96,7 +97,7 @@ jobs:
           "$GODOT" --headless --path game --export-release "Windows" ../build/windows/ZweiAmSteuer.exe
           "$GODOT" --headless --path game --export-release "Linux" ../build/linux/ZweiAmSteuer.x86_64
           test -f build/windows/ZweiAmSteuer.exe
-          build/linux/ZweiAmSteuer.x86_64 --headless -- --smoke-test 2>&1 | tee export-smoke.log
+          timeout 120 build/linux/ZweiAmSteuer.x86_64 --headless -- --smoke-test 2>&1 | tee export-smoke.log
           grep -q "SMOKE-TEST OK" export-smoke.log
 
       - name: Windows-Build hochladen

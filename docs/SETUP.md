@@ -26,6 +26,8 @@
 
 Hinweis: Der Godot-Editor entfernt Einstellungen, die dem Standard entsprechen, aus `project.godot` (z. B. den 60-Hz-Physiktakt). Das ist gewollt; der Smoke-Test prüft den Takt trotzdem.
 
+**Wichtig bei frischem Klon:** vor dem Smoke-Test einmal `dotnet build game/ZweiAmSteuer.sln` (oder im Editor „Build“). Ohne gebaute C#-Assembly läuft das Smoke-Skript nicht, und Godot beendet sich nie. CI baut deshalb vorher und hat ein Zeitlimit.
+
 Smoke-Test wie in CI: `Godot_v4.7.2-stable_mono_win64_console.exe --headless --path game -- --smoke-test`
 
 ## Cloud-Umgebung (Claude Code)
