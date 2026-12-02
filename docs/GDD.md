@@ -1,13 +1,13 @@
 # Zwei am Steuer – Game Design Document (Gesamtstand)
 
-**Stand:** 2. Dezember 2026 · **Arbeitstitel:** Zwei am Steuer · **Plattform:** PC/Steam (Steam Deck verifiziert als Ziel) · **Preis:** 7,99 $
+**Stand:** 2. Dezember 2026 (inkl. Entscheidungen vom selben Tag) · **Arbeitstitel:** Zwei am Steuer · **Plattform:** PC/Steam (Steam Deck verifiziert als Ziel) · **Preis:** 7,99 $
 
 Dieses Dokument führt zwei Quellen zu einem widerspruchsfreien Stand zusammen:
 
 1. **Ursprüngliches Konzept** vom 29.11.2026 (`docs/quellen/Konzept_Zwei_am_Steuer.pdf`): Pitch, Markt, Setting, Figuren, Fahrzeuge, Gegner, Meta-Fortschritt, Geschäftsmodell, Produktionsplan.
 2. **Ausarbeitung** (`docs/quellen/zwei_am_steuer_game_design_tech_spec_export.md`): verfeinerte Mechaniken, Kamera, Technik-Architektur (Godot 4.3+ C#, Steamworks P2P), Produktions-Pipeline, 3-Wochen-Prototyp.
 
-**Regel bei Abweichungen:** Wo die Ausarbeitung eine frühere Idee bewusst ersetzt, gilt die Ausarbeitung. Inhalte, die nur im Konzept stehen, bleiben gültig. Was eine Entscheidung von Sebastian braucht, steht gesammelt in [Kapitel 17 – Offene Punkte](#17-offene-punkte-und-widersprüche). Stellen, an denen dieses Dokument eine Lücke vorläufig füllt, sind mit **(Vorschlag)** markiert.
+**Regel bei Abweichungen:** Wo die Ausarbeitung eine frühere Idee bewusst ersetzt, gilt die Ausarbeitung. Inhalte, die nur im Konzept stehen, bleiben gültig. Was eine Entscheidung von Sebastian braucht, steht gesammelt in [Kapitel 17 – Entscheidungen und offene Punkte](#17-entscheidungen-und-offene-punkte). Stellen, an denen dieses Dokument eine Lücke vorläufig füllt, sind mit **(Vorschlag)** markiert.
 
 ---
 
@@ -29,7 +29,7 @@ Dieses Dokument führt zwei Quellen zu einem widerspruchsfreien Stand zusammen:
 14. [Preis, Geschäftsmodell, Post-Launch](#14-preis-geschäftsmodell-post-launch)
 15. [Technik und Produktions-Pipeline](#15-technik-und-produktions-pipeline)
 16. [Produktionsplan, Kennzahlen, Risiken](#16-produktionsplan-kennzahlen-risiken)
-17. [Offene Punkte und Widersprüche](#17-offene-punkte-und-widersprüche)
+17. [Entscheidungen und offene Punkte](#17-entscheidungen-und-offene-punkte)
 18. [Anhang A: Was die Ausarbeitung ersetzt hat](#anhang-a-was-die-ausarbeitung-ersetzt-hat)
 19. [Anhang B: Kamera-Rig (Referenz-Code)](#anhang-b-kamera-rig-referenz-code)
 20. [Anhang C: Quellen](#anhang-c-quellen)
@@ -101,7 +101,7 @@ Zwei Aushilfen eines Lieferdienstes müssen ihre Ware durch eine Ferienregion br
 - **Die zwei Aushilfen:** die Spielfiguren. Sie springen beim Rollentausch über das Dach und tauschen die Plätze.
 - **Die Chefin:** meldet sich per Funkgerät mit absurden Zusatzaufträgen und Kommentaren zu euren Missgeschicken (gespeist vom Blame-Tracker, siehe 15.3). Eingesprochen von Menschen.
 - **Der Kunde:** Finalboss, ein riesiger Mutant, der seine Bestellung will.
-- **Der Ordnungsamt-Inspektor:** Elite-Gegner, der erscheint, wenn ihr eine Boxenstopp-Zone ignoriert.
+- **Der Ordnungsamt-Inspektor:** Elite-Gegner, der erscheint, wenn ihr einen Lieferstopp ignoriert.
 
 **Look:** Low-Poly im Stil der PlayStation 1 mit kräftigen Farben und gut lesbaren Silhouetten: günstig zu produzieren und auf schwacher Hardware lauffähig. Gemeinsame 32-Farben-Master-Palette, Texturen in 64×64 bzw. 128×128 px. Der finale Feinschliff aller Modelle ist Handarbeit, damit der Stil eigen bleibt (zur Rolle von KI im Blockout siehe 15.5).
 
@@ -118,7 +118,7 @@ Der Fahrer entscheidet, wo das Fahrzeug ist, der Schütze, was es trifft. Beide 
 | **Steuert** | Gas, Bremse, Lenkung, Drift, Hupe | Zielen und Feuern mit Hauptwaffe, Sonderwaffe auslösen, Magnet-Greifhaken |
 | **Sieht besonders** | Gefahrenpfeile am Bildschirmrand, Straßenzustand | Gegner-Lebensbalken, Schwachstellen von Bossen |
 | **Eigene Aktion** | Rammen, Driften (schleudert Gegner weg), Drift-Turbo | Greifhaken (ziehen, werfen, verankern, XP ansaugen), Nachladen, Waffe wechseln |
-| **Ressource** | Treibstoff (geteilt mit dem Fahrzeug, siehe 8) | Ladung der Sonderwaffe (siehe offene Punkte) |
+| **Ressource** | Treibstoff (geteilt mit dem Fahrzeug, siehe 8) | Ladung der Sonderwaffe (lädt über Zeit, keine Munition) |
 | **Gamepad** | linker Stick lenken, Trigger Gas/Bremse | rechter Stick zielen, rechter Trigger feuern, linker Trigger Greifhaken |
 | **Maus + Tastatur** | WASD | Maus zielen, linke Taste feuern, rechte Taste Greifhaken |
 
@@ -147,11 +147,14 @@ Der Fahrer entscheidet, wo das Fahrzeug ist, der Schütze, was es trifft. Beide 
 - **Abklingzeit:** 12 s.
 - **Technik:** Der Host ordnet die beiden Peers dynamisch dem Fahrer- bzw. Schützen-Slot zu (siehe 15.2).
 
-### 5.3 Boxenstopp-Zonen (alle 4 Minuten)
+### 5.3 Lieferstopp (alle 4 Minuten)
 
-- Eine blinkende Zone erscheint auf der Karte.
-- **Durchfahren:** Rollen werden automatisch getauscht, dazu +25 % Reparatur, +50 % Treibstoff und eine Gratis-Upgrade-Kiste.
-- **Ignorieren:** Rollen bleiben, aber ein Elite-Gegner (*Ordnungsamt-Inspektor*) erscheint.
+Boxenstopp-Zone und Drive-Thru-Zone der Ausarbeitung sind **eine** Zone beim Kunden, der *Lieferstopp*. So hat jede Etappe genau ein klares Ziel.
+
+- Eine blinkende Zone erscheint auf der Karte, ein Pfeil am Bildschirmrand zeigt dorthin.
+- **Einfahren:** Die Rollen werden sofort automatisch getauscht (mit Dachsprung-Animation, ohne Abklingzeit zu verbrauchen).
+- **20 s in der Zone halten:** Lieferung erfüllt. Trinkgeld, +25 % Reparatur, Tank auf 100 % und eine Gratis-Upgrade-Kiste.
+- **Ignorieren:** Rollen bleiben, die Lieferung fällt aus (kein Trinkgeld, kein Tank), und ein Elite-Gegner (*Ordnungsamt-Inspektor*) erscheint.
 
 ### 5.4 Umgebung und Arenagrenzen
 
@@ -164,7 +167,7 @@ Der Fahrer entscheidet, wo das Fahrzeug ist, der Schütze, was es trifft. Beide 
 ### 5.5 Kamera
 
 - Perspektiv-Kamera, FOV 45°, keine Gierdrehung (Y = 0°), damit die Stick-Achsen auf 16:9 intuitiv bleiben.
-- Zwei Neigungen per Umschalter (`F1`): **−52°** (3/4-Ansicht, mehr Plastizität) und **−70°** (steiles Top-Down, weniger Parallaxe beim Greifhaken-Zielen).
+- Zwei Neigungen: **−52°** (3/4-Ansicht, mehr Plastizität, Standard) und **−70°** (steiles Top-Down, weniger Parallaxe beim Greifhaken-Zielen). Im Prototyp per `F1` umschaltbar, im fertigen Spiel als Option „Kamera: Schräg / Steil“ in den Einstellungen.
 - Kamera folgt dem Fahrzeug mit Look-Ahead in Fahrtrichtung (Fahrer) und in Zielrichtung (Schütze) und zoomt bei hohem Tempo heraus.
 - Zielen: Maus-Raycasts schneiden eine horizontale Ebene auf Turmhöhe (Y = 1,0 m), sodass Schüsse unabhängig vom Kamerawinkel parallel zum Boden fliegen.
 - Referenz-Implementierung: [Anhang B](#anhang-b-kamera-rig-referenz-code).
@@ -206,11 +209,13 @@ Bis zu **sechs Waffen** gleichzeitig, montiert an Dach, Seiten, Front und Heck. 
 | Waffelrad | Turbo | **Flammenwaffel:** zieht eine Feuerspur |
 | Softeis-Werfer | Kühlbox | **Hirnfrost-Kanone:** friert Gegner ein, Zersplittern beim Rammen |
 
+**Evolutions-Kiste** (Belohnung des 1. Bosses): hebt eine Waffe eurer Wahl sofort auf Stufe 5 oder liefert das passende Passiv-Modul. Die Evolutions-Bedingung bleibt bestehen, die Kiste bringt euch nur schneller hin.
+
 ### 7.2 Level-up und Kartenwahl
 
 - Bei jedem gemeinsamen Level-up läuft das Spiel **6 s lang mit 90 % Zeitlupe** (Bullet-Time mit Countdown), drei Karten erscheinen.
 - **Einigkeit:** Wählen beide dieselbe Karte, rastet sie sofort ein und gibt +10 % Bonus-XP („Teamgeist!“).
-- **Uneinigkeit:** Nach 6 s entscheidet das **Kapitäns-Token**. Dessen Besitzer bekommt seinen Wunsch, danach wechselt das Token sofort zum Partner.
+- **Uneinigkeit:** Nach 6 s entscheidet das **Kapitäns-Token**. Dessen Besitzer bekommt seinen Wunsch, danach wechselt das Token sofort zum Partner. Das gilt auch für Kompromiss-Karten: Der Kapitän darf eine Kompromiss-Karte durchdrücken. Die einzige Bremse ist das Veto des Partners.
 - **Veto:** Jeder Spieler kann einmal pro Run eine unpassende Karte aus der Auswahl streichen.
 
 ### 7.3 Kartentypen
@@ -220,7 +225,7 @@ Bis zu **sechs Waffen** gleichzeitig, montiert an Dach, Seiten, Front und Heck. 
 | Typ (Farbe) | Mechanik | Beispiele |
 | :--- | :--- | :--- |
 | **Standard-Module** (Weiß/Blau) | Klassischer Ausbau: neue Waffen, Waffenstufen, Passiv-Module. Kein Nachteil, dafür schwächer. | Waffen und Stufen aus 7.1, Passiv-Module wie Turbo oder Kühlbox |
-| **Kompromiss-Karten** (Gelb/Schwarz) | Hohe Machtspitze mit taktischem Risiko. Beide Spieler müssen per Tastendruck zustimmen. | siehe Tabelle unten |
+| **Kompromiss-Karten** (Gelb/Schwarz) | Hohe Machtspitze mit taktischem Risiko. Gewählt wie jede Karte (Einigkeit oder Kapitäns-Token, siehe 7.2). | siehe Tabelle unten |
 | **Duo-Synergie-Karten** (Grün) | Belohnen direktes Zusammenspiel von Fahrer und Schütze. | **Drift-Scharfschütze:** +100 % Krit-Schaden für den Schützen, solange der Fahrer driftet.<br>**Rammbock-Nachlader:** Alle 12 überfahrenen Gegner setzen die Sonderwaffe zurück.<br>**Greifhaken-Katapult:** Herangezogene Objekte explodieren mit doppeltem Radius. |
 | **Chaotische Sonderkarten** (Gold/Lila, ca. 10 % Chance) | Einmalige Notfall-Trumpfkarte im Spezial-Slot. Zündet, wenn **beide gleichzeitig** Hupe/Ultimate drücken. | **Die Heilige Handgranate von Speedy Späti:** 3 s Engelschor, Unverwundbarkeit, alle sichtbaren Gegner werden zu XP-Eis am Stiel.<br>**Finanzamt-Luftschlag:** Riesiger Kassenbon-Stempel trifft den stärksten Boss und lässt Trinkgeld regnen.<br>**Zuckerschock-Overdrive:** 10 s unendlich Treibstoff, +80 % Feuerrate, doppeltes Tempo, danach 3 s „Fresskoma“ (langsames Rollen, heilende Donuts).<br>**Geister-Abschleppwagen:** verhindert einmalig 0 HP, zieht das Wrack 5 s mit Mach 2 durch die Horde und repariert 40 % HP. |
 
@@ -232,7 +237,7 @@ Bis zu **sechs Waffen** gleichzeitig, montiert an Dach, Seiten, Front und Heck. 
 | Offenes Verdeck | Schütze: +50 % Krit-Chance und 360°-Sicht | Fahrzeug nimmt +25 % Kollisionsschaden |
 | Überladener Kondensator | Sonderwaffe lädt doppelt so schnell | 4 % Treibstoff pro Schuss |
 | Zweiter Tank (aus dem Konzept, bleibt) | doppelte Reichweite (Tankgröße) | eine Waffen-Halterung weniger |
-| Schwerer Unterboden (aus dem Konzept, neuer Nachteil) | Rammen schadet doppelt | **(Vorschlag)** +30 % Treibstoffverbrauch statt „Sicht nach hinten blockiert“ |
+| Schwerer Unterboden (aus dem Konzept, neuer Nachteil) | Rammen schadet doppelt | +30 % Treibstoffverbrauch (ersetzt „Sicht nach hinten blockiert“) |
 
 Für den Prototyp werden 6 Kompromiss-Karten gebraucht; Frittenfett-Einspritzung, Offenes Verdeck und Überladener Kondensator ersetzen die alten Karten Turbo-Einspritzung, Glasdach und Großes Magazin.
 
@@ -269,7 +274,7 @@ Für den Prototyp werden 6 Kompromiss-Karten gebraucht; Frittenfett-Einspritzung
 
 ## 9. Fahrzeuge
 
-Ein Fahrzeug zum Start, weitere werden mit Trinkgeld freigeschaltet. Für Version 1.0 sind **vier** Fahrzeuge geplant, „radikal unterschiedlich“; welche vier, ist offen (siehe 17). Die übrigen folgen nach dem Start.
+Ein Fahrzeug zum Start, weitere werden mit Trinkgeld freigeschaltet. Zum **Early-Access-Start** gibt es vier stark unterschiedliche Fahrzeuge: **Eiswagen, Rasenmäher-Traktor, Müllwagen und Hochzeitslimousine** (ausgewogen, wendig, panzerhaft, schwer zu lenken). Pizza-Roller und Feuerwehr-Oldtimer kommen während des Early Access dazu; der Pizza-Roller ändert das Schussfeld des Schützen grundlegend und braucht eigenes Balancing.
 
 | Fahrzeug | Fahrgefühl | Sonderfähigkeit |
 | :--- | :--- | :--- |
@@ -277,7 +282,7 @@ Ein Fahrzeug zum Start, weitere werden mit Trinkgeld freigeschaltet. Für Versio
 | Rasenmäher-Traktor | langsam, sehr wendig | Mäht Kleingegner beim Überfahren |
 | Pizza-Roller mit Beiwagen | schnell, kippt leicht | Schütze sitzt seitlich, Schussfeld nur zur Seite |
 | Hochzeitslimousine | lang, schwer zu lenken | Dosenkette am Heck schadet allem, was folgt |
-| Müllwagen | panzerhaft, sehr langsam | Sammelt Gegnerreste als Munition |
+| Müllwagen | panzerhaft, sehr langsam | Sammelt Gegnerreste, die die Sonderwaffe aufladen |
 | Feuerwehr-Oldtimer | mittel, starke Bremse | Wasserkanone schiebt Gegner weg statt sie zu treffen |
 
 Fahrzeuge und Gegner werden nicht per Keyframes animiert, sondern prozedural (Federphysik für Body Roll, Vertex-Shader für Hoppeln, Squash & Stretch).
@@ -298,11 +303,11 @@ Gegner fordern die beiden Rollen unterschiedlich: Manche muss der Fahrer umfahre
 | Quallen-Pfütze | Bodenfalle, macht die Lenkung glitschig | Fahrer |
 | Sonnencreme-Spucker | schießt aus der Ferne, blendet den Schützen | Schütze |
 | Klammer-Kraken | hängt sich ans Fahrzeug und bremst | beide (Drift zum Abschütteln oder Greifhaken) |
-| Ordnungsamt-Inspektor (Elite) | erscheint, wenn eine Boxenstopp-Zone ignoriert wird | beide |
+| Ordnungsamt-Inspektor (Elite) | erscheint, wenn ein Lieferstopp ignoriert wird | beide |
 
 ### 10.2 Biome
 
-Je eine Arena (350 × 350 m), über Lieferungen freischaltbar. Für 1.0 sind **drei** Biome geplant; welche, ist offen (siehe 17).
+Je eine Arena (350 × 350 m), über Lieferungen freischaltbar. Zum **Early-Access-Start** gibt es die Biome 1–3 (Strandpromenade, Campingplatz, Kleingartenkolonie). Seebrücke und Hafen kommen während des Early Access, der Vulkan-Freizeitpark mit dem Finalboss kommt mit Version 1.0.
 
 | Biom | Physik und Besonderheit | Interaktive Gegenstände |
 | :--- | :--- | :--- |
@@ -314,11 +319,13 @@ Je eine Arena (350 × 350 m), über Lieferungen freischaltbar. Für 1.0 sind **d
 
 ### 10.3 Bosse
 
-Bosse erscheinen in Minute 7 und 14 jeder Runde.
+Bosse erscheinen in Minute 7 und 14 jeder Runde. Der 1. Boss gibt eine Evolutions-Kiste (siehe 7.1).
 
 - **Riesen-Strandkorb-Krabbe:** schiebt das Fahrzeug, nur am Rücken verwundbar. Der Fahrer muss sie umrunden, der Schütze die Schwachstelle treffen (oder sie per Greifhaken umdrehen).
 - **König der Möwen:** stiehlt Eis von der Ladefläche. Wer zu viel verliert, verliert Erfahrung.
-- **Der Kunde:** Finalboss im Vulkan-Freizeitpark, ein riesiger Mutant, der seine Bestellung will. Phasen wechseln zwischen Verfolgungsjagd und Abwehr.
+- **Der Kunde:** Finalboss im Vulkan-Freizeitpark (ab Version 1.0), ein riesiger Mutant, der seine Bestellung will. Phasen wechseln zwischen Verfolgungsjagd und Abwehr.
+
+**(Vorschlag)** Im Early Access ist der 2. Boss (Minute 14) der Abschluss jeder Runde. Pro Biom braucht es deshalb einen eigenen Abschlussboss oder eine stärkere Variante der beiden vorhandenen Bosse.
 
 ---
 
@@ -340,23 +347,23 @@ flowchart LR
     G -->|nächste Runde| Runde
 ```
 
-Dazu in jeder Runde: Boxenstopp-Zonen und Lieferungen alle 4 Minuten, Bosse in Minute 7 und 14, Zusatzaufträge der Chefin.
+Dazu in jeder Runde: ein Lieferstopp alle 4 Minuten, Bosse in Minute 7 und 14, Zusatzaufträge der Chefin.
 
 ### 11.2 Ablauf einer Runde
 
 Ein Run hat ein klares Ziel statt ziellosem Überleben: **drei Lieferetappen à 4 Minuten**, danach der **Final-Sprint** zum Kunden. Er endet mit der Auslieferung oder dem Wrack.
 
-Jede Etappe endet an einer **Drive-Thru-Zone** beim Kunden: 20 s darin halten bringt Trinkgeld, Reparatur und vollen Tank.
+Jede Etappe endet an einem **Lieferstopp** beim Kunden (siehe 5.3): Rollentausch, 20 s halten, Trinkgeld, Reparatur, voller Tank und Upgrade-Kiste.
 
 | Zeit | Phase | Was passiert |
 | :--- | :--- | :--- |
 | 0:00–0:30 | Onboarding im Hof | Diegetisches Tutorial (siehe 11.3) |
-| bis 4:00 | Etappe 1: Losfahren | Wenige Gegner, erste Waffen, Arena erkunden. Lieferung 1 und 1. Boxenstopp |
-| 4–8 min | Etappe 2: Verdichtung | Mehr Gegner, erste Kompromiss-Karten zahlen sich aus. **Min. 7: 1. Boss.** Lieferung 2 und 2. Boxenstopp |
-| 8–12 min | Etappe 3: Eskalation | Gegner füllen den Bildschirm. Lieferung 3 und 3. Boxenstopp |
+| bis 4:00 | Etappe 1: Losfahren | Wenige Gegner, erste Waffen, Arena erkunden. Lieferstopp 1 |
+| 4–8 min | Etappe 2: Verdichtung | Mehr Gegner, erste Kompromiss-Karten zahlen sich aus. **Min. 7: 1. Boss.** Lieferstopp 2 |
+| 8–12 min | Etappe 3: Eskalation | Gegner füllen den Bildschirm. Lieferstopp 3 |
 | 12–15 min | Final-Sprint | **Min. 14: 2. Boss**, danach Sprint zum Kunden und Wertung |
 
-**(Vorschlag)** Die Zeitangaben der Etappen sind aus „3 × 4 Minuten + Final-Sprint“ und den Boss-Minuten des Konzepts abgeleitet. Ob Boxenstopp-Zone und Drive-Thru-Zone dieselbe Zone sind, ist offen (siehe 17).
+**(Vorschlag)** Die Zeitangaben der Etappen sind aus „3 × 4 Minuten + Final-Sprint“ und den Boss-Minuten des Konzepts abgeleitet und werden im Prototyp feinjustiert.
 
 **Zusatzaufträge der Chefin:** Zweimal pro Runde meldet sich das Funkgerät, z. B. „Fahrt über 20 Gartenzwerge“ oder „Keine Bremse für 30 Sekunden“. Erfüllt gibt es Trinkgeld und seltene Karten. (Den früheren Auftrag „Tauscht jetzt die Plätze“ gibt es weiter, er bezieht sich jetzt auf den Dachsprung.)
 
@@ -384,9 +391,22 @@ Das Spiel ist für zwei Menschen gebaut. Auf der Store-Seite steht ehrlich „f�
 | **Online-Koop** | Steam-Freunde und Einladungscode, Host-Prinzip über Steam-Relay | keine Serverkosten |
 | **Couch-Koop** | zwei Gamepads oder Gamepad + Maus/Tastatur an einem PC | Steam Remote Play Together von Anfang an: ein Kauf reicht für zwei |
 | **Friend's Pass** | kostenloser Demo-Client mit Lobby-Join-Funktion | zweiter Spieler spielt nativ mit, ohne Video-Stream-Lag |
-| **Solo-Doppelsteuerung** | ein Spieler steuert beides (linker Stick fahren, rechter Stick zielen) | für erfahrene Spieler, eigene Bestenliste |
+| **Solo-Doppelsteuerung** | ein Spieler steuert beides (Belegung siehe unten) | für erfahrene Spieler, eigene Bestenliste |
 
 Der Solo-Modus mit programmiertem Begleiter ist **gestrichen** (zu aufwendig für den Nutzen).
+
+**Belegung Solo-Doppelsteuerung**
+
+| | Gamepad | Maus + Tastatur |
+| :--- | :--- | :--- |
+| Fahren | linker Stick lenkt, **Auto-Gas** (Fahrzeug rollt immer vorwärts) | WASD |
+| Bremsen/Rückwärts | linker Trigger | S |
+| Zielen und Feuern | rechter Stick zielt, rechter Trigger feuert | Maus, linke Taste |
+| Greifhaken | rechte Schultertaste | rechte Maustaste |
+| Drift | linke Schultertaste | Leertaste |
+| Sonderwaffe / Sonderkarte | Y bzw. beide Schultertasten | Q bzw. E |
+
+Einen Rollentausch gibt es solo nicht; die Tausch-Taste löst nur den Dachsprung als Ausweichmanöver aus.
 
 Remote Play Together und Friend's Pass sind Hebel für Viralität: Ein Streamer kann einen Zuschauer ohne eigenen Kauf mitspielen lassen.
 
@@ -417,11 +437,12 @@ Jede Runde soll mindestens drei Momente liefern, die als 10-Sekunden-Clip funkti
 Einmalkauf, keine Mikrotransaktionen, keine laufenden Kosten (weder Server noch KI).
 
 - **Preis:** 7,99 $, Start mit 20 % Rabatt. Im Bereich von Megabonk und CloverPit, ein Impulskauf für zwei.
-- **Duo-Paket:** zwei Kopien als Steam-Bundle mit Rabatt.
-- **Friend's Pass:** kostenloser Client, damit der Partner auch ohne Kauf mitspielen kann (Verhältnis zum Duo-Paket siehe 17).
+- **Friend's Pass (Hauptweg):** kostenloser Client, mit dem der Partner ohne Kauf mitspielt. Regeln: Er kann nur einer Lobby beitreten, deren Host das Spiel besitzt, nutzt dort alle Inhalte und Freischaltungen des Hosts, kann aber selbst nicht hosten und hat keinen eigenen Meta-Fortschritt. Wer selbst hosten oder eigenen Fortschritt will, kauft.
+- **Duo-Paket (Zusatz):** zwei Kopien als Steam-Bundle mit Rabatt, vor allem zum Verschenken. Kostet nichts in der Pflege.
 - **Kostenlose Demo** mit einem Biom und einem Fahrzeug, rechtzeitig zum Steam Next Fest.
-- **Version 1.0:** drei stark unterschiedliche Biome und vier Fahrzeuge.
-- **Nach dem Start:** weitere Biome und Fahrzeuge, danach Ports für Switch und PlayStation (CloverPit ging diesen Weg ein Jahr nach Start). Ob die Erweiterungen kostenlos oder kostenpflichtig sind und ob es einen Early Access gibt, ist offen (siehe 17).
+- **Early Access:** Start mit drei Biomen (1–3) und vier Fahrzeugen. Während des Early Access kommen Seebrücke/Hafen sowie Pizza-Roller und Feuerwehr-Oldtimer als kostenlose Updates.
+- **Version 1.0:** nach rund vier bis sechs Monaten Early Access, mit Vulkan-Freizeitpark, Finalboss und Schwierigkeitsstufen. Fünf Biome, sechs Fahrzeuge.
+- **Nach 1.0:** kleine Erweiterungen (Preis noch offen, eher unter 2,99 $), danach Ports für Switch und PlayStation (CloverPit ging diesen Weg ein Jahr nach Start).
 - **Sprachen zum Start:** Deutsch, Englisch, vereinfachtes Chinesisch, Japanisch, Spanisch, Portugiesisch (Brasilien), Russisch.
 
 ---
@@ -463,6 +484,8 @@ Im fertigen Spiel läuft keine KI. KI beschleunigt nur die Entwicklung.
 
 ### 15.5 Produktions-Pipeline (solo, KI-gestützt)
 
+Das Projekt bleibt eine Solo-Produktion mit Claude Code als Werkzeug. Extern kommen höchstens Sprachaufnahmen und Muttersprachler-Prüfungen dazu.
+
 | Bereich | Werkzeug und KI-Einsatz | Mensch entscheidet / macht |
 | :--- | :--- | :--- |
 | Code | Claude Code schreibt C#-Systeme, `.tscn`-Szenen, `.tres`-Daten, `.gdshader`, Bot-Simulationen und Netcode-Stresstests direkt im Repo | Architektur, Spielgefühl, Code-Review |
@@ -484,7 +507,7 @@ Im fertigen Spiel läuft keine KI. KI beschleunigt nur die Entwicklung.
 | Woche | Fokus (Produktions-Code) | Bewusste Platzhalter |
 | :--- | :--- | :--- |
 | 1 | Fahrzeug-Controller, Kamera, 3-Stufen-Physik: Arcade-Drift, Boost, Dachsprung-Dodge, `KoopCameraRig` (−52°/−70°), zerstörbare Hindernisse, Anker-Poller | kein Multiplayer, keine Waffen, keine Menüs, Greybox |
-| 2 | Spatial Hash Grid, Waffen, Greifhaken: Gegner-Array (300 Kapseln), Softeis-Werfer, Waffelrad, Magnet-Greifhaken, XP- und Treibstoff-Drops | ein Biom (Strand-Arena), ein Fahrzeug (Eiswagen), keine Bosse |
+| 2 | Spatial Hash Grid, Waffen, Greifhaken: Gegner-Array (300 Kapseln), Softeis-Werfer, Waffelrad, Streuselkanone, Magnet-Greifhaken, XP- und Treibstoff-Drops | ein Biom (Strand-Arena), ein Fahrzeug (Eiswagen), keine Bosse |
 | 3 | Steamworks-P2P und Kartensystem: Peer-zu-Rolle-Zuordnung, Client-Side Prediction, 6-s-Kartenwahl mit Veto und Kapitäns-Token, 6 Kompromiss- und 2 Sonderkarten, 15-Minuten-Timer | kein Meta-Fortschritt, Platzhalter-SFX, nur DE/EN |
 
 **Abnahme nach Tag 21:** Playtest mit 5 externen Duos über Steam. Weiter zum Vertical Slice, wenn Fahren und Zielen für den Gast ohne spürbaren Lag funktionieren und mindestens 4 von 5 Duos sofort eine zweite Runde spielen wollen.
@@ -497,11 +520,11 @@ Nach jeder Phase entscheidet ein Go/No-Go, ob es weitergeht.
 2. **Clip-Test (1 Woche):** fünf kurze Clips auf TikTok, X und YouTube Shorts. Frage: Reagieren Menschen auf den Hook?
 3. **Vertical Slice (6 Wochen):** ein Biom fertig, zwei Fahrzeuge, alle Kartentypen, ein Boss, finaler Look. Steam-Seite geht online.
 4. **Demo (4 Wochen):** Demo und Friend's Pass für das nächste passende Steam Next Fest, Kontakt zu Streamern, Discord aufbauen.
-5. **Inhalt für den Start (6 Wochen):** drei Biome, vier Fahrzeuge, Meta-Fortschritt, Solo-Doppelsteuerung, Übersetzungen.
-6. **Start:** danach wöchentliche Fehlerbehebungen und alle zwei bis drei Wochen ein Inhalts-Update.
-7. **Ausbau nach dem Start (4–6 Monate):** weitere Biome und Fahrzeuge bis zum vollen Umfang (fünf Biome, sechs Fahrzeuge), Schwierigkeitsstufen, Finalboss.
+5. **Early-Access-Inhalt (6 Wochen):** Biome 1–3, vier Fahrzeuge, Meta-Fortschritt, Solo-Doppelsteuerung, Übersetzungen.
+6. **Early-Access-Start:** danach wöchentliche Fehlerbehebungen und alle zwei bis drei Wochen ein Inhalts-Update (Hafen, Pizza-Roller, Feuerwehr-Oldtimer).
+7. **Version 1.0 (4–6 Monate nach EA-Start):** Vulkan-Freizeitpark mit Finalboss, Schwierigkeitsstufen. Fünf Biome, sechs Fahrzeuge.
 
-Bis zum Start sind es rund fünf Monate. Phase 5 und 7 hängen von der offenen Frage „Early Access oder 1.0“ ab (siehe 17).
+Bis zum Early-Access-Start sind es rund fünf Monate.
 
 ### 16.3 Kennzahlen und Go/No-Go
 
@@ -530,35 +553,41 @@ Die Schwellen sind eigene Zielwerte, keine Branchenstandards.
 
 ---
 
-## 17. Offene Punkte und Widersprüche
+## 17. Entscheidungen und offene Punkte
 
-Diese Punkte lassen sich aus den beiden Quellen nicht eindeutig klären und brauchen eine Entscheidung von Sebastian.
+### 17.1 Entschieden am 2. Dezember 2026
 
-### Umfang und Geschäftsmodell
+| Thema | Entscheidung | Wo eingearbeitet |
+| :--- | :--- | :--- |
+| Early Access | Ja. EA-Start mit Biomen 1–3 und vier Fahrzeugen, 1.0 mit fünf Biomen und sechs Fahrzeugen | 9, 10.2, 14, 16.2 |
+| Vulkan-Freizeitpark und Finalboss | kommen erst mit Version 1.0 | 10.2, 10.3, 14 |
+| Team | bleibt Solo-Pipeline mit Claude Code | 15.5 |
+| Friend's Pass vs. Duo-Paket | Friend's Pass als Hauptweg, Duo-Paket als Geschenk-Option (Empfehlung, von Sebastian angefragt) | 14 |
+| Boxenstopp und Drive-Thru | eine Zone: Lieferstopp (Empfehlung) | 5.3, 11.2 |
+| Kapitäns-Token und Kompromiss-Karten | Token darf auch Kompromiss-Karten durchdrücken, Veto ist die Bremse (Empfehlung) | 7.2, 7.3 |
+| Sonderwaffe | Ladung über Zeit, keine Munition (Empfehlung) | 4, 9 |
+| Belohnung 1. Boss | Evolutions-Kiste, Bedingung bleibt (Empfehlung) | 7.1, 10.3 |
+| Schwerer Unterboden | Nachteil +30 % Treibstoffverbrauch (Empfehlung) | 7.3 |
+| Dritte Prototyp-Waffe | Streuselkanone (Empfehlung) | 16.1 |
+| Solo-Doppelsteuerung | Auto-Gas, Belegung wie in 12 (Empfehlung) | 12 |
+| Kamera-Umschalter | Prototyp: `F1`; fertiges Spiel: Option in den Einstellungen (Empfehlung) | 5.5 |
+| Engine | Godot 4.3+ mit C# | 15.1 |
 
-1. **Early Access oder direkt 1.0?** Das Konzept plant Early Access (3 Biome, 4 Fahrzeuge) und eine Vollversion mit 5 Biomen und 6 Fahrzeugen. Die Ausarbeitung nennt 3 Biome und 4 Fahrzeuge als „Version 1.0“. Gibt es noch einen Early Access?
-2. **Erweiterungen kostenlos oder kostenpflichtig?** Konzept: kleine Erweiterungen für je 2,99 $ (ein Biom, zwei Fahrzeuge). Ausarbeitung: weitere Inhalte als kostenlose Post-Launch-Updates.
-3. **Welche 3 Biome und welche 4 Fahrzeuge kommen in 1.0?** Der Finalboss „Der Kunde“ sitzt im Vulkan-Freizeitpark (Biom 5). Wenn der nicht in 1.0 ist: Gibt es in 1.0 einen anderen Finalboss, oder kommt der Freizeitpark in die Auswahl?
-4. **Friend's Pass und Duo-Paket:** Wenn der Partner kostenlos mitspielen kann, verliert das Duo-Paket an Reiz. Beides behalten? Darf der Friend's Pass alle Inhalte des Hosts nutzen oder nur Demo-Inhalte?
+Die als Empfehlung markierten Punkte hat Sebastian zur Entscheidung an Claude gegeben. Sie gelten, bis er etwas anderes sagt.
 
-### Mechanik
+### 17.2 Noch offen
 
-5. **Boxenstopp-Zone und Drive-Thru-Zone:** Beide kommen alle 4 Minuten. Sind sie dieselbe Zone (Lieferung + Rollentausch + Boni) oder zwei getrennte Ziele pro Etappe?
-6. **Kapitäns-Token und Kompromiss-Karten:** Kompromiss-Karten brauchen laut Ausarbeitung die Zustimmung beider. Darf das Kapitäns-Token bei Uneinigkeit trotzdem eine Kompromiss-Karte erzwingen, oder fällt die Wahl dann auf eine andere Karte?
-7. **Sonderwaffe: Munition oder Abklingzeit?** Das Konzept nennt „Munition der Sonderwaffe“ als Ressource des Schützen. Die neuen Karten (Überladener Kondensator, Rammbock-Nachlader) gehen von Laden/Cooldown aus. Dieses Dokument nimmt eine Ladung (Cooldown) an.
-8. **Belohnung des 1. Bosses:** Das Konzept gibt „Waffen-Entwicklung“ als Boss-Belohnung. Evolutionen brauchen jetzt Stufe 5 + Passiv-Modul. Ist die Boss-Belohnung eine Evolutions-Kiste (ersetzt die Bedingung) oder etwas anderes?
-9. **Schwerer Unterboden:** Der alte Nachteil (Sicht nach hinten blockiert) verstößt gegen die neue Regel. Vorschlag: +30 % Treibstoffverbrauch. Passt das?
-10. **Dritte Prototyp-Waffe:** Woche 2 nennt „3 Waffen“, listet aber nur Softeis-Werfer und Waffelrad (plus Greifhaken). Zählt der Greifhaken als dritte, oder kommt z. B. die Streuselkanone dazu?
-11. **Steuerung bei Solo-Doppelsteuerung:** Gas/Bremse, Feuern und Greifhaken liegen alle auf Triggern. Wie wird das für einen Spieler belegt (Auto-Gas, Schultertasten)?
-12. **Kamera-Umschalter `F1`:** Nur Entwickler-Werkzeug für den Prototyp, oder eine Spieler-Option im fertigen Spiel?
-
-### Produktion und Rahmen
-
-13. **Team:** Die Ausarbeitung geht von einer Solo-Pipeline mit Claude Code aus. Bleibt es dabei, oder arbeitet jemand mit (z. B. für Musik oder Sprecher)?
-14. **„Handgemacht“ und Steam-Hinweis:** Das Konzept verspricht, dass alle Modelle von Hand gebaut werden, und hält KI-Werkzeuge für nicht offenlegungspflichtig. Die Ausarbeitung lässt Claude den Blockout bauen und warnt, dass unveränderte KI-Modelle kennzeichnungspflichtig wären. Reicht „KI-Blockout, Feinschliff von Hand“ für das Versprechen und für Steam? Vor der Steam-Seite die aktuellen Regeln prüfen.
-15. **Setting:** Das Konzept fragt, ob das Eiswagen-Setting bleibt. Die Ausarbeitung baut voll darauf auf (Speedy Späti, Softeis, Bimmel). Als bestätigt betrachten?
-16. **Eigenveröffentlichung oder Publisher?** Weiterhin offen (CloverPit hatte einen).
-17. **Konkurrenz anspielen:** RIGMAROLE und Co-Drive Chaos vor Produktionsstart anspielen. Noch offen.
+1. **Preis der Erweiterungen nach 1.0:** noch unklar, eher günstiger als 2,99 $.
+2. **Setting:** Eiswagen/Speedy Späti ist die Arbeitsgrundlage. Alternativen, die zum Spiel passen würden:
+   - **Fahrschule:** Fahrlehrer und Fahrschüler im Doppelpedal-Auto. Erklärt den Titel „Zwei am Steuer“ wörtlich, der Rollentausch ist „der Lehrer greift ein“, die Chefin wird zum Prüfer.
+   - **Umzug:** Paar zieht mit dem Transporter um, Waffen aus Möbeln und Kartons. Trifft die Zielgruppe Paare und den Streit-Humor direkt.
+   - **Rentnerpaar im Wohnmobil:** Dauerurlaub, Navi-Streit, Campingtisch-Waffen. Eigener Look, passt zu Campingplatz und Strand.
+   - Empfehlung: Eiswagen behalten, weil er im Clip am stärksten lesbar ist (bunt, Eis fliegt überall hin) und alle Waffen und Karten darauf aufbauen. Ein Fahrschulwagen passt aber gut als freischaltbares Fahrzeug. Wer unsicher ist, kann im Clip-Test (Phase 2) zwei Settings mit Standbildern gegeneinander testen.
+3. **„Handgemacht“ und Steam-Hinweis:** Vor dem Online-Gang der Steam-Seite die aktuellen Steam-Regeln prüfen, ob „KI-Blockout, Feinschliff von Hand“ ohne KI-Hinweis auskommt.
+4. **Sprachaufnahmen der Chefin:** selbst einsprechen oder Sprecherin buchen.
+5. **Eigenveröffentlichung oder Publisher?** Weiterhin offen (CloverPit hatte einen).
+6. **Konkurrenz anspielen:** RIGMAROLE und Co-Drive Chaos vor Produktionsstart anspielen.
+7. **Abschlussboss im Early Access:** Pro Biom einen eigenen Boss für Minute 14 bauen oder eine stärkere Variante der vorhandenen Bosse nutzen (siehe 10.3).
 
 ---
 
@@ -578,7 +607,9 @@ Diese Punkte lassen sich aus den beiden Quellen nicht eindeutig klären und brau
 | Solo-Modus | Solo mit Begleiter + Solo-Doppelsteuerung | nur Solo-Doppelsteuerung; Begleiter gestrichen |
 | Mitspielen ohne Kauf | Remote Play Together | zusätzlich kostenloser Friend's Pass |
 | Engine | Godot 4 oder Unity | Godot 4.3+ mit C# (.NET 8) |
-| Umfang 1.0 | 5 Biome, 6 Fahrzeuge | 3 Biome, 4 Fahrzeuge (Details offen, siehe 17) |
+| Umfang | EA: 3 Biome, 4 Fahrzeuge; 1.0: 5 Biome, 6 Fahrzeuge | bleibt so (Entscheidung 02.12.); die Angabe „1.0 = 3 Biome, 4 Fahrzeuge“ der Ausarbeitung gilt für den EA-Start |
+| Boxenstopp und Lieferung | Pause-Zone alle 4 Minuten | eine gemeinsame Zone: Lieferstopp |
+| Sonderwaffe | Munition | Ladung über Zeit |
 
 ## Anhang B: Kamera-Rig (Referenz-Code)
 
