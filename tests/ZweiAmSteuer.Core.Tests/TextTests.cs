@@ -64,7 +64,7 @@ public class TextTests
     {
         var keys = Rows().ToDictionary(r => r[0], r => r);
         var cards = Directory.GetFiles(Path.Combine(Root(), "game", "data", "cards"), "*.tres");
-        Assert.Equal(15, cards.Length); // 6 Kompromiss, 2 Sonder, 6 Standard, 1 Duo
+        Assert.Equal(28, cards.Length); // Woche 3: 15; Phase 3 (3.9): +7 Standard, +2 Duo, +2 Sonder, +2 Evolutionen
         foreach (var file in cards)
         {
             string id = Path.GetFileNameWithoutExtension(file).ToUpperInvariant();

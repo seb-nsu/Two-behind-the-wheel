@@ -20,6 +20,9 @@ public partial class HookSystem : Node3D
 
     private enum HeldKind { None, Barrel, Enemy }
 
+    /// <summary>Duo-Karte Greifhaken-Katapult: herangezogene/geschleuderte Objekte explodieren größer.</summary>
+    private float BlastScale => _combat.Stats[ZweiAmSteuer.Core.Stats.StatId.HookBlastRadius];
+
     private readonly HookController _hook = new();
     private VehicleController _vehicle = null!;
     private CombatWorld _combat = null!;
@@ -245,15 +248,17 @@ public partial class HookSystem : Node3D
 
         if (_flyingKind == HeldKind.Barrel)
         {
-            _combat.Explode(new CVec2(p.X, p.Z), 4.5f, 40f, 16f);
-            Exploded?.Invoke(p, 4.5f);
+            float br = 4.5f * BlastScale;
+            _combat.Explode(new CVec2(p.X, p.Z), br, 40f, 16f);
+            Exploded?.Invoke(p, br);
         }
         else
         {
             // Abrissbirne: der geschleuderte Gegner schadet seiner Umgebung und stirbt selbst.
-            _combat.Explode(new CVec2(p.X, p.Z), 2.8f, 25f, 12f, DamageSource.Hook);
+            float er = 2.8f * BlastScale;
+            _combat.Explode(new CVec2(p.X, p.Z), er, 25f, 12f, DamageSource.Hook);
             _combat.OnEnemyDied(new EnemyDeath(new CVec2(p.X, p.Z), _flyingElite, DamageSource.Hook));
-            Exploded?.Invoke(p, 2.8f);
+            Exploded?.Invoke(p, er);
         }
         _combat.FlushDeaths();
         _flying.QueueFree();
@@ -267,9 +272,10 @@ public partial class HookSystem : Node3D
         if (_combat.RamHitsThisTick <= 0) return;
         // Detonation beim Ramm-Treffer: doppelter Flächenschaden, kein Selbstschaden (GDD 6).
         Vector3 p = _vehicle.BumperPosition;
-        _combat.Explode(new CVec2(p.X, p.Z), 6.5f, 80f, 22f);
+        float r = 6.5f * BlastScale;
+        _combat.Explode(new CVec2(p.X, p.Z), r, 80f, 22f);
         _combat.FlushDeaths();
-        Exploded?.Invoke(p, 6.5f);
+        Exploded?.Invoke(p, r);
         _hook.BumperDetonated();
         _bumperVisual.QueueFree();
         _bumperVisual = null;

@@ -40,6 +40,30 @@ public enum StatId : byte
     XpGain,
     /// <summary>Wie viele Gegner gleichzeitig unterwegs sind (Faktor).</summary>
     EnemySpawnRate,
+
+    // ---- Phase 3 (Aufgabe 3.9): neue Waffen, Passiv-Module, Evolutionen ----
+    /// <summary>Verlangsamungsdauer des Softeis (Faktor; Passiv-Modul Kühlbox).</summary>
+    SoftServeSlowTime,
+    /// <summary>1 = Sahne-Mörser montiert (Sonderwaffe des Schützen, GDD 7.1).</summary>
+    MortarMounted,
+    MortarDamage,
+    /// <summary>Ladetempo des Sahne-Mörsers (Faktor; Überladener Kondensator ×2).</summary>
+    MortarChargeRate,
+    /// <summary>Treibstoff pro Mörser-Schuss (Anteil des Tanks).</summary>
+    MortarFuelCost,
+    /// <summary>1 = Lautsprecher montiert: Schockwelle im Takt, betäubt.</summary>
+    SpeakerMounted,
+    SpeakerDamage,
+    /// <summary>Explosionsradius geschleuderter Objekte (Faktor; Duo-Karte Greifhaken-Katapult ×2).</summary>
+    HookBlastRadius,
+    /// <summary>1 = brennbare Ölspur hinter dem Fahrzeug (Frittenfett-Einspritzung).</summary>
+    OilTrail,
+    /// <summary>1 = alle 12 Ramm-Kills laden den Sahne-Mörser sofort (Duo-Karte Rammbock-Nachlader).</summary>
+    RamReload,
+    /// <summary>1 = Evolution Flammenwaffel: Waffelräder ziehen eine Feuerspur.</summary>
+    FlameWaffle,
+    /// <summary>1 = Evolution Hirnfrost-Kanone: Softeis friert ein, Rammen zersplittert.</summary>
+    BrainFreeze,
 }
 
 /// <summary>Alle <see cref="StatId"/>-Werte einer Runde als <see cref="ModifiableStat"/>.</summary>
@@ -81,6 +105,8 @@ public sealed class RunStats
         StatId.SprinkleCount => 7f,
         StatId.SprinkleFuelCost => 0f,
         StatId.MaxHp => 100f,
+        StatId.MortarMounted or StatId.MortarFuelCost or StatId.SpeakerMounted or StatId.OilTrail
+            or StatId.RamReload or StatId.FlameWaffle or StatId.BrainFreeze => 0f,
         _ => 1f,
     };
 }

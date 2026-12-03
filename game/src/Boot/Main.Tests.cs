@@ -112,7 +112,7 @@ public partial class Main
             bool ramOk = combat.TotalRamHits > 0;
             bool hookOk = _main._hookSystem.Throws > 0;
             bool killOk = combat.Resources.Kills > 0 && combat.Resources.Xp + combat.Resources.Level > 1;
-            bool cardsOk = _main._pool.Count == 15;
+            bool cardsOk = _main._pool.Count == 28;
             string de = Loc.T("LANGUAGE");
             Loc.Toggle();
             string en = Loc.T("LANGUAGE");

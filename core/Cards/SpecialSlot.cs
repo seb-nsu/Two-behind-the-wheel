@@ -17,6 +17,10 @@ public sealed class SpecialSlot
     public const float SugarRushDuration = 10f;
     public const float FoodComaDuration = 3f;
     public const float FoodComaHealPerSecond = 0.08f;
+    public const float GhostTowDuration = 5f;
+    public const float GhostTowRepair = 0.4f;
+    public const float TaxStrikeDamage = 600f;
+    public const float TaxStrikeRange = 60f;
     private const string Source = "special";
 
     private readonly float[] _pressAge = { float.MaxValue, float.MaxValue };
@@ -41,7 +45,7 @@ public sealed class SpecialSlot
     /// <summary>Hupe gedrückt (Kante). Zündet, wenn der Partner innerhalb des Fensters auch gedrückt hat.</summary>
     public bool Press(int player, bool solo, RunStats stats, CombatWorld combat, System.Numerics.Vector2 vehiclePos)
     {
-        if (CardIndex < 0) return false;
+        if (CardIndex < 0 || Loaded == SpecialEffect.GhostTow) return false; // Abschleppwagen zündet von selbst
         _pressAge[player] = 0f;
         bool both = solo || (_pressAge[0] <= PressWindow && _pressAge[1] <= PressWindow);
         if (!both) return false;
@@ -72,12 +76,24 @@ public sealed class SpecialSlot
                 stats.Add(StatId.SprinkleFireRate, new StatModifier(StatModifierKind.PercentAdditive, 0.8f, Source));
                 stats.Add(StatId.MoveSpeed, new StatModifier(StatModifierKind.PercentMultiplicative, 1f, Source));
                 break;
+            case SpecialEffect.GhostTow:
+                Running = effect;
+                RunningTimeLeft = GhostTowDuration;
+                combat.Resources.Repair(GhostTowRepair);
+                combat.InvulnerableTime = Math.Max(combat.InvulnerableTime, GhostTowDuration);
+                stats.Add(StatId.MoveSpeed, new StatModifier(StatModifierKind.PercentMultiplicative, 1f, Source));
+                break;
+            case SpecialEffect.TaxStrike:
+                combat.TaxStrike(vehiclePos, TaxStrikeRange, TaxStrikeDamage);
+                break;
         }
         Fired?.Invoke(effect);
     }
 
-    public void Tick(float dt, RunStats stats, CombatWorld combat)
+    public void Tick(float dt, RunStats stats, CombatWorld combat, System.Numerics.Vector2 vehiclePos = default)
     {
+        // Geister-Abschleppwagen: verhindert einmalig das Wrack.
+        if (Loaded == SpecialEffect.GhostTow && combat.Resources.IsWrecked) Fire(stats, combat, vehiclePos);
         for (int p = 0; p < 2; p++) if (_pressAge[p] < float.MaxValue) _pressAge[p] += dt;
         if (Running == SpecialEffect.None) return;
         RunningTimeLeft -= dt;

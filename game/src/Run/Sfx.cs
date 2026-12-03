@@ -18,6 +18,7 @@ public enum SfxId
     Horn,
     TimerTick,
     RunDone,
+    Explosion,
 }
 
 /// <summary>
@@ -50,6 +51,7 @@ public partial class Sfx : Node
         _streams[SfxId.Horn] = Tones((587, 0.12f), (494, 0.16f));
         _streams[SfxId.TimerTick] = Tones((1200, 0.03f));
         _streams[SfxId.RunDone] = Tones((523, 0.12f), (523, 0.12f), (784, 0.4f));
+        _streams[SfxId.Explosion] = Tones((110, 0.06f), (82, 0.08f), (62, 0.14f));
     }
 
     public void Play(SfxId id)

@@ -6,7 +6,8 @@
 script = ExtResource("1_card")
 Id = "kondensator"
 Kind = 1
-Effects = PackedStringArray("SprinkleFireRate:pct:1", "SprinkleFuelCost:flat:0.01")
+Effects = PackedStringArray("MortarChargeRate:mul:1", "MortarFuelCost:flat:0.04")
 Special = 0
 MaxStacks = 1
 Weight = 1.0
+Requires = PackedStringArray("sahne_moerser")

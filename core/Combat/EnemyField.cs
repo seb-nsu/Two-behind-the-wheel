@@ -19,6 +19,10 @@ public struct Enemy
     public float WheelCooldown;
     /// <summary>Ein Ramm-Stoß trifft denselben Gegner nur einmal, nicht jeden Tick.</summary>
     public float RamCooldown;
+    /// <summary>Eingefroren (Hirnfrost-Kanone): steht still, Rammen zersplittert.</summary>
+    public float FrozenTimer;
+    /// <summary>Betäubt (Lautsprecher): steht still.</summary>
+    public float StunTimer;
     public float HitFlash;
     public bool Elite;
     /// <summary>Ordnungsamt-Inspektor (ignorierter Lieferstopp, GDD 5.3).</summary>
@@ -33,7 +37,7 @@ public struct Enemy
 public readonly record struct EnemyDeath(Vector2 Pos, bool Elite, DamageSource Source = DamageSource.Other);
 
 /// <summary>Woher der tödliche Treffer kam (Endstatistik, Balance Rammen gegen Schießen).</summary>
-public enum DamageSource : byte { Other, Ram, SoftServe, Wheel, Sprinkle, Explosion, Hook, Special }
+public enum DamageSource : byte { Other, Ram, SoftServe, Wheel, Sprinkle, Explosion, Hook, Special, Fire, Mortar, Speaker }
 
 /// <summary>
 /// Gegner-Array für den Gartenzwerg-Mob (Platzhalter-Kapseln, Aufgabe 1.7). Max. 400 aktiv (GDD 15.1).
@@ -115,7 +119,8 @@ public sealed class EnemyField
             Vector2 to = target - e.Pos;
             float dist = to.Length();
             float speed = e.Speed * (e.SlowTimer > 0f ? SlowFactor : 1f);
-            Vector2 move = dist > 0.5f ? to / dist * speed : Vector2.Zero;
+            bool held = e.FrozenTimer > 0f || e.StunTimer > 0f;
+            Vector2 move = dist > 0.5f && !held ? to / dist * speed : Vector2.Zero;
 
             // Abstoßung von Nachbarn, damit der Mob eine Masse bildet statt eines Punkts.
             Grid.Query(e.Pos, 1.6f, _neighbors);
@@ -137,6 +142,8 @@ public sealed class EnemyField
             if (e.ContactCooldown > 0f) e.ContactCooldown -= dt;
             if (e.WheelCooldown > 0f) e.WheelCooldown -= dt;
             if (e.RamCooldown > 0f) e.RamCooldown -= dt;
+            if (e.FrozenTimer > 0f) e.FrozenTimer -= dt;
+            if (e.StunTimer > 0f) e.StunTimer -= dt;
             if (e.HitFlash > 0f) e.HitFlash -= dt;
         }
     }

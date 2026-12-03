@@ -40,7 +40,7 @@ public sealed class ProjectilePool
     }
 
     /// <summary>Bewegt Projektile und trifft Gegner (Gitter muss aktuell sein). Gibt die Anzahl Treffer zurück.</summary>
-    public int Update(EnemyField enemies, float dt, float damageMultiplier = 1f)
+    public int Update(EnemyField enemies, float dt, float damageMultiplier = 1f, float slowSeconds = SoftServeSlowSeconds, float freezeSeconds = 0f)
     {
         int hitCount = 0;
         for (int i = Count - 1; i >= 0; i--)
@@ -56,7 +56,11 @@ public sealed class ProjectilePool
                 {
                     int target = _hits[0];
                     enemies.Damage(target, p.Damage * damageMultiplier, p.Kind == ProjectileKind.SoftServe ? DamageSource.SoftServe : DamageSource.Sprinkle);
-                    if (p.Kind == ProjectileKind.SoftServe) enemies[target].SlowTimer = SoftServeSlowSeconds;
+                    if (p.Kind == ProjectileKind.SoftServe)
+                    {
+                        enemies[target].SlowTimer = slowSeconds;
+                        if (freezeSeconds > 0f && !enemies[target].Inspector) enemies[target].FrozenTimer = freezeSeconds;
+                    }
                     enemies[target].Knock += Vector2.Normalize(p.Vel) * (p.Kind == ProjectileKind.SoftServe ? 2f : 1f);
                     hitCount++;
                     remove = true;

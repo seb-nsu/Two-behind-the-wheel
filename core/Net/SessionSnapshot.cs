@@ -62,13 +62,15 @@ public static class SessionSnapshot
     private static void WriteCombat(ByteWriter w, CombatWorld c, Vector2 center)
     {
         w.Half(c.WheelAngle);
+        w.Byte((byte)(c.MortarCharge * 255f));
         var enemies = c.Enemies.Items;
         w.UShort((ushort)enemies.Length);
         foreach (ref readonly var e in enemies)
         {
             w.UShort(e.Id);
             w.Pos(e.Pos);
-            w.Byte((byte)((e.Elite ? 1 : 0) | (e.Inspector ? 2 : 0) | (e.SlowTimer > 0f ? 4 : 0) | (e.HitFlash > 0f ? 8 : 0)));
+            w.Byte((byte)((e.Elite ? 1 : 0) | (e.Inspector ? 2 : 0) | (e.SlowTimer > 0f ? 4 : 0) | (e.HitFlash > 0f ? 8 : 0)
+                | (e.FrozenTimer > 0f ? 16 : 0) | (e.StunTimer > 0f ? 32 : 0)));
             w.Byte((byte)Math.Clamp(e.Hp / Math.Max(1f, e.MaxHp) * 255f, 0f, 255f));
         }
 
@@ -92,6 +94,19 @@ public static class SessionSnapshot
             if (Vector2.DistanceSquared(d.Pos, center) > r2) continue;
             w.Pos(d.Pos);
             w.Byte((byte)d.Kind);
+            n++;
+        }
+        w.PatchUShort(countPos, (ushort)n);
+
+        countPos = w.Length;
+        w.UShort(0);
+        n = 0;
+        foreach (ref readonly var h in c.Hazards.Items)
+        {
+            if (Vector2.DistanceSquared(h.Pos, center) > r2) continue;
+            w.Pos(h.Pos);
+            w.Byte((byte)Math.Clamp(h.Radius * 20f, 0f, 255f));
+            w.Byte((byte)((byte)h.Kind | (h.Life < 0.5f ? 0x80 : 0)));
             n++;
         }
         w.PatchUShort(countPos, (ushort)n);
@@ -148,6 +163,7 @@ public sealed class CombatReplica
     private readonly Vector2[] _from = new Vector2[EnemyField.Capacity];
     private readonly Projectile[] _shots = new Projectile[ProjectilePool.Capacity];
     private readonly Drop[] _drops = new Drop[DropField.Capacity];
+    private readonly Hazard[] _hazards = new Hazard[HazardField.Capacity];
     private readonly Dictionary<ushort, Vector2> _previous = new(EnemyField.Capacity);
     private float _sinceSnapshot;
 
@@ -158,6 +174,7 @@ public sealed class CombatReplica
     public void Apply(ref ByteReader r, CombatWorld w, uint hostTick)
     {
         w.SetReplicaWheelAngle(r.Half());
+        w.SetReplicaMortar(r.Byte() / 255f);
 
         // Bisherige Anzeige-Positionen merken, damit neue Ziele weich angefahren werden.
         _previous.Clear();
@@ -181,6 +198,8 @@ public sealed class CombatReplica
                 Inspector = inspector,
                 SlowTimer = (flags & 4) != 0 ? 0.1f : 0f,
                 HitFlash = (flags & 8) != 0 ? 0.05f : 0f,
+                FrozenTimer = (flags & 16) != 0 ? 0.1f : 0f,
+                StunTimer = (flags & 32) != 0 ? 0.1f : 0f,
                 MaxHp = maxHp,
                 Hp = Math.Max(0.01f, hpFrac * maxHp),
                 Radius = inspector ? 1.3f : elite ? 0.8f : 0.45f,
@@ -210,6 +229,17 @@ public sealed class CombatReplica
             if (i < _drops.Length) _drops[i] = new Drop { Pos = pos, Kind = kind };
         }
         w.Drops.LoadReplica(_drops.AsSpan(0, Math.Min(drops, _drops.Length)));
+
+        int hazards = r.UShort();
+        for (int i = 0; i < hazards; i++)
+        {
+            var pos = r.Pos();
+            float radius = r.Byte() / 20f;
+            byte kb = r.Byte();
+            if (i < _hazards.Length)
+                _hazards[i] = new Hazard { Pos = pos, Radius = radius, Kind = (HazardKind)(kb & 0x7F), Life = (kb & 0x80) != 0 ? 0.3f : 1f };
+        }
+        w.Hazards.LoadReplica(_hazards.AsSpan(0, Math.Min(hazards, _hazards.Length)));
 
         _snapshotTick = hostTick;
         _sinceSnapshot = 0f;

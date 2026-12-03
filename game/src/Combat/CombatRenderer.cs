@@ -15,6 +15,10 @@ public partial class CombatRenderer : Node3D
     private static readonly Color EliteViolet = new(0.55f, 0.2f, 0.8f);
     private static readonly Color InspectorOrange = new(1f, 0.45f, 0.05f); // Ordnungsamt-Inspektor
     private static readonly Color SlowedBlue = new(0.65f, 0.85f, 1f);
+    private static readonly Color FrozenIce = new(0.75f, 0.97f, 1f);
+    private static readonly Color StunnedYellow = new(1f, 0.92f, 0.35f);
+    private static readonly Color OilBrown = new(0.22f, 0.16f, 0.05f);
+    private static readonly Color FireOrange = new(1f, 0.45f, 0.05f);
     private static readonly Color[] SprinkleColors =
     {
         new(1f, 0.3f, 0.5f), new(0.3f, 0.8f, 1f), new(1f, 0.9f, 0.2f), new(0.5f, 1f, 0.4f),
@@ -23,6 +27,7 @@ public partial class CombatRenderer : Node3D
     private MultiMesh _enemies = null!;
     private MultiMesh _projectiles = null!;
     private MultiMesh _drops = null!;
+    private MultiMesh _hazards = null!;
     private readonly MeshInstance3D[] _wheels = new MeshInstance3D[6];
     private float _time;
 
@@ -43,6 +48,7 @@ public partial class CombatRenderer : Node3D
         _enemies = AddMulti("Gegner", new CapsuleMesh { Radius = 0.45f, Height = 1.5f }, EnemyField.Capacity);
         _projectiles = AddMulti("Projektile", new SphereMesh { Radius = 0.3f, Height = 0.6f, RadialSegments = 8, Rings = 4 }, ProjectilePool.Capacity);
         _flying = AddMulti("Weggeflogen", new CapsuleMesh { Radius = 0.45f, Height = 1.5f }, MaxFlyers);
+        _hazards = AddMulti("Bodenflaechen", new CylinderMesh { TopRadius = 1f, BottomRadius = 1f, Height = 0.04f, RadialSegments = 12, Rings = 1 }, HazardField.Capacity);
         _drops = AddMulti("Drops", new BoxMesh { Size = new Vector3(0.5f, 0.5f, 0.5f) }, DropField.Capacity);
         for (int k = 0; k < _wheels.Length; k++)
         {
@@ -123,6 +129,8 @@ public partial class CombatRenderer : Node3D
             Color baseColor = e.Inspector ? InspectorOrange : e.Elite ? EliteViolet : GnomeRed;
             Color c = baseColor;
             if (e.SlowTimer > 0f) c = c.Lerp(SlowedBlue, 0.6f);
+            if (e.StunTimer > 0f) c = c.Lerp(StunnedYellow, 0.6f);
+            if (e.FrozenTimer > 0f) c = FrozenIce;
             if (e.HitFlash > 0f) c = Colors.White;
             _enemies.SetInstanceColor(i, c);
             _seenNext[e.Id] = (pos, s, baseColor);
@@ -158,6 +166,19 @@ public partial class CombatRenderer : Node3D
             _projectiles.SetInstanceColor(i, p.Kind == ProjectileKind.SoftServe ? new Color(1f, 0.95f, 0.88f) : SprinkleColors[i % SprinkleColors.Length]);
         }
         _projectiles.VisibleInstanceCount = shots.Length;
+
+        var hz = w.Hazards.Items;
+        for (int i = 0; i < hz.Length; i++)
+        {
+            ref readonly var h = ref hz[i];
+            bool fire = h.Kind == HazardKind.Fire;
+            float flicker = fire ? 1f + 0.15f * Mathf.Sin(_time * 20f + i) : 1f;
+            float fade = Mathf.Clamp(h.Life / 0.5f, 0.2f, 1f);
+            var basis = Basis.Identity.Scaled(new Vector3(h.Radius * flicker, fire ? 6f : 1f, h.Radius * flicker));
+            _hazards.SetInstanceTransform(i, new Transform3D(basis, new Vector3(h.Pos.X, fire ? 0.12f : 0.03f, h.Pos.Y)));
+            _hazards.SetInstanceColor(i, (fire ? FireOrange : OilBrown) * new Color(1f, 1f, 1f, fade));
+        }
+        _hazards.VisibleInstanceCount = hz.Length;
 
         var drops = w.Drops.Items;
         for (int i = 0; i < drops.Length; i++)

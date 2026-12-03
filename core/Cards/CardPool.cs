@@ -35,7 +35,22 @@ public sealed class CardPool
     public int IndexOf(string id) => Array.FindIndex(_cards, c => c.Id == id);
     public int TakenCount(int index) => _taken[index];
 
-    public bool IsAvailable(int index) => _cards[index].Kind == CardKind.Special || _taken[index] < _cards[index].MaxStacks;
+    public bool IsAvailable(int index) =>
+        (_cards[index].Kind == CardKind.Special || _taken[index] < _cards[index].MaxStacks) && RequirementsMet(index);
+
+    /// <summary>Alle Voraussetzungen erfüllt (z. B. Evolution: Waffe Stufe 5 + Passiv-Modul).</summary>
+    public bool RequirementsMet(int index)
+    {
+        foreach (string req in _cards[index].Requires)
+        {
+            int colon = req.IndexOf(':');
+            string id = colon < 0 ? req : req[..colon];
+            int need = colon < 0 ? 1 : int.Parse(req[(colon + 1)..], System.Globalization.CultureInfo.InvariantCulture);
+            int i = IndexOf(id);
+            if (i < 0 || _taken[i] < need) return false;
+        }
+        return true;
+    }
 
     /// <summary>
     /// Zieht bis zu drei verschiedene Karten. Mit <see cref="SpecialChance"/> ersetzt eine Sonderkarte die dritte.
@@ -44,8 +59,11 @@ public sealed class CardPool
     public int[] DrawOffer(DeterministicRandom rng)
     {
         var offer = new List<int>(OfferSize);
+        // Evolution zuerst: steht eine bereit, ist sie garantiert im Angebot (GDD 7.1).
+        int evolution = Enumerable.Range(0, _cards.Length).FirstOrDefault(i => _cards[i].Kind == CardKind.Evolution && IsAvailable(i), -1);
+        if (evolution >= 0) offer.Add(evolution);
         var candidates = Enumerable.Range(0, _cards.Length)
-            .Where(i => _cards[i].Kind != CardKind.Special && IsAvailable(i))
+            .Where(i => _cards[i].Kind is not CardKind.Special and not CardKind.Evolution && IsAvailable(i))
             .ToList();
         while (offer.Count < OfferSize && candidates.Count > 0)
         {
@@ -59,7 +77,7 @@ public sealed class CardPool
         {
             int special = specials[WeightedPick(specials, rng)];
             if (offer.Count < OfferSize) offer.Add(special);
-            else offer[^1] = special;
+            else if (evolution < 0 || offer.Count > 1) offer[^1] = special;
         }
         return offer.ToArray();
     }

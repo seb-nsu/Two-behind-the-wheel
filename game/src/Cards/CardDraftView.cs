@@ -16,6 +16,7 @@ public partial class CardDraftView : CanvasLayer
         new(0.95f, 0.8f, 0.1f),   // Kompromiss: gelb/schwarz
         new(0.35f, 0.85f, 0.4f),  // Duo: grün
         new(0.75f, 0.45f, 0.95f), // Sonderkarte: gold/lila
+        new(1f, 0.55f, 0.1f),     // Evolution: orange-gold
     };
     private static readonly Color P1 = new(1f, 0.35f, 0.4f);
     private static readonly Color P2 = new(0.35f, 0.7f, 1f);

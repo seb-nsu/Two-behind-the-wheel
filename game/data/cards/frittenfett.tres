@@ -6,7 +6,7 @@
 script = ExtResource("1_card")
 Id = "frittenfett"
 Kind = 1
-Effects = PackedStringArray("MoveSpeed:pct:0.35", "TurboDuration:pct:0.5", "SoftServeDamage:pct:0.5", "BrakePower:pct:-0.4")
+Effects = PackedStringArray("MoveSpeed:pct:0.35", "TurboDuration:pct:0.5", "SoftServeDamage:pct:0.5", "BrakePower:pct:-0.4", "OilTrail:flat:1")
 Special = 0
 MaxStacks = 1
 Weight = 1.0

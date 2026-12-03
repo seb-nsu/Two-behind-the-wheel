@@ -409,9 +409,10 @@ public partial class Main : Node3D
 
         _combatWatch.Restart();
         var snap = VehicleSnap(driver.Throttle);
-        _combat.Tick(snap, gunner.AimWorldXZ, gunner.Fire && !_draft.Active, dt);
+        _combat.Tick(snap, gunner.AimWorldXZ, gunner.Fire && !_draft.Active, dt, gunner.Special && !_draft.Active);
         _hookSystem.Tick(gunner.Hook && !_draft.Active, aim, dt);
-        _special.Tick(dt, _combat.Stats, _combat);
+        _special.Tick(dt, _combat.Stats, _combat, snap.Pos);
+        DrainBlasts();
         _director.Tick(dt, snap.Pos, _runRng, _combat.ArenaHalfExtent);
         _combat.Report.Seconds += dt;
         _combatWatch.Stop();
@@ -492,11 +493,37 @@ public partial class Main : Node3D
         _combat.Report.Swaps++;
     }
 
-    private void SpawnExplosion(Vector3 center, float r)
+    private void DrainBlasts()
+    {
+        foreach (var b in _combat.Blasts)
+        {
+            SpawnBlast(b.Pos, b.Radius, b.Kind);
+            if (_mode == SessionMode.Host) QueueBlastEvent(b);
+        }
+        _combat.Blasts.Clear();
+    }
+
+    private void SpawnBlast(System.Numerics.Vector2 p, float r, BlastKind kind)
+    {
+        Color c = kind switch
+        {
+            BlastKind.Mortar => new Color(1f, 0.97f, 0.85f, 0.85f),
+            BlastKind.GreaseFire => new Color(1f, 0.45f, 0.05f, 0.85f),
+            BlastKind.Speaker => new Color(1f, 0.9f, 0.2f, 0.6f),
+            BlastKind.Shatter => new Color(0.6f, 0.95f, 1f, 0.85f),
+            _ => new Color(1f, 1f, 1f, 0.7f),
+        };
+        SpawnExplosion(new Vector3(p.X, 0.3f, p.Y), r, c);
+        if (kind is BlastKind.Mortar or BlastKind.GreaseFire) _sfx.Play(SfxId.Explosion);
+    }
+
+    private void SpawnExplosion(Vector3 center, float r) => SpawnExplosion(center, r, new Color(1f, 1f, 1f, 0.7f));
+
+    private void SpawnExplosion(Vector3 center, float r, Color color)
     {
         var ring = new MeshInstance3D
         {
-            Mesh = new TorusMesh { InnerRadius = 0.85f, OuterRadius = 1f, Material = Greybox.Mat(new Color(1f, 1f, 1f, 0.7f), unshaded: true) },
+            Mesh = new TorusMesh { InnerRadius = 0.85f, OuterRadius = 1f, Material = Greybox.Mat(color, unshaded: true) },
         };
         AddChild(ring);
         ring.GlobalPosition = center with { Y = 0.3f };
@@ -550,6 +577,11 @@ public partial class Main : Node3D
             special = _special.FoodComa ? Loc.T("FOOD_COMA") : $"{Loc.T(SpecialName(_special.Running))} {_special.RunningTimeLeft:0.0} s";
         else if (_special.CardIndex >= 0 && _special.CardIndex < _pool.Count)
             special = (_special.WaitingForPartner || _special.RemoteWaiting) ? Loc.T("SPECIAL_WAIT") : Loc.F("SPECIAL_READY", Loc.T(_pool[_special.CardIndex].NameKey));
+        if (_combat.MortarMounted)
+        {
+            string mortar = Loc.F("HUD_MORTAR", _combat.MortarCharge >= 1f ? Loc.T("MORTAR_READY") : $"{_combat.MortarCharge * 100f:0} %");
+            special = special.Length > 0 ? special + "\n" + mortar : mortar;
+        }
         _hud.SetSpecial(special);
         _hud.SetNet(NetHudText());
 

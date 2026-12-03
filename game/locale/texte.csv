@@ -14,11 +14,11 @@ CARD_PANZERUNG_TEXT,+25 maximale HP,+25 max HP
 CARD_DRIFT_SCHARFSCHUETZE_NAME,Drift-Scharfschütze,Drift Sniper
 CARD_DRIFT_SCHARFSCHUETZE_TEXT,"Duo: +100 % Krit-Schaden, solange der Fahrer driftet. +10 % Krit-Chance",Duo: +100% crit damage while the driver drifts. +10% crit chance
 CARD_FRITTENFETT_NAME,Frittenfett-Einspritzung,Fryer-Oil Injection
-CARD_FRITTENFETT_TEXT,"Fahrer: +35 % Tempo, längerer Turbo. Schütze: +50 % Schaden. RISIKO: längerer Bremsweg","Driver: +35% speed, longer turbo. Gunner: +50% damage. RISK: longer braking distance"
+CARD_FRITTENFETT_TEXT,"Fahrer: +35 % Tempo, längerer Turbo. Schütze: +50 % Schaden. RISIKO: brennbare Ölspur, längerer Bremsweg","Driver: +35% speed, longer turbo. Gunner: +50% damage. RISK: flammable oil trail, longer braking distance"
 CARD_OFFENES_VERDECK_NAME,Offenes Verdeck,Open Roof
 CARD_OFFENES_VERDECK_TEXT,Schütze: +50 % Krit-Chance. RISIKO: +25 % Kollisionsschaden,Gunner: +50% crit chance. RISK: +25% collision damage
 CARD_KONDENSATOR_NAME,Überladener Kondensator,Overcharged Capacitor
-CARD_KONDENSATOR_TEXT,Streuselkanone lädt doppelt so schnell. RISIKO: 1 % Treibstoff pro Salve,Sprinkle cannon recharges twice as fast. RISK: 1% fuel per volley
+CARD_KONDENSATOR_TEXT,Sahne-Mörser lädt doppelt so schnell. RISIKO: 4 % Treibstoff pro Schuss,Cream mortar recharges twice as fast. RISK: 4% fuel per shot
 CARD_ZWEITER_TANK_NAME,Zweiter Tank,Second Tank
 CARD_ZWEITER_TANK_TEXT,Doppelte Reichweite. RISIKO: Streuselkanone muss für den Tank weichen,Double range. RISK: the sprinkle cannon makes room for the tank
 CARD_SCHWERER_UNTERBODEN_NAME,Schwerer Unterboden,Heavy Underbody
@@ -96,3 +96,32 @@ REPORT_KILLS,"Erledigt: {0} · Rammen {1} · Softeis {2} · Waffelrad {3} · Str
 REPORT_RUN,"Lieferungen {0}, verpasst {1} · Rollentausche {2} · Schaden eingesteckt {3}","Deliveries {0}, missed {1} · role swaps {2} · damage taken {3}"
 REPORT_DRAFT,"Kartenwahl: Teamgeist {0} · Kapitän {1} · Veto {2} · Sonderkarten gezündet {3}","Card picks: team spirit {0} · captain {1} · veto {2} · specials fired {3}"
 REPORT_TIME,"Zeit {0}:{1} · Level {2}","Time {0}:{1} · level {2}"
+CARD_TURBO_MODUL_NAME,Turbo-Modul,Turbo Module
+CARD_TURBO_MODUL_TEXT,"Passiv: +40 % Turbo-Dauer, +5 % Tempo. Mit Waffelrad Stufe 5: Evolution Flammenwaffel","Passive: +40% turbo duration, +5% speed. With waffle wheel level 5: evolves into Flame Waffle"
+CARD_KUEHLBOX_NAME,Kühlbox,Cooler Box
+CARD_KUEHLBOX_TEXT,"Passiv: Softeis verlangsamt 60 % länger, +10 % Feuerrate. Mit Softeis Stufe 5: Evolution Hirnfrost-Kanone","Passive: soft serve slows 60% longer, +10% fire rate. With soft serve level 5: evolves into Brain Freeze Cannon"
+CARD_SAHNE_MOERSER_NAME,Sahne-Mörser,Cream Mortar
+CARD_SAHNE_MOERSER_TEXT,"Sonderwaffe des Schützen: Y/Q schießt eine große Sahne-Explosion an die Zielstelle. Lädt 8 s","Gunner special weapon: Y/Q fires a big cream explosion at the aim point. Recharges in 8 s"
+CARD_MOERSER_STUFE_NAME,Sahne-Mörser +,Cream Mortar +
+CARD_MOERSER_STUFE_TEXT,"+30 % Mörser-Schaden, lädt 15 % schneller (bis Stufe 5)","+30% mortar damage, recharges 15% faster (up to level 5)"
+CARD_LAUTSPRECHER_NAME,Lautsprecher,Loudspeaker
+CARD_LAUTSPRECHER_TEXT,"Automatisch: Schockwelle im Takt der Bimmel, betäubt Gegner in 7 m für 1 s","Automatic: shockwave to the jingle's beat, stuns enemies within 7 m for 1 s"
+CARD_LAUTSPRECHER_STUFE_NAME,Lautsprecher +,Loudspeaker +
+CARD_LAUTSPRECHER_STUFE_TEXT,+40 % Schockwellen-Schaden (bis Stufe 5),+40% shockwave damage (up to level 5)
+CARD_FRONTSCHILD_NAME,Frontschild,Front Shield
+CARD_FRONTSCHILD_TEXT,"Passiv: +50 % Rammschaden, 30 % weniger Schaden beim Aufprall","Passive: +50% ram damage, 30% less impact damage"
+CARD_RAMMBOCK_NACHLADER_NAME,Rammbock-Nachlader,Battering Ram Reloader
+CARD_RAMMBOCK_NACHLADER_TEXT,"Duo: Alle 12 überfahrenen Gegner laden den Sahne-Mörser sofort nach","Duo: every 12 enemies run over instantly reload the cream mortar"
+CARD_GREIFHAKEN_KATAPULT_NAME,Greifhaken-Katapult,Grappling Catapult
+CARD_GREIFHAKEN_KATAPULT_TEXT,"Duo: Geschleuderte Objekte und Gegner explodieren mit doppeltem Radius","Duo: hurled objects and enemies explode with double radius"
+CARD_GEISTER_ABSCHLEPPER_NAME,Geister-Abschleppwagen,Ghost Tow Truck
+CARD_GEISTER_ABSCHLEPPER_TEXT,"Sonderkarte: Verhindert einmal das Wrack. 5 s unverwundbar mit doppeltem Tempo, repariert 40 %. Zündet von selbst","Special: prevents wrecking once. 5 s invulnerable at double speed, repairs 40%. Triggers by itself"
+CARD_FINANZAMT_LUFTSCHLAG_NAME,Finanzamt-Luftschlag,Tax Office Airstrike
+CARD_FINANZAMT_LUFTSCHLAG_TEXT,"Sonderkarte: Ein Kassenbon-Stempel trifft den stärksten Gegner (600 Schaden), es regnet XP. Beide gleichzeitig hupen!","Special: a giant receipt stamp hits the strongest enemy (600 damage), XP rains down. Both honk at once!"
+CARD_FLAMMENWAFFEL_NAME,EVOLUTION: Flammenwaffel,EVOLUTION: Flame Waffle
+CARD_FLAMMENWAFFEL_TEXT,"Waffelräder ziehen eine Feuerspur, +25 % Schaden. Feuer auf Öl: Fettbrand-Explosion","Waffle wheels leave a fire trail, +25% damage. Fire on oil: grease fire explosion"
+CARD_HIRNFROST_KANONE_NAME,EVOLUTION: Hirnfrost-Kanone,EVOLUTION: Brain Freeze Cannon
+CARD_HIRNFROST_KANONE_TEXT,"Softeis friert Gegner ein, +25 % Schaden. Rammen zersplittert Eingefrorene, Splitter treffen Umstehende","Soft serve freezes enemies, +25% damage. Ramming shatters frozen ones, shards hit bystanders"
+KIND_4,Waffen-Evolution,Weapon Evolution
+HUD_MORTAR,"Sahne-Mörser: {0} (Y/Q)","Cream mortar: {0} (Y/Q)"
+MORTAR_READY,BEREIT,READY

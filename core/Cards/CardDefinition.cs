@@ -16,6 +16,8 @@ public enum CardKind : byte
     Duo,
     /// <summary>Chaotische Sonderkarte (Gold/Lila): landet im Spezial-Slot, zündet mit Doppel-Hupe.</summary>
     Special,
+    /// <summary>Waffen-Evolution (GDD 7.1): erscheint garantiert, sobald Waffe auf Stufe 5 und Passiv-Modul vorhanden sind.</summary>
+    Evolution,
 }
 
 /// <summary>Wirkung einer Sonderkarte (GDD 7.3).</summary>
@@ -26,6 +28,10 @@ public enum SpecialEffect : byte
     HolyGrenade,
     /// <summary>Zuckerschock-Overdrive: 10 s unendlich Treibstoff, +80 % Feuerrate, doppeltes Tempo, danach 3 s Fresskoma.</summary>
     SugarRush,
+    /// <summary>Geister-Abschleppwagen: verhindert einmalig 0 HP, 5 s unverwundbar mit doppeltem Tempo, repariert 40 %. Zündet von selbst.</summary>
+    GhostTow,
+    /// <summary>Finanzamt-Luftschlag: Kassenbon-Stempel trifft den stärksten Gegner, es regnet XP.</summary>
+    TaxStrike,
 }
 
 /// <summary>Ein Wert, den eine Karte verändert.</summary>
@@ -69,6 +75,8 @@ public sealed record CardDefinition
     public int MaxStacks { get; init; } = 1;
     /// <summary>Relative Ziehwahrscheinlichkeit innerhalb ihres Typs.</summary>
     public float Weight { get; init; } = 1f;
+    /// <summary>Voraussetzungen: Karten-Ids, optional mit Mindestanzahl (<c>waffelrad_plus:4</c>). Erst dann wird die Karte angeboten.</summary>
+    public IReadOnlyList<string> Requires { get; init; } = Array.Empty<string>();
 
     public string NameKey => $"CARD_{Id.ToUpperInvariant()}_NAME";
     public string TextKey => $"CARD_{Id.ToUpperInvariant()}_TEXT";

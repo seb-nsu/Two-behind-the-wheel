@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="CardResource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/Cards/CardResource.cs" id="1_card"]
+
+[resource]
+script = ExtResource("1_card")
+Id = "frontschild"
+Kind = 0
+Effects = PackedStringArray("RamDamage:pct:0.5", "CollisionDamageTaken:pct:-0.3")
+Special = 0
+MaxStacks = 1
+Weight = 0.8
+Requires = PackedStringArray()

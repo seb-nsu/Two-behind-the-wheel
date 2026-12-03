@@ -8,5 +8,5 @@ Id = "softeis_stufe"
 Kind = 0
 Effects = PackedStringArray("SoftServeDamage:pct:0.25")
 Special = 0
-MaxStacks = 5
+MaxStacks = 4
 Weight = 1.0

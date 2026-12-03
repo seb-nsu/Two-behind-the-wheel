@@ -18,7 +18,7 @@ public readonly record struct VehicleSnapshot(
 /// Rammen, Kontaktschaden, Drops und Ressourcen. Deterministisch bei gleichem Seed und gleichen Eingaben,
 /// damit der Host sie später für beide Spieler rechnen kann.
 /// </summary>
-public sealed class CombatWorld
+public sealed partial class CombatWorld
 {
     // Softeis-Werfer (Dach, zielbar, Hauptwaffe): verlangsamt und schadet.
     public const float SoftServeInterval = 0.15f;
@@ -106,10 +106,11 @@ public sealed class CombatWorld
             Drops.Spawn(new Vector2(Rng.Range(-ArenaHalfExtent, ArenaHalfExtent), Rng.Range(-ArenaHalfExtent, ArenaHalfExtent)), DropKind.Fuel);
     }
 
-    public void Tick(in VehicleSnapshot v, Vector2 aimWorldXZ, bool fire, float dt)
+    public void Tick(in VehicleSnapshot v, Vector2 aimWorldXZ, bool fire, float dt, bool special = false)
     {
         Time += dt;
         RamHitsThisTick = 0;
+        _specialPressed = special;
         if (InvulnerableTime > 0f) InvulnerableTime = Math.Max(0f, InvulnerableTime - dt);
         Resources.SetMaxHp(Stats[StatId.MaxHp]);
         if (SpawningEnabled) SpawnToTarget(v.Pos);
@@ -118,7 +119,9 @@ public sealed class CombatWorld
         Enemies.RebuildGrid();
 
         FireWeapons(v, aimWorldXZ, fire, dt);
-        Projectiles.Update(Enemies, dt);
+        Projectiles.Update(Enemies, dt, 1f, ProjectilePool.SoftServeSlowSeconds * Stats[StatId.SoftServeSlowTime],
+            Stats[StatId.BrainFreeze] >= 0.5f ? BrainFreezeSeconds : 0f);
+        TickArsenal(v, aimWorldXZ, dt);
         Ram(v);
         BodyContact(v);
 
@@ -243,6 +246,7 @@ public sealed class CombatWorld
             if (e.RamCooldown > 0f) continue;
             e.RamCooldown = RamCooldown;
             float dmg = MathF.Max(0f, speed * RamDamagePerSpeed - RamDamageOffset) * (v.Drifting ? 1.25f : 1f) * Stats[StatId.RamDamage];
+            if (e.FrozenTimer > 0f) dmg = Shatter(i, dmg);
             Enemies.Damage(i, dmg, DamageSource.Ram);
             // Wer den Stoß überlebt, wehrt sich: Rammen ist nicht gratis.
             if (e.Hp > 0f && e.ContactCooldown <= 0f && !v.Invulnerable && !GodMode && InvulnerableTime <= 0f)
@@ -348,6 +352,7 @@ public sealed class CombatWorld
     {
         Resources.Kills++;
         Report.AddKill(d.Source);
+        if (d.Source == DamageSource.Ram) OnRamKill();
         if (d.Elite)
         {
             Drops.Spawn(d.Pos, DropKind.XpGold);

@@ -3,6 +3,7 @@ using Godot;
 using ZweiAmSteuer.Combat;
 using ZweiAmSteuer.Controls;
 using ZweiAmSteuer.Core.Cards;
+using ZweiAmSteuer.Core.Combat;
 using ZweiAmSteuer.Core.Input;
 using ZweiAmSteuer.Core.Net;
 using ZweiAmSteuer.Core.Vehicle;
@@ -121,6 +122,15 @@ public partial class Main
         _events.Pos(new System.Numerics.Vector2(center.X, center.Z));
         _events.Half(center.Y);
         _events.Half(r);
+        _eventCount++;
+    }
+
+    private void QueueBlastEvent(BlastEvent b)
+    {
+        _events.Byte((byte)NetEvent.Blast);
+        _events.Pos(b.Pos);
+        _events.Half(b.Radius);
+        _events.Byte((byte)b.Kind);
         _eventCount++;
     }
 
@@ -293,6 +303,11 @@ public partial class Main
                     var p = r.Pos();
                     float y = r.Half(), radius = r.Half();
                     SpawnExplosion(new Vector3(p.X, y, p.Y), radius);
+                    break;
+                case NetEvent.Blast:
+                    var bp = r.Pos();
+                    float br = r.Half();
+                    SpawnBlast(bp, br, (BlastKind)r.Byte());
                     break;
                 default:
                     return;
