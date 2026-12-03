@@ -1,0 +1,75 @@
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using ZweiAmSteuer.Core.Stats;
+
+namespace ZweiAmSteuer.Core.Cards;
+
+/// <summary>Kartentypen nach GDD 7.3 (Farbe in Klammern).</summary>
+public enum CardKind : byte
+{
+    /// <summary>Standard-Modul (Weiß/Blau): kein Nachteil, dafür schwächer, stapelbar.</summary>
+    Standard,
+    /// <summary>Kompromiss-Karte (Gelb/Schwarz): Machtspitze gegen taktisches Risiko.</summary>
+    Compromise,
+    /// <summary>Duo-Synergie (Grün): belohnt Zusammenspiel.</summary>
+    Duo,
+    /// <summary>Chaotische Sonderkarte (Gold/Lila): landet im Spezial-Slot, zündet mit Doppel-Hupe.</summary>
+    Special,
+}
+
+/// <summary>Wirkung einer Sonderkarte (GDD 7.3).</summary>
+public enum SpecialEffect : byte
+{
+    None,
+    /// <summary>Die Heilige Handgranate von Speedy Späti: 3 s unverwundbar, alle sichtbaren Gegner werden zu XP.</summary>
+    HolyGrenade,
+    /// <summary>Zuckerschock-Overdrive: 10 s unendlich Treibstoff, +80 % Feuerrate, doppeltes Tempo, danach 3 s Fresskoma.</summary>
+    SugarRush,
+}
+
+/// <summary>Ein Wert, den eine Karte verändert.</summary>
+public readonly record struct CardEffect(StatId Stat, StatModifierKind Kind, float Value)
+{
+    /// <summary>
+    /// Liest die Kurzform aus den <c>.tres</c>-Dateien: <c>Stat:art:wert</c>, z. B. <c>MoveSpeed:pct:0.35</c>.
+    /// Arten: <c>flat</c> (addieren), <c>pct</c> (Prozent, summiert), <c>mul</c> (Prozent, multipliziert).
+    /// </summary>
+    public static CardEffect Parse(string text)
+    {
+        var parts = text.Split(':', StringSplitOptions.TrimEntries);
+        if (parts.Length != 3) throw new FormatException($"Karten-Effekt '{text}': erwartet Stat:art:wert");
+        if (!Enum.TryParse<StatId>(parts[0], out var stat)) throw new FormatException($"Unbekannter Wert '{parts[0]}' in '{text}'");
+        var kind = parts[1] switch
+        {
+            "flat" => StatModifierKind.Flat,
+            "pct" => StatModifierKind.PercentAdditive,
+            "mul" => StatModifierKind.PercentMultiplicative,
+            _ => throw new FormatException($"Unbekannte Art '{parts[1]}' in '{text}' (flat, pct, mul)"),
+        };
+        float value = float.Parse(parts[2], NumberStyles.Float, CultureInfo.InvariantCulture);
+        return new CardEffect(stat, kind, value);
+    }
+
+    public override string ToString() =>
+        $"{Stat}:{Kind switch { StatModifierKind.Flat => "flat", StatModifierKind.PercentAdditive => "pct", _ => "mul" }}:{Value.ToString(CultureInfo.InvariantCulture)}";
+}
+
+/// <summary>
+/// Eine Karte ohne Godot (im Spiel aus <c>res://data/cards/*.tres</c> geladen).
+/// Texte stehen nicht hier, sondern unter <see cref="NameKey"/>/<see cref="TextKey"/> in <c>locale/texte.csv</c> (DE/EN).
+/// </summary>
+public sealed record CardDefinition
+{
+    public required string Id { get; init; }
+    public CardKind Kind { get; init; }
+    public IReadOnlyList<CardEffect> Effects { get; init; } = Array.Empty<CardEffect>();
+    public SpecialEffect Special { get; init; }
+    /// <summary>Wie oft die Karte genommen werden kann (Standard-Module: Stufen, sonst 1).</summary>
+    public int MaxStacks { get; init; } = 1;
+    /// <summary>Relative Ziehwahrscheinlichkeit innerhalb ihres Typs.</summary>
+    public float Weight { get; init; } = 1f;
+
+    public string NameKey => $"CARD_{Id.ToUpperInvariant()}_NAME";
+    public string TextKey => $"CARD_{Id.ToUpperInvariant()}_TEXT";
+}

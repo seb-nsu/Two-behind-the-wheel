@@ -16,6 +16,11 @@ public partial class BreakableProp : StaticBody3D
 
     /// <summary>Ein explosives Prop ist zerbrochen (Rammen, Druckwelle). Der Kampf macht daraus Flächenschaden.</summary>
     public static event System.Action<Vector3>? Exploded;
+    /// <summary>Prop ist weg (zerbrochen oder vom Haken gepackt). Der Netz-Host meldet das dem Gast.</summary>
+    public static event System.Action<BreakableProp>? Removed;
+
+    /// <summary>Feste Nummer aus dem Arena-Aufbau (gleich auf Host und Gast, gleicher Seed).</summary>
+    public int PropId { get; set; } = -1;
     private const int MaxDebris = 80; // GDD 15.1: max. 80 dynamische Props
 
     private static int s_activeDebris;
@@ -26,6 +31,8 @@ public partial class BreakableProp : StaticBody3D
     [Export] public bool Explosive { get; set; }
 
     public bool IsBroken { get; private set; }
+    /// <summary>Gast: Fass nur optisch zerlegen, die Explosion rechnet der Host.</summary>
+    public bool SuppressExplosion { get; set; }
 
     public static BreakableProp Create(CollisionTier tier, Vector3 size, Color color, bool cylinder = false, bool explosive = false)
     {
@@ -64,7 +71,8 @@ public partial class BreakableProp : StaticBody3D
         if (IsBroken || Tier == CollisionTier.Heavy) return;
         IsBroken = true;
         SpawnDebris(push);
-        if (Explosive) Exploded?.Invoke(GlobalPosition);
+        if (Explosive && !SuppressExplosion) Exploded?.Invoke(GlobalPosition);
+        Removed?.Invoke(this);
         QueueFree();
     }
 
@@ -73,6 +81,7 @@ public partial class BreakableProp : StaticBody3D
     {
         if (IsBroken) return;
         IsBroken = true;
+        Removed?.Invoke(this);
         QueueFree();
     }
 

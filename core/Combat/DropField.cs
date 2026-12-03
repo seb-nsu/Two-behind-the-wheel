@@ -96,4 +96,11 @@ public sealed class DropField
             if (d.Attracted) d.Pos += to / dist * MathF.Min(dist, AttractSpeed * dt);
         }
     }
+
+    /// <summary>Gast: Drops aus einem Host-Snapshot übernehmen (nur zur Anzeige).</summary>
+    public void LoadReplica(ReadOnlySpan<Drop> drops)
+    {
+        Count = Math.Min(drops.Length, Capacity);
+        drops[..Count].CopyTo(_items);
+    }
 }

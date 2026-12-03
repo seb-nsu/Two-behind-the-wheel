@@ -2,6 +2,7 @@ using System;
 using Godot;
 using ZweiAmSteuer.Core.Events;
 using ZweiAmSteuer.Core.Input;
+using ZweiAmSteuer.Core.Net;
 using ZweiAmSteuer.Core.Vehicle;
 using ZweiAmSteuer.Core.World;
 using ZweiAmSteuer.World;
@@ -140,32 +141,15 @@ public partial class VehicleController : CharacterBody3D
         AddChild(_swapIcon);
     }
 
-    /// <summary>Ein Physik-Tick. <paramref name="aimWorld"/> ist der Zielpunkt des Schützen.</summary>
-    public void Simulate(in DriverControls driver, Vector3 aimWorld, float dt)
+    /// <summary>
+    /// Ein Physik-Tick. <paramref name="aimWorld"/> ist der Zielpunkt des Schützen. <paramref name="timeScale"/> &lt; 1
+    /// ist die Bullet-Time der Kartenwahl (<paramref name="dt"/> ist dann schon skaliert).
+    /// </summary>
+    public void Simulate(in DriverControls driver, Vector3 aimWorld, float dt, float timeScale = 1f)
     {
         _lastSteer = driver.Steer;
-        bool grounded = IsOnFloor() && !RoofJump.IsJumping;
-        Airborne = !IsOnFloor();
-
-        _model.Step(driver, dt, grounded);
+        Move(driver, dt, timeScale);
         RoofJump.Update(dt);
-
-        // Mittlere Hindernisse im Drift, Turbo oder Sprung durchbrechen statt anstoßen.
-        bool passMedium = ImpactRules.PassesThrough(CollisionTier.Medium, _model.IsDrifting, _model.IsTurbo, RoofJump.IsJumping);
-        SetCollisionMaskValue(4, !passMedium);
-
-        if (IsOnFloor() && _verticalVelocity <= 0f) _verticalVelocity = -1f;
-        else _verticalVelocity -= Gravity * dt;
-
-        var v = _model.Velocity;
-        Velocity = new Vector3(v.X, _verticalVelocity, v.Y);
-        Rotation = new Vector3(0, _model.Heading, 0);
-        MoveAndSlide();
-        HandleSlideCollisions();
-
-        _verticalVelocity = Velocity.Y;
-        _model.Velocity = new System.Numerics.Vector2(Velocity.X, Velocity.Z);
-
         HandleSensor();
         UpdateVisual(aimWorld, dt);
         if (_hornCooldown > 0f) _hornCooldown -= dt;
@@ -174,6 +158,77 @@ public partial class VehicleController : CharacterBody3D
             _hornCooldown = 0.5f;
             GD.Print("Bimmel-bimmel! (Hupe, Platzhalter-SFX)");
         }
+    }
+
+    /// <summary>Nur die Bewegung (Fahrmodell, Schwerkraft, MoveAndSlide, Kollision). Ohne Sensor und Anzeige.</summary>
+    private void Move(in DriverControls driver, float dt, float timeScale)
+    {
+        bool grounded = IsOnFloor() && !RoofJump.IsJumping;
+        Airborne = !IsOnFloor();
+
+        _model.Step(driver, dt, grounded);
+
+        // Mittlere Hindernisse im Drift, Turbo oder Sprung durchbrechen statt anstoßen.
+        bool passMedium = ImpactRules.PassesThrough(CollisionTier.Medium, _model.IsDrifting, _model.IsTurbo, RoofJump.IsJumping);
+        SetCollisionMaskValue(4, !passMedium);
+
+        if (IsOnFloor() && _verticalVelocity <= 0f) _verticalVelocity = -1f;
+        else _verticalVelocity -= Gravity * dt;
+
+        // MoveAndSlide rechnet mit dem echten Physik-Takt; Zeitlupe über die Geschwindigkeit.
+        float k = Mathf.Max(0.01f, timeScale);
+        var v = _model.Velocity;
+        Velocity = new Vector3(v.X, _verticalVelocity, v.Y) * k;
+        Rotation = new Vector3(0, _model.Heading, 0);
+        MoveAndSlide();
+        Velocity /= k;
+        HandleSlideCollisions();
+
+        _verticalVelocity = Velocity.Y;
+        _model.Velocity = new System.Numerics.Vector2(Velocity.X, Velocity.Z);
+    }
+
+    // ---------- Netz (Aufgaben 1.13/1.14) ----------
+
+    /// <summary>Host: Zustand für den Snapshot.</summary>
+    public VehicleNetState CaptureNetState(System.Numerics.Vector2 aim)
+    {
+        var p = GlobalPosition;
+        var s = VehicleNetState.From(new System.Numerics.Vector3(p.X, p.Y, p.Z), _verticalVelocity, _model.Capture());
+        s.Airborne = Airborne;
+        s.RoofJumpState = (byte)RoofJump.State;
+        s.RoofJumpRequester = (byte)(RoofJump.Requester is { } r ? (int)r + 1 : 0);
+        s.RoofJumpTime = RoofJump.JumpTime;
+        s.RoofJumpCooldown = RoofJump.CooldownLeft;
+        s.Aim = aim;
+        return s;
+    }
+
+    /// <summary>Gast: Fahrzeug hart auf einen Host-Zustand setzen (vor dem Nachrechnen).</summary>
+    public void ApplyNetState(in VehicleNetState s)
+    {
+        GlobalPosition = new Vector3(s.Position.X, s.Position.Y, s.Position.Z);
+        _model.Restore(s.ModelState);
+        _verticalVelocity = s.VerticalVelocity;
+        Airborne = s.Airborne;
+        Rotation = new Vector3(0, _model.Heading, 0);
+        RoofJump.LoadReplica((RoofJumpState)s.RoofJumpState, s.RoofJumpRequester == 0 ? null : (SeatRole)(s.RoofJumpRequester - 1), s.RoofJumpTime, s.RoofJumpCooldown);
+    }
+
+    /// <summary>Gast: einen Tick vorhersagen oder nachrechnen. Keine Ereignisse, keine Props zerlegen (macht der Host).</summary>
+    public void PredictStep(in DriverControls driver, float dt, float timeScale)
+    {
+        _lastSteer = driver.Steer;
+        _model.SuppressEvents = true;
+        Move(driver, dt, timeScale);
+        _model.SuppressEvents = false;
+    }
+
+    /// <summary>Gast: Anzeige aktualisieren (Turm, Funken, Neigung) mit optischem Versatz der Vorhersage-Glättung.</summary>
+    public void RefreshVisual(Vector3 aimWorld, float dt, Vector3 smoothing)
+    {
+        _visual.Position = new Vector3(0, BodySize.Y / 2f, 0) + smoothing;
+        UpdateVisual(aimWorld, dt);
     }
 
     private void HandleSlideCollisions()

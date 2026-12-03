@@ -1,0 +1,299 @@
+using System.Linq;
+using Godot;
+using ZweiAmSteuer.Core.Cards;
+using ZweiAmSteuer.Core.Input;
+using ZweiAmSteuer.Core.Run;
+using ZweiAmSteuer.Core.Stats;
+using ZweiAmSteuer.Net;
+using ZweiAmSteuer.UI;
+
+namespace ZweiAmSteuer.Boot;
+
+/// <summary>Automatische Testläufe: Smoke-Test (CI), Benchmark (1.11), Netz-Smoke-Test mit zwei Prozessen (1.15).</summary>
+public partial class Main
+{
+    /// <summary>
+    /// Fahrskript für den headless Smoke-Test: Gas durch einen Zaun, Drift mit Turbo, Dachsprung mit
+    /// Bestätigung durch Spieler 2 (Rollentausch), Fahrt in eine Katapult-Zone; dabei laufen Gegner, Waffen und Drops mit.
+    /// Woche 3: Kartenwahl mit Teamgeist, Sonderkarte mit Doppel-Hupe, Lieferstopp mit Rollentausch, Texte DE/EN.
+    /// Prüft außerdem Core-Bibliothek und 60-Hz-Takt.
+    /// </summary>
+    private sealed class SmokeScript
+    {
+        private const uint End = 760;
+        private readonly Main _main;
+        private Vector3 _start;
+        private bool _turboOk, _jumpOk, _swapOk, _launchOk, _movedOk;
+        private bool _draftOpened, _teamSpiritOk, _grenadeOk, _stopSwapOk;
+        private int _driverBeforeStop;
+        private float _maxDistance;
+
+        private readonly string? _captureDir;
+
+        public SmokeScript(Main main)
+        {
+            _main = main;
+            // Optional: --capture=<Ordner> speichert Bildschirmfotos (nur mit Grafik, nicht headless).
+            string? arg = OS.GetCmdlineUserArgs().FirstOrDefault(a => a.StartsWith("--capture="));
+            _captureDir = arg?.Substring("--capture=".Length);
+        }
+
+        public void Fill(uint t, PlayerInputPacket[] packets)
+        {
+            var p1 = new PlayerInputPacket { Tick = t };
+            var p2 = new PlayerInputPacket { Tick = t };
+            if (t == 1) _start = _main.Vehicle.GlobalPosition;
+
+            if (t < 180) p1.Primary = 1f;
+            else if (t < 290) { p1.Primary = 1f; p1.StickLeft = new System.Numerics.Vector2(0.7f, 0f); p1.Buttons |= InputButtons.Drift; }
+            else if (t < 330) p1.Primary = 1f;
+            else if (t < 335) { p1.Primary = 1f; p1.Buttons |= InputButtons.Swap; }
+            else if (t >= 340 && t < 345) { p1.Primary = 1f; p2.Buttons |= InputButtons.Swap; }
+            else if (t < 400) p1.Primary = 1f;
+            else if (t == 420) _main.Vehicle.Teleport(new Vector3(0f, 0.1f, -150f), 0f, 18f);
+            if (t >= 400) p2.Primary = 1f; // Spieler 2 fährt jetzt
+            if (t is >= 120 and < 130) p2.Secondary = 1f; // Schütze packt ein Fass (Soft-Lock) und schleudert es
+            if (t == 465) { p1.Buttons |= InputButtons.Drift; p2.Buttons |= InputButtons.Drift; } // beide wählen Karte 1
+            if (t == 490) p1.Buttons |= InputButtons.Horn;
+            if (t == 492) p2.Buttons |= InputButtons.Horn; // Doppel-Hupe zündet die Sonderkarte
+
+            packets[0] = p1;
+            packets[1] = p2;
+        }
+
+        public void Check(uint t)
+        {
+            var v = _main.Vehicle;
+            if (t % 60 == 0)
+                GD.Print($"  t={t} pos={v.GlobalPosition.Round()} tempo={v.Model.Speed * 3.6f:0} km/h drift={v.Model.IsDrifting} turbo={v.Model.IsTurbo} sprung={v.RoofJump.State}");
+            if (_captureDir != null && t is 150 or 250 or 300 or 360 or 470 or 520)
+                _main.GetViewport().GetTexture().GetImage().SavePng($"{_captureDir}/smoke_{t:000}.png");
+            if (t is >= 292 and <= 300 && v.Model.IsTurbo) _turboOk = true;
+            if (t is >= 341 and <= 345 && v.RoofJump.IsJumping) _jumpOk = true;
+            if (t < 420) _maxDistance = Mathf.Max(_maxDistance, (v.GlobalPosition - _start).Length());
+            if (t == 400)
+            {
+                _swapOk = _main.Seats.DriverPeer == PeerTwo;
+                _movedOk = _maxDistance > 30f;
+            }
+            if (t > 420 && v.Launches > 0) _launchOk = true;
+
+            var m = _main;
+            if (t == 450) m._combat.Resources.AddXp(m._combat.Resources.XpToNext); // Level-up erzwingen
+            if (t is > 450 and < 465 && m._draft.Active) _draftOpened = true;
+            if (t == 470) _teamSpiritOk = !m._draft.Active && m._draft.LastResolution == DraftResolution.TeamSpirit && m._pool.Cards.Where((c, i) => m._pool.TakenCount(i) > 0).Any();
+            if (t == 480)
+            {
+                int grenade = Enumerable.Range(0, m._pool.Count).First(i => m._pool[i].Special == SpecialEffect.HolyGrenade);
+                m._special.Load(grenade, SpecialEffect.HolyGrenade);
+            }
+            if (t == 495) _grenadeOk = m._special.Running == SpecialEffect.HolyGrenade && m._combat.InvulnerableTime > 0f;
+            if (t == 600)
+            {
+                var pos = new System.Numerics.Vector2(v.GlobalPosition.X, v.GlobalPosition.Z);
+                m._director.SkipAhead(170f, pos, m._runRng, m._combat.ArenaHalfExtent); // Lieferstopp 1 öffnet bei 2:45
+            }
+            if (t == 605)
+            {
+                _driverBeforeStop = m._seats.DriverPeer;
+                v.Teleport(new Vector3(m._director.ZonePos.X, 0.3f, m._director.ZonePos.Y), 0f, 0f);
+            }
+            if (t == 700) _stopSwapOk = m._director.Phase == StopPhase.Open && m._director.SwappedThisStop && m._seats.DriverPeer != _driverBeforeStop;
+            if (t < End) return;
+
+            var stat = new ModifiableStat(10f);
+            stat.AddModifier(new StatModifier(StatModifierKind.PercentAdditive, 1f, "smoke"));
+            bool coreOk = Mathf.IsEqualApprox(stat.Value, 20f);
+            // GDD 15.1: fester 60-Hz-Takt. Godot-Standard, steht daher nicht in project.godot.
+            bool tickOk = Engine.PhysicsTicksPerSecond == 60;
+
+            var combat = _main._combat;
+            bool smashOk = v.PropsBroken > 0;
+            bool ramOk = combat.TotalRamHits > 0;
+            bool hookOk = _main._hookSystem.Throws > 0;
+            bool killOk = combat.Resources.Kills > 0 && combat.Resources.Xp + combat.Resources.Level > 1;
+            bool cardsOk = _main._pool.Count == 15;
+            string de = Loc.T("LANGUAGE");
+            Loc.Toggle();
+            string en = Loc.T("LANGUAGE");
+            Loc.Toggle();
+            bool textOk = Loc.Loaded && de != en;
+            bool timerOk = _main._director.Time > 170f && _main._director.TimeLeft < RunDirector.RunLength;
+            bool week3 = cardsOk && _draftOpened && _teamSpiritOk && _grenadeOk && _stopSwapOk && textOk && timerOk;
+            bool ok = coreOk && tickOk && _turboOk && _jumpOk && _swapOk && _launchOk && _movedOk && smashOk && ramOk && killOk && hookOk && week3;
+            string report = $"core={coreOk} takt60={tickOk} turbo={_turboOk} dachsprung={_jumpOk} tausch={_swapOk} " +
+                            $"katapult={_launchOk} gefahren={_movedOk} zerlegt={v.PropsBroken} gerammt={combat.TotalRamHits} " +
+                            $"haken-wurf={hookOk} erledigt={combat.Resources.Kills} level={combat.Resources.Level} hp={combat.Resources.Hp:0} gegner={combat.Enemies.Count} " +
+                            $"karten={cardsOk} kartenwahl={_draftOpened} teamgeist={_teamSpiritOk} handgranate={_grenadeOk} lieferstopp-tausch={_stopSwapOk} " +
+                            $"texte-de-en={textOk} timer={timerOk}";
+            if (ok) GD.Print($"SMOKE-TEST OK: {t} Physik-Frames. {report}");
+            else GD.PrintErr($"SMOKE-TEST FEHLER: {report}");
+            _main.GetTree().Quit(ok ? 0 : 1);
+        }
+    }
+
+    /// <summary>
+    /// Performance-Messung (Aufgabe 1.11): <c>--benchmark</c> hält 300 Gegner, das Fahrzeug fährt Kreise und schießt,
+    /// nach 20 s wird die Kampf-Rechenzeit pro Tick und die Bildrate ausgegeben.
+    /// </summary>
+    private sealed class Benchmark
+    {
+        private const uint Warmup = 120;
+        private const uint End = Warmup + 1200;
+        private readonly Main _main;
+        private readonly System.Collections.Generic.List<double> _samples = new();
+        private double _fpsSum;
+        private double _physicsSum;
+        private double _physicsMax;
+        private int _fpsCount;
+        private int _minEnemies = int.MaxValue;
+
+        public Benchmark(Main main) => _main = main;
+
+        public void Fill(uint t, PlayerInputPacket[] packets)
+        {
+            packets[0] = new PlayerInputPacket { Tick = t, Primary = 0.8f, StickLeft = new System.Numerics.Vector2(0.45f, 0f) };
+            packets[1] = new PlayerInputPacket { Tick = t, Primary = 1f };
+        }
+
+        public void Record(double ms)
+        {
+            if (_main._tick <= Warmup) return;
+            _samples.Add(ms);
+            _minEnemies = System.Math.Min(_minEnemies, _main._combat.Enemies.Count);
+            _fpsSum += Engine.GetFramesPerSecond();
+            // Ganzer Physik-Frame (Engine-Physik plus alle _PhysicsProcess), zum Vergleich Godot-Physik gegen Jolt.
+            double phys = Performance.GetMonitor(Performance.Monitor.TimePhysicsProcess) * 1000.0;
+            _physicsSum += phys;
+            _physicsMax = System.Math.Max(_physicsMax, phys);
+            _fpsCount++;
+        }
+
+        public void Check(uint t)
+        {
+            string? cap = OS.GetCmdlineUserArgs().FirstOrDefault(a => a.StartsWith("--capture="))?.Substring("--capture=".Length);
+            if (cap != null && t is 400 or 900)
+                _main.GetViewport().GetTexture().GetImage().SavePng($"{cap}/bench_{t}.png");
+            if (t < End) return;
+            _samples.Sort();
+            double avg = _samples.Average();
+            double p99 = _samples[(int)(_samples.Count * 0.99)];
+            double max = _samples[^1];
+            GD.Print($"BENCHMARK: {_samples.Count} Ticks, Gegner min {_minEnemies}, Kampf-Tick Ø {avg:0.000} ms, " +
+                     $"p99 {p99:0.000} ms, max {max:0.000} ms, Physik-Frame Ø {_physicsSum / System.Math.Max(1, _fpsCount):0.000} ms " +
+                     $"(max {_physicsMax:0.00} ms, {ProjectSettings.GetSetting("physics/3d/physics_engine")}), FPS Ø {_fpsSum / System.Math.Max(1, _fpsCount):0}");
+            _main.GetTree().Quit(0);
+        }
+    }
+
+    /// <summary>
+    /// Netz-Smoke-Test (Aufgaben 1.13–1.15) mit zwei Prozessen über ENet auf localhost:
+    /// <c>godot --headless --path game -- --net-smoke-host --host --port=24690</c> und
+    /// <c>godot --headless --path game -- --net-smoke-guest --join=127.0.0.1 --port=24690</c>, optional mit
+    /// <c>--net-latency=100</c>. Ablauf: Host fährt, Gast schießt; Gast fragt Tausch an, Host bestätigt; Gast fährt
+    /// (Vorhersage); erzwungenes Level-up, beide wählen dieselbe Karte (Teamgeist über das Netz).
+    /// Jeder Prozess prüft seine Seite und endet mit 0 (OK) oder 1.
+    /// </summary>
+    private sealed class NetSmoke
+    {
+        private const uint End = 560;
+        private const uint LobbyTimeoutTicks = 60 * 40;
+        private readonly Main _main;
+        private readonly bool _host;
+        private static uint s_lobbyTicks;
+        private bool _finished;
+        private bool _sawGuestDriver, _sawDraft, _teamSpirit;
+        private Vector3 _posAtGuestStart;
+        private float _guestDriveDistance;
+        private int _maxReceived;
+
+        private NetSmoke(Main main, bool host)
+        {
+            _main = main;
+            _host = host;
+        }
+
+        public static NetSmoke? Create(Main main, string[] args)
+        {
+            if (args.Contains("--net-smoke-host")) return new NetSmoke(main, true);
+            if (args.Contains("--net-smoke-guest")) return new NetSmoke(main, false);
+            return null;
+        }
+
+        /// <summary>Vor dem Handshake (lokaler Modus): Gast verbindet erneut, falls der Host noch nicht lauscht.</summary>
+        public void Lobby(uint tick)
+        {
+            if (_main._mode != SessionMode.Local) return;
+            s_lobbyTicks++;
+            if (!_host && NetSession.Transport == null && s_lobbyTicks % 60 == 0)
+                NetSession.JoinEnet(JoinAddress(), PortArg());
+            if (s_lobbyTicks > LobbyTimeoutTicks) Finish("keine Verbindung");
+        }
+
+        private static int PortArg()
+        {
+            string? a = OS.GetCmdlineUserArgs().FirstOrDefault(x => x.StartsWith("--port="));
+            return a != null && int.TryParse(a["--port=".Length..], out int p) ? p : EnetTransport.DefaultPort;
+        }
+
+        public PlayerInputPacket Local(uint t)
+        {
+            var p = new PlayerInputPacket { Tick = t };
+            if (_host)
+            {
+                if (t < 120) p.Primary = 1f;                            // Host fährt
+                if (t is >= 170 and < 174) p.Buttons |= InputButtons.Swap; // bestätigt den Tausch
+                if (t >= 230) p.Primary = 1f;                           // jetzt Schütze: feuern
+                if (t == 470) p.Buttons |= InputButtons.Drift;          // Karte 1 wählen
+            }
+            else
+            {
+                if (t < 120) p.Primary = 1f;                            // Gast schießt
+                if (t is >= 140 and < 144) p.Buttons |= InputButtons.Swap; // fragt Tausch an
+                if (t is >= 230 and < 430) { p.Primary = 1f; p.StickLeft = new System.Numerics.Vector2(0.3f, 0f); } // Gast fährt
+                if (t == 470) p.Buttons |= InputButtons.Drift;          // Karte 1 wählen
+            }
+            p.AimWorldXZ = new System.Numerics.Vector2(_main._vehicle.GlobalPosition.X + 8f, _main._vehicle.GlobalPosition.Z);
+            return p;
+        }
+
+        public void Check(uint t)
+        {
+            if (_finished || _main._mode == SessionMode.Local) return;
+            var m = _main;
+            if (m._seats.DriverPeer == PeerTwo)
+            {
+                if (!_sawGuestDriver) _posAtGuestStart = m._vehicle.GlobalPosition;
+                _sawGuestDriver = true;
+                _guestDriveDistance = Mathf.Max(_guestDriveDistance, (m._vehicle.GlobalPosition - _posAtGuestStart).Length());
+            }
+            if (m._draft.Active) _sawDraft = true;
+            if (m._draft.Round > 0 && m._draft.LastResolution == DraftResolution.TeamSpirit) _teamSpirit = true;
+            _maxReceived = System.Math.Max(_maxReceived, _host ? m._remote.Received : m._snapshotsReceived);
+            if (_host && t == 440) m._combat.Resources.AddXp(m._combat.Resources.XpToNext); // Level-up erzwingen
+            if (t % 60 == 0)
+                GD.Print($"  [{(_host ? "Host" : "Gast")}] t={t} fahrer=P{m._seats.DriverPeer} pos={m._vehicle.GlobalPosition.Round()} " +
+                         $"empfangen={_maxReceived} kartenwahl={m._draft.Active} {m.NetHudText().Replace('\n', ' ')}");
+            if (t >= End) Finish("Ende");
+        }
+
+        /// <summary>Auswerten und beenden (am Ende oder wenn die Gegenseite schon fertig ist).</summary>
+        public void Finish(string why)
+        {
+            if (_finished) return;
+            _finished = true;
+            var m = _main;
+            bool receivedOk = _maxReceived > (_host ? 250 : 120);
+            bool drove = _sawGuestDriver && _guestDriveDistance > 10f;
+            bool predictionOk = _host || m._correctionAvg < 1.0f;
+            bool ok = receivedOk && drove && _sawDraft && _teamSpirit && predictionOk;
+            string report = $"[{(_host ? "Host" : "Gast")}] grund={why} empfangen={_maxReceived} gast-faehrt={_sawGuestDriver} " +
+                            $"strecke-gast={_guestDriveDistance:0.0} m kartenwahl={_sawDraft} teamgeist={_teamSpirit} " +
+                            $"korrektur-schnitt={m._correctionAvg:0.000} m rewind={m._lag.Compensated}";
+            if (ok) GD.Print($"NET-SMOKE OK {report}");
+            else GD.PrintErr($"NET-SMOKE FEHLER {report}");
+            NetSession.Close(silent: true);
+            m.GetTree().Quit(ok ? 0 : 1);
+        }
+    }
+}

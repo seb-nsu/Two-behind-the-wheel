@@ -26,7 +26,7 @@ public enum InputButtons : ushort
 
 /// <summary>
 /// Neutrales Eingabepaket eines Spielers pro Physik-Tick (GDD 15.2).
-/// Wird schon lokal benutzt, damit der Online-Koop in Woche 3 dieselbe Strecke nimmt:
+/// Lokal wie online dieselbe Strecke:
 /// Gerät → Paket → (Netz) → Host ordnet Peer dem Fahrer- oder Schützen-Sitz zu.
 /// <para><see cref="Primary"/> ist der rechte Trigger bzw. linke Maustaste, <see cref="Secondary"/>
 /// der linke Trigger bzw. rechte Maustaste. Fahrer: Gas/Bremse. Schütze: Feuern/Greifhaken.</para>
@@ -43,6 +43,8 @@ public struct PlayerInputPacket : IEquatable<PlayerInputPacket>
     /// <summary>Zielpunkt des Schützen auf der Zielebene (Welt X/Z).</summary>
     public Vector2 AimWorldXZ;
     public InputButtons Buttons;
+    /// <summary>Host-Tick, den der Spieler beim Zielen gesehen hat (Gast: verzögerte Anzeige). Für die 150-ms-Rewind-Toleranz.</summary>
+    public uint ViewTick;
 
     public readonly bool Has(InputButtons b) => (Buttons & b) == b;
 
@@ -53,7 +55,7 @@ public struct PlayerInputPacket : IEquatable<PlayerInputPacket>
         BinaryPrimitives.WriteUInt32LittleEndian(dst, Tick);
         BinaryPrimitives.WriteInt16LittleEndian(dst[4..], QuantizeSigned(StickLeft.X));
         BinaryPrimitives.WriteInt16LittleEndian(dst[6..], QuantizeSigned(StickLeft.Y));
-        BinaryPrimitives.WriteSingleLittleEndian(dst[8..], 0f); // reserviert (z. B. Stick rechts)
+        BinaryPrimitives.WriteUInt32LittleEndian(dst[8..], ViewTick);
         BinaryPrimitives.WriteUInt16LittleEndian(dst[12..], QuantizeUnsigned(Primary));
         BinaryPrimitives.WriteUInt16LittleEndian(dst[14..], QuantizeUnsigned(Secondary));
         BinaryPrimitives.WriteSingleLittleEndian(dst[16..], AimWorldXZ.X);
@@ -70,6 +72,7 @@ public struct PlayerInputPacket : IEquatable<PlayerInputPacket>
             StickLeft = new Vector2(
                 DequantizeSigned(BinaryPrimitives.ReadInt16LittleEndian(src[4..])),
                 DequantizeSigned(BinaryPrimitives.ReadInt16LittleEndian(src[6..]))),
+            ViewTick = BinaryPrimitives.ReadUInt32LittleEndian(src[8..]),
             Primary = DequantizeUnsigned(BinaryPrimitives.ReadUInt16LittleEndian(src[12..])),
             Secondary = DequantizeUnsigned(BinaryPrimitives.ReadUInt16LittleEndian(src[14..])),
             AimWorldXZ = new Vector2(
@@ -86,8 +89,8 @@ public struct PlayerInputPacket : IEquatable<PlayerInputPacket>
 
     public readonly bool Equals(PlayerInputPacket o) =>
         Tick == o.Tick && StickLeft == o.StickLeft && Primary.Equals(o.Primary) && Secondary.Equals(o.Secondary)
-        && AimWorldXZ == o.AimWorldXZ && Buttons == o.Buttons;
+        && AimWorldXZ == o.AimWorldXZ && Buttons == o.Buttons && ViewTick == o.ViewTick;
 
     public override readonly bool Equals(object? obj) => obj is PlayerInputPacket p && Equals(p);
-    public override readonly int GetHashCode() => HashCode.Combine(Tick, StickLeft, Primary, Secondary, AimWorldXZ, Buttons);
+    public override readonly int GetHashCode() => HashCode.Combine(Tick, StickLeft, Primary, Secondary, AimWorldXZ, Buttons, ViewTick);
 }

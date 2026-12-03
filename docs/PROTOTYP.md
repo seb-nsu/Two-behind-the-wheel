@@ -1,6 +1,6 @@
 # Prototyp (Phase 1)
 
-**Stand:** 3. Dezember 2026 (Woche 1 gemergt, Woche 2 im PR) · gehört zu [UMSETZUNGSPLAN.md](UMSETZUNGSPLAN.md), Phase 1
+**Stand:** 3. Dezember 2026 (Woche 1 und 2 gemergt, Woche 3 im PR) · gehört zu [UMSETZUNGSPLAN.md](UMSETZUNGSPLAN.md), Phase 1
 
 ## Woche 1: Fahrzeug, Kamera, Physik (Aufgaben 1.1–1.5)
 
@@ -28,7 +28,7 @@ Bewusste Platzhalter laut GDD 16.1: kein Multiplayer, keine Menüs, Greybox.
 | 1.12 | Kampfgefühl anspielen | **Sebastian** | – |
 
 Die Ramm-Puppen aus Woche 1 sind ersetzt: Blaue Kapseln sind der Gartenzwerg-Mob, lila Kapseln Elite-Gegner (mehr HP, droppen
-Gold-XP und einen Kanister). Rote Zylinder sind explosive Fässer. Level-ups werden nur angezeigt, die Kartenwahl kommt in Woche 3.
+Gold-XP und einen Kanister). Rote Zylinder sind explosive Fässer. Seit Woche 3 öffnet jedes Level-up die Kartenwahl.
 
 **Greifhaken (Schütze, LT bzw. rechte Maustaste):** Der gelbe Ring zeigt das Ziel, das der Haken gerade erfasst (Soft-Lock 5 m um den Zielpunkt, Reichweite 18 m).
 - Fass oder Gegner: kurz drücken = heranziehen und in Zielrichtung schleudern. Gedrückt halten (0,6 s) = Fass klebt als Stoßstangen-Bombe vorne und explodiert beim nächsten Ramm-Treffer.
@@ -57,6 +57,77 @@ Ein Tick hat bei 60 Hz ein Budget von 16,7 ms. Die Kampf-Simulation braucht davo
 messen (nur Software-Rendering). **Bitte einmal auf deinem Rechner messen:** `Godot_v4.7.2-stable_mono_win64_console.exe --path game -- --benchmark`
 (mit Grafik, ohne `--headless`). Die letzte Zeile `BENCHMARK: …` zeigt FPS Ø; Ziel sind 60.
 
+## Woche 3: Netzwerk und Karten (Aufgaben 1.13–1.17)
+
+| # | Aufgabe | Stand | Wo im Code |
+| :--- | :--- | :--- | :--- |
+| 1.13 | Steamworks.NET (NuGet 2024.8.0), Lobby nur für Freunde, Einladung über das Overlay, Networking Sockets über Valves Relay, Test-App-ID 480 | fertig, echter Test offen (1.18) | `game/src/Net/SteamTransport.cs`, `NetSession.cs` |
+| 1.13+ | LAN-Verbindung über ENet als zweiter Weg (zum Testen ohne Steam, auch in der CI) | fertig | `game/src/Net/EnetTransport.cs` |
+| 1.14 | Host rechnet alles, Gast schickt nur Eingaben. Fahrzeug-Vorhersage für den Gast mit Zurücksetzen und Nachspielen, 150 ms Rewind für Treffer des Gast-Schützen | fertig | `core/Net/`, `game/src/Boot/Main.Net.cs` |
+| 1.15 | Latenztest 50/100/200 ms mit Schwankung und 2 % Paketverlust | fertig | `tests/…/NetworkTests.cs`, CI-Schritt „Netz-Smoke-Test“ |
+| 1.16 | Kartenwahl: 6 s Bullet-Time (Zeit × 0,1), Teamgeist, Kapitäns-Token, Veto; 15 Karten als `.tres` | fertig | `core/Cards/`, `game/data/cards/`, `game/src/Cards/` |
+| 1.17 | 15-Minuten-Lauf in 3 Etappen, Lieferstopp-Zone, Platzhalter-Töne, DE/EN-Texte | fertig | `core/Run/RunDirector.cs`, `game/src/Run/`, `game/locale/texte.csv` |
+| 1.18 | Echter Online-Test über zwei Steam-Accounts | **Sebastian** | siehe unten |
+
+**Kartenwahl.** Jedes Level-up (und jeder erledigte Lieferstopp) zeigt drei Karten. Die Zeit läuft 6 s lang zehnmal langsamer.
+Beide wählen mit Stick links/rechts (A/D) und bestätigen mit A (Leertaste).
+- Gleiche Wahl: **Teamgeist**, die Karte und dazu 10 % eines Levels als XP.
+- Verschiedene Wahl oder Zeit um: der **Kapitän** entscheidet. Das Token wandert danach zum Partner, aber nur, wenn ihr euch uneinig wart.
+- **Veto** mit Y (Q): streicht eine Karte aus dem Angebot, einmal pro Spieler und Lauf. Die letzte Karte kann man nicht streichen.
+
+Die Karten: 6 Standard-Module (Softeis stärker/schneller, Waffelrad, Streusel, Magnet, Panzerung), 1 Duo-Synergie (Drift-Scharfschütze),
+6 Kompromiss-Karten (Frittenfett, Offenes Verdeck, Kondensator, Zweiter Tank, Schwerer Unterboden, **Lockvogel-Bimmel**) und 2 Sonderkarten.
+Lockvogel-Bimmel ist neu und nur ein Vorschlag (+50 % XP, +30 % Gegner), weil das GDD nur fünf Kompromiss-Karten nennt.
+Der Kondensator hängt im Prototyp an der Streuselkanone (1 % Tank pro Salve), weil es noch keine Kühltruhe gibt.
+
+**Sonderkarten** landen im Sonderkarten-Slot (Anzeige im HUD). Beide drücken innerhalb von 0,35 s die Hupe (X bzw. H). Solo reicht ein Druck.
+- **Heilige Handgranate:** 3 s unverwundbar, alle Gegner im Umkreis von 32 m werden zu XP.
+- **Zuckerschock:** 10 s kein Spritverbrauch, +80 % Feuerrate, doppeltes Tempo. Danach 3 s Fresskoma: langsam, aber man heilt.
+
+**Lauf und Lieferstopp.** Der Timer oben zählt 15 Minuten herunter, aufgeteilt in drei Etappen zu 4 Minuten plus Final-Sprint.
+75 s vor Etappenende öffnet ein Lieferstopp 60–110 m entfernt; ein Pfeil am Bildrand zeigt hin. Beim Einfahren tauscht ihr sofort
+die Rollen mit Dachsprung (ohne Abklingzeit). 20 s in der Zone bleiben = geliefert: voller Tank, +25 % Reparatur und eine Gratis-Kartenwahl.
+Verpasst ihr den Stopp, kommt der Ordnungsamt-Inspektor (große orange Kapsel, 900 HP). `F7` spult eine Minute vor.
+
+**Texte** stehen in `game/locale/texte.csv` (Spalten Schlüssel, Deutsch, Englisch). `F8` schaltet die Sprache um.
+Die Töne sind Platzhalter, aus Sinuswellen im Code erzeugt (`game/src/Run/Sfx.cs`).
+
+### Online spielen
+
+| Weg | Host | Gast |
+| :--- | :--- | :--- |
+| Steam (Relay, App-ID 480) | `F9`, dann im Steam-Overlay (Shift+Tab) oder in der Steam-Freundesliste „Zum Spiel einladen“ | Spiel **vorher** starten, dann die Einladung annehmen |
+| LAN / gleicher Rechner | `F10` oder Start mit `--host` | `F11` oder Start mit `--join=<IP>` |
+| Trennen | `F12` | `F12` |
+
+Steam muss laufen und eingeloggt sein. Ohne Steam meldet `F9` den Grund. App-ID 480 ist Valves Test-App „Spacewar“,
+deshalb zeigt Steam „Spacewar“ als laufendes Spiel. Wer die Einladung annimmt, ohne dass unser Spiel läuft, startet sonst Spacewar. `--net-latency=100` hängt künstlich 100 ms Verzögerung an (für LAN-Tests).
+Port ist 24680 (`--port=` ändert ihn). Der Host fährt immer zuerst. Der Gast-Bildschirm zeigt unten, wie lange die Bestätigung
+seiner Eingaben dauert und wie stark korrigiert wurde.
+
+Wie es technisch läuft: Der Host rechnet das ganze Spiel mit 60 Hz und schickt 30-mal pro Sekunde einen Snapshot (bei 50 Gegnern ca. 530 Byte).
+Der Gast schickt jeden Tick seine Eingaben, die letzten vier immer mit (gegen Paketverlust). Fährt der Gast, sagt er sein Fahrzeug selbst
+voraus. Kommt ein Snapshot, setzt er auf den Host-Stand zurück und spielt seine noch unbestätigten Eingaben nach. Schießt der Gast, prüft der
+Host Treffer gegen die Gegnerpositionen, die der Gast gesehen hat (bis 150 ms zurück).
+
+| Latenztest (Rundlaufzeit, ±15 % Schwankung, 2 % Verlust) | 50 ms | 100 ms | 200 ms |
+| :--- | :--- | :--- | :--- |
+| Abweichung Gast-Vorhersage zum Host nach dem Nachspielen | ≈ 0 m | ≈ 0 m | ≈ 0 m |
+| größte Korrektur direkt nach einem Ramm-Stoß, den nur der Host kennt | 1,8 m | 2,7 m | 3,9 m |
+| Netz-Smoke-Test, Ø Korrektur beim Gast (Fahrt, Kartenwahl, Teamgeist) | – | 0,10 m | 0,13 m |
+
+### Jolt Physics
+
+Seit Woche 3 rechnet die 3D-Physik mit **Jolt** statt der Godot-eigenen Physik (`[physics] 3d/physics_engine` in `project.godot`).
+Gemessen mit `--benchmark` (300 Gegner, 20 s), je zwei Läufe:
+
+| Cloud-Container, headless | Physik-Frame Ø | Physik-Frame max | Kampf-Tick Ø |
+| :--- | :--- | :--- | :--- |
+| Godot Physics | 6,8 / 6,5 ms | 35 / 33 ms | 0,40–0,44 ms |
+| **Jolt** | **5,2 / 5,5 ms** | **25 / 22 ms** | 0,45 ms |
+
+Jolt ist rund 18 % schneller und hat kleinere Ausreißer. Smoke-Test und Netz-Smoke-Test laufen mit beiden gleich.
+
 ## Starten
 
 Godot 4.7.2 .NET öffnen → `game/project.godot` → einmal **Build** → **F5**. Die Arena wird beim Start aus Code
@@ -82,13 +153,14 @@ Spieler 1 fährt zuerst. `F4` tauscht, welches Gerät Spieler 1 ist. `F2` schalt
 | Zielen (Schütze) | rechter Stick | Maus |
 | Feuern (Softeis) / Greifhaken (Schütze) | RT / LT | linke / rechte Maustaste |
 | Tausch anfragen / bestätigen | B | Tab |
-| Hupe | X | H |
+| Hupe (Sonderkarte zu zweit zünden) | X | H |
+| Kartenwahl: Karte / wählen / Veto | Stick links-rechts / A / Y | A, D / Leertaste / Q |
 
 Solo mit Gamepad: Auto-Gas, LT bremst, LB driftet, rechter Stick zielt, RB Greifhaken.
 
 Waffelrad und Streuselkanone feuern automatisch.
 
-Sonstige Tasten: `F6` Stresstest mit 300 Gegnern, `F1` Kamera schräg/steil, `F3` Fahrwerte aus der `.tres` neu laden (im Editor ändern, speichern,
+Sonstige Tasten: `F6` Stresstest mit 300 Gegnern, `F7` eine Minute vorspulen, `F8` Deutsch/Englisch, `F9`–`F12` online (siehe oben), `F1` Kamera schräg/steil, `F3` Fahrwerte aus der `.tres` neu laden (im Editor ändern, speichern,
 im laufenden Spiel F3 drücken), Rücktaste oder Start: Neustart.
 
 ## Was beim Anspielen (1.6) wichtig ist
@@ -116,5 +188,7 @@ FOV-Kick der Kamera (+10°, `TurboFovKick`).
 ## Automatischer Test
 
 `godot --headless --path game -- --smoke-test` fährt ein Skript ab: Gas durch einen Zaun, Drift mit Turbo,
-Dachsprung mit Bestätigung durch Spieler 2 (Rollentausch), Katapult-Zone, Rückfahrt durch eine Puppengruppe.
+Dachsprung mit Bestätigung durch Spieler 2 (Rollentausch), Katapult-Zone, Rückfahrt durch eine Puppengruppe,
+Kartenwahl mit Teamgeist, Handgranate, Lieferstopp mit Rollentausch und die DE/EN-Texte.
+`--net-smoke-host --host` und `--net-smoke-guest --join=127.0.0.1` (zwei Prozesse) testen Host und Gast über ENet; die CI macht das mit 100 ms Latenz.
 Mit Grafik und `--capture=<Ordner>` speichert er Bildschirmfotos. Die Logik ohne Engine testet `dotnet test tests/ZweiAmSteuer.Core.Tests`.

@@ -294,6 +294,96 @@ public partial class HookSystem : Node3D
         _rope.Scale = new Vector3(1f, 1f, len);
     }
 
+    // ---------- Netz: Anzeige für den Gast ----------
+
+    /// <summary>Was der Gast vom Greifhaken sehen soll (der Host rechnet ihn).</summary>
+    public readonly record struct View(byte Flags, Vector3 RopeEnd, Vector3 Held, Vector3 Flying, Vector3 Lock)
+    {
+        public const byte Rope = 1, HeldObj = 2, FlyingObj = 4, Bumper = 8, LockOn = 16;
+
+        public void Write(ZweiAmSteuer.Core.Net.ByteWriter w)
+        {
+            w.Byte(Flags);
+            if ((Flags & Rope) != 0) WriteV(w, RopeEnd);
+            if ((Flags & (HeldObj | Bumper)) != 0) WriteV(w, Held);
+            if ((Flags & FlyingObj) != 0) WriteV(w, Flying);
+            if ((Flags & LockOn) != 0) WriteV(w, Lock);
+        }
+
+        public static View Read(ref ZweiAmSteuer.Core.Net.ByteReader r)
+        {
+            byte f = r.Byte();
+            Vector3 rope = default, held = default, fly = default, lockPos = default;
+            if ((f & Rope) != 0) rope = ReadV(ref r);
+            if ((f & (HeldObj | Bumper)) != 0) held = ReadV(ref r);
+            if ((f & FlyingObj) != 0) fly = ReadV(ref r);
+            if ((f & LockOn) != 0) lockPos = ReadV(ref r);
+            return new View(f, rope, held, fly, lockPos);
+        }
+
+        private static void WriteV(ZweiAmSteuer.Core.Net.ByteWriter w, Vector3 v)
+        {
+            w.Pos(new CVec2(v.X, v.Z));
+            w.Half(v.Y);
+        }
+
+        private static Vector3 ReadV(ref ZweiAmSteuer.Core.Net.ByteReader r)
+        {
+            var p = r.Pos();
+            return new Vector3(p.X, r.Half(), p.Y);
+        }
+    }
+
+    public View CaptureView()
+    {
+        byte f = 0;
+        Vector3 rope = default, held = default, fly = default, lockPos = default;
+        if (_rope.Visible) { f |= View.Rope; rope = RopeEndPosition(); }
+        if (_heldVisual != null) { f |= View.HeldObj; held = _heldPos; }
+        else if (_bumperVisual != null) { f |= View.Bumper; held = _bumperVisual.GlobalPosition; }
+        if (_flying != null) { f |= View.FlyingObj; fly = _flying.GlobalPosition; }
+        if (_lockMarker.Visible) { f |= View.LockOn; lockPos = _lockMarker.GlobalPosition; }
+        return new View(f, rope, held, fly, lockPos);
+    }
+
+    private Vector3 RopeEndPosition() => _hook.State switch
+    {
+        HookState.Swinging when _anchor != null && IsInstanceValid(_anchor) => _anchor.GlobalPosition + Vector3.Up * 0.8f,
+        _ => _heldPos,
+    };
+
+    private MeshInstance3D? _ghostHeld, _ghostFlying;
+
+    /// <summary>Gast: Greifhaken nur anzeigen (Seil, gepacktes und fliegendes Objekt, Soft-Lock-Ring).</summary>
+    public void ShowView(in View v)
+    {
+        _ghostHeld ??= MakeGhost();
+        _ghostFlying ??= MakeGhost();
+        _ghostHeld.Visible = (v.Flags & (View.HeldObj | View.Bumper)) != 0;
+        if (_ghostHeld.Visible) _ghostHeld.GlobalPosition = (v.Flags & View.Bumper) != 0 ? _vehicle.BumperPosition : v.Held;
+        _ghostFlying.Visible = (v.Flags & View.FlyingObj) != 0;
+        if (_ghostFlying.Visible) _ghostFlying.GlobalPosition = v.Flying;
+        _lockMarker.Visible = (v.Flags & View.LockOn) != 0;
+        if (_lockMarker.Visible) _lockMarker.GlobalPosition = v.Lock;
+        _rope.Visible = (v.Flags & View.Rope) != 0;
+        if (!_rope.Visible) return;
+        Vector3 start = _vehicle.MagnetPosition;
+        Vector3 d = v.RopeEnd - start;
+        float len = d.Length();
+        if (len < 0.1f) { _rope.Visible = false; return; }
+        _rope.GlobalPosition = start + d / 2f;
+        _rope.LookAt(v.RopeEnd, Mathf.Abs(d.Normalized().Dot(Vector3.Up)) > 0.95f ? Vector3.Right : Vector3.Up);
+        _rope.Scale = new Vector3(1f, 1f, len);
+    }
+
+    private MeshInstance3D MakeGhost()
+    {
+        var m = Greybox.Cylinder(0.5f, 1.3f, new Color(0.85f, 0.15f, 0.15f));
+        m.Visible = false;
+        AddChild(m);
+        return m;
+    }
+
     /// <summary>Fass vom Rammen oder einer Druckwelle gezündet.</summary>
     public void OnBarrelExploded(Vector3 pos)
     {

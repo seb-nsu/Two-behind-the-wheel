@@ -12,6 +12,7 @@ public partial class CombatRenderer : Node3D
 {
     private static readonly Color GnomeRed = new(0.25f, 0.45f, 0.85f); // Gartenzwerg-Mob (Platzhalter: blaue Kapseln)
     private static readonly Color EliteViolet = new(0.55f, 0.2f, 0.8f);
+    private static readonly Color InspectorOrange = new(1f, 0.45f, 0.05f); // Ordnungsamt-Inspektor
     private static readonly Color SlowedBlue = new(0.65f, 0.85f, 1f);
     private static readonly Color[] SprinkleColors =
     {
@@ -21,7 +22,7 @@ public partial class CombatRenderer : Node3D
     private MultiMesh _enemies = null!;
     private MultiMesh _projectiles = null!;
     private MultiMesh _drops = null!;
-    private readonly MeshInstance3D[] _wheels = new MeshInstance3D[2];
+    private readonly MeshInstance3D[] _wheels = new MeshInstance3D[6];
     private float _time;
 
     public override void _Ready()
@@ -29,7 +30,7 @@ public partial class CombatRenderer : Node3D
         _enemies = AddMulti("Gegner", new CapsuleMesh { Radius = 0.45f, Height = 1.5f }, EnemyField.Capacity);
         _projectiles = AddMulti("Projektile", new SphereMesh { Radius = 0.3f, Height = 0.6f, RadialSegments = 8, Rings = 4 }, ProjectilePool.Capacity);
         _drops = AddMulti("Drops", new BoxMesh { Size = new Vector3(0.5f, 0.5f, 0.5f) }, DropField.Capacity);
-        for (int k = 0; k < 2; k++)
+        for (int k = 0; k < _wheels.Length; k++)
         {
             _wheels[k] = Greybox.Cylinder(0.85f, 0.18f, new Color(0.85f, 0.6f, 0.25f));
             AddChild(_wheels[k]);
@@ -62,7 +63,7 @@ public partial class CombatRenderer : Node3D
             float s = e.Radius / 0.45f;
             var basis = Basis.Identity.Scaled(new Vector3(s, s, s));
             _enemies.SetInstanceTransform(i, new Transform3D(basis, new Vector3(e.Pos.X, 0.75f * s, e.Pos.Y)));
-            Color c = e.Elite ? EliteViolet : GnomeRed;
+            Color c = e.Inspector ? InspectorOrange : e.Elite ? EliteViolet : GnomeRed;
             if (e.SlowTimer > 0f) c = c.Lerp(SlowedBlue, 0.6f);
             if (e.HitFlash > 0f) c = Colors.White;
             _enemies.SetInstanceColor(i, c);
@@ -100,8 +101,10 @@ public partial class CombatRenderer : Node3D
         _drops.VisibleInstanceCount = drops.Length;
 
         var vp = new System.Numerics.Vector2(vehiclePos.X, vehiclePos.Z);
-        for (int k = 0; k < 2; k++)
+        for (int k = 0; k < _wheels.Length; k++)
         {
+            _wheels[k].Visible = k < w.WheelCount;
+            if (!_wheels[k].Visible) continue;
             var wp = w.WheelPosition(vp, k);
             _wheels[k].GlobalPosition = new Vector3(wp.X, 0.9f, wp.Y);
             _wheels[k].Rotation = new Vector3(0, w.WheelAngle * 3f, 0);

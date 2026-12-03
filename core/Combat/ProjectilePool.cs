@@ -68,4 +68,17 @@ public sealed class ProjectilePool
     }
 
     public void Clear() => Count = 0;
+
+    /// <summary>Gast: Projektile zwischen zwei Snapshots weiterfliegen lassen (ohne Treffer).</summary>
+    public void AdvanceReplica(float dt)
+    {
+        for (int i = 0; i < Count; i++) _items[i].Pos += _items[i].Vel * dt;
+    }
+
+    /// <summary>Gast: Projektile aus einem Host-Snapshot übernehmen (nur zur Anzeige).</summary>
+    public void LoadReplica(ReadOnlySpan<Projectile> shots)
+    {
+        Count = Math.Min(shots.Length, Capacity);
+        shots[..Count].CopyTo(_items);
+    }
 }

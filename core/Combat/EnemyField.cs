@@ -19,6 +19,10 @@ public struct Enemy
     public float WheelCooldown;
     public float HitFlash;
     public bool Elite;
+    /// <summary>Ordnungsamt-Inspektor (ignorierter Lieferstopp, GDD 5.3).</summary>
+    public bool Inspector;
+    /// <summary>Feste Nummer über die ganze Lebensdauer (Netz-Interpolation, Rewind). Indizes ändern sich dagegen.</summary>
+    public ushort Id;
 }
 
 /// <summary>Gestorbener Gegner, damit der Kampf daraus Drops machen kann.</summary>
@@ -43,6 +47,8 @@ public sealed class EnemyField
     public ref Enemy this[int i] => ref _items[i];
     public ReadOnlySpan<Enemy> Items => _items.AsSpan(0, Count);
 
+    private ushort _nextId;
+
     public bool Spawn(Vector2 pos, bool elite = false)
     {
         if (Count >= Capacity) return false;
@@ -54,8 +60,35 @@ public sealed class EnemyField
             Radius = elite ? 0.8f : 0.45f,
             Speed = elite ? 2.6f : 3.6f,
             Elite = elite,
+            Id = ++_nextId,
         };
         return true;
+    }
+
+    /// <summary>Ordnungsamt-Inspektor: zäher Elite-Gegner, droppt wie ein Elite.</summary>
+    public bool SpawnInspector(Vector2 pos)
+    {
+        if (!Spawn(pos, elite: true)) return false;
+        ref var e = ref _items[Count - 1];
+        e.Hp = e.MaxHp = 900f;
+        e.Radius = 1.3f;
+        e.Speed = 3.2f;
+        e.Inspector = true;
+        return true;
+    }
+
+    /// <summary>Index eines Gegners nach <see cref="Enemy.Id"/>, -1 wenn nicht (mehr) da.</summary>
+    public int IndexOfId(ushort id)
+    {
+        for (int i = 0; i < Count; i++) if (_items[i].Id == id) return i;
+        return -1;
+    }
+
+    /// <summary>Gast: Gegnerliste aus einem Host-Snapshot übernehmen (nur zur Anzeige).</summary>
+    public void LoadReplica(ReadOnlySpan<Enemy> enemies)
+    {
+        Count = Math.Min(enemies.Length, Capacity);
+        enemies[..Count].CopyTo(_items);
     }
 
     public void RebuildGrid()

@@ -27,6 +27,10 @@ window/stretch/mode="viewport"
 
 project/assembly_name="ZweiAmSteuer"
 
+[physics]
+
+3d/physics_engine="Jolt Physics"
+
 [rendering]
 
 textures/canvas_textures/default_texture_filter=0
@@ -40,3 +44,7 @@ textures/canvas_textures/default_texture_filter=0
 3d_physics/layer_5="Prop schwer (Anker)"
 3d_physics/layer_6="frei"
 3d_physics/layer_7="Truemmer"
+
+[internationalization]
+
+locale/translations=PackedStringArray("res://locale/texte.de.translation", "res://locale/texte.en.translation")

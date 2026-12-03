@@ -28,6 +28,7 @@ public partial class ArenaBuilder : Node3D
 
     public override void _Ready()
     {
+        Props.Clear();
         var rng = new RandomNumberGenerator { Seed = Seed };
         BuildGround();
         BuildEdges();
@@ -148,10 +149,21 @@ public partial class ArenaBuilder : Node3D
             Place(BreakableProp.Create(CollisionTier.Heavy, new Vector3(0.6f, 1.2f, 0.6f), Bollard, cylinder: true), new Vector3(-16f, 0, -50f - k * 3f));
     }
 
+    /// <summary>Alle Props in Aufbau-Reihenfolge; der Index ist die <see cref="BreakableProp.PropId"/>.</summary>
+    public static readonly System.Collections.Generic.List<BreakableProp> Props = new();
+
+    public static BreakableProp? PropById(int id) =>
+        id >= 0 && id < Props.Count && IsInstanceValid(Props[id]) ? Props[id] : null;
+
     private void Place(Node3D node, Vector3 pos)
     {
         AddChild(node);
         node.Position = pos;
+        if (node is BreakableProp prop)
+        {
+            prop.PropId = Props.Count;
+            Props.Add(prop);
+        }
     }
 
     private static Vector3 RandomPos(RandomNumberGenerator rng, float extent)

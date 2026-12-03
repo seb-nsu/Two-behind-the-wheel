@@ -1,0 +1,189 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using Godot;
+using ZweiAmSteuer.Core.Net;
+
+namespace ZweiAmSteuer.Net;
+
+public enum SessionMode
+{
+    /// <summary>Couch-Koop oder Solo auf einem Rechner.</summary>
+    Local,
+    /// <summary>Online: dieser Rechner rechnet (Peer 1), der Gast schickt Eingaben.</summary>
+    Host,
+    /// <summary>Online: dieser Rechner zeigt an und schickt Eingaben (Peer 2).</summary>
+    Guest,
+}
+
+/// <summary>
+/// Hält die Verbindung über Szenen-Neustarts hinweg (statisch). Ablauf: Host lauscht (F9 Steam / F10 ENet),
+/// Gast verbindet (Steam-Einladung / F11 ENet) und schickt Hello; Host antwortet Welcome; beide starten die Runde
+/// neu im Modus Host bzw. Gast. Kommandozeile: <c>--host</c>, <c>--join=IP</c>, <c>--steam-host</c>, <c>--net-latency=ms</c>.
+/// </summary>
+public static class NetSession
+{
+    public static SessionMode Mode { get; private set; } = SessionMode.Local;
+    public static INetTransport? Transport { get; private set; }
+    public static uint Seed { get; private set; } = 2026;
+    public static string Status { get; private set; } = "";
+    /// <summary>Wurde gerade verbunden bzw. getrennt: Main zeigt das einmal an.</summary>
+    public static string? PendingBanner { get; set; }
+    public static SteamTransport.InviteListener? Invites { get; private set; }
+    public static double SimulatedLatencyMs { get; set; }
+
+    private static bool s_helloSent;
+    private static readonly ByteWriter s_writer = new(64);
+    private static readonly List<byte[]> s_inbox = new();
+    private static bool s_cmdlineHandled;
+
+    public static bool InLobby => Mode == SessionMode.Local && Transport != null;
+
+    private static double Now() => Time.GetTicksUsec() / 1_000_000.0;
+
+    private static INetTransport Wrap(INetTransport t) =>
+        SimulatedLatencyMs > 0 ? new LatencyTransport(t, Now, SimulatedLatencyMs / 2.0, SimulatedLatencyMs * 0.1) : t;
+
+    /// <summary>Einmal pro Programmstart: Steam versuchen, Kommandozeile auswerten.</summary>
+    public static void Boot()
+    {
+        if (s_cmdlineHandled) return;
+        s_cmdlineHandled = true;
+        var args = OS.GetCmdlineUserArgs();
+        string? lat = args.FirstOrDefault(a => a.StartsWith("--net-latency="));
+        if (lat != null && double.TryParse(lat["--net-latency=".Length..], out var ms)) SimulatedLatencyMs = ms;
+
+        bool wantsSteam = !args.Contains("--no-steam") && !args.Contains("--smoke-test") && !args.Contains("--benchmark")
+                          && !args.Any(a => a.StartsWith("--net-smoke"));
+        if (wantsSteam && SteamTransport.TryInit()) Invites = new SteamTransport.InviteListener();
+
+        int port = EnetTransport.DefaultPort;
+        string? portArg = args.FirstOrDefault(a => a.StartsWith("--port="));
+        if (portArg != null) int.TryParse(portArg["--port=".Length..], out port);
+        string? join = args.FirstOrDefault(a => a.StartsWith("--join="));
+        if (args.Contains("--host")) HostEnet(port);
+        else if (join != null) JoinEnet(join["--join=".Length..], port);
+        else if (args.Contains("--steam-host")) HostSteam();
+        else if (SteamTransport.Available && SteamTransport.LobbyFromCommandLine() is { } lobby) JoinSteam(lobby);
+    }
+
+    public static string? HostEnet(int port = EnetTransport.DefaultPort)
+    {
+        try { Start(EnetTransport.Listen(port), host: true); return null; }
+        catch (Exception e) { return e.Message; }
+    }
+
+    public static string? JoinEnet(string address, int port = EnetTransport.DefaultPort)
+    {
+        try { Start(EnetTransport.Connect(address, port), host: false); return null; }
+        catch (Exception e) { return e.Message; }
+    }
+
+    public static string? HostSteam()
+    {
+        if (!SteamTransport.Available) return SteamTransport.InitError;
+        Start(SteamTransport.Host(), host: true);
+        return null;
+    }
+
+    public static void JoinSteam(ulong lobby)
+    {
+        if (!SteamTransport.Available) return;
+        Start(SteamTransport.Join(lobby), host: false);
+    }
+
+    private static INetTransport? s_raw;
+    private static bool s_isHost;
+
+    /// <summary>Dieser Rechner hat die Verbindung geöffnet (Host-Seite).</summary>
+    public static bool IsHostSide => s_isHost;
+
+    private static void Start(INetTransport t, bool host)
+    {
+        Close(silent: true);
+        s_raw = t;
+        s_isHost = host;
+        Transport = Wrap(t);
+        s_helloSent = false;
+        Status = t.Description;
+    }
+
+    /// <summary>
+    /// Lobby-Phase (noch lokal spielen): Verbindung pumpen, Handshake. Gibt true zurück, wenn die Szene im neuen
+    /// Modus neu starten soll.
+    /// </summary>
+    public static bool PumpLobby()
+    {
+        if (Invites?.AcceptedLobby is { } lobby && Mode == SessionMode.Local)
+        {
+            PendingBanner = $"NET_INVITE|{Invites.FromFriend}";
+            Invites.AcceptedLobby = null;
+            JoinSteam(lobby);
+        }
+        if (Transport == null) return false;
+
+        s_inbox.Clear();
+        Transport.Poll(s_inbox);
+        if (Transport.State == TransportState.Disconnected)
+        {
+            Close(silent: false);
+            return false;
+        }
+        Status = (s_raw as SteamTransport)?.Status is { Length: > 0 } st ? st : Transport.Description;
+
+        // Gast: sobald verbunden, Hello schicken.
+        bool isHostSide = s_isHost;
+        if (!isHostSide && Transport.State == TransportState.Connected && !s_helloSent)
+        {
+            Protocol.WriteHello(s_writer);
+            Transport.Send(s_writer.Written, reliable: true);
+            s_helloSent = true;
+        }
+
+        foreach (var m in s_inbox)
+        {
+            if (m.Length < 3) continue;
+            var r = new ByteReader(m);
+            var type = (NetMessage)r.Byte();
+            ushort version = r.UShort();
+            if (version != Protocol.Version)
+            {
+                PendingBanner = "NET_VERSION";
+                Close(silent: true);
+                return false;
+            }
+            if (type == NetMessage.Hello && isHostSide)
+            {
+                Seed = (uint)(Time.GetTicksUsec() & 0x7FFFFFFF) | 1u;
+                Protocol.WriteWelcome(s_writer, Seed);
+                Transport.Send(s_writer.Written, reliable: true);
+                Mode = SessionMode.Host;
+                PendingBanner = "NET_CONNECTED";
+                return true;
+            }
+            if (type == NetMessage.Welcome && !isHostSide)
+            {
+                Seed = r.UInt();
+                Mode = SessionMode.Guest;
+                PendingBanner = "NET_CONNECTED";
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /// <summary>Im Spiel: Verbindung verloren oder F12. Zurück zu lokal.</summary>
+    public static void Close(bool silent)
+    {
+        if (Transport != null)
+        {
+            Transport.Dispose();
+            Transport = null;
+            s_raw = null;
+            if (!silent) PendingBanner = "NET_LOST";
+        }
+        Mode = SessionMode.Local;
+        Status = "";
+        Seed = 2026;
+    }
+}

@@ -1,14 +1,21 @@
+using System.Collections.Generic;
 using System.Diagnostics;
 using System.Linq;
 using Godot;
 using ZweiAmSteuer.CameraRig;
+using ZweiAmSteuer.Cards;
 using ZweiAmSteuer.Combat;
+using ZweiAmSteuer.Core.Cards;
 using ZweiAmSteuer.Core.Combat;
 using ZweiAmSteuer.Core.Events;
 using ZweiAmSteuer.Core.Input;
+using ZweiAmSteuer.Core.Net;
+using ZweiAmSteuer.Core.Run;
 using ZweiAmSteuer.Core.Stats;
 using ZweiAmSteuer.Core.Vehicle;
 using ZweiAmSteuer.Controls;
+using ZweiAmSteuer.Net;
+using ZweiAmSteuer.Run;
 using ZweiAmSteuer.UI;
 using ZweiAmSteuer.Vehicle;
 using ZweiAmSteuer.World;
@@ -16,21 +23,26 @@ using ZweiAmSteuer.World;
 namespace ZweiAmSteuer.Boot;
 
 /// <summary>
-/// Prototyp-Szene Woche 1 (Phase 1, Aufgaben 1.1–1.5): Eiswagen in der Greybox-Strand-Arena,
-/// zwei lokale Spieler, Kamera, Dachsprung. Läuft wie ein Host: pro Physik-Tick werden die Geräte zu
-/// neutralen <see cref="PlayerInputPacket"/>s, danach entscheidet die Sitzzuordnung, wer fährt und wer zielt.
-/// <para>Mit <c>--smoke-test</c> fährt ein Skript Drift, Turbo, Dachsprung mit Tausch und Katapult ab,
-/// prüft die Ergebnisse und beendet sich mit Exit-Code 0 oder 1 (CI).
-/// Aufruf: <c>godot --headless --path game -- --smoke-test</c></para>
+/// Prototyp-Szene (Phase 1): Eiswagen in der Greybox-Strand-Arena. Pro Physik-Tick werden die Geräte zu neutralen
+/// <see cref="PlayerInputPacket"/>s, die Sitzzuordnung entscheidet, wer fährt und wer zielt.
+/// <para>Drei Modi (<see cref="SessionMode"/>): lokal (Couch/Solo), Online-Host (rechnet alles, Peer 1 lokal,
+/// Peer 2 übers Netz) und Online-Gast (zeigt an, sagt das Fahrzeug voraus, wenn er fährt). Woche 3 bringt dazu
+/// Kartenwahl, Sonderkarten, 15-Minuten-Timer und Lieferstopps.</para>
+/// <para>Testmodi: <c>--smoke-test</c>, <c>--benchmark</c>, <c>--net-smoke-host</c>/<c>--net-smoke-guest</c>.</para>
 /// </summary>
 public partial class Main : Node3D
 {
     private const int PeerOne = 1;
     private const int PeerTwo = 2;
+    private const float Dt = 1f / 60f;
 
     private bool _smokeTest;
     private SmokeScript? _smoke;
+    private bool _benchmark;
+    private Benchmark? _bench;
+    private NetSmoke? _netSmoke;
 
+    private SessionMode _mode;
     private GameplayEventBus _bus = null!;
     private SeatAssignment _seats = null!;
     private VehicleController _vehicle = null!;
@@ -40,49 +52,87 @@ public partial class Main : Node3D
     private CombatWorld _combat = null!;
     private CombatRenderer _renderer = null!;
     private HookSystem _hookSystem = null!;
-    private bool _benchmark;
-    private Benchmark? _bench;
     private readonly Stopwatch _combatWatch = new();
     private double _combatMsAvg;
-    private bool _wreckAnnounced;
+    private bool _endAnnounced;
+
+    // Woche 3: Karten, Lieferstopp, Timer
+    private CardPool _pool = null!;
+    private CardDraft _draft = null!;
+    private SpecialSlot _special = null!;
+    private RunDirector _director = null!;
+    private DeterministicRandom _runRng = null!;
+    private CardDraftView _draftView = null!;
+    private DeliveryZoneView _zoneView = null!;
+    private Sfx _sfx = null!;
+    private SessionParts _parts = null!;
+    private DriveTuning _baseTuning = null!;
+    private int _statsVersion = -1;
+    private int _pendingLevelUps;
 
     private readonly InputDevice[] _devices = new InputDevice[2];
     private readonly PlayerInputPacket[] _packets = new PlayerInputPacket[2];
+    private readonly PlayerInputPacket[] _prevPackets = new PlayerInputPacket[2];
     private readonly bool[] _swapHeld = new bool[2];
     private bool _soloForced;
     private bool _solo;
     private bool _devicesSwapped;
     private uint _tick;
+    private float _timeScale = 1f;
 
     public SeatAssignment Seats => _seats;
     public VehicleController Vehicle => _vehicle;
 
     public override void _Ready()
     {
-        _smokeTest = OS.GetCmdlineUserArgs().Contains("--smoke-test");
+        var args = OS.GetCmdlineUserArgs();
+        _smokeTest = args.Contains("--smoke-test");
+        _benchmark = args.Contains("--benchmark");
+        string? lang = args.FirstOrDefault(a => a.StartsWith("--lang="))?.Substring("--lang=".Length);
+        Loc.Init(lang ?? (_smokeTest || _benchmark ? "de" : null));
+        NetSession.Boot();
+        _mode = NetSession.Mode;
+
         var info = Engine.GetVersionInfo();
-        GD.Print($"Zwei am Steuer startet. Godot {info["string"]}, Physik {Engine.PhysicsTicksPerSecond} Hz.");
+        GD.Print($"Zwei am Steuer startet. Godot {info["string"]}, Physik {Engine.PhysicsTicksPerSecond} Hz " +
+                 $"({ProjectSettings.GetSetting("physics/3d/physics_engine")}), Modus {_mode}.");
 
         _bus = new GameplayEventBus();
         _seats = new SeatAssignment(PeerOne, PeerTwo, _bus);
         _vehicle = GetNode<VehicleController>("Vehicle");
         _vehicle.Init(_bus);
+        _baseTuning = _vehicle.Model.Tuning;
         _rig = GetNode<KoopCameraRig>("CameraRig");
         _rig.Attach(_vehicle, GetNode<Camera3D>("CameraRig/Camera3D"));
         _hud = GetNode<PrototypeHud>("Hud");
 
         // Woche 2: Kampf (Gegner, Waffen, Drops) und Greifhaken
-        _combat = new CombatWorld();
+        _combat = new CombatWorld(NetSession.Seed);
         _combat.ScatterFuelCanisters(25);
-        _combat.Resources.LevelUp += lvl => _hud.Flash($"LEVEL {lvl}! (Kartenwahl kommt in Woche 3)");
         _renderer = new CombatRenderer { Name = "CombatRenderer" };
         AddChild(_renderer);
         _hookSystem = new HookSystem { Name = "HookSystem" };
         _hookSystem.Init(_vehicle, _combat);
         AddChild(_hookSystem);
-        _hookSystem.Exploded += SpawnExplosion;
+        _hookSystem.Exploded += OnExplosion;
         _hookSystem.Message += m => _hud.Flash(m, 1.0);
         BreakableProp.Exploded += OnBarrelExploded;
+        BreakableProp.Removed += OnPropRemoved;
+
+        // Woche 3: Karten, Lieferstopp, Timer
+        _pool = new CardPool(CardLibrary.LoadAll());
+        _draft = new CardDraft();
+        _special = new SpecialSlot();
+        _director = new RunDirector();
+        _runRng = new DeterministicRandom(NetSession.Seed ^ 0x5EED);
+        _parts = new SessionParts { Seats = _seats, Combat = _combat, Director = _director, Draft = _draft, Special = _special, Pool = _pool };
+        _draftView = new CardDraftView { Name = "CardDraftView" };
+        AddChild(_draftView);
+        _zoneView = new DeliveryZoneView { Name = "Lieferstopp" };
+        AddChild(_zoneView);
+        _sfx = new Sfx { Name = "Sfx" };
+        AddChild(_sfx);
+        if (_mode != SessionMode.Guest) HookRunEvents();
 
         _aimMarker = new MeshInstance3D
         {
@@ -96,7 +146,6 @@ public partial class Main : Node3D
         _vehicle.Shockwave += OnShockwave;
         _bus.DriftEnded += t => { if (t >= _vehicle.Model.Tuning.DriftChargeTime) _hud.Flash("DRIFT-TURBO!", 1.0); };
 
-        _benchmark = OS.GetCmdlineUserArgs().Contains("--benchmark");
         if (_benchmark)
         {
             _bench = new Benchmark(this);
@@ -116,22 +165,49 @@ public partial class Main : Node3D
             AssignDevices();
             Input.JoyConnectionChanged += OnJoyConnectionChanged;
         }
+        _netSmoke = NetSmoke.Create(this, args);
+        if (_netSmoke != null)
+        {
+            _devices[0] = InputDevice.Pad(0);
+            _devices[1] = InputDevice.Pad(1);
+        }
+        if (_mode != SessionMode.Local) { _solo = false; _seats.Set(PeerOne, PeerTwo); }
+        if (_mode == SessionMode.Guest) InitGuest();
+
+        if (NetSession.PendingBanner is { } banner)
+        {
+            var parts = banner.Split('|');
+            _hud.Flash(parts.Length > 1 ? Loc.F(parts[0], parts[1]) : Loc.T(parts[0]), 3.0);
+            NetSession.PendingBanner = null;
+        }
     }
 
     public override void _ExitTree()
     {
-        if (!_smokeTest && !_benchmark) Input.JoyConnectionChanged -= OnJoyConnectionChanged;
+        if (!_smokeTest && !_benchmark && _netSmoke == null) Input.JoyConnectionChanged -= OnJoyConnectionChanged;
         BreakableProp.Exploded -= OnBarrelExploded;
+        BreakableProp.Removed -= OnPropRemoved;
     }
 
-    private void OnBarrelExploded(Vector3 pos) => _hookSystem.OnBarrelExploded(pos);
+    private void OnBarrelExploded(Vector3 pos)
+    {
+        if (_mode == SessionMode.Guest) return;
+        _hookSystem.OnBarrelExploded(pos);
+    }
+
+    private void OnExplosion(Vector3 center, float r)
+    {
+        SpawnExplosion(center, r);
+        if (_mode == SessionMode.Host) QueueExplosionEvent(center, r);
+    }
 
     private void OnShockwave(Vector3 center)
     {
         // Dachsprung-Druckwelle (GDD 5.2): Kleingegner wegsprengen.
+        if (_mode == SessionMode.Guest) return;
         _combat.Explode(new System.Numerics.Vector2(center.X, center.Z), RoofJumpController.ShockwaveRadius, 15f, 18f);
         _combat.FlushDeaths();
-        SpawnExplosion(center, RoofJumpController.ShockwaveRadius);
+        OnExplosion(center, RoofJumpController.ShockwaveRadius);
     }
 
     private void OnJoyConnectionChanged(long device, bool connected)
@@ -143,6 +219,7 @@ public partial class Main : Node3D
     /// <summary>
     /// Zwei Gamepads: je eins pro Spieler. Ein Gamepad: Spieler 1 Gamepad, Spieler 2 Maus + Tastatur.
     /// Kein Gamepad: Solo-Doppelsteuerung auf Maus + Tastatur. F4 tauscht die Geräte.
+    /// Online braucht jeder Rechner nur ein Gerät (das erste).
     /// </summary>
     private void AssignDevices()
     {
@@ -156,6 +233,7 @@ public partial class Main : Node3D
 
     private void UpdateSolo()
     {
+        if (_mode != SessionMode.Local) return;
         bool solo = _soloForced || _devices[0] == _devices[1];
         if (solo == _solo && _seats.IsSolo == solo) return;
         _solo = solo;
@@ -169,7 +247,7 @@ public partial class Main : Node3D
         {
             switch (key.Keycode)
             {
-                case Key.F2:
+                case Key.F2 when _mode == SessionMode.Local:
                     _soloForced = !_soloForced;
                     UpdateSolo();
                     _hud.Flash(_solo ? "Solo-Doppelsteuerung AN" : "Koop (zwei Spieler)");
@@ -182,19 +260,53 @@ public partial class Main : Node3D
                     AssignDevices();
                     _hud.Flash($"Spieler 1: {_devices[0]} · Spieler 2: {_devices[1]}");
                     break;
-                case Key.F6:
+                case Key.F6 when _mode != SessionMode.Guest:
                     _combat.StressTest = !_combat.StressTest;
                     _hud.Flash(_combat.StressTest ? "Stresstest: 300 Gegner" : "Stresstest aus");
                     break;
-                case Key.Backspace:
+                case Key.F7 when _mode != SessionMode.Guest:
+                    SkipMinute();
+                    break;
+                case Key.F8:
+                    Loc.Toggle();
+                    _hud.RefreshHelp();
+                    _hud.Flash(Loc.T("LANGUAGE"));
+                    break;
+                case Key.F9 when _mode == SessionMode.Local:
+                    _hud.Flash(NetSession.HostSteam() is { } err ? Loc.F("NET_STEAM_OFF", err) : Loc.F("NET_WAITING", "Steam"), 4.0);
+                    break;
+                case Key.F10 when _mode == SessionMode.Local:
+                    _hud.Flash(NetSession.HostEnet() ?? Loc.F("NET_WAITING", $"LAN, Port {EnetTransport.DefaultPort}"), 4.0);
+                    break;
+                case Key.F11 when _mode == SessionMode.Local:
+                    _hud.Flash(NetSession.JoinEnet(JoinAddress()) ?? Loc.F("NET_CONNECTING", JoinAddress()), 4.0);
+                    break;
+                case Key.F12 when NetSession.Transport != null:
+                    NetSession.Close(silent: false);
                     GetTree().ReloadCurrentScene();
+                    break;
+                case Key.Backspace:
+                    Restart(notifyPeer: true);
                     break;
             }
         }
         else if (e is InputEventJoypadButton { Pressed: true, ButtonIndex: JoyButton.Start })
         {
-            GetTree().ReloadCurrentScene();
+            Restart(notifyPeer: true);
         }
+    }
+
+    private static string JoinAddress() =>
+        OS.GetCmdlineUserArgs().FirstOrDefault(a => a.StartsWith("--join="))?.Substring("--join=".Length) ?? "127.0.0.1";
+
+    private void Restart(bool notifyPeer)
+    {
+        if (notifyPeer && _mode != SessionMode.Local && NetSession.Transport is { } t)
+        {
+            t.Send(new[] { (byte)NetMessage.Restart }, reliable: true);
+            if (t is LatencyTransport lt) lt.Flush();
+        }
+        GetTree().ReloadCurrentScene();
     }
 
     private void ReloadTuning()
@@ -204,44 +316,82 @@ public partial class Main : Node3D
         var fresh = ResourceLoader.Load<VehicleTuning>(path, cacheMode: ResourceLoader.CacheMode.Replace);
         if (fresh == null) return;
         _vehicle.ApplyTuning(fresh);
+        _baseTuning = _vehicle.Model.Tuning;
+        _statsVersion = -1;
         _hud.Flash("Fahrwerte neu geladen");
+    }
+
+    /// <summary>Kartenwerte, die das Fahren betreffen (Tempo, Bremse, Turbo), auf die Fahrwerte rechnen.</summary>
+    private void ApplyStatsToTuning()
+    {
+        var st = _combat.Stats;
+        if (st.Version == _statsVersion) return;
+        _statsVersion = st.Version;
+        float speed = st[StatId.MoveSpeed], brake = st[StatId.BrakePower];
+        _vehicle.Model.Tuning = _baseTuning with
+        {
+            MaxSpeed = _baseTuning.MaxSpeed * speed,
+            MaxReverseSpeed = _baseTuning.MaxReverseSpeed * System.Math.Min(1f, speed),
+            Acceleration = _baseTuning.Acceleration * System.Math.Max(1f, speed),
+            BrakeDeceleration = _baseTuning.BrakeDeceleration * brake,
+            TurboDuration = _baseTuning.TurboDuration * st[StatId.TurboDuration],
+        };
     }
 
     public override void _PhysicsProcess(double delta)
     {
-        float dt = (float)delta;
+        SteamTransport.RunCallbacks();
+        if (_mode == SessionMode.Guest)
+        {
+            GuestTick((float)delta);
+            return;
+        }
+        if (_mode == SessionMode.Local && NetSession.PumpLobby())
+        {
+            GetTree().ReloadCurrentScene();
+            return;
+        }
+        _netSmoke?.Lobby(_tick);
+        if (_mode == SessionMode.Host && !HostReceive()) return;
+
+        float realDt = (float)delta;
         _tick++;
 
-        if (_combat.Resources.IsWrecked)
+        bool ended = _combat.Resources.IsWrecked || _director.Finished;
+        if (ended)
         {
-            if (!_wreckAnnounced) _hud.Flash("WRACK! Rücktaste oder Start für Neustart", 999);
-            _wreckAnnounced = true;
+            if (!_endAnnounced)
+            {
+                _hud.Flash(_combat.Resources.IsWrecked ? Loc.T("WRECK") : Loc.F("RUN_DONE", _director.Delivered), 999);
+                if (_director.Finished) _sfx.Play(SfxId.RunDone);
+            }
+            _endAnnounced = true;
+            if (_mode == SessionMode.Host) HostSend();
+            WatchState();
             UpdateHud();
             _smoke?.Check(_tick);
+            _netSmoke?.Check(_tick);
             return;
         }
 
-        if (_bench != null)
-        {
-            _bench.Fill(_tick, _packets);
-        }
-        else if (_smoke != null)
-        {
-            _smoke.Fill(_tick, _packets);
-        }
-        else
-        {
-            var viewport = GetViewport();
-            _packets[0] = LocalInputReader.Read(_devices[0], _solo, _rig, viewport, _tick);
-            _packets[1] = _solo ? _packets[0] : LocalInputReader.Read(_devices[1], false, _rig, viewport, _tick);
-        }
+        ReadPackets();
 
-        HandleSwapButtons();
+        // Kartenwahl (Aufgabe 1.16): Eingaben gehen an die Wahl, das Spiel läuft in 90 % Zeitlupe.
+        if (!_draft.Active) TryBeginDraft();
+        if (_draft.Active) DraftTick(realDt);
+        _timeScale = _draft.Active ? CardDraft.TimeScale : 1f;
+        float dt = realDt * _timeScale;
+
+        HandleHorns(dt);
+        if (!_draft.Active) HandleSwapButtons();
 
         ref readonly var driverPacket = ref _packets[_seats.DriverPeer - 1];
         ref readonly var gunnerPacket = ref _packets[_seats.GunnerPeer - 1];
-        var driver = ControlInterpreter.AsDriver(driverPacket);
+        var driver = _draft.Active ? default : ControlInterpreter.AsDriver(driverPacket);
         var gunner = ControlInterpreter.AsGunner(gunnerPacket);
+        // 150 ms Rewind-Toleranz (GDD 15.2): Zielt der Gast, wird sein Zielpunkt auf die heutige Lage umgerechnet.
+        if (_mode == SessionMode.Host && _seats.GunnerPeer == PeerTwo)
+            gunner = gunner with { AimWorldXZ = _lag.CompensateAim(gunner.AimWorldXZ, gunnerPacket.ViewTick, _tick, _combat.Enemies) };
         var aim = new Vector3(gunner.AimWorldXZ.X, 1f, gunner.AimWorldXZ.Y);
         if (_smoke != null || _bench != null)
         {
@@ -250,23 +400,24 @@ public partial class Main : Node3D
         }
 
         // Reserve-Stottern (GDD 8.1): leerer Tank = 50 % Tempo, kein Drift-Turbo.
+        ApplyStatsToTuning();
         bool reserve = _combat.Resources.IsReserve;
         _vehicle.Model.ExternalSpeedMultiplier = reserve ? 0.5f : 1f;
         _vehicle.Model.DriftTurboEnabled = !reserve;
 
-        _vehicle.Simulate(driver, aim, dt);
+        _vehicle.Simulate(driver, aim, dt, _timeScale);
 
         _combatWatch.Restart();
-        var m = _vehicle.Model;
-        var snap = new VehicleSnapshot(
-            new System.Numerics.Vector2(_vehicle.GlobalPosition.X, _vehicle.GlobalPosition.Z), m.Heading, m.Velocity,
-            m.RamWidth, m.IsDrifting, _vehicle.RoofJump.IsInvulnerable, _vehicle.Airborne, driver.Throttle);
-        _combat.Tick(snap, gunner.AimWorldXZ, gunner.Fire, dt);
-        _hookSystem.Tick(gunner.Hook, aim, dt);
+        var snap = VehicleSnap(driver.Throttle);
+        _combat.Tick(snap, gunner.AimWorldXZ, gunner.Fire && !_draft.Active, dt);
+        _hookSystem.Tick(gunner.Hook && !_draft.Active, aim, dt);
+        _special.Tick(dt, _combat.Stats, _combat);
+        _director.Tick(dt, snap.Pos, _runRng, _combat.ArenaHalfExtent);
         _combatWatch.Stop();
         double ms = _combatWatch.Elapsed.TotalMilliseconds;
         _combatMsAvg = _combatMsAvg * 0.95 + ms * 0.05;
         _bench?.Record(ms);
+        if (_mode == SessionMode.Host) _lag.Record(_tick, _combat.Enemies);
         _renderer.Render(_combat, _vehicle.GlobalPosition, delta);
 
         _rig.SetGunnerAimWorld(aim);
@@ -274,10 +425,41 @@ public partial class Main : Node3D
         _aimMarker.GlobalPosition = aim with { Y = 0.1f };
         float s = gunner.Fire ? 1.4f : (gunner.Hook ? 0.7f : 1f);
         _aimMarker.Scale = new Vector3(s, 1f, s);
+        _lastAim = gunner.AimWorldXZ;
 
+        if (_mode == SessionMode.Host) HostSend();
+        WatchState();
         UpdateHud();
         _smoke?.Check(_tick);
         _bench?.Check(_tick);
+        _netSmoke?.Check(_tick);
+    }
+
+    private System.Numerics.Vector2 _lastAim;
+
+    private VehicleSnapshot VehicleSnap(float throttle)
+    {
+        var m = _vehicle.Model;
+        return new VehicleSnapshot(
+            new System.Numerics.Vector2(_vehicle.GlobalPosition.X, _vehicle.GlobalPosition.Z), m.Heading, m.Velocity,
+            m.RamWidth, m.IsDrifting, _vehicle.RoofJump.IsInvulnerable || _combat.InvulnerableTime > 0f, _vehicle.Airborne, throttle);
+    }
+
+    private void ReadPackets()
+    {
+        _prevPackets[0] = _packets[0];
+        _prevPackets[1] = _packets[1];
+        if (_bench != null) _bench.Fill(_tick, _packets);
+        else if (_smoke != null) _smoke.Fill(_tick, _packets);
+        else if (_netSmoke != null) _packets[0] = _netSmoke.Local(_tick);
+        else
+        {
+            var viewport = GetViewport();
+            _packets[0] = LocalInputReader.Read(_devices[0], _solo, _rig, viewport, _tick);
+            if (_mode == SessionMode.Local)
+                _packets[1] = _solo ? _packets[0] : LocalInputReader.Read(_devices[1], false, _rig, viewport, _tick);
+        }
+        if (_mode == SessionMode.Host) _packets[1] = _remote.Next();
     }
 
     private void HandleSwapButtons()
@@ -304,9 +486,8 @@ public partial class Main : Node3D
 
     private void OnRoofJumpLanded(bool swap)
     {
-        if (!swap) return;
+        if (!swap || _mode == SessionMode.Guest) return;
         _seats.Swap();
-        _hud.Flash($"Rollentausch! Jetzt fährt Spieler {_seats.DriverPeer}");
     }
 
     private void SpawnExplosion(Vector3 center, float r)
@@ -327,169 +508,56 @@ public partial class Main : Node3D
         var m = _vehicle.Model;
         var r = _combat.Resources;
         var jump = _vehicle.RoofJump;
-        string Device(int peer) => _devices[peer - 1].ToString();
+        string Device(int peer) => _mode switch
+        {
+            SessionMode.Local => _devices[peer - 1].ToString(),
+            _ => (peer == PeerOne) == (_mode == SessionMode.Host) ? _devices[0].ToString() : "online",
+        };
         string seats = _solo
-            ? $"SOLO-Doppelsteuerung: Spieler 1 ({Device(PeerOne)})"
-            : $"Fahrer: Spieler {_seats.DriverPeer} ({Device(_seats.DriverPeer)}) · Schütze: Spieler {_seats.GunnerPeer} ({Device(_seats.GunnerPeer)})";
-        string drift = m.IsDrifting
-            ? $"DRIFT {m.DriftTime:0.0} s {(m.DriftCharged ? "– loslassen für Turbo!" : "")}"
-            : "kein Drift";
-        string turbo = m.IsTurbo ? $"TURBO {m.TurboTimeLeft:0.0} s" : "";
+            ? Loc.F("HUD_SOLO", Device(PeerOne))
+            : Loc.F("HUD_SEATS", _seats.DriverPeer, Device(_seats.DriverPeer), _seats.GunnerPeer, Device(_seats.GunnerPeer));
+        string drift = m.IsDrifting ? Loc.F("HUD_DRIFT", m.DriftTime.ToString("0.0")) + (m.DriftCharged ? " " + Loc.T("HUD_DRIFT_READY") : "") : "";
+        string turbo = m.IsTurbo ? Loc.F("HUD_TURBO", m.TurboTimeLeft.ToString("0.0")) : "";
         string jumpText = jump.State switch
         {
-            RoofJumpState.Ready => "bereit",
-            RoofJumpState.Requested => $"Anfrage {jump.RequestTimeLeft:0.0} s",
-            RoofJumpState.Jumping => "SPRUNG",
-            _ => $"Abklingzeit {jump.CooldownLeft:0} s",
+            RoofJumpState.Ready => Loc.T("JUMP_READY"),
+            RoofJumpState.Requested => Loc.F("JUMP_REQUEST", jump.RequestTimeLeft.ToString("0.0")),
+            RoofJumpState.Jumping => Loc.T("JUMP_JUMPING"),
+            _ => Loc.F("JUMP_COOLDOWN", jump.CooldownLeft.ToString("0")),
         };
+        string fuelNote = r.IsReserve ? " " + Loc.T("HUD_RESERVE") : r.IsLowFuel ? " " + Loc.T("HUD_LOWFUEL") : "";
+        var taken = Enumerable.Range(0, _pool.Count)
+            .Where(i => _pool[i].Kind != CardKind.Special && _pool.TakenCount(i) > 0)
+            .Select(i => _pool.TakenCount(i) > 1 ? $"{Loc.T(_pool[i].NameKey)} ×{_pool.TakenCount(i)}" : Loc.T(_pool[i].NameKey));
+        string cards = string.Join(", ", taken);
         _hud.SetStatus(
             $"{seats}\n" +
-            $"Tempo {m.Speed * 3.6f:0} km/h · {drift} {turbo}\n" +
-            $"Dachsprung: {jumpText} · Kamera: {(_rig.UseSteepAngle ? "steil −70°" : "schräg −52°")}\n" +
-            $"HP {r.Hp:0}/{r.MaxHp:0} · Tank {r.Fuel * 100f:0} %{(r.IsReserve ? " RESERVE-STOTTERN!" : r.IsLowFuel ? " (knapp)" : "")} · Level {r.Level} (XP {r.Xp}/{r.XpToNext}) · Erledigt {r.Kills}\n" +
-            $"Gegner {_combat.Enemies.Count} · Projektile {_combat.Projectiles.Count} · Haken: {HookText()} · FPS {Engine.GetFramesPerSecond():0} · Kampf {_combatMsAvg:0.00} ms");
+            $"{Loc.F("HUD_SPEED", (m.Speed * 3.6f).ToString("0"))} {drift} {turbo}\n" +
+            $"{Loc.F("HUD_JUMP", jumpText)} · F1 {(_rig.UseSteepAngle ? "−70°" : "−52°")}\n" +
+            Loc.F("HUD_RES", r.Hp.ToString("0"), r.MaxHp.ToString("0"), (r.Fuel * 100f).ToString("0"), r.Level, r.Xp, r.XpToNext, r.Kills) + fuelNote + "\n" +
+            Loc.F("HUD_TECH", _combat.Enemies.Count, _combat.Projectiles.Count, Engine.GetFramesPerSecond().ToString("0"), _combatMsAvg.ToString("0.00")) +
+            (cards.Length > 0 ? "\n" + Loc.F("HUD_CARDS", cards) : ""));
+
+        float left = _director.TimeLeft;
+        string time = $"{(int)left / 60}:{(int)left % 60:00}";
+        string stage = _director.FinalSprint ? Loc.T("FINAL_SPRINT") : Loc.F("STAGE", _director.Stage);
+        _hud.SetTimer(time, stage, left <= 30f);
+
+        string special = "";
+        if (_special.Running != SpecialEffect.None)
+            special = _special.FoodComa ? Loc.T("FOOD_COMA") : $"{Loc.T(SpecialName(_special.Running))} {_special.RunningTimeLeft:0.0} s";
+        else if (_special.CardIndex >= 0 && _special.CardIndex < _pool.Count)
+            special = (_special.WaitingForPartner || _special.RemoteWaiting) ? Loc.T("SPECIAL_WAIT") : Loc.F("SPECIAL_READY", Loc.T(_pool[_special.CardIndex].NameKey));
+        _hud.SetSpecial(special);
+        _hud.SetNet(NetHudText());
+
+        _draftView.Show(_draft, _pool);
+        _zoneView.Show(_director, _rig.GetNode<Camera3D>("Camera3D"), _vehicle.GlobalPosition, Dt);
     }
 
-    private string HookText()
+    private string SpecialName(SpecialEffect e)
     {
-        var h = _hookSystem.Controller;
-        string s = h.State switch
-        {
-            HookState.Idle => "bereit",
-            HookState.Tapping => "…",
-            HookState.Pulling => "zieht",
-            HookState.Holding => "hält (loslassen = werfen, halten = Stoßstange)",
-            HookState.Swinging => "Anker-Schwung",
-            _ => h.State.ToString(),
-        };
-        return h.HasBumperBomb ? s + " · Stoßstangen-Bombe scharf" : s;
-    }
-
-    /// <summary>
-    /// Fahrskript für den headless Smoke-Test: Gas durch einen Zaun, Drift mit Turbo, Dachsprung mit
-    /// Bestätigung durch Spieler 2 (Rollentausch), Fahrt in eine Katapult-Zone; dabei laufen Gegner, Waffen und Drops mit. Prüft außerdem Core-Bibliothek und 60-Hz-Takt.
-    /// </summary>
-    private sealed class SmokeScript
-    {
-        private const uint End = 720;
-        private readonly Main _main;
-        private Vector3 _start;
-        private bool _turboOk, _jumpOk, _swapOk, _launchOk, _movedOk;
-        private float _maxDistance;
-
-        private readonly string? _captureDir;
-
-        public SmokeScript(Main main)
-        {
-            _main = main;
-            // Optional: --capture=<Ordner> speichert Bildschirmfotos (nur mit Grafik, nicht headless).
-            string? arg = OS.GetCmdlineUserArgs().FirstOrDefault(a => a.StartsWith("--capture="));
-            _captureDir = arg?.Substring("--capture=".Length);
-        }
-
-        public void Fill(uint t, PlayerInputPacket[] packets)
-        {
-            var p1 = new PlayerInputPacket { Tick = t };
-            var p2 = new PlayerInputPacket { Tick = t };
-            if (t == 1) _start = _main.Vehicle.GlobalPosition;
-
-            if (t < 180) p1.Primary = 1f;
-            else if (t < 290) { p1.Primary = 1f; p1.StickLeft = new System.Numerics.Vector2(0.7f, 0f); p1.Buttons |= InputButtons.Drift; }
-            else if (t < 330) p1.Primary = 1f;
-            else if (t < 335) { p1.Primary = 1f; p1.Buttons |= InputButtons.Swap; }
-            else if (t >= 340 && t < 345) { p1.Primary = 1f; p2.Buttons |= InputButtons.Swap; }
-            else if (t < 400) p1.Primary = 1f;
-            else if (t == 420) _main.Vehicle.Teleport(new Vector3(0f, 0.1f, -150f), 0f, 18f);
-            if (t >= 400) p2.Primary = 1f; // Spieler 2 fährt jetzt
-            if (t is >= 120 and < 130) p2.Secondary = 1f; // Schütze packt ein Fass (Soft-Lock) und schleudert es
-
-            packets[0] = p1;
-            packets[1] = p2;
-        }
-
-        public void Check(uint t)
-        {
-            var v = _main.Vehicle;
-            if (t % 60 == 0)
-                GD.Print($"  t={t} pos={v.GlobalPosition.Round()} tempo={v.Model.Speed * 3.6f:0} km/h drift={v.Model.IsDrifting} turbo={v.Model.IsTurbo} sprung={v.RoofJump.State}");
-            if (_captureDir != null && t is 150 or 250 or 300 or 360 or 470 or 520)
-                _main.GetViewport().GetTexture().GetImage().SavePng($"{_captureDir}/smoke_{t:000}.png");
-            if (t is >= 292 and <= 300 && v.Model.IsTurbo) _turboOk = true;
-            if (t is >= 341 and <= 345 && v.RoofJump.IsJumping) _jumpOk = true;
-            if (t < 420) _maxDistance = Mathf.Max(_maxDistance, (v.GlobalPosition - _start).Length());
-            if (t == 400)
-            {
-                _swapOk = _main.Seats.DriverPeer == PeerTwo;
-                _movedOk = _maxDistance > 30f;
-            }
-            if (t > 420 && v.Launches > 0) _launchOk = true;
-            if (t < End) return;
-
-            var stat = new ModifiableStat(10f);
-            stat.AddModifier(new StatModifier(StatModifierKind.PercentAdditive, 1f, "smoke"));
-            bool coreOk = Mathf.IsEqualApprox(stat.Value, 20f);
-            // GDD 15.1: fester 60-Hz-Takt. Godot-Standard, steht daher nicht in project.godot.
-            bool tickOk = Engine.PhysicsTicksPerSecond == 60;
-
-            var combat = _main._combat;
-            bool smashOk = v.PropsBroken > 0;
-            bool ramOk = combat.TotalRamHits > 0;
-            bool hookOk = _main._hookSystem.Throws > 0;
-            bool killOk = combat.Resources.Kills > 0 && combat.Resources.Xp + combat.Resources.Level > 1;
-            bool ok = coreOk && tickOk && _turboOk && _jumpOk && _swapOk && _launchOk && _movedOk && smashOk && ramOk && killOk && hookOk;
-            string report = $"core={coreOk} takt60={tickOk} turbo={_turboOk} dachsprung={_jumpOk} tausch={_swapOk} " +
-                            $"katapult={_launchOk} gefahren={_movedOk} zerlegt={v.PropsBroken} gerammt={combat.TotalRamHits} " +
-                            $"haken-wurf={hookOk} erledigt={combat.Resources.Kills} level={combat.Resources.Level} hp={combat.Resources.Hp:0} gegner={combat.Enemies.Count}";
-            if (ok) GD.Print($"SMOKE-TEST OK: {t} Physik-Frames. {report}");
-            else GD.PrintErr($"SMOKE-TEST FEHLER: {report}");
-            _main.GetTree().Quit(ok ? 0 : 1);
-        }
-    }
-
-    /// <summary>
-    /// Performance-Messung (Aufgabe 1.11): <c>--benchmark</c> hält 300 Gegner, das Fahrzeug fährt Kreise und schießt,
-    /// nach 20 s wird die Kampf-Rechenzeit pro Tick und die Bildrate ausgegeben.
-    /// </summary>
-    private sealed class Benchmark
-    {
-        private const uint Warmup = 120;
-        private const uint End = Warmup + 1200;
-        private readonly Main _main;
-        private readonly System.Collections.Generic.List<double> _samples = new();
-        private double _fpsSum;
-        private int _fpsCount;
-        private int _minEnemies = int.MaxValue;
-
-        public Benchmark(Main main) => _main = main;
-
-        public void Fill(uint t, PlayerInputPacket[] packets)
-        {
-            packets[0] = new PlayerInputPacket { Tick = t, Primary = 0.8f, StickLeft = new System.Numerics.Vector2(0.45f, 0f) };
-            packets[1] = new PlayerInputPacket { Tick = t, Primary = 1f };
-        }
-
-        public void Record(double ms)
-        {
-            if (_main._tick <= Warmup) return;
-            _samples.Add(ms);
-            _minEnemies = System.Math.Min(_minEnemies, _main._combat.Enemies.Count);
-            _fpsSum += Engine.GetFramesPerSecond();
-            _fpsCount++;
-        }
-
-        public void Check(uint t)
-        {
-            string? cap = OS.GetCmdlineUserArgs().FirstOrDefault(a => a.StartsWith("--capture="))?.Substring("--capture=".Length);
-            if (cap != null && t is 400 or 900)
-                _main.GetViewport().GetTexture().GetImage().SavePng($"{cap}/bench_{t}.png");
-            if (t < End) return;
-            _samples.Sort();
-            double avg = _samples.Average();
-            double p99 = _samples[(int)(_samples.Count * 0.99)];
-            double max = _samples[^1];
-            GD.Print($"BENCHMARK: {_samples.Count} Ticks, Gegner min {_minEnemies}, Kampf-Tick Ø {avg:0.000} ms, " +
-                     $"p99 {p99:0.000} ms, max {max:0.000} ms, FPS Ø {_fpsSum / System.Math.Max(1, _fpsCount):0}");
-            _main.GetTree().Quit(0);
-        }
+        for (int i = 0; i < _pool.Count; i++) if (_pool[i].Special == e) return _pool[i].NameKey;
+        return e.ToString();
     }
 }
