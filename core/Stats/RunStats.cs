@@ -64,6 +64,8 @@ public enum StatId : byte
     FlameWaffle,
     /// <summary>1 = Evolution Hirnfrost-Kanone: Softeis friert ein, Rammen zersplittert.</summary>
     BrainFreeze,
+    /// <summary>Abkühltempo des Softeis-Werfers (Faktor; Kühlbox).</summary>
+    SoftServeCooling,
 }
 
 /// <summary>Alle <see cref="StatId"/>-Werte einer Runde als <see cref="ModifiableStat"/>.</summary>

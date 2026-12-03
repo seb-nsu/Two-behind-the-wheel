@@ -583,6 +583,8 @@ public partial class Main : Node3D
             special = _special.FoodComa ? Loc.T("FOOD_COMA") : $"{Loc.T(SpecialName(_special.Running))} {_special.RunningTimeLeft:0.0} s";
         else if (_special.CardIndex >= 0 && _special.CardIndex < _pool.Count)
             special = (_special.WaitingForPartner || _special.RemoteWaiting) ? Loc.T("SPECIAL_WAIT") : Loc.F("SPECIAL_READY", Loc.T(_pool[_special.CardIndex].NameKey));
+        string heat = HeatText();
+        if (heat.Length > 0) special = special.Length > 0 ? special + "\n" + heat : heat;
         if (_combat.MortarMounted)
         {
             string mortar = Loc.F("HUD_MORTAR", _combat.MortarCharge >= 1f ? Loc.T("MORTAR_READY") : $"{_combat.MortarCharge * 100f:0} %");
@@ -593,6 +595,30 @@ public partial class Main : Node3D
 
         _draftView.Show(_draft, _pool);
         _zoneView.Show(_director, _rig.GetNode<Camera3D>("Camera3D"), _vehicle.GlobalPosition, Dt);
+    }
+
+    /// <summary>Hitzebalken des Softeis-Werfers, mit grünem Bereich fürs aktive Nachladen.</summary>
+    private string HeatText()
+    {
+        var c = _combat;
+        if (c.HotStreak > 0f) return Loc.T("HEAT_STREAK");
+        if (!c.Overheated) return c.Heat < 0.05f ? "" : Loc.F("HUD_HEAT", HeatBar(c.Heat));
+        if (c.Jammed) return Loc.F("HEAT_OVER", HeatBar(c.Heat)) + " " + Loc.T("HEAT_JAMMED");
+        bool window = c.Heat <= CombatWorld.ReloadWindowHigh && c.Heat >= CombatWorld.ReloadWindowLow;
+        return Loc.F("HEAT_OVER", HeatBar(c.Heat)) + (window ? " " + Loc.T("HEAT_NOW") : "");
+    }
+
+    private static string HeatBar(float heat)
+    {
+        const int cells = 10;
+        int full = (int)System.MathF.Round(heat * cells);
+        var sb = new System.Text.StringBuilder("[");
+        for (int i = 0; i < cells; i++)
+        {
+            bool green = i >= (int)(CombatWorld.ReloadWindowLow * cells) && i < (int)System.MathF.Ceiling(CombatWorld.ReloadWindowHigh * cells);
+            sb.Append(i < full ? (green ? '▓' : '█') : (green ? '▒' : '·'));
+        }
+        return sb.Append(']').ToString();
     }
 
     private string SpecialName(SpecialEffect e)

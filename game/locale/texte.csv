@@ -99,7 +99,7 @@ REPORT_TIME,"Zeit {0}:{1} · Level {2}","Time {0}:{1} · level {2}"
 CARD_TURBO_MODUL_NAME,Turbo-Modul,Turbo Module
 CARD_TURBO_MODUL_TEXT,"Passiv: +40 % Turbo-Dauer, +5 % Tempo. Mit Waffelrad Stufe 5: Evolution Flammenwaffel","Passive: +40% turbo duration, +5% speed. With waffle wheel level 5: evolves into Flame Waffle"
 CARD_KUEHLBOX_NAME,Kühlbox,Cooler Box
-CARD_KUEHLBOX_TEXT,"Passiv: Softeis verlangsamt 60 % länger, +10 % Feuerrate. Mit Softeis Stufe 5: Evolution Hirnfrost-Kanone","Passive: soft serve slows 60% longer, +10% fire rate. With soft serve level 5: evolves into Brain Freeze Cannon"
+CARD_KUEHLBOX_TEXT,"Passiv: Softeis verlangsamt 60 % länger, Werfer kühlt 50 % schneller ab. Mit Softeis Stufe 5: Evolution Hirnfrost-Kanone","Passive: soft serve slows 60% longer, launcher cools 50% faster. With soft serve level 5: evolves into Brain Freeze Cannon"
 CARD_SAHNE_MOERSER_NAME,Sahne-Mörser,Cream Mortar
 CARD_SAHNE_MOERSER_TEXT,"Sonderwaffe des Schützen: Y/Q schießt eine große Sahne-Explosion an die Zielstelle. Lädt 8 s","Gunner special weapon: Y/Q fires a big cream explosion at the aim point. Recharges in 8 s"
 CARD_MOERSER_STUFE_NAME,Sahne-Mörser +,Cream Mortar +
@@ -124,6 +124,11 @@ CARD_HIRNFROST_KANONE_NAME,EVOLUTION: Hirnfrost-Kanone,EVOLUTION: Brain Freeze C
 CARD_HIRNFROST_KANONE_TEXT,"Softeis friert Gegner ein, +25 % Schaden. Rammen zersplittert Eingefrorene, Splitter treffen Umstehende","Soft serve freezes enemies, +25% damage. Ramming shatters frozen ones, shards hit bystanders"
 KIND_4,Waffen-Evolution,Weapon Evolution
 HUD_MORTAR,"Sahne-Mörser: {0} (Y/Q)","Cream mortar: {0} (Y/Q)"
+HUD_HEAT,"Softeis-Hitze: {0}","Soft serve heat: {0}"
+HEAT_OVER,"ÜBERHITZT {0}","OVERHEATED {0}"
+HEAT_NOW,"JETZT FEUER DRÜCKEN!","PRESS FIRE NOW!"
+HEAT_JAMMED,"klemmt …","jammed …"
+HEAT_STREAK,"Perfekt gekühlt! +30 % Schaden","Perfect cooldown! +30% damage"
 MORTAR_READY,BEREIT,READY
 PLAYER_N,Spieler {0},Player {0}
 CHEF_PREFIX,"CHEFIN (Funk): „{0}“","BOSS (radio): “{0}”"

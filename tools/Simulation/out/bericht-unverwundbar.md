@@ -2,12 +2,12 @@
 
 | Szenario | überlebt | Zeit | Kills | Level | Lieferungen | Bosse | Schaden genommen | Kills Fahrer | Kills Schütze | Kills automatisch | Aktionen/min Fahrer | Aktionen/min Schütze | Zielbewegung °/s | Feuer an |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| Beide spielen gut | 16/16 | 15,0 min | 10865 | 37,3 | 1,3 | 2,0 | 0 | 36 % | 39 % | 25 % | 294 | 125 | 233 | 37 % |
-| Schütze hält Dauerfeuer nach vorn | 16/16 | 15,0 min | 13995 | 42,7 | 1,7 | 1,1 | 0 | 42 % | 17 % | 41 % | 259 | 0 | 60 | 100 % |
-| Schütze zielt zufällig | 16/16 | 15,0 min | 14178 | 42,6 | 1,2 | 1,1 | 0 | 51 % | 14 % | 35 % | 264 | 0 | 59 | 100 % |
+| Beide spielen gut | 16/16 | 15,0 min | 10749 | 36,7 | 1,6 | 1,9 | 0 | 37 % | 37 % | 26 % | 288 | 139 | 225 | 32 % |
+| Schütze hält Dauerfeuer nach vorn | 16/16 | 15,0 min | 13352 | 41,8 | 1,9 | 0,9 | 0 | 48 % | 10 % | 42 % | 263 | 0 | 60 | 100 % |
+| Schütze zielt zufällig | 16/16 | 15,0 min | 13116 | 41,5 | 1,8 | 0,9 | 0 | 54 % | 9 % | 36 % | 261 | 0 | 59 | 100 % |
 | Schütze tut nichts | 16/16 | 15,0 min | 13260 | 42,3 | 1,9 | 1,0 | 0 | 55 % | 0 % | 45 % | 268 | 0 | 60 | 0 % |
-| Fahrer fährt nur Kreise | 16/16 | 15,0 min | 31479 | 45,8 | 0,0 | 1,1 | 0 | 21 % | 54 % | 25 % | 0 | 428 | 813 | 100 % |
-| Fahrer tut nichts | 16/16 | 15,0 min | 39101 | 56,6 | 0,0 | 2,0 | 0 | 0 % | 42 % | 58 % | 0 | 298 | 460 | 100 % |
+| Fahrer fährt nur Kreise | 16/16 | 15,0 min | 29782 | 43,9 | 0,0 | 1,1 | 0 | 22 % | 53 % | 25 % | 0 | 411 | 743 | 84 % |
+| Fahrer tut nichts | 16/16 | 15,0 min | 39118 | 58,2 | 0,0 | 2,0 | 0 | 0 % | 40 % | 60 % | 0 | 310 | 429 | 82 % |
 
 Schaden genommen nach Lage (Mittel je Runde): Rammen / Lieferzone / langsam / sonst
 
@@ -18,11 +18,20 @@ Schaden genommen nach Lage (Mittel je Runde): Rammen / Lieferzone / langsam / so
 - Fahrer fährt nur Kreise: 0 / 0 / 0 / 0
 - Fahrer tut nichts: 0 / 0 / 0 / 0
 
+Überhitzungen / perfekt nachgeladen pro Minute:
+
+- Beide spielen gut: 4.1 / 4.1
+- Schütze hält Dauerfeuer nach vorn: 11.5 / 0.0
+- Schütze zielt zufällig: 11.1 / 0.0
+- Schütze tut nichts: 0.0 / 0.0
+- Fahrer fährt nur Kreise: 15.2 / 15.2
+- Fahrer tut nichts: 17.3 / 17.3
+
 Kills nach Quelle (Summe aller Runden):
 
-- Beide spielen gut: Ram 62817, Mortar 45259, SoftServe 22439, Wheel 19198, Fire 19172, Speaker 3327, Sprinkle 851, Special 769
-- Schütze hält Dauerfeuer nach vorn: Ram 93128, Wheel 46379, SoftServe 38757, Fire 31574, Speaker 10777, Sprinkle 1995, Special 1305
-- Schütze zielt zufällig: Ram 116273, Wheel 41589, SoftServe 31948, Fire 24403, Speaker 10184, Special 1694, Sprinkle 764
+- Beide spielen gut: Ram 63501, Mortar 43637, Wheel 20257, Fire 19772, SoftServe 19294, Speaker 3625, Special 1175, Sprinkle 725
+- Schütze hält Dauerfeuer nach vorn: Ram 102465, Wheel 46256, Fire 29553, SoftServe 22211, Speaker 10065, Sprinkle 1746, Special 1328
+- Schütze zielt zufällig: Ram 113847, Wheel 42628, Fire 22024, SoftServe 19686, Speaker 9172, Sprinkle 1700, Special 796
 - Schütze tut nichts: Ram 115939, Wheel 47902, Fire 33808, Speaker 11408, Sprinkle 2014, Special 1092
-- Fahrer fährt nur Kreise: Mortar 173772, Ram 106356, SoftServe 97056, Fire 72750, Wheel 33721, Speaker 16611, Sprinkle 2238, Special 1155
-- Fahrer tut nichts: Wheel 241946, Mortar 155711, SoftServe 107841, Fire 87116, Speaker 23760, Sprinkle 6509, Special 2542, Ram 190
+- Fahrer fährt nur Kreise: Mortar 172378, Ram 103461, SoftServe 81706, Fire 66060, Wheel 31445, Speaker 17925, Sprinkle 2402, Special 1132
+- Fahrer tut nichts: Wheel 250758, Mortar 158961, Fire 91916, SoftServe 91151, Speaker 24139, Sprinkle 5386, Special 3456, Ram 114

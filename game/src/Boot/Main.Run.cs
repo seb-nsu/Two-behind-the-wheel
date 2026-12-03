@@ -206,6 +206,7 @@ public partial class Main
     private SpecialEffect _wRunning;
     private byte _wChefSeq;
     private bool _wBoss;
+    private bool _wOverheated, _wReloadWindow, _wHotStreak, _wJammed;
     private int _wBossesDefeated, _wArmorHits;
     private double _armorFlashCooldown;
 
@@ -214,6 +215,18 @@ public partial class Main
         var r = _combat.Resources;
         if (r.Level > _wLevel) { _sfx.Play(SfxId.LevelUp); _hud.Flash(Loc.F("LEVEL_UP", r.Level), 1.2); }
         _wLevel = r.Level;
+
+        // Softeis-Hitze: Töne für Überhitzen, grünen Bereich, perfektes Nachladen und Klemmen.
+        var c = _combat;
+        bool window = c.Overheated && !c.Jammed && c.Heat <= CombatWorld.ReloadWindowHigh && c.Heat >= CombatWorld.ReloadWindowLow;
+        if (c.Overheated && !_wOverheated) _sfx.Play(SfxId.Overheat);
+        if (window && !_wReloadWindow) _sfx.Play(SfxId.ReloadWindow);
+        if (c.HotStreak > 0f && !_wHotStreak) _sfx.Play(SfxId.PerfectReload);
+        if (c.Jammed && !_wJammed) _sfx.Play(SfxId.Jam);
+        _wOverheated = c.Overheated;
+        _wReloadWindow = window;
+        _wHotStreak = c.HotStreak > 0f;
+        _wJammed = c.Jammed;
 
         if (_draft.Round != _wRound)
         {

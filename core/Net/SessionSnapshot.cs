@@ -66,6 +66,8 @@ public static class SessionSnapshot
     {
         w.Half(c.WheelAngle);
         w.Byte((byte)(c.MortarCharge * 255f));
+        w.Byte((byte)(c.Heat * 255f));
+        w.Byte((byte)((c.Overheated ? 1 : 0) | (c.Jammed ? 2 : 0) | (c.HotStreak > 0f ? 4 : 0)));
         var enemies = c.Enemies.Items;
         w.UShort((ushort)enemies.Length);
         foreach (ref readonly var e in enemies)
@@ -184,6 +186,9 @@ public sealed class CombatReplica
     {
         w.SetReplicaWheelAngle(r.Half());
         w.SetReplicaMortar(r.Byte() / 255f);
+        float heat = r.Byte() / 255f;
+        byte hf = r.Byte();
+        w.SetReplicaHeat(heat, (hf & 1) != 0, (hf & 2) != 0, (hf & 4) != 0);
 
         // Bisherige Anzeige-Positionen merken, damit neue Ziele weich angefahren werden.
         _previous.Clear();

@@ -153,7 +153,8 @@ public sealed partial class CombatWorld
     {
         // Softeis-Werfer
         _softCooldown -= dt;
-        if (fire && _softCooldown <= 0f)
+        bool canFire = UpdateHeat(fire, dt);
+        if (fire && canFire && _softCooldown <= 0f)
         {
             Vector2 dir = aim - v.Pos;
             if (dir.LengthSquared() > 0.01f)
@@ -163,7 +164,8 @@ public sealed partial class CombatWorld
                 if (Arc.Allows(rel))
                 {
                     LastSoftServeMultiplier = Arc.DamageMultiplier(rel);
-                    float damage = SoftServeDamage * LastSoftServeMultiplier * Stats[StatId.SoftServeDamage];
+                    float damage = SoftServeDamage * LastSoftServeMultiplier * Stats[StatId.SoftServeDamage]
+                        * (HotStreak > 0f ? PerfectReloadDamage : 1f);
                     if (Rng.NextFloat() < Stats[StatId.CritChance])
                     {
                         damage *= Stats[StatId.CritDamage] + (v.Drifting ? Stats[StatId.DriftCritDamage] : 0f);
@@ -178,6 +180,7 @@ public sealed partial class CombatWorld
                         Radius = 0.35f,
                         Kind = ProjectileKind.SoftServe,
                     });
+                    AddShotHeat();
                 }
                 else
                 {

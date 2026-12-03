@@ -146,6 +146,12 @@ Erste Messung (16 Runden je Szenario):
 - Stehen bleiben ist die stärkste Taktik: Ein Fahrer, der nichts tut, überlebt am längsten (6 von 16 Runden bis zum Ende, 16.037 Kills, Level 27,7), weil Waffelräder, Feuer und Lautsprecher den anrückenden Mob am Stand zerlegen. Fahrende Bots verlieren die meiste Gesundheit beim Rammen (Zwerge überleben einen normalen Stoß und schlagen zurück).
 - Die Bots sind schwächer als Menschen (ohne Unverwundbarkeit sterben sie nach etwa 5 Minuten), die Zahlen taugen also zum Vergleich der Szenarien, nicht als absolute Werte.
 
+### Überhitzung mit aktivem Nachladen (Folge des Bot-Tests)
+
+Damit der Schütze mehr tun muss als die Taste zu halten, heizt Dauerfeuer den Softeis-Werfer auf: nach etwa 4 s (28 Schüsse) ist er überhitzt und schießt 2,5 s nicht. Wer vorher loslässt, kühlt ab. Während er überhitzt ist, läuft der Hitzebalken durch einen grünen Bereich (Ton „Ping“, HUD „JETZT FEUER DRÜCKEN!“). Ein Feuer-Druck dort kühlt sofort und gibt 4 s lang +30 % Schaden. Daneben gedrückt klemmt er und kühlt halb so schnell. Die Kühlbox kühlt jetzt 50 % schneller (statt +10 % Feuerrate). Protokoll Version 6.
+
+Bot-Test danach (16 Runden): Dauerfeuer nach vorn bringt nichts mehr (388 Kills, Schütze untätig: 400), gutes Zielen mit Nachladen 1.394 Kills. Der Ziel-Bot lädt etwa 2,5-mal pro Minute nach, bei dichtem Mob bis 17-mal.
+
 ## Starten
 
 Godot 4.7.2 .NET öffnen → `game/project.godot` → einmal **Build** → **F5**. Die Arena wird beim Start aus Code

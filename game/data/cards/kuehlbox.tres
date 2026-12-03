@@ -6,7 +6,7 @@
 script = ExtResource("1_card")
 Id = "kuehlbox"
 Kind = 0
-Effects = PackedStringArray("SoftServeSlowTime:pct:0.6", "SoftServeFireRate:pct:0.1")
+Effects = PackedStringArray("SoftServeSlowTime:pct:0.6", "SoftServeCooling:pct:0.5")
 Special = 0
 MaxStacks = 1
 Weight = 0.8

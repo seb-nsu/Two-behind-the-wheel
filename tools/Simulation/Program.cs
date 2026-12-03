@@ -81,7 +81,7 @@ public sealed class RunResult
     public uint Seed { get; init; }
     public float Seconds;
     public bool Wrecked;
-    public int Kills, Level, Delivered, Missed, Bosses, Specials, MortarShots;
+    public int Kills, Level, Delivered, Missed, Bosses, Specials, MortarShots, Overheats, PerfectReloads;
     public float DamageTaken;
     public readonly int[] KillsBy = new int[RunReport.SourceCount];
     /// <summary>Eingabe-Wechsel pro Rolle (Lenkstufe, Gas/Bremse, Drift; Zielwechsel, Feuer, Mörser, Hupe).</summary>
@@ -433,6 +433,10 @@ public sealed class Run
             if (score < best) { best = score; target = i; }
         }
         bool fire = target >= 0;
+        // Hitze: im grünen Bereich abdrücken (aktives Nachladen), sonst überhitzt loslassen.
+        if (_combat.Overheated) fire = _combat.InReloadWindow && !_lastFire;
+        // Ohne nahe Bedrohung kurz absetzen, damit die Maschine abkühlt.
+        else if (_combat.Heat > 0.8f && best > 10f) fire = false;
         Vector2 aim = _pos + _model.Forward * 10f;
         if (target >= 0)
         {
@@ -521,6 +525,8 @@ public sealed class Run
         _r.Bosses = _combat.BossesDefeated;
         _r.DamageTaken = rep.DamageTaken;
         _r.MortarShots = _combat.MortarShots;
+        _r.Overheats = _combat.Overheats;
+        _r.PerfectReloads = _combat.PerfectReloads;
     }
 }
 
@@ -570,6 +576,16 @@ public static class Report
             sb.AppendLine($"- {sc.Label}: {rs.Average(r => r.LossRam):0} / {rs.Average(r => r.LossZone):0} / {rs.Average(r => r.LossSlow):0} / {rs.Average(r => r.LossOther):0}");
         }
         sb.AppendLine();
+        sb.AppendLine("Überhitzungen / perfekt nachgeladen pro Minute:");
+        sb.AppendLine();
+        foreach (var sc in scenarios)
+        {
+            var rs = all.Where(r => r.Scenario == sc).ToList();
+            if (rs.Count == 0) continue;
+            float min = rs.Sum(r => r.Seconds) / 60f;
+            sb.AppendLine($"- {sc.Label}: {rs.Sum(r => r.Overheats) / min:0.0} / {rs.Sum(r => r.PerfectReloads) / min:0.0}");
+        }
+        sb.AppendLine();
         sb.AppendLine("Kills nach Quelle (Summe aller Runden):");
         sb.AppendLine();
         foreach (var sc in scenarios)
@@ -589,13 +605,13 @@ public static class Report
     public static string Csv(List<RunResult> all)
     {
         var sb = new StringBuilder();
-        sb.Append("scenario,seed,seconds,wrecked,kills,level,delivered,missed,bosses,specials,mortar_shots,damage_taken,driver_actions,gunner_actions,aim_travel_rad,target_time,fire_time");
+        sb.Append("scenario,seed,seconds,wrecked,kills,level,delivered,missed,bosses,specials,mortar_shots,overheats,perfect_reloads,damage_taken,driver_actions,gunner_actions,aim_travel_rad,target_time,fire_time");
         foreach (var s in Enum.GetValues<DamageSource>()) sb.Append(",kills_").Append(s.ToString().ToLowerInvariant());
         sb.AppendLine();
         foreach (var r in all)
         {
             sb.Append(FormattableString.Invariant(
-                $"{r.Scenario.Name},{r.Seed},{r.Seconds:0.0},{r.Wrecked},{r.Kills},{r.Level},{r.Delivered},{r.Missed},{r.Bosses},{r.Specials},{r.MortarShots},{r.DamageTaken:0},{r.DriverActions},{r.GunnerActions},{r.AimTravel:0.0},{r.TargetTime:0.0},{r.FireTime:0.0}"));
+                $"{r.Scenario.Name},{r.Seed},{r.Seconds:0.0},{r.Wrecked},{r.Kills},{r.Level},{r.Delivered},{r.Missed},{r.Bosses},{r.Specials},{r.MortarShots},{r.Overheats},{r.PerfectReloads},{r.DamageTaken:0},{r.DriverActions},{r.GunnerActions},{r.AimTravel:0.0},{r.TargetTime:0.0},{r.FireTime:0.0}"));
             foreach (int k in r.KillsBy) sb.Append(',').Append(k);
             sb.AppendLine();
         }

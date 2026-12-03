@@ -20,6 +20,10 @@ public enum SfxId
     RunDone,
     Explosion,
     Radio,
+    Overheat,
+    ReloadWindow,
+    PerfectReload,
+    Jam,
 }
 
 /// <summary>
@@ -54,6 +58,10 @@ public partial class Sfx : Node
         _streams[SfxId.RunDone] = Tones((523, 0.12f), (523, 0.12f), (784, 0.4f));
         _streams[SfxId.Radio] = Tones((1400, 0.03f), (0, 0.02f), (1400, 0.03f), (0, 0.02f), (1700, 0.05f));
         _streams[SfxId.Explosion] = Tones((110, 0.06f), (82, 0.08f), (62, 0.14f));
+        _streams[SfxId.Overheat] = Tones((600, 0.05f), (420, 0.07f), (300, 0.12f));
+        _streams[SfxId.ReloadWindow] = Tones((1800, 0.04f));
+        _streams[SfxId.PerfectReload] = Tones((880, 0.04f), (1320, 0.06f));
+        _streams[SfxId.Jam] = Tones((160, 0.08f), (0, 0.03f), (160, 0.1f));
     }
 
     public void Play(SfxId id)
