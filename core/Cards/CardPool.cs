@@ -82,6 +82,36 @@ public sealed class CardPool
         return offer.ToArray();
     }
 
+    /// <summary>
+    /// Evolutions-Kiste (GDD 7.1): bis zu drei Abkürzungen zu einer noch offenen Evolution, also die Waffe oder das
+    /// Passiv-Modul, das noch fehlt. Leer, wenn alle Evolutionen schon da sind.
+    /// </summary>
+    public int[] EvolutionCrateOffer()
+    {
+        var offer = new List<int>(OfferSize);
+        for (int i = 0; i < _cards.Length && offer.Count < OfferSize; i++)
+        {
+            if (_cards[i].Kind != CardKind.Evolution || _taken[i] > 0) continue;
+            foreach (string req in _cards[i].Requires)
+            {
+                int colon = req.IndexOf(':');
+                string id = colon < 0 ? req : req[..colon];
+                int need = colon < 0 ? 1 : int.Parse(req[(colon + 1)..], System.Globalization.CultureInfo.InvariantCulture);
+                int k = IndexOf(id);
+                if (k < 0 || _taken[k] >= need || offer.Contains(k) || !RequirementsMet(k)) continue;
+                offer.Add(k);
+                if (offer.Count == OfferSize) break;
+            }
+        }
+        return offer.ToArray();
+    }
+
+    /// <summary>Kiste: Karte bis zur vollen Stufe nehmen (Waffe sofort auf Stufe 5).</summary>
+    public void TakeToMax(int index, RunStats stats)
+    {
+        while (_taken[index] < _cards[index].MaxStacks) Take(index, stats);
+    }
+
     private float EffectiveWeight(int i) => _cards[i].Weight * (_cards[i].Kind == CardKind.Standard ? 1f : 0.6f);
 
     private int WeightedPick(List<int> candidates, DeterministicRandom rng)

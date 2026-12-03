@@ -93,7 +93,7 @@ NET_INVITE,Einladung von {0} angenommen,Accepted invite from {0}
 LANGUAGE,Sprache: Deutsch,Language: English
 DEBUG_SKIP,+1 Minute (Test),+1 minute (test)
 REPORT_KILLS,"Erledigt: {0} · Rammen {1} · Softeis {2} · Waffelrad {3} · Streusel {4} · Explosion/Haken {5} · Sonderkarte {6}","Defeated: {0} · ram {1} · soft serve {2} · waffle wheel {3} · sprinkles {4} · explosion/hook {5} · special {6}"
-REPORT_RUN,"Lieferungen {0}, verpasst {1} · Rollentausche {2} · Schaden eingesteckt {3}","Deliveries {0}, missed {1} · role swaps {2} · damage taken {3}"
+REPORT_RUN,"Lieferungen {0}, verpasst {1} · Bosse besiegt {4} · Rollentausche {2} · Schaden eingesteckt {3}","Deliveries {0}, missed {1} · bosses defeated {4} · role swaps {2} · damage taken {3}"
 REPORT_DRAFT,"Kartenwahl: Teamgeist {0} · Kapitän {1} · Veto {2} · Sonderkarten gezündet {3}","Card picks: team spirit {0} · captain {1} · veto {2} · specials fired {3}"
 REPORT_TIME,"Zeit {0}:{1} · Level {2}","Time {0}:{1} · level {2}"
 CARD_TURBO_MODUL_NAME,Turbo-Modul,Turbo Module
@@ -160,3 +160,9 @@ CHEF_GHOSTTOW_1,"{0}, der Abschleppdienst kostet extra!","{0}, the tow service c
 REPORT_CHEF,"Aufträge der Chefin: {0} von {1} · Trinkgeld {2}","Boss's orders: {0} of {1} · tips {2}"
 REPORT_BLAME,"Blame-Tracker: Spieler {0} hat {1} Schaden eingefahren","Blame tracker: player {0} caused {1} damage while driving"
 REPORT_BLAME_EVEN,"Blame-Tracker: beide gleich schuld","Blame tracker: equally to blame"
+BOSS_SPAWN,"BOSS: Riesen-Strandkorb-Krabbe! Nur hinten verwundbar: umrunden oder per Greifhaken umdrehen","BOSS: Giant Beach-Chair Crab! Only vulnerable from behind: circle it or flip it with the hook"
+BOSS_ARMOR,Klonk! Der Panzer hält – von hinten treffen!,Clonk! The shell holds – hit it from behind!
+BOSS_FLIPPED,Umgedreht! Jetzt überall verwundbar!,Flipped! Vulnerable everywhere now!
+BOSS_DOWN_CRATE,Krabbe besiegt! Evolutions-Kiste einsammeln!,Crab defeated! Grab the evolution crate!
+BOSS_DOWN,Krabbe besiegt!,Crab defeated!
+CRATE_OPEN,"EVOLUTIONS-KISTE: Waffe sofort auf Stufe 5 oder das fehlende Passiv-Modul","EVOLUTION CRATE: weapon straight to level 5 or the missing passive module"

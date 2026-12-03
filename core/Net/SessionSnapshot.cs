@@ -73,8 +73,13 @@ public static class SessionSnapshot
             w.UShort(e.Id);
             w.Pos(e.Pos);
             w.Byte((byte)((e.Elite ? 1 : 0) | (e.Inspector ? 2 : 0) | (e.SlowTimer > 0f ? 4 : 0) | (e.HitFlash > 0f ? 8 : 0)
-                | (e.FrozenTimer > 0f ? 16 : 0) | (e.StunTimer > 0f ? 32 : 0)));
+                | (e.FrozenTimer > 0f ? 16 : 0) | (e.StunTimer > 0f ? 32 : 0) | (e.Boss ? 64 : 0) | (e.FlipTimer > 0f ? 128 : 0)));
             w.Byte((byte)Math.Clamp(e.Hp / Math.Max(1f, e.MaxHp) * 255f, 0f, 255f));
+            if (e.Boss)
+            {
+                w.Half(e.Heading);
+                w.UShort((ushort)Math.Min(e.MaxHp, ushort.MaxValue));
+            }
         }
 
         var shots = c.Projectiles.Items;
@@ -191,8 +196,14 @@ public sealed class CombatReplica
             var pos = r.Pos();
             byte flags = r.Byte();
             float hpFrac = r.Byte() / 255f;
-            bool elite = (flags & 1) != 0, inspector = (flags & 2) != 0;
+            bool elite = (flags & 1) != 0, inspector = (flags & 2) != 0, boss = (flags & 64) != 0;
+            float heading = 0f;
             float maxHp = inspector ? 900f : elite ? 120f : 20f;
+            if (boss)
+            {
+                heading = r.Half();
+                maxHp = r.UShort();
+            }
             if (i >= _enemies.Length) continue;
             _enemies[i] = new Enemy
             {
@@ -204,9 +215,12 @@ public sealed class CombatReplica
                 HitFlash = (flags & 8) != 0 ? 0.05f : 0f,
                 FrozenTimer = (flags & 16) != 0 ? 0.1f : 0f,
                 StunTimer = (flags & 32) != 0 ? 0.1f : 0f,
+                Boss = boss,
+                Heading = heading,
+                FlipTimer = (flags & 128) != 0 ? 0.1f : 0f,
                 MaxHp = maxHp,
                 Hp = Math.Max(0.01f, hpFrac * maxHp),
-                Radius = inspector ? 1.3f : elite ? 0.8f : 0.45f,
+                Radius = boss ? EnemyField.BossRadius : inspector ? 1.3f : elite ? 0.8f : 0.45f,
             };
             _target[i] = pos;
             _from[i] = _previous.TryGetValue(id, out var prev) && Vector2.DistanceSquared(prev, pos) < 25f ? prev : pos;

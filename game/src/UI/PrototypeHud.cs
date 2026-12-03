@@ -23,7 +23,9 @@ public partial class PrototypeHud : CanvasLayer
         _help = MakeLabel(new Vector2(8, 482), 10);
         _banner = MakeLabel(new Vector2(0, 130), 22);
         _banner.HorizontalAlignment = HorizontalAlignment.Center;
-        _banner.Size = new Vector2(960, 40);
+        _banner.Size = new Vector2(900, 80);
+        _banner.Position = new Vector2(30, 120);
+        _banner.AutowrapMode = TextServer.AutowrapMode.WordSmart;
         _banner.Modulate = new Color(1f, 0.9f, 0.3f);
         _timer = MakeLabel(new Vector2(0, 4), 26);
         _timer.HorizontalAlignment = HorizontalAlignment.Center;

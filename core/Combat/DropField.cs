@@ -12,6 +12,8 @@ public enum DropKind : byte
     Fuel,
     /// <summary>Kleiner Reserve-Kanister, +10 % Tank (Gummiband-Schutz).</summary>
     ReserveFuel,
+    /// <summary>Evolutions-Kiste (Belohnung des 1. Bosses, GDD 7.1).</summary>
+    EvolutionCrate,
 }
 
 public struct Drop

@@ -24,6 +24,8 @@ public partial class Main
             _pendingLevelUps++;
         };
         _special.Fired += e => { if (e == SpecialEffect.GhostTow) _chef.OnGhostTow(_seats.DriverPeer); };
+        _director.BossDue += n => _combat.SpawnBoss(n, VehicleSnap(0f));
+        _combat.CratePicked += () => _pendingCrates++;
         _director.StopEntered += _ =>
         {
             // GDD 5.3: Einfahren tauscht sofort die Rollen, mit Dachsprung, ohne Abklingzeit zu verbrauchen.
@@ -48,6 +50,20 @@ public partial class Main
 
     private void TryBeginDraft()
     {
+        if (_pendingCrates > 0 && _pool.Count > 0)
+        {
+            _pendingCrates--;
+            var crate = _pool.EvolutionCrateOffer();
+            if (crate.Length > 0)
+            {
+                _crateDraft = true;
+                _draft.Begin(crate, _seats.IsSolo);
+                _hud.Flash(Loc.T("CRATE_OPEN"), 3.0);
+                _swapHeld[0] = _swapHeld[1] = true;
+                return;
+            }
+            _pendingLevelUps++; // alle Evolutionen schon da: normale Kartenwahl
+        }
         if (_pendingLevelUps <= 0 || _pool.Count == 0) return;
         _pendingLevelUps--;
         var offer = _pool.DrawOffer(_runRng);
@@ -71,7 +87,13 @@ public partial class Main
     {
         if (r.CardIndex < 0 || r.CardIndex >= _pool.Count) return;
         var card = _pool[r.CardIndex];
-        if (card.Kind == CardKind.Special)
+        if (_crateDraft)
+        {
+            // Evolutions-Kiste: Waffe sofort auf Stufe 5 bzw. das fehlende Passiv-Modul (GDD 7.1).
+            _crateDraft = false;
+            _pool.TakeToMax(r.CardIndex, _combat.Stats);
+        }
+        else if (card.Kind == CardKind.Special)
         {
             _pool.Take(r.CardIndex, _combat.Stats);
             _special.Load(r.CardIndex, card.Special);
@@ -167,7 +189,7 @@ public partial class Main
             Loc.F("REPORT_KILLS", rep.TotalKills, rep.KillsBy(DamageSource.Ram), rep.KillsBy(DamageSource.SoftServe),
                 rep.KillsBy(DamageSource.Wheel), rep.KillsBy(DamageSource.Sprinkle), rep.KillsBy(DamageSource.Explosion) + rep.KillsBy(DamageSource.Hook),
                 rep.KillsBy(DamageSource.Special)),
-            Loc.F("REPORT_RUN", rep.Delivered, rep.Missed, rep.Swaps, (int)rep.DamageTaken),
+            Loc.F("REPORT_RUN", rep.Delivered, rep.Missed, rep.Swaps, (int)rep.DamageTaken, rep.BossesDefeated),
             Loc.F("REPORT_DRAFT", rep.TeamSpirit, rep.CaptainDecisions, rep.Vetos, rep.SpecialsFired),
             Loc.F("REPORT_TIME", sec / 60, (sec % 60).ToString("00"), _combat.Resources.Level),
             Loc.F("REPORT_CHEF", _chef.OrdersDone, _chef.OrdersDone + _chef.OrdersFailed, _director.Tips),
@@ -183,6 +205,9 @@ public partial class Main
     private bool _wSwapped, _wFinished, _wVeto0 = true, _wVeto1 = true, _wDraftActive;
     private SpecialEffect _wRunning;
     private byte _wChefSeq;
+    private bool _wBoss;
+    private int _wBossesDefeated, _wArmorHits;
+    private double _armorFlashCooldown;
 
     private void WatchState()
     {
@@ -266,6 +291,23 @@ public partial class Main
                 if (!_director.SwappedThisStop || _director.Phase != StopPhase.Open)
                     _hud.Flash($"Rollentausch! Jetzt fährt Spieler {_seats.DriverPeer}");
             }
+        }
+
+        bool boss = _combat.BossAlive;
+        if (boss && !_wBoss) { _hud.Flash(Loc.T("BOSS_SPAWN"), 4.0); _sfx.Play(SfxId.Missed); }
+        _wBoss = boss;
+        if (_combat.Report.BossesDefeated > _wBossesDefeated)
+        {
+            _hud.Flash(Loc.T(_combat.Report.BossesDefeated == 1 ? "BOSS_DOWN_CRATE" : "BOSS_DOWN"), 4.0);
+            _sfx.Play(SfxId.Delivered);
+        }
+        _wBossesDefeated = _combat.Report.BossesDefeated;
+        _armorFlashCooldown -= Dt;
+        if (_combat.Enemies.ArmorHits > _wArmorHits + 4 && _armorFlashCooldown <= 0)
+        {
+            _hud.Flash(Loc.T("BOSS_ARMOR"), 1.2);
+            _armorFlashCooldown = 6.0;
+            _wArmorHits = _combat.Enemies.ArmorHits;
         }
 
         if (_chef.LineSeq != _wChefSeq)

@@ -23,6 +23,7 @@ public sealed class RunReport
     public int CaptainDecisions { get; set; }
     public int Vetos { get; set; }
     public int SpecialsFired { get; set; }
+    public int BossesDefeated { get; set; }
     public float DamageTaken { get; set; }
     public float Seconds { get; set; }
 
@@ -44,6 +45,7 @@ public sealed class RunReport
         w.Byte((byte)Math.Min(CaptainDecisions, 255));
         w.Byte((byte)Math.Min(Vetos, 255));
         w.Byte((byte)Math.Min(SpecialsFired, 255));
+        w.Byte((byte)Math.Min(BossesDefeated, 255));
         w.UShort((ushort)Math.Min(DamageTaken, ushort.MaxValue));
         w.UShort((ushort)Math.Min(Seconds, ushort.MaxValue));
     }
@@ -58,6 +60,7 @@ public sealed class RunReport
         CaptainDecisions = r.Byte();
         Vetos = r.Byte();
         SpecialsFired = r.Byte();
+        BossesDefeated = r.Byte();
         DamageTaken = r.UShort();
         Seconds = r.UShort();
     }

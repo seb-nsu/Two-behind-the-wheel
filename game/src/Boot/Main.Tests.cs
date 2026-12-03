@@ -24,7 +24,7 @@ public partial class Main
         private readonly Main _main;
         private Vector3 _start;
         private bool _turboOk, _jumpOk, _swapOk, _launchOk, _movedOk;
-        private bool _draftOpened, _teamSpiritOk, _grenadeOk, _stopSwapOk;
+        private bool _draftOpened, _teamSpiritOk, _grenadeOk, _stopSwapOk, _bossOk, _flameOk;
         private int _driverBeforeStop;
         private float _maxDistance;
 
@@ -66,7 +66,7 @@ public partial class Main
             var v = _main.Vehicle;
             if (t % 60 == 0)
                 GD.Print($"  t={t} pos={v.GlobalPosition.Round()} tempo={v.Model.Speed * 3.6f:0} km/h drift={v.Model.IsDrifting} turbo={v.Model.IsTurbo} sprung={v.RoofJump.State}");
-            if (_captureDir != null && t is 150 or 250 or 300 or 360 or 470 or 520)
+            if (_captureDir != null && t is 150 or 250 or 300 or 360 or 470 or 520 or 690 or 750)
                 _main.GetViewport().GetTexture().GetImage().SavePng($"{_captureDir}/smoke_{t:000}.png");
             if (t is >= 292 and <= 300 && v.Model.IsTurbo) _turboOk = true;
             if (t is >= 341 and <= 345 && v.RoofJump.IsJumping) _jumpOk = true;
@@ -99,6 +99,20 @@ public partial class Main
                 v.Teleport(new Vector3(m._director.ZonePos.X, 0.3f, m._director.ZonePos.Y), 0f, 0f);
             }
             if (t == 700) _stopSwapOk = m._director.Phase == StopPhase.Open && m._director.SwappedThisStop && m._seats.DriverPeer != _driverBeforeStop;
+            if (t == 680)
+            {
+                // Phase 3: Boss vor das Fahrzeug, Flammenwaffel über Karten (Evolution) freischalten.
+                m._combat.SpawnBoss(1, m.VehicleSnap(0f));
+                ref var crab = ref m._combat.Enemies[m._combat.Enemies.Count - 1];
+                crab.Pos = new System.Numerics.Vector2(v.GlobalPosition.X + 11f, v.GlobalPosition.Z + 5f); // im Bild, für den Screenshot
+                foreach (string id in new[] { "waffelrad_plus", "waffelrad_plus", "waffelrad_plus", "waffelrad_plus", "turbo_modul", "flammenwaffel" })
+                    m._pool.Take(m._pool.IndexOf(id), m._combat.Stats);
+            }
+            if (t == 750)
+            {
+                _bossOk = m._combat.BossAlive && m._renderer.GetChildren().Any(c => c.Name.ToString().StartsWith("Krabbe"));
+                _flameOk = m._combat.Hazards.Items.ToArray().Any(h => h.Kind == ZweiAmSteuer.Core.Combat.HazardKind.Fire);
+            }
             if (t < End) return;
 
             var stat = new ModifiableStat(10f);
@@ -123,13 +137,14 @@ public partial class Main
             bool reportOk = combat.Report.TotalKills == combat.Resources.Kills && combat.Report.Swaps > 0 && combat.Report.TeamSpirit > 0
                             && end.Contains(combat.Report.TotalKills.ToString()) && !end.Contains('{');
             bool chefOk = _main._chef.LineSeq > 0 && _main.ChefText().Length > 0 && !_main.ChefText().Contains('{');
-            bool week3 = cardsOk && _draftOpened && _teamSpiritOk && _grenadeOk && _stopSwapOk && textOk && timerOk && reportOk && chefOk;
+            bool phase3 = _bossOk && _flameOk;
+            bool week3 = phase3 && cardsOk && _draftOpened && _teamSpiritOk && _grenadeOk && _stopSwapOk && textOk && timerOk && reportOk && chefOk;
             bool ok = coreOk && tickOk && _turboOk && _jumpOk && _swapOk && _launchOk && _movedOk && smashOk && ramOk && killOk && hookOk && week3;
             string report = $"core={coreOk} takt60={tickOk} turbo={_turboOk} dachsprung={_jumpOk} tausch={_swapOk} " +
                             $"katapult={_launchOk} gefahren={_movedOk} zerlegt={v.PropsBroken} gerammt={combat.TotalRamHits} " +
                             $"haken-wurf={hookOk} erledigt={combat.Resources.Kills} level={combat.Resources.Level} hp={combat.Resources.Hp:0} gegner={combat.Enemies.Count} " +
                             $"karten={cardsOk} kartenwahl={_draftOpened} teamgeist={_teamSpiritOk} handgranate={_grenadeOk} lieferstopp-tausch={_stopSwapOk} " +
-                            $"texte-de-en={textOk} timer={timerOk} endstatistik={reportOk} chefin={chefOk} rammanteil={combat.Report.RamShare:P0}";
+                            $"texte-de-en={textOk} timer={timerOk} endstatistik={reportOk} chefin={chefOk} boss={_bossOk} flammenwaffel={_flameOk} rammanteil={combat.Report.RamShare:P0}";
             if (ok) GD.Print($"SMOKE-TEST OK: {t} Physik-Frames. {report}");
             else GD.PrintErr($"SMOKE-TEST FEHLER: {report}");
             _main.GetTree().Quit(ok ? 0 : 1);

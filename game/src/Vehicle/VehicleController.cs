@@ -387,6 +387,9 @@ public partial class VehicleController : CharacterBody3D
     public Vector3 MagnetPosition => _turret.GlobalPosition + Vector3.Up * 2.2f;
 
     /// <summary>Setzt das Fahrzeug an eine Stelle (Smoke-Test, später Respawn).</summary>
+    /// <summary>Fremder Schub, z. B. die Strandkorb-Krabbe schiebt das Fahrzeug (m/s, wird addiert).</summary>
+    public void Shove(System.Numerics.Vector2 deltaVelocity) => _model.Velocity += deltaVelocity;
+
     public void Teleport(Vector3 position, float heading, float forwardSpeed)
     {
         GlobalPosition = position;

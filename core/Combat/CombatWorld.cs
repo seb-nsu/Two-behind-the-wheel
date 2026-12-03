@@ -110,6 +110,7 @@ public sealed partial class CombatWorld
     {
         Time += dt;
         RamHitsThisTick = 0;
+        VehiclePush = Vector2.Zero;
         _specialPressed = special;
         if (InvulnerableTime > 0f) InvulnerableTime = Math.Max(0f, InvulnerableTime - dt);
         Resources.SetMaxHp(Stats[StatId.MaxHp]);
@@ -197,10 +198,10 @@ public sealed partial class CombatWorld
             {
                 ref var e = ref Enemies[i];
                 if (e.WheelCooldown > 0f) continue;
-                Enemies.Damage(i, wheelDamage, DamageSource.Wheel);
+                Enemies.DamageFrom(i, wheelDamage, DamageSource.Wheel, wp);
                 e.WheelCooldown = 0.4f;
                 Vector2 away = e.Pos - v.Pos;
-                if (away.LengthSquared() > 1e-4f) e.Knock += Vector2.Normalize(away) * 4f;
+                if (away.LengthSquared() > 1e-4f && !e.Boss) e.Knock += Vector2.Normalize(away) * 4f;
             }
         }
 
@@ -247,7 +248,7 @@ public sealed partial class CombatWorld
             e.RamCooldown = RamCooldown;
             float dmg = MathF.Max(0f, speed * RamDamagePerSpeed - RamDamageOffset) * (v.Drifting ? 1.25f : 1f) * Stats[StatId.RamDamage];
             if (e.FrozenTimer > 0f) dmg = Shatter(i, dmg);
-            Enemies.Damage(i, dmg, DamageSource.Ram);
+            Enemies.DamageFrom(i, dmg, DamageSource.Ram, v.Pos);
             // Wer den Stoß überlebt, wehrt sich: Rammen ist nicht gratis.
             if (e.Hp > 0f && e.ContactCooldown <= 0f && !v.Invulnerable && !GodMode && InvulnerableTime <= 0f)
             {
@@ -255,7 +256,7 @@ public sealed partial class CombatWorld
                 TakeHit(ContactDamage(e) * Stats[StatId.CollisionDamageTaken]);
             }
             float side = l >= 0f ? 1f : -1f;
-            e.Knock = (fwd * 0.7f + right * side * (v.Drifting ? 1.3f : 0.5f)) * speed * 0.9f;
+            if (!e.Boss) e.Knock = (fwd * 0.7f + right * side * (v.Drifting ? 1.3f : 0.5f)) * speed * 0.9f;
             RamHitsThisTick++;
             TotalRamHits++;
         }
@@ -268,7 +269,7 @@ public sealed partial class CombatWorld
         Report.DamageTaken += before - Resources.Hp;
     }
 
-    private static float ContactDamage(in Enemy e) => e.Inspector ? 18f : e.Elite ? 10f : 3f;
+    private static float ContactDamage(in Enemy e) => e.Boss ? 15f : e.Inspector ? 18f : e.Elite ? 10f : 3f;
 
     private void BodyContact(in VehicleSnapshot v)
     {
@@ -279,7 +280,11 @@ public sealed partial class CombatWorld
             Vector2 d = e.Pos - v.Pos;
             float len = d.Length();
             float min = VehicleRadius + e.Radius;
-            if (len > 1e-3f && len < min) e.Pos += d / len * (min - len); // aus dem Fahrzeug schieben
+            if (len > 1e-3f && len < min)
+            {
+                if (e.Boss && e.FlipTimer <= 0f) VehiclePush -= d / len * BossPushSpeed; // die Krabbe schiebt das Fahrzeug (GDD 10.3)
+                else e.Pos += d / len * (min - len); // aus dem Fahrzeug schieben
+            }
             if (e.ContactCooldown > 0f || e.Hp <= 0f) continue;
             e.ContactCooldown = 1f;
             if (!v.Invulnerable && !GodMode && InvulnerableTime <= 0f)
@@ -294,10 +299,10 @@ public sealed partial class CombatWorld
         foreach (int i in _query)
         {
             ref var e = ref Enemies[i];
-            Enemies.Damage(i, damage, source);
+            Enemies.DamageFrom(i, damage, source, center);
             Vector2 d = e.Pos - center;
             float len = d.Length();
-            e.Knock += (len > 1e-3f ? d / len : Vector2.UnitX) * knockback;
+            if (!e.Boss) e.Knock += (len > 1e-3f ? d / len : Vector2.UnitX) * knockback;
         }
         return _query.Count;
     }
@@ -353,6 +358,7 @@ public sealed partial class CombatWorld
         Resources.Kills++;
         Report.AddKill(d.Source);
         if (d.Source == DamageSource.Ram) OnRamKill();
+        if (d.Boss) { OnBossDied(d); return; }
         if (d.Elite)
         {
             Drops.Spawn(d.Pos, DropKind.XpGold);
@@ -372,6 +378,7 @@ public sealed partial class CombatWorld
         {
             case DropKind.Fuel: Resources.AddFuel(0.30f); break;
             case DropKind.ReserveFuel: Resources.AddFuel(0.10f); break;
+            case DropKind.EvolutionCrate: CratesPicked++; CratePicked?.Invoke(); break;
             default:
                 // XP-Faktor aus Karten (Lockvogel-Bimmel): Bruchteile sammeln, damit +50 % auch bei 1-XP-Würfeln wirkt.
                 _xpRemainder += DropField.XpValue(kind) * Stats[StatId.XpGain];

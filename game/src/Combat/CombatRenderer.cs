@@ -43,6 +43,13 @@ public partial class CombatRenderer : Node3D
     private bool _hasLastVehicle;
     private readonly RandomNumberGenerator _rng = new() { Seed = 7 };
 
+    // Boss Riesen-Strandkorb-Krabbe: eigene Nodes (höchstens zwei gleichzeitig).
+    private readonly Dictionary<ushort, Node3D> _bosses = new();
+    private readonly HashSet<ushort> _bossSeen = new();
+    private static readonly Color Wicker = new(0.82f, 0.68f, 0.42f);
+    private static readonly Color Canopy = new(0.2f, 0.55f, 0.85f);
+    private static readonly Color CrabRed = new(0.85f, 0.25f, 0.15f);
+
     public override void _Ready()
     {
         _enemies = AddMulti("Gegner", new CapsuleMesh { Radius = 0.45f, Height = 1.5f }, EnemyField.Capacity);
@@ -55,6 +62,36 @@ public partial class CombatRenderer : Node3D
             _wheels[k] = Greybox.Cylinder(0.85f, 0.18f, new Color(0.85f, 0.6f, 0.25f));
             AddChild(_wheels[k]);
         }
+    }
+
+    private void ShowBoss(in Enemy e)
+    {
+        _bossSeen.Add(e.Id);
+        if (!_bosses.TryGetValue(e.Id, out var node))
+        {
+            node = new Node3D { Name = $"Krabbe{e.Id}" };
+            // Strandkorb als Panzer, Markise oben, rote Krabbenbeine, leuchtende Schwachstelle hinten.
+            node.AddChild(Greybox.Box(new Vector3(4.6f, 2.2f, 3.8f), Wicker, new Vector3(0, 1.4f, 0)));
+            node.AddChild(Greybox.Box(new Vector3(4.8f, 0.3f, 2.4f), Canopy, new Vector3(0, 2.7f, -0.4f)));
+            node.AddChild(Greybox.Box(new Vector3(1.4f, 0.6f, 1.8f), CrabRed, new Vector3(-3.0f, 0.6f, -1.6f)));
+            node.AddChild(Greybox.Box(new Vector3(1.4f, 0.6f, 1.8f), CrabRed, new Vector3(3.0f, 0.6f, -1.6f)));
+            for (int k = 0; k < 3; k++)
+            {
+                node.AddChild(Greybox.Box(new Vector3(0.3f, 0.3f, 1.6f), CrabRed, new Vector3(-2.6f, 0.4f, k * 1.1f - 0.4f)));
+                node.AddChild(Greybox.Box(new Vector3(0.3f, 0.3f, 1.6f), CrabRed, new Vector3(2.6f, 0.4f, k * 1.1f - 0.4f)));
+            }
+            var weak = Greybox.Box(new Vector3(2.4f, 1.4f, 0.3f), new Color(1f, 0.2f, 0.5f), new Vector3(0, 1.3f, 2.0f));
+            weak.MaterialOverride = Greybox.Mat(new Color(1f, 0.2f, 0.5f), unshaded: true);
+            node.AddChild(weak);
+            AddChild(node);
+            _bosses[e.Id] = node;
+        }
+        bool flipped = e.FlipTimer > 0f;
+        // Vorn = -Z wie beim Fahrzeug; Heading ist um Y gedreht.
+        var basis = new Basis(Vector3.Up, e.Heading);
+        if (flipped) basis = basis * new Basis(Vector3.Forward, Mathf.Pi);
+        float flash = e.HitFlash > 0f ? 1.06f : 1f;
+        node.Transform = new Transform3D(basis.Scaled(Vector3.One * flash), new Vector3(e.Pos.X, flipped ? 3.0f : 0f, e.Pos.Y));
     }
 
     private void LaunchFlyer(Vector3 pos, float scale, Color color, Vector3 away, Vector3 vehVel)
@@ -122,6 +159,13 @@ public partial class CombatRenderer : Node3D
         for (int i = 0; i < enemies.Length; i++)
         {
             ref readonly var e = ref enemies[i];
+            if (e.Boss)
+            {
+                _enemies.SetInstanceTransform(i, new Transform3D(Basis.Identity.Scaled(Vector3.One * 0.001f), new Vector3(e.Pos.X, -5f, e.Pos.Y)));
+                _enemies.SetInstanceColor(i, Colors.Black);
+                ShowBoss(e);
+                continue;
+            }
             float s = e.Radius / 0.45f;
             var basis = Basis.Identity.Scaled(new Vector3(s, s, s));
             var pos = new Vector3(e.Pos.X, 0.75f * s, e.Pos.Y);
@@ -136,6 +180,13 @@ public partial class CombatRenderer : Node3D
             _seenNext[e.Id] = (pos, s, baseColor);
         }
         _enemies.VisibleInstanceCount = enemies.Length;
+        foreach (var id in new List<ushort>(_bosses.Keys))
+        {
+            if (_bossSeen.Contains(id)) continue;
+            _bosses[id].QueueFree();
+            _bosses.Remove(id);
+        }
+        _bossSeen.Clear();
 
         // Fahrzeug-Tempo aus der Positionsänderung (funktioniert auch beim Gast ohne Zusatzdaten).
         Vector3 vehVel = _hasLastVehicle && dt > 1e-4f ? (vehiclePos - _lastVehiclePos) / dt : Vector3.Zero;

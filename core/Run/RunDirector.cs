@@ -29,6 +29,8 @@ public sealed class RunDirector
     public const float HoldTime = 20f;
     public const float ZoneRadius = 9f;
     public const float RepairOnDelivery = 0.25f;
+    /// <summary>Bosse in Minute 7 und 14 (GDD 10.3).</summary>
+    public static readonly float[] BossTimes = { 7f * 60f, 14f * 60f };
 
     public float Time { get; private set; }
     /// <summary>Nummer des aktuellen oder letzten Lieferstopps (1–3), 0 = noch keiner.</summary>
@@ -58,6 +60,9 @@ public sealed class RunDirector
     public event Action<int>? StopMissed;
     public event Action? FinalSprintStarted;
     public event Action? RunCompleted;
+    /// <summary>Boss Nummer n ist dran (1 oder 2).</summary>
+    public event Action<int>? BossDue;
+    public int BossesDue { get; private set; }
 
     public void Tick(float dt, Vector2 vehiclePos, DeterministicRandom rng, float arenaHalf)
     {
@@ -96,6 +101,12 @@ public sealed class RunDirector
         int next = Stop + 1;
         if (next <= DeliveryStops && Phase != StopPhase.Open && Time >= next * StageLength - StopWindow)
             Open(next, vehiclePos, rng, arenaHalf);
+
+        if (BossesDue < BossTimes.Length && Time >= BossTimes[BossesDue])
+        {
+            BossesDue++;
+            BossDue?.Invoke(BossesDue);
+        }
 
         if (stageBefore <= DeliveryStops && FinalSprint) FinalSprintStarted?.Invoke();
         if (Time >= RunLength)

@@ -55,13 +55,14 @@ public sealed class ProjectilePool
                 if (_hits.Count > 0)
                 {
                     int target = _hits[0];
-                    enemies.Damage(target, p.Damage * damageMultiplier, p.Kind == ProjectileKind.SoftServe ? DamageSource.SoftServe : DamageSource.Sprinkle);
+                    enemies.DamageFrom(target, p.Damage * damageMultiplier, p.Kind == ProjectileKind.SoftServe ? DamageSource.SoftServe : DamageSource.Sprinkle,
+                        p.Pos - Vector2.Normalize(p.Vel) * 3f);
                     if (p.Kind == ProjectileKind.SoftServe)
                     {
                         enemies[target].SlowTimer = slowSeconds;
-                        if (freezeSeconds > 0f && !enemies[target].Inspector) enemies[target].FrozenTimer = freezeSeconds;
+                        if (freezeSeconds > 0f && !enemies[target].Inspector && !enemies[target].Boss) enemies[target].FrozenTimer = freezeSeconds;
                     }
-                    enemies[target].Knock += Vector2.Normalize(p.Vel) * (p.Kind == ProjectileKind.SoftServe ? 2f : 1f);
+                    if (!enemies[target].Boss) enemies[target].Knock += Vector2.Normalize(p.Vel) * (p.Kind == ProjectileKind.SoftServe ? 2f : 1f);
                     hitCount++;
                     remove = true;
                 }

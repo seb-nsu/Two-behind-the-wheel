@@ -70,6 +70,8 @@ public partial class Main : Node3D
     private DriveTuning _baseTuning = null!;
     private int _statsVersion = -1;
     private int _pendingLevelUps;
+    private int _pendingCrates;
+    private bool _crateDraft;
 
     private readonly InputDevice[] _devices = new InputDevice[2];
     private readonly PlayerInputPacket[] _packets = new PlayerInputPacket[2];
@@ -412,6 +414,7 @@ public partial class Main : Node3D
         _combatWatch.Restart();
         var snap = VehicleSnap(driver.Throttle);
         _combat.Tick(snap, gunner.AimWorldXZ, gunner.Fire && !_draft.Active, dt, gunner.Special && !_draft.Active);
+        if (_combat.VehiclePush != System.Numerics.Vector2.Zero) _vehicle.Shove(_combat.VehiclePush * dt * 6f);
         _hookSystem.Tick(gunner.Hook && !_draft.Active, aim, dt);
         _special.Tick(dt, _combat.Stats, _combat, snap.Pos);
         DrainBlasts();
