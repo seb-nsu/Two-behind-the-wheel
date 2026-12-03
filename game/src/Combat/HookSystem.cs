@@ -15,6 +15,8 @@ namespace ZweiAmSteuer.Combat;
 public partial class HookSystem : Node3D
 {
     public const float SoftLockRadius = 5f;
+    /// <summary>Wurftempo beim Schleudern. 03.12.: von 30 auf 20 gesenkt, der Wurf ging zu weit (ca. 24 m → 14 m).</summary>
+    public const float ThrowSpeed = 20f;
 
     private enum HeldKind { None, Barrel, Enemy }
 
@@ -203,7 +205,7 @@ public partial class HookSystem : Node3D
         _flying = _heldVisual;
         _flyingKind = _heldKind;
         _flyingElite = _heldElite;
-        _flyVel = dir.Normalized() * 30f + Vector3.Up * 5f + (_vehicle.Velocity with { Y = 0 });
+        _flyVel = dir.Normalized() * ThrowSpeed + Vector3.Up * 4f + (_vehicle.Velocity with { Y = 0 }) * 0.5f;
         _flyTime = 0f;
         _heldVisual = null;
         _heldKind = HeldKind.None;
