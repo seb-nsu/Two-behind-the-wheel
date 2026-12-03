@@ -11,6 +11,11 @@ public partial class BreakableProp : StaticBody3D
 {
     public const string Group = "props";
     public const string AnchorGroup = "greifhaken_anker";
+    /// <summary>Kann vom Greifhaken gepackt und geschleudert werden.</summary>
+    public const string HookableGroup = "greifhaken_wurf";
+
+    /// <summary>Ein explosives Prop ist zerbrochen (Rammen, Druckwelle). Der Kampf macht daraus Flächenschaden.</summary>
+    public static event System.Action<Vector3>? Exploded;
     private const int MaxDebris = 80; // GDD 15.1: max. 80 dynamische Props
 
     private static int s_activeDebris;
@@ -18,12 +23,13 @@ public partial class BreakableProp : StaticBody3D
     [Export] public CollisionTier Tier { get; set; } = CollisionTier.Light;
     [Export] public Color Color { get; set; } = Colors.White;
     [Export] public Vector3 Size { get; set; } = Vector3.One;
+    [Export] public bool Explosive { get; set; }
 
     public bool IsBroken { get; private set; }
 
-    public static BreakableProp Create(CollisionTier tier, Vector3 size, Color color, bool cylinder = false)
+    public static BreakableProp Create(CollisionTier tier, Vector3 size, Color color, bool cylinder = false, bool explosive = false)
     {
-        var prop = new BreakableProp { Tier = tier, Size = size, Color = color, Name = $"{tier}Prop" };
+        var prop = new BreakableProp { Tier = tier, Size = size, Color = color, Explosive = explosive, Name = explosive ? "Fass" : $"{tier}Prop" };
         prop.CollisionLayer = tier switch
         {
             CollisionTier.Light => PhysicsLayers.PropLight,
@@ -49,6 +55,7 @@ public partial class BreakableProp : StaticBody3D
     {
         AddToGroup(Group);
         if (Tier == CollisionTier.Heavy) AddToGroup(AnchorGroup);
+        if (Explosive) AddToGroup(HookableGroup);
     }
 
     /// <summary>Zerlegt das Prop. <paramref name="push"/> ist die Geschwindigkeit des Verursachers.</summary>
@@ -57,6 +64,15 @@ public partial class BreakableProp : StaticBody3D
         if (IsBroken || Tier == CollisionTier.Heavy) return;
         IsBroken = true;
         SpawnDebris(push);
+        if (Explosive) Exploded?.Invoke(GlobalPosition);
+        QueueFree();
+    }
+
+    /// <summary>Vom Greifhaken gepackt: verschwindet ohne Explosion, der Haken übernimmt die Darstellung.</summary>
+    public void TakeByHook()
+    {
+        if (IsBroken) return;
+        IsBroken = true;
         QueueFree();
     }
 

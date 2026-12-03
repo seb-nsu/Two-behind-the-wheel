@@ -1,0 +1,246 @@
+using System;
+using System.Collections.Generic;
+using System.Numerics;
+using Xunit;
+using ZweiAmSteuer.Core.Combat;
+
+namespace ZweiAmSteuer.Core.Tests;
+
+public class CombatTests
+{
+    private const float Dt = 1f / 60f;
+
+    private static VehicleSnapshot Still(Vector2 pos = default) =>
+        new(pos, 0f, Vector2.Zero, 2.2f, false, false, false, 0f);
+
+    [Fact]
+    public void Gitter_findet_alle_Nachbarn_und_keine_Duplikate()
+    {
+        var grid = new SpatialHashGrid(1000, 4f, 64); // kleine Tabelle erzwingt Bucket-Kollisionen
+        var rng = new DeterministicRandom(3);
+        var pts = new Vector2[1000];
+        for (int i = 0; i < pts.Length; i++)
+        {
+            pts[i] = new Vector2(rng.Range(-100, 100), rng.Range(-100, 100));
+            grid.Insert(i, pts[i]);
+        }
+        var res = new List<int>();
+        var center = new Vector2(5, -7);
+        grid.Query(center, 6f, res);
+        Assert.Equal(res.Count, new HashSet<int>(res).Count);
+        for (int i = 0; i < pts.Length; i++)
+            if (Vector2.Distance(pts[i], center) <= 6f) Assert.Contains(i, res);
+    }
+
+    [Fact]
+    public void Gegner_laufen_aufs_Fahrzeug_zu_und_stapeln_sich_nicht()
+    {
+        var f = new EnemyField();
+        var rng = new DeterministicRandom(11);
+        for (int i = 0; i < 50; i++)
+        {
+            float a = rng.Range(0f, MathF.Tau);
+            f.Spawn(new Vector2(MathF.Cos(a), MathF.Sin(a)) * rng.Range(26f, 38f));
+        }
+        for (int t = 0; t < 600; t++) f.Move(Vector2.Zero, Dt);
+        float minPair = float.MaxValue;
+        for (int i = 0; i < f.Count; i++)
+        {
+            Assert.True(f[i].Pos.Length() < 25f);
+            for (int j = i + 1; j < f.Count; j++) minPair = MathF.Min(minPair, Vector2.Distance(f[i].Pos, f[j].Pos));
+        }
+        Assert.True(minPair > 0.3f, $"engster Abstand {minPair}");
+    }
+
+    [Fact]
+    public void Kapazitaet_400_wird_eingehalten()
+    {
+        var f = new EnemyField();
+        for (int i = 0; i < 500; i++) f.Spawn(Vector2.Zero);
+        Assert.Equal(EnemyField.Capacity, f.Count);
+    }
+
+    [Fact]
+    public void Softeis_trifft_verlangsamt_und_toetet_mit_Drop()
+    {
+        var w = new CombatWorld { SpawningEnabled = false };
+        w.Enemies.Spawn(new Vector2(-10f, 0f));
+        bool slowed = false;
+        for (int t = 0; t < 120 && w.Resources.Kills == 0; t++)
+        {
+            w.Tick(Still(), new Vector2(-10f, 0f), fire: true, Dt);
+            if (w.Enemies.Count > 0 && w.Enemies[0].SlowTimer > 0f) slowed = true;
+        }
+        Assert.True(slowed);
+        Assert.Equal(1, w.Resources.Kills);
+        Assert.True(w.Drops.Count >= 1);
+    }
+
+    [Fact]
+    public void Ausgabe_Klappe_rechts_gibt_Bonus()
+    {
+        var arc = FiringArc.IceCreamTruck;
+        Assert.True(arc.Allows(MathF.PI)); // rundum
+        Assert.Equal(1.3f, arc.DamageMultiplier(-MathF.PI / 2f)); // rechts (negativ = rechts)
+        Assert.Equal(1f, arc.DamageMultiplier(MathF.PI / 2f));
+        Assert.False(FiringArc.FrontOnly.Allows(MathF.PI));
+    }
+
+    [Fact]
+    public void Schuss_ausserhalb_des_Schussfelds_wird_nicht_abgegeben()
+    {
+        var w = new CombatWorld { SpawningEnabled = false, Arc = FiringArc.FrontOnly };
+        w.Tick(Still(), new Vector2(0f, 10f), fire: true, Dt); // Ziel hinten (+Z)
+        Assert.Equal(1, w.ShotsBlockedByArc);
+    }
+
+    [Fact]
+    public void Rammen_toetet_Kleingegner_und_zaehlt_Treffer()
+    {
+        var w = new CombatWorld { SpawningEnabled = false };
+        w.Enemies.Spawn(new Vector2(0f, -2.5f));
+        var v = new VehicleSnapshot(Vector2.Zero, 0f, new Vector2(0f, -16f), 2.2f, false, false, false, 1f);
+        w.Tick(v, Vector2.Zero, false, Dt);
+        Assert.Equal(1, w.RamHitsThisTick);
+        Assert.Equal(1, w.Resources.Kills);
+    }
+
+    [Fact]
+    public void Kontaktschaden_ausser_bei_Unverwundbarkeit()
+    {
+        var w = new CombatWorld { SpawningEnabled = false };
+        w.Enemies.Spawn(new Vector2(1.5f, 0f));
+        w.Enemies[0].Hp = 1000f;
+        var inv = Still() with { Invulnerable = true };
+        w.Tick(inv, Vector2.Zero, false, Dt);
+        Assert.Equal(100f, w.Resources.Hp);
+        for (int t = 0; t < 70; t++) w.Tick(Still(), Vector2.Zero, false, Dt);
+        Assert.True(w.Resources.Hp < 100f);
+    }
+
+    [Fact]
+    public void Drops_werden_eingesammelt_und_geben_XP_und_Treibstoff()
+    {
+        var w = new CombatWorld { SpawningEnabled = false };
+        w.Resources.ConsumeFuel(1f, 100f);
+        float fuel = w.Resources.Fuel;
+        w.Drops.Spawn(new Vector2(4f, 0f), DropKind.XpGreen);
+        w.Drops.Spawn(new Vector2(-4f, 0f), DropKind.Fuel);
+        for (int t = 0; t < 60; t++) w.Tick(Still(), Vector2.Zero, false, Dt);
+        Assert.Equal(0, w.Drops.Count);
+        Assert.Equal(5, w.Resources.Xp);
+        Assert.True(w.Resources.Fuel > fuel + 0.29f);
+    }
+
+    [Fact]
+    public void Staubsauger_zieht_nur_XP_im_Kegel()
+    {
+        var d = new DropField();
+        d.Spawn(new Vector2(0f, -10f), DropKind.XpBlue);   // vorn
+        d.Spawn(new Vector2(0f, 10f), DropKind.XpBlue);    // hinten
+        d.Spawn(new Vector2(1f, -10f), DropKind.Fuel);     // kein XP
+        Assert.Equal(1, d.Vacuum(Vector2.Zero, new Vector2(0f, -1f), HookController.VacuumRange, 0.6f));
+    }
+
+    [Fact]
+    public void Leerer_Tank_bedeutet_Reserve_Stottern()
+    {
+        var r = new RunResources();
+        r.ConsumeFuel(1f, 1000f);
+        Assert.True(r.IsReserve);
+        Assert.True(r.IsLowFuel);
+        r.AddFuel(0.3f);
+        Assert.False(r.IsLowFuel);
+    }
+
+    [Fact]
+    public void Level_up_bei_genug_XP()
+    {
+        var r = new RunResources();
+        int levels = 0;
+        r.LevelUp += _ => levels++;
+        r.AddXp(10 + 18);
+        Assert.Equal(3, r.Level);
+        Assert.Equal(2, levels);
+    }
+
+    [Fact]
+    public void Spawner_haelt_300_im_Stresstest()
+    {
+        var w = new CombatWorld { StressTest = true };
+        var v = Still() with { Invulnerable = true };
+        for (int t = 0; t < 120; t++) w.Tick(v, Vector2.Zero, false, Dt);
+        Assert.Equal(300, w.Enemies.Count);
+    }
+
+    [Fact]
+    public void Kampf_ist_deterministisch()
+    {
+        var a = new CombatWorld(5);
+        var b = new CombatWorld(5);
+        for (int t = 0; t < 600; t++)
+        {
+            var v = new VehicleSnapshot(new Vector2(MathF.Sin(t * 0.01f) * 20f, 0f), t * 0.01f, new Vector2(0f, -10f), 2.2f, false, false, false, 1f);
+            a.Tick(v, new Vector2(5f, 5f), t % 3 == 0, Dt);
+            b.Tick(v, new Vector2(5f, 5f), t % 3 == 0, Dt);
+        }
+        Assert.Equal(a.Enemies.Count, b.Enemies.Count);
+        Assert.Equal(a.Resources.Kills, b.Resources.Kills);
+        Assert.Equal(a.Enemies[0].Pos, b.Enemies[0].Pos);
+    }
+
+    [Fact]
+    public void Greifhaken_Antippen_ist_Staubsauger()
+    {
+        var h = new HookController();
+        h.Press(HookTargetKind.None);
+        h.Update(0.1f);
+        Assert.Equal(HookAction.Vacuum, h.Release());
+    }
+
+    [Fact]
+    public void Greifhaken_schnell_loslassen_schleudert()
+    {
+        var h = new HookController();
+        h.Press(HookTargetKind.Throwable);
+        Assert.Equal(HookState.Pulling, h.State);
+        Assert.Equal(HookAction.None, h.Release()); // noch im Ziehen
+        HookAction a = HookAction.None;
+        for (int i = 0; i < 20 && a == HookAction.None; i++) a = h.Update(Dt);
+        Assert.Equal(HookAction.Throw, a);
+    }
+
+    [Fact]
+    public void Greifhaken_halten_macht_Stossstangen_Bombe()
+    {
+        var h = new HookController();
+        h.Press(HookTargetKind.Throwable);
+        HookAction a = HookAction.None;
+        for (int i = 0; i < 120 && a != HookAction.AttachBumper; i++) a = h.Update(Dt);
+        Assert.Equal(HookAction.AttachBumper, a);
+        Assert.True(h.HasBumperBomb);
+        Assert.Equal(HookAction.None, h.Release());
+        h.BumperDetonated();
+        Assert.False(h.HasBumperBomb);
+    }
+
+    [Fact]
+    public void Gegner_halten_wird_keine_Stossstangen_Bombe()
+    {
+        var h = new HookController();
+        h.Press(HookTargetKind.Enemy);
+        for (int i = 0; i < 120; i++) h.Update(Dt);
+        Assert.Equal(HookState.Holding, h.State);
+        Assert.Equal(HookAction.Throw, h.Release());
+    }
+
+    [Fact]
+    public void Anker_Schwung_endet_nach_Hoechstdauer()
+    {
+        var h = new HookController();
+        h.Press(HookTargetKind.Anchor);
+        HookAction a = HookAction.None;
+        for (int i = 0; i < 200 && a == HookAction.None; i++) a = h.Update(Dt);
+        Assert.Equal(HookAction.EndSwing, a);
+    }
+}

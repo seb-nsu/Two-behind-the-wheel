@@ -36,6 +36,9 @@ public sealed class ArcadeDriveModel
     public float TurboTimeLeft { get; private set; }
     public bool IsTurbo => TurboTimeLeft > 0f;
 
+    /// <summary>Drift-Turbo erlaubt (aus beim Reserve-Stottern, GDD 8.1).</summary>
+    public bool DriftTurboEnabled { get; set; } = true;
+
     /// <summary>Verlangsamung von außen (Schleim, Gegner …), 1 = keine. Turbo ist immun (GDD 5.1).</summary>
     public float ExternalSpeedMultiplier { get; set; } = 1f;
 
@@ -205,7 +208,7 @@ public sealed class ArcadeDriveModel
         IsDrifting = false;
         float time = DriftTime;
         // Turbo nur beim bewussten Loslassen, nicht wenn der Drift durch Tempoverlust abreißt.
-        if (!c.Drift && time >= Tuning.DriftChargeTime) StartTurbo(Tuning.TurboDuration);
+        if (!c.Drift && DriftTurboEnabled && time >= Tuning.DriftChargeTime) StartTurbo(Tuning.TurboDuration);
         DriftTime = 0f;
         _bus?.RaiseDriftEnded(time);
     }

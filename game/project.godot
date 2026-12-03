@@ -38,5 +38,5 @@ textures/canvas_textures/default_texture_filter=0
 3d_physics/layer_3="Prop leicht"
 3d_physics/layer_4="Prop mittel"
 3d_physics/layer_5="Prop schwer (Anker)"
-3d_physics/layer_6="Ramm-Puppen"
+3d_physics/layer_6="frei"
 3d_physics/layer_7="Truemmer"

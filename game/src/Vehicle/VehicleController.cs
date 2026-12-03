@@ -45,7 +45,6 @@ public partial class VehicleController : CharacterBody3D
     public RoofJumpController RoofJump { get; private set; } = null!;
     public bool Airborne { get; private set; }
     public int PropsBroken { get; private set; }
-    public int DummiesRammed { get; private set; }
     public int Launches { get; private set; }
 
     public event Action<Vector3>? Shockwave;
@@ -80,7 +79,7 @@ public partial class VehicleController : CharacterBody3D
         _sensorQuery = new PhysicsShapeQueryParameters3D
         {
             Shape = _sensorShape,
-            CollisionMask = PhysicsLayers.PropLight | PhysicsLayers.PropMedium | PhysicsLayers.Dummy,
+            CollisionMask = PhysicsLayers.PropLight | PhysicsLayers.PropMedium,
             CollideWithBodies = true,
             CollideWithAreas = false,
         };
@@ -217,26 +216,8 @@ public partial class VehicleController : CharacterBody3D
                         PropsBroken++;
                     }
                     break;
-                case RamDummy dummy:
-                    Ram(dummy, vel);
-                    break;
             }
         }
-    }
-
-    private void Ram(RamDummy dummy, Vector3 vel)
-    {
-        Vector3 flat = vel with { Y = 0 };
-        float speed = flat.Length();
-        if (speed < 3f) return;
-        Vector3 away = (dummy.GlobalPosition - GlobalPosition) with { Y = 0 };
-        away = away.LengthSquared() > 0.01f ? away.Normalized() : flat.Normalized();
-        float k = Tuning?.RamKnockback ?? 1.1f;
-        // Drift schleudert stärker zur Seite (GDD 5.1).
-        Vector3 dir = (_model.IsDrifting ? away * 1.4f + flat.Normalized() * 0.4f : flat.Normalized() * 0.8f + away * 0.5f).Normalized();
-        dummy.Knock(dir * speed * k + Vector3.Up * (4f + speed * 0.25f));
-        dummy.GlobalPosition += away * 0.3f;
-        DummiesRammed++;
     }
 
     private void UpdateVisual(Vector3 aimWorld, float dt)
@@ -286,19 +267,9 @@ public partial class VehicleController : CharacterBody3D
 
     private void OnRoofJumpLanded(bool swapped)
     {
-        // Druckwelle 5 m: Kleingegner weg, leichte Props zerlegen (GDD 5.2).
+        // Druckwelle 5 m: leichte Props zerlegen; Kleingegner schiebt der Kampf weg (Shockwave-Ereignis, GDD 5.2).
         Vector3 center = GlobalPosition;
         float r = RoofJumpController.ShockwaveRadius;
-        foreach (var node in GetTree().GetNodesInGroup(RamDummy.Group))
-        {
-            if (node is not RamDummy d) continue;
-            Vector3 delta = (d.GlobalPosition - center) with { Y = 0 };
-            float dist = delta.Length();
-            if (dist > r) continue;
-            Vector3 dir = dist > 0.01f ? delta / dist : Vector3.Forward;
-            d.Knock(dir * 18f + Vector3.Up * 8f);
-            DummiesRammed++;
-        }
         foreach (var node in GetTree().GetNodesInGroup(BreakableProp.Group))
         {
             if (node is BreakableProp p && !p.IsBroken && p.Tier == CollisionTier.Light && (p.GlobalPosition - center).Length() <= r)
@@ -331,6 +302,34 @@ public partial class VehicleController : CharacterBody3D
         Tuning = tuning;
         _model.Tuning = tuning.ToCore();
     }
+
+    /// <summary>
+    /// Anker-Schwung (GDD 6): hält das Fahrzeug auf einem Kreis um den Anker. Der nach außen gerichtete Anteil der
+    /// Geschwindigkeit wird entfernt, der Tangentialanteil bleibt, so schwingt das Auto herum.
+    /// </summary>
+    public void ApplyRope(Vector3 anchor, float length)
+    {
+        Vector3 r = (GlobalPosition - anchor) with { Y = 0 };
+        float dist = r.Length();
+        if (dist <= length || dist < 0.01f) return;
+        Vector3 n = r / dist;
+        GlobalPosition -= n * (dist - length);
+        var v = new Vector3(_model.Velocity.X, 0, _model.Velocity.Y);
+        float outward = v.Dot(n);
+        if (outward > 0f) v -= n * outward;
+        // Tempo erhalten, damit der Schwung nicht verpufft.
+        float speed = _model.Speed;
+        if (v.LengthSquared() > 0.01f) v = v.Normalized() * speed;
+        _model.Velocity = new System.Numerics.Vector2(v.X, v.Z);
+        // Nase dreht mit der Bewegung (Heck fegt durch die Masse).
+        _model.Heading = Mathf.LerpAngle(_model.Heading, ArcadeDriveModel.AngleOf(_model.Velocity), 0.25f);
+    }
+
+    /// <summary>Position der Stoßstange vorne (für die Stoßstangen-Bombe).</summary>
+    public Vector3 BumperPosition => GlobalPosition + (-GlobalTransform.Basis.Z) * 2.6f + Vector3.Up * 0.8f;
+
+    /// <summary>Halte-Punkt des Magneten über dem Turm.</summary>
+    public Vector3 MagnetPosition => _turret.GlobalPosition + Vector3.Up * 2.2f;
 
     /// <summary>Setzt das Fahrzeug an eine Stelle (Smoke-Test, später Respawn).</summary>
     public void Teleport(Vector3 position, float heading, float forwardSpeed)
