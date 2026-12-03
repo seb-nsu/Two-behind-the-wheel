@@ -12,6 +12,9 @@ public partial class PrototypeHud : CanvasLayer
     private Label _stage = null!;
     private Label _special = null!;
     private Label _net = null!;
+    private Label _radio = null!;
+    private Label _order = null!;
+    private double _radioTime;
     private double _bannerTime;
 
     public override void _Ready()
@@ -36,8 +39,27 @@ public partial class PrototypeHud : CanvasLayer
         _net.HorizontalAlignment = HorizontalAlignment.Right;
         _net.Size = new Vector2(392, 40);
         _net.Modulate = new Color(0.6f, 1f, 0.7f);
+        _radio = MakeLabel(new Vector2(8, 300), 14);
+        _radio.Size = new Vector2(420, 80);
+        _radio.AutowrapMode = TextServer.AutowrapMode.WordSmart;
+        _radio.Modulate = new Color(1f, 0.75f, 0.45f);
+        _order = MakeLabel(new Vector2(0, 56), 13);
+        _order.HorizontalAlignment = HorizontalAlignment.Center;
+        _order.Size = new Vector2(960, 20);
+        _order.Modulate = new Color(1f, 0.75f, 0.45f);
         RefreshHelp();
     }
+
+    /// <summary>Funkspruch der Chefin, ein paar Sekunden sichtbar.</summary>
+    public void Radio(string text, double seconds)
+    {
+        _radio.Text = text;
+        _radioTime = seconds;
+    }
+
+    public string RadioText => _radioTime > 0 ? _radio.Text : "";
+
+    public void SetOrder(string text) => _order.Text = text;
 
     private Label MakeLabel(Vector2 pos, int fontSize)
     {
@@ -75,6 +97,7 @@ public partial class PrototypeHud : CanvasLayer
 
     public override void _Process(double delta)
     {
+        if (_radioTime > 0) { _radioTime -= delta; if (_radioTime <= 0) _radio.Text = ""; }
         if (_bannerTime > 0)
         {
             _bannerTime -= delta;

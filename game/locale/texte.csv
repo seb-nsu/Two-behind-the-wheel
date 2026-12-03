@@ -80,8 +80,8 @@ HUD_TECH,Gegner {0} · Projektile {1} · FPS {2} · Kampf {3} ms,Enemies {0} · 
 HUD_CARDS,Karten: {0},Cards: {0}
 HUD_NET_HOST,Online-Host · {0},Online host · {0}
 HUD_NET_GUEST,Online-Gast · Eingabe bestätigt nach {0} ms · Korrektur {1} m,Online guest · input confirmed after {0} ms · correction {1} m
-HELP_1,Gamepad: L-Stick lenken · RT Gas · LT Bremse · A/LB Drift · B Tauschen · R-Stick zielen · X Hupe,Gamepad: L-stick steer · RT gas · LT brake · A/LB drift · B swap · R-stick aim · X horn
-HELP_2,Maus+Tastatur: WASD · Leertaste Drift · Tab Tauschen · Maus zielen · H Hupe,Mouse+keyboard: WASD · Space drift · Tab swap · mouse aim · H horn
+HELP_1,Gamepad: L-Stick lenken · RT Gas · LT Bremse · A/LB Drift · B Tauschen · R-Stick zielen · X Hupe · Y Mörser/Veto,Gamepad: L-stick steer · RT gas · LT brake · A/LB drift · B swap · R-stick aim · X horn · Y mortar/veto
+HELP_2,Maus+Tastatur: WASD · Leertaste Drift · Tab Tauschen · Maus zielen · H Hupe · Q Mörser/Veto,Mouse+keyboard: WASD · Space drift · Tab swap · mouse aim · H horn · Q mortar/veto
 HELP_3,F1 Kamera · F2 Solo · F3 Fahrwerte · F4 Geräte · F7 +1 Minute · F8 Sprache · F9 Steam-Lobby · F10/F11 LAN hosten/beitreten · F12 Verbindung trennen,F1 camera · F2 solo · F3 tuning · F4 devices · F7 +1 minute · F8 language · F9 Steam lobby · F10/F11 LAN host/join · F12 disconnect
 NET_WAITING,Warte auf Mitspieler: {0},Waiting for partner: {0}
 NET_CONNECTING,Verbinde: {0},Connecting: {0}
@@ -125,3 +125,38 @@ CARD_HIRNFROST_KANONE_TEXT,"Softeis friert Gegner ein, +25 % Schaden. Rammen zer
 KIND_4,Waffen-Evolution,Weapon Evolution
 HUD_MORTAR,"Sahne-Mörser: {0} (Y/Q)","Cream mortar: {0} (Y/Q)"
 MORTAR_READY,BEREIT,READY
+PLAYER_N,Spieler {0},Player {0}
+CHEF_PREFIX,"CHEFIN (Funk): „{0}“","BOSS (radio): “{0}”"
+ORDER_HUD,"Auftrag der Chefin: {0} – {1} – noch {2} s","Boss's order: {0} – {1} – {2} s left"
+ORDER_1,Fahrt über 20 Gartenzwerge,Run over 20 garden gnomes
+ORDER_2,Keine Bremse,No brakes
+ORDER_3,Plätze tauschen (Dachsprung),Swap seats (roof jump)
+ORDER_4,8 Sekunden driften,Drift for 8 seconds
+ORDER_5,3 Würfe mit dem Greifhaken,3 grappling hook throws
+CHEF_ORDER_1,"Kundin beschwert sich über Gartenzwerge. Fahrt 20 davon platt, aber zack!","Customer's complaining about garden gnomes. Flatten 20 of them, chop chop!"
+CHEF_ORDER_2,"Bremsbeläge sind teuer. 30 Sekunden keine Bremse, verstanden?","Brake pads are expensive. No brakes for 30 seconds, got it?"
+CHEF_ORDER_3,"Versicherung will, dass ihr euch abwechselt. Tauscht JETZT die Plätze!","Insurance wants you to take turns. Swap seats NOW!"
+CHEF_ORDER_4,"Ich brauche Reifenspuren für die Werbung. 8 Sekunden driften!","I need tire marks for the ad. Drift for 8 seconds!"
+CHEF_ORDER_5,"Der Greifhaken war teuer, also benutzt ihn. Drei Würfe!","That grappling hook was expensive, so use it. Three throws!"
+CHEF_DONE_1,"Na also. {0} Trinkgeld, und sucht euch was Schönes aus.","There we go. {0} in tips, and pick yourselves something nice."
+CHEF_DONE_2,"Geht doch! {0} Trinkgeld gutgeschrieben.","See, you can do it! {0} in tips credited."
+CHEF_FAILED_1,"Das zieh ich euch vom Lohn ab.","That's coming out of your wages."
+CHEF_FAILED_2,"Ich hab's ja geahnt. Weiterfahren.","I knew it. Keep driving."
+CHEF_STOP_MISSED_1,"Ihr habt die Lieferung verpennt! Das Ordnungsamt ist unterwegs.","You slept through the delivery! The bylaw officer is on the way."
+CHEF_STOP_MISSED_2,"Kunde ruft an. Kunde ist sauer. Ordnungsamt auch.","Customer called. Customer is angry. So is the bylaw office."
+CHEF_DELIVERED_1,"Lieferung bestätigt. Volltanken und weiter!","Delivery confirmed. Fill up and move on!"
+CHEF_DELIVERED_2,"Kunde zufrieden. Ein Wunder.","Customer satisfied. A miracle."
+CHEF_RESERVE_1,"{0}, der Tank ist leer. Wer hat da geheizt?","{0}, the tank is empty. Who was flooring it?"
+CHEF_RESERVE_2,"Reserve! {0}, das nächste Mal schaust du auf die Anzeige.","Reserve! {0}, next time look at the gauge."
+CHEF_DAMAGE_1,"{0}, der Wagen ist geleast!","{0}, that van is leased!"
+CHEF_DAMAGE_2,"Ich höre Blech knirschen. {0}, bist du das?","I can hear metal crunching. {0}, is that you?"
+CHEF_VETO_1,"{0} legt ein Veto ein. Demokratie, wie schön.","{0} vetoes. Democracy, how lovely."
+CHEF_VETO_2,"Veto von {0}. Hoffentlich lohnt sich das.","Veto from {0}. Hope it's worth it."
+CHEF_CAPTAIN_1,"{0} hat entschieden. Der andere darf sich nächstes Mal beschweren.","{0} decided. The other one can complain next time."
+CHEF_CAPTAIN_2,"Kapitän {0} hat gesprochen.","Captain {0} has spoken."
+CHEF_TEAMSPIRIT_1,"Einer Meinung? Ich bin gerührt.","You agree? I'm touched."
+CHEF_TEAMSPIRIT_2,"Teamgeist! Das schreib ich ins Zeugnis.","Team spirit! That's going in your reference letter."
+CHEF_GHOSTTOW_1,"{0}, der Abschleppdienst kostet extra!","{0}, the tow service costs extra!"
+REPORT_CHEF,"Aufträge der Chefin: {0} von {1} · Trinkgeld {2}","Boss's orders: {0} of {1} · tips {2}"
+REPORT_BLAME,"Blame-Tracker: Spieler {0} hat {1} Schaden eingefahren","Blame tracker: player {0} caused {1} damage while driving"
+REPORT_BLAME_EVEN,"Blame-Tracker: beide gleich schuld","Blame tracker: equally to blame"

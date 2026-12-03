@@ -61,6 +61,7 @@ public partial class Main : Node3D
     private CardDraft _draft = null!;
     private SpecialSlot _special = null!;
     private RunDirector _director = null!;
+    private ChefRadio _chef = null!;
     private DeterministicRandom _runRng = null!;
     private CardDraftView _draftView = null!;
     private DeliveryZoneView _zoneView = null!;
@@ -124,8 +125,9 @@ public partial class Main : Node3D
         _draft = new CardDraft();
         _special = new SpecialSlot();
         _director = new RunDirector();
+        _chef = new ChefRadio();
         _runRng = new DeterministicRandom(NetSession.Seed ^ 0x5EED);
-        _parts = new SessionParts { Seats = _seats, Combat = _combat, Director = _director, Draft = _draft, Special = _special, Pool = _pool };
+        _parts = new SessionParts { Seats = _seats, Combat = _combat, Director = _director, Draft = _draft, Special = _special, Pool = _pool, Chef = _chef };
         _draftView = new CardDraftView { Name = "CardDraftView" };
         AddChild(_draftView);
         _zoneView = new DeliveryZoneView { Name = "Lieferstopp" };
@@ -415,6 +417,7 @@ public partial class Main : Node3D
         DrainBlasts();
         _director.Tick(dt, snap.Pos, _runRng, _combat.ArenaHalfExtent);
         _combat.Report.Seconds += dt;
+        TickChef(dt, driver);
         _combatWatch.Stop();
         double ms = _combatWatch.Elapsed.TotalMilliseconds;
         _combatMsAvg = _combatMsAvg * 0.95 + ms * 0.05;

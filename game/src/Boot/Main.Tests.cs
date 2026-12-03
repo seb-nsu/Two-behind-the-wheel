@@ -122,13 +122,14 @@ public partial class Main
             string end = _main.EndText();
             bool reportOk = combat.Report.TotalKills == combat.Resources.Kills && combat.Report.Swaps > 0 && combat.Report.TeamSpirit > 0
                             && end.Contains(combat.Report.TotalKills.ToString()) && !end.Contains('{');
-            bool week3 = cardsOk && _draftOpened && _teamSpiritOk && _grenadeOk && _stopSwapOk && textOk && timerOk && reportOk;
+            bool chefOk = _main._chef.LineSeq > 0 && _main.ChefText().Length > 0 && !_main.ChefText().Contains('{');
+            bool week3 = cardsOk && _draftOpened && _teamSpiritOk && _grenadeOk && _stopSwapOk && textOk && timerOk && reportOk && chefOk;
             bool ok = coreOk && tickOk && _turboOk && _jumpOk && _swapOk && _launchOk && _movedOk && smashOk && ramOk && killOk && hookOk && week3;
             string report = $"core={coreOk} takt60={tickOk} turbo={_turboOk} dachsprung={_jumpOk} tausch={_swapOk} " +
                             $"katapult={_launchOk} gefahren={_movedOk} zerlegt={v.PropsBroken} gerammt={combat.TotalRamHits} " +
                             $"haken-wurf={hookOk} erledigt={combat.Resources.Kills} level={combat.Resources.Level} hp={combat.Resources.Hp:0} gegner={combat.Enemies.Count} " +
                             $"karten={cardsOk} kartenwahl={_draftOpened} teamgeist={_teamSpiritOk} handgranate={_grenadeOk} lieferstopp-tausch={_stopSwapOk} " +
-                            $"texte-de-en={textOk} timer={timerOk} endstatistik={reportOk} rammanteil={combat.Report.RamShare:P0}";
+                            $"texte-de-en={textOk} timer={timerOk} endstatistik={reportOk} chefin={chefOk} rammanteil={combat.Report.RamShare:P0}";
             if (ok) GD.Print($"SMOKE-TEST OK: {t} Physik-Frames. {report}");
             else GD.PrintErr($"SMOKE-TEST FEHLER: {report}");
             _main.GetTree().Quit(ok ? 0 : 1);

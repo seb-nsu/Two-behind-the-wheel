@@ -17,6 +17,8 @@ public sealed class SessionParts
     public required CardDraft Draft { get; init; }
     public required SpecialSlot Special { get; init; }
     public required CardPool Pool { get; init; }
+    /// <summary>Chefin und Blame-Tracker (optional, damit ältere Tests ohne auskommen).</summary>
+    public ChefRadio Chef { get; init; } = new();
 }
 
 /// <summary>
@@ -56,6 +58,7 @@ public static class SessionSnapshot
         for (int i = 0; i < s.Pool.Count; i++) w.Byte((byte)s.Pool.TakenCount(i));
 
         s.Combat.Report.Write(w);
+        s.Chef.Write(w);
         WriteCombat(w, s.Combat, new Vector2(vehicle.Position.X, vehicle.Position.Z));
     }
 
@@ -146,6 +149,7 @@ public static class SessionSnapshot
         }
 
         s.Combat.Report.Read(ref r);
+        s.Chef.Read(ref r);
         replica.Apply(ref r, s.Combat, header.HostTick);
         extraOffset = message.Length - r.Remaining;
         return header;

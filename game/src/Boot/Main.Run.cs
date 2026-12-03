@@ -17,6 +17,13 @@ public partial class Main
     private void HookRunEvents()
     {
         _combat.Resources.LevelUp += _ => _pendingLevelUps++;
+        _chef.OrderCompleted += _ =>
+        {
+            // Belohnung (GDD 11.2): Trinkgeld und eine Bonus-Kartenwahl.
+            _director.Tips += ChefRadio.TipsPerOrder;
+            _pendingLevelUps++;
+        };
+        _special.Fired += e => { if (e == SpecialEffect.GhostTow) _chef.OnGhostTow(_seats.DriverPeer); };
         _director.StopEntered += _ =>
         {
             // GDD 5.3: Einfahren tauscht sofort die Rollen, mit Dachsprung, ohne Abklingzeit zu verbrauchen.
@@ -27,12 +34,14 @@ public partial class Main
             _combat.Resources.Refuel();
             _combat.Resources.Repair(RunDirector.RepairOnDelivery);
             _combat.Report.Delivered++;
+            _chef.OnDelivered();
             _pendingLevelUps++; // Gratis-Upgrade-Kiste: eine zusätzliche Kartenwahl
             _bus.RaiseDeliveryCompleted(stop);
         };
         _director.StopMissed += _ =>
         {
             _combat.Report.Missed++;
+            _chef.OnStopMissed();
             _combat.SpawnInspector(VehicleSnap(0f));
         };
     }
@@ -71,8 +80,8 @@ public partial class Main
         {
             _pool.Take(r.CardIndex, _combat.Stats);
         }
-        if (r.Resolution == DraftResolution.TeamSpirit) _combat.Report.TeamSpirit++;
-        if (r.Resolution == DraftResolution.Captain) _combat.Report.CaptainDecisions++;
+        if (r.Resolution == DraftResolution.TeamSpirit) { _combat.Report.TeamSpirit++; _chef.OnTeamSpirit(); }
+        if (r.Resolution == DraftResolution.Captain) { _combat.Report.CaptainDecisions++; _chef.OnCaptainOverride(r.DecidedBy + 1); }
         if (r.Resolution == DraftResolution.TeamSpirit)
             _combat.Resources.AddXp(Mathf.CeilToInt(_combat.Resources.XpToNext * CardDraft.TeamSpiritXpBonus));
     }
@@ -98,6 +107,55 @@ public partial class Main
         _hud.Flash(Loc.T("DEBUG_SKIP"), 1.0);
     }
 
+    private void TickChef(float dt, in DriverControls driver)
+    {
+        var s = new ChefSignals
+        {
+            RamKills = _combat.Report.KillsBy(DamageSource.Ram),
+            Swaps = _combat.Report.Swaps,
+            HookThrows = _hookSystem.Throws,
+            Braking = driver.Brake > 0.3f,
+            Drifting = _vehicle.Model.IsDrifting,
+            Reserve = _combat.Resources.IsReserve,
+            DriverPeer = _seats.DriverPeer,
+            DamageTaken = _combat.Report.DamageTaken,
+        };
+        _chef.Tick(dt, _director.Time, s, _runRng, _seats.IsSolo);
+    }
+
+    /// <summary>Funkspruch der Chefin als Text (Platzhalter für die Sprachaufnahmen, Aufgabe 3.15).</summary>
+    private string ChefText()
+    {
+        int variant = 1 + _chef.LineSeq % 2;
+        string who = _chef.LinePeer > 0 ? Loc.F("PLAYER_N", _chef.LinePeer) : "";
+        string text = _chef.Line switch
+        {
+            ChefLine.OrderGiven => Loc.T($"CHEF_ORDER_{(int)_chef.LineOrder}"),
+            ChefLine.OrderDone => Loc.F($"CHEF_DONE_{variant}", ChefRadio.TipsPerOrder),
+            ChefLine.OrderFailed => Loc.T($"CHEF_FAILED_{variant}"),
+            ChefLine.StopMissed => Loc.T($"CHEF_STOP_MISSED_{variant}"),
+            ChefLine.Delivered => Loc.T($"CHEF_DELIVERED_{variant}"),
+            ChefLine.ReserveFuel => Loc.F($"CHEF_RESERVE_{variant}", who),
+            ChefLine.HeavyDamage => Loc.F($"CHEF_DAMAGE_{variant}", who),
+            ChefLine.Veto => Loc.F($"CHEF_VETO_{variant}", who),
+            ChefLine.CaptainOverride => Loc.F($"CHEF_CAPTAIN_{variant}", who),
+            ChefLine.TeamSpirit => Loc.T($"CHEF_TEAMSPIRIT_{variant}"),
+            ChefLine.GhostTow => Loc.F("CHEF_GHOSTTOW_1", who),
+            _ => "",
+        };
+        return text.Length == 0 ? "" : Loc.F("CHEF_PREFIX", text);
+    }
+
+    private string OrderHudText()
+    {
+        if (_chef.Order == ChefOrder.None) return "";
+        int o = (int)_chef.Order;
+        string progress = _chef.Order is ChefOrder.NoBrake or ChefOrder.DriftTime
+            ? $"{_chef.Progress:0}/{ChefRadio.Goal(_chef.Order):0} s"
+            : $"{_chef.Progress:0}/{ChefRadio.Goal(_chef.Order):0}";
+        return Loc.F("ORDER_HUD", Loc.T($"ORDER_{o}"), progress, (int)_chef.OrderTimeLeft);
+    }
+
     /// <summary>Endbildschirm mit Statistik für den Playtest (1.19). Gleich auf Host, lokal und Gast.</summary>
     private string EndText()
     {
@@ -111,7 +169,11 @@ public partial class Main
                 rep.KillsBy(DamageSource.Special)),
             Loc.F("REPORT_RUN", rep.Delivered, rep.Missed, rep.Swaps, (int)rep.DamageTaken),
             Loc.F("REPORT_DRAFT", rep.TeamSpirit, rep.CaptainDecisions, rep.Vetos, rep.SpecialsFired),
-            Loc.F("REPORT_TIME", sec / 60, (sec % 60).ToString("00"), _combat.Resources.Level));
+            Loc.F("REPORT_TIME", sec / 60, (sec % 60).ToString("00"), _combat.Resources.Level),
+            Loc.F("REPORT_CHEF", _chef.OrdersDone, _chef.OrdersDone + _chef.OrdersFailed, _director.Tips),
+            _chef.WorstDriver > 0
+                ? Loc.F("REPORT_BLAME", _chef.WorstDriver, (int)_chef.DamageWhileDriving[_chef.WorstDriver])
+                : Loc.T("REPORT_BLAME_EVEN"));
     }
 
     // ---------- Banner und Töne aus Zustandswechseln (gleich auf Host, lokal und Gast) ----------
@@ -120,6 +182,7 @@ public partial class Main
     private StopPhase _wPhase;
     private bool _wSwapped, _wFinished, _wVeto0 = true, _wVeto1 = true, _wDraftActive;
     private SpecialEffect _wRunning;
+    private byte _wChefSeq;
 
     private void WatchState()
     {
@@ -153,8 +216,8 @@ public partial class Main
         if (_draft.Active && _wDraftActive)
         {
             bool counts = _mode != SessionMode.Guest;
-            if (_wVeto0 && !_draft.VetoAvailable(0)) { _hud.Flash(Loc.F("VETO_USED", 1), 1.2); _sfx.Play(SfxId.Veto); if (counts) _combat.Report.Vetos++; }
-            if (_wVeto1 && !_draft.VetoAvailable(1)) { _hud.Flash(Loc.F("VETO_USED", 2), 1.2); _sfx.Play(SfxId.Veto); if (counts) _combat.Report.Vetos++; }
+            if (_wVeto0 && !_draft.VetoAvailable(0)) { _hud.Flash(Loc.F("VETO_USED", 1), 1.2); _sfx.Play(SfxId.Veto); if (counts) { _combat.Report.Vetos++; _chef.OnVeto(1); } }
+            if (_wVeto1 && !_draft.VetoAvailable(1)) { _hud.Flash(Loc.F("VETO_USED", 2), 1.2); _sfx.Play(SfxId.Veto); if (counts) { _combat.Report.Vetos++; _chef.OnVeto(2); } }
         }
         _wDraftActive = _draft.Active;
         _wVeto0 = _draft.VetoAvailable(0);
@@ -204,6 +267,14 @@ public partial class Main
                     _hud.Flash($"Rollentausch! Jetzt fährt Spieler {_seats.DriverPeer}");
             }
         }
+
+        if (_chef.LineSeq != _wChefSeq)
+        {
+            _wChefSeq = _chef.LineSeq;
+            string line = ChefText();
+            if (line.Length > 0) { _hud.Radio(line, ChefRadio.LineShowTime); _sfx.Play(SfxId.Radio); }
+        }
+        _hud.SetOrder(OrderHudText());
 
         if (_special.CardIndex != _wSpecialCard)
         {
