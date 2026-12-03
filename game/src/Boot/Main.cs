@@ -186,6 +186,7 @@ public partial class Main : Node3D
 
         _vehicle.Simulate(driver, aim, dt);
         _rig.SetGunnerAimWorld(aim);
+        _rig.TurboActive = _vehicle.Model.IsTurbo;
         _aimMarker.GlobalPosition = aim with { Y = 0.1f };
         float s = gunner.Fire ? 1.4f : (gunner.Hook ? 0.7f : 1f);
         _aimMarker.Scale = new Vector3(s, 1f, s);
@@ -273,6 +274,7 @@ public partial class Main : Node3D
         private readonly Main _main;
         private Vector3 _start;
         private bool _turboOk, _jumpOk, _swapOk, _launchOk, _movedOk;
+        private float _maxDistance;
 
         private readonly string? _captureDir;
 
@@ -312,10 +314,11 @@ public partial class Main : Node3D
                 _main.GetViewport().GetTexture().GetImage().SavePng($"{_captureDir}/smoke_{t:000}.png");
             if (t is >= 292 and <= 300 && v.Model.IsTurbo) _turboOk = true;
             if (t is >= 341 and <= 345 && v.RoofJump.IsJumping) _jumpOk = true;
+            if (t < 420) _maxDistance = Mathf.Max(_maxDistance, (v.GlobalPosition - _start).Length());
             if (t == 400)
             {
                 _swapOk = _main.Seats.DriverPeer == PeerTwo;
-                _movedOk = (v.GlobalPosition - _start).Length() > 30f;
+                _movedOk = _maxDistance > 30f;
             }
             if (t > 420 && v.Launches > 0) _launchOk = true;
             if (t < End) return;

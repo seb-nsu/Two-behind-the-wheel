@@ -32,6 +32,8 @@ public partial class VehicleController : CharacterBody3D
     private BoxShape3D _sensorShape = null!;
     private Label3D _swapIcon = null!;
     private MeshInstance3D _turboGlow = null!;
+    private StandardMaterial3D _sparkMat = null!;
+    private readonly System.Collections.Generic.List<MeshInstance3D> _sparks = new();
     private float _verticalVelocity;
     private float _lastSteer;
     private float _hornCooldown;
@@ -106,9 +108,23 @@ public partial class VehicleController : CharacterBody3D
         // Rohr zeigt in Zielrichtung des Schützen (−Z des Turms).
         _turret.AddChild(Greybox.Box(new Vector3(0.25f, 0.25f, 1.2f), new Color(0.9f, 0.4f, 0.6f), new Vector3(0, 1.1f, -0.8f)));
 
-        _turboGlow = Greybox.Box(new Vector3(1.8f, 0.4f, 0.4f), new Color(0.3f, 0.9f, 1f, 0.8f), new Vector3(0, -0.2f, 2.3f));
-        _turboGlow.Visible = false;
+        // Turbo-Flamme hinten (flackert), Drift-Funken an den Hinterrädern: orange beim Driften,
+        // blau sobald der Turbo geladen ist (Loslassen lohnt sich).
+        _turboGlow = new MeshInstance3D
+        {
+            Mesh = new CylinderMesh { TopRadius = 0.05f, BottomRadius = 0.55f, Height = 2.4f, Material = Greybox.Mat(new Color(0.3f, 0.85f, 1f, 0.85f), unshaded: true) },
+            Position = new Vector3(0, -0.2f, 3.3f),
+            RotationDegrees = new Vector3(-90, 0, 0),
+            Visible = false,
+        };
         _visual.AddChild(_turboGlow);
+        _sparkMat = Greybox.Mat(new Color(1f, 0.55f, 0.1f), unshaded: true);
+        foreach (float x in new[] { -1.2f, 1.2f })
+        {
+            var spark = new MeshInstance3D { Mesh = new SphereMesh { Radius = 0.35f, Height = 0.7f, Material = _sparkMat }, Position = new Vector3(x, -0.6f, 1.6f), Visible = false };
+            _visual.AddChild(spark);
+            _sparks.Add(spark);
+        }
 
         _swapIcon = new Label3D
         {
@@ -231,6 +247,19 @@ public partial class VehicleController : CharacterBody3D
         float jumpRoll = RoofJump.IsJumping ? RoofJump.JumpProgress * Mathf.Tau * _rollDirection : 0f;
         _visual.Rotation = new Vector3(0, 0, _bodyRoll + jumpRoll);
         _turboGlow.Visible = _model.IsTurbo;
+        if (_model.IsTurbo)
+        {
+            float flicker = 0.8f + 0.4f * GD.Randf();
+            _turboGlow.Scale = new Vector3(flicker, flicker * (0.6f + _model.TurboTimeLeft / _model.Tuning.TurboDuration), flicker);
+        }
+        bool charged = _model.DriftCharged;
+        _sparkMat.AlbedoColor = charged ? new Color(0.3f, 0.8f, 1f) : new Color(1f, 0.55f, 0.1f);
+        foreach (var spark in _sparks)
+        {
+            spark.Visible = _model.IsDrifting;
+            float k = (charged ? 1.4f : 0.8f) * (0.7f + 0.6f * GD.Randf());
+            spark.Scale = new Vector3(k, k, k);
+        }
 
         Vector3 toAim = (aimWorld - _turret.GlobalPosition) with { Y = 0 };
         if (toAim.LengthSquared() > 0.25f)

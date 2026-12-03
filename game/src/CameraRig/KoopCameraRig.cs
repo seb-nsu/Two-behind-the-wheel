@@ -26,6 +26,11 @@ public partial class KoopCameraRig : Node3D
     [Export] public float LookAheadDriver = 2.5f;
     [Export] public float LookAheadGunner = 1.5f;
     [Export] public float MaxSpeedZoomOut = 5.0f;
+    /// <summary>Zusätzliches Sichtfeld im Turbo (Grad). Ergänzung zu Anhang B, damit der Schub spürbar wird.</summary>
+    [Export] public float TurboFovKick = 10.0f;
+
+    /// <summary>Vom Host gesetzt: Turbo aktiv.</summary>
+    public bool TurboActive { get; set; }
 
     private bool _useSteepAngle;
     private float _currentPitchDeg;
@@ -79,6 +84,7 @@ public partial class KoopCameraRig : Node3D
 
         _currentPitchDeg = Mathf.Lerp(_currentPitchDeg, targetPitch, dt * 6.0f);
         _currentDistance = Mathf.Lerp(_currentDistance, targetBaseDist + (speedFactor * MaxSpeedZoomOut), dt * 4.0f);
+        Camera.Fov = Mathf.Lerp(Camera.Fov, 45.0f + (TurboActive ? TurboFovKick : 0f), dt * (TurboActive ? 8.0f : 3.0f));
 
         Vector3 forwardXZ = -VehicleTarget.GlobalTransform.Basis.Z;
         forwardXZ.Y = 0;

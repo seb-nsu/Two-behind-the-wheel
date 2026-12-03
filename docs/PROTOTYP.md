@@ -62,6 +62,14 @@ Am besten zu zweit, 30–60 Minuten. Rückmeldung als Liste („zu träge“, �
 8. **Dachsprung:** Einer drückt Tausch, der andere bestätigt innerhalb von 1,5 s. Ist das Timing gut, ist der Rollentausch verständlich?
 9. **Zwei Gamepads:** Stört ein Gerät das andere? Zielt der Schütze mit dem rechten Stick sauber?
 
+## Rückmeldungen
+
+**03.12.2026, erstes Anspielen (Sebastian):** Der Eiswagen war zu flott und direkt, und der Turbo war kaum zu sehen. Puppen und Kamera passen.
+Geändert: `MaxSpeed` 18 → 16, `Acceleration` 14 → 9, `TurnRate` 2,6 → 2,0, `FullTurnSpeed` 6 → 8, `Grip` 30 → 18,
+`TurboSpeedMultiplier` 1,45 → 1,7, `TurboAccelerationMultiplier` 2,5 → 4. Sichtbar ist der Turbo jetzt so:
+Funken an den Hinterrädern beim Driften (orange, blau sobald geladen), eine flackernde Flamme hinten und ein
+FOV-Kick der Kamera (+10°, `TurboFovKick`).
+
 ## Automatischer Test
 
 `godot --headless --path game -- --smoke-test` fährt ein Skript ab: Gas durch einen Zaun, Drift mit Turbo,

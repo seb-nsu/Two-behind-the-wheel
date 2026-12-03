@@ -11,17 +11,17 @@ namespace ZweiAmSteuer.Vehicle;
 public partial class VehicleTuning : Resource
 {
     [ExportGroup("Tempo (m/s)")]
-    [Export] public float MaxSpeed { get; set; } = 18f;
+    [Export] public float MaxSpeed { get; set; } = 16f;
     [Export] public float MaxReverseSpeed { get; set; } = 7f;
-    [Export] public float Acceleration { get; set; } = 14f;
+    [Export] public float Acceleration { get; set; } = 9f;
     [Export] public float BrakeDeceleration { get; set; } = 30f;
     [Export] public float ReverseAcceleration { get; set; } = 9f;
     [Export] public float CoastDeceleration { get; set; } = 5f;
 
     [ExportGroup("Lenkung und Haftung")]
-    [Export] public float TurnRate { get; set; } = 2.6f;
-    [Export] public float FullTurnSpeed { get; set; } = 6f;
-    [Export] public float Grip { get; set; } = 30f;
+    [Export] public float TurnRate { get; set; } = 2.0f;
+    [Export] public float FullTurnSpeed { get; set; } = 8f;
+    [Export] public float Grip { get; set; } = 18f;
     [Export] public float AirControl { get; set; } = 0.15f;
 
     [ExportGroup("Drift")]
@@ -35,8 +35,8 @@ public partial class VehicleTuning : Resource
     [ExportGroup("Turbo (GDD 5.1)")]
     [Export] public float DriftChargeTime { get; set; } = 1.5f;
     [Export] public float TurboDuration { get; set; } = 2f;
-    [Export] public float TurboSpeedMultiplier { get; set; } = 1.45f;
-    [Export] public float TurboAccelerationMultiplier { get; set; } = 2.5f;
+    [Export] public float TurboSpeedMultiplier { get; set; } = 1.7f;
+    [Export] public float TurboAccelerationMultiplier { get; set; } = 4f;
 
     [ExportGroup("Rammen")]
     [Export] public float RamWidth { get; set; } = 2.2f;
