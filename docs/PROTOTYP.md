@@ -191,6 +191,7 @@ im Vergleich zum Schießen, und Karten kamen zu schnell. Geändert:
   erst Drift oder Turbo erledigt mit einem Stoß. Wer den Stoß überlebt, macht Kontaktschaden (Elite 10, Inspektor 18).
 - Softeis 7 → 10 Schaden (zwei Treffer pro Kleingegner).
 - XP pro Level 10 + 8 × (L − 1) → 15 + 12 × (L − 1) + (L − 1)²: 15, 28, 43, 60, 79 … Gold-XP 25 → 12.
+- Gerammte Gegner, die sterben, fliegen im Bogen weg und drehen sich (nur Optik, `CombatRenderer`).
 
 ## Automatischer Test
 

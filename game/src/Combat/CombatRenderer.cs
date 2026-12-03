@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using Godot;
 using ZweiAmSteuer.Core.Combat;
 using ZweiAmSteuer.World;
@@ -25,16 +26,69 @@ public partial class CombatRenderer : Node3D
     private readonly MeshInstance3D[] _wheels = new MeshInstance3D[6];
     private float _time;
 
+    // Gerammte Gegner fliegen im Bogen weg, statt zu verschwinden (nur Optik, auf Host und Gast gleich).
+    private const int MaxFlyers = 96;
+    private const float FlyRange = 4.8f;      // so nah am Fahrzeug gilt ein verschwundener Gegner als gerammt
+    private const float FlyMinSpeed = 4f;     // wie in CombatWorld.Ram
+    private struct Flyer { public Vector3 Pos, Vel, Axis; public float Angle, Spin, Life, Scale; public Color Color; }
+    private readonly List<Flyer> _flyers = new(MaxFlyers);
+    private MultiMesh _flying = null!;
+    private Dictionary<ushort, (Vector3 Pos, float Scale, Color Color)> _seen = new(), _seenNext = new();
+    private Vector3 _lastVehiclePos;
+    private bool _hasLastVehicle;
+    private readonly RandomNumberGenerator _rng = new() { Seed = 7 };
+
     public override void _Ready()
     {
         _enemies = AddMulti("Gegner", new CapsuleMesh { Radius = 0.45f, Height = 1.5f }, EnemyField.Capacity);
         _projectiles = AddMulti("Projektile", new SphereMesh { Radius = 0.3f, Height = 0.6f, RadialSegments = 8, Rings = 4 }, ProjectilePool.Capacity);
+        _flying = AddMulti("Weggeflogen", new CapsuleMesh { Radius = 0.45f, Height = 1.5f }, MaxFlyers);
         _drops = AddMulti("Drops", new BoxMesh { Size = new Vector3(0.5f, 0.5f, 0.5f) }, DropField.Capacity);
         for (int k = 0; k < _wheels.Length; k++)
         {
             _wheels[k] = Greybox.Cylinder(0.85f, 0.18f, new Color(0.85f, 0.6f, 0.25f));
             AddChild(_wheels[k]);
         }
+    }
+
+    private void LaunchFlyer(Vector3 pos, float scale, Color color, Vector3 away, Vector3 vehVel)
+    {
+        if (_flyers.Count >= MaxFlyers) _flyers.RemoveAt(0);
+        float speed = vehVel.Length();
+        Vector3 side = away.Length() > 0.1f ? away.Normalized() : vehVel.Normalized();
+        // Mischung aus Fahrtrichtung und seitlich weg; schwere Gegner fliegen weniger weit.
+        Vector3 dir = (vehVel.Normalized() * 0.6f + side * 0.8f).Normalized();
+        float weight = 1f / Mathf.Max(1f, scale);
+        var vel = dir * speed * (0.9f + _rng.Randf() * 0.4f) * weight;
+        vel.Y = (7f + speed * 0.35f + _rng.Randf() * 2f) * weight;
+        _flyers.Add(new Flyer
+        {
+            Pos = pos, Vel = vel, Scale = scale, Color = color, Life = 0f,
+            Axis = new Vector3(_rng.Randf() - 0.5f, 0.2f, _rng.Randf() - 0.5f).Normalized(),
+            Spin = 10f + _rng.Randf() * 8f,
+        });
+    }
+
+    private void UpdateFlyers(float dt)
+    {
+        int n = 0;
+        for (int k = 0; k < _flyers.Count; k++)
+        {
+            var f = _flyers[k];
+            f.Life += dt;
+            f.Vel.Y -= 22f * dt;
+            f.Pos += f.Vel * dt;
+            f.Angle += f.Spin * dt;
+            if (f.Pos.Y < 0.4f * f.Scale && f.Vel.Y < 0f) { f.Pos.Y = 0.4f * f.Scale; f.Vel *= 0.35f; f.Vel.Y = -f.Vel.Y * 0.5f; f.Spin *= 0.5f; }
+            if (f.Life > 1.6f) continue;
+            _flyers[n++] = f;
+            float shrink = f.Life > 1.2f ? 1f - (f.Life - 1.2f) / 0.4f : 1f;
+            var basis = new Basis(f.Axis, f.Angle).Scaled(Vector3.One * f.Scale * Mathf.Max(0.05f, shrink));
+            _flying.SetInstanceTransform(n - 1, new Transform3D(basis, f.Pos));
+            _flying.SetInstanceColor(n - 1, f.Color.Lerp(Colors.White, 0.25f));
+        }
+        _flyers.RemoveRange(n, _flyers.Count - n);
+        _flying.VisibleInstanceCount = n;
     }
 
     private MultiMesh AddMulti(string name, PrimitiveMesh mesh, int capacity)
@@ -55,20 +109,45 @@ public partial class CombatRenderer : Node3D
     public void Render(CombatWorld w, Vector3 vehiclePos, double delta)
     {
         _time += (float)delta;
+        float dt = (float)delta;
 
         var enemies = w.Enemies.Items;
+        _seenNext.Clear();
         for (int i = 0; i < enemies.Length; i++)
         {
             ref readonly var e = ref enemies[i];
             float s = e.Radius / 0.45f;
             var basis = Basis.Identity.Scaled(new Vector3(s, s, s));
-            _enemies.SetInstanceTransform(i, new Transform3D(basis, new Vector3(e.Pos.X, 0.75f * s, e.Pos.Y)));
-            Color c = e.Inspector ? InspectorOrange : e.Elite ? EliteViolet : GnomeRed;
+            var pos = new Vector3(e.Pos.X, 0.75f * s, e.Pos.Y);
+            _enemies.SetInstanceTransform(i, new Transform3D(basis, pos));
+            Color baseColor = e.Inspector ? InspectorOrange : e.Elite ? EliteViolet : GnomeRed;
+            Color c = baseColor;
             if (e.SlowTimer > 0f) c = c.Lerp(SlowedBlue, 0.6f);
             if (e.HitFlash > 0f) c = Colors.White;
             _enemies.SetInstanceColor(i, c);
+            _seenNext[e.Id] = (pos, s, baseColor);
         }
         _enemies.VisibleInstanceCount = enemies.Length;
+
+        // Fahrzeug-Tempo aus der Positionsänderung (funktioniert auch beim Gast ohne Zusatzdaten).
+        Vector3 vehVel = _hasLastVehicle && dt > 1e-4f ? (vehiclePos - _lastVehiclePos) / dt : Vector3.Zero;
+        vehVel.Y = 0f;
+        if (vehVel.Length() > 60f) vehVel = Vector3.Zero; // Teleport (Neustart, Korrektur)
+        _lastVehiclePos = vehiclePos;
+        _hasLastVehicle = true;
+        if (vehVel.Length() >= FlyMinSpeed)
+        {
+            foreach (var (id, old) in _seen)
+            {
+                if (_seenNext.ContainsKey(id)) continue;
+                var away = old.Pos - vehiclePos;
+                away.Y = 0f;
+                if (away.Length() > FlyRange) continue;
+                LaunchFlyer(old.Pos, old.Scale, old.Color, away, vehVel);
+            }
+        }
+        (_seen, _seenNext) = (_seenNext, _seen);
+        UpdateFlyers(dt);
 
         var shots = w.Projectiles.Items;
         for (int i = 0; i < shots.Length; i++)
