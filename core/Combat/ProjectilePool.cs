@@ -1,0 +1,71 @@
+using System;
+using System.Collections.Generic;
+using System.Numerics;
+
+namespace ZweiAmSteuer.Core.Combat;
+
+public enum ProjectileKind : byte
+{
+    SoftServe,
+    Sprinkle,
+}
+
+public struct Projectile
+{
+    public Vector2 Pos;
+    public Vector2 Vel;
+    public float Life;
+    public float Damage;
+    public float Radius;
+    public ProjectileKind Kind;
+}
+
+/// <summary>Projektil-Pool mit fester Größe 600 (GDD 15.1, keine GC-Spitzen).</summary>
+public sealed class ProjectilePool
+{
+    public const int Capacity = 600;
+    public const float SoftServeSlowSeconds = 1.5f;
+
+    private readonly Projectile[] _items = new Projectile[Capacity];
+    private readonly List<int> _hits = new(32);
+
+    public int Count { get; private set; }
+    public ReadOnlySpan<Projectile> Items => _items.AsSpan(0, Count);
+
+    public bool Fire(in Projectile p)
+    {
+        if (Count >= Capacity) return false;
+        _items[Count++] = p;
+        return true;
+    }
+
+    /// <summary>Bewegt Projektile und trifft Gegner (Gitter muss aktuell sein). Gibt die Anzahl Treffer zurück.</summary>
+    public int Update(EnemyField enemies, float dt, float damageMultiplier = 1f)
+    {
+        int hitCount = 0;
+        for (int i = Count - 1; i >= 0; i--)
+        {
+            ref var p = ref _items[i];
+            p.Pos += p.Vel * dt;
+            p.Life -= dt;
+            bool remove = p.Life <= 0f;
+            if (!remove)
+            {
+                enemies.QueryRadius(p.Pos, p.Radius, _hits);
+                if (_hits.Count > 0)
+                {
+                    int target = _hits[0];
+                    enemies.Damage(target, p.Damage * damageMultiplier);
+                    if (p.Kind == ProjectileKind.SoftServe) enemies[target].SlowTimer = SoftServeSlowSeconds;
+                    enemies[target].Knock += Vector2.Normalize(p.Vel) * (p.Kind == ProjectileKind.SoftServe ? 2f : 1f);
+                    hitCount++;
+                    remove = true;
+                }
+            }
+            if (remove) _items[i] = _items[--Count];
+        }
+        return hitCount;
+    }
+
+    public void Clear() => Count = 0;
+}

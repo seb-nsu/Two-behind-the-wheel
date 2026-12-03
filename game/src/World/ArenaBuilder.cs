@@ -5,25 +5,24 @@ namespace ZweiAmSteuer.World;
 
 /// <summary>
 /// Baut die Greybox-Strand-Arena (350 × 350 m, GDD 5.4) beim Start aus Code: Boden, Katapult-Zonen
-/// an allen vier Kanten, Props aller drei Kollisionsstufen und Ramm-Puppen. Fester Seed, damit jede
+/// an allen vier Kanten, Props aller drei Kollisionsstufen und explosive Fässer. Fester Seed, damit jede
 /// Runde gleich aussieht und der Smoke-Test reproduzierbar bleibt. Rund um den Start bleibt Platz frei.
 /// </summary>
 public partial class ArenaBuilder : Node3D
 {
     [Export] public float ArenaSize { get; set; } = 350f;
     [Export] public ulong Seed { get; set; } = 2026;
-    [Export] public int DummyCount { get; set; } = 40;
 
     private static readonly Color Sand = new(0.87f, 0.79f, 0.56f);
     private static readonly Color FenceWhite = new(0.95f, 0.95f, 0.92f);
     private static readonly Color Umbrella = new(0.95f, 0.35f, 0.35f);
     private static readonly Color BinGreen = new(0.3f, 0.6f, 0.35f);
-    private static readonly Color Booth = new(0.35f, 0.55f, 0.9f);
+    private static readonly Color Booth = new(0.62f, 0.45f, 0.3f);
     private static readonly Color Hedge = new(0.25f, 0.5f, 0.25f);
     private static readonly Color Bollard = new(0.95f, 0.8f, 0.1f);
     private static readonly Color Rock = new(0.45f, 0.45f, 0.48f);
     private static readonly Color Ramp = new(1f, 0.55f, 0.15f);
-    private static readonly Color DummyColor = new(0.6f, 0.3f, 0.75f);
+    private static readonly Color BarrelRed = new(0.85f, 0.15f, 0.1f);
 
     public float Half => ArenaSize / 2f;
 
@@ -33,7 +32,6 @@ public partial class ArenaBuilder : Node3D
         BuildGround();
         BuildEdges();
         BuildProps(rng);
-        BuildDummies(rng);
     }
 
     private void BuildGround()
@@ -136,28 +134,18 @@ public partial class ArenaBuilder : Node3D
             Place(BreakableProp.Create(CollisionTier.Heavy, new Vector3(s, s * 0.7f, s), Rock), RandomPos(rng, inner));
         }
 
+        // Explosive Fässer (leicht, Greifhaken-Ziel): zum Schleudern und als Stoßstangen-Bombe (GDD 6).
+        for (int i = 0; i < 60; i++)
+            Place(BreakableProp.Create(CollisionTier.Light, new Vector3(1.0f, 1.3f, 1.0f), BarrelRed, cylinder: true, explosive: true), RandomPos(rng, inner));
+        foreach (var p in new[] { new Vector3(8f, 0, -20f), new Vector3(-8f, 0, -24f), new Vector3(10f, 0, -30f) })
+            Place(BreakableProp.Create(CollisionTier.Light, new Vector3(1.0f, 1.3f, 1.0f), BarrelRed, cylinder: true, explosive: true), p);
+
         // Ein fester Testparcours vor dem Start (Richtung −Z): Zaun, Bude, Poller.
         for (int k = 0; k < 5; k++)
             Place(BreakableProp.Create(CollisionTier.Light, new Vector3(2f, 1.1f, 0.25f), FenceWhite), new Vector3(-4.2f + k * 2.1f, 0, -40f));
         Place(BreakableProp.Create(CollisionTier.Medium, new Vector3(4f, 3f, 3f), Booth), new Vector3(14f, 0, -55f));
         for (int k = 0; k < 4; k++)
             Place(BreakableProp.Create(CollisionTier.Heavy, new Vector3(0.6f, 1.2f, 0.6f), Bollard, cylinder: true), new Vector3(-16f, 0, -50f - k * 3f));
-    }
-
-    private void BuildDummies(RandomNumberGenerator rng)
-    {
-        // Grüppchen, damit sich Drift-Rammen lohnt; eine Gruppe direkt vor dem Start.
-        int groups = Mathf.Max(1, DummyCount / 8);
-        for (int g = 0; g < groups; g++)
-        {
-            Vector3 c = g == 0 ? new Vector3(0, 0, -70f) : RandomPos(rng, Half - 30f);
-            for (int k = 0; k < 8; k++)
-            {
-                var d = RamDummy.Create(DummyColor);
-                AddChild(d);
-                d.Position = c + new Vector3(rng.RandfRange(-4f, 4f), 0.05f, rng.RandfRange(-4f, 4f));
-            }
-        }
     }
 
     private void Place(Node3D node, Vector3 pos)

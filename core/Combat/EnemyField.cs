@@ -1,0 +1,143 @@
+using System;
+using System.Collections.Generic;
+using System.Numerics;
+
+namespace ZweiAmSteuer.Core.Combat;
+
+/// <summary>Ein Gegner als Struct im flachen Array (GDD 15.1, keine Nodes).</summary>
+public struct Enemy
+{
+    public Vector2 Pos;
+    /// <summary>Rückstoß-Geschwindigkeit, klingt ab.</summary>
+    public Vector2 Knock;
+    public float Hp;
+    public float MaxHp;
+    public float Radius;
+    public float Speed;
+    public float SlowTimer;
+    public float ContactCooldown;
+    public float WheelCooldown;
+    public float HitFlash;
+    public bool Elite;
+}
+
+/// <summary>Gestorbener Gegner, damit der Kampf daraus Drops machen kann.</summary>
+public readonly record struct EnemyDeath(Vector2 Pos, bool Elite);
+
+/// <summary>
+/// Gegner-Array für den Gartenzwerg-Mob (Platzhalter-Kapseln, Aufgabe 1.7). Max. 400 aktiv (GDD 15.1).
+/// Tote werden am Ende jedes Ticks per Swap-Remove entfernt; Indizes sind also nur innerhalb eines Ticks stabil.
+/// </summary>
+public sealed class EnemyField
+{
+    public const int Capacity = 400;
+    public const float SlowFactor = 0.55f;
+
+    private readonly Enemy[] _items = new Enemy[Capacity];
+    private readonly List<int> _neighbors = new(64);
+
+    public EnemyField() => Grid = new SpatialHashGrid(Capacity);
+
+    public int Count { get; private set; }
+    public SpatialHashGrid Grid { get; }
+    public ref Enemy this[int i] => ref _items[i];
+    public ReadOnlySpan<Enemy> Items => _items.AsSpan(0, Count);
+
+    public bool Spawn(Vector2 pos, bool elite = false)
+    {
+        if (Count >= Capacity) return false;
+        _items[Count++] = new Enemy
+        {
+            Pos = pos,
+            Hp = elite ? 120f : 20f,
+            MaxHp = elite ? 120f : 20f,
+            Radius = elite ? 0.8f : 0.45f,
+            Speed = elite ? 2.6f : 3.6f,
+            Elite = elite,
+        };
+        return true;
+    }
+
+    public void RebuildGrid()
+    {
+        Grid.Clear();
+        for (int i = 0; i < Count; i++) Grid.Insert(i, _items[i].Pos);
+    }
+
+    /// <summary>Bewegt alle Gegner auf das Ziel zu, mit Abstoßung untereinander.</summary>
+    public void Move(Vector2 target, float dt)
+    {
+        RebuildGrid();
+        float knockDecay = MathF.Exp(-4f * dt);
+        for (int i = 0; i < Count; i++)
+        {
+            ref var e = ref _items[i];
+            Vector2 to = target - e.Pos;
+            float dist = to.Length();
+            float speed = e.Speed * (e.SlowTimer > 0f ? SlowFactor : 1f);
+            Vector2 move = dist > 0.5f ? to / dist * speed : Vector2.Zero;
+
+            // Abstoßung von Nachbarn, damit der Mob eine Masse bildet statt eines Punkts.
+            Grid.Query(e.Pos, 1.6f, _neighbors);
+            Vector2 push = Vector2.Zero;
+            foreach (int j in _neighbors)
+            {
+                if (j == i) continue;
+                Vector2 d = e.Pos - _items[j].Pos;
+                float min = e.Radius + _items[j].Radius;
+                float l2 = d.LengthSquared();
+                if (l2 >= min * min || l2 < 1e-6f) continue;
+                float l = MathF.Sqrt(l2);
+                push += d / l * (min - l);
+            }
+
+            e.Pos += (move + e.Knock) * dt + push * 0.5f;
+            e.Knock *= knockDecay;
+            if (e.SlowTimer > 0f) e.SlowTimer -= dt;
+            if (e.ContactCooldown > 0f) e.ContactCooldown -= dt;
+            if (e.WheelCooldown > 0f) e.WheelCooldown -= dt;
+            if (e.HitFlash > 0f) e.HitFlash -= dt;
+        }
+    }
+
+    public void Damage(int i, float amount)
+    {
+        ref var e = ref _items[i];
+        if (e.Hp <= 0f) return;
+        e.Hp -= amount;
+        e.HitFlash = 0.1f;
+    }
+
+    /// <summary>Alle Gegner in einem Radius (Abstand zum Rand des Gegners).</summary>
+    public void QueryRadius(Vector2 center, float radius, List<int> results)
+    {
+        Grid.Query(center, radius + 1f, results);
+        for (int k = results.Count - 1; k >= 0; k--)
+        {
+            ref var e = ref _items[results[k]];
+            float r = radius + e.Radius;
+            if (e.Hp <= 0f || Vector2.DistanceSquared(e.Pos, center) > r * r) results.RemoveAt(k);
+        }
+    }
+
+    /// <summary>Entfernt Tote und meldet sie. Am Ende jedes Ticks aufrufen.</summary>
+    public void RemoveDead(List<EnemyDeath> deaths)
+    {
+        for (int i = Count - 1; i >= 0; i--)
+        {
+            if (_items[i].Hp > 0f) continue;
+            deaths.Add(new EnemyDeath(_items[i].Pos, _items[i].Elite));
+            _items[i] = _items[--Count];
+        }
+    }
+
+    /// <summary>Entfernt einen Gegner ohne Drop (z. B. vom Greifhaken gepackt).</summary>
+    public Enemy Take(int i)
+    {
+        var e = _items[i];
+        _items[i] = _items[--Count];
+        return e;
+    }
+
+    public void Clear() => Count = 0;
+}

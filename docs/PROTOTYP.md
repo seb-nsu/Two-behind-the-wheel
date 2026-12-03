@@ -1,6 +1,6 @@
 # Prototyp (Phase 1)
 
-**Stand:** 3. Dezember 2026 · gehört zu [UMSETZUNGSPLAN.md](UMSETZUNGSPLAN.md), Phase 1
+**Stand:** 3. Dezember 2026 (Woche 1 gemergt, Woche 2 im PR) · gehört zu [UMSETZUNGSPLAN.md](UMSETZUNGSPLAN.md), Phase 1
 
 ## Woche 1: Fahrzeug, Kamera, Physik (Aufgaben 1.1–1.5)
 
@@ -13,8 +13,45 @@
 | 1.5 | Input-Schicht: zwei Gamepads oder Gamepad + M/T, `PlayerInputPacket` | fertig | `core/Input/`, `game/src/Controls/` |
 | 1.6 | Fahrgefühl anspielen und Werte nachjustieren | **Sebastian** | `game/data/vehicles/eiswagen_tuning.tres` |
 
-Bewusste Platzhalter laut GDD 16.1: kein Multiplayer, keine Waffen, keine Menüs, Greybox. Die lila Kapseln sind
-Ramm-Puppen zum Ausprobieren (einfache `RigidBody3D`), das echte Gegner-Array kommt mit Aufgabe 1.7.
+Bewusste Platzhalter laut GDD 16.1: kein Multiplayer, keine Menüs, Greybox.
+
+## Woche 2: Gegner, Waffen, Greifhaken (Aufgaben 1.7–1.11)
+
+| # | Aufgabe | Stand | Wo im Code |
+| :--- | :--- | :--- | :--- |
+| 1.7 | Gegner-Array (Structs), Spatial Hash 4 × 4 m, `MultiMeshInstance3D`, 300 Kapseln | fertig | `core/Combat/EnemyField.cs`, `SpatialHashGrid.cs`, `game/src/Combat/CombatRenderer.cs` |
+| 1.8 | Softeis-Werfer (zielbar), Waffelrad, Streuselkanone, Projektil-Pool 600 | fertig | `core/Combat/CombatWorld.cs`, `ProjectilePool.cs` |
+| 1.8+ | Schussfeld Eiswagen: rundum, Ausgabe-Klappe rechts +30 % (Entscheidung 03.12.) | fertig | `core/Combat/FiringArc.cs` |
+| 1.9 | Greifhaken: Ziehen, Schleudern, Stoßstangen-Bombe, Anker-Schwung, XP-Staubsauger, Tank anzapfen | fertig | `core/Combat/HookController.cs`, `game/src/Combat/HookSystem.cs` |
+| 1.10 | XP- und Treibstoff-Drops, Reserve-Stottern, Gummiband-Schutz | fertig | `core/Combat/DropField.cs`, `RunResources.cs` |
+| 1.11 | Performance-Messung | Cloud-Messung fertig, Messung auf deinem Rechner offen | `--benchmark`, siehe unten |
+| 1.12 | Kampfgefühl anspielen | **Sebastian** | – |
+
+Die Ramm-Puppen aus Woche 1 sind ersetzt: Blaue Kapseln sind der Gartenzwerg-Mob, lila Kapseln Elite-Gegner (mehr HP, droppen
+Gold-XP und einen Kanister). Rote Zylinder sind explosive Fässer. Level-ups werden nur angezeigt, die Kartenwahl kommt in Woche 3.
+
+**Greifhaken (Schütze, LT bzw. rechte Maustaste):** Der gelbe Ring zeigt das Ziel, das der Haken gerade erfasst (Soft-Lock 5 m um den Zielpunkt, Reichweite 18 m).
+- Fass oder Gegner: kurz drücken = heranziehen und in Zielrichtung schleudern. Gedrückt halten (0,6 s) = Fass klebt als Stoßstangen-Bombe vorne und explodiert beim nächsten Ramm-Treffer.
+- Gelber Poller oder grauer Fels: gedrückt halten = Anker-Schwung (bis 1,6 s), dabei lenkt der Fahrer ein.
+- Ohne Ziel kurz antippen = XP-Staubsauger im 12-m-Kegel.
+- Unter 15 % Tank gibt ein gepackter Elite-Gegner +15 % Treibstoff.
+
+**Neue Taste:** `F6` schaltet den Stresstest an (dauerhaft 300 Gegner).
+
+**Was beim Anspielen (1.12) wichtig ist:** Fühlt sich ein Treffer mit dem Softeis an? Ist der Soft-Lock des Greifhakens zu großzügig oder zu knapp?
+Macht das Schleudern von Fässern Spaß? Ist der Anker-Schwung verständlich? Reicht der Tank (ca. 150 s Vollgas), und ist das Reserve-Stottern fair?
+
+### Performance (1.11)
+
+`godot --headless --path game -- --benchmark` hält 300 Gegner, fährt Kreise und schießt 20 s lang.
+
+| Messung (03.12.2026) | Gegner | Kampf-Tick Ø | p99 | max |
+| :--- | :--- | :--- | :--- | :--- |
+| Cloud-Container, 4 Kerne Xeon 2,3 GHz, headless | 298–300 | 0,39 ms | 0,68 ms | 2,0 ms |
+
+Ein Tick hat bei 60 Hz ein Budget von 16,7 ms. Die Kampf-Simulation braucht davon also gut 2 %. Die Bildrate lässt sich in der Cloud nicht
+messen (nur Software-Rendering). **Bitte einmal auf deinem Rechner messen:** `Godot_v4.7.2-stable_mono_win64_console.exe --path game -- --benchmark`
+(mit Grafik, ohne `--headless`). Die letzte Zeile `BENCHMARK: …` zeigt FPS Ø; Ziel sind 60.
 
 ## Starten
 
@@ -39,13 +76,15 @@ Spieler 1 fährt zuerst. `F4` tauscht, welches Gerät Spieler 1 ist. `F2` schalt
 | Gas / Bremse (Fahrer) | RT / LT | W / S |
 | Drift (Fahrer) | A oder LB halten und lenken | Leertaste oder Shift |
 | Zielen (Schütze) | rechter Stick | Maus |
-| Feuern / Greifhaken (Schütze) | RT / LT (zeigt im Moment nur den Zielring) | linke / rechte Maustaste |
+| Feuern (Softeis) / Greifhaken (Schütze) | RT / LT | linke / rechte Maustaste |
 | Tausch anfragen / bestätigen | B | Tab |
 | Hupe | X | H |
 
 Solo mit Gamepad: Auto-Gas, LT bremst, LB driftet, rechter Stick zielt, RB Greifhaken.
 
-Sonstige Tasten: `F1` Kamera schräg/steil, `F3` Fahrwerte aus der `.tres` neu laden (im Editor ändern, speichern,
+Waffelrad und Streuselkanone feuern automatisch.
+
+Sonstige Tasten: `F6` Stresstest mit 300 Gegnern, `F1` Kamera schräg/steil, `F3` Fahrwerte aus der `.tres` neu laden (im Editor ändern, speichern,
 im laufenden Spiel F3 drücken), Rücktaste oder Start: Neustart.
 
 ## Was beim Anspielen (1.6) wichtig ist

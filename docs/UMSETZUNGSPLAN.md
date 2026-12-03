@@ -108,7 +108,7 @@ gantt
 
 **Ziel (GDD 16.1):** Beweisen, dass Fahren plus Schießen zu zweit Spaß macht. Greybox, ein Biom, ein Fahrzeug, kein Meta.
 
-**Stand und Anleitung zum Anspielen:** [PROTOTYP.md](PROTOTYP.md) (Woche 1, Aufgaben 1.1–1.5 umgesetzt am 03.12.2026).
+**Stand und Anleitung zum Anspielen:** [PROTOTYP.md](PROTOTYP.md) (Woche 1, Aufgaben 1.1–1.5, und Woche 2, Aufgaben 1.7–1.10, umgesetzt am 03.12.2026).
 
 **Wichtig für die Accounts:** Für P2P-Tests braucht der Prototyp **noch keine eigene App-ID**. Steamworks-Entwickler testen Netzwerk-Code üblicherweise mit der öffentlichen Test-App-ID 480 („Spacewar“). Das Partnerkonto sollte trotzdem jetzt beantragt werden, weil die Prüfung von Identität, Bank- und Steuerdaten Zeit braucht (siehe 4.13).
 

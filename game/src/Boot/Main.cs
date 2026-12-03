@@ -1,6 +1,9 @@
+using System.Diagnostics;
 using System.Linq;
 using Godot;
 using ZweiAmSteuer.CameraRig;
+using ZweiAmSteuer.Combat;
+using ZweiAmSteuer.Core.Combat;
 using ZweiAmSteuer.Core.Events;
 using ZweiAmSteuer.Core.Input;
 using ZweiAmSteuer.Core.Stats;
@@ -34,6 +37,14 @@ public partial class Main : Node3D
     private KoopCameraRig _rig = null!;
     private PrototypeHud _hud = null!;
     private MeshInstance3D _aimMarker = null!;
+    private CombatWorld _combat = null!;
+    private CombatRenderer _renderer = null!;
+    private HookSystem _hookSystem = null!;
+    private bool _benchmark;
+    private Benchmark? _bench;
+    private readonly Stopwatch _combatWatch = new();
+    private double _combatMsAvg;
+    private bool _wreckAnnounced;
 
     private readonly InputDevice[] _devices = new InputDevice[2];
     private readonly PlayerInputPacket[] _packets = new PlayerInputPacket[2];
@@ -60,6 +71,19 @@ public partial class Main : Node3D
         _rig.Attach(_vehicle, GetNode<Camera3D>("CameraRig/Camera3D"));
         _hud = GetNode<PrototypeHud>("Hud");
 
+        // Woche 2: Kampf (Gegner, Waffen, Drops) und Greifhaken
+        _combat = new CombatWorld();
+        _combat.ScatterFuelCanisters(25);
+        _combat.Resources.LevelUp += lvl => _hud.Flash($"LEVEL {lvl}! (Kartenwahl kommt in Woche 3)");
+        _renderer = new CombatRenderer { Name = "CombatRenderer" };
+        AddChild(_renderer);
+        _hookSystem = new HookSystem { Name = "HookSystem" };
+        _hookSystem.Init(_vehicle, _combat);
+        AddChild(_hookSystem);
+        _hookSystem.Exploded += SpawnExplosion;
+        _hookSystem.Message += m => _hud.Flash(m, 1.0);
+        BreakableProp.Exploded += OnBarrelExploded;
+
         _aimMarker = new MeshInstance3D
         {
             Name = "AimMarker",
@@ -69,10 +93,19 @@ public partial class Main : Node3D
 
         _vehicle.RoofJump.Landed += OnRoofJumpLanded;
         _vehicle.RoofJump.RequestExpired += () => _hud.Flash("Tausch abgelehnt (keine Bestätigung)", 1.0);
-        _vehicle.Shockwave += SpawnShockwave;
+        _vehicle.Shockwave += OnShockwave;
         _bus.DriftEnded += t => { if (t >= _vehicle.Model.Tuning.DriftChargeTime) _hud.Flash("DRIFT-TURBO!", 1.0); };
 
-        if (_smokeTest)
+        _benchmark = OS.GetCmdlineUserArgs().Contains("--benchmark");
+        if (_benchmark)
+        {
+            _bench = new Benchmark(this);
+            _combat.StressTest = true;
+            _combat.GodMode = true;
+            _devices[0] = InputDevice.Pad(0);
+            _devices[1] = InputDevice.Pad(1);
+        }
+        else if (_smokeTest)
         {
             _smoke = new SmokeScript(this);
             _devices[0] = InputDevice.Pad(0);
@@ -87,7 +120,18 @@ public partial class Main : Node3D
 
     public override void _ExitTree()
     {
-        if (!_smokeTest) Input.JoyConnectionChanged -= OnJoyConnectionChanged;
+        if (!_smokeTest && !_benchmark) Input.JoyConnectionChanged -= OnJoyConnectionChanged;
+        BreakableProp.Exploded -= OnBarrelExploded;
+    }
+
+    private void OnBarrelExploded(Vector3 pos) => _hookSystem.OnBarrelExploded(pos);
+
+    private void OnShockwave(Vector3 center)
+    {
+        // Dachsprung-Druckwelle (GDD 5.2): Kleingegner wegsprengen.
+        _combat.Explode(new System.Numerics.Vector2(center.X, center.Z), RoofJumpController.ShockwaveRadius, 15f, 18f);
+        _combat.FlushDeaths();
+        SpawnExplosion(center, RoofJumpController.ShockwaveRadius);
     }
 
     private void OnJoyConnectionChanged(long device, bool connected)
@@ -138,6 +182,10 @@ public partial class Main : Node3D
                     AssignDevices();
                     _hud.Flash($"Spieler 1: {_devices[0]} · Spieler 2: {_devices[1]}");
                     break;
+                case Key.F6:
+                    _combat.StressTest = !_combat.StressTest;
+                    _hud.Flash(_combat.StressTest ? "Stresstest: 300 Gegner" : "Stresstest aus");
+                    break;
                 case Key.Backspace:
                     GetTree().ReloadCurrentScene();
                     break;
@@ -164,7 +212,20 @@ public partial class Main : Node3D
         float dt = (float)delta;
         _tick++;
 
-        if (_smoke != null)
+        if (_combat.Resources.IsWrecked)
+        {
+            if (!_wreckAnnounced) _hud.Flash("WRACK! Rücktaste oder Start für Neustart", 999);
+            _wreckAnnounced = true;
+            UpdateHud();
+            _smoke?.Check(_tick);
+            return;
+        }
+
+        if (_bench != null)
+        {
+            _bench.Fill(_tick, _packets);
+        }
+        else if (_smoke != null)
         {
             _smoke.Fill(_tick, _packets);
         }
@@ -182,9 +243,32 @@ public partial class Main : Node3D
         var driver = ControlInterpreter.AsDriver(driverPacket);
         var gunner = ControlInterpreter.AsGunner(gunnerPacket);
         var aim = new Vector3(gunner.AimWorldXZ.X, 1f, gunner.AimWorldXZ.Y);
-        if (_smoke != null) aim = _vehicle.GlobalPosition + new Vector3(10f, 1f, 0f);
+        if (_smoke != null || _bench != null)
+        {
+            aim = _vehicle.GlobalPosition + new Vector3(10f, 1f, 0f);
+            gunner = gunner with { AimWorldXZ = new System.Numerics.Vector2(aim.X, aim.Z) };
+        }
+
+        // Reserve-Stottern (GDD 8.1): leerer Tank = 50 % Tempo, kein Drift-Turbo.
+        bool reserve = _combat.Resources.IsReserve;
+        _vehicle.Model.ExternalSpeedMultiplier = reserve ? 0.5f : 1f;
+        _vehicle.Model.DriftTurboEnabled = !reserve;
 
         _vehicle.Simulate(driver, aim, dt);
+
+        _combatWatch.Restart();
+        var m = _vehicle.Model;
+        var snap = new VehicleSnapshot(
+            new System.Numerics.Vector2(_vehicle.GlobalPosition.X, _vehicle.GlobalPosition.Z), m.Heading, m.Velocity,
+            m.RamWidth, m.IsDrifting, _vehicle.RoofJump.IsInvulnerable, _vehicle.Airborne, driver.Throttle);
+        _combat.Tick(snap, gunner.AimWorldXZ, gunner.Fire, dt);
+        _hookSystem.Tick(gunner.Hook, aim, dt);
+        _combatWatch.Stop();
+        double ms = _combatWatch.Elapsed.TotalMilliseconds;
+        _combatMsAvg = _combatMsAvg * 0.95 + ms * 0.05;
+        _bench?.Record(ms);
+        _renderer.Render(_combat, _vehicle.GlobalPosition, delta);
+
         _rig.SetGunnerAimWorld(aim);
         _rig.TurboActive = _vehicle.Model.IsTurbo;
         _aimMarker.GlobalPosition = aim with { Y = 0.1f };
@@ -193,6 +277,7 @@ public partial class Main : Node3D
 
         UpdateHud();
         _smoke?.Check(_tick);
+        _bench?.Check(_tick);
     }
 
     private void HandleSwapButtons()
@@ -224,7 +309,7 @@ public partial class Main : Node3D
         _hud.Flash($"Rollentausch! Jetzt fährt Spieler {_seats.DriverPeer}");
     }
 
-    private void SpawnShockwave(Vector3 center)
+    private void SpawnExplosion(Vector3 center, float r)
     {
         var ring = new MeshInstance3D
         {
@@ -232,7 +317,6 @@ public partial class Main : Node3D
         };
         AddChild(ring);
         ring.GlobalPosition = center with { Y = 0.3f };
-        float r = RoofJumpController.ShockwaveRadius;
         var tween = ring.CreateTween();
         tween.TweenProperty(ring, "scale", new Vector3(r, 1f, r), 0.25).From(new Vector3(0.5f, 1f, 0.5f));
         tween.TweenCallback(Callable.From(ring.QueueFree));
@@ -241,6 +325,7 @@ public partial class Main : Node3D
     private void UpdateHud()
     {
         var m = _vehicle.Model;
+        var r = _combat.Resources;
         var jump = _vehicle.RoofJump;
         string Device(int peer) => _devices[peer - 1].ToString();
         string seats = _solo
@@ -261,12 +346,28 @@ public partial class Main : Node3D
             $"{seats}\n" +
             $"Tempo {m.Speed * 3.6f:0} km/h · {drift} {turbo}\n" +
             $"Dachsprung: {jumpText} · Kamera: {(_rig.UseSteepAngle ? "steil −70°" : "schräg −52°")}\n" +
-            $"Zerlegt: {_vehicle.PropsBroken} · Gerammt: {_vehicle.DummiesRammed} · Katapulte: {_vehicle.Launches}");
+            $"HP {r.Hp:0}/{r.MaxHp:0} · Tank {r.Fuel * 100f:0} %{(r.IsReserve ? " RESERVE-STOTTERN!" : r.IsLowFuel ? " (knapp)" : "")} · Level {r.Level} (XP {r.Xp}/{r.XpToNext}) · Erledigt {r.Kills}\n" +
+            $"Gegner {_combat.Enemies.Count} · Projektile {_combat.Projectiles.Count} · Haken: {HookText()} · FPS {Engine.GetFramesPerSecond():0} · Kampf {_combatMsAvg:0.00} ms");
+    }
+
+    private string HookText()
+    {
+        var h = _hookSystem.Controller;
+        string s = h.State switch
+        {
+            HookState.Idle => "bereit",
+            HookState.Tapping => "…",
+            HookState.Pulling => "zieht",
+            HookState.Holding => "hält (loslassen = werfen, halten = Stoßstange)",
+            HookState.Swinging => "Anker-Schwung",
+            _ => h.State.ToString(),
+        };
+        return h.HasBumperBomb ? s + " · Stoßstangen-Bombe scharf" : s;
     }
 
     /// <summary>
     /// Fahrskript für den headless Smoke-Test: Gas durch einen Zaun, Drift mit Turbo, Dachsprung mit
-    /// Bestätigung durch Spieler 2 (Rollentausch), Fahrt in eine Katapult-Zone und zurück durch eine Puppengruppe. Prüft außerdem Core-Bibliothek und 60-Hz-Takt.
+    /// Bestätigung durch Spieler 2 (Rollentausch), Fahrt in eine Katapult-Zone; dabei laufen Gegner, Waffen und Drops mit. Prüft außerdem Core-Bibliothek und 60-Hz-Takt.
     /// </summary>
     private sealed class SmokeScript
     {
@@ -300,6 +401,7 @@ public partial class Main : Node3D
             else if (t < 400) p1.Primary = 1f;
             else if (t == 420) _main.Vehicle.Teleport(new Vector3(0f, 0.1f, -150f), 0f, 18f);
             if (t >= 400) p2.Primary = 1f; // Spieler 2 fährt jetzt
+            if (t is >= 120 and < 130) p2.Secondary = 1f; // Schütze packt ein Fass (Soft-Lock) und schleudert es
 
             packets[0] = p1;
             packets[1] = p2;
@@ -329,14 +431,65 @@ public partial class Main : Node3D
             // GDD 15.1: fester 60-Hz-Takt. Godot-Standard, steht daher nicht in project.godot.
             bool tickOk = Engine.PhysicsTicksPerSecond == 60;
 
+            var combat = _main._combat;
             bool smashOk = v.PropsBroken > 0;
-            bool ramOk = v.DummiesRammed > 0;
-            bool ok = coreOk && tickOk && _turboOk && _jumpOk && _swapOk && _launchOk && _movedOk && smashOk && ramOk;
+            bool ramOk = combat.TotalRamHits > 0;
+            bool hookOk = _main._hookSystem.Throws > 0;
+            bool killOk = combat.Resources.Kills > 0 && combat.Resources.Xp + combat.Resources.Level > 1;
+            bool ok = coreOk && tickOk && _turboOk && _jumpOk && _swapOk && _launchOk && _movedOk && smashOk && ramOk && killOk && hookOk;
             string report = $"core={coreOk} takt60={tickOk} turbo={_turboOk} dachsprung={_jumpOk} tausch={_swapOk} " +
-                            $"katapult={_launchOk} gefahren={_movedOk} zerlegt={v.PropsBroken} gerammt={v.DummiesRammed}";
+                            $"katapult={_launchOk} gefahren={_movedOk} zerlegt={v.PropsBroken} gerammt={combat.TotalRamHits} " +
+                            $"haken-wurf={hookOk} erledigt={combat.Resources.Kills} level={combat.Resources.Level} hp={combat.Resources.Hp:0} gegner={combat.Enemies.Count}";
             if (ok) GD.Print($"SMOKE-TEST OK: {t} Physik-Frames. {report}");
             else GD.PrintErr($"SMOKE-TEST FEHLER: {report}");
             _main.GetTree().Quit(ok ? 0 : 1);
+        }
+    }
+
+    /// <summary>
+    /// Performance-Messung (Aufgabe 1.11): <c>--benchmark</c> hält 300 Gegner, das Fahrzeug fährt Kreise und schießt,
+    /// nach 20 s wird die Kampf-Rechenzeit pro Tick und die Bildrate ausgegeben.
+    /// </summary>
+    private sealed class Benchmark
+    {
+        private const uint Warmup = 120;
+        private const uint End = Warmup + 1200;
+        private readonly Main _main;
+        private readonly System.Collections.Generic.List<double> _samples = new();
+        private double _fpsSum;
+        private int _fpsCount;
+        private int _minEnemies = int.MaxValue;
+
+        public Benchmark(Main main) => _main = main;
+
+        public void Fill(uint t, PlayerInputPacket[] packets)
+        {
+            packets[0] = new PlayerInputPacket { Tick = t, Primary = 0.8f, StickLeft = new System.Numerics.Vector2(0.45f, 0f) };
+            packets[1] = new PlayerInputPacket { Tick = t, Primary = 1f };
+        }
+
+        public void Record(double ms)
+        {
+            if (_main._tick <= Warmup) return;
+            _samples.Add(ms);
+            _minEnemies = System.Math.Min(_minEnemies, _main._combat.Enemies.Count);
+            _fpsSum += Engine.GetFramesPerSecond();
+            _fpsCount++;
+        }
+
+        public void Check(uint t)
+        {
+            string? cap = OS.GetCmdlineUserArgs().FirstOrDefault(a => a.StartsWith("--capture="))?.Substring("--capture=".Length);
+            if (cap != null && t is 400 or 900)
+                _main.GetViewport().GetTexture().GetImage().SavePng($"{cap}/bench_{t}.png");
+            if (t < End) return;
+            _samples.Sort();
+            double avg = _samples.Average();
+            double p99 = _samples[(int)(_samples.Count * 0.99)];
+            double max = _samples[^1];
+            GD.Print($"BENCHMARK: {_samples.Count} Ticks, Gegner min {_minEnemies}, Kampf-Tick Ø {avg:0.000} ms, " +
+                     $"p99 {p99:0.000} ms, max {max:0.000} ms, FPS Ø {_fpsSum / System.Math.Max(1, _fpsCount):0}");
+            _main.GetTree().Quit(0);
         }
     }
 }

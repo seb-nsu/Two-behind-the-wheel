@@ -12,6 +12,7 @@ public static class PhysicsLayers
     public const uint PropLight = 1 << 2;
     public const uint PropMedium = 1 << 3;
     public const uint PropHeavy = 1 << 4;
-    public const uint Dummy = 1 << 5;
+    /// <summary>Frei (früher Ramm-Puppen; Gegner sind seit Woche 2 kein Physik-Objekt mehr).</summary>
+    public const uint Unused6 = 1 << 5;
     public const uint Debris = 1 << 6;
 }
