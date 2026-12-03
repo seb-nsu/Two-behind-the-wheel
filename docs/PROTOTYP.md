@@ -24,7 +24,7 @@ Bewusste Platzhalter laut GDD 16.1: kein Multiplayer, keine Menüs, Greybox.
 | 1.8+ | Schussfeld Eiswagen: rundum, Ausgabe-Klappe rechts +30 % (Entscheidung 03.12.) | fertig | `core/Combat/FiringArc.cs` |
 | 1.9 | Greifhaken: Ziehen, Schleudern, Stoßstangen-Bombe, Anker-Schwung, XP-Staubsauger, Tank anzapfen | fertig | `core/Combat/HookController.cs`, `game/src/Combat/HookSystem.cs` |
 | 1.10 | XP- und Treibstoff-Drops, Reserve-Stottern, Gummiband-Schutz | fertig | `core/Combat/DropField.cs`, `RunResources.cs` |
-| 1.11 | Performance-Messung | Cloud-Messung fertig, Messung auf deinem Rechner offen | `--benchmark`, siehe unten |
+| 1.11 | Performance-Messung | fertig: 60 FPS bei 300 Gegnern auf Sebastians Rechner | `--benchmark`, siehe unten |
 | 1.12 | Kampfgefühl anspielen | **Sebastian** | – |
 
 Die Ramm-Puppen aus Woche 1 sind ersetzt: Blaue Kapseln sind der Gartenzwerg-Mob, lila Kapseln Elite-Gegner (mehr HP, droppen
@@ -48,6 +48,10 @@ Macht das Schleudern von Fässern Spaß? Ist der Anker-Schwung verständlich? Re
 | Messung (03.12.2026) | Gegner | Kampf-Tick Ø | p99 | max |
 | :--- | :--- | :--- | :--- | :--- |
 | Cloud-Container, 4 Kerne Xeon 2,3 GHz, headless | 298–300 | 0,39 ms | 0,68 ms | 2,0 ms |
+| Sebastians Rechner, mit Grafik | 300 | – | – | – |
+
+Auf Sebastians Rechner (03.12.2026): **60 FPS Ø** bei 300 Gegnern. Ziel erreicht; 60 ist vermutlich durch VSync gedeckelt, also Luft nach oben.
+Steam Deck ist noch nicht gemessen.
 
 Ein Tick hat bei 60 Hz ein Budget von 16,7 ms. Die Kampf-Simulation braucht davon also gut 2 %. Die Bildrate lässt sich in der Cloud nicht
 messen (nur Software-Rendering). **Bitte einmal auf deinem Rechner messen:** `Godot_v4.7.2-stable_mono_win64_console.exe --path game -- --benchmark`
