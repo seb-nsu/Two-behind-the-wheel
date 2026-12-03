@@ -30,6 +30,7 @@ Recherche vom 3.12.2026 in der offiziellen Meshy-Dokumentation ([Deprecations](h
 | Meshy 5 | abgeschaltet | 10.10.2026 | Meshy 6 Lite |
 | Ultra Mode (Parameter) | ersetzt | 18.09.2026 | `geometry_resolution` 2k/4k |
 | Meshy 7.1, Meshy 6, Meshy 6 Lite, Smart Topology T2 und T2.5 | aktiv | – | – |
+| **Text-to-Motion „prime“** | wird laut Sebastian (Meshy-Mitteilung) abgeschaltet, Datum noch nachzutragen; nicht in der öffentlichen Doku | – | „swift“ (BVH, 3 Credits) bleibt |
 | Meshy 7.5 (inkl. „Add Low-Poly“) | neu, nur Web-App, noch nicht in API/CLI | November 2026 | – |
 
 **Einschätzung:** Öffentlich steht kein Abschaltdatum im Dezember. Der wahrscheinlichste Kandidat ist **Meshy 7**, dessen Datum noch offen ist (Meshy kündigt laut Doku mindestens einen Monat vorher an); möglich ist auch eine Mail an Kunden, die noch nicht in der Doku steht. **Sebastian bitte prüfen, welches Modell und welches Datum in der Meshy-Mitteilung steht.** Die Priorität hängt davon ab:
@@ -40,6 +41,8 @@ Recherche vom 3.12.2026 in der offiziellen Meshy-Dokumentation ([Deprecations](h
 | Meshy 6 | Alle „Hero“-Durchläufe (Fahrzeuge, Figuren, Bosse) zuerst mit Meshy 6, weil es die saubersten, geschlossenen Meshes liefert. Tag 1 komplett darauf auslegen. |
 | Smart Topology T2 | T2 liefert getrennte Teile (Räder, Aufbauten): alle Fahrzeuge und Waffen-Aufbauten zuerst über T2. |
 | Low-Poly-Modus / T1 (falls in der Web-App noch aktiv) | Das wäre der wichtigste Fall für den PS1-Look: alle Fahrzeuge, Gegner und Bosse zuerst im Low-Poly-Modus, danach erst Props. |
+
+**Nachtrag 3.12.:** Abgeschaltet wird laut Sebastian **Text-to-Motion „prime“**. Prime-Clips sind reine Skelett-Animationen (FBX) und hängen an keinem Modell. Sie können deshalb sofort entstehen, noch bevor es Figuren gibt, und kommen als erster Block an Tag 1 (Abschnitt 4.9).
 
 Der Plan unten ist so gebaut, dass er in jedem Fall funktioniert: Die betroffenen Assets werden nur nach vorn gezogen.
 
@@ -158,6 +161,34 @@ Alle **TXT**, ohne Textur, 100–400 Dreiecke, außer wo vermerkt.
 | Biom 5 Vulkan-Freizeitpark | C | `prop_b5_magmafass`, `prop_b5_booster_pad`, `prop_b5_pinata`, `prop_b5_achterbahnwagen`, `prop_b5_karussell` (1.200), `prop_b5_lavafels`, `prop_b5_vulkan_kulisse` (1.500) |
 | Sonderkarten-Objekte | B | `fx_handgranate`, `fx_kassenbon_stempel`, `fx_eis_am_stiel`, `fx_abschleppwagen_geist`, `fx_donut` |
 
+### 4.9 Motion-Clips (Text-to-Motion „prime“, vor der Abschaltung) **(Vorschlag)**
+
+Prime liefert einen Skelett-Clip als FBX, 2–10 s in 0,5-s-Schritten, 10 Credits je Clip. In Godot werden die Clips über eine `BoneMap` mit `SkeletonProfileHumanoid` auf die später geriggten Figuren übertragen (Retargeting). Fahrzeuge, Gegner und Bosse ohne menschliche Gestalt bleiben prozedural animiert (GDD 9).
+
+**Kleiner Vorrat (Empfehlung, ca. 15 Clips):**
+
+| ID | Figur | Clip | Dauer | Prio |
+| :--- | :--- | :--- | :--- | :--- |
+| `mot_aushilfe_dachsprung` | Aushilfen | aus dem Fenster hechten, Fassrolle über ein Autodach, Landung im Sitzen | 3 s | A |
+| `mot_aushilfe_fahren_idle` | Aushilfen | sitzend lenken, leicht wippen (Loop) | 4 s | A |
+| `mot_aushilfe_schuetze_idle` | Aushilfen | sitzend mit einem Gerät auf dem Dach zielen, umsehen (Loop) | 4 s | A |
+| `mot_aushilfe_hupen` | Aushilfen | beide Hände auf die Hupe schlagen, jubeln | 2 s | A |
+| `mot_aushilfe_crash` | Aushilfen | aus dem Fahrzeug geschleudert, rollt, bleibt benommen liegen | 4 s | A |
+| `mot_aushilfe_jubel` | Aushilfen | Lieferung geschafft, Arme hoch, kleiner Siegestanz | 3 s | A |
+| `mot_aushilfe_paket` | Aushilfen | Paket überreichen, kurze Verbeugung | 3 s | A |
+| `mot_aushilfe_greifhaken` | Aushilfen | etwas Schweres an einem Seil zu sich reißen | 2,5 s | A |
+| `mot_aushilfe_streit` | Aushilfen | wild gestikulierend diskutieren | 4 s | A |
+| `mot_aushilfe_niederlage` | Aushilfen | in sich zusammensacken, Kopf in die Hände | 3 s | B |
+| `mot_chefin_funk` | Chefin | in ein Funkgerät sprechen, mit der freien Hand gestikulieren (Loop) | 4 s | A |
+| `mot_chefin_wuetend` | Chefin | wütend mit dem Finger drohen, Fuß aufstampfen | 3 s | B |
+| `mot_chefin_zufrieden` | Chefin | zufrieden nicken, Daumen hoch | 2 s | B |
+| `mot_inspektor_notiz` | Inspektor | streng etwas auf ein Klemmbrett schreiben, Strafzettel zeigen | 3 s | A |
+| `mot_kunde_warten` | Kunde (NPC) | ungeduldig warten, auf die Uhr schauen, mit dem Fuß tippen (Loop) | 4 s | B |
+
+**Großer Vorrat (zusätzlich ca. 15 Clips):** Aushilfen einsteigen, zum Auto rennen (Hof-Onboarding), Fresskoma (Bauch halten), Siegerpose Duo-Karte, High-Five-Hälfte links/rechts; Inspektor schimpfen, Roller fahren; Kunde Paket annehmen, freuen; Finalboss „Der Kunde“ stampfen, nach etwas greifen, brüllen, Bodenschlag, schwerfällig rennen; Zwergenkönig Zepter schwingen.
+
+Pro A-Clip zwei Durchläufe (Auswahl des besseren), sonst einer. Prompts auf Englisch, z. B. `a person dives sideways out of a car window, does a barrel roll over the car roof and lands sitting in the passenger seat, cartoonish, energetic`.
+
 ### 4.8 Boden- und Materialvorlagen (Text-zu-Bild)
 
 Zwölf kachelbare Vorlagen als Ausgangspunkt für die Pixel-Texturen (werden auf 64/128 px reduziert und auf die Palette gemappt, dann von Hand überarbeitet): Sand, nasser Sand, Promenadenpflaster, Asphalt, Rasen, Kies, Holzsteg, Hecke, Wasser, Lava, Wohnwagen-Blech, Eiswagen-Lack mit Streifen. Priorität A für die ersten vier, sonst B/C.
@@ -177,6 +208,7 @@ Preise laut [API-Preisliste](https://docs.meshy.ai/en/api/pricing), gelesen am 3
 | Auto Split | 10 |
 | Rigging / Animation pro Clip | 5 / 3 |
 | Text-zu-Bild klein (`nano-banana-2-1`) | 4 |
+| Text-to-Motion prime / swift | 10 / 3 |
 
 | Block | Menge | Rechnung | Credits |
 | :--- | :--- | :--- | :--- |
@@ -190,11 +222,12 @@ Preise laut [API-Preisliste](https://docs.meshy.ai/en/api/pricing), gelesen am 3
 | Props A/B | 41 | je 5 + 5 Puffer | 410 |
 | Props C | 14 | je 5 + 5 Puffer | 140 |
 | Material-Vorlagen | 12 | je 4 | 50 |
-| **Summe** | | | **ca. 2.640** |
-| Reserve 15 % für Nachbesserungen | | | ca. 400 |
-| **Gesamt** | | | **ca. 3.000** |
+| Motion-Clips prime, kleiner Vorrat | 15 | 10 A-Clips × 2 + 5 × 1, je 10 | 250 |
+| **Summe** | | | **ca. 2.890** |
+| Reserve 15 % für Nachbesserungen | | | ca. 430 |
+| **Gesamt** | | | **ca. 3.300** |
 
-Nur Priorität A: ca. 1.300 Credits. Wenn das Konto weniger hergibt, wird in der Reihenfolge A → B → C gekürzt; Hero-Durchläufe der C-Fahrzeuge fallen zuerst weg (spart ca. 150). In der Web-App kosten Remesh, Rigging und Animation 0 Credits; wer dort nachbessert, spart gegenüber der CLI.
+Großer Motion-Vorrat: zusätzlich ca. 150. Nur Priorität A: ca. 1.500 Credits (inkl. Motion). Wenn das Konto weniger hergibt, wird in der Reihenfolge A → B → C gekürzt; Hero-Durchläufe der C-Fahrzeuge fallen zuerst weg (spart ca. 150). In der Web-App kosten Remesh, Rigging und Animation 0 Credits; wer dort nachbessert, spart gegenüber der CLI.
 
 Vor dem Start: Kontostand mit `meshy` prüfen und den Plan (Pro/Premium/Ultra) so wählen bzw. Credits nachkaufen, dass mindestens Block A plus Reserve sicher ist.
 
@@ -209,11 +242,12 @@ Vor dem Start: Kontostand mit `meshy` prüfen und den Plan (Pro/Premium/Ultra) s
 | Zeit | Schritt | Credits |
 | :--- | :--- | :--- |
 | 1 | Einrichtung auf Sebastians Rechner: Meshy-CLI anmelden, Kontostand, Lizenz/Plan prüfen, Ausgabeordner anlegen | 0 |
+| 1b | **Motion-Clips prime (4.9) zuerst**, weil prime abgeschaltet wird. Ein Testclip vorab, Import als FBX in Godot prüfen, dann der Rest | 250 |
 | 2 | **Stiltest:** Eiswagen, Möwe, Sonnenschirm je über drei Routen (T2.5 Low-Poly, Meshy 6, Meshy 7.1 bzw. das abzuschaltende Modell). Import nach Godot, Blick durch die Spielkamera bei 960 × 540. **Sebastian entscheidet die Route.** | 150 |
 | 3 | Stil-Referenzbilder (4.1), Abnahme durch Sebastian | 110 |
 | 4 | Alles, was nur mit dem abzuschaltenden Modell geht (Abschnitt 2), sofort durchziehen | aus den Blöcken unten |
 | 5 | Fahrzeuge A und B, dann C (4.2), inkl. Auto Split | 570 |
-| 6 | Figuren mit Rigging und Clips (4.4) | 360 |
+| 6 | Figuren mit Rigging (4.4); Retargeting-Test eines prime-Clips auf eine geriggte Aushilfe | 360 |
 | 7 | Abendkontrolle: alle Downloads vollständig, Manifest gepflegt, Sicherung | 0 |
 
 ### Tag 2
@@ -343,6 +377,7 @@ game/
 | Steam verlangt trotz Feinschliff einen KI-Hinweis | Herkunft im Manifest; jedes Modell wird von Hand überarbeitet; Regeln in Aufgabe 3.20 prüfen. Generieren jetzt verbaut nichts, die Entscheidung bleibt offen. |
 | Lizenz falsch (Free-Plan = CC BY) | vor dem ersten Lauf bezahlten Plan prüfen |
 | Credits reichen nicht | strikt A → B → C; C-Hero-Durchläufe zuerst streichen |
+| prime-Clips passen nicht auf das Meshy-Rig | Testclip vorab; Retargeting über `SkeletonProfileHumanoid`; notfalls Feinschliff in Blender |
 | Abschaltung früher als gedacht | Assets des betroffenen Modells in Tag 1, Schritt 4 |
 | Rohdaten gehen verloren (Download-Links laufen ab) | sofort herunterladen, Task-JSON speichern, abends sichern; abgelaufene Links per Task-ID neu holen statt neu zu erzeugen |
 
@@ -350,8 +385,8 @@ game/
 
 ## 10. Offen bei Sebastian
 
-1. Welches Modell wird laut Meshy-Mitteilung abgeschaltet, und zu welchem Datum?
+1. Abschaltdatum von Text-to-Motion „prime“?
 2. Welcher Meshy-Plan ist aktiv, wie viele Credits sind verfügbar?
 3. Freigabe der Prioritäten und des Budgets (ca. 3.000 Credits gesamt, ca. 1.300 nur Priorität A).
-4. Rig und Clips für die Aushilfen (Abweichung von „keine Keyframes“): ja oder nein?
+4. Rig und Clips für die Aushilfen (Abweichung von „keine Keyframes“) und Umfang des Motion-Vorrats (4.9): klein, groß oder keiner?
 5. Zwei Vorschlags-Bosse für Biom 2 und 3 mitgenerieren: ja oder nein?
