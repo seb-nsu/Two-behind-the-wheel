@@ -1,0 +1,7 @@
+# Meshy-Rohdaten bleiben lokal
+*
+!.gitignore
+!README.md
+!MANIFEST.csv
+!prompts/
+!prompts/**

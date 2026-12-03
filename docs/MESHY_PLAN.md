@@ -257,6 +257,15 @@ Vor dem Start: Kontostand mit `meshy` prüfen und den Plan (Pro/Premium/Ultra) s
 
 ## 6. Ablauf über zwei Tage
 
+**Geändert am 3.12.2026 (Entscheidung Sebastian):** Nur die Motion-Clips (4.9) laufen sofort, am Abend des 3.12., weil „prime“ abgeschaltet wird. Prompts: `art/meshy/prompts/motion_prime.csv` (30 Clips, 41 Durchläufe, ca. 410 Credits). Alle anderen Meshy-Assets entstehen später im normalen Ablauf der Phasen (3.3–3.5, 5.2, 5.4, 7.2); die Tagesplanung unten bleibt als Vorlage dafür.
+
+**Abend 3.12.: Motion-Lauf**
+
+1. Remote-Control-Sitzung auf Sebastians Rechner (`E:\Claude\Two-behind-the-wheel`), Meshy-CLI 0.4.0 über `npm exec`, Anmeldung per Gerätecode (Sebastian bestätigt im Browser), Kontostand prüfen.
+2. Testclip `mot_aushilfe_dachsprung`: erzeugen, FBX herunterladen, in Godot importieren (Skelett erkannt, Bewegung plausibel).
+3. Restliche Durchläufe laut CSV, je Clip `text-to-motion create --mode prime --duration N`, warten, FBX nach `art/meshy/motion/<id>/` herunterladen, Task-JSON sichern.
+4. Manifest füllen, Kontaktbogen (Liste mit Clip, Dauer, Credits), PR mit Manifest-Änderungen.
+
 **Vorbereitung (Cloud, vor Tag 1):** dieser Plan, Prompts, Ordner, `MANIFEST.csv`-Vorlage, Import-Einstellungen in Godot.
 
 ### Tag 1
