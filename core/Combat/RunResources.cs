@@ -23,7 +23,7 @@ public sealed class RunResources
     public bool IsReserve => Fuel <= 0f;
     /// <summary>Gummiband-Schutz aktiv (unter 15 %).</summary>
     public bool IsLowFuel => Fuel < LowFuelThreshold;
-    public int XpToNext => 10 + (Level - 1) * 8;
+    public int XpToNext => 15 + (Level - 1) * 12 + (Level - 1) * (Level - 1);
 
     public event Action<int>? LevelUp;
 

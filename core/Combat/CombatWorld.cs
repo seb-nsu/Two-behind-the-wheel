@@ -23,7 +23,7 @@ public sealed class CombatWorld
     // Softeis-Werfer (Dach, zielbar, Hauptwaffe): verlangsamt und schadet.
     public const float SoftServeInterval = 0.15f;
     public const float SoftServeSpeed = 28f;
-    public const float SoftServeDamage = 7f;
+    public const float SoftServeDamage = 10f;
     // Waffelrad (Seiten, automatisch): zwei kreisende Waffeln.
     public const float WheelOrbitRadius = 3.6f;
     public const float WheelSpin = 4.2f;
@@ -35,6 +35,10 @@ public sealed class CombatWorld
     public const float SprinkleDamage = 5f;
 
     public const float VehicleRadius = 1.9f;
+    /// <summary>Rammschaden = Tempo × Faktor − Abzug. Bei Normaltempo (16 m/s) knapp unter 20 HP: nur Drift oder Turbo erledigt Kleingegner mit einem Stoß.</summary>
+    public const float RamDamagePerSpeed = 1.5f;
+    public const float RamDamageOffset = 6f;
+    public const float RamCooldown = 0.5f;
     public const int MaxEnemiesTarget = 300;
 
     private readonly List<int> _query = new(128);
@@ -234,14 +238,24 @@ public sealed class CombatWorld
             float f = Vector2.Dot(d, fwd);
             float l = Vector2.Dot(d, right);
             if (f < -1f || f > 3.4f || MathF.Abs(l) > v.RamWidth * 0.5f + e.Radius) continue;
-            float dmg = (6f + speed * 1.6f) * (v.Drifting ? 1.25f : 1f) * Stats[StatId.RamDamage];
+            if (e.RamCooldown > 0f) continue;
+            e.RamCooldown = RamCooldown;
+            float dmg = MathF.Max(0f, speed * RamDamagePerSpeed - RamDamageOffset) * (v.Drifting ? 1.25f : 1f) * Stats[StatId.RamDamage];
             Enemies.Damage(i, dmg);
+            // Wer den Stoß überlebt, wehrt sich: Rammen ist nicht gratis.
+            if (e.Hp > 0f && e.ContactCooldown <= 0f && !v.Invulnerable && !GodMode && InvulnerableTime <= 0f)
+            {
+                e.ContactCooldown = 1f;
+                Resources.TakeDamage(ContactDamage(e) * Stats[StatId.CollisionDamageTaken]);
+            }
             float side = l >= 0f ? 1f : -1f;
             e.Knock = (fwd * 0.7f + right * side * (v.Drifting ? 1.3f : 0.5f)) * speed * 0.9f;
             RamHitsThisTick++;
             TotalRamHits++;
         }
     }
+
+    private static float ContactDamage(in Enemy e) => e.Inspector ? 18f : e.Elite ? 10f : 3f;
 
     private void BodyContact(in VehicleSnapshot v)
     {
@@ -256,7 +270,7 @@ public sealed class CombatWorld
             if (e.ContactCooldown > 0f || e.Hp <= 0f) continue;
             e.ContactCooldown = 1f;
             if (!v.Invulnerable && !GodMode && InvulnerableTime <= 0f)
-                Resources.TakeDamage((e.Inspector ? 18f : e.Elite ? 10f : 3f) * Stats[StatId.CollisionDamageTaken]);
+                Resources.TakeDamage(ContactDamage(e) * Stats[StatId.CollisionDamageTaken]);
         }
     }
 

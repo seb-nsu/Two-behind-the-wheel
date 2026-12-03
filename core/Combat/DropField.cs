@@ -41,7 +41,7 @@ public sealed class DropField
     {
         DropKind.XpBlue => 1,
         DropKind.XpGreen => 5,
-        DropKind.XpGold => 25,
+        DropKind.XpGold => 12,
         _ => 0,
     };
 

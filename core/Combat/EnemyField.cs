@@ -17,6 +17,8 @@ public struct Enemy
     public float SlowTimer;
     public float ContactCooldown;
     public float WheelCooldown;
+    /// <summary>Ein Ramm-Stoß trifft denselben Gegner nur einmal, nicht jeden Tick.</summary>
+    public float RamCooldown;
     public float HitFlash;
     public bool Elite;
     /// <summary>Ordnungsamt-Inspektor (ignorierter Lieferstopp, GDD 5.3).</summary>
@@ -129,6 +131,7 @@ public sealed class EnemyField
             if (e.SlowTimer > 0f) e.SlowTimer -= dt;
             if (e.ContactCooldown > 0f) e.ContactCooldown -= dt;
             if (e.WheelCooldown > 0f) e.WheelCooldown -= dt;
+            if (e.RamCooldown > 0f) e.RamCooldown -= dt;
             if (e.HitFlash > 0f) e.HitFlash -= dt;
         }
     }

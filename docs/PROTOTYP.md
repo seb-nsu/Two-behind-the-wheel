@@ -185,6 +185,13 @@ Geändert: `MaxSpeed` 18 → 16, `Acceleration` 14 → 9, `TurnRate` 2,6 → 2,0
 Funken an den Hinterrädern beim Driften (orange, blau sobald geladen), eine flackernde Flamme hinten und ein
 FOV-Kick der Kamera (+10°, `TurboFovKick`).
 
+**03.12.2026, Woche 3 angespielt (Sebastian):** Jolt fühlt sich gleich an (erwartet, das Fahrmodell ist eigenes Arcade-Modell). Überfahren war viel zu leicht
+im Vergleich zum Schießen, und Karten kamen zu schnell. Geändert:
+- Rammen trifft denselben Gegner nur noch alle 0,5 s (vorher jeden Tick). Schaden 1,5 × Tempo − 6 statt 6 + 1,6 × Tempo: bei Normaltempo 18 (Kleingegner hat 20 HP),
+  erst Drift oder Turbo erledigt mit einem Stoß. Wer den Stoß überlebt, macht Kontaktschaden (Elite 10, Inspektor 18).
+- Softeis 7 → 10 Schaden (zwei Treffer pro Kleingegner).
+- XP pro Level 10 + 8 × (L − 1) → 15 + 12 × (L − 1) + (L − 1)²: 15, 28, 43, 60, 79 … Gold-XP 25 → 12.
+
 ## Automatischer Test
 
 `godot --headless --path game -- --smoke-test` fährt ein Skript ab: Gas durch einen Zaun, Drift mit Turbo,
