@@ -128,6 +128,24 @@ Gemessen mit `--benchmark` (300 Gegner, 20 s), je zwei Läufe:
 
 Jolt ist rund 18 % schneller und hat kleinere Ausreißer. Smoke-Test und Netz-Smoke-Test laufen mit beiden gleich.
 
+## Bot-Simulation (Aufgabe 3.16, vorgezogen am 03.12.2026)
+
+`tools/Simulation` spielt ganze Runden ohne Godot: gleiche Kampf-, Karten-, Lieferstopp- und Boss-Logik wie im Spiel, mit Bots auf beiden Plätzen. Nicht simuliert sind Greifhaken, Dachsprung und Hindernisse.
+
+```
+dotnet run -c Release --project tools/Simulation -- --runs=16
+dotnet run -c Release --project tools/Simulation -- --runs=16 --unverwundbar
+```
+
+Ergebnisse landen in `tools/Simulation/out/` (Bericht und CSV je Runde). Szenarien: beide gut, Schütze hält nur Dauerfeuer nach vorn, Schütze zielt zufällig, Schütze tut nichts, Fahrer fährt nur Kreise, Fahrer tut nichts.
+
+Erste Messung (16 Runden je Szenario):
+
+- Gutes Zielen zählt: Mit Ziel-Bot 1.561 Kills und Level 15,5. Mit Dauerfeuer nach vorn nur 478 Kills und Level 9,3, kaum mehr als ganz ohne Schützen (400, Level 8,7).
+- Die Aufgabe des Schützen ist aber eindimensional: nächsten Zwerg anvisieren, Taste halten. Schießen kostet nichts, darum gibt es keinen Grund, je loszulassen. Die einzige echte Entscheidung ist der Mörser alle 8 s.
+- Stehen bleiben ist die stärkste Taktik: Ein Fahrer, der nichts tut, überlebt am längsten (6 von 16 Runden bis zum Ende, 16.037 Kills, Level 27,7), weil Waffelräder, Feuer und Lautsprecher den anrückenden Mob am Stand zerlegen. Fahrende Bots verlieren die meiste Gesundheit beim Rammen (Zwerge überleben einen normalen Stoß und schlagen zurück).
+- Die Bots sind schwächer als Menschen (ohne Unverwundbarkeit sterben sie nach etwa 5 Minuten), die Zahlen taugen also zum Vergleich der Szenarien, nicht als absolute Werte.
+
 ## Starten
 
 Godot 4.7.2 .NET öffnen → `game/project.godot` → einmal **Build** → **F5**. Die Arena wird beim Start aus Code
