@@ -25,10 +25,15 @@ public struct Enemy
     public bool Inspector;
     /// <summary>Feste Nummer über die ganze Lebensdauer (Netz-Interpolation, Rewind). Indizes ändern sich dagegen.</summary>
     public ushort Id;
+    /// <summary>Letzte Schadensquelle, für die Endstatistik.</summary>
+    public DamageSource LastHit;
 }
 
 /// <summary>Gestorbener Gegner, damit der Kampf daraus Drops machen kann.</summary>
-public readonly record struct EnemyDeath(Vector2 Pos, bool Elite);
+public readonly record struct EnemyDeath(Vector2 Pos, bool Elite, DamageSource Source = DamageSource.Other);
+
+/// <summary>Woher der tödliche Treffer kam (Endstatistik, Balance Rammen gegen Schießen).</summary>
+public enum DamageSource : byte { Other, Ram, SoftServe, Wheel, Sprinkle, Explosion, Hook, Special }
 
 /// <summary>
 /// Gegner-Array für den Gartenzwerg-Mob (Platzhalter-Kapseln, Aufgabe 1.7). Max. 400 aktiv (GDD 15.1).
@@ -136,11 +141,12 @@ public sealed class EnemyField
         }
     }
 
-    public void Damage(int i, float amount)
+    public void Damage(int i, float amount, DamageSource source = DamageSource.Other)
     {
         ref var e = ref _items[i];
         if (e.Hp <= 0f) return;
         e.Hp -= amount;
+        e.LastHit = source;
         e.HitFlash = 0.1f;
     }
 
@@ -162,7 +168,7 @@ public sealed class EnemyField
         for (int i = Count - 1; i >= 0; i--)
         {
             if (_items[i].Hp > 0f) continue;
-            deaths.Add(new EnemyDeath(_items[i].Pos, _items[i].Elite));
+            deaths.Add(new EnemyDeath(_items[i].Pos, _items[i].Elite, _items[i].LastHit));
             _items[i] = _items[--Count];
         }
     }

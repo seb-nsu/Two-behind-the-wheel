@@ -1,5 +1,6 @@
 using Godot;
 using ZweiAmSteuer.Core.Cards;
+using ZweiAmSteuer.Core.Combat;
 using ZweiAmSteuer.Core.Input;
 using ZweiAmSteuer.Core.Run;
 using ZweiAmSteuer.Core.Vehicle;
@@ -25,10 +26,15 @@ public partial class Main
         {
             _combat.Resources.Refuel();
             _combat.Resources.Repair(RunDirector.RepairOnDelivery);
+            _combat.Report.Delivered++;
             _pendingLevelUps++; // Gratis-Upgrade-Kiste: eine zusätzliche Kartenwahl
             _bus.RaiseDeliveryCompleted(stop);
         };
-        _director.StopMissed += _ => _combat.SpawnInspector(VehicleSnap(0f));
+        _director.StopMissed += _ =>
+        {
+            _combat.Report.Missed++;
+            _combat.SpawnInspector(VehicleSnap(0f));
+        };
     }
 
     private void TryBeginDraft()
@@ -65,6 +71,8 @@ public partial class Main
         {
             _pool.Take(r.CardIndex, _combat.Stats);
         }
+        if (r.Resolution == DraftResolution.TeamSpirit) _combat.Report.TeamSpirit++;
+        if (r.Resolution == DraftResolution.Captain) _combat.Report.CaptainDecisions++;
         if (r.Resolution == DraftResolution.TeamSpirit)
             _combat.Resources.AddXp(Mathf.CeilToInt(_combat.Resources.XpToNext * CardDraft.TeamSpiritXpBonus));
     }
@@ -88,6 +96,22 @@ public partial class Main
         var pos = new System.Numerics.Vector2(_vehicle.GlobalPosition.X, _vehicle.GlobalPosition.Z);
         _director.SkipAhead(60f, pos, _runRng, _combat.ArenaHalfExtent);
         _hud.Flash(Loc.T("DEBUG_SKIP"), 1.0);
+    }
+
+    /// <summary>Endbildschirm mit Statistik für den Playtest (1.19). Gleich auf Host, lokal und Gast.</summary>
+    private string EndText()
+    {
+        var rep = _combat.Report;
+        string head = _combat.Resources.IsWrecked ? Loc.T("WRECK") : Loc.F("RUN_DONE", _director.Delivered);
+        int sec = (int)rep.Seconds;
+        return string.Join("\n",
+            head,
+            Loc.F("REPORT_KILLS", rep.TotalKills, rep.KillsBy(DamageSource.Ram), rep.KillsBy(DamageSource.SoftServe),
+                rep.KillsBy(DamageSource.Wheel), rep.KillsBy(DamageSource.Sprinkle), rep.KillsBy(DamageSource.Explosion) + rep.KillsBy(DamageSource.Hook),
+                rep.KillsBy(DamageSource.Special)),
+            Loc.F("REPORT_RUN", rep.Delivered, rep.Missed, rep.Swaps, (int)rep.DamageTaken),
+            Loc.F("REPORT_DRAFT", rep.TeamSpirit, rep.CaptainDecisions, rep.Vetos, rep.SpecialsFired),
+            Loc.F("REPORT_TIME", sec / 60, (sec % 60).ToString("00"), _combat.Resources.Level));
     }
 
     // ---------- Banner und Töne aus Zustandswechseln (gleich auf Host, lokal und Gast) ----------
@@ -128,8 +152,9 @@ public partial class Main
         }
         if (_draft.Active && _wDraftActive)
         {
-            if (_wVeto0 && !_draft.VetoAvailable(0)) { _hud.Flash(Loc.F("VETO_USED", 1), 1.2); _sfx.Play(SfxId.Veto); }
-            if (_wVeto1 && !_draft.VetoAvailable(1)) { _hud.Flash(Loc.F("VETO_USED", 2), 1.2); _sfx.Play(SfxId.Veto); }
+            bool counts = _mode != SessionMode.Guest;
+            if (_wVeto0 && !_draft.VetoAvailable(0)) { _hud.Flash(Loc.F("VETO_USED", 1), 1.2); _sfx.Play(SfxId.Veto); if (counts) _combat.Report.Vetos++; }
+            if (_wVeto1 && !_draft.VetoAvailable(1)) { _hud.Flash(Loc.F("VETO_USED", 2), 1.2); _sfx.Play(SfxId.Veto); if (counts) _combat.Report.Vetos++; }
         }
         _wDraftActive = _draft.Active;
         _wVeto0 = _draft.VetoAvailable(0);
@@ -161,7 +186,7 @@ public partial class Main
         _wStage = _director.Stage;
         if (_director.Finished && !_wFinished && _mode == SessionMode.Guest)
         {
-            _hud.Flash(Loc.F("RUN_DONE", _director.Delivered), 999);
+            _hud.Flash(EndText(), 999);
             _sfx.Play(SfxId.RunDone);
         }
         _wFinished = _director.Finished;
@@ -190,6 +215,7 @@ public partial class Main
             if (_special.Running != SpecialEffect.None && !_special.FoodComa)
             {
                 _hud.Flash(Loc.F("SPECIAL_FIRED", Loc.T(SpecialName(_special.Running))), 2.5);
+                if (_mode != SessionMode.Guest) _combat.Report.SpecialsFired++;
                 _sfx.Play(SfxId.Special);
             }
             _wRunning = _special.Running;

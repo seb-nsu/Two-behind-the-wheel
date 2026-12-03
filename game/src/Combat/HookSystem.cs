@@ -251,8 +251,8 @@ public partial class HookSystem : Node3D
         else
         {
             // Abrissbirne: der geschleuderte Gegner schadet seiner Umgebung und stirbt selbst.
-            _combat.Explode(new CVec2(p.X, p.Z), 2.8f, 25f, 12f);
-            _combat.OnEnemyDied(new EnemyDeath(new CVec2(p.X, p.Z), _flyingElite));
+            _combat.Explode(new CVec2(p.X, p.Z), 2.8f, 25f, 12f, DamageSource.Hook);
+            _combat.OnEnemyDied(new EnemyDeath(new CVec2(p.X, p.Z), _flyingElite, DamageSource.Hook));
             Exploded?.Invoke(p, 2.8f);
         }
         _combat.FlushDeaths();

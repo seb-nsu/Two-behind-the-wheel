@@ -75,6 +75,8 @@ public sealed class CombatWorld
     public bool GodMode { get; set; }
 
     public int RamHitsThisTick { get; private set; }
+    /// <summary>Endstatistik (Playtest 1.19).</summary>
+    public ZweiAmSteuer.Core.Run.RunReport Report { get; } = new();
     public int TotalRamHits { get; private set; }
     public int ShotsBlockedByArc { get; private set; }
     public float LastSoftServeMultiplier { get; private set; } = 1f;
@@ -192,7 +194,7 @@ public sealed class CombatWorld
             {
                 ref var e = ref Enemies[i];
                 if (e.WheelCooldown > 0f) continue;
-                Enemies.Damage(i, wheelDamage);
+                Enemies.Damage(i, wheelDamage, DamageSource.Wheel);
                 e.WheelCooldown = 0.4f;
                 Vector2 away = e.Pos - v.Pos;
                 if (away.LengthSquared() > 1e-4f) e.Knock += Vector2.Normalize(away) * 4f;
@@ -241,18 +243,25 @@ public sealed class CombatWorld
             if (e.RamCooldown > 0f) continue;
             e.RamCooldown = RamCooldown;
             float dmg = MathF.Max(0f, speed * RamDamagePerSpeed - RamDamageOffset) * (v.Drifting ? 1.25f : 1f) * Stats[StatId.RamDamage];
-            Enemies.Damage(i, dmg);
+            Enemies.Damage(i, dmg, DamageSource.Ram);
             // Wer den Stoß überlebt, wehrt sich: Rammen ist nicht gratis.
             if (e.Hp > 0f && e.ContactCooldown <= 0f && !v.Invulnerable && !GodMode && InvulnerableTime <= 0f)
             {
                 e.ContactCooldown = 1f;
-                Resources.TakeDamage(ContactDamage(e) * Stats[StatId.CollisionDamageTaken]);
+                TakeHit(ContactDamage(e) * Stats[StatId.CollisionDamageTaken]);
             }
             float side = l >= 0f ? 1f : -1f;
             e.Knock = (fwd * 0.7f + right * side * (v.Drifting ? 1.3f : 0.5f)) * speed * 0.9f;
             RamHitsThisTick++;
             TotalRamHits++;
         }
+    }
+
+    private void TakeHit(float amount)
+    {
+        float before = Resources.Hp;
+        Resources.TakeDamage(amount);
+        Report.DamageTaken += before - Resources.Hp;
     }
 
     private static float ContactDamage(in Enemy e) => e.Inspector ? 18f : e.Elite ? 10f : 3f;
@@ -270,18 +279,18 @@ public sealed class CombatWorld
             if (e.ContactCooldown > 0f || e.Hp <= 0f) continue;
             e.ContactCooldown = 1f;
             if (!v.Invulnerable && !GodMode && InvulnerableTime <= 0f)
-                Resources.TakeDamage(ContactDamage(e) * Stats[StatId.CollisionDamageTaken]);
+                TakeHit(ContactDamage(e) * Stats[StatId.CollisionDamageTaken]);
         }
     }
 
     /// <summary>Flächenschaden mit Rückstoß (Fass, Stoßstangen-Bombe, Druckwelle, geschleuderter Gegner).</summary>
-    public int Explode(Vector2 center, float radius, float damage, float knockback)
+    public int Explode(Vector2 center, float radius, float damage, float knockback, DamageSource source = DamageSource.Explosion)
     {
         Enemies.QueryRadius(center, radius, _query);
         foreach (int i in _query)
         {
             ref var e = ref Enemies[i];
-            Enemies.Damage(i, damage);
+            Enemies.Damage(i, damage, source);
             Vector2 d = e.Pos - center;
             float len = d.Length();
             e.Knock += (len > 1e-3f ? d / len : Vector2.UnitX) * knockback;
@@ -320,6 +329,7 @@ public sealed class CombatWorld
             ref var e = ref Enemies[i];
             if (e.Inspector || Vector2.DistanceSquared(e.Pos, center) > radius * radius) continue;
             e.Hp = 0f;
+            e.LastHit = DamageSource.Special;
             n++;
         }
         FlushDeaths();
@@ -337,6 +347,7 @@ public sealed class CombatWorld
     public void OnEnemyDied(EnemyDeath d)
     {
         Resources.Kills++;
+        Report.AddKill(d.Source);
         if (d.Elite)
         {
             Drops.Spawn(d.Pos, DropKind.XpGold);

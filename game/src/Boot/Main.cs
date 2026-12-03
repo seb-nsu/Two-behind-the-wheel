@@ -362,7 +362,7 @@ public partial class Main : Node3D
         {
             if (!_endAnnounced)
             {
-                _hud.Flash(_combat.Resources.IsWrecked ? Loc.T("WRECK") : Loc.F("RUN_DONE", _director.Delivered), 999);
+                _hud.Flash(EndText(), 999);
                 if (_director.Finished) _sfx.Play(SfxId.RunDone);
             }
             _endAnnounced = true;
@@ -413,6 +413,7 @@ public partial class Main : Node3D
         _hookSystem.Tick(gunner.Hook && !_draft.Active, aim, dt);
         _special.Tick(dt, _combat.Stats, _combat);
         _director.Tick(dt, snap.Pos, _runRng, _combat.ArenaHalfExtent);
+        _combat.Report.Seconds += dt;
         _combatWatch.Stop();
         double ms = _combatWatch.Elapsed.TotalMilliseconds;
         _combatMsAvg = _combatMsAvg * 0.95 + ms * 0.05;
@@ -488,6 +489,7 @@ public partial class Main : Node3D
     {
         if (!swap || _mode == SessionMode.Guest) return;
         _seats.Swap();
+        _combat.Report.Swaps++;
     }
 
     private void SpawnExplosion(Vector3 center, float r)

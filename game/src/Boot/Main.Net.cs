@@ -203,7 +203,7 @@ public partial class Main
 
         if ((_combat.Resources.IsWrecked) && !_endAnnounced)
         {
-            _hud.Flash(Loc.T("WRECK"), 999);
+            _hud.Flash(EndText(), 999);
             _endAnnounced = true;
         }
         WatchState();

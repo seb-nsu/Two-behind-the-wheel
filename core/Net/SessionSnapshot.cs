@@ -55,6 +55,7 @@ public static class SessionSnapshot
         w.Byte((byte)s.Pool.Count);
         for (int i = 0; i < s.Pool.Count; i++) w.Byte((byte)s.Pool.TakenCount(i));
 
+        s.Combat.Report.Write(w);
         WriteCombat(w, s.Combat, new Vector2(vehicle.Position.X, vehicle.Position.Z));
     }
 
@@ -129,6 +130,7 @@ public static class SessionSnapshot
             while (s.Pool.TakenCount(i) < taken) s.Pool.Take(i, s.Combat.Stats);
         }
 
+        s.Combat.Report.Read(ref r);
         replica.Apply(ref r, s.Combat, header.HostTick);
         extraOffset = message.Length - r.Remaining;
         return header;

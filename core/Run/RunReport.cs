@@ -1,0 +1,64 @@
+using System;
+using ZweiAmSteuer.Core.Combat;
+using ZweiAmSteuer.Core.Net;
+
+namespace ZweiAmSteuer.Core.Run;
+
+/// <summary>
+/// Endstatistik eines Laufs (Playtest 1.19): wer wie viele Gegner erledigt hat, Lieferungen, Rollentausche, Kartenwahl.
+/// Nur der Host zählt; der Gast bekommt die Werte über den Snapshot.
+/// </summary>
+public sealed class RunReport
+{
+    public static readonly int SourceCount = Enum.GetValues<DamageSource>().Length;
+
+    private readonly int[] _kills = new int[SourceCount];
+    public int KillsBy(DamageSource s) => _kills[(int)s];
+    public void AddKill(DamageSource s) => _kills[(int)s]++;
+
+    public int Delivered { get; set; }
+    public int Missed { get; set; }
+    public int Swaps { get; set; }
+    public int TeamSpirit { get; set; }
+    public int CaptainDecisions { get; set; }
+    public int Vetos { get; set; }
+    public int SpecialsFired { get; set; }
+    public float DamageTaken { get; set; }
+    public float Seconds { get; set; }
+
+    public int TotalKills
+    {
+        get { int n = 0; foreach (int k in _kills) n += k; return n; }
+    }
+
+    /// <summary>Anteil der Kills durch Rammen (0..1). Kennzahl für die Balance Fahrer gegen Schütze.</summary>
+    public float RamShare => TotalKills == 0 ? 0f : (float)KillsBy(DamageSource.Ram) / TotalKills;
+
+    public void Write(ByteWriter w)
+    {
+        foreach (int k in _kills) w.UShort((ushort)Math.Min(k, ushort.MaxValue));
+        w.Byte((byte)Math.Min(Delivered, 255));
+        w.Byte((byte)Math.Min(Missed, 255));
+        w.UShort((ushort)Math.Min(Swaps, ushort.MaxValue));
+        w.Byte((byte)Math.Min(TeamSpirit, 255));
+        w.Byte((byte)Math.Min(CaptainDecisions, 255));
+        w.Byte((byte)Math.Min(Vetos, 255));
+        w.Byte((byte)Math.Min(SpecialsFired, 255));
+        w.UShort((ushort)Math.Min(DamageTaken, ushort.MaxValue));
+        w.UShort((ushort)Math.Min(Seconds, ushort.MaxValue));
+    }
+
+    public void Read(ref ByteReader r)
+    {
+        for (int i = 0; i < _kills.Length; i++) _kills[i] = r.UShort();
+        Delivered = r.Byte();
+        Missed = r.Byte();
+        Swaps = r.UShort();
+        TeamSpirit = r.Byte();
+        CaptainDecisions = r.Byte();
+        Vetos = r.Byte();
+        SpecialsFired = r.Byte();
+        DamageTaken = r.UShort();
+        Seconds = r.UShort();
+    }
+}

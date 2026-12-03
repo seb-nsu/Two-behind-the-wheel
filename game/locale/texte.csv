@@ -92,3 +92,7 @@ NET_VERSION,Andere Spielversion beim Partner – bitte beide aktualisieren,Partn
 NET_INVITE,Einladung von {0} angenommen,Accepted invite from {0}
 LANGUAGE,Sprache: Deutsch,Language: English
 DEBUG_SKIP,+1 Minute (Test),+1 minute (test)
+REPORT_KILLS,"Erledigt: {0} · Rammen {1} · Softeis {2} · Waffelrad {3} · Streusel {4} · Explosion/Haken {5} · Sonderkarte {6}","Defeated: {0} · ram {1} · soft serve {2} · waffle wheel {3} · sprinkles {4} · explosion/hook {5} · special {6}"
+REPORT_RUN,"Lieferungen {0}, verpasst {1} · Rollentausche {2} · Schaden eingesteckt {3}","Deliveries {0}, missed {1} · role swaps {2} · damage taken {3}"
+REPORT_DRAFT,"Kartenwahl: Teamgeist {0} · Kapitän {1} · Veto {2} · Sonderkarten gezündet {3}","Card picks: team spirit {0} · captain {1} · veto {2} · specials fired {3}"
+REPORT_TIME,"Zeit {0}:{1} · Level {2}","Time {0}:{1} · level {2}"

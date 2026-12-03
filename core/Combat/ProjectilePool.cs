@@ -55,7 +55,7 @@ public sealed class ProjectilePool
                 if (_hits.Count > 0)
                 {
                     int target = _hits[0];
-                    enemies.Damage(target, p.Damage * damageMultiplier);
+                    enemies.Damage(target, p.Damage * damageMultiplier, p.Kind == ProjectileKind.SoftServe ? DamageSource.SoftServe : DamageSource.Sprinkle);
                     if (p.Kind == ProjectileKind.SoftServe) enemies[target].SlowTimer = SoftServeSlowSeconds;
                     enemies[target].Knock += Vector2.Normalize(p.Vel) * (p.Kind == ProjectileKind.SoftServe ? 2f : 1f);
                     hitCount++;
