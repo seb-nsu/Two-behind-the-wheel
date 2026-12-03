@@ -1,0 +1,345 @@
+using System;
+using Godot;
+using ZweiAmSteuer.Core.Events;
+using ZweiAmSteuer.Core.Input;
+using ZweiAmSteuer.Core.Vehicle;
+using ZweiAmSteuer.Core.World;
+using ZweiAmSteuer.World;
+
+namespace ZweiAmSteuer.Vehicle;
+
+/// <summary>
+/// Eiswagen in der Greybox (Aufgaben 1.1, 1.3, 1.4). Bewegung rechnet <see cref="ArcadeDriveModel"/>,
+/// dieser Node setzt sie mit <see cref="CharacterBody3D.MoveAndSlide"/> um und kümmert sich um
+/// 3-Stufen-Kollision, Rammen, Katapult-Sprünge und den Dachsprung-Dodge.
+/// Wird von <c>Main</c> einmal pro Physik-Tick über <see cref="Simulate"/> getrieben (feste Reihenfolge,
+/// damit der Ablauf später auch im Netz-Host gleich ist).
+/// </summary>
+public partial class VehicleController : CharacterBody3D
+{
+    private const float Gravity = 30f;
+    private const float RoofJumpUpSpeed = Gravity * RoofJumpController.JumpDuration / 2f;
+    private const float RoofJumpSteerAngle = 0.35f;
+
+    private static readonly Vector3 BodySize = new(2.2f, 1.6f, 4.2f);
+
+    [Export] public VehicleTuning? Tuning { get; set; }
+
+    private ArcadeDriveModel _model = null!;
+    private Node3D _visual = null!;
+    private Node3D _turret = null!;
+    private PhysicsShapeQueryParameters3D _sensorQuery = null!;
+    private BoxShape3D _sensorShape = null!;
+    private Label3D _swapIcon = null!;
+    private MeshInstance3D _turboGlow = null!;
+    private StandardMaterial3D _sparkMat = null!;
+    private readonly System.Collections.Generic.List<MeshInstance3D> _sparks = new();
+    private float _verticalVelocity;
+    private float _lastSteer;
+    private float _hornCooldown;
+    private float _bodyRoll;
+    private float _rollDirection = 1f;
+
+    public GameplayEventBus Bus { get; private set; } = new();
+    public ArcadeDriveModel Model => _model;
+    public RoofJumpController RoofJump { get; private set; } = null!;
+    public bool Airborne { get; private set; }
+    public int PropsBroken { get; private set; }
+    public int DummiesRammed { get; private set; }
+    public int Launches { get; private set; }
+
+    public event Action<Vector3>? Shockwave;
+
+    private bool _initialized;
+
+    public void Init(GameplayEventBus bus)
+    {
+        _initialized = true;
+        Bus = bus;
+        _model = new ArcadeDriveModel((Tuning ?? new VehicleTuning()).ToCore(), bus);
+        RoofJump = new RoofJumpController(bus);
+        RoofJump.JumpStarted += OnRoofJumpStarted;
+        RoofJump.Landed += OnRoofJumpLanded;
+    }
+
+    public override void _Ready()
+    {
+        if (!_initialized) Init(new GameplayEventBus());
+        CollisionLayer = PhysicsLayers.Vehicle;
+        CollisionMask = PhysicsLayers.World | PhysicsLayers.PropMedium | PhysicsLayers.PropHeavy;
+        FloorSnapLength = 0.4f;
+        FloorStopOnSlope = true;
+        SafeMargin = 0.02f;
+
+        AddChild(Greybox.BoxShape(BodySize, new Vector3(0, BodySize.Y / 2f, 0)));
+        BuildVisual();
+
+        // Ramm-Sensor als Shape-Abfrage statt Area3D: erfasst auch statische Props zuverlässig
+        // und sofort im selben Tick (wichtig für den Netz-Host später).
+        _sensorShape = new BoxShape3D { Size = new Vector3(_model.Tuning.RamWidth, 2f, BodySize.Z + 1.2f) };
+        _sensorQuery = new PhysicsShapeQueryParameters3D
+        {
+            Shape = _sensorShape,
+            CollisionMask = PhysicsLayers.PropLight | PhysicsLayers.PropMedium | PhysicsLayers.Dummy,
+            CollideWithBodies = true,
+            CollideWithAreas = false,
+        };
+    }
+
+    private void BuildVisual()
+    {
+        _visual = new Node3D { Name = "Visual", Position = new Vector3(0, BodySize.Y / 2f, 0) };
+        AddChild(_visual);
+        // Eiswagen-Greybox: Kasten, Fahrerkabine vorne, Eistüte als Turm auf dem Dach.
+        _visual.AddChild(Greybox.Box(new Vector3(2.2f, 1.3f, 3f), new Color(1f, 0.85f, 0.9f), new Vector3(0, 0.05f, 0.5f)));
+        _visual.AddChild(Greybox.Box(new Vector3(2.1f, 1.0f, 1.3f), new Color(0.55f, 0.8f, 0.95f), new Vector3(0, -0.1f, -1.45f)));
+        _visual.AddChild(Greybox.Box(new Vector3(2.3f, 0.25f, 4.3f), new Color(0.3f, 0.3f, 0.35f), new Vector3(0, -0.6f, 0)));
+        foreach (var (x, z) in new[] { (-1.1f, -1.4f), (1.1f, -1.4f), (-1.1f, 1.4f), (1.1f, 1.4f) })
+        {
+            var wheel = Greybox.Cylinder(0.45f, 0.35f, new Color(0.1f, 0.1f, 0.1f), new Vector3(x, -0.55f, z));
+            wheel.RotationDegrees = new Vector3(0, 0, 90);
+            _visual.AddChild(wheel);
+        }
+        _turret = new Node3D { Name = "Turret", Position = new Vector3(0, 0.7f, 0.6f) };
+        _visual.AddChild(_turret);
+        var cone = Greybox.Cylinder(0.05f, 1.0f, new Color(0.85f, 0.6f, 0.3f), new Vector3(0, 0.5f, 0), topRadius: 0.4f);
+        _turret.AddChild(cone);
+        _turret.AddChild(new MeshInstance3D { Mesh = new SphereMesh { Radius = 0.45f, Height = 0.8f, Material = Greybox.Mat(new Color(1f, 0.95f, 0.85f)) }, Position = new Vector3(0, 1.1f, 0) });
+        // Rohr zeigt in Zielrichtung des Schützen (−Z des Turms).
+        _turret.AddChild(Greybox.Box(new Vector3(0.25f, 0.25f, 1.2f), new Color(0.9f, 0.4f, 0.6f), new Vector3(0, 1.1f, -0.8f)));
+
+        // Turbo-Flamme hinten (flackert), Drift-Funken an den Hinterrädern: orange beim Driften,
+        // blau sobald der Turbo geladen ist (Loslassen lohnt sich).
+        _turboGlow = new MeshInstance3D
+        {
+            Mesh = new CylinderMesh { TopRadius = 0.05f, BottomRadius = 0.55f, Height = 2.4f, Material = Greybox.Mat(new Color(0.3f, 0.85f, 1f, 0.85f), unshaded: true) },
+            Position = new Vector3(0, -0.2f, 3.3f),
+            RotationDegrees = new Vector3(-90, 0, 0),
+            Visible = false,
+        };
+        _visual.AddChild(_turboGlow);
+        _sparkMat = Greybox.Mat(new Color(1f, 0.55f, 0.1f), unshaded: true);
+        foreach (float x in new[] { -1.2f, 1.2f })
+        {
+            var spark = new MeshInstance3D { Mesh = new SphereMesh { Radius = 0.35f, Height = 0.7f, Material = _sparkMat }, Position = new Vector3(x, -0.6f, 1.6f), Visible = false };
+            _visual.AddChild(spark);
+            _sparks.Add(spark);
+        }
+
+        _swapIcon = new Label3D
+        {
+            Text = "⇄ ?",
+            FontSize = 96,
+            PixelSize = 0.02f,
+            Billboard = BaseMaterial3D.BillboardModeEnum.Enabled,
+            NoDepthTest = true,
+            Modulate = new Color(1f, 0.9f, 0.2f),
+            OutlineSize = 16,
+            Position = new Vector3(0, 4.2f, 0),
+            Visible = false,
+        };
+        AddChild(_swapIcon);
+    }
+
+    /// <summary>Ein Physik-Tick. <paramref name="aimWorld"/> ist der Zielpunkt des Schützen.</summary>
+    public void Simulate(in DriverControls driver, Vector3 aimWorld, float dt)
+    {
+        _lastSteer = driver.Steer;
+        bool grounded = IsOnFloor() && !RoofJump.IsJumping;
+        Airborne = !IsOnFloor();
+
+        _model.Step(driver, dt, grounded);
+        RoofJump.Update(dt);
+
+        // Mittlere Hindernisse im Drift, Turbo oder Sprung durchbrechen statt anstoßen.
+        bool passMedium = ImpactRules.PassesThrough(CollisionTier.Medium, _model.IsDrifting, _model.IsTurbo, RoofJump.IsJumping);
+        SetCollisionMaskValue(4, !passMedium);
+
+        if (IsOnFloor() && _verticalVelocity <= 0f) _verticalVelocity = -1f;
+        else _verticalVelocity -= Gravity * dt;
+
+        var v = _model.Velocity;
+        Velocity = new Vector3(v.X, _verticalVelocity, v.Y);
+        Rotation = new Vector3(0, _model.Heading, 0);
+        MoveAndSlide();
+        HandleSlideCollisions();
+
+        _verticalVelocity = Velocity.Y;
+        _model.Velocity = new System.Numerics.Vector2(Velocity.X, Velocity.Z);
+
+        HandleSensor();
+        UpdateVisual(aimWorld, dt);
+        if (_hornCooldown > 0f) _hornCooldown -= dt;
+        if (driver.Horn && _hornCooldown <= 0f)
+        {
+            _hornCooldown = 0.5f;
+            GD.Print("Bimmel-bimmel! (Hupe, Platzhalter-SFX)");
+        }
+    }
+
+    private void HandleSlideCollisions()
+    {
+        for (int i = 0; i < GetSlideCollisionCount(); i++)
+        {
+            var col = GetSlideCollision(i);
+            if (col.GetCollider() is not BreakableProp prop) continue;
+            if (prop.Tier == CollisionTier.Medium)
+            {
+                // Blockiert: deutlicher Tempoverlust, Drift reißt ab.
+                Velocity *= 0.5f;
+                _model.CancelDrift();
+            }
+            else if (prop.Tier == CollisionTier.Heavy)
+            {
+                // Abgleiten: MoveAndSlide hat schon den Tangentialanteil behalten, nur leichter Verlust.
+                Velocity *= 0.92f;
+            }
+        }
+    }
+
+    private void HandleSensor()
+    {
+        float width = _model.RamWidth;
+        if (!Mathf.IsEqualApprox(_sensorShape.Size.X, width))
+            _sensorShape.Size = new Vector3(width, _sensorShape.Size.Y, _sensorShape.Size.Z);
+
+        Vector3 vel = Velocity;
+        _sensorQuery.Transform = GlobalTransform * new Transform3D(Basis.Identity, new Vector3(0, 1f, -0.6f));
+        var hits = GetWorld3D().DirectSpaceState.IntersectShape(_sensorQuery, 32);
+        foreach (var hit in hits)
+        {
+            switch (hit["collider"].AsGodotObject())
+            {
+                case BreakableProp prop when !prop.IsBroken:
+                    if (ImpactRules.PassesThrough(prop.Tier, _model.IsDrifting, _model.IsTurbo, RoofJump.IsJumping))
+                    {
+                        prop.Break(vel);
+                        PropsBroken++;
+                    }
+                    break;
+                case RamDummy dummy:
+                    Ram(dummy, vel);
+                    break;
+            }
+        }
+    }
+
+    private void Ram(RamDummy dummy, Vector3 vel)
+    {
+        Vector3 flat = vel with { Y = 0 };
+        float speed = flat.Length();
+        if (speed < 3f) return;
+        Vector3 away = (dummy.GlobalPosition - GlobalPosition) with { Y = 0 };
+        away = away.LengthSquared() > 0.01f ? away.Normalized() : flat.Normalized();
+        float k = Tuning?.RamKnockback ?? 1.1f;
+        // Drift schleudert stärker zur Seite (GDD 5.1).
+        Vector3 dir = (_model.IsDrifting ? away * 1.4f + flat.Normalized() * 0.4f : flat.Normalized() * 0.8f + away * 0.5f).Normalized();
+        dummy.Knock(dir * speed * k + Vector3.Up * (4f + speed * 0.25f));
+        dummy.GlobalPosition += away * 0.3f;
+        DummiesRammed++;
+    }
+
+    private void UpdateVisual(Vector3 aimWorld, float dt)
+    {
+        // Prozedurale Animation (GDD 9): Seitenneigung aus Quergeschwindigkeit, Fassrolle im Dachsprung.
+        float targetRoll = Mathf.Clamp(-_model.LateralSpeed * 0.02f, -0.18f, 0.18f);
+        _bodyRoll = Mathf.Lerp(_bodyRoll, targetRoll, dt * 8f);
+        float jumpRoll = RoofJump.IsJumping ? RoofJump.JumpProgress * Mathf.Tau * _rollDirection : 0f;
+        _visual.Rotation = new Vector3(0, 0, _bodyRoll + jumpRoll);
+        _turboGlow.Visible = _model.IsTurbo;
+        if (_model.IsTurbo)
+        {
+            float flicker = 0.8f + 0.4f * GD.Randf();
+            _turboGlow.Scale = new Vector3(flicker, flicker * (0.6f + _model.TurboTimeLeft / _model.Tuning.TurboDuration), flicker);
+        }
+        bool charged = _model.DriftCharged;
+        _sparkMat.AlbedoColor = charged ? new Color(0.3f, 0.8f, 1f) : new Color(1f, 0.55f, 0.1f);
+        foreach (var spark in _sparks)
+        {
+            spark.Visible = _model.IsDrifting;
+            float k = (charged ? 1.4f : 0.8f) * (0.7f + 0.6f * GD.Randf());
+            spark.Scale = new Vector3(k, k, k);
+        }
+
+        Vector3 toAim = (aimWorld - _turret.GlobalPosition) with { Y = 0 };
+        if (toAim.LengthSquared() > 0.25f)
+        {
+            float yaw = Mathf.Atan2(-toAim.X, -toAim.Z);
+            _turret.GlobalRotation = new Vector3(0, yaw, 0);
+        }
+
+        _swapIcon.Visible = RoofJump.State == RoofJumpState.Requested;
+        if (_swapIcon.Visible)
+            _swapIcon.Text = RoofJump.Requester == SeatRole.Driver ? "⇄ ? (Fahrer)" : "⇄ ? (Schütze)";
+    }
+
+    private void OnRoofJumpStarted()
+    {
+        // Sprung in Lenkrichtung, +35 % Tempo (GDD 5.2).
+        _model.Rotate(-_lastSteer * RoofJumpSteerAngle);
+        _model.ApplySpeedBoost(RoofJumpController.SpeedBoost, RoofJumpController.JumpDuration + 0.6f);
+        _verticalVelocity = RoofJumpUpSpeed;
+        _rollDirection = _lastSteer > 0.1f ? -1f : 1f;
+        Velocity = Velocity with { Y = _verticalVelocity };
+        GD.Print("Dachsprung!");
+    }
+
+    private void OnRoofJumpLanded(bool swapped)
+    {
+        // Druckwelle 5 m: Kleingegner weg, leichte Props zerlegen (GDD 5.2).
+        Vector3 center = GlobalPosition;
+        float r = RoofJumpController.ShockwaveRadius;
+        foreach (var node in GetTree().GetNodesInGroup(RamDummy.Group))
+        {
+            if (node is not RamDummy d) continue;
+            Vector3 delta = (d.GlobalPosition - center) with { Y = 0 };
+            float dist = delta.Length();
+            if (dist > r) continue;
+            Vector3 dir = dist > 0.01f ? delta / dist : Vector3.Forward;
+            d.Knock(dir * 18f + Vector3.Up * 8f);
+            DummiesRammed++;
+        }
+        foreach (var node in GetTree().GetNodesInGroup(BreakableProp.Group))
+        {
+            if (node is BreakableProp p && !p.IsBroken && p.Tier == CollisionTier.Light && (p.GlobalPosition - center).Length() <= r)
+            {
+                p.Break(((p.GlobalPosition - center) with { Y = 0 }).Normalized() * 12f);
+                PropsBroken++;
+            }
+        }
+        Shockwave?.Invoke(center);
+    }
+
+    /// <summary>Katapult-Rampe: Richtung Zentrum schleudern, Nase dorthin drehen, Turbo zünden.</summary>
+    public void Launch(Vector3 arenaCenter, float speed, float upSpeed)
+    {
+        var pos = new System.Numerics.Vector2(GlobalPosition.X, GlobalPosition.Z);
+        var center = new System.Numerics.Vector2(arenaCenter.X, arenaCenter.Z);
+        var vel = ImpactRules.CatapultVelocity(pos, center, speed);
+        if (vel == System.Numerics.Vector2.Zero) return;
+        _model.CancelDrift();
+        _model.Heading = ArcadeDriveModel.AngleOf(vel);
+        _model.Velocity = vel;
+        _model.StartTurbo(_model.Tuning.TurboDuration);
+        _verticalVelocity = upSpeed;
+        Velocity = new Vector3(vel.X, upSpeed, vel.Y);
+        Launches++;
+    }
+
+    public void ApplyTuning(VehicleTuning tuning)
+    {
+        Tuning = tuning;
+        _model.Tuning = tuning.ToCore();
+    }
+
+    /// <summary>Setzt das Fahrzeug an eine Stelle (Smoke-Test, später Respawn).</summary>
+    public void Teleport(Vector3 position, float heading, float forwardSpeed)
+    {
+        GlobalPosition = position;
+        _model.CancelDrift();
+        _model.Heading = heading;
+        _model.Velocity = ArcadeDriveModel.DirectionOf(heading) * forwardSpeed;
+        _verticalVelocity = 0f;
+        Velocity = Vector3.Zero;
+    }
+}

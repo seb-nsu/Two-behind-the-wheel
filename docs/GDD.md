@@ -276,15 +276,17 @@ Für den Prototyp werden 6 Kompromiss-Karten gebraucht; Frittenfett-Einspritzung
 
 Ein Fahrzeug zum Start, weitere werden mit Trinkgeld freigeschaltet. Zum **Early-Access-Start** gibt es vier stark unterschiedliche Fahrzeuge: **Eiswagen, Rasenmäher-Traktor, Müllwagen und Hochzeitslimousine** (ausgewogen, wendig, panzerhaft, schwer zu lenken). Pizza-Roller und Feuerwehr-Oldtimer kommen während des Early Access dazu; der Pizza-Roller ändert das Schussfeld des Schützen grundlegend und braucht eigenes Balancing.
 
-| Fahrzeug | Fahrgefühl | Sonderfähigkeit |
-| :--- | :--- | :--- |
-| Eiswagen (Start) | ausgewogen, etwas träge | Bimmel-Melodie lockt Gegner an und bündelt sie |
-| Rasenmäher-Traktor | langsam, sehr wendig | Mäht Kleingegner beim Überfahren |
-| Pizza-Roller mit Beiwagen | schnell, kippt leicht | Schütze sitzt seitlich, Schussfeld nur zur Seite |
-| Hochzeitslimousine | lang, schwer zu lenken | Dosenkette am Heck schadet allem, was folgt |
-| Müllwagen | panzerhaft, sehr langsam | Sammelt Gegnerreste, die die Sonderwaffe aufladen |
-| Feuerwehr-Oldtimer | mittel, starke Bremse | Wasserkanone schiebt Gegner weg statt sie zu treffen |
-| Fahrschulwagen (freischaltbar, Zeitpunkt offen) | brav, präzise | Doppelpedal: Beide können bremsen; der Rollentausch („Der Lehrer greift ein“) hat eine kürzere Abklingzeit. Spielt auf den Titel „Zwei am Steuer“ an. **(Vorschlag für die Werte)** |
+| Fahrzeug | Fahrgefühl | Sonderfähigkeit | Schussfeld des Schützen |
+| :--- | :--- | :--- | :--- |
+| Eiswagen (Start) | ausgewogen, etwas träge | Bimmel-Melodie lockt Gegner an und bündelt sie | rundum; aus der Ausgabe-Klappe (rechte Seite) mit Schadensbonus |
+| Rasenmäher-Traktor | langsam, sehr wendig | Mäht Kleingegner beim Überfahren | rundum, kurze Reichweite |
+| Pizza-Roller mit Beiwagen | schnell, kippt leicht | Schütze sitzt seitlich | nur zur Seite |
+| Hochzeitslimousine | lang, schwer zu lenken | Dosenkette am Heck schadet allem, was folgt | nur nach hinten (Schiebedach) |
+| Müllwagen | panzerhaft, sehr langsam | Sammelt Gegnerreste, die die Sonderwaffe aufladen | nur nach vorn (Beifahrersitz) |
+| Feuerwehr-Oldtimer | mittel, starke Bremse | Wasserkanone schiebt Gegner weg statt sie zu treffen | offen |
+| Fahrschulwagen (freischaltbar, Zeitpunkt offen) | brav, präzise | Doppelpedal: Beide können bremsen; der Rollentausch („Der Lehrer greift ein“) hat eine kürzere Abklingzeit. Spielt auf den Titel „Zwei am Steuer“ an. **(Vorschlag für die Werte)** | offen |
+
+**Schussfelder (entschieden 03.12.2026):** Die Schussrichtung ist eine Eigenschaft des Fahrzeugs, kein Schwierigkeitsgrad. Das Startfahrzeug bleibt zugänglich (rundum), die anderen Fahrzeuge unterscheiden sich durch eingeschränkte Felder. „Nur aus der Klappe“ kommt später als freiwilliger Herausforderungs-Modifikator mit mehr Trinkgeld (Meta, Phase 5).
 
 Fahrzeuge und Gegner werden nicht per Keyframes animiert, sondern prozedural (Federphysik für Body Roll, Vertex-Shader für Hoppeln, Squash & Stretch).
 
@@ -573,6 +575,7 @@ Die Schwellen sind eigene Zielwerte, keine Branchenstandards.
 | Dritte Prototyp-Waffe | Streuselkanone | 16.1 |
 | Solo-Doppelsteuerung | Auto-Gas, Belegung wie in 12 | 12 |
 | Kamera-Umschalter | Prototyp: `F1`; fertiges Spiel: Option in den Einstellungen | 5.5 |
+| Schussfelder (03.12.2026) | Fahrzeug-Eigenschaft statt Schwierigkeitsgrad; Eiswagen rundum mit Klappen-Bonus; „Nur aus der Klappe“ als späterer Herausforderungs-Modifikator | 9 |
 | Engine | Godot 4.3+ mit C# | 15.1 |
 
 Die Mechanik-Punkte hat Claude empfohlen, Sebastian hat sie am selben Tag bestätigt.
