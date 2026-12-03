@@ -1,21 +1,28 @@
-[gd_scene load_steps=6 format=3]
+[gd_scene load_steps=10 format=3]
 
 [ext_resource type="Script" path="res://src/Boot/Main.cs" id="1_main"]
+[ext_resource type="Script" path="res://src/World/ArenaBuilder.cs" id="2_arena"]
+[ext_resource type="Script" path="res://src/Vehicle/VehicleController.cs" id="3_vehicle"]
+[ext_resource type="Resource" path="res://data/vehicles/eiswagen_tuning.tres" id="4_tuning"]
+[ext_resource type="Script" path="res://src/CameraRig/KoopCameraRig.cs" id="5_rig"]
+[ext_resource type="Script" path="res://src/UI/PrototypeHud.cs" id="6_hud"]
 
-[sub_resource type="PlaneMesh" id="PlaneMesh_ground"]
-size = Vector2(350, 350)
+[sub_resource type="ProceduralSkyMaterial" id="Sky_mat"]
+sky_top_color = Color(0.35, 0.65, 0.95, 1)
+sky_horizon_color = Color(0.75, 0.88, 0.98, 1)
+ground_horizon_color = Color(0.75, 0.88, 0.98, 1)
 
-[sub_resource type="StandardMaterial3D" id="Mat_ground"]
-albedo_color = Color(0.85, 0.78, 0.55, 1)
-
-[sub_resource type="BoxMesh" id="BoxMesh_vehicle"]
-size = Vector3(2, 1.6, 4)
+[sub_resource type="Sky" id="Sky_beach"]
+sky_material = SubResource("Sky_mat")
 
 [sub_resource type="Environment" id="Env"]
-background_mode = 1
-background_color = Color(0.55, 0.8, 0.95, 1)
+background_mode = 2
+sky = SubResource("Sky_beach")
 ambient_light_source = 2
-ambient_light_color = Color(0.7, 0.7, 0.75, 1)
+ambient_light_color = Color(0.7, 0.75, 0.85, 1)
+ambient_light_sky_contribution = 0.6
+ambient_light_energy = 0.55
+tonemap_mode = 0
 
 [node name="Main" type="Node3D"]
 script = ExtResource("1_main")
@@ -24,16 +31,27 @@ script = ExtResource("1_main")
 environment = SubResource("Env")
 
 [node name="Sun" type="DirectionalLight3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 0.5, -0.866, 0, 0.866, 0.5, 0, 20, 0)
+transform = Transform3D(0.866, -0.25, 0.433, 0, 0.866, 0.5, -0.5, -0.433, 0.75, 0, 30, 0)
+light_energy = 0.9
+shadow_enabled = true
+shadow_opacity = 0.6
+directional_shadow_max_distance = 120.0
 
-[node name="Ground" type="MeshInstance3D" parent="."]
-mesh = SubResource("PlaneMesh_ground")
-surface_material_override/0 = SubResource("Mat_ground")
+[node name="Arena" type="Node3D" parent="."]
+script = ExtResource("2_arena")
 
-[node name="VehiclePlaceholder" type="MeshInstance3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.8, 0)
-mesh = SubResource("BoxMesh_vehicle")
+[node name="Vehicle" type="CharacterBody3D" parent="."]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.2, 0)
+script = ExtResource("3_vehicle")
+Tuning = ExtResource("4_tuning")
 
-[node name="Camera3D" type="Camera3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 0.6157, -0.788, 0, 0.788, 0.6157, 0, 17.3, 13.5)
+[node name="CameraRig" type="Node3D" parent="."]
+script = ExtResource("5_rig")
+
+[node name="Camera3D" type="Camera3D" parent="CameraRig"]
+current = true
 fov = 45.0
+far = 600.0
+
+[node name="Hud" type="CanvasLayer" parent="."]
+script = ExtResource("6_hud")

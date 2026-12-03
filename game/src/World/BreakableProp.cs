@@ -1,0 +1,94 @@
+using Godot;
+using ZweiAmSteuer.Core.World;
+
+namespace ZweiAmSteuer.World;
+
+/// <summary>
+/// Greybox-Prop mit Kollisionsstufe (GDD 5.4). Leicht und mittel zerbrechen in Trümmer,
+/// schwer bleibt stehen (Poller, Felsen) und ist Greifhaken-Anker (Gruppe <see cref="AnchorGroup"/>).
+/// </summary>
+public partial class BreakableProp : StaticBody3D
+{
+    public const string Group = "props";
+    public const string AnchorGroup = "greifhaken_anker";
+    private const int MaxDebris = 80; // GDD 15.1: max. 80 dynamische Props
+
+    private static int s_activeDebris;
+
+    [Export] public CollisionTier Tier { get; set; } = CollisionTier.Light;
+    [Export] public Color Color { get; set; } = Colors.White;
+    [Export] public Vector3 Size { get; set; } = Vector3.One;
+
+    public bool IsBroken { get; private set; }
+
+    public static BreakableProp Create(CollisionTier tier, Vector3 size, Color color, bool cylinder = false)
+    {
+        var prop = new BreakableProp { Tier = tier, Size = size, Color = color, Name = $"{tier}Prop" };
+        prop.CollisionLayer = tier switch
+        {
+            CollisionTier.Light => PhysicsLayers.PropLight,
+            CollisionTier.Medium => PhysicsLayers.PropMedium,
+            _ => PhysicsLayers.PropHeavy,
+        };
+        prop.CollisionMask = 0;
+        var center = new Vector3(0, size.Y / 2f, 0);
+        if (cylinder)
+        {
+            prop.AddChild(Greybox.Cylinder(size.X / 2f, size.Y, color, center));
+            prop.AddChild(Greybox.CylinderShape(size.X / 2f, size.Y, center));
+        }
+        else
+        {
+            prop.AddChild(Greybox.Box(size, color, center));
+            prop.AddChild(Greybox.BoxShape(size, center));
+        }
+        return prop;
+    }
+
+    public override void _Ready()
+    {
+        AddToGroup(Group);
+        if (Tier == CollisionTier.Heavy) AddToGroup(AnchorGroup);
+    }
+
+    /// <summary>Zerlegt das Prop. <paramref name="push"/> ist die Geschwindigkeit des Verursachers.</summary>
+    public void Break(Vector3 push)
+    {
+        if (IsBroken || Tier == CollisionTier.Heavy) return;
+        IsBroken = true;
+        SpawnDebris(push);
+        QueueFree();
+    }
+
+    private void SpawnDebris(Vector3 push)
+    {
+        var parent = GetParent();
+        if (parent == null) return;
+        int pieces = Tier == CollisionTier.Medium ? 5 : 3;
+        var rng = new RandomNumberGenerator { Seed = (ulong)GetInstanceId() };
+        var pieceSize = Size / 2.2f;
+        for (int i = 0; i < pieces && s_activeDebris < MaxDebris; i++)
+        {
+            var body = new RigidBody3D
+            {
+                CollisionLayer = PhysicsLayers.Debris,
+                CollisionMask = PhysicsLayers.World,
+                Mass = 0.5f,
+            };
+            body.AddChild(Greybox.Box(pieceSize, Color));
+            body.AddChild(Greybox.BoxShape(pieceSize));
+            parent.AddChild(body);
+            body.GlobalPosition = GlobalPosition + new Vector3(rng.RandfRange(-0.5f, 0.5f), Size.Y * 0.5f + 0.2f * i, rng.RandfRange(-0.5f, 0.5f));
+            var dir = push * 0.6f + new Vector3(rng.RandfRange(-4f, 4f), rng.RandfRange(4f, 9f), rng.RandfRange(-4f, 4f));
+            body.LinearVelocity = dir;
+            body.AngularVelocity = new Vector3(rng.RandfRange(-8f, 8f), rng.RandfRange(-8f, 8f), rng.RandfRange(-8f, 8f));
+            s_activeDebris++;
+            var timer = body.GetTree().CreateTimer(2.5);
+            timer.Timeout += () =>
+            {
+                s_activeDebris--;
+                if (GodotObject.IsInstanceValid(body)) body.QueueFree();
+            };
+        }
+    }
+}

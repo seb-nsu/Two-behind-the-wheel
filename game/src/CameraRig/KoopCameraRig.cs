@@ -1,0 +1,139 @@
+using Godot;
+
+namespace ZweiAmSteuer.CameraRig;
+
+/// <summary>
+/// Koop-Kamera nach GDD 5.5 und Anhang B (Referenz-Code). Abweichungen von der Referenz:
+/// Tempo kommt auch von einem <see cref="CharacterBody3D"/>, Ziele setzt <see cref="Attach"/> aus Code,
+/// und <c>UpdateAndGetGunnerAimWorld</c> ist aufgeteilt in <see cref="AimFromStick"/>, <see cref="AimFromMouse"/>
+/// und <see cref="SetGunnerAimWorld"/>. So zieht nur der aktuelle Schütze die Kamera, auch wenn er
+/// nach einem Rollentausch ein anderes Gerät hat.
+/// </summary>
+public partial class KoopCameraRig : Node3D
+{
+    [ExportGroup("Targets")]
+    [Export] public Node3D? VehicleTarget { get; set; }
+    [Export] public Camera3D? Camera { get; set; }
+
+    [ExportGroup("Angle Presets")]
+    [Export] public float Angle34Deg = -52.0f;
+    [Export] public float Distance34 = 22.0f;
+    [Export] public float AngleSteepDeg = -70.0f;
+    [Export] public float DistanceSteep = 25.5f;
+
+    [ExportGroup("Coop Framing & Zoom")]
+    [Export] public float FollowLerpSpeed = 8.0f;
+    [Export] public float LookAheadDriver = 2.5f;
+    [Export] public float LookAheadGunner = 1.5f;
+    [Export] public float MaxSpeedZoomOut = 5.0f;
+
+    private bool _useSteepAngle;
+    private float _currentPitchDeg;
+    private float _currentDistance;
+    private Vector3 _gunnerAimDirXZ = Vector3.Zero;
+    private readonly Plane _aimPlane = new(Vector3.Up, 1.0f);
+
+    public bool UseSteepAngle => _useSteepAngle;
+
+    public void Attach(Node3D vehicle, Camera3D camera)
+    {
+        VehicleTarget = vehicle;
+        Camera = camera;
+        _Ready();
+    }
+
+    public override void _Ready()
+    {
+        _currentPitchDeg = Angle34Deg;
+        _currentDistance = Distance34;
+        if (Camera != null)
+        {
+            Camera.Projection = Camera3D.ProjectionType.Perspective;
+            Camera.Fov = 45.0f;
+        }
+        if (VehicleTarget != null) GlobalPosition = VehicleTarget.GlobalPosition;
+    }
+
+    public override void _UnhandledInput(InputEvent @event)
+    {
+        if (@event is InputEventKey key && key.Pressed && !key.Echo && key.Keycode == Key.F1)
+            _useSteepAngle = !_useSteepAngle;
+    }
+
+    public override void _PhysicsProcess(double delta)
+    {
+        if (VehicleTarget == null || Camera == null) return;
+        float dt = (float)delta;
+
+        float targetPitch = _useSteepAngle ? AngleSteepDeg : Angle34Deg;
+        float targetBaseDist = _useSteepAngle ? DistanceSteep : Distance34;
+
+        Vector3 velocity = VehicleTarget switch
+        {
+            RigidBody3D rb => rb.LinearVelocity,
+            CharacterBody3D cb => cb.Velocity,
+            _ => Vector3.Zero,
+        };
+        velocity.Y = 0;
+        float speedFactor = Mathf.Clamp(velocity.Length() / 25.0f, 0.0f, 1.0f);
+
+        _currentPitchDeg = Mathf.Lerp(_currentPitchDeg, targetPitch, dt * 6.0f);
+        _currentDistance = Mathf.Lerp(_currentDistance, targetBaseDist + (speedFactor * MaxSpeedZoomOut), dt * 4.0f);
+
+        Vector3 forwardXZ = -VehicleTarget.GlobalTransform.Basis.Z;
+        forwardXZ.Y = 0;
+        forwardXZ = forwardXZ.Normalized();
+
+        Vector3 focus = VehicleTarget.GlobalPosition;
+        focus.Y = 0;
+        Vector3 desiredFocus = focus
+                               + (forwardXZ * LookAheadDriver)
+                               + (_gunnerAimDirXZ * LookAheadGunner);
+
+        GlobalPosition = GlobalPosition.Lerp(desiredFocus, dt * FollowLerpSpeed);
+        RotationDegrees = new Vector3(_currentPitchDeg, 0.0f, 0.0f);
+        Camera.Position = new Vector3(0.0f, 0.0f, _currentDistance);
+    }
+
+    /// <summary>
+    /// Gamepad-Schütze: Stick gibt die Richtung, Ziel 10 m vor dem Fahrzeug auf Turmhöhe.
+    /// Stick neutral: <paramref name="lastDir"/> (pro Gerät gemerkt) bleibt.
+    /// </summary>
+    public Vector3 AimFromStick(Vector2 gamepadRightStick, ref Vector3 lastDir)
+    {
+        if (VehicleTarget == null) return Vector3.Zero;
+        if (gamepadRightStick.LengthSquared() > 0.04f)
+            lastDir = new Vector3(gamepadRightStick.X, 0.0f, gamepadRightStick.Y).Normalized();
+        Vector3 dir = lastDir == Vector3.Zero ? ForwardXZ() : lastDir;
+        return VehicleTarget.GlobalPosition with { Y = 1.0f } + dir * 10.0f;
+    }
+
+    /// <summary>Maus-Schütze: Strahl schneidet die Zielebene auf Turmhöhe Y = 1 m (GDD 5.5).</summary>
+    public Vector3 AimFromMouse(Vector2 screenMousePos)
+    {
+        if (VehicleTarget == null || Camera == null) return Vector3.Zero;
+        Vector3 rayOrigin = Camera.ProjectRayOrigin(screenMousePos);
+        Vector3 rayDir = Camera.ProjectRayNormal(screenMousePos);
+        Vector3? hit = _aimPlane.IntersectsRay(rayOrigin, rayDir);
+        return hit ?? VehicleTarget.GlobalPosition with { Y = 1.0f } + ForwardXZ() * 10f;
+    }
+
+    /// <summary>
+    /// Look-Ahead in Zielrichtung des Schützen (GDD 5.5). Wird vom Host mit dem Zielpunkt
+    /// des aktuellen Schützen gefüttert, damit nicht das Gerät des Fahrers die Kamera zieht.
+    /// </summary>
+    public void SetGunnerAimWorld(Vector3 aimWorld)
+    {
+        if (VehicleTarget == null) return;
+        Vector3 delta = (aimWorld - VehicleTarget.GlobalPosition) with { Y = 0 };
+        _gunnerAimDirXZ = delta.LengthSquared() > 0.1f ? delta.Normalized() : Vector3.Zero;
+    }
+
+    private Vector3 ForwardXZ()
+    {
+        if (VehicleTarget == null) return Vector3.Forward;
+        Vector3 f = -VehicleTarget.GlobalTransform.Basis.Z;
+        f.Y = 0;
+        return f.LengthSquared() > 0.001f ? f.Normalized() : Vector3.Forward;
+    }
+}
