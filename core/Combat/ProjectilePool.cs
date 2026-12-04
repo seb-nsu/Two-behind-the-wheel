@@ -18,6 +18,7 @@ public struct Projectile
     public float Damage;
     public float Radius;
     public ProjectileKind Kind;
+    public IceFlavor Flavor;
 }
 
 /// <summary>Projektil-Pool mit fester Größe 600 (GDD 15.1, keine GC-Spitzen).</summary>
@@ -40,7 +41,8 @@ public sealed class ProjectilePool
     }
 
     /// <summary>Bewegt Projektile und trifft Gegner (Gitter muss aktuell sein). Gibt die Anzahl Treffer zurück.</summary>
-    public int Update(EnemyField enemies, float dt, float damageMultiplier = 1f, float slowSeconds = SoftServeSlowSeconds, float freezeSeconds = 0f)
+    public int Update(EnemyField enemies, float dt, float damageMultiplier = 1f, float slowSeconds = SoftServeSlowSeconds, float freezeSeconds = 0f,
+        CustomerField? customers = null, Action<int, IceFlavor>? serve = null)
     {
         int hitCount = 0;
         for (int i = Count - 1; i >= 0; i--)
@@ -49,13 +51,22 @@ public sealed class ProjectilePool
             p.Pos += p.Vel * dt;
             p.Life -= dt;
             bool remove = p.Life <= 0f;
+            if (!remove && customers != null && p.Kind == ProjectileKind.SoftServe)
+            {
+                int c = customers.HitTest(p.Pos, p.Radius);
+                if (c >= 0)
+                {
+                    serve?.Invoke(c, p.Flavor);
+                    remove = true;
+                }
+            }
             if (!remove)
             {
                 enemies.QueryRadius(p.Pos, p.Radius, _hits);
                 if (_hits.Count > 0)
                 {
                     int target = _hits[0];
-                    enemies.DamageFrom(target, p.Damage * damageMultiplier, p.Kind == ProjectileKind.SoftServe ? DamageSource.SoftServe : DamageSource.Sprinkle,
+                    enemies.DamageFrom(target, p.Damage * damageMultiplier * IceFlavors.Multiplier(p.Flavor, enemies[target].Cap), p.Kind == ProjectileKind.SoftServe ? DamageSource.SoftServe : DamageSource.Sprinkle,
                         p.Pos - Vector2.Normalize(p.Vel) * 3f);
                     if (p.Kind == ProjectileKind.SoftServe)
                     {

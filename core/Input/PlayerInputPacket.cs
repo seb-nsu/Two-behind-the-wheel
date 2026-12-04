@@ -18,6 +18,8 @@ public enum InputButtons : ushort
     Special = 1 << 3,
     Horn = 1 << 4,
     Ping = 1 << 5,
+    /// <summary>Schütze: nächste Eissorte.</summary>
+    Flavor = 1 << 6,
     /// <summary>Gerät ist Maus + Tastatur (Fahrer gibt dann Gas mit W statt Trigger).</summary>
     KeyboardMouse = 1 << 14,
     /// <summary>Lokale Einstellung Solo-Doppelsteuerung aktiv (GDD 12).</summary>

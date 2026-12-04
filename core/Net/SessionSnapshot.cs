@@ -68,6 +68,16 @@ public static class SessionSnapshot
         w.Byte((byte)(c.MortarCharge * 255f));
         w.Byte((byte)(c.Heat * 255f));
         w.Byte((byte)((c.Overheated ? 1 : 0) | (c.Jammed ? 2 : 0) | (c.HotStreak > 0f ? 4 : 0)));
+        w.Byte((byte)c.Flavor);
+        var customers = c.Customers.Items;
+        w.Byte((byte)customers.Length);
+        foreach (ref readonly var k in customers)
+        {
+            w.Pos(k.Pos);
+            w.Byte((byte)((byte)k.Wants | (byte)k.State << 4));
+            w.Byte((byte)Math.Clamp(k.Patience / Math.Max(1f, k.MaxPatience) * 255f, 0f, 255f));
+            w.Byte(k.Id);
+        }
         var enemies = c.Enemies.Items;
         w.UShort((ushort)enemies.Length);
         foreach (ref readonly var e in enemies)
@@ -77,6 +87,7 @@ public static class SessionSnapshot
             w.Byte((byte)((e.Elite ? 1 : 0) | (e.Inspector ? 2 : 0) | (e.SlowTimer > 0f ? 4 : 0) | (e.HitFlash > 0f ? 8 : 0)
                 | (e.FrozenTimer > 0f ? 16 : 0) | (e.StunTimer > 0f ? 32 : 0) | (e.Boss ? 64 : 0) | (e.FlipTimer > 0f ? 128 : 0)));
             w.Byte((byte)Math.Clamp(e.Hp / Math.Max(1f, e.MaxHp) * 255f, 0f, 255f));
+            w.Byte((byte)e.Cap);
             if (e.Boss)
             {
                 w.Half(e.Heading);
@@ -91,7 +102,7 @@ public static class SessionSnapshot
             w.Pos(p.Pos);
             w.Half(p.Vel.X);
             w.Half(p.Vel.Y);
-            w.Byte((byte)p.Kind);
+            w.Byte((byte)((byte)p.Kind | (byte)p.Flavor << 4));
         }
 
         var drops = c.Drops.Items;
@@ -175,6 +186,7 @@ public sealed class CombatReplica
     private readonly Projectile[] _shots = new Projectile[ProjectilePool.Capacity];
     private readonly Drop[] _drops = new Drop[DropField.Capacity];
     private readonly Hazard[] _hazards = new Hazard[HazardField.Capacity];
+    private readonly Customer[] _customers = new Customer[CustomerField.Capacity];
     private readonly Dictionary<ushort, Vector2> _previous = new(EnemyField.Capacity);
     private float _sinceSnapshot;
 
@@ -189,6 +201,18 @@ public sealed class CombatReplica
         float heat = r.Byte() / 255f;
         byte hf = r.Byte();
         w.SetReplicaHeat(heat, (hf & 1) != 0, (hf & 2) != 0, (hf & 4) != 0);
+        w.Flavor = (IceFlavor)r.Byte();
+        int customers = r.Byte();
+        for (int i = 0; i < customers; i++)
+        {
+            var pos = r.Pos();
+            byte kb = r.Byte();
+            float patience = r.Byte() / 255f * CustomerField.Patience;
+            byte id = r.Byte();
+            if (i < _customers.Length)
+                _customers[i] = new Customer { Pos = pos, Wants = (IceFlavor)(kb & 0x0F), State = (CustomerState)(kb >> 4), Patience = patience, MaxPatience = CustomerField.Patience, Id = id };
+        }
+        w.Customers.LoadReplica(_customers.AsSpan(0, Math.Min(customers, _customers.Length)));
 
         // Bisherige Anzeige-Positionen merken, damit neue Ziele weich angefahren werden.
         _previous.Clear();
@@ -201,6 +225,7 @@ public sealed class CombatReplica
             var pos = r.Pos();
             byte flags = r.Byte();
             float hpFrac = r.Byte() / 255f;
+            var cap = (IceFlavor)r.Byte();
             bool elite = (flags & 1) != 0, inspector = (flags & 2) != 0, boss = (flags & 64) != 0;
             float heading = 0f;
             float maxHp = inspector ? 900f : elite ? 120f : 20f;
@@ -224,6 +249,7 @@ public sealed class CombatReplica
                 Heading = heading,
                 FlipTimer = (flags & 128) != 0 ? 0.1f : 0f,
                 MaxHp = maxHp,
+                Cap = cap,
                 Hp = Math.Max(0.01f, hpFrac * maxHp),
                 Radius = boss ? EnemyField.BossRadius : inspector ? 1.3f : elite ? 0.8f : 0.45f,
             };
@@ -239,8 +265,8 @@ public sealed class CombatReplica
         {
             var pos = r.Pos();
             var vel = new Vector2(r.Half(), r.Half());
-            var kind = (ProjectileKind)r.Byte();
-            if (i < _shots.Length) _shots[i] = new Projectile { Pos = pos, Vel = vel, Kind = kind, Life = 1f };
+            byte kb = r.Byte();
+            if (i < _shots.Length) _shots[i] = new Projectile { Pos = pos, Vel = vel, Kind = (ProjectileKind)(kb & 0x0F), Flavor = (IceFlavor)(kb >> 4), Life = 1f };
         }
         w.Projectiles.LoadReplica(_shots.AsSpan(0, Math.Min(shots, _shots.Length)));
 

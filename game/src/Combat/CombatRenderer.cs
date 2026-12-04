@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using Godot;
 using ZweiAmSteuer.Core.Combat;
@@ -11,7 +12,17 @@ namespace ZweiAmSteuer.Combat;
 /// </summary>
 public partial class CombatRenderer : Node3D
 {
-    private static readonly Color GnomeRed = new(0.25f, 0.45f, 0.85f); // Gartenzwerg-Mob (Platzhalter: blaue Kapseln)
+    private static readonly Color GnomeRed = new(0.62f, 0.55f, 0.45f); // Gartenzwerg-Mob (Platzhalter: sandfarbene Kapseln, Mütze zeigt die Sorte)
+    private static readonly Color CapGrey = new(0.5f, 0.5f, 0.52f);
+
+    /// <summary>Farbe einer Eissorte (Mütze, Softeis, Bestellung).</summary>
+    public static Color FlavorColor(IceFlavor f) => f switch
+    {
+        IceFlavor.Strawberry => new Color(1f, 0.3f, 0.45f),
+        IceFlavor.Pistachio => new Color(0.45f, 0.85f, 0.3f),
+        IceFlavor.Blueberry => new Color(0.3f, 0.45f, 1f),
+        _ => new Color(1f, 0.95f, 0.88f),
+    };
     private static readonly Color EliteViolet = new(0.55f, 0.2f, 0.8f);
     private static readonly Color InspectorOrange = new(1f, 0.45f, 0.05f); // Ordnungsamt-Inspektor
     private static readonly Color SlowedBlue = new(0.65f, 0.85f, 1f);
@@ -25,6 +36,8 @@ public partial class CombatRenderer : Node3D
     };
 
     private MultiMesh _enemies = null!;
+    private MultiMesh _caps = null!;
+    private readonly Node3D[] _customers = new Node3D[CustomerField.Capacity];
     private MultiMesh _projectiles = null!;
     private MultiMesh _drops = null!;
     private MultiMesh _hazards = null!;
@@ -53,6 +66,23 @@ public partial class CombatRenderer : Node3D
     public override void _Ready()
     {
         _enemies = AddMulti("Gegner", new CapsuleMesh { Radius = 0.45f, Height = 1.5f }, EnemyField.Capacity);
+        _caps = AddMulti("Muetzen", new CylinderMesh { TopRadius = 0f, BottomRadius = 0.42f, Height = 0.7f, RadialSegments = 8, Rings = 1 }, EnemyField.Capacity);
+        for (int k = 0; k < _customers.Length; k++)
+        {
+            var c = new Node3D { Name = $"Kunde{k}", Visible = false };
+            c.AddChild(Greybox.Cylinder(0.45f, 1.7f, new Color(0.95f, 0.85f, 0.7f), new Vector3(0f, 0.85f, 0f)));
+            var cone = Greybox.Cylinder(0.5f, 0.9f, Colors.White, new Vector3(0f, 2.9f, 0f), topRadius: 0f);
+            cone.RotationDegrees = new Vector3(180f, 0f, 0f); // Waffel steht auf der Spitze
+            cone.Name = "Waffel";
+            c.AddChild(cone);
+            var scoop = new MeshInstance3D { Name = "Kugel", Mesh = new SphereMesh { Radius = 0.5f, Height = 1f }, Position = new Vector3(0f, 3.5f, 0f) };
+            c.AddChild(scoop);
+            var bar = Greybox.Box(new Vector3(1.6f, 0.15f, 0.15f), new Color(0.3f, 0.9f, 0.3f), new Vector3(0f, 4.3f, 0f));
+            bar.Name = "Geduld";
+            c.AddChild(bar);
+            AddChild(c);
+            _customers[k] = c;
+        }
         _projectiles = AddMulti("Projektile", new SphereMesh { Radius = 0.3f, Height = 0.6f, RadialSegments = 8, Rings = 4 }, ProjectilePool.Capacity);
         _flying = AddMulti("Weggeflogen", new CapsuleMesh { Radius = 0.45f, Height = 1.5f }, MaxFlyers);
         _hazards = AddMulti("Bodenflaechen", new CylinderMesh { TopRadius = 1f, BottomRadius = 1f, Height = 0.04f, RadialSegments = 12, Rings = 1 }, HazardField.Capacity);
@@ -134,6 +164,37 @@ public partial class CombatRenderer : Node3D
         _flying.VisibleInstanceCount = n;
     }
 
+    /// <summary>Kunden am Wegesrand: Waffel in der gewünschten Sorte, Balken = Geduld. Grün = bedient, grau = gegangen.</summary>
+    private void RenderCustomers(CombatWorld w)
+    {
+        var items = w.Customers.Items;
+        for (int k = 0; k < _customers.Length; k++)
+        {
+            var node = _customers[k];
+            if (k >= items.Length) { node.Visible = false; continue; }
+            var c = items[k];
+            node.Visible = true;
+            float bob = c.State == CustomerState.Happy ? MathF.Abs(MathF.Sin(_time * 12f)) * 0.6f : 0f;
+            node.Position = new Vector3(c.Pos.X, bob, c.Pos.Y);
+            var scoop = node.GetNode<MeshInstance3D>("Kugel");
+            Color want = c.State == CustomerState.Gone ? CapGrey : FlavorColor(c.Wants);
+            bool blink = c.State == CustomerState.Waiting && c.Patience < 6f && MathF.Sin(_time * 14f) > 0f;
+            scoop.MaterialOverride = CachedMat(blink ? Colors.White : want);
+            var bar = node.GetNode<MeshInstance3D>("Geduld");
+            float frac = c.State == CustomerState.Waiting ? Math.Clamp(c.Patience / MathF.Max(1f, c.MaxPatience), 0f, 1f) : 0f;
+            bar.Visible = c.State == CustomerState.Waiting;
+            bar.Scale = new Vector3(MathF.Max(0.02f, frac), 1f, 1f);
+            bar.MaterialOverride = CachedMat(new Color(MathF.Round((1f - frac) * 8f) / 8f, 0.3f + 0.6f * MathF.Round(frac * 8f) / 8f, 0.2f));
+        }
+    }
+
+    private readonly Dictionary<Color, StandardMaterial3D> _mats = new();
+    private StandardMaterial3D CachedMat(Color c)
+    {
+        if (!_mats.TryGetValue(c, out var m)) _mats[c] = m = Greybox.Mat(c, unshaded: true);
+        return m;
+    }
+
     private MultiMesh AddMulti(string name, PrimitiveMesh mesh, int capacity)
     {
         mesh.Material = new StandardMaterial3D { VertexColorUseAsAlbedo = true };
@@ -163,6 +224,7 @@ public partial class CombatRenderer : Node3D
             {
                 _enemies.SetInstanceTransform(i, new Transform3D(Basis.Identity.Scaled(Vector3.One * 0.001f), new Vector3(e.Pos.X, -5f, e.Pos.Y)));
                 _enemies.SetInstanceColor(i, Colors.Black);
+                _caps.SetInstanceTransform(i, new Transform3D(Basis.Identity.Scaled(Vector3.One * 0.001f), new Vector3(e.Pos.X, -5f, e.Pos.Y)));
                 ShowBoss(e);
                 continue;
             }
@@ -177,9 +239,13 @@ public partial class CombatRenderer : Node3D
             if (e.FrozenTimer > 0f) c = FrozenIce;
             if (e.HitFlash > 0f) c = Colors.White;
             _enemies.SetInstanceColor(i, c);
+            _caps.SetInstanceTransform(i, new Transform3D(basis, pos + new Vector3(0f, 1.05f * s, 0f)));
+            _caps.SetInstanceColor(i, e.Cap == IceFlavor.None ? CapGrey : FlavorColor(e.Cap));
             _seenNext[e.Id] = (pos, s, baseColor);
         }
         _enemies.VisibleInstanceCount = enemies.Length;
+        _caps.VisibleInstanceCount = enemies.Length;
+        RenderCustomers(w);
         foreach (var id in new List<ushort>(_bosses.Keys))
         {
             if (_bossSeen.Contains(id)) continue;
@@ -214,7 +280,7 @@ public partial class CombatRenderer : Node3D
             ref readonly var p = ref shots[i];
             float s = p.Kind == ProjectileKind.SoftServe ? 1.2f : 0.6f;
             _projectiles.SetInstanceTransform(i, new Transform3D(Basis.Identity.Scaled(new Vector3(s, s, s)), new Vector3(p.Pos.X, 1.0f, p.Pos.Y)));
-            _projectiles.SetInstanceColor(i, p.Kind == ProjectileKind.SoftServe ? new Color(1f, 0.95f, 0.88f) : SprinkleColors[i % SprinkleColors.Length]);
+            _projectiles.SetInstanceColor(i, p.Kind == ProjectileKind.SoftServe ? FlavorColor(p.Flavor) : SprinkleColors[i % SprinkleColors.Length]);
         }
         _projectiles.VisibleInstanceCount = shots.Length;
 

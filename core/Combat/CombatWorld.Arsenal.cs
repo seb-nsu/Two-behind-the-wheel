@@ -113,7 +113,7 @@ public sealed partial class CombatWorld
         }
 
         // Flammenwaffel: jedes Waffelrad zieht eine Feuerspur.
-        if (Stats[StatId.FlameWaffle] >= 0.5f)
+        if (Stats[StatId.FlameWaffle] >= 0.5f && speed > 3f)
         {
             _fireTimer -= dt;
             if (_fireTimer <= 0f)

@@ -152,6 +152,15 @@ Damit der Schütze mehr tun muss als die Taste zu halten, heizt Dauerfeuer den S
 
 Bot-Test danach (16 Runden): Dauerfeuer nach vorn bringt nichts mehr (388 Kills, Schütze untätig: 400), gutes Zielen mit Nachladen 1.394 Kills. Der Ziel-Bot lädt etwa 2,5-mal pro Minute nach, bei dichtem Mob bis 17-mal.
 
+### Eissorten, Bestellungen und Waffelräder am Antrieb (04.12.2026)
+
+- **Eissorten:** E bzw. Steuerkreuz wechselt Erdbeere → Pistazie → Blaubeere. Ab Minute 1 tragen Zwerge farbige Mützen (Trupps einer Farbe, wechseln alle 12 s). Passende Sorte trifft doppelt, falsche halb, graue Mützen normal. Das Softeis hat die Farbe der Sorte.
+- **Bestellungen:** Ab 0:40 erscheinen Kunden 24–42 m entfernt (höchstens 2 wartend). Die Kugel über dem Kunden zeigt die Sorte, der Balken die Geduld (25 s). Richtige Sorte zugeworfen: +3 Trinkgeld, 12 XP, 8 % Tank. Falsche Sorte: −8 s Geduld. Das HUD zeigt die nächste Bestellung mit Entfernung, die Endstatistik die bedienten Kunden.
+- **Waffelräder am Antrieb:** voll ab 7 m/s, im Stand nur 15 % Drehung und Schaden. Die Feuerspur der Flammenwaffel entsteht nur in Fahrt.
+- Protokoll Version 7.
+
+Bot-Test danach (16 Runden): Schütze mit Sorten und Kunden 1.521 Kills, 12,6 Kunden bedient; gut zielender Schütze ohne Sorten 989 Kills, 1,8 Kunden. Ein stehender Wagen überlebt keine Minute mehr.
+
 ## Starten
 
 Godot 4.7.2 .NET öffnen → `game/project.godot` → einmal **Build** → **F5**. Die Arena wird beim Start aus Code

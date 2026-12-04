@@ -26,6 +26,7 @@ public partial class Main
         _special.Fired += e => { if (e == SpecialEffect.GhostTow) _chef.OnGhostTow(_seats.DriverPeer); };
         _director.BossDue += n => _combat.SpawnBoss(n, VehicleSnap(0f));
         _combat.CratePicked += () => _pendingCrates++;
+        _combat.CustomerServed += tips => _director.Tips += tips;
         _director.StopEntered += _ =>
         {
             // GDD 5.3: Einfahren tauscht sofort die Rollen, mit Dachsprung, ohne Abklingzeit zu verbrauchen.
@@ -193,6 +194,7 @@ public partial class Main
             Loc.F("REPORT_DRAFT", rep.TeamSpirit, rep.CaptainDecisions, rep.Vetos, rep.SpecialsFired),
             Loc.F("REPORT_TIME", sec / 60, (sec % 60).ToString("00"), _combat.Resources.Level),
             Loc.F("REPORT_CHEF", _chef.OrdersDone, _chef.OrdersDone + _chef.OrdersFailed, _director.Tips),
+            Loc.F("REPORT_CUSTOMERS", rep.OrdersServed, rep.OrdersServed + rep.OrdersMissed, rep.WrongOrders),
             _chef.WorstDriver > 0
                 ? Loc.F("REPORT_BLAME", _chef.WorstDriver, (int)_chef.DamageWhileDriving[_chef.WorstDriver])
                 : Loc.T("REPORT_BLAME_EVEN"));
@@ -207,6 +209,8 @@ public partial class Main
     private byte _wChefSeq;
     private bool _wBoss;
     private bool _wOverheated, _wReloadWindow, _wHotStreak, _wJammed;
+    private int _wServed, _wLost, _wWrong;
+    private IceFlavor _wFlavor = IceFlavor.Strawberry;
     private int _wBossesDefeated, _wArmorHits;
     private double _armorFlashCooldown;
 
@@ -227,6 +231,17 @@ public partial class Main
         _wReloadWindow = window;
         _wHotStreak = c.HotStreak > 0f;
         _wJammed = c.Jammed;
+
+        // Bestellungen und Sortenwechsel.
+        var rep = c.Report;
+        if (rep.OrdersServed > _wServed) { _sfx.Play(SfxId.Delivered); _hud.Flash(Loc.F("ORDER_SERVED", CombatWorld.CustomerTips), 1.5); }
+        if (rep.OrdersMissed > _wLost) { _sfx.Play(SfxId.Missed); _hud.Flash(Loc.T("ORDER_LOST"), 1.5); }
+        if (rep.WrongOrders > _wWrong) _hud.Flash(Loc.T("ORDER_WRONG"), 1.0);
+        if (c.Flavor != _wFlavor) _sfx.Play(SfxId.CardLock);
+        _wServed = rep.OrdersServed;
+        _wLost = rep.OrdersMissed;
+        _wWrong = rep.WrongOrders;
+        _wFlavor = c.Flavor;
 
         if (_draft.Round != _wRound)
         {

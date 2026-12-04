@@ -42,6 +42,7 @@ public static class LocalInputReader
         if (Input.IsJoyButtonPressed(id, JoyButton.X)) b |= InputButtons.Horn;
         if (Input.IsJoyButtonPressed(id, JoyButton.Y)) b |= InputButtons.Special;
         if (Input.IsJoyButtonPressed(id, JoyButton.RightShoulder)) b |= InputButtons.Hook;
+        if (Input.IsJoyButtonPressed(id, JoyButton.DpadRight) || Input.IsJoyButtonPressed(id, JoyButton.DpadUp)) b |= InputButtons.Flavor;
 
         return new PlayerInputPacket
         {
@@ -64,6 +65,7 @@ public static class LocalInputReader
         if (Input.IsPhysicalKeyPressed(Godot.Key.Tab)) b |= InputButtons.Swap;
         if (Input.IsPhysicalKeyPressed(Godot.Key.H)) b |= InputButtons.Horn;
         if (Input.IsPhysicalKeyPressed(Godot.Key.Q)) b |= InputButtons.Special;
+        if (Input.IsPhysicalKeyPressed(Godot.Key.E)) b |= InputButtons.Flavor;
         bool rmb = Input.IsMouseButtonPressed(MouseButton.Right);
         if (rmb) b |= InputButtons.Hook;
 

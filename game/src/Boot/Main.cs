@@ -413,7 +413,7 @@ public partial class Main : Node3D
 
         _combatWatch.Restart();
         var snap = VehicleSnap(driver.Throttle);
-        _combat.Tick(snap, gunner.AimWorldXZ, gunner.Fire && !_draft.Active, dt, gunner.Special && !_draft.Active);
+        _combat.Tick(snap, gunner.AimWorldXZ, gunner.Fire && !_draft.Active, dt, gunner.Special && !_draft.Active, gunner.Flavor && !_draft.Active);
         if (_combat.VehiclePush != System.Numerics.Vector2.Zero) _vehicle.Shove(_combat.VehiclePush * dt * 6f);
         _hookSystem.Tick(gunner.Hook && !_draft.Active, aim, dt);
         _special.Tick(dt, _combat.Stats, _combat, snap.Pos);
@@ -585,6 +585,8 @@ public partial class Main : Node3D
             special = (_special.WaitingForPartner || _special.RemoteWaiting) ? Loc.T("SPECIAL_WAIT") : Loc.F("SPECIAL_READY", Loc.T(_pool[_special.CardIndex].NameKey));
         string heat = HeatText();
         if (heat.Length > 0) special = special.Length > 0 ? special + "\n" + heat : heat;
+        string orders = OrdersText();
+        special = special.Length > 0 ? special + "\n" + orders : orders;
         if (_combat.MortarMounted)
         {
             string mortar = Loc.F("HUD_MORTAR", _combat.MortarCharge >= 1f ? Loc.T("MORTAR_READY") : $"{_combat.MortarCharge * 100f:0} %");
@@ -607,6 +609,32 @@ public partial class Main : Node3D
         bool window = c.Heat <= CombatWorld.ReloadWindowHigh && c.Heat >= CombatWorld.ReloadWindowLow;
         return Loc.F("HEAT_OVER", HeatBar(c.Heat)) + (window ? " " + Loc.T("HEAT_NOW") : "");
     }
+
+    /// <summary>Aktuelle Eissorte und die nächste offene Bestellung mit Entfernung.</summary>
+    private string OrdersText()
+    {
+        var c = _combat;
+        string text = Loc.F("HUD_FLAVOR", Loc.T(FlavorKey(c.Flavor)));
+        var pos = new System.Numerics.Vector2(_vehicle.GlobalPosition.X, _vehicle.GlobalPosition.Z);
+        float best = float.MaxValue;
+        IceFlavor wants = IceFlavor.None;
+        foreach (var k in c.Customers.Items)
+        {
+            if (k.State != CustomerState.Waiting) continue;
+            float d = System.Numerics.Vector2.Distance(k.Pos, pos);
+            if (d < best) { best = d; wants = k.Wants; }
+        }
+        if (wants != IceFlavor.None) text += "\n" + Loc.F("HUD_ORDER", Loc.T(FlavorKey(wants)), best.ToString("0"));
+        return text;
+    }
+
+    public static string FlavorKey(IceFlavor f) => f switch
+    {
+        IceFlavor.Strawberry => "FLAVOR_STRAWBERRY",
+        IceFlavor.Pistachio => "FLAVOR_PISTACHIO",
+        IceFlavor.Blueberry => "FLAVOR_BLUEBERRY",
+        _ => "FLAVOR_NONE",
+    };
 
     private static string HeatBar(float heat)
     {

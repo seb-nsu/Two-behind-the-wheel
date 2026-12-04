@@ -60,13 +60,14 @@ public static class Program
 }
 
 public enum DriverBot { Smart, Circle, Idle }
-public enum GunnerBot { Smart, HoldForward, Random, Idle }
+public enum GunnerBot { Smart, Basic, HoldForward, Random, Idle }
 
 public sealed record Scenario(string Name, string Label, DriverBot Driver, GunnerBot Gunner)
 {
     public static readonly Scenario[] All =
     {
         new("duo", "Beide spielen gut", DriverBot.Smart, GunnerBot.Smart),
+        new("schuetze-ohne-sorten", "Schütze zielt gut, ignoriert Sorten und Kunden", DriverBot.Smart, GunnerBot.Basic),
         new("schuetze-fest", "Schütze hält Dauerfeuer nach vorn", DriverBot.Smart, GunnerBot.HoldForward),
         new("schuetze-zufall", "Schütze zielt zufällig", DriverBot.Smart, GunnerBot.Random),
         new("nur-fahrer", "Schütze tut nichts", DriverBot.Smart, GunnerBot.Idle),
@@ -81,7 +82,7 @@ public sealed class RunResult
     public uint Seed { get; init; }
     public float Seconds;
     public bool Wrecked;
-    public int Kills, Level, Delivered, Missed, Bosses, Specials, MortarShots, Overheats, PerfectReloads;
+    public int Kills, Level, Delivered, Missed, Bosses, Specials, MortarShots, Overheats, PerfectReloads, Served, Lost, FlavorSwitches;
     public float DamageTaken;
     public readonly int[] KillsBy = new int[RunReport.SourceCount];
     /// <summary>Eingabe-Wechsel pro Rolle (Lenkstufe, Gas/Bremse, Drift; Zielwechsel, Feuer, Mörser, Hupe).</summary>
@@ -171,10 +172,10 @@ public sealed class Run
             _pos += _model.Velocity * Dt;
             ClampToArena();
 
-            var (aim, fire, mortar) = GunnerControls();
+            var (aim, fire, mortar, flavor) = GunnerControls();
             var snap = Snap(drive.Throttle);
             float hpBefore = _combat.Resources.Hp;
-            _combat.Tick(snap, aim, fire, Dt, mortar);
+            _combat.Tick(snap, aim, fire, Dt, mortar, flavor);
             float lost = hpBefore - _combat.Resources.Hp;
             if (lost > 0f)
             {
@@ -315,6 +316,19 @@ public sealed class Run
             Vector2 tangent = new(-toZone.Y, toZone.X);
             return _director.ZonePos + Vector2.Normalize(tangent + new Vector2(1e-3f)) * 5f;
         }
+        // Kunden: den Schützen in Wurfweite bringen.
+        if (res.Fuel >= 0.25f)
+        {
+            float bestC = 55f;
+            Vector2? customer = null;
+            foreach (var c in _combat.Customers.Items)
+            {
+                if (c.State != CustomerState.Waiting) continue;
+                float d = Vector2.Distance(c.Pos, _pos);
+                if (d < bestC) { bestC = d; customer = c.Pos; }
+            }
+            if (customer is { } cp && bestC > 14f) return cp;
+        }
         if (res.Fuel < 0.25f)
         {
             int f = NearestDrop(DropKind.Fuel, 120f);
@@ -373,10 +387,10 @@ public sealed class Run
 
     // ----------------------------------------------------------------- Schütze
 
-    private (Vector2 aim, bool fire, bool mortar) GunnerControls()
+    private (Vector2 aim, bool fire, bool mortar, bool flavor) GunnerControls()
     {
         Vector2 aim;
-        bool fire, mortar = false;
+        bool fire, mortar = false, flavor = false;
         switch (_sc.Gunner)
         {
             case GunnerBot.Idle:
@@ -399,7 +413,7 @@ public sealed class Run
                 fire = true;
                 break;
             default:
-                (aim, fire, mortar) = SmartGunner();
+                (aim, fire, mortar, flavor) = SmartGunner(_sc.Gunner == GunnerBot.Smart);
                 break;
         }
 
@@ -412,11 +426,15 @@ public sealed class Run
         if (mortar && !_lastSpecial) _r.GunnerActions++;
         _lastFire = fire;
         _lastSpecial = mortar;
-        return (aim, fire, mortar);
+        if (flavor && !_lastFlavorBtn) _r.GunnerActions++;
+        _lastFlavorBtn = flavor;
+        return (aim, fire, mortar, flavor);
     }
 
+    private bool _lastFlavorBtn;
+
     /// <summary>Zielt auf die nächste Bedrohung, bevorzugt Boss-Rücken und Elite; Mörser auf den dichtesten Pulk.</summary>
-    private (Vector2 aim, bool fire, bool mortar) SmartGunner()
+    private (Vector2 aim, bool fire, bool mortar, bool flavor) SmartGunner(bool useFlavors)
     {
         var enemies = _combat.Enemies;
         int target = -1;
@@ -448,6 +466,22 @@ public sealed class Run
         }
         else _aimTargetId = 0;
 
+        // Sorten: wartender Kunde in Wurfweite geht vor, sonst die Mütze des Ziels.
+        IceFlavor want = target >= 0 ? enemies[target].Cap : IceFlavor.None;
+        if (useFlavors)
+        {
+            foreach (var c in _combat.Customers.Items)
+            {
+                if (c.State != CustomerState.Waiting || Vector2.Distance(c.Pos, _pos) > GunRange - 1f) continue;
+                want = c.Wants;
+                float flight = Vector2.Distance(c.Pos, _pos) / CombatWorld.SoftServeSpeed;
+                aim = c.Pos - _model.Velocity * 0.5f * flight;
+                fire = !_combat.Overheated && _combat.Flavor == c.Wants;
+                break;
+            }
+        }
+        bool flavor = useFlavors && want != IceFlavor.None && want != _combat.Flavor && !_lastFlavorBtn;
+
         bool mortar = false;
         if (_combat.MortarMounted && _combat.MortarCharge >= 1f)
         {
@@ -458,7 +492,7 @@ public sealed class Run
                 aim = cluster;
             }
         }
-        return (aim, fire, mortar);
+        return (aim, fire, mortar, flavor);
     }
 
     private ushort _aimTargetId;
@@ -527,6 +561,9 @@ public sealed class Run
         _r.MortarShots = _combat.MortarShots;
         _r.Overheats = _combat.Overheats;
         _r.PerfectReloads = _combat.PerfectReloads;
+        _r.Served = rep.OrdersServed;
+        _r.Lost = rep.OrdersMissed;
+        _r.FlavorSwitches = _combat.FlavorSwitches;
     }
 }
 
@@ -576,6 +613,16 @@ public static class Report
             sb.AppendLine($"- {sc.Label}: {rs.Average(r => r.LossRam):0} / {rs.Average(r => r.LossZone):0} / {rs.Average(r => r.LossSlow):0} / {rs.Average(r => r.LossOther):0}");
         }
         sb.AppendLine();
+        sb.AppendLine("Kunden bedient / verpasst (Mittel je Runde), Sortenwechsel pro Minute:");
+        sb.AppendLine();
+        foreach (var sc in scenarios)
+        {
+            var rs = all.Where(r => r.Scenario == sc).ToList();
+            if (rs.Count == 0) continue;
+            float min = rs.Sum(r => r.Seconds) / 60f;
+            sb.AppendLine($"- {sc.Label}: {rs.Average(r => r.Served):0.0} / {rs.Average(r => r.Lost):0.0}, {rs.Sum(r => r.FlavorSwitches) / min:0.0}");
+        }
+        sb.AppendLine();
         sb.AppendLine("Überhitzungen / perfekt nachgeladen pro Minute:");
         sb.AppendLine();
         foreach (var sc in scenarios)
@@ -605,13 +652,13 @@ public static class Report
     public static string Csv(List<RunResult> all)
     {
         var sb = new StringBuilder();
-        sb.Append("scenario,seed,seconds,wrecked,kills,level,delivered,missed,bosses,specials,mortar_shots,overheats,perfect_reloads,damage_taken,driver_actions,gunner_actions,aim_travel_rad,target_time,fire_time");
+        sb.Append("scenario,seed,seconds,wrecked,kills,level,delivered,missed,bosses,specials,mortar_shots,overheats,perfect_reloads,served,lost,flavor_switches,damage_taken,driver_actions,gunner_actions,aim_travel_rad,target_time,fire_time");
         foreach (var s in Enum.GetValues<DamageSource>()) sb.Append(",kills_").Append(s.ToString().ToLowerInvariant());
         sb.AppendLine();
         foreach (var r in all)
         {
             sb.Append(FormattableString.Invariant(
-                $"{r.Scenario.Name},{r.Seed},{r.Seconds:0.0},{r.Wrecked},{r.Kills},{r.Level},{r.Delivered},{r.Missed},{r.Bosses},{r.Specials},{r.MortarShots},{r.Overheats},{r.PerfectReloads},{r.DamageTaken:0},{r.DriverActions},{r.GunnerActions},{r.AimTravel:0.0},{r.TargetTime:0.0},{r.FireTime:0.0}"));
+                $"{r.Scenario.Name},{r.Seed},{r.Seconds:0.0},{r.Wrecked},{r.Kills},{r.Level},{r.Delivered},{r.Missed},{r.Bosses},{r.Specials},{r.MortarShots},{r.Overheats},{r.PerfectReloads},{r.Served},{r.Lost},{r.FlavorSwitches},{r.DamageTaken:0},{r.DriverActions},{r.GunnerActions},{r.AimTravel:0.0},{r.TargetTime:0.0},{r.FireTime:0.0}"));
             foreach (int k in r.KillsBy) sb.Append(',').Append(k);
             sb.AppendLine();
         }

@@ -4,7 +4,7 @@ CARD_SOFTEIS_STUFE_TEXT,+25 % Softeis-Schaden (bis Stufe 5),+25% soft-serve dama
 CARD_SOFTEIS_TEMPO_NAME,Schnellzapfhahn,Quick Tap
 CARD_SOFTEIS_TEMPO_TEXT,Softeis-Werfer feuert 20 % schneller,Soft-serve launcher fires 20% faster
 CARD_WAFFELRAD_PLUS_NAME,Waffelrad +,Waffle Wheel +
-CARD_WAFFELRAD_PLUS_TEXT,"+1 Waffelrad, +15 % Waffel-Schaden","+1 waffle wheel, +15% waffle damage"
+CARD_WAFFELRAD_PLUS_TEXT,"+1 Waffelrad, +15 % Waffel-Schaden. Räder drehen nur bei Fahrt voll","+1 waffle wheel, +15% waffle damage. Wheels only spin fully while driving"
 CARD_STREUSEL_PLUS_NAME,Streuselkanone +,Sprinkle Cannon +
 CARD_STREUSEL_PLUS_TEXT,"+3 Streusel pro Salve, 15 % schneller","+3 sprinkles per volley, 15% faster"
 CARD_MAGNET_NAME,Kühlschrankmagnet,Fridge Magnet
@@ -80,8 +80,8 @@ HUD_TECH,Gegner {0} · Projektile {1} · FPS {2} · Kampf {3} ms,Enemies {0} · 
 HUD_CARDS,Karten: {0},Cards: {0}
 HUD_NET_HOST,Online-Host · {0},Online host · {0}
 HUD_NET_GUEST,Online-Gast · Eingabe bestätigt nach {0} ms · Korrektur {1} m,Online guest · input confirmed after {0} ms · correction {1} m
-HELP_1,Gamepad: L-Stick lenken · RT Gas · LT Bremse · A/LB Drift · B Tauschen · R-Stick zielen · X Hupe · Y Mörser/Veto,Gamepad: L-stick steer · RT gas · LT brake · A/LB drift · B swap · R-stick aim · X horn · Y mortar/veto
-HELP_2,Maus+Tastatur: WASD · Leertaste Drift · Tab Tauschen · Maus zielen · H Hupe · Q Mörser/Veto,Mouse+keyboard: WASD · Space drift · Tab swap · mouse aim · H horn · Q mortar/veto
+HELP_1,Gamepad: L-Stick lenken · RT Gas · LT Bremse · A/LB Drift · B Tauschen · R-Stick zielen · X Hupe · Y Mörser/Veto · Steuerkreuz Eissorte,Gamepad: L-stick steer · RT gas · LT brake · A/LB drift · B swap · R-stick aim · X horn · Y mortar/veto · D-pad flavor
+HELP_2,Maus+Tastatur: WASD · Leertaste Drift · Tab Tauschen · Maus zielen · H Hupe · Q Mörser/Veto · E Eissorte,Mouse+keyboard: WASD · Space drift · Tab swap · mouse aim · H horn · Q mortar/veto · E flavor
 HELP_3,F1 Kamera · F2 Solo · F3 Fahrwerte · F4 Geräte · F7 +1 Minute · F8 Sprache · F9 Steam-Lobby · F10/F11 LAN hosten/beitreten · F12 Verbindung trennen,F1 camera · F2 solo · F3 tuning · F4 devices · F7 +1 minute · F8 language · F9 Steam lobby · F10/F11 LAN host/join · F12 disconnect
 NET_WAITING,Warte auf Mitspieler: {0},Waiting for partner: {0}
 NET_CONNECTING,Verbinde: {0},Connecting: {0}
@@ -128,6 +128,15 @@ HUD_HEAT,"Softeis-Hitze: {0}","Soft serve heat: {0}"
 HEAT_OVER,"ÜBERHITZT {0}","OVERHEATED {0}"
 HEAT_NOW,"JETZT FEUER DRÜCKEN!","PRESS FIRE NOW!"
 HEAT_JAMMED,"klemmt …","jammed …"
+HUD_FLAVOR,"Sorte: {0} (E / Steuerkreuz)","Flavor: {0} (E / D-pad)"
+HUD_ORDER,"Bestellung: {0}, {1} m","Order: {0}, {1} m"
+FLAVOR_STRAWBERRY,Erdbeere,Strawberry
+FLAVOR_PISTACHIO,Pistazie,Pistachio
+FLAVOR_BLUEBERRY,Blaubeere,Blueberry
+FLAVOR_NONE,Vanille,Vanilla
+ORDER_SERVED,"Bestellung geliefert! +{0} Trinkgeld","Order served! +{0} tips"
+ORDER_LOST,"Kunde ist ohne Eis gegangen","Customer left without ice cream"
+ORDER_WRONG,"Bäh! Falsche Sorte","Yuck! Wrong flavor"
 HEAT_STREAK,"Perfekt gekühlt! +30 % Schaden","Perfect cooldown! +30% damage"
 MORTAR_READY,BEREIT,READY
 PLAYER_N,Spieler {0},Player {0}
@@ -163,6 +172,7 @@ CHEF_TEAMSPIRIT_1,"Einer Meinung? Ich bin gerührt.","You agree? I'm touched."
 CHEF_TEAMSPIRIT_2,"Teamgeist! Das schreib ich ins Zeugnis.","Team spirit! That's going in your reference letter."
 CHEF_GHOSTTOW_1,"{0}, der Abschleppdienst kostet extra!","{0}, the tow service costs extra!"
 REPORT_CHEF,"Aufträge der Chefin: {0} von {1} · Trinkgeld {2}","Boss's orders: {0} of {1} · tips {2}"
+REPORT_CUSTOMERS,"Kunden bedient: {0} von {1} · falsche Sorte {2}","Customers served: {0} of {1} · wrong flavor {2}"
 REPORT_BLAME,"Blame-Tracker: Spieler {0} hat {1} Schaden eingefahren","Blame tracker: player {0} caused {1} damage while driving"
 REPORT_BLAME_EVEN,"Blame-Tracker: beide gleich schuld","Blame tracker: equally to blame"
 BOSS_SPAWN,"BOSS: Riesen-Strandkorb-Krabbe! Nur hinten verwundbar: umrunden oder per Greifhaken umdrehen","BOSS: Giant Beach-Chair Crab! Only vulnerable from behind: circle it or flip it with the hook"

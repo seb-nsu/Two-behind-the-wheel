@@ -44,6 +44,7 @@ public sealed partial class CombatWorld
     private readonly List<int> _query = new(128);
     private readonly List<EnemyDeath> _deaths = new(64);
     private float _softCooldown;
+    private Action<int, IceFlavor>? _serve;
     private float _sprinkleCooldown;
     private int _spawned;
 
@@ -98,6 +99,12 @@ public sealed partial class CombatWorld
     /// <summary>Gast: Winkel der Waffelräder vom Host übernehmen und zwischen Snapshots weiterdrehen.</summary>
     public void SetReplicaWheelAngle(float angle) => WheelAngle = angle;
 
+    /// <summary>Ab diesem Tempo drehen die Waffelräder voll.</summary>
+    public const float WheelFullSpeed = 7f;
+    public const float WheelIdleFactor = 0.15f;
+
+    public static float WheelDriveFactor(float speed) => Math.Clamp(speed / WheelFullSpeed, WheelIdleFactor, 1f);
+
     public void AdvanceReplicaWheel(float dt) => WheelAngle += WheelSpin * dt;
 
     public void ScatterFuelCanisters(int count)
@@ -106,7 +113,7 @@ public sealed partial class CombatWorld
             Drops.Spawn(new Vector2(Rng.Range(-ArenaHalfExtent, ArenaHalfExtent), Rng.Range(-ArenaHalfExtent, ArenaHalfExtent)), DropKind.Fuel);
     }
 
-    public void Tick(in VehicleSnapshot v, Vector2 aimWorldXZ, bool fire, float dt, bool special = false)
+    public void Tick(in VehicleSnapshot v, Vector2 aimWorldXZ, bool fire, float dt, bool special = false, bool flavor = false)
     {
         Time += dt;
         RamHitsThisTick = 0;
@@ -119,9 +126,10 @@ public sealed partial class CombatWorld
         Enemies.Move(v.Pos, dt);
         Enemies.RebuildGrid();
 
+        TickOrders(v, flavor, dt);
         FireWeapons(v, aimWorldXZ, fire, dt);
         Projectiles.Update(Enemies, dt, 1f, ProjectilePool.SoftServeSlowSeconds * Stats[StatId.SoftServeSlowTime],
-            Stats[StatId.BrainFreeze] >= 0.5f ? BrainFreezeSeconds : 0f);
+            Stats[StatId.BrainFreeze] >= 0.5f ? BrainFreezeSeconds : 0f, Customers, _serve ??= Serve);
         TickArsenal(v, aimWorldXZ, dt);
         Ram(v);
         BodyContact(v);
@@ -145,7 +153,7 @@ public sealed partial class CombatWorld
             var p = center + new Vector2(MathF.Cos(a), MathF.Sin(a)) * r;
             p = Vector2.Clamp(p, new Vector2(-ArenaHalfExtent), new Vector2(ArenaHalfExtent));
             _spawned++;
-            Enemies.Spawn(p, elite: _spawned % 40 == 0);
+            Enemies.Spawn(p, elite: _spawned % 40 == 0, cap: NextCap());
         }
     }
 
@@ -179,6 +187,7 @@ public sealed partial class CombatWorld
                         Damage = damage,
                         Radius = 0.35f,
                         Kind = ProjectileKind.SoftServe,
+                        Flavor = Flavor,
                     });
                     AddShotHeat();
                 }
@@ -191,8 +200,10 @@ public sealed partial class CombatWorld
         }
 
         // Waffelrad
-        WheelAngle += WheelSpin * dt;
-        float wheelDamage = WheelDamage * Stats[StatId.WheelDamage];
+        // Die Waffelräder hängen am Antrieb: im Stand drehen sie kaum (Bot-Test 03.12.: Stehenbleiben war die beste Taktik).
+        float wheelDrive = WheelDriveFactor(v.Velocity.Length());
+        WheelAngle += WheelSpin * wheelDrive * dt;
+        float wheelDamage = WheelDamage * Stats[StatId.WheelDamage] * wheelDrive;
         for (int k = 0; k < WheelCount; k++)
         {
             Vector2 wp = WheelPosition(v.Pos, k);

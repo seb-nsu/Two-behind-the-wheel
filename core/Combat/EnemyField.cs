@@ -37,6 +37,8 @@ public struct Enemy
     public float Heading;
     /// <summary>Boss vom Greifhaken umgedreht: liegt auf dem Rücken, überall verwundbar.</summary>
     public float FlipTimer;
+    /// <summary>Mützenfarbe: die gleiche Eissorte trifft doppelt.</summary>
+    public IceFlavor Cap;
 
     public readonly Vector2 Forward => new(-MathF.Sin(Heading), -MathF.Cos(Heading));
 }
@@ -70,12 +72,13 @@ public sealed class EnemyField
 
     private ushort _nextId;
 
-    public bool Spawn(Vector2 pos, bool elite = false)
+    public bool Spawn(Vector2 pos, bool elite = false, IceFlavor cap = IceFlavor.None)
     {
         if (Count >= Capacity) return false;
         _items[Count++] = new Enemy
         {
             Pos = pos,
+            Cap = cap,
             Hp = elite ? 120f : 20f,
             MaxHp = elite ? 120f : 20f,
             Radius = elite ? 0.8f : 0.45f,
