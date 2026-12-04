@@ -1,0 +1,164 @@
+using System;
+using System.Numerics;
+using ZweiAmSteuer.Core.Input;
+
+namespace ZweiAmSteuer.Core.Net;
+
+/// <summary>Erstes Byte jeder Nachricht.</summary>
+public enum NetMessage : byte
+{
+    /// <summary>Gast → Host, verlässlich: Protokollversion.</summary>
+    Hello = 1,
+    /// <summary>Host → Gast, verlässlich: Version, Seed, Peer-Nummer des Gasts. Danach starten beide die Runde neu.</summary>
+    Welcome = 2,
+    /// <summary>Gast → Host, unverlässlich, jeden Tick: die letzten Eingabepakete (Redundanz gegen Verlust).</summary>
+    Inputs = 3,
+    /// <summary>Host → Gast, unverlässlich, 30 Hz: kompletter Anzeige-Zustand.</summary>
+    Snapshot = 4,
+    /// <summary>Host → Gast, verlässlich: einmalige Ereignisse (Prop zerbrochen, Explosion).</summary>
+    Events = 5,
+    /// <summary>Beide Richtungen, verlässlich: Runde neu starten (Rücktaste/Start).</summary>
+    Restart = 6,
+}
+
+public enum NetEvent : byte
+{
+    PropBroken = 1,
+    Explosion = 2,
+    /// <summary>Mörser, Fettbrand, Lautsprecher, Zersplittern: Position, Radius, Art.</summary>
+    Blast = 3,
+}
+
+public static class Protocol
+{
+    /// <summary>Bei jeder inkompatiblen Änderung erhöhen; Host lehnt fremde Versionen ab.</summary>
+    public const ushort Version = 9;
+    /// <summary>GDD 15.2: Snapshots mit 30 Hz (jeder zweite 60-Hz-Tick).</summary>
+    public const int SnapshotEveryTicks = 2;
+    /// <summary>So viele der letzten Eingaben schickt der Gast in jedem Paket mit.</summary>
+    public const int InputRedundancy = 4;
+    /// <summary>Peer-Nummer des Hosts bzw. Gasts.</summary>
+    public const int HostPeer = 1, GuestPeer = 2;
+
+    public static void WriteHello(ByteWriter w)
+    {
+        w.Clear();
+        w.Byte((byte)NetMessage.Hello);
+        w.UShort(Version);
+    }
+
+    public static void WriteWelcome(ByteWriter w, uint seed)
+    {
+        w.Clear();
+        w.Byte((byte)NetMessage.Welcome);
+        w.UShort(Version);
+        w.UInt(seed);
+        w.Byte(GuestPeer);
+    }
+
+    /// <summary>Schreibt die letzten bis zu <see cref="InputRedundancy"/> Pakete, ältestes zuerst.</summary>
+    public static void WriteInputs(ByteWriter w, ReadOnlySpan<PlayerInputPacket> newestLast)
+    {
+        w.Clear();
+        w.Byte((byte)NetMessage.Inputs);
+        int n = Math.Min(newestLast.Length, InputRedundancy);
+        w.Byte((byte)n);
+        Span<byte> buf = stackalloc byte[PlayerInputPacket.SerializedSize];
+        foreach (var p in newestLast[^n..])
+        {
+            p.WriteTo(buf);
+            w.Bytes(buf);
+        }
+    }
+
+    public static int ReadInputs(scoped ref ByteReader r, Span<PlayerInputPacket> into)
+    {
+        int n = r.Byte();
+        if (n > into.Length) throw new FormatException("Zu viele Eingaben");
+        for (int i = 0; i < n; i++) into[i] = PlayerInputPacket.ReadFrom(r.Bytes(PlayerInputPacket.SerializedSize));
+        return n;
+    }
+}
+
+/// <summary>
+/// Fahrzeug-Zustand für Snapshot und Vorhersage. Höhe und Vertikaltempo laufen mit, weil Katapult und Dachsprung
+/// das Fahrzeug in die Luft bringen.
+/// </summary>
+public struct VehicleNetState
+{
+    public Vector3 Position;
+    public Vector2 Velocity;
+    public float VerticalVelocity;
+    public float Heading;
+    public float DriftTime;
+    public float TurboTimeLeft;
+    public float BoostTimer;
+    public float BoostMultiplier;
+    public bool Drifting;
+    public bool Airborne;
+    /// <summary>Dachsprung: Zustand (RoofJumpState als Byte), Fortschritt und Abklingzeit.</summary>
+    public byte RoofJumpState;
+    public byte RoofJumpRequester;
+    public float RoofJumpTime;
+    public float RoofJumpCooldown;
+    /// <summary>Zielpunkt des Schützen (Turm und Zielring beim Partner).</summary>
+    public Vector2 Aim;
+
+    public readonly void Write(ByteWriter w)
+    {
+        w.Float(Position.X); w.Float(Position.Y); w.Float(Position.Z);
+        w.Vec2(Velocity);
+        w.Half(VerticalVelocity);
+        w.Float(Heading);
+        w.Half(DriftTime);
+        w.Half(TurboTimeLeft);
+        w.Half(BoostTimer);
+        w.Half(BoostMultiplier);
+        w.Byte((byte)((Drifting ? 1 : 0) | (Airborne ? 2 : 0)));
+        w.Byte(RoofJumpState);
+        w.Byte(RoofJumpRequester);
+        w.Half(RoofJumpTime);
+        w.Half(RoofJumpCooldown);
+        w.Pos(Aim);
+    }
+
+    public static VehicleNetState From(Vector3 position, float verticalVelocity, in Vehicle.ArcadeDriveModel.State m) => new()
+    {
+        Position = position,
+        VerticalVelocity = verticalVelocity,
+        Heading = m.Heading,
+        Velocity = m.Velocity,
+        Drifting = m.Drifting,
+        DriftTime = m.DriftTime,
+        TurboTimeLeft = m.TurboTimeLeft,
+        BoostTimer = m.BoostTimer,
+        BoostMultiplier = m.BoostMultiplier,
+    };
+
+    public readonly Vehicle.ArcadeDriveModel.State ModelState =>
+        new(Heading, Velocity, Drifting, DriftTime, TurboTimeLeft, BoostTimer, BoostMultiplier);
+
+    public static VehicleNetState Read(ref ByteReader r)
+    {
+        var s = new VehicleNetState
+        {
+            Position = new Vector3(r.Float(), r.Float(), r.Float()),
+            Velocity = r.Vec2(),
+            VerticalVelocity = r.Half(),
+            Heading = r.Float(),
+            DriftTime = r.Half(),
+            TurboTimeLeft = r.Half(),
+            BoostTimer = r.Half(),
+            BoostMultiplier = r.Half(),
+        };
+        byte f = r.Byte();
+        s.Drifting = (f & 1) != 0;
+        s.Airborne = (f & 2) != 0;
+        s.RoofJumpState = r.Byte();
+        s.RoofJumpRequester = r.Byte();
+        s.RoofJumpTime = r.Half();
+        s.RoofJumpCooldown = r.Half();
+        s.Aim = r.Pos();
+        return s;
+    }
+}

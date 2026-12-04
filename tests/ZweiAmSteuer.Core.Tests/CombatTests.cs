@@ -95,14 +95,24 @@ public class CombatTests
     }
 
     [Fact]
-    public void Rammen_toetet_Kleingegner_und_zaehlt_Treffer()
+    public void Rammen_toetet_Kleingegner_nur_im_Drift_oder_Turbo()
     {
         var w = new CombatWorld { SpawningEnabled = false };
         w.Enemies.Spawn(new Vector2(0f, -2.5f));
-        var v = new VehicleSnapshot(Vector2.Zero, 0f, new Vector2(0f, -16f), 2.2f, false, false, false, 1f);
-        w.Tick(v, Vector2.Zero, false, Dt);
+        var normal = new VehicleSnapshot(Vector2.Zero, 0f, new Vector2(0f, -16f), 2.2f, false, false, false, 1f);
+        w.Tick(normal, Vector2.Zero, false, Dt);
         Assert.Equal(1, w.RamHitsThisTick);
-        Assert.Equal(1, w.Resources.Kills);
+        Assert.Equal(0, w.Resources.Kills);
+
+        // Derselbe Gegner wird nicht jeden Tick erneut getroffen.
+        w.Tick(normal, Vector2.Zero, false, Dt);
+        Assert.Equal(0, w.RamHitsThisTick);
+
+        var w2 = new CombatWorld { SpawningEnabled = false };
+        w2.Enemies.Spawn(new Vector2(0f, -2.5f));
+        var drift = normal with { Drifting = true };
+        w2.Tick(drift, Vector2.Zero, false, Dt);
+        Assert.Equal(1, w2.Resources.Kills);
     }
 
     [Fact]
@@ -159,7 +169,7 @@ public class CombatTests
         var r = new RunResources();
         int levels = 0;
         r.LevelUp += _ => levels++;
-        r.AddXp(10 + 18);
+        r.AddXp(15 + 28); // Kurve 15, 28, 43, …
         Assert.Equal(3, r.Level);
         Assert.Equal(2, levels);
     }

@@ -8,6 +8,8 @@ public enum ProjectileKind : byte
 {
     SoftServe,
     Sprinkle,
+    /// <summary>Gerammter Sonnenschirm fliegt als Speer (GDD 10.2) und trifft alles im Umkreis des Einschlags.</summary>
+    Umbrella,
 }
 
 public struct Projectile
@@ -18,6 +20,7 @@ public struct Projectile
     public float Damage;
     public float Radius;
     public ProjectileKind Kind;
+    public IceFlavor Flavor;
 }
 
 /// <summary>Projektil-Pool mit fester Größe 600 (GDD 15.1, keine GC-Spitzen).</summary>
@@ -25,6 +28,7 @@ public sealed class ProjectilePool
 {
     public const int Capacity = 600;
     public const float SoftServeSlowSeconds = 1.5f;
+    public const float UmbrellaSplash = 2.6f;
 
     private readonly Projectile[] _items = new Projectile[Capacity];
     private readonly List<int> _hits = new(32);
@@ -40,7 +44,8 @@ public sealed class ProjectilePool
     }
 
     /// <summary>Bewegt Projektile und trifft Gegner (Gitter muss aktuell sein). Gibt die Anzahl Treffer zurück.</summary>
-    public int Update(EnemyField enemies, float dt, float damageMultiplier = 1f)
+    public int Update(EnemyField enemies, float dt, float damageMultiplier = 1f, float slowSeconds = SoftServeSlowSeconds, float freezeSeconds = 0f,
+        CustomerField? customers = null, Action<int, IceFlavor>? serve = null)
     {
         int hitCount = 0;
         for (int i = Count - 1; i >= 0; i--)
@@ -49,15 +54,41 @@ public sealed class ProjectilePool
             p.Pos += p.Vel * dt;
             p.Life -= dt;
             bool remove = p.Life <= 0f;
+            if (!remove && customers != null && p.Kind == ProjectileKind.SoftServe)
+            {
+                int c = customers.HitTest(p.Pos, p.Radius);
+                if (c >= 0)
+                {
+                    serve?.Invoke(c, p.Flavor);
+                    remove = true;
+                }
+            }
             if (!remove)
             {
                 enemies.QueryRadius(p.Pos, p.Radius, _hits);
-                if (_hits.Count > 0)
+                if (_hits.Count > 0 && p.Kind == ProjectileKind.Umbrella)
+                {
+                    enemies.QueryRadius(p.Pos, UmbrellaSplash, _hits);
+                    var dir = Vector2.Normalize(p.Vel);
+                    foreach (int e in _hits)
+                    {
+                        enemies.DamageFrom(e, p.Damage, DamageSource.Prop, p.Pos - dir * 3f);
+                        if (!enemies[e].Boss) enemies[e].Knock += dir * 8f;
+                    }
+                    hitCount += _hits.Count;
+                    remove = true;
+                }
+                else if (_hits.Count > 0)
                 {
                     int target = _hits[0];
-                    enemies.Damage(target, p.Damage * damageMultiplier);
-                    if (p.Kind == ProjectileKind.SoftServe) enemies[target].SlowTimer = SoftServeSlowSeconds;
-                    enemies[target].Knock += Vector2.Normalize(p.Vel) * (p.Kind == ProjectileKind.SoftServe ? 2f : 1f);
+                    enemies.DamageFrom(target, p.Damage * damageMultiplier * IceFlavors.Multiplier(p.Flavor, enemies[target].Cap), p.Kind == ProjectileKind.SoftServe ? DamageSource.SoftServe : DamageSource.Sprinkle,
+                        p.Pos - Vector2.Normalize(p.Vel) * 3f);
+                    if (p.Kind == ProjectileKind.SoftServe)
+                    {
+                        enemies[target].SlowTimer = slowSeconds;
+                        if (freezeSeconds > 0f && !enemies[target].Inspector && !enemies[target].Boss) enemies[target].FrozenTimer = freezeSeconds;
+                    }
+                    if (!enemies[target].Boss) enemies[target].Knock += Vector2.Normalize(p.Vel) * (p.Kind == ProjectileKind.SoftServe ? 2f : 1f);
                     hitCount++;
                     remove = true;
                 }
@@ -68,4 +99,17 @@ public sealed class ProjectilePool
     }
 
     public void Clear() => Count = 0;
+
+    /// <summary>Gast: Projektile zwischen zwei Snapshots weiterfliegen lassen (ohne Treffer).</summary>
+    public void AdvanceReplica(float dt)
+    {
+        for (int i = 0; i < Count; i++) _items[i].Pos += _items[i].Vel * dt;
+    }
+
+    /// <summary>Gast: Projektile aus einem Host-Snapshot übernehmen (nur zur Anzeige).</summary>
+    public void LoadReplica(ReadOnlySpan<Projectile> shots)
+    {
+        Count = Math.Min(shots.Length, Capacity);
+        shots[..Count].CopyTo(_items);
+    }
 }

@@ -2,6 +2,7 @@ using System;
 using Godot;
 using ZweiAmSteuer.Core.Combat;
 using ZweiAmSteuer.Vehicle;
+using ZweiAmSteuer.UI;
 using ZweiAmSteuer.World;
 using CVec2 = System.Numerics.Vector2;
 
@@ -19,6 +20,9 @@ public partial class HookSystem : Node3D
     public const float ThrowSpeed = 20f;
 
     private enum HeldKind { None, Barrel, Enemy }
+
+    /// <summary>Duo-Karte Greifhaken-Katapult: herangezogene/geschleuderte Objekte explodieren größer.</summary>
+    private float BlastScale => _combat.Stats[ZweiAmSteuer.Core.Stats.StatId.HookBlastRadius];
 
     private readonly HookController _hook = new();
     private VehicleController _vehicle = null!;
@@ -45,6 +49,10 @@ public partial class HookSystem : Node3D
     /// <summary>Explosion zum Anzeigen: Mitte und Radius.</summary>
     public event Action<Vector3, float>? Exploded;
     public event Action<string>? Message;
+    /// <summary>Ein geschleudertes Fass ist gelandet und explodiert (Hof-Schalter, Aufgabe 3.12).</summary>
+    public event Action<Vector3>? BarrelLanded;
+    /// <summary>Optional: Flugobjekt trifft hier etwas und landet sofort (z. B. der Hof-Schalter).</summary>
+    public Func<Vector3, bool>? FlyingHit { get; set; }
 
     public HookController Controller => _hook;
     public int Vacuums { get; private set; }
@@ -137,6 +145,11 @@ public partial class HookSystem : Node3D
                 barrel.TakeByHook();
                 _heldKind = HeldKind.Barrel;
                 _heldVisual = MakeBarrelVisual();
+                break;
+            case HookTargetKind.Enemy when _combat.Enemies[enemyIndex].Boss:
+                // Boss ist zu schwer: der Haken dreht die Krabbe auf den Rücken (GDD 10.3).
+                if (_combat.FlipBoss(enemyIndex)) Message?.Invoke(Loc.T("BOSS_FLIPPED"));
+                _hook.Cancel();
                 break;
             case HookTargetKind.Enemy:
                 var e = _combat.Enemies.Take(enemyIndex);
@@ -241,19 +254,23 @@ public partial class HookSystem : Node3D
         _flying.Rotation += new Vector3(8f, 3f, 0f) * dt;
         Vector3 p = _flying.GlobalPosition;
         bool hitEnemy = _combat.NearestEnemy(new CVec2(p.X, p.Z), 1.2f) >= 0 && p.Y < 2.5f;
-        if (!hitEnemy && p.Y > 0.4f && _flyTime < 2f) return;
+        bool hitThing = FlyingHit?.Invoke(p) ?? false;
+        if (!hitEnemy && !hitThing && p.Y > 0.4f && _flyTime < 2f) return;
 
         if (_flyingKind == HeldKind.Barrel)
         {
-            _combat.Explode(new CVec2(p.X, p.Z), 4.5f, 40f, 16f);
-            Exploded?.Invoke(p, 4.5f);
+            float br = 4.5f * BlastScale;
+            _combat.Explode(new CVec2(p.X, p.Z), br, 40f, 16f);
+            Exploded?.Invoke(p, br);
+            BarrelLanded?.Invoke(p);
         }
         else
         {
             // Abrissbirne: der geschleuderte Gegner schadet seiner Umgebung und stirbt selbst.
-            _combat.Explode(new CVec2(p.X, p.Z), 2.8f, 25f, 12f);
-            _combat.OnEnemyDied(new EnemyDeath(new CVec2(p.X, p.Z), _flyingElite));
-            Exploded?.Invoke(p, 2.8f);
+            float er = 2.8f * BlastScale;
+            _combat.Explode(new CVec2(p.X, p.Z), er, 25f, 12f, DamageSource.Hook);
+            _combat.OnEnemyDied(new EnemyDeath(new CVec2(p.X, p.Z), _flyingElite, DamageSource.Hook));
+            Exploded?.Invoke(p, er);
         }
         _combat.FlushDeaths();
         _flying.QueueFree();
@@ -267,9 +284,10 @@ public partial class HookSystem : Node3D
         if (_combat.RamHitsThisTick <= 0) return;
         // Detonation beim Ramm-Treffer: doppelter Flächenschaden, kein Selbstschaden (GDD 6).
         Vector3 p = _vehicle.BumperPosition;
-        _combat.Explode(new CVec2(p.X, p.Z), 6.5f, 80f, 22f);
+        float r = 6.5f * BlastScale;
+        _combat.Explode(new CVec2(p.X, p.Z), r, 80f, 22f);
         _combat.FlushDeaths();
-        Exploded?.Invoke(p, 6.5f);
+        Exploded?.Invoke(p, r);
         _hook.BumperDetonated();
         _bumperVisual.QueueFree();
         _bumperVisual = null;
@@ -292,6 +310,96 @@ public partial class HookSystem : Node3D
         _rope.GlobalPosition = start + d / 2f;
         _rope.LookAt(end.Value, Mathf.Abs(d.Normalized().Dot(Vector3.Up)) > 0.95f ? Vector3.Right : Vector3.Up);
         _rope.Scale = new Vector3(1f, 1f, len);
+    }
+
+    // ---------- Netz: Anzeige für den Gast ----------
+
+    /// <summary>Was der Gast vom Greifhaken sehen soll (der Host rechnet ihn).</summary>
+    public readonly record struct View(byte Flags, Vector3 RopeEnd, Vector3 Held, Vector3 Flying, Vector3 Lock)
+    {
+        public const byte Rope = 1, HeldObj = 2, FlyingObj = 4, Bumper = 8, LockOn = 16;
+
+        public void Write(ZweiAmSteuer.Core.Net.ByteWriter w)
+        {
+            w.Byte(Flags);
+            if ((Flags & Rope) != 0) WriteV(w, RopeEnd);
+            if ((Flags & (HeldObj | Bumper)) != 0) WriteV(w, Held);
+            if ((Flags & FlyingObj) != 0) WriteV(w, Flying);
+            if ((Flags & LockOn) != 0) WriteV(w, Lock);
+        }
+
+        public static View Read(ref ZweiAmSteuer.Core.Net.ByteReader r)
+        {
+            byte f = r.Byte();
+            Vector3 rope = default, held = default, fly = default, lockPos = default;
+            if ((f & Rope) != 0) rope = ReadV(ref r);
+            if ((f & (HeldObj | Bumper)) != 0) held = ReadV(ref r);
+            if ((f & FlyingObj) != 0) fly = ReadV(ref r);
+            if ((f & LockOn) != 0) lockPos = ReadV(ref r);
+            return new View(f, rope, held, fly, lockPos);
+        }
+
+        private static void WriteV(ZweiAmSteuer.Core.Net.ByteWriter w, Vector3 v)
+        {
+            w.Pos(new CVec2(v.X, v.Z));
+            w.Half(v.Y);
+        }
+
+        private static Vector3 ReadV(ref ZweiAmSteuer.Core.Net.ByteReader r)
+        {
+            var p = r.Pos();
+            return new Vector3(p.X, r.Half(), p.Y);
+        }
+    }
+
+    public View CaptureView()
+    {
+        byte f = 0;
+        Vector3 rope = default, held = default, fly = default, lockPos = default;
+        if (_rope.Visible) { f |= View.Rope; rope = RopeEndPosition(); }
+        if (_heldVisual != null) { f |= View.HeldObj; held = _heldPos; }
+        else if (_bumperVisual != null) { f |= View.Bumper; held = _bumperVisual.GlobalPosition; }
+        if (_flying != null) { f |= View.FlyingObj; fly = _flying.GlobalPosition; }
+        if (_lockMarker.Visible) { f |= View.LockOn; lockPos = _lockMarker.GlobalPosition; }
+        return new View(f, rope, held, fly, lockPos);
+    }
+
+    private Vector3 RopeEndPosition() => _hook.State switch
+    {
+        HookState.Swinging when _anchor != null && IsInstanceValid(_anchor) => _anchor.GlobalPosition + Vector3.Up * 0.8f,
+        _ => _heldPos,
+    };
+
+    private MeshInstance3D? _ghostHeld, _ghostFlying;
+
+    /// <summary>Gast: Greifhaken nur anzeigen (Seil, gepacktes und fliegendes Objekt, Soft-Lock-Ring).</summary>
+    public void ShowView(in View v)
+    {
+        _ghostHeld ??= MakeGhost();
+        _ghostFlying ??= MakeGhost();
+        _ghostHeld.Visible = (v.Flags & (View.HeldObj | View.Bumper)) != 0;
+        if (_ghostHeld.Visible) _ghostHeld.GlobalPosition = (v.Flags & View.Bumper) != 0 ? _vehicle.BumperPosition : v.Held;
+        _ghostFlying.Visible = (v.Flags & View.FlyingObj) != 0;
+        if (_ghostFlying.Visible) _ghostFlying.GlobalPosition = v.Flying;
+        _lockMarker.Visible = (v.Flags & View.LockOn) != 0;
+        if (_lockMarker.Visible) _lockMarker.GlobalPosition = v.Lock;
+        _rope.Visible = (v.Flags & View.Rope) != 0;
+        if (!_rope.Visible) return;
+        Vector3 start = _vehicle.MagnetPosition;
+        Vector3 d = v.RopeEnd - start;
+        float len = d.Length();
+        if (len < 0.1f) { _rope.Visible = false; return; }
+        _rope.GlobalPosition = start + d / 2f;
+        _rope.LookAt(v.RopeEnd, Mathf.Abs(d.Normalized().Dot(Vector3.Up)) > 0.95f ? Vector3.Right : Vector3.Up);
+        _rope.Scale = new Vector3(1f, 1f, len);
+    }
+
+    private MeshInstance3D MakeGhost()
+    {
+        var m = Greybox.Cylinder(0.5f, 1.3f, new Color(0.85f, 0.15f, 0.15f));
+        m.Visible = false;
+        AddChild(m);
+        return m;
     }
 
     /// <summary>Fass vom Rammen oder einer Druckwelle gezündet.</summary>

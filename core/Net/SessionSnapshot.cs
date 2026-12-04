@@ -1,0 +1,313 @@
+using System;
+using System.Collections.Generic;
+using System.Numerics;
+using ZweiAmSteuer.Core.Cards;
+using ZweiAmSteuer.Core.Combat;
+using ZweiAmSteuer.Core.Input;
+using ZweiAmSteuer.Core.Run;
+
+namespace ZweiAmSteuer.Core.Net;
+
+/// <summary>Alles, was der Gast pro Snapshot vom Host übernimmt (außer Fahrzeug, das liefert <see cref="VehicleNetState"/>).</summary>
+public sealed class SessionParts
+{
+    public required SeatAssignment Seats { get; init; }
+    public required CombatWorld Combat { get; init; }
+    public required RunDirector Director { get; init; }
+    public required CardDraft Draft { get; init; }
+    public required SpecialSlot Special { get; init; }
+    public required CardPool Pool { get; init; }
+    /// <summary>Chefin und Blame-Tracker (optional, damit ältere Tests ohne auskommen).</summary>
+    public ChefRadio Chef { get; init; } = new();
+}
+
+/// <summary>
+/// Snapshot Host → Gast (30 Hz, GDD 15.2). Der Host ist autoritativ; der Gast zeigt nur an (außer dem Fahrzeug,
+/// wenn er selbst fährt, siehe <see cref="PredictionCorrector"/>). Positionen auf 1 cm quantisiert, Drops nur im
+/// Umkreis des Fahrzeugs. Typisch 2–4 KB pro Snapshot.
+/// </summary>
+public static class SessionSnapshot
+{
+    /// <summary>Drops weiter weg sind nicht im Bild und gehen nicht mit.</summary>
+    public const float DropCullRadius = 70f;
+
+    public static void Write(ByteWriter w, uint hostTick, uint ackGuestTick, int hostRepeats, in VehicleNetState vehicle, SessionParts s)
+    {
+        w.Clear();
+        w.Byte((byte)NetMessage.Snapshot);
+        w.UInt(hostTick);
+        w.UInt(ackGuestTick);
+        w.Byte((byte)Math.Min(hostRepeats, 255));
+        vehicle.Write(w);
+        w.Byte((byte)s.Seats.DriverPeer);
+        w.Byte((byte)s.Seats.GunnerPeer);
+
+        var r = s.Combat.Resources;
+        w.Half(r.Hp);
+        w.Half(r.MaxHp);
+        w.Half(r.Fuel);
+        w.UShort((ushort)Math.Min(r.Xp, ushort.MaxValue));
+        w.Byte((byte)Math.Min(r.Level, 255));
+        w.UShort((ushort)Math.Min(r.Kills, ushort.MaxValue));
+        w.Half(s.Combat.InvulnerableTime);
+
+        s.Director.Write(w);
+        s.Draft.Write(w);
+        s.Special.Write(w);
+        w.Byte((byte)s.Pool.Count);
+        for (int i = 0; i < s.Pool.Count; i++) w.Byte((byte)s.Pool.TakenCount(i));
+
+        s.Combat.Report.Write(w);
+        s.Chef.Write(w);
+        WriteCombat(w, s.Combat, new Vector2(vehicle.Position.X, vehicle.Position.Z));
+    }
+
+    private static void WriteCombat(ByteWriter w, CombatWorld c, Vector2 center)
+    {
+        w.Half(c.WheelAngle);
+        w.Byte((byte)(c.MortarCharge * 255f));
+        w.Byte((byte)(c.Heat * 255f));
+        w.Byte((byte)((c.Overheated ? 1 : 0) | (c.Jammed ? 2 : 0) | (c.HotStreak > 0f ? 4 : 0)));
+        w.Byte((byte)c.Flavor);
+        w.Byte((byte)c.SoftServeShots);
+        w.Byte((byte)c.TotalRamHits);
+        var customers = c.Customers.Items;
+        w.Byte((byte)customers.Length);
+        foreach (ref readonly var k in customers)
+        {
+            w.Pos(k.Pos);
+            w.Byte((byte)((byte)k.Wants | (byte)k.State << 4));
+            w.Byte((byte)Math.Clamp(k.Patience / Math.Max(1f, k.MaxPatience) * 255f, 0f, 255f));
+            w.Byte(k.Id);
+        }
+        var enemies = c.Enemies.Items;
+        w.UShort((ushort)enemies.Length);
+        foreach (ref readonly var e in enemies)
+        {
+            w.UShort(e.Id);
+            w.Pos(e.Pos);
+            w.Byte((byte)((e.Elite ? 1 : 0) | (e.Inspector ? 2 : 0) | (e.SlowTimer > 0f ? 4 : 0) | (e.HitFlash > 0f ? 8 : 0)
+                | (e.FrozenTimer > 0f ? 16 : 0) | (e.StunTimer > 0f ? 32 : 0) | (e.Boss ? 64 : 0) | (e.FlipTimer > 0f ? 128 : 0)));
+            w.Byte((byte)Math.Clamp(e.Hp / Math.Max(1f, e.MaxHp) * 255f, 0f, 255f));
+            w.Byte((byte)e.Cap);
+            if (e.Boss)
+            {
+                w.Half(e.Heading);
+                w.UShort((ushort)Math.Min(e.MaxHp, ushort.MaxValue));
+            }
+        }
+
+        var shots = c.Projectiles.Items;
+        w.UShort((ushort)shots.Length);
+        foreach (ref readonly var p in shots)
+        {
+            w.Pos(p.Pos);
+            w.Half(p.Vel.X);
+            w.Half(p.Vel.Y);
+            w.Byte((byte)((byte)p.Kind | (byte)p.Flavor << 4));
+        }
+
+        var drops = c.Drops.Items;
+        int countPos = w.Length;
+        w.UShort(0);
+        int n = 0;
+        float r2 = DropCullRadius * DropCullRadius;
+        foreach (ref readonly var d in drops)
+        {
+            if (Vector2.DistanceSquared(d.Pos, center) > r2) continue;
+            w.Pos(d.Pos);
+            w.Byte((byte)d.Kind);
+            n++;
+        }
+        w.PatchUShort(countPos, (ushort)n);
+
+        countPos = w.Length;
+        w.UShort(0);
+        n = 0;
+        foreach (ref readonly var h in c.Hazards.Items)
+        {
+            if (Vector2.DistanceSquared(h.Pos, center) > r2) continue;
+            w.Pos(h.Pos);
+            w.Byte((byte)Math.Clamp(h.Radius * 20f, 0f, 255f));
+            w.Byte((byte)((byte)h.Kind | (h.Life < 0.5f ? 0x80 : 0)));
+            n++;
+        }
+        w.PatchUShort(countPos, (ushort)n);
+    }
+
+    public readonly record struct Header(uint HostTick, uint AckGuestTick, int HostRepeats);
+
+    /// <summary>Gast: Snapshot einlesen und in die Anzeige-Objekte übernehmen.</summary>
+    public static Header Read(ReadOnlySpan<byte> message, out VehicleNetState vehicle, SessionParts s, CombatReplica replica) =>
+        Read(message, out vehicle, s, replica, out _);
+
+    /// <param name="extraOffset">Ab hier stehen Zusatzdaten, die das Spiel selbst angehängt hat (z. B. Greifhaken-Anzeige).</param>
+    public static Header Read(ReadOnlySpan<byte> message, out VehicleNetState vehicle, SessionParts s, CombatReplica replica, out int extraOffset)
+    {
+        var r = new ByteReader(message);
+        if ((NetMessage)r.Byte() != NetMessage.Snapshot) throw new FormatException("Kein Snapshot");
+        var header = new Header(r.UInt(), r.UInt(), r.Byte());
+        vehicle = VehicleNetState.Read(ref r);
+        int driver = r.Byte(), gunner = r.Byte();
+        if (driver != s.Seats.DriverPeer || gunner != s.Seats.GunnerPeer) s.Seats.Set(driver, gunner);
+
+        float hp = r.Half(), maxHp = r.Half(), fuel = r.Half();
+        int xp = r.UShort(), level = r.Byte(), kills = r.UShort();
+        s.Combat.Resources.LoadReplica(hp, maxHp, fuel, xp, level, kills);
+        s.Combat.InvulnerableTime = r.Half();
+
+        s.Director.Read(ref r);
+        s.Draft.Read(ref r);
+        s.Special.Read(ref r);
+        int cards = r.Byte();
+        for (int i = 0; i < cards; i++)
+        {
+            int taken = r.Byte();
+            if (i >= s.Pool.Count) continue;
+            // Werte-Karten auch beim Gast anwenden, damit z. B. die Zahl der Waffelräder stimmt.
+            while (s.Pool.TakenCount(i) < taken) s.Pool.Take(i, s.Combat.Stats);
+        }
+
+        s.Combat.Report.Read(ref r);
+        s.Chef.Read(ref r);
+        replica.Apply(ref r, s.Combat, header.HostTick);
+        extraOffset = message.Length - r.Remaining;
+        return header;
+    }
+}
+
+/// <summary>
+/// Gast-Seite der Kampf-Anzeige: übernimmt Gegner, Projektile und Drops aus Snapshots und glättet zwischen zwei
+/// Snapshots (Gegner per Interpolation über ihre <see cref="Enemy.Id"/>, Projektile per Fortschreiben).
+/// </summary>
+public sealed class CombatReplica
+{
+    private readonly Enemy[] _enemies = new Enemy[EnemyField.Capacity];
+    private readonly Vector2[] _target = new Vector2[EnemyField.Capacity];
+    private readonly Vector2[] _from = new Vector2[EnemyField.Capacity];
+    private readonly Projectile[] _shots = new Projectile[ProjectilePool.Capacity];
+    private readonly Drop[] _drops = new Drop[DropField.Capacity];
+    private readonly Hazard[] _hazards = new Hazard[HazardField.Capacity];
+    private readonly Customer[] _customers = new Customer[CustomerField.Capacity];
+    private readonly Dictionary<ushort, Vector2> _previous = new(EnemyField.Capacity);
+    private float _sinceSnapshot;
+
+    /// <summary>Host-Tick, den der Gast gerade sieht (geht als ViewTick zurück, für den Rewind).</summary>
+    public uint ViewTick { get; private set; }
+    private uint _snapshotTick;
+
+    public void Apply(ref ByteReader r, CombatWorld w, uint hostTick)
+    {
+        w.SetReplicaWheelAngle(r.Half());
+        w.SetReplicaMortar(r.Byte() / 255f);
+        float heat = r.Byte() / 255f;
+        byte hf = r.Byte();
+        w.SetReplicaHeat(heat, (hf & 1) != 0, (hf & 2) != 0, (hf & 4) != 0);
+        w.Flavor = (IceFlavor)r.Byte();
+        w.SetReplicaCounters(r.Byte(), r.Byte());
+        int customers = r.Byte();
+        for (int i = 0; i < customers; i++)
+        {
+            var pos = r.Pos();
+            byte kb = r.Byte();
+            float patience = r.Byte() / 255f * CustomerField.Patience;
+            byte id = r.Byte();
+            if (i < _customers.Length)
+                _customers[i] = new Customer { Pos = pos, Wants = (IceFlavor)(kb & 0x0F), State = (CustomerState)(kb >> 4), Patience = patience, MaxPatience = CustomerField.Patience, Id = id };
+        }
+        w.Customers.LoadReplica(_customers.AsSpan(0, Math.Min(customers, _customers.Length)));
+
+        // Bisherige Anzeige-Positionen merken, damit neue Ziele weich angefahren werden.
+        _previous.Clear();
+        foreach (ref readonly var e in w.Enemies.Items) _previous[e.Id] = e.Pos;
+
+        int n = r.UShort();
+        for (int i = 0; i < n; i++)
+        {
+            ushort id = r.UShort();
+            var pos = r.Pos();
+            byte flags = r.Byte();
+            float hpFrac = r.Byte() / 255f;
+            var cap = (IceFlavor)r.Byte();
+            bool elite = (flags & 1) != 0, inspector = (flags & 2) != 0, boss = (flags & 64) != 0;
+            float heading = 0f;
+            float maxHp = inspector ? 900f : elite ? 120f : 20f;
+            if (boss)
+            {
+                heading = r.Half();
+                maxHp = r.UShort();
+            }
+            if (i >= _enemies.Length) continue;
+            _enemies[i] = new Enemy
+            {
+                Id = id,
+                Pos = pos,
+                Elite = elite,
+                Inspector = inspector,
+                SlowTimer = (flags & 4) != 0 ? 0.1f : 0f,
+                HitFlash = (flags & 8) != 0 ? 0.05f : 0f,
+                FrozenTimer = (flags & 16) != 0 ? 0.1f : 0f,
+                StunTimer = (flags & 32) != 0 ? 0.1f : 0f,
+                Boss = boss,
+                Heading = heading,
+                FlipTimer = (flags & 128) != 0 ? 0.1f : 0f,
+                MaxHp = maxHp,
+                Cap = cap,
+                Hp = Math.Max(0.01f, hpFrac * maxHp),
+                Radius = boss ? EnemyField.BossRadius : inspector ? 1.3f : elite ? 0.8f : 0.45f,
+            };
+            _target[i] = pos;
+            _from[i] = _previous.TryGetValue(id, out var prev) && Vector2.DistanceSquared(prev, pos) < 25f ? prev : pos;
+        }
+        n = Math.Min(n, _enemies.Length);
+        for (int i = 0; i < n; i++) _enemies[i].Pos = _from[i];
+        w.Enemies.LoadReplica(_enemies.AsSpan(0, n));
+
+        int shots = r.UShort();
+        for (int i = 0; i < shots; i++)
+        {
+            var pos = r.Pos();
+            var vel = new Vector2(r.Half(), r.Half());
+            byte kb = r.Byte();
+            if (i < _shots.Length) _shots[i] = new Projectile { Pos = pos, Vel = vel, Kind = (ProjectileKind)(kb & 0x0F), Flavor = (IceFlavor)(kb >> 4), Life = 1f };
+        }
+        w.Projectiles.LoadReplica(_shots.AsSpan(0, Math.Min(shots, _shots.Length)));
+
+        int drops = r.UShort();
+        for (int i = 0; i < drops; i++)
+        {
+            var pos = r.Pos();
+            var kind = (DropKind)r.Byte();
+            if (i < _drops.Length) _drops[i] = new Drop { Pos = pos, Kind = kind };
+        }
+        w.Drops.LoadReplica(_drops.AsSpan(0, Math.Min(drops, _drops.Length)));
+
+        int hazards = r.UShort();
+        for (int i = 0; i < hazards; i++)
+        {
+            var pos = r.Pos();
+            float radius = r.Byte() / 20f;
+            byte kb = r.Byte();
+            if (i < _hazards.Length)
+                _hazards[i] = new Hazard { Pos = pos, Radius = radius, Kind = (HazardKind)(kb & 0x7F), Life = (kb & 0x80) != 0 ? 0.3f : 1f };
+        }
+        w.Hazards.LoadReplica(_hazards.AsSpan(0, Math.Min(hazards, _hazards.Length)));
+
+        _snapshotTick = hostTick;
+        _sinceSnapshot = 0f;
+        ViewTick = hostTick;
+    }
+
+    /// <summary>Pro Gast-Tick: Gegner zwischen alter und neuer Position gleiten lassen, Projektile fortschreiben.</summary>
+    public void Advance(CombatWorld w, float dt)
+    {
+        _sinceSnapshot += dt;
+        float interval = Protocol.SnapshotEveryTicks / 60f;
+        float a = Math.Clamp(_sinceSnapshot / interval, 0f, 1f);
+        int n = w.Enemies.Count;
+        for (int i = 0; i < n; i++) w.Enemies[i].Pos = Vector2.Lerp(_from[i], _target[i], a);
+        ViewTick = _snapshotTick + (uint)(a * Protocol.SnapshotEveryTicks) - Protocol.SnapshotEveryTicks;
+        w.Projectiles.AdvanceReplica(dt);
+        w.AdvanceReplicaWheel(dt);
+    }
+}

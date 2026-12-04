@@ -4,8 +4,9 @@ using ZweiAmSteuer.Core.World;
 namespace ZweiAmSteuer.World;
 
 /// <summary>
-/// Baut die Greybox-Strand-Arena (350 × 350 m, GDD 5.4) beim Start aus Code: Boden, Katapult-Zonen
-/// an allen vier Kanten, Props aller drei Kollisionsstufen und explosive Fässer. Fester Seed, damit jede
+/// Baut die Strandpromenade (350 × 350 m, GDD 5.4/10.2, Aufgabe 3.8) beim Start aus Code: Boden mit Promenade,
+/// Strand und flachem Wasser, Katapult-Zonen an allen vier Kanten, Props aller drei Kollisionsstufen,
+/// Schirmreihen, Sandburgen, Sonnencreme- und explosive Fässer. Fester Seed, damit jede
 /// Runde gleich aussieht und der Smoke-Test reproduzierbar bleibt. Rund um den Start bleibt Platz frei.
 /// </summary>
 public partial class ArenaBuilder : Node3D
@@ -15,7 +16,18 @@ public partial class ArenaBuilder : Node3D
 
     private static readonly Color Sand = new(0.87f, 0.79f, 0.56f);
     private static readonly Color FenceWhite = new(0.95f, 0.95f, 0.92f);
-    private static readonly Color Umbrella = new(0.95f, 0.35f, 0.35f);
+    private static readonly Color Umbrella0 = new(0.95f, 0.35f, 0.35f);
+    private static readonly Color[] UmbrellaColors = { new(0.95f, 0.35f, 0.35f), new(0.25f, 0.55f, 0.95f), new(0.98f, 0.85f, 0.2f), new(0.3f, 0.8f, 0.5f) };
+    private static readonly Color[] LoungerColors = { new(0.95f, 0.95f, 0.92f), new(0.4f, 0.7f, 0.95f) };
+    private static readonly Color[] BoothColors = { new(0.62f, 0.45f, 0.3f), new(0.95f, 0.6f, 0.7f), new(0.5f, 0.8f, 0.85f) };
+    private static readonly Color Lantern = new(0.2f, 0.22f, 0.25f);
+    private static readonly Color LanternLight = new(1f, 0.92f, 0.6f);
+    private static readonly Color SunscreenWhite = new(0.97f, 0.97f, 0.95f);
+    private static readonly Color SunscreenOrange = new(1f, 0.55f, 0.1f);
+    private static readonly Color SandCastle = new(0.8f, 0.68f, 0.42f);
+    private static readonly Color WetSand = new(0.72f, 0.63f, 0.43f);
+    private static readonly Color Water = new(0.2f, 0.55f, 0.75f, 0.75f);
+    private static readonly Color Boardwalk = new(0.6f, 0.45f, 0.3f);
     private static readonly Color BinGreen = new(0.3f, 0.6f, 0.35f);
     private static readonly Color Booth = new(0.62f, 0.45f, 0.3f);
     private static readonly Color Hedge = new(0.25f, 0.5f, 0.25f);
@@ -28,6 +40,7 @@ public partial class ArenaBuilder : Node3D
 
     public override void _Ready()
     {
+        Props.Clear();
         var rng = new RandomNumberGenerator { Seed = Seed };
         BuildGround();
         BuildEdges();
@@ -41,6 +54,18 @@ public partial class ArenaBuilder : Node3D
         ground.AddChild(Greybox.Box(new Vector3(size, 1f, size), Sand, new Vector3(0, -0.5f, 0)));
         ground.AddChild(Greybox.BoxShape(new Vector3(size, 1f, size), new Vector3(0, -0.5f, 0)));
         AddChild(ground);
+
+        // Promenade (Holzsteg), nasser Sand und flaches Wasser im Osten (GDD 10.2).
+        float len = ArenaSize + 40f;
+        AddChild(Greybox.Box(new Vector3(BeachLayout.PromenadeHalfWidth * 2f, 0.06f, len), Boardwalk, new Vector3(BeachLayout.PromenadeX, 0.03f, 0)));
+        AddChild(Greybox.Box(new Vector3(12f, 0.03f, len), WetSand, new Vector3(BeachLayout.WaterStartX - 6f, 0.015f, 0)));
+        float waterW = Half + 20f - BeachLayout.WaterStartX;
+        AddChild(new MeshInstance3D
+        {
+            Name = "FlachesWasser",
+            Mesh = new BoxMesh { Size = new Vector3(waterW, 0.05f, len), Material = Greybox.Mat(Water, unshaded: true) },
+            Position = new Vector3(BeachLayout.WaterStartX + waterW / 2f, 0.1f, 0),
+        });
 
         // Raster-Linien alle 25 m, damit man Tempo und Richtung auf dem leeren Sand sieht.
         var lineColor = new Color(0.78f, 0.7f, 0.48f);
@@ -91,13 +116,15 @@ public partial class ArenaBuilder : Node3D
     private void BuildProps(RandomNumberGenerator rng)
     {
         float inner = Half - 18f;
+        BuildPromenade(rng, inner);
+        BuildBeach(rng, inner);
 
-        // Zaunreihen (leicht)
-        for (int i = 0; i < 26; i++)
+        // Windschutz-Zäune quer über den Strand (leicht)
+        for (int i = 0; i < 14; i++)
         {
-            Vector3 start = RandomPos(rng, inner);
+            Vector3 start = BeachPos(rng, inner);
             bool alongX = rng.Randf() < 0.5f;
-            int count = rng.RandiRange(4, 9);
+            int count = rng.RandiRange(4, 8);
             for (int k = 0; k < count; k++)
             {
                 var offset = alongX ? new Vector3(k * 2.1f, 0, 0) : new Vector3(0, 0, k * 2.1f);
@@ -105,37 +132,25 @@ public partial class ArenaBuilder : Node3D
                 Place(BreakableProp.Create(CollisionTier.Light, size, FenceWhite), start + offset);
             }
         }
-        // Sonnenschirme und Mülleimer (leicht)
-        for (int i = 0; i < 70; i++)
-            Place(BreakableProp.Create(CollisionTier.Light, new Vector3(1.4f, 2.4f, 1.4f), Umbrella, cylinder: true), RandomPos(rng, inner));
-        for (int i = 0; i < 50; i++)
-            Place(BreakableProp.Create(CollisionTier.Light, new Vector3(0.8f, 1.1f, 0.8f), BinGreen, cylinder: true), RandomPos(rng, inner));
 
-        // Buden und Hecken (mittel)
-        for (int i = 0; i < 30; i++)
-            Place(BreakableProp.Create(CollisionTier.Medium, new Vector3(4f, 3f, 3f), Booth), RandomPos(rng, inner));
-        for (int i = 0; i < 25; i++)
-        {
-            bool alongX = rng.Randf() < 0.5f;
-            var size = alongX ? new Vector3(8f, 1.6f, 1.5f) : new Vector3(1.5f, 1.6f, 8f);
-            Place(BreakableProp.Create(CollisionTier.Medium, size, Hedge), RandomPos(rng, inner));
-        }
-
-        // Poller-Gruppen und Felsen (schwer, Greifhaken-Anker)
+        // Felsen am Wasser und im flachen Wasser (schwer, Greifhaken-Anker)
         for (int i = 0; i < 18; i++)
         {
-            Vector3 c = RandomPos(rng, inner);
-            for (int k = 0; k < 4; k++)
-                Place(BreakableProp.Create(CollisionTier.Heavy, new Vector3(0.6f, 1.2f, 0.6f), Bollard, cylinder: true), c + new Vector3(k * 3f, 0, 0));
-        }
-        for (int i = 0; i < 20; i++)
-        {
             float s = rng.RandfRange(2.5f, 5f);
-            Place(BreakableProp.Create(CollisionTier.Heavy, new Vector3(s, s * 0.7f, s), Rock), RandomPos(rng, inner));
+            var p = new Vector3(rng.RandfRange(BeachLayout.WaterStartX - 15f, inner), 0, rng.RandfRange(-inner, inner));
+            Place(BreakableProp.Create(CollisionTier.Heavy, new Vector3(s, s * 0.7f, s), Rock), p);
         }
 
+        // Riesen-Sandburgen (mittel): Trinkgeld-Truhen.
+        for (int i = 0; i < 14; i++) Place(Sandcastle(), BeachPos(rng, inner));
+
+        // Sonnencreme-Fässer (leicht): Rutschspur.
+        for (int i = 0; i < 30; i++)
+            Place(BreakableProp.Create(CollisionTier.Light, new Vector3(1.0f, 1.3f, 1.0f), SunscreenWhite, cylinder: true, kind: PropKind.Sunscreen)
+                .With(Greybox.Cylinder(0.52f, 0.25f, SunscreenOrange, new Vector3(0, 1.0f, 0))), BeachPos(rng, inner));
+
         // Explosive Fässer (leicht, Greifhaken-Ziel): zum Schleudern und als Stoßstangen-Bombe (GDD 6).
-        for (int i = 0; i < 60; i++)
+        for (int i = 0; i < 45; i++)
             Place(BreakableProp.Create(CollisionTier.Light, new Vector3(1.0f, 1.3f, 1.0f), BarrelRed, cylinder: true, explosive: true), RandomPos(rng, inner));
         foreach (var p in new[] { new Vector3(8f, 0, -20f), new Vector3(-8f, 0, -24f), new Vector3(10f, 0, -30f) })
             Place(BreakableProp.Create(CollisionTier.Light, new Vector3(1.0f, 1.3f, 1.0f), BarrelRed, cylinder: true, explosive: true), p);
@@ -148,10 +163,97 @@ public partial class ArenaBuilder : Node3D
             Place(BreakableProp.Create(CollisionTier.Heavy, new Vector3(0.6f, 1.2f, 0.6f), Bollard, cylinder: true), new Vector3(-16f, 0, -50f - k * 3f));
     }
 
+    /// <summary>Promenade im Westen: Holzsteg, Buden zu beiden Seiten, Laternen (Anker), Mülleimer, Hecken dahinter.</summary>
+    private void BuildPromenade(RandomNumberGenerator rng, float inner)
+    {
+        float x = BeachLayout.PromenadeX, w = BeachLayout.PromenadeHalfWidth;
+        for (float z = -inner + 6f; z < inner - 6f; z += 16f)
+        {
+            int side = ((int)((z + inner) / 16f)) % 2 == 0 ? -1 : 1;
+            if (rng.Randf() < 0.8f)
+                Place(BreakableProp.Create(CollisionTier.Medium, new Vector3(3f, 3f, 4f), BoothColors[rng.RandiRange(0, BoothColors.Length - 1)]), new Vector3(x + side * (w - 2f), 0, z));
+            Place(BreakableProp.Create(CollisionTier.Heavy, new Vector3(0.35f, 4f, 0.35f), Lantern, cylinder: true)
+                .With(Greybox.Cylinder(0.45f, 0.5f, LanternLight, new Vector3(0, 4.1f, 0))), new Vector3(x - side * w, 0, z + 8f));
+            if (rng.Randf() < 0.6f)
+                Place(BreakableProp.Create(CollisionTier.Light, new Vector3(0.8f, 1.1f, 0.8f), BinGreen, cylinder: true), new Vector3(x + side * 2.5f, 0, z + 4f));
+        }
+        // Hecken hinter der Promenade (mittel)
+        for (float z = -inner + 10f; z < inner - 10f; z += 13f)
+            if (rng.Randf() < 0.7f)
+                Place(BreakableProp.Create(CollisionTier.Medium, new Vector3(1.5f, 1.6f, 8f), Hedge), new Vector3(x - w - 5f, 0, z));
+        // Poller-Gruppen am Übergang zum Strand (schwer, Greifhaken-Anker)
+        for (float z = -inner + 20f; z < inner - 20f; z += 45f)
+            for (int k = 0; k < 4; k++)
+                Place(BreakableProp.Create(CollisionTier.Heavy, new Vector3(0.6f, 1.2f, 0.6f), Bollard, cylinder: true), new Vector3(x + w + 3f, 0, z + k * 3f));
+    }
+
+    /// <summary>Strand zwischen Promenade und Meer: Schirmreihen mit Liegen.</summary>
+    private void BuildBeach(RandomNumberGenerator rng, float inner)
+    {
+        float x0 = BeachLayout.PromenadeX + BeachLayout.PromenadeHalfWidth + 12f, x1 = BeachLayout.WaterStartX - 12f;
+        int row = 0;
+        for (float z = -inner + 12f; z < inner - 8f; z += 26f, row++)
+        {
+            float shift = row % 2 == 0 ? 0f : 6f;
+            for (float x = x0 + shift; x < x1; x += 12f)
+            {
+                if (rng.Randf() > 0.55f) continue;
+                var p = new Vector3(x + rng.RandfRange(-1.5f, 1.5f), 0, z + rng.RandfRange(-2f, 2f));
+                if (BeachLayout.IsReserved(new System.Numerics.Vector2(p.X, p.Z))) continue;
+                var color = UmbrellaColors[rng.RandiRange(0, UmbrellaColors.Length - 1)];
+                Place(Umbrella(color), p);
+                if (rng.Randf() < 0.6f)
+                    Place(BreakableProp.Create(CollisionTier.Light, new Vector3(0.8f, 0.4f, 2f), LoungerColors[rng.RandiRange(0, LoungerColors.Length - 1)]), p + new Vector3(1.8f, 0, 0.6f));
+            }
+        }
+    }
+
+    private static BreakableProp Umbrella(Color color)
+    {
+        // Kollision als Stange (leicht), sichtbar Stange + Schirmdach.
+        var prop = BreakableProp.Create(CollisionTier.Light, new Vector3(0.7f, 2.4f, 0.7f), color, cylinder: true, kind: PropKind.Umbrella);
+        prop.GetChild<MeshInstance3D>(0).Visible = false;
+        prop.AddChild(Greybox.Cylinder(0.06f, 2.3f, FenceWhite, new Vector3(0, 1.15f, 0)));
+        prop.AddChild(Greybox.Cylinder(1.5f, 0.6f, color, new Vector3(0, 2.4f, 0), topRadius: 0.05f));
+        return prop;
+    }
+
+    private static BreakableProp Sandcastle()
+    {
+        var prop = BreakableProp.Create(CollisionTier.Medium, new Vector3(5f, 1.6f, 5f), SandCastle, kind: PropKind.Sandcastle);
+        for (int k = 0; k < 4; k++)
+        {
+            float sx = k % 2 == 0 ? -1.9f : 1.9f, sz = k < 2 ? -1.9f : 1.9f;
+            prop.AddChild(Greybox.Cylinder(0.7f, 1.6f, SandCastle, new Vector3(sx, 2.4f, sz), topRadius: 0.5f));
+        }
+        prop.AddChild(Greybox.Cylinder(1.0f, 2.2f, SandCastle, new Vector3(0, 2.7f, 0), topRadius: 0.2f));
+        prop.AddChild(Greybox.Box(new Vector3(0.05f, 0.5f, 0.7f), Umbrella0, new Vector3(0.1f, 4.0f, 0.3f)));
+        return prop;
+    }
+
+    /// <summary>Alle Props in Aufbau-Reihenfolge; der Index ist die <see cref="BreakableProp.PropId"/>.</summary>
+    public static readonly System.Collections.Generic.List<BreakableProp> Props = new();
+
+    public static BreakableProp? PropById(int id) =>
+        id >= 0 && id < Props.Count && IsInstanceValid(Props[id]) ? Props[id] : null;
+
+    /// <summary>Prop außerhalb der Arena (z. B. im Hof) mit fester Netz-Nummer anmelden. Auf Host und Gast in gleicher Reihenfolge aufrufen.</summary>
+    public static BreakableProp Register(BreakableProp prop)
+    {
+        prop.PropId = Props.Count;
+        Props.Add(prop);
+        return prop;
+    }
+
     private void Place(Node3D node, Vector3 pos)
     {
         AddChild(node);
         node.Position = pos;
+        if (node is BreakableProp prop)
+        {
+            prop.PropId = Props.Count;
+            Props.Add(prop);
+        }
     }
 
     private static Vector3 RandomPos(RandomNumberGenerator rng, float extent)
@@ -159,9 +261,18 @@ public partial class ArenaBuilder : Node3D
         while (true)
         {
             var p = new Vector3(rng.RandfRange(-extent, extent), 0, rng.RandfRange(-extent, extent));
-            bool startArea = p.Length() < 25f;
-            bool testCorridor = Mathf.Abs(p.X) < 30f && p.Z > -120f && p.Z < 25f;
-            if (!startArea && !testCorridor) return p; // Start und Testparcours frei
+            if (!BeachLayout.IsReserved(new System.Numerics.Vector2(p.X, p.Z))) return p; // Start und Testparcours frei
+        }
+    }
+
+    /// <summary>Zufallspunkt auf dem Strand (nicht auf der Promenade, nicht im Wasser).</summary>
+    private static Vector3 BeachPos(RandomNumberGenerator rng, float extent)
+    {
+        float x0 = BeachLayout.PromenadeX + BeachLayout.PromenadeHalfWidth + 6f, x1 = BeachLayout.WaterStartX - 4f;
+        while (true)
+        {
+            var p = new Vector3(rng.RandfRange(x0, x1), 0, rng.RandfRange(-extent, extent));
+            if (!BeachLayout.IsReserved(new System.Numerics.Vector2(p.X, p.Z))) return p;
         }
     }
 }

@@ -1,0 +1,326 @@
+using System.Collections.Generic;
+using Godot;
+using ZweiAmSteuer.Combat;
+using ZweiAmSteuer.Controls;
+using ZweiAmSteuer.Core.Cards;
+using ZweiAmSteuer.Core.Combat;
+using ZweiAmSteuer.Core.Input;
+using ZweiAmSteuer.Core.Net;
+using ZweiAmSteuer.Core.Vehicle;
+using ZweiAmSteuer.Net;
+using ZweiAmSteuer.UI;
+using ZweiAmSteuer.World;
+
+namespace ZweiAmSteuer.Boot;
+
+/// <summary>
+/// Online-Koop (Aufgaben 1.13, 1.14): Host-autoritative Simulation mit Peer-zu-Rolle-Zuordnung, Snapshots mit 30 Hz,
+/// Client-Side Prediction beim Gast (Zurücksetzen und Nachrechnen), 150 ms Rewind-Toleranz für Schüsse und Haken.
+/// </summary>
+public partial class Main
+{
+    // Host
+    private readonly RemoteInputBuffer _remote = new();
+    private readonly LagCompensation _lag = new();
+    private readonly ByteWriter _writer = new(8192);
+    private readonly ByteWriter _events = new(256);
+    private int _eventCount;
+    private readonly List<byte[]> _inbox = new();
+
+    // Gast
+    private readonly CombatReplica _replica = new();
+    private readonly ClientPrediction _prediction = new();
+    private readonly DriverControls[] _replay = new DriverControls[ClientPrediction.HistorySize];
+    private readonly List<PlayerInputPacket> _sent = new();
+    private byte[]? _latestSnapshot;
+    private uint _latestHostTick;
+    private bool _haveSnapshot;
+    private VehicleNetState _remoteState;
+    private float _remoteAge;
+    private HookSystem.View _hookView;
+    private int _snapshotsReceived;
+    private double _pingMs;
+    private readonly Dictionary<uint, ulong> _sendTimeUsec = new();
+    private float _correctionAvg;
+
+    public int SnapshotsReceived => _snapshotsReceived;
+    public float CorrectionAverage => _correctionAvg;
+    public RemoteInputBuffer Remote => _remote;
+
+    // ---------- Host ----------
+
+    /// <summary>Eingaben des Gasts abholen. False = Verbindung weg (Szene lädt neu).</summary>
+    private bool HostReceive()
+    {
+        var t = NetSession.Transport;
+        if (t == null || t.State == TransportState.Disconnected || (t is EnetTransport { LostPeer: true }))
+        {
+            _netSmoke?.Finish("Gast getrennt");
+            NetSession.Close(silent: false);
+            GetTree().ReloadCurrentScene();
+            return false;
+        }
+        _inbox.Clear();
+        t.Poll(_inbox);
+        var into = new PlayerInputPacket[Protocol.InputRedundancy];
+        foreach (var m in _inbox)
+        {
+            if (m.Length == 0) continue;
+            switch ((NetMessage)m[0])
+            {
+                case NetMessage.Inputs:
+                    var r = new ByteReader(m);
+                    r.Byte();
+                    int n = Protocol.ReadInputs(ref r, into);
+                    for (int i = 0; i < n; i++) _remote.Add(into[i]);
+                    break;
+                case NetMessage.Restart:
+                    GetTree().ReloadCurrentScene();
+                    return false;
+                case NetMessage.Hello:
+                    // Gast hat neu verbunden (z. B. nach Neustart): nochmal begrüßen.
+                    Protocol.WriteWelcome(_writer, NetSession.Seed);
+                    t.Send(_writer.Written, reliable: true);
+                    break;
+            }
+        }
+        return true;
+    }
+
+    private void HostSend()
+    {
+        var t = NetSession.Transport;
+        if (t == null) return;
+        if (_eventCount > 0)
+        {
+            var w = new ByteWriter(_events.Length + 4);
+            w.Byte((byte)NetMessage.Events);
+            w.UShort((ushort)_eventCount);
+            w.Bytes(_events.Written);
+            t.Send(w.Written, reliable: true);
+            _events.Clear();
+            _eventCount = 0;
+        }
+        if (_tick % Protocol.SnapshotEveryTicks != 0) return;
+        var vs = _vehicle.CaptureNetState(_lastAim);
+        SessionSnapshot.Write(_writer, _tick, _remote.LastConsumedTick, _remote.RepeatsSinceConsume, vs, _parts);
+        _hookSystem.CaptureView().Write(_writer);
+        t.Send(_writer.Written, reliable: false);
+    }
+
+    private void OnPropRemoved(BreakableProp prop)
+    {
+        if (_mode != SessionMode.Host || prop.PropId < 0) return;
+        _events.Byte((byte)NetEvent.PropBroken);
+        _events.UShort((ushort)prop.PropId);
+        _eventCount++;
+    }
+
+    private void QueueExplosionEvent(Vector3 center, float r)
+    {
+        _events.Byte((byte)NetEvent.Explosion);
+        _events.Pos(new System.Numerics.Vector2(center.X, center.Z));
+        _events.Half(center.Y);
+        _events.Half(r);
+        _eventCount++;
+    }
+
+    private void QueueBlastEvent(BlastEvent b)
+    {
+        _events.Byte((byte)NetEvent.Blast);
+        _events.Pos(b.Pos);
+        _events.Half(b.Radius);
+        _events.Byte((byte)b.Kind);
+        _eventCount++;
+    }
+
+    // ---------- Gast ----------
+
+    private void InitGuest()
+    {
+        _combat.SpawningEnabled = false;
+        _combat.Drops.LoadReplica(System.ReadOnlySpan<Core.Combat.Drop>.Empty);
+        _seats.Set(PeerOne, PeerTwo);
+        _hud.Flash(Loc.F("NET_CONNECTING", NetSession.Status), 2.0);
+    }
+
+    private void GuestTick(float realDt)
+    {
+        var t = NetSession.Transport;
+        if (t == null || t.State == TransportState.Disconnected)
+        {
+            _netSmoke?.Finish("Host getrennt");
+            NetSession.Close(silent: false);
+            GetTree().ReloadCurrentScene();
+            return;
+        }
+        if (!GuestReceive(t)) return;
+
+        _tick++;
+        _prevPackets[0] = _packets[0];
+        var packet = _netSmoke != null
+            ? _netSmoke.Local(_tick)
+            : LocalInputReader.Read(_devices[0], false, _rig, GetViewport(), _tick);
+        packet.Tick = _tick;
+        packet.ViewTick = _replica.ViewTick;
+        _packets[0] = packet;
+        _sent.Add(packet);
+        if (_sent.Count > Protocol.InputRedundancy) _sent.RemoveAt(0);
+        Protocol.WriteInputs(_writer, _sent.ToArray());
+        t.Send(_writer.Written, reliable: false);
+        _sendTimeUsec[_tick] = Time.GetTicksUsec();
+        _sendTimeUsec.Remove(_tick - 600);
+
+        bool fresh = _latestSnapshot != null;
+        if (fresh) ApplyLatestSnapshot();
+        if (!_haveSnapshot) { _netSmoke?.Check(_tick); return; }
+
+        _timeScale = _draft.Active ? CardDraft.TimeScale : 1f;
+        float dt = realDt * _timeScale;
+        bool guestDrives = _seats.DriverPeer == PeerTwo && _vehicle.RoofJump.State != RoofJumpState.Jumping;
+        ApplyStatsToTuning();
+        Vector3 smoothing;
+        if (guestDrives)
+        {
+            // Client-Side Prediction: eigene Eingabe wirkt sofort.
+            var controls = _draft.Active ? default : ControlInterpreter.AsDriver(packet);
+            _prediction.Record(_tick, controls);
+            _vehicle.Model.ExternalSpeedMultiplier = _combat.Resources.IsReserve ? 0.5f : SurfaceSpeed();
+            _vehicle.Model.DriftTurboEnabled = !_combat.Resources.IsReserve;
+            _vehicle.PredictStep(controls, dt, _timeScale);
+            smoothing = ToGodot(_prediction.StepSmoothing());
+        }
+        else
+        {
+            // Host fährt: Lage aus dem Snapshot fortschreiben (Dead Reckoning), Sprünge weich glätten.
+            _remoteAge += dt;
+            var p = _remoteState.Position;
+            var v = _remoteState.Velocity;
+            _vehicle.GlobalPosition = new Vector3(p.X + v.X * _remoteAge, p.Y, p.Z + v.Y * _remoteAge);
+            smoothing = ToGodot(_prediction.StepSmoothing());
+        }
+
+        // Zielpunkt: eigener, wenn der Gast schießt, sonst der des Hosts.
+        var gunnerAim = _seats.GunnerPeer == PeerTwo ? packet.AimWorldXZ : _remoteState.Aim;
+        var aim = new Vector3(gunnerAim.X, 1f, gunnerAim.Y);
+        _vehicle.RefreshVisual(aim, realDt, smoothing);
+        _replica.Advance(_combat, realDt);
+        _hookSystem.ShowView(_hookView);
+        _renderer.Render(_combat, _vehicle.GlobalPosition, realDt);
+        _rig.SetGunnerAimWorld(aim);
+        _rig.TurboActive = _vehicle.Model.IsTurbo;
+        _aimMarker.GlobalPosition = aim with { Y = 0.1f };
+
+        if ((_combat.Resources.IsWrecked) && !_endAnnounced)
+        {
+            _hud.Flash(EndText(), 999);
+            _endAnnounced = true;
+        }
+        WatchState();
+        UpdateHud();
+        _netSmoke?.Check(_tick);
+    }
+
+    /// <summary>Nachrichten vom Host. Nur der neueste Snapshot zählt. False = Szene lädt neu.</summary>
+    private bool GuestReceive(INetTransport t)
+    {
+        _inbox.Clear();
+        t.Poll(_inbox);
+        foreach (var m in _inbox)
+        {
+            if (m.Length == 0) continue;
+            switch ((NetMessage)m[0])
+            {
+                case NetMessage.Snapshot when m.Length >= 5:
+                    uint hostTick = System.BitConverter.ToUInt32(m, 1);
+                    bool restarted = hostTick + RemoteInputBuffer.RestartThreshold < _latestHostTick;
+                    if (hostTick > _latestHostTick || restarted)
+                    {
+                        _latestHostTick = hostTick;
+                        _latestSnapshot = m;
+                    }
+                    break;
+                case NetMessage.Events:
+                    ApplyEvents(m);
+                    break;
+                case NetMessage.Restart:
+                    GetTree().ReloadCurrentScene();
+                    return false;
+            }
+        }
+        return true;
+    }
+
+    private void ApplyLatestSnapshot()
+    {
+        var msg = _latestSnapshot!;
+        _latestSnapshot = null;
+        var displayedBefore = _vehicle.GlobalPosition;
+        var header = SessionSnapshot.Read(msg, out var vs, _parts, _replica, out int extra);
+        var er = new ByteReader(System.MemoryExtensions.AsSpan(msg, extra));
+        _hookView = er.Remaining > 0 ? HookSystem.View.Read(ref er) : default;
+        _snapshotsReceived++;
+        _haveSnapshot = true;
+        _remoteState = vs;
+        _remoteAge = 0f;
+        if (_sendTimeUsec.TryGetValue(header.AckGuestTick, out var sentAt))
+            _pingMs = _pingMs * 0.8 + (Time.GetTicksUsec() - sentAt) / 1000.0 * 0.2;
+
+        bool guestDrives = _seats.DriverPeer == PeerTwo && vs.RoofJumpState != (byte)RoofJumpState.Jumping;
+        _vehicle.ApplyNetState(vs);
+        if (guestDrives)
+        {
+            // Zurücksetzen auf den Host-Stand nach Gast-Eingabe „ack“, dann alles Neuere nachrechnen.
+            int n = _prediction.ReplayTicks(header.AckGuestTick, header.HostRepeats, _tick, _replay);
+            float scale = _draft.Active ? CardDraft.TimeScale : 1f;
+            for (int k = 0; k < n; k++) _vehicle.PredictStep(_replay[k], Dt * scale, scale);
+        }
+        _prediction.AddCorrection(ToNum(displayedBefore), ToNum(_vehicle.GlobalPosition));
+        _correctionAvg = _correctionAvg * 0.9f + _prediction.LastCorrection * 0.1f;
+    }
+
+    private static System.Numerics.Vector3 ToNum(Vector3 v) => new(v.X, v.Y, v.Z);
+    private static Vector3 ToGodot(System.Numerics.Vector3 v) => new(v.X, v.Y, v.Z);
+
+    private void ApplyEvents(byte[] m)
+    {
+        var r = new ByteReader(m);
+        r.Byte();
+        int n = r.UShort();
+        for (int i = 0; i < n; i++)
+        {
+            switch ((NetEvent)r.Byte())
+            {
+                case NetEvent.PropBroken:
+                    int id = r.UShort();
+                    if (ArenaBuilder.PropById(id) is { IsBroken: false } prop)
+                    {
+                        prop.SuppressExplosion = true;
+                        prop.Break(Vector3.Zero);
+                    }
+                    break;
+                case NetEvent.Explosion:
+                    var p = r.Pos();
+                    float y = r.Half(), radius = r.Half();
+                    SpawnExplosion(new Vector3(p.X, y, p.Y), radius);
+                    break;
+                case NetEvent.Blast:
+                    var bp = r.Pos();
+                    float br = r.Half();
+                    SpawnBlast(bp, br, (BlastKind)r.Byte());
+                    break;
+                default:
+                    return;
+            }
+        }
+    }
+
+    private string NetHudText()
+    {
+        if (_mode == SessionMode.Local)
+            return NetSession.InLobby ? Loc.F("NET_WAITING", NetSession.Status) : "";
+        if (_mode == SessionMode.Host)
+            return Loc.F("HUD_NET_HOST", NetSession.Status) + $"\nEingaben {_remote.Received} · Puffer {_remote.Buffered} · Rewind {_lag.Compensated}";
+        return Loc.F("HUD_NET_GUEST", _pingMs.ToString("0"), _correctionAvg.ToString("0.00")) + $"\nSnapshots {_snapshotsReceived}";
+    }
+}

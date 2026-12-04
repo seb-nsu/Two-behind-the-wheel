@@ -72,6 +72,21 @@ jobs:
           timeout 300 "$GODOT" --headless --path game -- --smoke-test 2>&1 | tee smoke.log
           grep -q "SMOKE-TEST OK" smoke.log
 
+      - name: Hof-Test (Onboarding durchspielen)
+        run: |
+          timeout 120 "$GODOT" --headless --path game -- --hof-test 2>&1 | tee hof.log
+          grep -q "HOF-TEST OK" hof.log
+
+      - name: Netz-Smoke-Test (Host + Gast über ENet, 100 ms simulierte Latenz)
+        run: |
+          timeout 150 "$GODOT" --headless --path game -- --net-smoke-host --host --port=24690 --net-latency=100 > net-host.log 2>&1 &
+          sleep 2
+          timeout 150 "$GODOT" --headless --path game -- --net-smoke-guest --join=127.0.0.1 --port=24690 --net-latency=100 > net-guest.log 2>&1 || true
+          wait || true
+          grep -a "NET-SMOKE" net-host.log net-guest.log || true
+          grep -aq "NET-SMOKE OK \[Host\]" net-host.log
+          grep -aq "NET-SMOKE OK \[Gast\]" net-guest.log
+
       - name: Export-Vorlagen aus dem Cache
         if: github.event_name == 'push' || inputs.export
         id: cache-templates
@@ -97,6 +112,9 @@ jobs:
           "$GODOT" --headless --path game --export-release "Windows" ../build/windows/ZweiAmSteuer.exe
           "$GODOT" --headless --path game --export-release "Linux" ../build/linux/ZweiAmSteuer.x86_64
           test -f build/windows/ZweiAmSteuer.exe
+          # Steam-Bibliothek neben die ausführbare Datei (lädt der C#-Build nach game/native/)
+          cp game/native/win-x64/steam_api64.dll build/windows/
+          cp game/native/linux-x64/libsteam_api.so build/linux/
           timeout 120 build/linux/ZweiAmSteuer.x86_64 --headless -- --smoke-test 2>&1 | tee export-smoke.log
           grep -q "SMOKE-TEST OK" export-smoke.log
 

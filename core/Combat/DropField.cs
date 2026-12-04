@@ -12,6 +12,8 @@ public enum DropKind : byte
     Fuel,
     /// <summary>Kleiner Reserve-Kanister, +10 % Tank (Gummiband-Schutz).</summary>
     ReserveFuel,
+    /// <summary>Evolutions-Kiste (Belohnung des 1. Bosses, GDD 7.1).</summary>
+    EvolutionCrate,
 }
 
 public struct Drop
@@ -41,7 +43,7 @@ public sealed class DropField
     {
         DropKind.XpBlue => 1,
         DropKind.XpGreen => 5,
-        DropKind.XpGold => 25,
+        DropKind.XpGold => 12,
         _ => 0,
     };
 
@@ -95,5 +97,12 @@ public sealed class DropField
             if (dist <= magnetRadius) d.Attracted = true;
             if (d.Attracted) d.Pos += to / dist * MathF.Min(dist, AttractSpeed * dt);
         }
+    }
+
+    /// <summary>Gast: Drops aus einem Host-Snapshot übernehmen (nur zur Anzeige).</summary>
+    public void LoadReplica(ReadOnlySpan<Drop> drops)
+    {
+        Count = Math.Min(drops.Length, Capacity);
+        drops[..Count].CopyTo(_items);
     }
 }

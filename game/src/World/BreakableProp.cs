@@ -3,6 +3,18 @@ using ZweiAmSteuer.Core.World;
 
 namespace ZweiAmSteuer.World;
 
+/// <summary>Was ein Prop beim Zerbrechen im Kampf auslöst (Strandpromenade, GDD 10.2).</summary>
+public enum PropKind
+{
+    Plain,
+    /// <summary>Fliegt gerammt als Speer weiter.</summary>
+    Umbrella,
+    /// <summary>Hinterlässt eine Rutschspur.</summary>
+    Sunscreen,
+    /// <summary>Trinkgeld-Truhe mit Eiswürfeln.</summary>
+    Sandcastle,
+}
+
 /// <summary>
 /// Greybox-Prop mit Kollisionsstufe (GDD 5.4). Leicht und mittel zerbrechen in Trümmer,
 /// schwer bleibt stehen (Poller, Felsen) und ist Greifhaken-Anker (Gruppe <see cref="AnchorGroup"/>).
@@ -16,6 +28,13 @@ public partial class BreakableProp : StaticBody3D
 
     /// <summary>Ein explosives Prop ist zerbrochen (Rammen, Druckwelle). Der Kampf macht daraus Flächenschaden.</summary>
     public static event System.Action<Vector3>? Exploded;
+    /// <summary>Ein Strand-Prop mit Wirkung ist zerbrochen (Art, Position, Stoß des Verursachers).</summary>
+    public static event System.Action<PropKind, Vector3, Vector3>? Broke;
+    /// <summary>Prop ist weg (zerbrochen oder vom Haken gepackt). Der Netz-Host meldet das dem Gast.</summary>
+    public static event System.Action<BreakableProp>? Removed;
+
+    /// <summary>Feste Nummer aus dem Arena-Aufbau (gleich auf Host und Gast, gleicher Seed).</summary>
+    public int PropId { get; set; } = -1;
     private const int MaxDebris = 80; // GDD 15.1: max. 80 dynamische Props
 
     private static int s_activeDebris;
@@ -24,12 +43,15 @@ public partial class BreakableProp : StaticBody3D
     [Export] public Color Color { get; set; } = Colors.White;
     [Export] public Vector3 Size { get; set; } = Vector3.One;
     [Export] public bool Explosive { get; set; }
+    [Export] public PropKind Kind { get; set; }
 
     public bool IsBroken { get; private set; }
+    /// <summary>Gast: Fass nur optisch zerlegen, die Explosion rechnet der Host.</summary>
+    public bool SuppressExplosion { get; set; }
 
-    public static BreakableProp Create(CollisionTier tier, Vector3 size, Color color, bool cylinder = false, bool explosive = false)
+    public static BreakableProp Create(CollisionTier tier, Vector3 size, Color color, bool cylinder = false, bool explosive = false, PropKind kind = PropKind.Plain)
     {
-        var prop = new BreakableProp { Tier = tier, Size = size, Color = color, Explosive = explosive, Name = explosive ? "Fass" : $"{tier}Prop" };
+        var prop = new BreakableProp { Tier = tier, Size = size, Color = color, Explosive = explosive, Kind = kind, Name = explosive ? "Fass" : kind != PropKind.Plain ? kind.ToString() : $"{tier}Prop" };
         prop.CollisionLayer = tier switch
         {
             CollisionTier.Light => PhysicsLayers.PropLight,
@@ -64,7 +86,9 @@ public partial class BreakableProp : StaticBody3D
         if (IsBroken || Tier == CollisionTier.Heavy) return;
         IsBroken = true;
         SpawnDebris(push);
-        if (Explosive) Exploded?.Invoke(GlobalPosition);
+        if (Explosive && !SuppressExplosion) Exploded?.Invoke(GlobalPosition);
+        if (Kind != PropKind.Plain && !SuppressExplosion) Broke?.Invoke(Kind, GlobalPosition, push);
+        Removed?.Invoke(this);
         QueueFree();
     }
 
@@ -73,6 +97,7 @@ public partial class BreakableProp : StaticBody3D
     {
         if (IsBroken) return;
         IsBroken = true;
+        Removed?.Invoke(this);
         QueueFree();
     }
 
@@ -106,5 +131,15 @@ public partial class BreakableProp : StaticBody3D
                 if (GodotObject.IsInstanceValid(body)) body.QueueFree();
             };
         }
+    }
+}
+
+public static class BreakablePropExtensions
+{
+    /// <summary>Zusätzliches Deko-Mesh anhängen (Deckel, Lampe …) und das Prop zurückgeben.</summary>
+    public static BreakableProp With(this BreakableProp prop, Node3D child)
+    {
+        prop.AddChild(child);
+        return prop;
     }
 }

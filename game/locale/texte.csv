@@ -1,0 +1,190 @@
+keys,de,en
+CARD_SOFTEIS_STUFE_NAME,Softeis-Werfer +,Soft-Serve Launcher +
+CARD_SOFTEIS_STUFE_TEXT,+25 % Softeis-Schaden (bis Stufe 5),+25% soft-serve damage (up to level 5)
+CARD_SOFTEIS_TEMPO_NAME,Schnellzapfhahn,Quick Tap
+CARD_SOFTEIS_TEMPO_TEXT,Softeis-Werfer feuert 20 % schneller,Soft-serve launcher fires 20% faster
+CARD_WAFFELRAD_PLUS_NAME,Waffelrad +,Waffle Wheel +
+CARD_WAFFELRAD_PLUS_TEXT,"+1 Waffelrad, +15 % Waffel-Schaden. Räder drehen nur bei Fahrt voll","+1 waffle wheel, +15% waffle damage. Wheels only spin fully while driving"
+CARD_STREUSEL_PLUS_NAME,Streuselkanone +,Sprinkle Cannon +
+CARD_STREUSEL_PLUS_TEXT,"+3 Streusel pro Salve, 15 % schneller. Sprüht nur beim Driften","+3 sprinkles per volley, 15% faster. Only sprays while drifting"
+CARD_MAGNET_NAME,Kühlschrankmagnet,Fridge Magnet
+CARD_MAGNET_TEXT,+50 % Magnet-Radius für Drops,+50% pickup magnet radius
+CARD_PANZERUNG_NAME,Blechverstärkung,Sheet Metal Plating
+CARD_PANZERUNG_TEXT,+25 maximale HP,+25 max HP
+CARD_DRIFT_SCHARFSCHUETZE_NAME,Drift-Scharfschütze,Drift Sniper
+CARD_DRIFT_SCHARFSCHUETZE_TEXT,"Duo: +100 % Krit-Schaden, solange der Fahrer driftet. +10 % Krit-Chance",Duo: +100% crit damage while the driver drifts. +10% crit chance
+CARD_FRITTENFETT_NAME,Frittenfett-Einspritzung,Fryer-Oil Injection
+CARD_FRITTENFETT_TEXT,"Fahrer: +35 % Tempo, längerer Turbo. Schütze: +50 % Schaden. RISIKO: brennbare Ölspur, längerer Bremsweg","Driver: +35% speed, longer turbo. Gunner: +50% damage. RISK: flammable oil trail, longer braking distance"
+CARD_OFFENES_VERDECK_NAME,Offenes Verdeck,Open Roof
+CARD_OFFENES_VERDECK_TEXT,Schütze: +50 % Krit-Chance. RISIKO: +25 % Kollisionsschaden,Gunner: +50% crit chance. RISK: +25% collision damage
+CARD_KONDENSATOR_NAME,Überladener Kondensator,Overcharged Capacitor
+CARD_KONDENSATOR_TEXT,Sahne-Mörser lädt doppelt so schnell. RISIKO: 4 % Treibstoff pro Schuss,Cream mortar recharges twice as fast. RISK: 4% fuel per shot
+CARD_ZWEITER_TANK_NAME,Zweiter Tank,Second Tank
+CARD_ZWEITER_TANK_TEXT,Doppelte Reichweite. RISIKO: Streuselkanone muss für den Tank weichen,Double range. RISK: the sprinkle cannon makes room for the tank
+CARD_SCHWERER_UNTERBODEN_NAME,Schwerer Unterboden,Heavy Underbody
+CARD_SCHWERER_UNTERBODEN_TEXT,Rammen schadet doppelt. RISIKO: +30 % Treibstoffverbrauch,Ramming deals double damage. RISK: +30% fuel consumption
+CARD_LOCKVOGEL_BIMMEL_NAME,Lockvogel-Bimmel,Decoy Jingle
+CARD_LOCKVOGEL_BIMMEL_TEXT,+50 % XP. RISIKO: 30 % mehr Gegner gleichzeitig,+50% XP. RISK: 30% more enemies at once
+CARD_HANDGRANATE_NAME,Die Heilige Handgranate von Speedy Späti,The Holy Hand Grenade of Speedy Späti
+CARD_HANDGRANATE_TEXT,"Sonderkarte: 3 s unverwundbar, alle Gegner in Sicht werden zu XP-Eis. Beide gleichzeitig hupen!","Special: 3 s invulnerable, every enemy in sight turns into XP ice cream. Both honk at once!"
+CARD_ZUCKERSCHOCK_NAME,Zuckerschock-Overdrive,Sugar Rush Overdrive
+CARD_ZUCKERSCHOCK_TEXT,"Sonderkarte: 10 s unendlich Treibstoff, +80 % Feuerrate, doppeltes Tempo, danach 3 s Fresskoma. Beide gleichzeitig hupen!","Special: 10 s infinite fuel, +80% fire rate, double speed, then 3 s food coma. Both honk at once!"
+KIND_0,Standard-Modul,Standard Module
+KIND_1,Kompromiss-Karte,Trade-off Card
+KIND_2,Duo-Synergie,Duo Synergy
+KIND_3,Chaotische Sonderkarte,Chaotic Special Card
+DRAFT_TITLE,KARTENWAHL  {0} s,CARD PICK  {0} s
+DRAFT_HELP,Links/rechts: Karte · A/Leertaste: wählen · Y/Q: Veto (1× pro Runde),Left/right: card · A/Space: pick · Y/Q: veto (once per run)
+DRAFT_CAPTAIN,Kapitäns-Token: Spieler {0},Captain token: Player {0}
+DRAFT_VETOS,Veto übrig – Spieler 1: {0} · Spieler 2: {1},Veto left – Player 1: {0} · Player 2: {1}
+DRAFT_SOLO,Solo: eine Stimme reicht,Solo: one vote is enough
+YES,ja,yes
+NO,nein,no
+VETOED,VETO,VETO
+TEAM_SPIRIT,TEAMGEIST! +10 % Bonus-XP,TEAM SPIRIT! +10% bonus XP
+CAPTAIN_DECIDED,Kapitän Spieler {0} entscheidet – das Token wechselt,Captain Player {0} decides – the token passes on
+VETO_USED,Spieler {0}: Veto!,Player {0}: veto!
+CARD_TAKEN,Neue Karte: {0},New card: {0}
+LEVEL_UP,LEVEL {0}!,LEVEL {0}!
+SPECIAL_READY,Sonderkarte: {0} – beide gleichzeitig hupen (X/H),Special card: {0} – both honk at once (X/H)
+SPECIAL_WAIT,Partner: JETZT hupen!,Partner: honk NOW!
+SPECIAL_FIRED,{0}!,{0}!
+FOOD_COMA,Fresskoma …,Food coma …
+STAGE,Etappe {0}/3,Leg {0}/3
+FINAL_SPRINT,Final-Sprint,Final sprint
+STOP_OPEN,Lieferstopp {0}: Folgt dem Pfeil!,Delivery stop {0}: follow the arrow!
+STOP_ARROW,Lieferstopp {0} m,Delivery {0} m
+STOP_HOLD,Liefern … {0} s,Delivering … {0} s
+STOP_SWAP,Rollentausch am Lieferstopp!,Role swap at the delivery stop!
+STOP_DONE,"Geliefert! Tank voll, +25 % Reparatur, Gratis-Karte","Delivered! Full tank, +25% repair, free card"
+STOP_MISSED,Lieferung verpasst! Das Ordnungsamt rückt an.,Delivery missed! The inspector is coming.
+FINAL_START,Final-Sprint! Haltet bis Feierabend durch.,Final sprint! Hold out until closing time.
+RUN_DONE,FEIERABEND! {0} von 3 Lieferungen · Rücktaste/Start: neue Runde,CLOSING TIME! {0} of 3 deliveries · Backspace/Start: new run
+WRECK,WRACK! Rücktaste oder Start für Neustart,WRECKED! Backspace or Start to restart
+HUD_TIMER,{0},{0}
+HUD_SOLO,SOLO-Doppelsteuerung: Spieler 1 ({0}),SOLO dual control: Player 1 ({0})
+HUD_SEATS,Fahrer: Spieler {0} ({1}) · Schütze: Spieler {2} ({3}),Driver: Player {0} ({1}) · Gunner: Player {2} ({3})
+HUD_SPEED,Tempo {0} km/h,Speed {0} km/h
+HUD_DRIFT,DRIFT {0} s,DRIFT {0} s
+HUD_DRIFT_READY,– loslassen für Turbo!,– release for turbo!
+HUD_TURBO,TURBO {0} s,TURBO {0} s
+HUD_JUMP,Dachsprung: {0},Roof jump: {0}
+JUMP_READY,bereit,ready
+JUMP_REQUEST,Anfrage {0} s,request {0} s
+JUMP_JUMPING,SPRUNG,JUMP
+JUMP_COOLDOWN,Abklingzeit {0} s,cooldown {0} s
+HUD_RES,HP {0}/{1} · Tank {2} % · Level {3} (XP {4}/{5}) · Erledigt {6},HP {0}/{1} · Fuel {2}% · Level {3} (XP {4}/{5}) · Kills {6}
+HUD_RESERVE,RESERVE-STOTTERN!,RESERVE SPUTTER!
+HUD_LOWFUEL,(knapp),(low)
+HUD_TECH,Gegner {0} · Projektile {1} · FPS {2} · Kampf {3} ms,Enemies {0} · Projectiles {1} · FPS {2} · Combat {3} ms
+HUD_CARDS,Karten: {0},Cards: {0}
+HUD_NET_HOST,Online-Host · {0},Online host · {0}
+HUD_NET_GUEST,Online-Gast · Eingabe bestätigt nach {0} ms · Korrektur {1} m,Online guest · input confirmed after {0} ms · correction {1} m
+HELP_1,Gamepad: L-Stick lenken · RT Gas · LT Bremse · A/LB Drift · B Tauschen · R-Stick zielen · X Hupe · Y Mörser/Veto · Steuerkreuz Eissorte,Gamepad: L-stick steer · RT gas · LT brake · A/LB drift · B swap · R-stick aim · X horn · Y mortar/veto · D-pad flavor
+HELP_2,Maus+Tastatur: WASD · Leertaste Drift · Tab Tauschen · Maus zielen · H Hupe · Q Mörser/Veto · E Eissorte,Mouse+keyboard: WASD · Space drift · Tab swap · mouse aim · H horn · Q mortar/veto · E flavor
+HELP_3,F1 Kamera · F2 Solo · F3 Fahrwerte · F4 Geräte · F5 Retro-Look · F7 +1 Minute · F8 Sprache · F9 Steam-Lobby · F10/F11 LAN hosten/beitreten · F12 Verbindung trennen,F1 camera · F2 solo · F3 tuning · F4 devices · F5 retro look · F7 +1 minute · F8 language · F9 Steam lobby · F10/F11 LAN host/join · F12 disconnect
+NET_WAITING,Warte auf Mitspieler: {0},Waiting for partner: {0}
+NET_CONNECTING,Verbinde: {0},Connecting: {0}
+NET_CONNECTED,Verbunden! Runde startet neu.,Connected! Restarting the run.
+NET_LOST,Verbindung getrennt – weiter lokal,Connection lost – continuing locally
+NET_STEAM_OFF,Steam nicht verfügbar: {0},Steam not available: {0}
+NET_VERSION,Andere Spielversion beim Partner – bitte beide aktualisieren,Partner runs a different version – please update both
+NET_INVITE,Einladung von {0} angenommen,Accepted invite from {0}
+LANGUAGE,Sprache: Deutsch,Language: English
+DEBUG_SKIP,+1 Minute (Test),+1 minute (test)
+REPORT_KILLS,"Erledigt: {0} · Rammen {1} · Softeis {2} · Waffelrad {3} · Streusel {4} · Explosion/Haken {5} · Sonderkarte {6}","Defeated: {0} · ram {1} · soft serve {2} · waffle wheel {3} · sprinkles {4} · explosion/hook {5} · special {6}"
+REPORT_RUN,"Lieferungen {0}, verpasst {1} · Bosse besiegt {4} · Rollentausche {2} · Schaden eingesteckt {3}","Deliveries {0}, missed {1} · bosses defeated {4} · role swaps {2} · damage taken {3}"
+REPORT_DRAFT,"Kartenwahl: Teamgeist {0} · Kapitän {1} · Veto {2} · Sonderkarten gezündet {3}","Card picks: team spirit {0} · captain {1} · veto {2} · specials fired {3}"
+REPORT_TIME,"Zeit {0}:{1} · Level {2}","Time {0}:{1} · level {2}"
+CARD_TURBO_MODUL_NAME,Turbo-Modul,Turbo Module
+CARD_TURBO_MODUL_TEXT,"Passiv: +40 % Turbo-Dauer, +5 % Tempo. Mit Waffelrad Stufe 5: Evolution Flammenwaffel","Passive: +40% turbo duration, +5% speed. With waffle wheel level 5: evolves into Flame Waffle"
+CARD_KUEHLBOX_NAME,Kühlbox,Cooler Box
+CARD_KUEHLBOX_TEXT,"Passiv: Softeis verlangsamt 60 % länger, Werfer kühlt 50 % schneller ab. Mit Softeis Stufe 5: Evolution Hirnfrost-Kanone","Passive: soft serve slows 60% longer, launcher cools 50% faster. With soft serve level 5: evolves into Brain Freeze Cannon"
+CARD_SAHNE_MOERSER_NAME,Sahne-Mörser,Cream Mortar
+CARD_SAHNE_MOERSER_TEXT,"Sonderwaffe des Schützen: Y/Q schießt eine große Sahne-Explosion an die Zielstelle. Lädt 8 s","Gunner special weapon: Y/Q fires a big cream explosion at the aim point. Recharges in 8 s"
+CARD_MOERSER_STUFE_NAME,Sahne-Mörser +,Cream Mortar +
+CARD_MOERSER_STUFE_TEXT,"+30 % Mörser-Schaden, lädt 15 % schneller (bis Stufe 5)","+30% mortar damage, recharges 15% faster (up to level 5)"
+CARD_LAUTSPRECHER_NAME,Lautsprecher,Loudspeaker
+CARD_LAUTSPRECHER_TEXT,"Knallt beim Zünden des Drift-Turbos: Schockwelle betäubt Gegner in 9 m für 1,5 s","Blasts when the drift turbo fires: shockwave stuns enemies within 9 m for 1.5 s"
+CARD_LAUTSPRECHER_STUFE_NAME,Lautsprecher +,Loudspeaker +
+CARD_LAUTSPRECHER_STUFE_TEXT,+40 % Schockwellen-Schaden (bis Stufe 5),+40% shockwave damage (up to level 5)
+CARD_FRONTSCHILD_NAME,Frontschild,Front Shield
+CARD_FRONTSCHILD_TEXT,"Passiv: +50 % Rammschaden, 30 % weniger Schaden beim Aufprall","Passive: +50% ram damage, 30% less impact damage"
+CARD_RAMMBOCK_NACHLADER_NAME,Rammbock-Nachlader,Battering Ram Reloader
+CARD_RAMMBOCK_NACHLADER_TEXT,"Duo: Alle 12 überfahrenen Gegner laden den Sahne-Mörser sofort nach","Duo: every 12 enemies run over instantly reload the cream mortar"
+CARD_GREIFHAKEN_KATAPULT_NAME,Greifhaken-Katapult,Grappling Catapult
+CARD_GREIFHAKEN_KATAPULT_TEXT,"Duo: Geschleuderte Objekte und Gegner explodieren mit doppeltem Radius","Duo: hurled objects and enemies explode with double radius"
+CARD_GEISTER_ABSCHLEPPER_NAME,Geister-Abschleppwagen,Ghost Tow Truck
+CARD_GEISTER_ABSCHLEPPER_TEXT,"Sonderkarte: Verhindert einmal das Wrack. 5 s unverwundbar mit doppeltem Tempo, repariert 40 %. Zündet von selbst","Special: prevents wrecking once. 5 s invulnerable at double speed, repairs 40%. Triggers by itself"
+CARD_FINANZAMT_LUFTSCHLAG_NAME,Finanzamt-Luftschlag,Tax Office Airstrike
+CARD_FINANZAMT_LUFTSCHLAG_TEXT,"Sonderkarte: Ein Kassenbon-Stempel trifft den stärksten Gegner (600 Schaden), es regnet XP. Beide gleichzeitig hupen!","Special: a giant receipt stamp hits the strongest enemy (600 damage), XP rains down. Both honk at once!"
+CARD_FLAMMENWAFFEL_NAME,EVOLUTION: Flammenwaffel,EVOLUTION: Flame Waffle
+CARD_FLAMMENWAFFEL_TEXT,"Waffelräder ziehen eine Feuerspur, +25 % Schaden. Feuer auf Öl: Fettbrand-Explosion","Waffle wheels leave a fire trail, +25% damage. Fire on oil: grease fire explosion"
+CARD_HIRNFROST_KANONE_NAME,EVOLUTION: Hirnfrost-Kanone,EVOLUTION: Brain Freeze Cannon
+CARD_HIRNFROST_KANONE_TEXT,"Softeis friert Gegner ein, +25 % Schaden. Rammen zersplittert Eingefrorene, Splitter treffen Umstehende","Soft serve freezes enemies, +25% damage. Ramming shatters frozen ones, shards hit bystanders"
+KIND_4,Waffen-Evolution,Weapon Evolution
+HUD_MORTAR,"Sahne-Mörser: {0} (Y/Q)","Cream mortar: {0} (Y/Q)"
+HUD_HEAT,"Softeis-Hitze: {0}","Soft serve heat: {0}"
+HEAT_OVER,"ÜBERHITZT {0}","OVERHEATED {0}"
+HEAT_NOW,"JETZT FEUER DRÜCKEN!","PRESS FIRE NOW!"
+HEAT_JAMMED,"klemmt …","jammed …"
+PS1_ON,"Retro-Look an","Retro look on"
+PS1_OFF,"Retro-Look aus","Retro look off"
+HUD_FLAVOR,"Sorte: {0} (E / Steuerkreuz)","Flavor: {0} (E / D-pad)"
+HUD_ORDER,"Bestellung: {0}, {1} m","Order: {0}, {1} m"
+FLAVOR_STRAWBERRY,Erdbeere,Strawberry
+FLAVOR_PISTACHIO,Pistazie,Pistachio
+FLAVOR_BLUEBERRY,Blaubeere,Blueberry
+FLAVOR_NONE,Vanille,Vanilla
+ORDER_SERVED,"Bestellung geliefert! +{0} Trinkgeld","Order served! +{0} tips"
+ORDER_LOST,"Kunde ist ohne Eis gegangen","Customer left without ice cream"
+ORDER_WRONG,"Bäh! Falsche Sorte","Yuck! Wrong flavor"
+HEAT_STREAK,"Perfekt gekühlt! +30 % Schaden","Perfect cooldown! +30% damage"
+MORTAR_READY,BEREIT,READY
+PLAYER_N,Spieler {0},Player {0}
+CHEF_PREFIX,"CHEFIN (Funk): „{0}“","BOSS (radio): “{0}”"
+ORDER_HUD,"Auftrag der Chefin: {0} – {1} – noch {2} s","Boss's order: {0} – {1} – {2} s left"
+ORDER_1,Fahrt über 20 Gartenzwerge,Run over 20 garden gnomes
+ORDER_2,Keine Bremse,No brakes
+ORDER_3,Plätze tauschen (Dachsprung),Swap seats (roof jump)
+ORDER_4,8 Sekunden driften,Drift for 8 seconds
+ORDER_5,3 Würfe mit dem Greifhaken,3 grappling hook throws
+CHEF_ORDER_1,"Kundin beschwert sich über Gartenzwerge. Fahrt 20 davon platt, aber zack!","Customer's complaining about garden gnomes. Flatten 20 of them, chop chop!"
+CHEF_ORDER_2,"Bremsbeläge sind teuer. 30 Sekunden keine Bremse, verstanden?","Brake pads are expensive. No brakes for 30 seconds, got it?"
+CHEF_ORDER_3,"Versicherung will, dass ihr euch abwechselt. Tauscht JETZT die Plätze!","Insurance wants you to take turns. Swap seats NOW!"
+CHEF_ORDER_4,"Ich brauche Reifenspuren für die Werbung. 8 Sekunden driften!","I need tire marks for the ad. Drift for 8 seconds!"
+CHEF_ORDER_5,"Der Greifhaken war teuer, also benutzt ihn. Drei Würfe!","That grappling hook was expensive, so use it. Three throws!"
+CHEF_DONE_1,"Na also. {0} Trinkgeld, und sucht euch was Schönes aus.","There we go. {0} in tips, and pick yourselves something nice."
+CHEF_DONE_2,"Geht doch! {0} Trinkgeld gutgeschrieben.","See, you can do it! {0} in tips credited."
+CHEF_FAILED_1,"Das zieh ich euch vom Lohn ab.","That's coming out of your wages."
+CHEF_FAILED_2,"Ich hab's ja geahnt. Weiterfahren.","I knew it. Keep driving."
+CHEF_STOP_MISSED_1,"Ihr habt die Lieferung verpennt! Das Ordnungsamt ist unterwegs.","You slept through the delivery! The bylaw officer is on the way."
+CHEF_STOP_MISSED_2,"Kunde ruft an. Kunde ist sauer. Ordnungsamt auch.","Customer called. Customer is angry. So is the bylaw office."
+CHEF_DELIVERED_1,"Lieferung bestätigt. Volltanken und weiter!","Delivery confirmed. Fill up and move on!"
+CHEF_DELIVERED_2,"Kunde zufrieden. Ein Wunder.","Customer satisfied. A miracle."
+CHEF_RESERVE_1,"{0}, der Tank ist leer. Wer hat da geheizt?","{0}, the tank is empty. Who was flooring it?"
+CHEF_RESERVE_2,"Reserve! {0}, das nächste Mal schaust du auf die Anzeige.","Reserve! {0}, next time look at the gauge."
+CHEF_DAMAGE_1,"{0}, der Wagen ist geleast!","{0}, that van is leased!"
+CHEF_DAMAGE_2,"Ich höre Blech knirschen. {0}, bist du das?","I can hear metal crunching. {0}, is that you?"
+CHEF_VETO_1,"{0} legt ein Veto ein. Demokratie, wie schön.","{0} vetoes. Democracy, how lovely."
+CHEF_VETO_2,"Veto von {0}. Hoffentlich lohnt sich das.","Veto from {0}. Hope it's worth it."
+CHEF_CAPTAIN_1,"{0} hat entschieden. Der andere darf sich nächstes Mal beschweren.","{0} decided. The other one can complain next time."
+CHEF_CAPTAIN_2,"Kapitän {0} hat gesprochen.","Captain {0} has spoken."
+CHEF_TEAMSPIRIT_1,"Einer Meinung? Ich bin gerührt.","You agree? I'm touched."
+CHEF_TEAMSPIRIT_2,"Teamgeist! Das schreib ich ins Zeugnis.","Team spirit! That's going in your reference letter."
+CHEF_GHOSTTOW_1,"{0}, der Abschleppdienst kostet extra!","{0}, the tow service costs extra!"
+REPORT_CHEF,"Aufträge der Chefin: {0} von {1} · Trinkgeld {2}","Boss's orders: {0} of {1} · tips {2}"
+REPORT_CUSTOMERS,"Kunden bedient: {0} von {1} · falsche Sorte {2}","Customers served: {0} of {1} · wrong flavor {2}"
+REPORT_BLAME,"Blame-Tracker: Spieler {0} hat {1} Schaden eingefahren","Blame tracker: player {0} caused {1} damage while driving"
+REPORT_BLAME_EVEN,"Blame-Tracker: beide gleich schuld","Blame tracker: equally to blame"
+BOSS_SPAWN,"BOSS: Riesen-Strandkorb-Krabbe! Nur hinten verwundbar: umrunden oder per Greifhaken umdrehen","BOSS: Giant Beach-Chair Crab! Only vulnerable from behind: circle it or flip it with the hook"
+BOSS_ARMOR,Klonk! Der Panzer hält – von hinten treffen!,Clonk! The shell holds – hit it from behind!
+BOSS_FLIPPED,Umgedreht! Jetzt überall verwundbar!,Flipped! Vulnerable everywhere now!
+BOSS_DOWN_CRATE,Krabbe besiegt! Evolutions-Kiste einsammeln!,Crab defeated! Grab the evolution crate!
+BOSS_DOWN,Krabbe besiegt!,Crab defeated!
+CRATE_OPEN,"EVOLUTIONS-KISTE: Waffe sofort auf Stufe 5 oder das fehlende Passiv-Modul","EVOLUTION CRATE: weapon straight to level 5 or the missing passive module"
+SANDCASTLE_TIPS,"Sandburg geknackt! +{0} Trinkgeld","Sandcastle cracked! +{0} tips"
+HOF_SIGN_DRIFT,"DRIFTEN!\nA/LB · Leertaste","DRIFT!\nA/LB · Space"
+HOF_SIGN_SWITCH,"FASS DRAUF!\nRB · rechte Maustaste","BARREL ON IT!\nRB · right mouse"
+HOF_SIGN_HORN,"ZUSAMMEN HUPEN!\nX · H","HONK TOGETHER!\nX · H"
+HOF_GO,"Tor auf! Ab in die Strandpromenade!","Gate open! Off to the beach promenade!"

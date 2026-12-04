@@ -93,6 +93,16 @@ public sealed class RoofJumpController
         JumpStarted?.Invoke();
     }
 
+    /// <summary>Gast: Anzeige-Zustand vom Host übernehmen (keine Ereignisse).</summary>
+    public void LoadReplica(RoofJumpState state, SeatRole? requester, float jumpTime, float cooldown)
+    {
+        State = state;
+        Requester = requester;
+        JumpTime = jumpTime;
+        CooldownLeft = cooldown;
+        RequestTimeLeft = state == RoofJumpState.Requested ? RequestTimeLeft : 0f;
+    }
+
     public void Update(float dt)
     {
         if (dt <= 0f) return;

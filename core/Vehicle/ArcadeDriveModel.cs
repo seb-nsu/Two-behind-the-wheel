@@ -39,7 +39,7 @@ public sealed class ArcadeDriveModel
     /// <summary>Drift-Turbo erlaubt (aus beim Reserve-Stottern, GDD 8.1).</summary>
     public bool DriftTurboEnabled { get; set; } = true;
 
-    /// <summary>Verlangsamung von außen (Schleim, Gegner …), 1 = keine. Turbo ist immun (GDD 5.1).</summary>
+    /// <summary>Tempo von außen (Schleim, Wasser, Sonnencreme …), 1 = neutral, bis 1,5 schneller. Turbo ist immun (GDD 5.1).</summary>
     public float ExternalSpeedMultiplier { get; set; } = 1f;
 
     public Vector2 Forward => DirectionOf(Heading);
@@ -56,7 +56,7 @@ public sealed class ArcadeDriveModel
         {
             float max = Tuning.MaxSpeed * _boostMultiplier;
             if (IsTurbo) return max * Tuning.TurboSpeedMultiplier;
-            return max * Math.Clamp(ExternalSpeedMultiplier, 0f, 1f);
+            return max * Math.Clamp(ExternalSpeedMultiplier, 0f, 1.5f);
         }
     }
 
@@ -76,6 +76,26 @@ public sealed class ArcadeDriveModel
         Heading += radians;
         Velocity = Rotate(Velocity, radians);
     }
+
+    /// <summary>Kompletter innerer Zustand (Client-Side Prediction: auf Host-Stand zurücksetzen und neu rechnen).</summary>
+    public readonly record struct State(
+        float Heading, Vector2 Velocity, bool Drifting, float DriftTime, float TurboTimeLeft, float BoostTimer, float BoostMultiplier);
+
+    public State Capture() => new(Heading, Velocity, IsDrifting, DriftTime, TurboTimeLeft, _boostTimer, _boostMultiplier);
+
+    public void Restore(in State s)
+    {
+        Heading = s.Heading;
+        Velocity = s.Velocity;
+        IsDrifting = s.Drifting;
+        DriftTime = s.DriftTime;
+        TurboTimeLeft = s.TurboTimeLeft;
+        _boostTimer = s.BoostTimer;
+        _boostMultiplier = s.BoostMultiplier;
+    }
+
+    /// <summary>Beim Nachrechnen (Replay) keine Ereignisse auslösen, sonst blinken Banner mehrfach.</summary>
+    public bool SuppressEvents { get; set; }
 
     /// <summary>Zündet den Turbo direkt (Katapult-Rampe).</summary>
     public void StartTurbo(float duration) => TurboTimeLeft = Math.Max(TurboTimeLeft, duration);
@@ -196,7 +216,7 @@ public sealed class ArcadeDriveModel
             {
                 IsDrifting = true;
                 DriftTime = 0f;
-                _bus?.RaiseDriftStarted();
+                if (!SuppressEvents) _bus?.RaiseDriftStarted();
             }
             return;
         }
@@ -210,7 +230,7 @@ public sealed class ArcadeDriveModel
         // Turbo nur beim bewussten Loslassen, nicht wenn der Drift durch Tempoverlust abreißt.
         if (!c.Drift && DriftTurboEnabled && time >= Tuning.DriftChargeTime) StartTurbo(Tuning.TurboDuration);
         DriftTime = 0f;
-        _bus?.RaiseDriftEnded(time);
+        if (!SuppressEvents) _bus?.RaiseDriftEnded(time);
     }
 
     /// <summary>Beendet einen Drift ohne Turbo (z. B. bei hartem Aufprall).</summary>
@@ -220,7 +240,7 @@ public sealed class ArcadeDriveModel
         IsDrifting = false;
         float t = DriftTime;
         DriftTime = 0f;
-        _bus?.RaiseDriftEnded(t);
+        if (!SuppressEvents) _bus?.RaiseDriftEnded(t);
     }
 
     private static float MoveToward(float from, float to, float delta) =>

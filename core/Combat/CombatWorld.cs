@@ -1,12 +1,13 @@
 using System;
 using System.Collections.Generic;
 using System.Numerics;
+using ZweiAmSteuer.Core.Stats;
 
 namespace ZweiAmSteuer.Core.Combat;
 
 /// <summary>Zustand des Fahrzeugs, den der Kampf pro Tick braucht. Vektoren sind (X, Z).</summary>
 public readonly record struct VehicleSnapshot(
-    Vector2 Pos, float Heading, Vector2 Velocity, float RamWidth, bool Drifting, bool Invulnerable, bool Airborne, float Throttle)
+    Vector2 Pos, float Heading, Vector2 Velocity, float RamWidth, bool Drifting, bool Invulnerable, bool Airborne, float Throttle, bool Turbo = false)
 {
     public Vector2 Forward => new(-MathF.Sin(Heading), -MathF.Cos(Heading));
     public Vector2 Right => new(MathF.Cos(Heading), -MathF.Sin(Heading));
@@ -17,12 +18,12 @@ public readonly record struct VehicleSnapshot(
 /// Rammen, Kontaktschaden, Drops und Ressourcen. Deterministisch bei gleichem Seed und gleichen Eingaben,
 /// damit der Host sie später für beide Spieler rechnen kann.
 /// </summary>
-public sealed class CombatWorld
+public sealed partial class CombatWorld
 {
     // Softeis-Werfer (Dach, zielbar, Hauptwaffe): verlangsamt und schadet.
     public const float SoftServeInterval = 0.15f;
     public const float SoftServeSpeed = 28f;
-    public const float SoftServeDamage = 7f;
+    public const float SoftServeDamage = 10f;
     // Waffelrad (Seiten, automatisch): zwei kreisende Waffeln.
     public const float WheelOrbitRadius = 3.6f;
     public const float WheelSpin = 4.2f;
@@ -34,11 +35,17 @@ public sealed class CombatWorld
     public const float SprinkleDamage = 5f;
 
     public const float VehicleRadius = 1.9f;
+    /// <summary>Rammschaden = Tempo × Faktor − Abzug. Bei Normaltempo (16 m/s) knapp unter 20 HP: nur Drift oder Turbo erledigt Kleingegner mit einem Stoß.</summary>
+    public const float RamDamagePerSpeed = 1.5f;
+    public const float RamDamageOffset = 6f;
+    public const float RamCooldown = 0.5f;
     public const int MaxEnemiesTarget = 300;
 
     private readonly List<int> _query = new(128);
     private readonly List<EnemyDeath> _deaths = new(64);
     private float _softCooldown;
+    private Action<int, IceFlavor>? _serve;
+    private bool _wasDrifting;
     private float _sprinkleCooldown;
     private int _spawned;
 
@@ -51,6 +58,12 @@ public sealed class CombatWorld
     public ProjectilePool Projectiles { get; } = new();
     public DropField Drops { get; } = new();
     public RunResources Resources { get; } = new();
+    /// <summary>Kartenwerte der Runde (GDD 7.3). Der Kampf liest Schaden, Feuerrate, Verbrauch usw. von hier.</summary>
+    public RunStats Stats { get; } = new();
+    /// <summary>Unverwundbar (Sonderkarte Heilige Handgranate), läuft im Tick ab.</summary>
+    public float InvulnerableTime { get; set; }
+    public int Crits { get; private set; }
+    private float _xpRemainder;
     public DeterministicRandom Rng { get; }
     public FiringArc Arc { get; set; } = FiringArc.IceCreamTruck;
 
@@ -64,17 +77,44 @@ public sealed class CombatWorld
     public bool GodMode { get; set; }
 
     public int RamHitsThisTick { get; private set; }
+    /// <summary>Endstatistik (Playtest 1.19).</summary>
+    public ZweiAmSteuer.Core.Run.RunReport Report { get; } = new();
     public int TotalRamHits { get; private set; }
+    public int SoftServeShots { get; private set; }
+
+    /// <summary>Gast: Zähler für Töne (Schuss, Rammen) aus dem Snapshot, nur die unteren 8 Bit.</summary>
+    public void SetReplicaCounters(int shots, int rams)
+    {
+        SoftServeShots = shots;
+        TotalRamHits = rams;
+    }
     public int ShotsBlockedByArc { get; private set; }
     public float LastSoftServeMultiplier { get; private set; } = 1f;
 
-    public int TargetEnemyCount => StressTest ? MaxEnemiesTarget : Math.Min(MaxEnemiesTarget, 25 + (int)(Time * 1.2f));
+    public int TargetEnemyCount => StressTest
+        ? MaxEnemiesTarget
+        : Math.Min(EnemyField.Capacity - 10, (int)(Math.Min(MaxEnemiesTarget, 25 + (int)(Time * 1.2f)) * Stats[StatId.EnemySpawnRate]));
+
+    public int WheelCount => Math.Clamp((int)MathF.Round(Stats[StatId.WheelCount]), 0, 6);
+    public bool SprinkleMounted => Stats[StatId.SprinkleMounted] >= 0.5f;
 
     public Vector2 WheelPosition(Vector2 vehiclePos, int k)
     {
-        float a = WheelAngle + k * MathF.PI;
+        int n = Math.Max(1, WheelCount);
+        float a = WheelAngle + k * MathF.Tau / n;
         return vehiclePos + new Vector2(MathF.Cos(a), MathF.Sin(a)) * WheelOrbitRadius;
     }
+
+    /// <summary>Gast: Winkel der Waffelräder vom Host übernehmen und zwischen Snapshots weiterdrehen.</summary>
+    public void SetReplicaWheelAngle(float angle) => WheelAngle = angle;
+
+    /// <summary>Ab diesem Tempo drehen die Waffelräder voll.</summary>
+    public const float WheelFullSpeed = 7f;
+    public const float WheelIdleFactor = 0.15f;
+
+    public static float WheelDriveFactor(float speed) => Math.Clamp(speed / WheelFullSpeed, WheelIdleFactor, 1f);
+
+    public void AdvanceReplicaWheel(float dt) => WheelAngle += WheelSpin * dt;
 
     public void ScatterFuelCanisters(int count)
     {
@@ -82,17 +122,24 @@ public sealed class CombatWorld
             Drops.Spawn(new Vector2(Rng.Range(-ArenaHalfExtent, ArenaHalfExtent), Rng.Range(-ArenaHalfExtent, ArenaHalfExtent)), DropKind.Fuel);
     }
 
-    public void Tick(in VehicleSnapshot v, Vector2 aimWorldXZ, bool fire, float dt)
+    public void Tick(in VehicleSnapshot v, Vector2 aimWorldXZ, bool fire, float dt, bool special = false, bool flavor = false)
     {
         Time += dt;
         RamHitsThisTick = 0;
+        VehiclePush = Vector2.Zero;
+        _specialPressed = special;
+        if (InvulnerableTime > 0f) InvulnerableTime = Math.Max(0f, InvulnerableTime - dt);
+        Resources.SetMaxHp(Stats[StatId.MaxHp]);
         if (SpawningEnabled) SpawnToTarget(v.Pos);
 
         Enemies.Move(v.Pos, dt);
         Enemies.RebuildGrid();
 
+        TickOrders(v, flavor, dt);
         FireWeapons(v, aimWorldXZ, fire, dt);
-        Projectiles.Update(Enemies, dt);
+        Projectiles.Update(Enemies, dt, 1f, ProjectilePool.SoftServeSlowSeconds * Stats[StatId.SoftServeSlowTime],
+            Stats[StatId.BrainFreeze] >= 0.5f ? BrainFreezeSeconds : 0f, Customers, _serve ??= Serve);
+        TickArsenal(v, aimWorldXZ, dt);
         Ram(v);
         BodyContact(v);
 
@@ -100,8 +147,8 @@ public sealed class CombatWorld
         Enemies.RemoveDead(_deaths);
         foreach (var d in _deaths) OnEnemyDied(d);
 
-        Drops.Update(v.Pos, dt, Pickup);
-        Resources.ConsumeFuel(v.Throttle, dt);
+        Drops.Update(v.Pos, dt, Pickup, DropField.MagnetRadius * Stats[StatId.PickupRadius]);
+        Resources.ConsumeFuel(v.Throttle, dt, Stats[StatId.FuelConsumption]);
     }
 
     private void SpawnToTarget(Vector2 center)
@@ -115,7 +162,7 @@ public sealed class CombatWorld
             var p = center + new Vector2(MathF.Cos(a), MathF.Sin(a)) * r;
             p = Vector2.Clamp(p, new Vector2(-ArenaHalfExtent), new Vector2(ArenaHalfExtent));
             _spawned++;
-            Enemies.Spawn(p, elite: _spawned % 40 == 0);
+            Enemies.Spawn(p, elite: _spawned % 40 == 0, cap: NextCap());
         }
     }
 
@@ -123,7 +170,8 @@ public sealed class CombatWorld
     {
         // Softeis-Werfer
         _softCooldown -= dt;
-        if (fire && _softCooldown <= 0f)
+        bool canFire = UpdateHeat(fire, dt);
+        if (fire && canFire && _softCooldown <= 0f)
         {
             Vector2 dir = aim - v.Pos;
             if (dir.LengthSquared() > 0.01f)
@@ -133,27 +181,40 @@ public sealed class CombatWorld
                 if (Arc.Allows(rel))
                 {
                     LastSoftServeMultiplier = Arc.DamageMultiplier(rel);
+                    float damage = SoftServeDamage * LastSoftServeMultiplier * Stats[StatId.SoftServeDamage]
+                        * (HotStreak > 0f ? PerfectReloadDamage : 1f);
+                    if (Rng.NextFloat() < Stats[StatId.CritChance])
+                    {
+                        damage *= Stats[StatId.CritDamage] + (v.Drifting ? Stats[StatId.DriftCritDamage] : 0f);
+                        Crits++;
+                    }
                     Projectiles.Fire(new Projectile
                     {
                         Pos = v.Pos + dir * 1.5f,
                         Vel = dir * SoftServeSpeed + v.Velocity * 0.5f,
                         Life = 0.8f,
-                        Damage = SoftServeDamage * LastSoftServeMultiplier,
+                        Damage = damage,
                         Radius = 0.35f,
                         Kind = ProjectileKind.SoftServe,
+                        Flavor = Flavor,
                     });
+                    AddShotHeat();
+                    SoftServeShots++;
                 }
                 else
                 {
                     ShotsBlockedByArc++;
                 }
-                _softCooldown = SoftServeInterval;
+                _softCooldown = SoftServeInterval / Math.Max(0.1f, Stats[StatId.SoftServeFireRate]);
             }
         }
 
         // Waffelrad
-        WheelAngle += WheelSpin * dt;
-        for (int k = 0; k < 2; k++)
+        // Die Waffelräder hängen am Antrieb: im Stand drehen sie kaum (Bot-Test 03.12.: Stehenbleiben war die beste Taktik).
+        float wheelDrive = WheelDriveFactor(v.Velocity.Length());
+        WheelAngle += WheelSpin * wheelDrive * dt;
+        float wheelDamage = WheelDamage * Stats[StatId.WheelDamage] * wheelDrive;
+        for (int k = 0; k < WheelCount; k++)
         {
             Vector2 wp = WheelPosition(v.Pos, k);
             Enemies.QueryRadius(wp, WheelHitRadius, _query);
@@ -161,22 +222,29 @@ public sealed class CombatWorld
             {
                 ref var e = ref Enemies[i];
                 if (e.WheelCooldown > 0f) continue;
-                Enemies.Damage(i, WheelDamage);
+                Enemies.DamageFrom(i, wheelDamage, DamageSource.Wheel, wp);
                 e.WheelCooldown = 0.4f;
                 Vector2 away = e.Pos - v.Pos;
-                if (away.LengthSquared() > 1e-4f) e.Knock += Vector2.Normalize(away) * 4f;
+                if (away.LengthSquared() > 1e-4f && !e.Boss) e.Knock += Vector2.Normalize(away) * 4f;
             }
         }
 
         // Streuselkanone
+        // Streuselkanone hängt am Drift (Entscheidung 04.12.2026): sprüht nur, solange der Fahrer driftet,
+        // die erste Salve sofort beim Einlenken.
+        if (v.Drifting && !_wasDrifting) _sprinkleCooldown = 0f;
+        _wasDrifting = v.Drifting;
         _sprinkleCooldown -= dt;
-        if (_sprinkleCooldown <= 0f)
+        if (SprinkleMounted && v.Drifting && _sprinkleCooldown <= 0f)
         {
-            _sprinkleCooldown = SprinkleInterval;
+            _sprinkleCooldown = SprinkleInterval / Math.Max(0.1f, Stats[StatId.SprinkleFireRate]);
             float back = v.Heading + MathF.PI;
-            for (int k = 0; k < SprinkleCount; k++)
+            int count = Math.Max(2, (int)MathF.Round(Stats[StatId.SprinkleCount]));
+            float fuelCost = Stats[StatId.SprinkleFuelCost];
+            if (fuelCost > 0f && Stats[StatId.FuelConsumption] > 0f) Resources.AddFuel(-fuelCost);
+            for (int k = 0; k < count; k++)
             {
-                float a = back + (k / (float)(SprinkleCount - 1) - 0.5f) * 1.2f;
+                float a = back + (k / (float)(count - 1) - 0.5f) * 1.2f;
                 var dir = new Vector2(-MathF.Sin(a), -MathF.Cos(a));
                 Projectiles.Fire(new Projectile
                 {
@@ -204,14 +272,32 @@ public sealed class CombatWorld
             float f = Vector2.Dot(d, fwd);
             float l = Vector2.Dot(d, right);
             if (f < -1f || f > 3.4f || MathF.Abs(l) > v.RamWidth * 0.5f + e.Radius) continue;
-            float dmg = (6f + speed * 1.6f) * (v.Drifting ? 1.25f : 1f);
-            Enemies.Damage(i, dmg);
+            if (e.RamCooldown > 0f) continue;
+            e.RamCooldown = RamCooldown;
+            float dmg = MathF.Max(0f, speed * RamDamagePerSpeed - RamDamageOffset) * (v.Drifting ? 1.25f : 1f) * Stats[StatId.RamDamage];
+            if (e.FrozenTimer > 0f) dmg = Shatter(i, dmg);
+            Enemies.DamageFrom(i, dmg, DamageSource.Ram, v.Pos);
+            // Wer den Stoß überlebt, wehrt sich: Rammen ist nicht gratis.
+            if (e.Hp > 0f && e.ContactCooldown <= 0f && !v.Invulnerable && !GodMode && InvulnerableTime <= 0f)
+            {
+                e.ContactCooldown = 1f;
+                TakeHit(ContactDamage(e) * Stats[StatId.CollisionDamageTaken]);
+            }
             float side = l >= 0f ? 1f : -1f;
-            e.Knock = (fwd * 0.7f + right * side * (v.Drifting ? 1.3f : 0.5f)) * speed * 0.9f;
+            if (!e.Boss) e.Knock = (fwd * 0.7f + right * side * (v.Drifting ? 1.3f : 0.5f)) * speed * 0.9f;
             RamHitsThisTick++;
             TotalRamHits++;
         }
     }
+
+    private void TakeHit(float amount)
+    {
+        float before = Resources.Hp;
+        Resources.TakeDamage(amount);
+        Report.DamageTaken += before - Resources.Hp;
+    }
+
+    private static float ContactDamage(in Enemy e) => e.Boss ? 15f : e.Inspector ? 18f : e.Elite ? 10f : 3f;
 
     private void BodyContact(in VehicleSnapshot v)
     {
@@ -222,24 +308,29 @@ public sealed class CombatWorld
             Vector2 d = e.Pos - v.Pos;
             float len = d.Length();
             float min = VehicleRadius + e.Radius;
-            if (len > 1e-3f && len < min) e.Pos += d / len * (min - len); // aus dem Fahrzeug schieben
+            if (len > 1e-3f && len < min)
+            {
+                if (e.Boss && e.FlipTimer <= 0f) VehiclePush -= d / len * BossPushSpeed; // die Krabbe schiebt das Fahrzeug (GDD 10.3)
+                else e.Pos += d / len * (min - len); // aus dem Fahrzeug schieben
+            }
             if (e.ContactCooldown > 0f || e.Hp <= 0f) continue;
             e.ContactCooldown = 1f;
-            if (!v.Invulnerable && !GodMode) Resources.TakeDamage(e.Elite ? 10f : 3f);
+            if (!v.Invulnerable && !GodMode && InvulnerableTime <= 0f)
+                TakeHit(ContactDamage(e) * Stats[StatId.CollisionDamageTaken]);
         }
     }
 
     /// <summary>Flächenschaden mit Rückstoß (Fass, Stoßstangen-Bombe, Druckwelle, geschleuderter Gegner).</summary>
-    public int Explode(Vector2 center, float radius, float damage, float knockback)
+    public int Explode(Vector2 center, float radius, float damage, float knockback, DamageSource source = DamageSource.Explosion)
     {
         Enemies.QueryRadius(center, radius, _query);
         foreach (int i in _query)
         {
             ref var e = ref Enemies[i];
-            Enemies.Damage(i, damage);
+            Enemies.DamageFrom(i, damage, source, center);
             Vector2 d = e.Pos - center;
             float len = d.Length();
-            e.Knock += (len > 1e-3f ? d / len : Vector2.UnitX) * knockback;
+            if (!e.Boss) e.Knock += (len > 1e-3f ? d / len : Vector2.UnitX) * knockback;
         }
         return _query.Count;
     }
@@ -266,9 +357,36 @@ public sealed class CombatWorld
         foreach (var d in _deaths) OnEnemyDied(d);
     }
 
+    /// <summary>Heilige Handgranate: alle Gegner im Radius werden zu XP-Eis am Stiel (normale Drops).</summary>
+    public int ConvertEnemiesToXp(Vector2 center, float radius)
+    {
+        int n = 0;
+        for (int i = 0; i < Enemies.Count; i++)
+        {
+            ref var e = ref Enemies[i];
+            if (e.Inspector || Vector2.DistanceSquared(e.Pos, center) > radius * radius) continue;
+            e.Hp = 0f;
+            e.LastHit = DamageSource.Special;
+            n++;
+        }
+        FlushDeaths();
+        return n;
+    }
+
+    /// <summary>Ordnungsamt-Inspektor (ignorierter Lieferstopp) erscheint hinter dem Fahrzeug.</summary>
+    public void SpawnInspector(in VehicleSnapshot v)
+    {
+        var p = v.Pos - v.Forward * 30f;
+        p = Vector2.Clamp(p, new Vector2(-ArenaHalfExtent), new Vector2(ArenaHalfExtent));
+        Enemies.SpawnInspector(p);
+    }
+
     public void OnEnemyDied(EnemyDeath d)
     {
         Resources.Kills++;
+        Report.AddKill(d.Source);
+        if (d.Source == DamageSource.Ram) OnRamKill();
+        if (d.Boss) { OnBossDied(d); return; }
         if (d.Elite)
         {
             Drops.Spawn(d.Pos, DropKind.XpGold);
@@ -288,7 +406,14 @@ public sealed class CombatWorld
         {
             case DropKind.Fuel: Resources.AddFuel(0.30f); break;
             case DropKind.ReserveFuel: Resources.AddFuel(0.10f); break;
-            default: Resources.AddXp(DropField.XpValue(kind)); break;
+            case DropKind.EvolutionCrate: CratesPicked++; CratePicked?.Invoke(); break;
+            default:
+                // XP-Faktor aus Karten (Lockvogel-Bimmel): Bruchteile sammeln, damit +50 % auch bei 1-XP-Würfeln wirkt.
+                _xpRemainder += DropField.XpValue(kind) * Stats[StatId.XpGain];
+                int whole = (int)_xpRemainder;
+                _xpRemainder -= whole;
+                if (whole > 0) Resources.AddXp(whole);
+                break;
         }
     }
 }
