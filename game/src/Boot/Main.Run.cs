@@ -188,7 +188,7 @@ public partial class Main
         return string.Join("\n",
             head,
             Loc.F("REPORT_KILLS", rep.TotalKills, rep.KillsBy(DamageSource.Ram), rep.KillsBy(DamageSource.SoftServe),
-                rep.KillsBy(DamageSource.Wheel), rep.KillsBy(DamageSource.Sprinkle), rep.KillsBy(DamageSource.Explosion) + rep.KillsBy(DamageSource.Hook),
+                rep.KillsBy(DamageSource.Wheel), rep.KillsBy(DamageSource.Sprinkle), rep.KillsBy(DamageSource.Explosion) + rep.KillsBy(DamageSource.Hook) + rep.KillsBy(DamageSource.Prop),
                 rep.KillsBy(DamageSource.Special)),
             Loc.F("REPORT_RUN", rep.Delivered, rep.Missed, rep.Swaps, (int)rep.DamageTaken, rep.BossesDefeated),
             Loc.F("REPORT_DRAFT", rep.TeamSpirit, rep.CaptainDecisions, rep.Vetos, rep.SpecialsFired),

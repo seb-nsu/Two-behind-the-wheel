@@ -169,6 +169,18 @@ Bot-Test danach (16 Runden): Schütze mit Sorten und Kunden 1.521 Kills, 12,6 Ku
 - **Retro-Sounds (3.13):** `python3 tools/sfx/sfx.py` erzeugt alle 20 Töne als WAV nach `game/assets/sfx/` (Rechteck, Dreieck, Rauschen, Bitcrusher; fester Seed). Das Spiel lädt sie automatisch, fehlende Dateien ersetzt es durch die alten Platzhalter. Neu sind ein „Plopp“ pro Softeis-Schuss und ein Rumms beim Rammen. `tools/sfx/funkfilter.sh <Datei oder Ordner> <Ziel>` macht aus Sprachaufnahmen der Chefin Funksprüche (Bandpass, Kompressor, Verzerrung, Rauschen, Klick und Squelch) als Ogg.
 - Protokoll Version 8.
 
+### Strandpromenade (Phase 3: 3.8, 04.12.2026)
+
+Die Arena ist jetzt in Zonen gebaut statt zufällig gestreut (`game/src/World/ArenaBuilder.cs`, Zonen in `core/World/BeachLayout.cs`):
+
+- **Westen:** Promenade als Holzsteg mit bunten Buden, Laternen (schwer, Greifhaken-Anker), Mülleimern, Hecken dahinter und Poller-Gruppen am Übergang zum Strand.
+- **Mitte:** Strand mit versetzten Schirmreihen und Liegen, Windschutz-Zäunen, Sandburgen und Fässern. Start und Testparcours (−Z) bleiben frei.
+- **Osten:** nasser Sand und flaches Wasser bis zur Katapult-Kante. Im Wasser fährt der Wagen mit 80 % Tempo; Felsen stehen am und im Wasser.
+- **Sonnenschirme** fliegen gerammt als Speer in Fahrtrichtung weiter und treffen alles im Umkreis von 2,6 m (45 Schaden, eigene Quelle „Prop“ in der Statistik).
+- **Sonnencreme-Fässer** (weiß mit orangem Deckel) hinterlassen drei Lachen in Stoßrichtung, 30 s lang: Zwerge darin rutschen und werden langsam, der Wagen fährt darauf mit 125 % Tempo. Sonnencreme brennt wie Öl, Feuer darauf gibt einen Fettbrand.
+- **Riesen-Sandburgen** (mittel) sind Trinkgeld-Truhen: +5 Trinkgeld, ein goldener und vier grüne Eiswürfel.
+- Das Tempo von außen darf jetzt auch über 100 % gehen (bis 150 %), Turbo bleibt davon unberührt.
+
 ## Starten
 
 Godot 4.7.2 .NET öffnen → `game/project.godot` → einmal **Build** → **F5**. Die Arena wird beim Start aus Code

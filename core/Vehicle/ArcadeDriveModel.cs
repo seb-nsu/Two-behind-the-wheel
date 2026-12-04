@@ -39,7 +39,7 @@ public sealed class ArcadeDriveModel
     /// <summary>Drift-Turbo erlaubt (aus beim Reserve-Stottern, GDD 8.1).</summary>
     public bool DriftTurboEnabled { get; set; } = true;
 
-    /// <summary>Verlangsamung von außen (Schleim, Gegner …), 1 = keine. Turbo ist immun (GDD 5.1).</summary>
+    /// <summary>Tempo von außen (Schleim, Wasser, Sonnencreme …), 1 = neutral, bis 1,5 schneller. Turbo ist immun (GDD 5.1).</summary>
     public float ExternalSpeedMultiplier { get; set; } = 1f;
 
     public Vector2 Forward => DirectionOf(Heading);
@@ -56,7 +56,7 @@ public sealed class ArcadeDriveModel
         {
             float max = Tuning.MaxSpeed * _boostMultiplier;
             if (IsTurbo) return max * Tuning.TurboSpeedMultiplier;
-            return max * Math.Clamp(ExternalSpeedMultiplier, 0f, 1f);
+            return max * Math.Clamp(ExternalSpeedMultiplier, 0f, 1.5f);
         }
     }
 

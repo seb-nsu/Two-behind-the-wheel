@@ -8,6 +8,8 @@ public enum ProjectileKind : byte
 {
     SoftServe,
     Sprinkle,
+    /// <summary>Gerammter Sonnenschirm fliegt als Speer (GDD 10.2) und trifft alles im Umkreis des Einschlags.</summary>
+    Umbrella,
 }
 
 public struct Projectile
@@ -26,6 +28,7 @@ public sealed class ProjectilePool
 {
     public const int Capacity = 600;
     public const float SoftServeSlowSeconds = 1.5f;
+    public const float UmbrellaSplash = 2.6f;
 
     private readonly Projectile[] _items = new Projectile[Capacity];
     private readonly List<int> _hits = new(32);
@@ -63,7 +66,19 @@ public sealed class ProjectilePool
             if (!remove)
             {
                 enemies.QueryRadius(p.Pos, p.Radius, _hits);
-                if (_hits.Count > 0)
+                if (_hits.Count > 0 && p.Kind == ProjectileKind.Umbrella)
+                {
+                    enemies.QueryRadius(p.Pos, UmbrellaSplash, _hits);
+                    var dir = Vector2.Normalize(p.Vel);
+                    foreach (int e in _hits)
+                    {
+                        enemies.DamageFrom(e, p.Damage, DamageSource.Prop, p.Pos - dir * 3f);
+                        if (!enemies[e].Boss) enemies[e].Knock += dir * 8f;
+                    }
+                    hitCount += _hits.Count;
+                    remove = true;
+                }
+                else if (_hits.Count > 0)
                 {
                     int target = _hits[0];
                     enemies.DamageFrom(target, p.Damage * damageMultiplier * IceFlavors.Multiplier(p.Flavor, enemies[target].Cap), p.Kind == ProjectileKind.SoftServe ? DamageSource.SoftServe : DamageSource.Sprinkle,

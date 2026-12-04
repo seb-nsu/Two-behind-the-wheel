@@ -29,6 +29,8 @@ public partial class CombatRenderer : Node3D
     private static readonly Color FrozenIce = new(0.75f, 0.97f, 1f);
     private static readonly Color StunnedYellow = new(1f, 0.92f, 0.35f);
     private static readonly Color OilBrown = new(0.22f, 0.16f, 0.05f);
+    private static readonly Color SunscreenCream = new(1f, 0.97f, 0.85f);
+    private static readonly Color UmbrellaRed = new(0.95f, 0.35f, 0.35f);
     private static readonly Color FireOrange = new(1f, 0.45f, 0.05f);
     private static readonly Color[] SprinkleColors =
     {
@@ -284,9 +286,14 @@ public partial class CombatRenderer : Node3D
         for (int i = 0; i < shots.Length; i++)
         {
             ref readonly var p = ref shots[i];
-            float s = p.Kind == ProjectileKind.SoftServe ? 1.2f : 0.6f;
-            _projectiles.SetInstanceTransform(i, new Transform3D(Basis.Identity.Scaled(new Vector3(s, s, s)), new Vector3(p.Pos.X, 1.0f, p.Pos.Y)));
-            _projectiles.SetInstanceColor(i, p.Kind == ProjectileKind.SoftServe ? FlavorColor(p.Flavor) : SprinkleColors[i % SprinkleColors.Length]);
+            float s = p.Kind switch { ProjectileKind.SoftServe => 1.2f, ProjectileKind.Umbrella => 1.8f, _ => 0.6f };
+            _projectiles.SetInstanceTransform(i, new Transform3D(Basis.Identity.Scaled(new Vector3(s, s, s)), new Vector3(p.Pos.X, p.Kind == ProjectileKind.Umbrella ? 1.6f : 1.0f, p.Pos.Y)));
+            _projectiles.SetInstanceColor(i, p.Kind switch
+            {
+                ProjectileKind.SoftServe => FlavorColor(p.Flavor),
+                ProjectileKind.Umbrella => UmbrellaRed,
+                _ => SprinkleColors[i % SprinkleColors.Length],
+            });
         }
         _projectiles.VisibleInstanceCount = shots.Length;
 
@@ -299,7 +306,8 @@ public partial class CombatRenderer : Node3D
             float fade = Mathf.Clamp(h.Life / 0.5f, 0.2f, 1f);
             var basis = Basis.Identity.Scaled(new Vector3(h.Radius * flicker, fire ? 6f : 1f, h.Radius * flicker));
             _hazards.SetInstanceTransform(i, new Transform3D(basis, new Vector3(h.Pos.X, fire ? 0.12f : 0.03f, h.Pos.Y)));
-            _hazards.SetInstanceColor(i, (fire ? FireOrange : OilBrown) * new Color(1f, 1f, 1f, fade));
+            var hc = h.Kind switch { HazardKind.Fire => FireOrange, HazardKind.Sunscreen => SunscreenCream, _ => OilBrown };
+            _hazards.SetInstanceColor(i, hc * new Color(1f, 1f, 1f, fade));
         }
         _hazards.VisibleInstanceCount = hz.Length;
 

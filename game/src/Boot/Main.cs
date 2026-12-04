@@ -123,6 +123,7 @@ public partial class Main : Node3D
         _hookSystem.Exploded += OnExplosion;
         _hookSystem.Message += m => _hud.Flash(m, 1.0);
         BreakableProp.Exploded += OnBarrelExploded;
+        BreakableProp.Broke += OnBeachPropBroke;
         BreakableProp.Removed += OnPropRemoved;
 
         // Woche 3: Karten, Lieferstopp, Timer
@@ -193,6 +194,7 @@ public partial class Main : Node3D
     {
         if (!_smokeTest && !_benchmark && _netSmoke == null) Input.JoyConnectionChanged -= OnJoyConnectionChanged;
         BreakableProp.Exploded -= OnBarrelExploded;
+        BreakableProp.Broke -= OnBeachPropBroke;
         BreakableProp.Removed -= OnPropRemoved;
     }
 
@@ -200,6 +202,36 @@ public partial class Main : Node3D
     {
         if (_mode == SessionMode.Guest) return;
         _hookSystem.OnBarrelExploded(pos);
+    }
+
+    /// <summary>Strandpromenade (Aufgabe 3.8): Schirm-Speer, Sonnencreme-Spur, Sandburg-Trinkgeld. Nur der Host rechnet.</summary>
+    private void OnBeachPropBroke(PropKind kind, Vector3 pos, Vector3 push)
+    {
+        if (_mode == SessionMode.Guest) return;
+        var p = new System.Numerics.Vector2(pos.X, pos.Z);
+        var dir = new System.Numerics.Vector2(push.X, push.Z);
+        switch (kind)
+        {
+            case PropKind.Umbrella:
+                if (dir.LengthSquared() > 16f) _combat.ThrowUmbrella(p, dir);
+                break;
+            case PropKind.Sunscreen:
+                _combat.SpillSunscreen(p, dir);
+                break;
+            case PropKind.Sandcastle:
+                int tips = _combat.CrackSandcastle(p);
+                _director.Tips += tips;
+                _hud.Flash(Loc.F("SANDCASTLE_TIPS", tips), 1.2);
+                _sfx.Play(SfxId.CardLock);
+                break;
+        }
+    }
+
+    /// <summary>Untergrund-Tempo: Sonnencreme schneller, flaches Wasser langsamer.</summary>
+    private float SurfaceSpeed()
+    {
+        var p = new System.Numerics.Vector2(_vehicle.GlobalPosition.X, _vehicle.GlobalPosition.Z);
+        return _combat.SurfaceSpeedFactor(p, ZweiAmSteuer.Core.World.BeachLayout.IsInWater(p));
     }
 
     private void OnExplosion(Vector3 center, float r)
@@ -413,7 +445,7 @@ public partial class Main : Node3D
         // Reserve-Stottern (GDD 8.1): leerer Tank = 50 % Tempo, kein Drift-Turbo.
         ApplyStatsToTuning();
         bool reserve = _combat.Resources.IsReserve;
-        _vehicle.Model.ExternalSpeedMultiplier = reserve ? 0.5f : 1f;
+        _vehicle.Model.ExternalSpeedMultiplier = reserve ? 0.5f : SurfaceSpeed();
         _vehicle.Model.DriftTurboEnabled = !reserve;
 
         _vehicle.Simulate(driver, aim, dt, _timeScale);

@@ -24,7 +24,8 @@ public partial class Main
         private readonly Main _main;
         private Vector3 _start;
         private bool _turboOk, _jumpOk, _swapOk, _launchOk, _movedOk;
-        private bool _draftOpened, _teamSpiritOk, _grenadeOk, _stopSwapOk, _bossOk, _flameOk, _ordersOk;
+        private bool _draftOpened, _teamSpiritOk, _grenadeOk, _stopSwapOk, _bossOk, _flameOk, _ordersOk, _beachOk;
+        private int _tipsBefore;
         private int _driverBeforeStop;
         private float _maxDistance;
 
@@ -66,7 +67,7 @@ public partial class Main
             var v = _main.Vehicle;
             if (t % 60 == 0)
                 GD.Print($"  t={t} pos={v.GlobalPosition.Round()} tempo={v.Model.Speed * 3.6f:0} km/h drift={v.Model.IsDrifting} turbo={v.Model.IsTurbo} sprung={v.RoofJump.State}");
-            if (_captureDir != null && t is 150 or 250 or 300 or 360 or 470 or 520 or 690 or 750)
+            if (_captureDir != null && t is 150 or 250 or 300 or 360 or 470 or 520 or 560 or 690 or 750)
                 _main.GetViewport().GetTexture().GetImage().SavePng($"{_captureDir}/smoke_{t:000}.png");
             if (t is >= 292 and <= 300 && v.Model.IsTurbo) _turboOk = true;
             if (t is >= 341 and <= 345 && v.RoofJump.IsJumping) _jumpOk = true;
@@ -95,6 +96,23 @@ public partial class Main
                 for (int k = 0; k < 9; k++)
                     m._combat.Enemies.Spawn(here + new System.Numerics.Vector2(-6f + k * 1.4f, -8f), cap: ZweiAmSteuer.Core.Combat.IceFlavors.FromIndex(k / 3));
             }
+            if (t == 520)
+            {
+                // Strandpromenade (3.8): je ein Schirm, Sonnencreme-Fass und Sandburg zerbrechen.
+                _tipsBefore = m._director.Tips;
+                foreach (var kind in new[] { ZweiAmSteuer.World.PropKind.Umbrella, ZweiAmSteuer.World.PropKind.Sunscreen, ZweiAmSteuer.World.PropKind.Sandcastle })
+                    ZweiAmSteuer.World.ArenaBuilder.Props.First(p => IsInstanceValid(p) && !p.IsBroken && p.Kind == kind).Break(new Vector3(12f, 0f, 0f));
+                _beachOk = m._combat.Projectiles.Items.ToArray().Any(p => p.Kind == ZweiAmSteuer.Core.Combat.ProjectileKind.Umbrella);
+            }
+            if (t == 530 && _captureDir != null)
+            {
+                // Nur fürs Bildschirmfoto: an den Strand, Blick zur Promenade, frische Sonnencreme-Spur.
+                v.Teleport(new Vector3(-88f, 0.3f, 52f), Mathf.Pi / 2f, 0f);
+                m._combat.SpillSunscreen(new System.Numerics.Vector2(-96f, 50f), new System.Numerics.Vector2(-1f, 0.3f));
+            }
+            if (t == 522)
+                _beachOk &= m._combat.Hazards.Items.ToArray().Any(h => h.Kind == ZweiAmSteuer.Core.Combat.HazardKind.Sunscreen)
+                            && m._director.Tips >= _tipsBefore + ZweiAmSteuer.Core.Combat.CombatWorld.SandcastleTips;
             if (t == 495) _grenadeOk = m._special.Running == SpecialEffect.HolyGrenade && m._combat.InvulnerableTime > 0f;
             if (t == 600)
             {
@@ -147,14 +165,14 @@ public partial class Main
                             && end.Contains(combat.Report.TotalKills.ToString()) && !end.Contains('{');
             bool chefOk = _main._chef.LineSeq > 0 && _main.ChefText().Length > 0 && !_main.ChefText().Contains('{');
             bool sfxOk = _main._sfx.LoadedFiles == System.Enum.GetValues<ZweiAmSteuer.Run.SfxId>().Length;
-            bool phase3 = _bossOk && _flameOk && _ordersOk && sfxOk;
+            bool phase3 = _bossOk && _flameOk && _ordersOk && sfxOk && _beachOk;
             bool week3 = phase3 && cardsOk && _draftOpened && _teamSpiritOk && _grenadeOk && _stopSwapOk && textOk && timerOk && reportOk && chefOk;
             bool ok = coreOk && tickOk && _turboOk && _jumpOk && _swapOk && _launchOk && _movedOk && smashOk && ramOk && killOk && hookOk && week3;
             string report = $"core={coreOk} takt60={tickOk} turbo={_turboOk} dachsprung={_jumpOk} tausch={_swapOk} " +
                             $"katapult={_launchOk} gefahren={_movedOk} zerlegt={v.PropsBroken} gerammt={combat.TotalRamHits} " +
                             $"haken-wurf={hookOk} erledigt={combat.Resources.Kills} level={combat.Resources.Level} hp={combat.Resources.Hp:0} gegner={combat.Enemies.Count} " +
                             $"karten={cardsOk} kartenwahl={_draftOpened} teamgeist={_teamSpiritOk} handgranate={_grenadeOk} lieferstopp-tausch={_stopSwapOk} " +
-                            $"texte-de-en={textOk} timer={timerOk} endstatistik={reportOk} chefin={chefOk} boss={_bossOk} flammenwaffel={_flameOk} kunden={_ordersOk} sfx={sfxOk} rammanteil={combat.Report.RamShare:P0}";
+                            $"texte-de-en={textOk} timer={timerOk} endstatistik={reportOk} chefin={chefOk} boss={_bossOk} flammenwaffel={_flameOk} kunden={_ordersOk} sfx={sfxOk} strand={_beachOk} rammanteil={combat.Report.RamShare:P0}";
             if (ok) GD.Print($"SMOKE-TEST OK: {t} Physik-Frames. {report}");
             else GD.PrintErr($"SMOKE-TEST FEHLER: {report}");
             _main.GetTree().Quit(ok ? 0 : 1);

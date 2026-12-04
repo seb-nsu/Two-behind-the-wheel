@@ -10,6 +10,8 @@ public enum HazardKind : byte
     Oil,
     /// <summary>Feuer (Flammenwaffel). Schadet Gegnern; Feuer auf Öl = Fettbrand-Explosion (GDD 8.2).</summary>
     Fire,
+    /// <summary>Sonnencreme-Lache (Strandpromenade, GDD 10.2): Gegner rutschen und werden langsam, der Wagen wird schneller. Brennt wie Öl.</summary>
+    Sunscreen,
 }
 
 public struct Hazard
@@ -27,6 +29,8 @@ public sealed class HazardField
     public const float FireDps = 14f;
     public const float GreaseFireRadius = 4.5f;
     public const float GreaseFireDamage = 45f;
+    /// <summary>So lange bleibt ein Gegner nach dem Ausrutschen langsam.</summary>
+    public const float SunscreenSlowSeconds = 0.5f;
 
     private readonly Hazard[] _items = new Hazard[Capacity];
     private readonly List<int> _query = new(64);
@@ -53,6 +57,17 @@ public sealed class HazardField
             ref var h = ref _items[i];
             h.Life -= dt;
             if (h.Life <= 0f) { _items[i] = _items[--Count]; continue; }
+            if (h.Kind == HazardKind.Sunscreen)
+            {
+                enemies.QueryRadius(h.Pos, h.Radius, _query);
+                foreach (int e in _query)
+                {
+                    ref var en = ref enemies[e];
+                    if (en.Boss) continue;
+                    en.SlowTimer = Math.Max(en.SlowTimer, SunscreenSlowSeconds);
+                }
+                continue;
+            }
             if (h.Kind != HazardKind.Fire) continue;
 
             enemies.QueryRadius(h.Pos, h.Radius, _query);
@@ -61,13 +76,24 @@ public sealed class HazardField
             for (int j = Count - 1; j >= 0; j--)
             {
                 ref var o = ref _items[j];
-                if (o.Kind != HazardKind.Oil || o.Life <= 0f) continue;
+                if (o.Kind is not (HazardKind.Oil or HazardKind.Sunscreen) || o.Life <= 0f) continue;
                 float r = o.Radius + h.Radius;
                 if (Vector2.DistanceSquared(o.Pos, h.Pos) > r * r) continue;
                 greaseFires.Add(o.Pos);
                 o.Life = 0f; // wird im nächsten Durchlauf entfernt
             }
         }
+    }
+
+    /// <summary>Liegt der Punkt in einer Fläche dieser Art?</summary>
+    public bool Contains(Vector2 pos, HazardKind kind)
+    {
+        for (int i = 0; i < Count; i++)
+        {
+            ref readonly var h = ref _items[i];
+            if (h.Kind == kind && Vector2.DistanceSquared(h.Pos, pos) <= h.Radius * h.Radius) return true;
+        }
+        return false;
     }
 
     /// <summary>Gast: Anzeige-Stand übernehmen.</summary>

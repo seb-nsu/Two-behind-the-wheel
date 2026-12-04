@@ -183,3 +183,4 @@ BOSS_FLIPPED,Umgedreht! Jetzt überall verwundbar!,Flipped! Vulnerable everywher
 BOSS_DOWN_CRATE,Krabbe besiegt! Evolutions-Kiste einsammeln!,Crab defeated! Grab the evolution crate!
 BOSS_DOWN,Krabbe besiegt!,Crab defeated!
 CRATE_OPEN,"EVOLUTIONS-KISTE: Waffe sofort auf Stufe 5 oder das fehlende Passiv-Modul","EVOLUTION CRATE: weapon straight to level 5 or the missing passive module"
+SANDCASTLE_TIPS,"Sandburg geknackt! +{0} Trinkgeld","Sandcastle cracked! +{0} tips"
