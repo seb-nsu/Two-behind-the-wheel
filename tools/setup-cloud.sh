@@ -1,13 +1,17 @@
 #!/usr/bin/env bash
 # Setup-Skript für die Claude-Code-Cloud-Umgebung (Ubuntu 24.04).
-# Installiert .NET 8 SDK und Godot 4.7.2 .NET (headless nutzbar), optional die Export-Vorlagen.
+# Installiert .NET 8 SDK und Godot .NET (headless nutzbar), optional die Export-Vorlagen.
+# Die Godot-Version steht nur in .godot-version (z. B. "4.7.2-stable-mono"), wie in projekte/_vorlage-dotnet
+# der Spiele-Basis; GODOT_VERSION=4.7.2 überschreibt sie.
 # In den Umgebungs-Einstellungen als Setup-Skript eintragen oder manuell ausführen:
 #   bash tools/setup-cloud.sh            # Engine + SDK
 #   WITH_TEMPLATES=1 bash tools/setup-cloud.sh   # zusätzlich Export-Vorlagen (~1,2 GB Download)
 # Benötigte Netzwerkfreigaben: Ubuntu-Paketquellen, github.com + objects.githubusercontent.com, api.nuget.org.
 set -euo pipefail
 
-GODOT_VERSION="${GODOT_VERSION:-4.7.2}"
+cd "$(dirname "${BASH_SOURCE[0]}")/.."
+KENNUNG="$(tr -d '[:space:]' < .godot-version 2>/dev/null || echo "4.7.2-stable-mono")"
+GODOT_VERSION="${GODOT_VERSION:-${KENNUNG%%-*}}"
 GODOT_DIR="/opt/Godot_v${GODOT_VERSION}-stable_mono_linux_x86_64"
 GODOT_BIN="${GODOT_DIR}/Godot_v${GODOT_VERSION}-stable_mono_linux.x86_64"
 
@@ -49,6 +53,6 @@ if [ "${WITH_TEMPLATES:-0}" = "1" ]; then
 fi
 
 # Projekt-Werkzeuge (gltfpack) nach tools/bin/
-bash "$(dirname "${BASH_SOURCE[0]}")/install-tools.sh"
+bash tools/install-tools.sh
 
 echo ">> Fertig: $(dotnet --version) / $(godot --version 2>/dev/null | tail -1)"

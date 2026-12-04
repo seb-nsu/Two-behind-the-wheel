@@ -5,7 +5,8 @@
 #   powershell -ExecutionPolicy Bypass -File tools\test.ps1 core       # nur Core-Tests
 #   powershell -ExecutionPolicy Bypass -File tools\test.ps1 godot      # nur Godot-Tests
 #
-# Godot wird über die Umgebungsvariable GODOT_BIN gefunden, sonst am üblichen Ort auf Sebastians Rechner.
+# Godot wird über die Umgebungsvariable GODOT_BIN gefunden, sonst in der Spiele-Basis:
+#   $env:SPIELE_BASIS (Standard E:\Claude\Spiele-Basis)\werkzeuge\godot\<Inhalt von .godot-version>\
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
 $what = if ($args.Count -gt 0) { $args[0] } else { 'alle' }
@@ -23,9 +24,13 @@ if ($what -eq 'alle' -or $what -eq 'core') {
 if ($what -eq 'alle' -or $what -eq 'godot') {
     $godot = $env:GODOT_BIN
     if (-not $godot) {
+        $basis = if ($env:SPIELE_BASIS) { $env:SPIELE_BASIS } else { 'E:\Claude\Spiele-Basis' }
+        $kennung = (Get-Content (Join-Path $root '.godot-version') -Raw).Trim()   # z. B. 4.7.2-stable-mono
+        $version = $kennung.Split('-')[0]
+        $ordner = Join-Path $basis "werkzeuge\godot\$kennung"
         $candidates = @(
-            'E:\Game Engine\Godot_v4.7.2-stable_mono_win64\Godot_v4.7.2-stable_mono_win64_console.exe',
-            'E:\Game Engine\Godot_v4.7.2-stable_mono_win64\Godot_v4.7.2-stable_mono_win64.exe'
+            (Join-Path $ordner "Godot_v$version-stable_mono_win64_console.exe"),
+            (Join-Path $ordner "Godot_v$version-stable_mono_win64.exe")
         )
         $godot = $candidates | Where-Object { Test-Path $_ } | Select-Object -First 1
         if (-not $godot -and $IsLinux) {
@@ -34,7 +39,7 @@ if ($what -eq 'alle' -or $what -eq 'godot') {
         }
     }
     if (-not $godot -or -not (Test-Path $godot)) {
-        Write-Error 'Godot 4.7.2 .NET nicht gefunden. Umgebungsvariable GODOT_BIN auf die Godot-.exe setzen.'
+        Write-Error 'Godot .NET nicht gefunden (Version laut .godot-version). Umgebungsvariable GODOT_BIN auf die Godot-.exe setzen.'
         exit 1
     }
     $env:GODOT_BIN = $godot

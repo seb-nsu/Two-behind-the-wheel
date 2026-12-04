@@ -13,14 +13,14 @@ Alles hier läuft **gleich auf Sebastians Windows-Rechner und in der Cloud**. F�
 
 ## Einmalig einrichten
 
-**Windows (PC):** im Repo-Ordner `E:\Claude\Two-behind-the-wheel`
+**Windows (PC):** im Repo-Ordner `E:\Claude\Spiele-Basis\projekte\two-behind-the-wheel`. Godot und gltfpack kommen aus `E:\Claude\Spiele-Basis\werkzeuge\` (Godot in der Version aus `.godot-version`, gltfpack wird nur kopiert, wenn die Version passt, sonst heruntergeladen). Liegt die Spiele-Basis woanders: `SPIELE_BASIS` setzen.
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File tools\install-tools.ps1
 powershell -ExecutionPolicy Bypass -File tools\test.ps1
 ```
 
-Danach Godot öffnen. Phantom Camera ist schon aktiv (Projekt → Projekteinstellungen → Plugins). Beim ersten Öffnen einmal „Build“ drücken.
+Danach Godot öffnen. Phantom Camera und godot-ai sind schon aktiv (Projekt → Projekteinstellungen → Plugins). Beim ersten Öffnen einmal „Build“ drücken.
 
 **Cloud:** `tools/setup-cloud.sh` (Setup-Skript der Umgebung) installiert gltfpack mit. Von Hand: `bash tools/install-tools.sh`, Tests mit `bash tools/test.sh`.
 
@@ -64,7 +64,7 @@ public class KoopCameraRigTest
 ```
 
 - Ausführen: `tools/test.sh` bzw. `tools\test.ps1` (beides), mit `core` oder `godot` nur eine Ebene. Godot läuft dabei ohne Fenster (`--headless`, siehe `game/.runsettings`).
-- Godot wird über `GODOT_BIN` gefunden. Auf dem PC sucht `test.ps1` sonst unter `E:\Game Engine\Godot_v4.7.2-stable_mono_win64\`.
+- Godot wird über `GODOT_BIN` gefunden. Auf dem PC sucht `test.ps1` sonst unter `E:\Claude\Spiele-Basis\werkzeuge\godot\<.godot-version>\`.
 - Die Pakete hängen nur an der Konfiguration **Debug** (`game/Directory.Build.targets`). Beim Export fallen Testcode und Pakete heraus; zusätzlich schließt `export_presets.cfg` `test/*` aus.
 - Der Test-Adapter legt beim Lauf `game/gdunit4_testadapter_v5/` an. Der Ordner ist in `game/.gitignore`.
 - `gdUnit4.analyzers` ist bewusst nicht dabei: braucht einen neueren C#-Compiler als das .NET-8-SDK.
@@ -124,3 +124,7 @@ Geprüft am 04.12.2026 anhand von LimboAI 1.8.1 (Doku `getting-started/c-sharp.r
 - Für uns hieße das: entweder unser Godot gegen einen Fremd-Build tauschen (auch für CI, Export und Sebastians PC) oder die KI in GDScript schreiben. Beides passt nicht zur Entscheidung für C# mit dem offiziellen Godot.
 
 Stattdessen: GroveGames.BehaviourTree und Chickensoft LogicBlocks, siehe oben. Neu prüfen, falls LimboAI offizielle C#-Bindungen für die GDExtension liefert.
+
+## godot-ai (Editor-MCP)
+
+Addon `game/addons/godot_ai/` (hi-godot/godot-ai 4.4.2, MIT), unverändert kopiert aus `Spiele-Basis\werkzeuge\godot-addons\godot-ai-4.4.2\`. Der MCP-Server `godot-ai` ist global eingetragen (`werkzeuge\mcp\mcp.md`) und verbindet sich mit jedem offenen Editor, dessen Addon dieselbe Version hat. Plugin und Autoload `_mcp_game_helper` (Screenshots und Logs aus dem laufenden Spiel) sind in `project.godot` aktiv. In exportierten Builds bleibt der Autoload untätig, weil der Debugger-Kanal fehlt. Update: neue Version erst global in der Spiele-Basis, dann den Ordner hier ersetzen.
