@@ -24,7 +24,7 @@ Dieses Dokument plant den kompletten Soundtrack: welche Tracks es braucht, wie l
 
 - **Reicht ACE-Step 1.5 lokal?** Ja, für Entwürfe und fertige Loops. Das Modell läuft laut Herstellerangabe mit unter 4 GB VRAM, erzeugt Stücke von 10 s bis 10 min und lässt BPM, Tonart, Taktart und Länge fest vorgeben. Für Stufen-Varianten (Cover), Nahtreparatur (Repaint) und Einzelspuren (Lego/Extract, nur Base-Modelle) sind die Werkzeuge eingebaut. Mit 8–16 GB VRAM läuft die empfohlene Kombination *turbo + 1.7B LM*; die XL-Modelle brauchen mindestens 12 GB.
 - **Umfang:** 43 Musik-Tracks für den vollen Stand 1.0 inklusive Zusatzmodi, davon **13 für die Demo** zum Next Fest (siehe [Kapitel 8](#8-reihenfolge-und-umfang)).
-- **Der wichtige Haken:** Musik aus ACE-Step ist nach den aktuellen Steam-Regeln **offenlegungspflichtig**. Das widerspricht dem Ziel „Steam-Seite ohne KI-Hinweis“ aus GDD 15.5. Das muss Sebastian entscheiden (neuer offener Punkt in GDD 17.2).
+- **Steam-Hinweis:** Musik aus ACE-Step ist nach den aktuellen Steam-Regeln **offenlegungspflichtig**. Entschieden am 04.12.2026: Die ACE-Step-Musik wird final verwendet und offengelegt (GDD 17.1).
 - **Fester Rahmen pro Biom:** gleiche BPM, Tonart und Instrumentierung für alle Tracks eines Bioms. Dadurch passen Intensitätsstufen, Lieferstopp-Version und Stinger zusammen, und die Lautsprecher-Waffe („Schockwelle im Takt der Musik“, GDD 7.1) kennt den Takt.
 
 ---
@@ -46,10 +46,7 @@ Geprüft am 04.12.2026 per Websuche. Keine Rechtsberatung; vor dem Online-Gang d
 - Valve hat das Formular im **Januar 2026** präzisiert: Offenzulegen ist KI-Nutzung für Inhalte, die **mit dem Spiel ausgeliefert und von Spielern konsumiert** werden, ausdrücklich auch „sound“, sowie für Marketing-Material. Reine Effizienz-Werkzeuge im Hintergrund (z. B. Code-Assistenten) fallen nicht darunter.
 - Die Kategorie „pre-generated“ meint Inhalte, die „mit Hilfe von KI-Werkzeugen erstellt“ wurden. Eine Ausnahme für nachträglich von Hand bearbeitete Inhalte ist in den Berichten nicht erwähnt.
 - **Folge für dieses Projekt:** Wird Musik aus ACE-Step im Spiel, in der Demo oder im Trailer verwendet, gehört sie in die KI-Offenlegung, und die Store-Seite zeigt einen KI-Hinweis. Für Code, Blockbench-Blockouts mit Handfeinschliff und Texte bleibt die Einschätzung aus GDD 15.5 unverändert.
-- **Optionen (Entscheidung Sebastian, GDD 17.2):**
-  1. ACE-Step-Musik verwenden und offenlegen (kurzer, ehrlicher Satz: „Die Musik wurde mit einem lokal laufenden KI-Modell erzeugt und von Hand geschnitten und arrangiert.“).
-  2. ACE-Step nur für Entwürfe und Referenzen nutzen; die finalen Tracks spielt ein Mensch ein oder komponiert sie nach (Sebastian selbst oder Komponist, wie Umsetzungsplan 3.14 ursprünglich vorsah).
-  3. Mischform: Prototyp und interne Tests mit ACE-Step, ab Steam-Seite menschlich eingespielte Fassung.
+- **Entschieden am 04.12.2026:** Die ACE-Step-Musik wird final in Spiel, Demo und Trailer verwendet und offengelegt (GDD 17.1). Formulierungsvorschlag für Steam-Formular und Store-Seite: „Die Musik wurde mit einem lokal laufenden KI-Modell (ACE-Step 1.5) erzeugt und von Hand ausgewählt, geschnitten und arrangiert. Grafik, Code-Design und Texte sind von Menschen gemacht.“ Vor dem Absenden den genauen Wortlaut an die dann gültigen Steam-Regeln anpassen.
 
 ---
 

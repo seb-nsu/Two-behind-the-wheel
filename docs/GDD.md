@@ -495,11 +495,11 @@ Das Projekt bleibt eine Solo-Produktion mit Claude Code als Werkzeug. Extern kom
 | 3D-Modelle | Blockbench mit MCP-Brücke: Claude baut Blockout, gruppiert Teile (`chassis`, `wheel_fl`, `turret_mount`), prüft per Screenshot, exportiert `.glb` nach Godot. Dazu eigene Blockbench-Export-Plugins und Skripte auf `.bbmodel`-JSON | finaler Feinschliff jedes Fahrzeugs und Gegners von Hand in Blockbench |
 | Texturen, Billboards, UI | Aseprite CLI, Batch-Export (`aseprite -b … --sheet atlas.png --data atlas.json`); Effekte als 4–6-Frame-Loops über `AnimatedSprite3D` (Y-Billboard) | Palette und Pixel-Art |
 | Animation | keine Keyframes; prozedural per C#-Federphysik und Vertex-Shader | Gefühl und Timing |
-| Audio | Retro-SFX per Python-Skript; Chefin-Sprachaufnahmen per FFmpeg-Batch durch Walkie-Talkie-Filter; Musik-Entwürfe lokal mit ACE-Step 1.5 (Plan: [MUSIKLISTE.md](MUSIKLISTE.md)) | Musik-Auswahl, Schnitt, Bimmel-Motiv, Sprecher (Menschen); ob ACE-Step-Musik final ins Spiel geht, ist offen (17.2) |
+| Audio | Retro-SFX per Python-Skript; Chefin-Sprachaufnahmen per FFmpeg-Batch durch Walkie-Talkie-Filter; Musik-Entwürfe lokal mit ACE-Step 1.5 (Plan: [MUSIKLISTE.md](MUSIKLISTE.md)) | Musik-Auswahl, Schnitt, Bimmel-Motiv, Sprecher (Menschen); ACE-Step-Musik geht final ins Spiel und wird offengelegt (17.1) |
 | Texte und Lokalisierung | KI-Entwürfe für Karten, Funksprüche und Übersetzungen; Godot-`.csv` mit automatischem UI-Überlauf-Check | finale Texte selbst, Prüfung durch Muttersprachler |
 | Prototyp-Grafik | Platzhalter in frühen Tests | werden vor jeder veröffentlichten Version entfernt |
 
-**Steam-KI-Offenlegung:** Code-Werkzeuge und Aseprite gelten als reine Entwicklungswerkzeuge. Modelle, die vollständig per KI erzeugt und unverändert übernommen werden, wären kennzeichnungspflichtig. Deshalb wird jedes Modell nach dem KI-Blockout von Hand fertiggestellt, und finale Texte stammen von Menschen. Ziel ist eine Steam-Seite ohne KI-Hinweis (Prüfung siehe 17).
+**Steam-KI-Offenlegung:** Code-Werkzeuge und Aseprite gelten als reine Entwicklungswerkzeuge. Modelle, die vollständig per KI erzeugt und unverändert übernommen werden, wären kennzeichnungspflichtig. Deshalb wird jedes Modell nach dem KI-Blockout von Hand fertiggestellt, und finale Texte stammen von Menschen. Ziel war eine Steam-Seite ohne KI-Hinweis (Prüfung siehe 17). Ausnahme seit 04.12.2026: Die Musik stammt aus ACE-Step 1.5 und wird deshalb offengelegt (17.1).
 
 ---
 
@@ -577,6 +577,7 @@ Die Schwellen sind eigene Zielwerte, keine Branchenstandards.
 | Kamera-Umschalter | Prototyp: `F1`; fertiges Spiel: Option in den Einstellungen | 5.5 |
 | Schussfelder (03.12.2026) | Fahrzeug-Eigenschaft statt Schwierigkeitsgrad; Eiswagen rundum mit Klappen-Bonus; „Nur aus der Klappe“ als späterer Herausforderungs-Modifikator | 9 |
 | Engine | Godot 4.3+ mit C# | 15.1 |
+| Musik (04.12.2026) | Musik wird lokal mit ACE-Step 1.5 erzeugt und final verwendet; die KI-Nutzung für Musik wird im Steam-Formular und auf der Store-Seite offengelegt | 3, 15.5, [MUSIKLISTE.md](MUSIKLISTE.md) |
 
 Die Mechanik-Punkte hat Claude empfohlen, Sebastian hat sie am selben Tag bestätigt.
 
@@ -589,7 +590,6 @@ Die Mechanik-Punkte hat Claude empfohlen, Sebastian hat sie am selben Tag bestä
 5. **Eigenveröffentlichung oder Publisher?** Weiterhin offen (CloverPit hatte einen).
 6. **Konkurrenz anspielen:** RIGMAROLE und Co-Drive Chaos vor Produktionsstart anspielen.
 7. **Abschlussboss im Early Access:** Pro Biom einen eigenen Boss für Minute 14 bauen oder eine stärkere Variante der vorhandenen Bosse nutzen (siehe 10.3).
-8. **Musik aus ACE-Step 1.5 und Steam-Hinweis (04.12.2026):** Laut Steam-Formular (Stand Januar 2026) ist KI-erzeugter Sound, der mit dem Spiel ausgeliefert wird, offenzulegen. ACE-Step-Musik im Spiel oder Trailer bedeutet also einen KI-Hinweis auf der Store-Seite. Optionen: offenlegen, nur als Entwurf nutzen und von Menschen einspielen lassen, oder Mischform (siehe [MUSIKLISTE.md, Kapitel 2](MUSIKLISTE.md#2-rechtliches-lizenz-und-steam-offenlegung)).
 
 ---
 
