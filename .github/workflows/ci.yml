@@ -66,6 +66,12 @@ jobs:
           "$GODOT" --headless --path game --import
           dotnet build game/ZweiAmSteuer.sln -c Debug -warnaserror
 
+      - name: Godot-Tests (gdUnit4Net, game/test)
+        run: |
+          GODOT_BIN="$GODOT" dotnet test game/ZweiAmSteuer.csproj --no-build --settings game/.runsettings
+          # Vom Test-Adapter erzeugter Ordner gehört nicht in den Export
+          rm -rf game/gdunit4_testadapter_v5
+
       - name: Smoke-Test (headless)
         run: |
           # Zeitlimit: Ohne gebaute C#-Assembly läuft das Smoke-Skript nicht und Godot beendet sich nie.

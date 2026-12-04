@@ -1,0 +1,31 @@
+<Project>
+  <!--
+    Godot-Tests mit gdUnit4Net (C#). Die Tests liegen in game/test/ und laufen im Godot-Projekt selbst,
+    weil Tests mit [RequireGodotRuntime] eine echte Godot-Instanz mit diesem Projekt starten.
+    Nur in der Konfiguration Debug (Editor, dotnet build/test). Beim Export (ExportDebug/ExportRelease)
+    fallen Testcode und Testpakete heraus (dazu exclude_filter in export_presets.cfg), das ausgelieferte Spiel enthält davon nichts.
+    Liegt in einer eigenen Datei, damit ZweiAmSteuer.csproj unberührt bleibt.
+    Aufruf: tools/test.sh bzw. tools\test.ps1, Details in docs/WERKZEUGE.md.
+  -->
+  <PropertyGroup Condition="'$(Configuration)' == 'Debug'">
+    <IsTestProject>true</IsTestProject>
+    <TestFramework>GdUnit4</TestFramework>
+    <!-- Kein fremder Test-Adapter (xUnit/MSTest) aus den Paketen -->
+    <VSTestTestAdapterPath>none</VSTestTestAdapterPath>
+    <CopyLocalLockFileAssemblies>true</CopyLocalLockFileAssemblies>
+    <!-- gdUnit4.api ist gegen ein älteres GodotSharp gebaut; das neuere aus Godot.NET.Sdk gewinnt -->
+    <NoWarn>$(NoWarn);NU1605</NoWarn>
+  </PropertyGroup>
+
+  <ItemGroup Condition="'$(Configuration)' == 'Debug'">
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
+    <PackageReference Include="gdUnit4.api" Version="5.0.0" />
+    <PackageReference Include="gdUnit4.test.adapter" Version="3.0.0" />
+    <!-- gdUnit4.analyzers bewusst weggelassen: braucht einen neueren C#-Compiler als das .NET-8-SDK mitbringt -->
+  </ItemGroup>
+
+  <ItemGroup Condition="'$(Configuration)' != 'Debug'">
+    <Compile Remove="test/**" />
+    <Compile Remove="gdunit4_testadapter*/**" />
+  </ItemGroup>
+</Project>

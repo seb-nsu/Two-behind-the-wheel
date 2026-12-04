@@ -43,6 +43,10 @@ Hinweis: `builds.dotnet.microsoft.com` (offizielles .NET-Installationsskript) is
 - **Bei jedem Pull Request:** Core-Tests, Godot-Import, C#-Build mit Warnungen als Fehler, headless Smoke-Test.
 - **Bei Push auf `main` und manuell** (Actions → CI → Run workflow): zusätzlich Export für Windows und Linux, Smoke-Test des Linux-Exports und Upload als Artefakt (5 Tage aufbewahrt, je ca. 100–180 MB). Export nicht bei jedem PR, weil Artefakt-Speicher bei privaten Repos begrenzt ist.
 
+## Projekt-Werkzeuge (PC und Cloud)
+
+gltfpack (Meshy-Exporte verkleinern), gdUnit4Net (Godot-Tests in C#), Phantom Camera (Kamera-Addon) und die Prüfung von LimboAI stehen in [WERKZEUGE.md](WERKZEUGE.md). Kurz: Windows `tools\install-tools.ps1` und `tools\test.ps1`, Linux/Cloud `tools/install-tools.sh` und `tools/test.sh`.
+
 ## Werkzeuge auf Sebastians Rechner
 
 | Werkzeug | Status (laut Sebastian / geprüft) | Wofür | Wie Claude es nutzt |

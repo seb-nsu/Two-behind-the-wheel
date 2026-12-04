@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Einstellungen für gdUnit4Net. GODOT_BIN kommt aus der Umgebung (CI, setup-cloud.sh, install-tools.ps1). -->
+<RunSettings>
+  <RunConfiguration>
+    <MaxCpuCount>1</MaxCpuCount>
+    <TestSessionTimeout>600000</TestSessionTimeout>
+  </RunConfiguration>
+  <LoggerRunSettings>
+    <Loggers>
+      <Logger friendlyName="console" enabled="True">
+        <Configuration>
+          <Verbosity>normal</Verbosity>
+        </Configuration>
+      </Logger>
+    </Loggers>
+  </LoggerRunSettings>
+  <GdUnit4>
+    <!-- Ohne Fenster, damit es in Cloud/CI und nebenbei auf dem PC läuft -->
+    <Parameters>--headless</Parameters>
+    <DisplayName>FullyQualifiedName</DisplayName>
+    <CompileProcessTimeout>60000</CompileProcessTimeout>
+    <!-- Godot-Ausgaben der Tests im Testprotokoll zeigen -->
+    <CaptureStdOut>true</CaptureStdOut>
+  </GdUnit4>
+</RunSettings>

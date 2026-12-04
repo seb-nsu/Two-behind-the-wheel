@@ -1,0 +1,2 @@
+# PowerShell-Skripte für Windows (mit BOM gespeichert, damit PowerShell 5.1 Umlaute richtig liest)
+*.ps1 text eol=crlf
