@@ -85,8 +85,26 @@ Das Genre ist voll, aber Koop-Survivors mit klar getrennten Rollen sind selten. 
 | Co-Drive Chaos | Mehrere Spieler steuern ein Auto durch Horror-Straßen, 2,99 $ | Reines Fahrchaos ohne Builds und Kampf |
 | Rogue Tanks | Panzer-Roguelike, 1–4 Spieler | Jeder hat seinen eigenen Panzer |
 | Vampire Survivors | Genre-Begründer, seit 2025 mit Koop für vier | Gleichartige Spieler, kein Fahrzeug |
+| TerraTech Legion | Fahrzeug-Survivors mit Bausystem (Blöcke an den Wagen bauen), Rammen, gerichtete Waffen; seit 30.04.2026, 9,99 $, Steam ca. 82–86 % positiv, höchstens 4.181 Spieler gleichzeitig | Nur Einzelspieler, kein Koop, kein Rollen-Split, ernstes Sci-Fi-Setting. Beim Fahrgefühl der nächste Verwandte |
 
 **Folgerung:** Ein gemeinsames Fahrzeug ist nicht neu (RIGMAROLE, Co-Drive Chaos). Neu ist die Kombination aus genau zwei festen Rollen, Rollentausch, Kompromiss-Karten und klassischem Bullet-Heaven-Fortschritt. Vor Produktionsstart sollten RIGMAROLE und Co-Drive Chaos angespielt werden, um den Abstand zu prüfen.
+
+**Lehren aus TerraTech Legion** (Analyse vom 04.12.2026: [docs/analysen/terratech-legion.md](analysen/terratech-legion.md))
+
+TerraTech Legion zeigt, dass „Survivors im Fahrzeug mit Rammen“ trägt und bei 9,99 $ Käufer findet. Es hat keinen Koop; die Nische „einer fährt, einer schießt“ bleibt frei. Seine Wertungen liefern eine Checkliste, was gelobt und was verrissen wird:
+
+| Bei TerraTech Legion | Folge für Zwei am Steuer | Kapitel |
+| :--- | :--- | :--- |
+| Rammen und gerichtete Waffen sind das meistgelobte Fahrgefühl | Rammen bleibt Kernwerkzeug; Schussfelder als Fahrzeugeigenschaft beibehalten | 5, 9 |
+| Häufigste Kritik: zu viele Freischaltungen verwässern den Zufallspool, kein Filter | Sperrliste für den Kartenpool im Meta | 7.2, 11.4 |
+| Meta-Fortschritt galt nur pro Pilot, musste nachgepatcht werden | Fortschritt gilt von Anfang an für alle Fahrzeuge | 11.4 |
+| Meta-Upgrades als kleine Prozent-Boni gelten als Grind | wenige, spürbare Freischaltungen statt „+2 %“ | 11.4 |
+| Planeten unterscheiden sich fast nur in der Farbe; versteckte Gefahren | jedes Biom mit eigener Fahrregel, Gefahren klar lesbar | 10.2 |
+| Mehrere Verrisse: „Die Demo war besser als die Vollversion“ | Demo zeigt nichts, was der EA-Start nicht hält | 14 |
+| Zeitlimit beendet Läufe, gerade wenn der Bau steht | Rundenende ist ein Höhepunkt (Boss, Final-Sprint), kein Abbruch | 11.2 |
+| Bausystem wird nicht erklärt | diegetisches Onboarding ist Pflicht, nicht Kür | 11.3 |
+| Pilot mit eigenem Fahrzeug als DLC für 4,99 $, neues Biom gratis | Vorbild für Erweiterungen nach 1.0 | 14 |
+
 
 ---
 
@@ -245,6 +263,7 @@ Bis zu **sechs Waffen** gleichzeitig, montiert an Dach, Seiten, Front und Heck. 
 - **Einigkeit:** Wählen beide dieselbe Karte, rastet sie sofort ein und gibt +10 % Bonus-XP („Teamgeist!“).
 - **Uneinigkeit:** Nach 6 s entscheidet das **Kapitäns-Token**. Dessen Besitzer bekommt seinen Wunsch, danach wechselt das Token sofort zum Partner. Das gilt auch für Kompromiss-Karten: Der Kapitän darf eine Kompromiss-Karte durchdrücken. Die einzige Bremse ist das Veto des Partners.
 - **Veto:** Jeder Spieler kann einmal pro Run eine unpassende Karte aus der Auswahl streichen.
+- **(Vorschlag) Sperrliste:** Im Meta (11.4) lassen sich freigeschaltete Karten dauerhaft aus dem Pool nehmen, damit der Pool mit wachsender Freischaltung nicht verwässert (häufigste Kritik an TerraTech Legion, siehe Kapitel 2).
 
 ### 7.3 Kartentypen
 
@@ -340,6 +359,8 @@ Gegner fordern die beiden Rollen unterschiedlich: Manche muss der Fahrer umfahre
 
 Je eine Arena (350 × 350 m), über Lieferungen freischaltbar. Zum **Early-Access-Start** gibt es die Biome 1–3 (Strandpromenade, Campingplatz, Kleingartenkolonie). Seebrücke und Hafen kommen während des Early Access, der Vulkan-Freizeitpark mit dem Finalboss kommt mit Version 1.0.
 
+**Grundsatz:** Jedes Biom unterscheidet sich im Fahren (Sand, Enge, Hecken, Stege, Lava), nicht nur in Farbe und Deko. Gefahren und Hindernisse müssen in der Horde klar lesbar sein; das Auto darf nicht unbemerkt an Geometrie hängen bleiben (beides Kritikpunkte bei TerraTech Legion).
+
 | Biom | Physik und Besonderheit | Interaktive Gegenstände |
 | :--- | :--- | :--- |
 | **1. Strandpromenade** (Einstieg) | Weite Sandflächen (leichtes Driften), flaches Wasser bremst leicht | **Sonnenschirme:** fliegen beim Rammen als Speere durch Gegnerreihen.<br>**Sonnencreme-Fässer:** rutschige Spur, Auto schneller, Gegner rutschen.<br>**Riesen-Sandburgen:** zerstörbare Trinkgeld-Truhen. |
@@ -382,7 +403,7 @@ Dazu in jeder Runde: ein Lieferstopp alle 4 Minuten, Bosse in Minute 7 und 14, Z
 
 ### 11.2 Ablauf einer Runde
 
-Ein Run hat ein klares Ziel statt ziellosem Überleben: **drei Lieferetappen à 4 Minuten**, danach der **Final-Sprint** zum Kunden. Er endet mit der Auslieferung oder dem Wrack.
+Ein Run hat ein klares Ziel statt ziellosem Überleben: **drei Lieferetappen à 4 Minuten**, danach der **Final-Sprint** zum Kunden. Er endet mit der Auslieferung oder dem Wrack. Das Ende ist immer ein Höhepunkt (Boss und Final-Sprint), kein Zeitlimit, das einen gerade fertigen Build abwürgt.
 
 Jede Etappe endet an einem **Lieferstopp** beim Kunden (siehe 5.3): Rollentausch, 20 s halten, Trinkgeld, Reparatur, voller Tank und Upgrade-Kiste.
 
@@ -405,8 +426,9 @@ Jeder Run startet im Innenhof von Speedy Späti. Um das Ausfahrtstor zu öffnen,
 ### 11.4 Meta-Fortschritt (Firmenzentrale)
 
 - **Fahrzeuge** mit Trinkgeld freischalten.
-- **Werkstatt:** kleine dauerhafte Boni, z. B. mehr Treibstoff oder ein Neuwürfeln pro Level-up.
-- **Kartenpool:** neue Karten und Waffen in den Pool aufnehmen.
+- **Werkstatt:** dauerhafte Boni, z. B. mehr Treibstoff oder ein Neuwürfeln pro Level-up. **(Vorschlag)** Lieber wenige spürbare Stufen als viele kleine Prozent-Boni.
+- **(Vorschlag) Fortschritt für alle Fahrzeuge:** Trinkgeld, Werkstatt und Kartenpool gelten für jedes Fahrzeug. Wer das Fahrzeug wechselt, fängt nicht neu an.
+- **Kartenpool:** neue Karten und Waffen in den Pool aufnehmen und über die Sperrliste (7.2) gezielt herausnehmen.
 - **Biome** durch erfüllte Lieferungen freischalten.
 - **Schwierigkeitsstufen („Schichten“):** wie die Hitze-Stufen in Hades, jede mit einer neuen Regel, z. B. „Nachtschicht: halbe Sicht“.
 - **Duo-Statistik:** wie oft ihr gemeinsam geliefert habt, wer wie oft gefahren ist, wer wie oft gecrasht hat. Teilbar als Bild.
@@ -438,6 +460,8 @@ Der Solo-Modus mit programmiertem Begleiter ist **gestrichen** (zu aufwendig fü
 | Sonderwaffe / Sonderkarte | Y bzw. beide Schultertasten | Q bzw. E |
 
 Einen Rollentausch gibt es solo nicht; die Tausch-Taste löst nur den Dachsprung als Ausweichmanöver aus.
+
+**(Vorschlag) Rückfallweg, falls sich die Doppelsteuerung nicht gut anfühlt:** Solo nach dem Muster von TerraTech Legion. Der Spieler fährt nur, die Waffen feuern automatisch in ihrem Schussfeld, und die Bestellungen werden vereinfacht (z. B. Sorte wählt sich nach dem nächsten Kunden). So bliebe Solo spielbar, ohne zwei Rollen gleichzeitig zu verlangen.
 
 Remote Play Together und Friend's Pass sind Hebel für Viralität: Ein Streamer kann einen Zuschauer ohne eigenen Kauf mitspielen lassen.
 
@@ -493,7 +517,9 @@ Einmalkauf, keine Mikrotransaktionen, keine laufenden Kosten (weder Server noch 
 - **Kostenlose Demo** mit einem Biom und einem Fahrzeug, rechtzeitig zum Steam Next Fest.
 - **Early Access:** Start mit drei Biomen (1–3) und vier Fahrzeugen. Während des Early Access kommen Seebrücke/Hafen sowie Pizza-Roller und Feuerwehr-Oldtimer als kostenlose Updates.
 - **Version 1.0:** nach rund vier bis sechs Monaten Early Access, mit Vulkan-Freizeitpark, Finalboss und Schwierigkeitsstufen. Fünf Biome, sechs Fahrzeuge.
-- **Nach 1.0:** kleine Erweiterungen (Preis noch offen, eher unter 2,99 $), danach Ports für Switch und PlayStation (CloverPit ging diesen Weg ein Jahr nach Start).
+- **Demo-Regel:** Die Demo zeigt nichts, was der Early-Access-Start nicht hält (keine Sonderwerte oder Inhalte nur für die Demo). Bei TerraTech Legion kamen mehrere Verrisse von Demo-Spielern, denen die Vollversion schlechter gefiel.
+- **Unstable-Zweig:** Balance-Patches laufen vorher als öffentlicher Beta-Zweig auf Steam (wie bei TerraTech Legion).
+- **Nach 1.0:** kleine Erweiterungen (Preis noch offen, eher unter 2,99 $; Vorbild TerraTech Legion: neues Fahrzeug mit eigener Schützen-Aufgabe als kleines DLC, neues Biom als Gratis-Update), danach Ports für Switch und PlayStation (CloverPit ging diesen Weg ein Jahr nach Start).
 - **Sprachen zum Start:** Deutsch, Englisch, vereinfachtes Chinesisch, Japanisch, Spanisch, Portugiesisch (Brasilien), Russisch.
 
 ---
@@ -595,6 +621,7 @@ Die Schwellen sind eigene Zielwerte, keine Branchenstandards.
 | :--- | :--- |
 | Genre ist überfüllt, Spieler erkennen Klone | Rollen-Split, Dachsprung und Kompromiss-Karten in jedem Clip und auf der ersten Store-Seite zeigen |
 | Nähe zu RIGMAROLE und Co-Drive Chaos | beide vorab anspielen. Abgrenzung: genau zwei Rollen, kurze Bullet-Heaven-Runden, Humor-Setting |
+| Vergleich mit TerraTech Legion (Fahrzeug-Survivors, solo) | nicht beim Bausystem mithalten wollen; Tiefe kommt aus der Absprache zu zweit. Store-Text: „Fahrzeug-Survivors, aber einer fährt, einer schießt“ |
 | Solo macht keinen Spaß, schlechte Reviews | Solo-Doppelsteuerung früh testen; Friend's Pass senkt die Hürde, einen Partner zu finden; ehrlich „für zwei gemacht“ sagen |
 | Koop-Chaos kippt in Frust oder Motion Sickness | keine Steuerungs-Sabotage, aktiver Dachsprung, zerstörbare Umgebung, Katapult-Rampen statt Sackgassen |
 | Netzwerk-Latenz macht Steuern als Gast schwammig | Bewegungsvorhersage, Rewind-Toleranz, frühe Online-Tests über große Entfernungen |
@@ -640,7 +667,7 @@ Die Mechanik-Punkte hat Claude empfohlen, Sebastian hat sie am selben Tag bestä
 3. **„Handgemacht“ und Steam-Hinweis:** Vor dem Online-Gang der Steam-Seite die aktuellen Steam-Regeln prüfen, ob „KI-Blockout, Feinschliff von Hand“ ohne KI-Hinweis auskommt.
 4. **Sprachaufnahmen der Chefin:** selbst einsprechen oder Sprecherin buchen.
 5. **Eigenveröffentlichung oder Publisher?** Weiterhin offen (CloverPit hatte einen).
-6. **Konkurrenz anspielen:** RIGMAROLE und Co-Drive Chaos vor Produktionsstart anspielen.
+6. **Konkurrenz anspielen:** RIGMAROLE und Co-Drive Chaos vor Produktionsstart anspielen. TerraTech Legion ist analysiert (Kapitel 2); kurz anspielen lohnt fürs Rammen-Gefühl, die Demo ist kostenlos.
 7. **Abschlussboss im Early Access:** Pro Biom einen eigenen Boss für Minute 14 bauen oder eine stärkere Variante der vorhandenen Bosse nutzen (siehe 10.3).
 8. **Schützen-Aufgaben der anderen Fahrzeuge:** Vorschläge in 4.2 bestätigen oder ändern.
 9. **Zeitpunkt der Zusatzmodi:** Zombiemeister und Duell/Wettkampf vor oder nach 1.0.
@@ -785,3 +812,7 @@ public partial class KoopCameraRig : Node3D
 - Icon Era: Vampire Survivors Spielerzahlen seit dem Koop-Update
 - Game Developer: CloverPit-Konsolenversionen
 - Outlook Respawn: Steam-Offenlegungsregeln für KI seit Januar 2026
+
+**Konkurrenzanalysen** (unter `docs/analysen/`)
+
+- `terratech-legion.md`: TerraTech Legion, Stand 04.12.2026, mit allen Web-Quellen
