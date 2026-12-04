@@ -33,9 +33,11 @@ public partial class PrototypeHud : CanvasLayer
         _stage = MakeLabel(new Vector2(0, 36), 12);
         _stage.HorizontalAlignment = HorizontalAlignment.Center;
         _stage.Size = new Vector2(960, 20);
-        _special = MakeLabel(new Vector2(0, 440), 14);
+        // Wächst nach oben, damit mehrere Zeilen (Sonderkarte, Hitze, Sorte, Bestellung, Mörser) nicht in die Hilfe laufen.
+        _special = MakeLabel(new Vector2(0, 278), 14);
         _special.HorizontalAlignment = HorizontalAlignment.Center;
-        _special.Size = new Vector2(960, 24);
+        _special.VerticalAlignment = VerticalAlignment.Bottom;
+        _special.Size = new Vector2(960, 200);
         _special.Modulate = new Color(0.85f, 0.6f, 1f);
         _net = MakeLabel(new Vector2(560, 6), 11);
         _net.HorizontalAlignment = HorizontalAlignment.Right;

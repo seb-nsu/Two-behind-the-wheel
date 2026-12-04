@@ -48,6 +48,7 @@ public partial class Main : Node3D
     private VehicleController _vehicle = null!;
     private KoopCameraRig _rig = null!;
     private PrototypeHud _hud = null!;
+    private Ps1Look _ps1 = null!;
     private MeshInstance3D _aimMarker = null!;
     private CombatWorld _combat = null!;
     private CombatRenderer _renderer = null!;
@@ -108,6 +109,8 @@ public partial class Main : Node3D
         _rig = GetNode<KoopCameraRig>("CameraRig");
         _rig.Attach(_vehicle, GetNode<Camera3D>("CameraRig/Camera3D"));
         _hud = GetNode<PrototypeHud>("Hud");
+        _ps1 = new Ps1Look { Name = "Ps1Look" };
+        AddChild(_ps1);
 
         // Woche 2: Kampf (Gegner, Waffen, Drops) und Greifhaken
         _combat = new CombatWorld(NetSession.Seed);
@@ -263,6 +266,10 @@ public partial class Main : Node3D
                     _devicesSwapped = !_devicesSwapped;
                     AssignDevices();
                     _hud.Flash($"Spieler 1: {_devices[0]} · Spieler 2: {_devices[1]}");
+                    break;
+                case Key.F5:
+                    _ps1.Toggle();
+                    _hud.Flash(Loc.T(_ps1.Enabled ? "PS1_ON" : "PS1_OFF"));
                     break;
                 case Key.F6 when _mode != SessionMode.Guest:
                     _combat.StressTest = !_combat.StressTest;

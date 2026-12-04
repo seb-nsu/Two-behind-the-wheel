@@ -14,14 +14,13 @@ public partial class DeliveryZoneView : Node3D
     private MeshInstance3D _ring = null!;
     private MeshInstance3D _fill = null!;
     private Label3D _label = null!;
-    private StandardMaterial3D _ringMat = null!;
+    private ShaderMaterial _ringMat = null!;
     private Label _arrow = null!;
     private float _time;
 
     public override void _Ready()
     {
         _ringMat = Greybox.Mat(new Color(1f, 0.85f, 0.1f, 0.55f), unshaded: true);
-        _ringMat.Transparency = BaseMaterial3D.TransparencyEnum.Alpha;
         _ring = new MeshInstance3D
         {
             Mesh = new CylinderMesh { TopRadius = RunDirector.ZoneRadius, BottomRadius = RunDirector.ZoneRadius, Height = 0.15f, Material = _ringMat },
@@ -62,7 +61,7 @@ public partial class DeliveryZoneView : Node3D
         var zone = new Vector3(d.ZonePos.X, 0.08f, d.ZonePos.Y);
         GlobalPosition = zone;
         float blink = 0.35f + 0.3f * Mathf.Sin(_time * 6f);
-        _ringMat.AlbedoColor = new Color(1f, 0.85f, 0.1f, blink);
+        Greybox.SetColor(_ringMat, new Color(1f, 0.85f, 0.1f, blink));
         float k = d.HoldProgress / RunDirector.HoldTime;
         _fill.Visible = k > 0f;
         _fill.Scale = new Vector3(Mathf.Max(0.01f, k * RunDirector.ZoneRadius), 1f, Mathf.Max(0.01f, k * RunDirector.ZoneRadius));

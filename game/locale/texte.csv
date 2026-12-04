@@ -82,7 +82,7 @@ HUD_NET_HOST,Online-Host · {0},Online host · {0}
 HUD_NET_GUEST,Online-Gast · Eingabe bestätigt nach {0} ms · Korrektur {1} m,Online guest · input confirmed after {0} ms · correction {1} m
 HELP_1,Gamepad: L-Stick lenken · RT Gas · LT Bremse · A/LB Drift · B Tauschen · R-Stick zielen · X Hupe · Y Mörser/Veto · Steuerkreuz Eissorte,Gamepad: L-stick steer · RT gas · LT brake · A/LB drift · B swap · R-stick aim · X horn · Y mortar/veto · D-pad flavor
 HELP_2,Maus+Tastatur: WASD · Leertaste Drift · Tab Tauschen · Maus zielen · H Hupe · Q Mörser/Veto · E Eissorte,Mouse+keyboard: WASD · Space drift · Tab swap · mouse aim · H horn · Q mortar/veto · E flavor
-HELP_3,F1 Kamera · F2 Solo · F3 Fahrwerte · F4 Geräte · F7 +1 Minute · F8 Sprache · F9 Steam-Lobby · F10/F11 LAN hosten/beitreten · F12 Verbindung trennen,F1 camera · F2 solo · F3 tuning · F4 devices · F7 +1 minute · F8 language · F9 Steam lobby · F10/F11 LAN host/join · F12 disconnect
+HELP_3,F1 Kamera · F2 Solo · F3 Fahrwerte · F4 Geräte · F5 Retro-Look · F7 +1 Minute · F8 Sprache · F9 Steam-Lobby · F10/F11 LAN hosten/beitreten · F12 Verbindung trennen,F1 camera · F2 solo · F3 tuning · F4 devices · F5 retro look · F7 +1 minute · F8 language · F9 Steam lobby · F10/F11 LAN host/join · F12 disconnect
 NET_WAITING,Warte auf Mitspieler: {0},Waiting for partner: {0}
 NET_CONNECTING,Verbinde: {0},Connecting: {0}
 NET_CONNECTED,Verbunden! Runde startet neu.,Connected! Restarting the run.
@@ -128,6 +128,8 @@ HUD_HEAT,"Softeis-Hitze: {0}","Soft serve heat: {0}"
 HEAT_OVER,"ÜBERHITZT {0}","OVERHEATED {0}"
 HEAT_NOW,"JETZT FEUER DRÜCKEN!","PRESS FIRE NOW!"
 HEAT_JAMMED,"klemmt …","jammed …"
+PS1_ON,"Retro-Look an","Retro look on"
+PS1_OFF,"Retro-Look aus","Retro look off"
 HUD_FLAVOR,"Sorte: {0} (E / Steuerkreuz)","Flavor: {0} (E / D-pad)"
 HUD_ORDER,"Bestellung: {0}, {1} m","Order: {0}, {1} m"
 FLAVOR_STRAWBERRY,Erdbeere,Strawberry

@@ -24,7 +24,7 @@ public partial class Main
         private readonly Main _main;
         private Vector3 _start;
         private bool _turboOk, _jumpOk, _swapOk, _launchOk, _movedOk;
-        private bool _draftOpened, _teamSpiritOk, _grenadeOk, _stopSwapOk, _bossOk, _flameOk;
+        private bool _draftOpened, _teamSpiritOk, _grenadeOk, _stopSwapOk, _bossOk, _flameOk, _ordersOk;
         private int _driverBeforeStop;
         private float _maxDistance;
 
@@ -87,6 +87,14 @@ public partial class Main
                 int grenade = Enumerable.Range(0, m._pool.Count).First(i => m._pool[i].Special == SpecialEffect.HolyGrenade);
                 m._special.Load(grenade, SpecialEffect.HolyGrenade);
             }
+            if (t == 505)
+            {
+                // Eissorten und Bestellungen: ein Kunde und ein Trupp farbiger Mützen im Bild.
+                var here = new System.Numerics.Vector2(v.GlobalPosition.X, v.GlobalPosition.Z);
+                m._combat.Customers.Spawn(here + new System.Numerics.Vector2(-9f, 6f), ZweiAmSteuer.Core.Combat.IceFlavor.Pistachio);
+                for (int k = 0; k < 9; k++)
+                    m._combat.Enemies.Spawn(here + new System.Numerics.Vector2(-6f + k * 1.4f, -8f), cap: ZweiAmSteuer.Core.Combat.IceFlavors.FromIndex(k / 3));
+            }
             if (t == 495) _grenadeOk = m._special.Running == SpecialEffect.HolyGrenade && m._combat.InvulnerableTime > 0f;
             if (t == 600)
             {
@@ -111,6 +119,7 @@ public partial class Main
             if (t == 750)
             {
                 _bossOk = m._combat.BossAlive && m._renderer.GetChildren().Any(c => c.Name.ToString().StartsWith("Krabbe"));
+                _ordersOk = m._renderer.GetNode<Node3D>("Kunde0").Visible && m._combat.Enemies.Items.ToArray().Any(e => e.Cap != ZweiAmSteuer.Core.Combat.IceFlavor.None);
                 _flameOk = m._combat.Hazards.Items.ToArray().Any(h => h.Kind == ZweiAmSteuer.Core.Combat.HazardKind.Fire);
             }
             if (t < End) return;
@@ -137,14 +146,14 @@ public partial class Main
             bool reportOk = combat.Report.TotalKills == combat.Resources.Kills && combat.Report.Swaps > 0 && combat.Report.TeamSpirit > 0
                             && end.Contains(combat.Report.TotalKills.ToString()) && !end.Contains('{');
             bool chefOk = _main._chef.LineSeq > 0 && _main.ChefText().Length > 0 && !_main.ChefText().Contains('{');
-            bool phase3 = _bossOk && _flameOk;
+            bool phase3 = _bossOk && _flameOk && _ordersOk;
             bool week3 = phase3 && cardsOk && _draftOpened && _teamSpiritOk && _grenadeOk && _stopSwapOk && textOk && timerOk && reportOk && chefOk;
             bool ok = coreOk && tickOk && _turboOk && _jumpOk && _swapOk && _launchOk && _movedOk && smashOk && ramOk && killOk && hookOk && week3;
             string report = $"core={coreOk} takt60={tickOk} turbo={_turboOk} dachsprung={_jumpOk} tausch={_swapOk} " +
                             $"katapult={_launchOk} gefahren={_movedOk} zerlegt={v.PropsBroken} gerammt={combat.TotalRamHits} " +
                             $"haken-wurf={hookOk} erledigt={combat.Resources.Kills} level={combat.Resources.Level} hp={combat.Resources.Hp:0} gegner={combat.Enemies.Count} " +
                             $"karten={cardsOk} kartenwahl={_draftOpened} teamgeist={_teamSpiritOk} handgranate={_grenadeOk} lieferstopp-tausch={_stopSwapOk} " +
-                            $"texte-de-en={textOk} timer={timerOk} endstatistik={reportOk} chefin={chefOk} boss={_bossOk} flammenwaffel={_flameOk} rammanteil={combat.Report.RamShare:P0}";
+                            $"texte-de-en={textOk} timer={timerOk} endstatistik={reportOk} chefin={chefOk} boss={_bossOk} flammenwaffel={_flameOk} kunden={_ordersOk} rammanteil={combat.Report.RamShare:P0}";
             if (ok) GD.Print($"SMOKE-TEST OK: {t} Physik-Frames. {report}");
             else GD.PrintErr($"SMOKE-TEST FEHLER: {report}");
             _main.GetTree().Quit(ok ? 0 : 1);

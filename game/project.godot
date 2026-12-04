@@ -35,6 +35,13 @@ project/assembly_name="ZweiAmSteuer"
 
 textures/canvas_textures/default_texture_filter=0
 
+[shader_globals]
+
+ps1_jitter={
+"type": "float",
+"value": 1.0
+}
+
 [layer_names]
 
 3d_physics/layer_1="Welt"

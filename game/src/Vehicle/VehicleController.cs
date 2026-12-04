@@ -33,7 +33,7 @@ public partial class VehicleController : CharacterBody3D
     private BoxShape3D _sensorShape = null!;
     private Label3D _swapIcon = null!;
     private MeshInstance3D _turboGlow = null!;
-    private StandardMaterial3D _sparkMat = null!;
+    private ShaderMaterial _sparkMat = null!;
     private readonly System.Collections.Generic.List<MeshInstance3D> _sparks = new();
     private float _verticalVelocity;
     private float _lastSteer;
@@ -289,7 +289,7 @@ public partial class VehicleController : CharacterBody3D
             _turboGlow.Scale = new Vector3(flicker, flicker * (0.6f + _model.TurboTimeLeft / _model.Tuning.TurboDuration), flicker);
         }
         bool charged = _model.DriftCharged;
-        _sparkMat.AlbedoColor = charged ? new Color(0.3f, 0.8f, 1f) : new Color(1f, 0.55f, 0.1f);
+        Greybox.SetColor(_sparkMat, charged ? new Color(0.3f, 0.8f, 1f) : new Color(1f, 0.55f, 0.1f));
         foreach (var spark in _sparks)
         {
             spark.Visible = _model.IsDrifting;

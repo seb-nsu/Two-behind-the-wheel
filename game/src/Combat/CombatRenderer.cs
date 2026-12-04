@@ -188,8 +188,8 @@ public partial class CombatRenderer : Node3D
         }
     }
 
-    private readonly Dictionary<Color, StandardMaterial3D> _mats = new();
-    private StandardMaterial3D CachedMat(Color c)
+    private readonly Dictionary<Color, ShaderMaterial> _mats = new();
+    private ShaderMaterial CachedMat(Color c)
     {
         if (!_mats.TryGetValue(c, out var m)) _mats[c] = m = Greybox.Mat(c, unshaded: true);
         return m;
@@ -197,7 +197,7 @@ public partial class CombatRenderer : Node3D
 
     private MultiMesh AddMulti(string name, PrimitiveMesh mesh, int capacity)
     {
-        mesh.Material = new StandardMaterial3D { VertexColorUseAsAlbedo = true };
+        mesh.Material = Greybox.Mat(Colors.White, vertexColor: true);
         var mm = new MultiMesh
         {
             TransformFormat = MultiMesh.TransformFormatEnum.Transform3D,
