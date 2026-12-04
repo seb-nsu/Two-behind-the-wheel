@@ -1,0 +1,667 @@
+using System.Globalization;
+using System.Numerics;
+using System.Text;
+using ZweiAmSteuer.Core.Cards;
+using ZweiAmSteuer.Core.Combat;
+using ZweiAmSteuer.Core.Input;
+using ZweiAmSteuer.Core.Run;
+using ZweiAmSteuer.Core.Stats;
+using ZweiAmSteuer.Core.Vehicle;
+
+namespace ZweiAmSteuer.Sim;
+
+/// <summary>
+/// Bot-Simulation (Umsetzungsplan 3.16): ganze 15-Minuten-Runden ohne Godot, mit Bots auf beiden Plätzen.
+/// Misst, wie viel Fahrer und Schütze zum Ergebnis beitragen und wie viel sie zu tun haben.
+/// Nicht simuliert: Greifhaken, Dachsprung, Rampen und Hindernisse (liegen auf der Godot-Seite).
+/// </summary>
+public static class Program
+{
+    public static int Main(string[] args)
+    {
+        int runs = Arg(args, "--runs", 8);
+        string root = FindRepoRoot();
+        var cards = CardFiles.Load(Path.Combine(root, "game/data/cards"));
+        var scenarios = Scenario.All;
+        string? only = args.FirstOrDefault(a => a.StartsWith("--only="))?[7..];
+        if (only != null) scenarios = scenarios.Where(s => only.Split(',').Contains(s.Name)).ToArray();
+
+        bool god = args.Contains("--unverwundbar");
+        var results = new List<RunResult>();
+        foreach (var sc in scenarios)
+        {
+            var batch = new RunResult[runs];
+            Parallel.For(0, runs, i => batch[i] = new Run(sc, cards, (uint)(1000 + i * 7919), god).Play());
+            results.AddRange(batch);
+            Console.Error.WriteLine($"{sc.Name}: fertig");
+        }
+
+        string report = Report.Build(results, scenarios, runs, god);
+        Console.WriteLine(report);
+        string outDir = Path.Combine(root, "tools/Simulation/out");
+        Directory.CreateDirectory(outDir);
+        File.WriteAllText(Path.Combine(outDir, god ? "bericht-unverwundbar.md" : "bericht.md"), report);
+        File.WriteAllText(Path.Combine(outDir, god ? "runs-unverwundbar.csv" : "runs.csv"), Report.Csv(results));
+        return 0;
+    }
+
+    private static int Arg(string[] args, string name, int fallback)
+    {
+        var a = args.FirstOrDefault(x => x.StartsWith(name + "="));
+        return a == null ? fallback : int.Parse(a[(name.Length + 1)..], CultureInfo.InvariantCulture);
+    }
+
+    private static string FindRepoRoot()
+    {
+        var dir = new DirectoryInfo(AppContext.BaseDirectory);
+        while (dir != null && !Directory.Exists(Path.Combine(dir.FullName, "game/data/cards"))) dir = dir.Parent;
+        return dir?.FullName ?? throw new InvalidOperationException("Repo-Wurzel nicht gefunden");
+    }
+}
+
+public enum DriverBot { Smart, Circle, Idle }
+public enum GunnerBot { Smart, Basic, HoldForward, Random, Idle }
+
+public sealed record Scenario(string Name, string Label, DriverBot Driver, GunnerBot Gunner)
+{
+    public static readonly Scenario[] All =
+    {
+        new("duo", "Beide spielen gut", DriverBot.Smart, GunnerBot.Smart),
+        new("schuetze-ohne-sorten", "Schütze zielt gut, ignoriert Sorten und Kunden", DriverBot.Smart, GunnerBot.Basic),
+        new("schuetze-fest", "Schütze hält Dauerfeuer nach vorn", DriverBot.Smart, GunnerBot.HoldForward),
+        new("schuetze-zufall", "Schütze zielt zufällig", DriverBot.Smart, GunnerBot.Random),
+        new("nur-fahrer", "Schütze tut nichts", DriverBot.Smart, GunnerBot.Idle),
+        new("fahrer-kreis", "Fahrer fährt nur Kreise", DriverBot.Circle, GunnerBot.Smart),
+        new("nur-schuetze", "Fahrer tut nichts", DriverBot.Idle, GunnerBot.Smart),
+    };
+}
+
+public sealed class RunResult
+{
+    public required Scenario Scenario { get; init; }
+    public uint Seed { get; init; }
+    public float Seconds;
+    public bool Wrecked;
+    public int Kills, Level, Delivered, Missed, Bosses, Specials, MortarShots, Overheats, PerfectReloads, Served, Lost, FlavorSwitches;
+    public float DamageTaken;
+    public readonly int[] KillsBy = new int[RunReport.SourceCount];
+    /// <summary>Eingabe-Wechsel pro Rolle (Lenkstufe, Gas/Bremse, Drift; Zielwechsel, Feuer, Mörser, Hupe).</summary>
+    public int DriverActions, GunnerActions;
+    /// <summary>Summe der Zielpunkt-Drehung um das Fahrzeug (rad), als Maß für Maus-/Stick-Arbeit.</summary>
+    public float AimTravel;
+    /// <summary>Sekunden mit einem Gegner in Schussweite / mit Dauerfeuer.</summary>
+    public float TargetTime, FireTime;
+    /// <summary>Schaden genommen beim Rammen, in der Lieferzone, langsam (&lt;6 m/s), sonst.</summary>
+    public float LossRam, LossZone, LossSlow, LossOther;
+
+    public int DriverKills => KillsBy[(int)DamageSource.Ram];
+    public int GunnerKills => KillsBy[(int)DamageSource.SoftServe] + KillsBy[(int)DamageSource.Mortar];
+    public int AutoKills => Kills - DriverKills - GunnerKills;
+}
+
+/// <summary>Eine Runde: verdrahtet wie <c>Main.Run.cs</c>, Kartenwahl und Sonderkarten automatisch.</summary>
+public sealed class Run
+{
+    private const float Dt = 1f / 60f;
+    private const float Arena = 150f;
+    private const float GunRange = 21f;
+
+    private readonly Scenario _sc;
+    private readonly CombatWorld _combat;
+    private readonly RunDirector _director = new();
+    private readonly CardPool _pool;
+    private readonly SpecialSlot _special = new();
+    private readonly ArcadeDriveModel _model = new(DriveTuning.IceCreamTruck);
+    private readonly DeterministicRandom _rng;
+    private readonly DeterministicRandom _botRng;
+    private readonly RunResult _r;
+    private Vector2 _pos;
+    private int _pendingDrafts, _pendingCrates, _statsVersion = -1;
+
+    // Bot-Zustand
+    private bool _drift;
+    private int _lastSteerBucket, _lastPedal;
+    private bool _lastFire, _lastSpecial;
+    private float _lastAimAngle, _randomAimTimer;
+    private Vector2 _randomAim;
+
+    public Run(Scenario sc, List<CardDefinition> cards, uint seed, bool god = false)
+    {
+        _sc = sc;
+        _combat = new CombatWorld(seed) { GodMode = god };
+        _pool = new CardPool(cards);
+        _rng = new DeterministicRandom(seed ^ 0xA5A5u);
+        _botRng = new DeterministicRandom(seed ^ 0x5A5Au);
+        _r = new RunResult { Scenario = sc, Seed = seed };
+        _combat.ArenaHalfExtent = Arena;
+        _combat.ScatterFuelCanisters(25);
+
+        _combat.Resources.LevelUp += _ => _pendingDrafts++;
+        _combat.CratePicked += () => _pendingCrates++;
+        _director.BossDue += n => _combat.SpawnBoss(n, Snap(0f));
+        _director.StopCompleted += _ =>
+        {
+            _combat.Resources.Refuel();
+            _combat.Resources.Repair(RunDirector.RepairOnDelivery);
+            _combat.Report.Delivered++;
+            _pendingDrafts++;
+        };
+        _director.StopMissed += _ =>
+        {
+            _combat.Report.Missed++;
+            _combat.SpawnInspector(Snap(0f));
+        };
+        _special.Fired += _ => _r.Specials++;
+    }
+
+    private VehicleSnapshot Snap(float throttle) =>
+        new(_pos, _model.Heading, _model.Velocity, _model.RamWidth, _model.IsDrifting, false, false, throttle, _model.IsTurbo);
+
+    public RunResult Play()
+    {
+        while (!_director.Finished && _director.Time < RunDirector.RunLength + 1f)
+        {
+            Draft();
+            ApplyStats();
+            bool reserve = _combat.Resources.IsReserve;
+            _model.ExternalSpeedMultiplier = reserve ? 0.5f : 1f;
+            _model.DriftTurboEnabled = !reserve;
+
+            var drive = DriverControls();
+            _model.Step(drive, Dt);
+            _pos += _model.Velocity * Dt;
+            ClampToArena();
+
+            var (aim, fire, mortar, flavor) = GunnerControls();
+            var snap = Snap(drive.Throttle);
+            float hpBefore = _combat.Resources.Hp;
+            _combat.Tick(snap, aim, fire, Dt, mortar, flavor);
+            float lost = hpBefore - _combat.Resources.Hp;
+            if (lost > 0f)
+            {
+                if (_combat.RamHitsThisTick > 0) _r.LossRam += lost;
+                else if (_director.InsideZone) _r.LossZone += lost;
+                else if (_model.Speed < 6f) _r.LossSlow += lost;
+                else _r.LossOther += lost;
+            }
+            if (_combat.VehiclePush != Vector2.Zero) _model.Velocity += _combat.VehiclePush * Dt * 6f;
+            Horn();
+            _special.Tick(Dt, _combat.Stats, _combat, _pos);
+            _combat.Blasts.Clear();
+            _director.Tick(Dt, _pos, _rng, _combat.ArenaHalfExtent);
+            _combat.Report.Seconds += Dt;
+            if (fire) _r.FireTime += Dt;
+            if (_combat.Resources.IsWrecked) { _r.Wrecked = true; break; }
+        }
+        Finish();
+        return _r;
+    }
+
+    private void ClampToArena()
+    {
+        var v = _model.Velocity;
+        if (MathF.Abs(_pos.X) > Arena) { _pos.X = Math.Clamp(_pos.X, -Arena, Arena); v.X = 0f; }
+        if (MathF.Abs(_pos.Y) > Arena) { _pos.Y = Math.Clamp(_pos.Y, -Arena, Arena); v.Y = 0f; }
+        _model.Velocity = v;
+    }
+
+    private void ApplyStats()
+    {
+        var st = _combat.Stats;
+        if (st.Version == _statsVersion) return;
+        _statsVersion = st.Version;
+        var b = DriveTuning.IceCreamTruck;
+        float speed = st[StatId.MoveSpeed], brake = st[StatId.BrakePower];
+        _model.Tuning = b with
+        {
+            MaxSpeed = b.MaxSpeed * speed,
+            MaxReverseSpeed = b.MaxReverseSpeed * Math.Min(1f, speed),
+            Acceleration = b.Acceleration * Math.Max(1f, speed),
+            BrakeDeceleration = b.BrakeDeceleration * brake,
+            TurboDuration = b.TurboDuration * st[StatId.TurboDuration],
+        };
+    }
+
+    /// <summary>Kartenwahl sofort (das Spiel läuft beim Draft mit 10 % Tempo, das lassen wir weg).</summary>
+    private void Draft()
+    {
+        while (_pendingCrates > 0)
+        {
+            _pendingCrates--;
+            var crate = _pool.EvolutionCrateOffer();
+            if (crate.Length > 0) _pool.TakeToMax(crate[0], _combat.Stats);
+            else _pendingDrafts++;
+        }
+        while (_pendingDrafts > 0)
+        {
+            _pendingDrafts--;
+            var offer = _pool.DrawOffer(_rng);
+            if (offer.Length == 0) return;
+            int pick = PickCard(offer);
+            var card = _pool[pick];
+            _pool.Take(pick, _combat.Stats);
+            if (card.Kind == CardKind.Special) _special.Load(pick, card.Special);
+        }
+    }
+
+    /// <summary>Evolution vor allem, Sonderkarte nur bei leerem Slot, sonst zufällig.</summary>
+    private int PickCard(int[] offer)
+    {
+        foreach (int i in offer) if (_pool[i].Kind == CardKind.Evolution) return i;
+        var choices = offer.Where(i => _pool[i].Kind != CardKind.Special || _special.CardIndex < 0).ToArray();
+        if (choices.Length == 0) choices = offer;
+        return choices[(int)(_botRng.NextFloat() * choices.Length) % choices.Length];
+    }
+
+    private void Horn()
+    {
+        if (_special.CardIndex < 0 || _special.Loaded == SpecialEffect.GhostTow) return;
+        int near = CountEnemies(_pos, 12f);
+        bool want = near >= 25 || _combat.Resources.Hp < _combat.Resources.MaxHp * 0.3f || _combat.Enemies.Items.ToArray().Any(e => e.Boss || e.Inspector);
+        if (!want) return;
+        // Beide drücken (im Spiel innerhalb von 0,35 s); je ein Druck pro Spieler.
+        _special.Press(0, true, _combat.Stats, _combat, _pos);
+        _r.DriverActions++;
+        _r.GunnerActions++;
+    }
+
+    // ----------------------------------------------------------------- Fahrer
+
+    private DriverControls DriverControls()
+    {
+        DriverControls c = _sc.Driver switch
+        {
+            DriverBot.Idle => default,
+            DriverBot.Circle => new DriverControls(0.6f, 1f, 0f, false, false),
+            _ => SmartDriver(),
+        };
+        int bucket = (int)MathF.Round(c.Steer * 2f);
+        int pedal = c.Brake > 0.05f ? -1 : c.Throttle > 0.05f ? 1 : 0;
+        if (bucket != _lastSteerBucket) _r.DriverActions++;
+        if (pedal != _lastPedal) _r.DriverActions++;
+        if (c.Drift != _drift) _r.DriverActions++;
+        _lastSteerBucket = bucket;
+        _lastPedal = pedal;
+        _drift = c.Drift;
+        return c;
+    }
+
+    private DriverControls SmartDriver()
+    {
+        Vector2 target = DriverTarget(out bool careful);
+        Vector2 to = target - _pos;
+        float want = ArcadeDriveModel.AngleOf(to.LengthSquared() > 1e-4f ? to : _model.Forward);
+        float diff = FiringArc.Wrap(want - _model.Heading);
+        // Positiver Gierwinkel dreht nach links, positives Lenken nach rechts.
+        float steer = Math.Clamp(-diff * 2.2f, -1f, 1f);
+        float speed = _model.ForwardSpeed;
+        bool drift = MathF.Abs(diff) > 0.7f && speed > _model.Tuning.DriftMinSpeed;
+        if (_drift && MathF.Abs(diff) > 0.25f && speed > _model.Tuning.DriftMinSpeed * 0.6f) drift = true;
+        float brake = careful && to.Length() < 6f && speed > 6f ? 1f : 0f;
+        return new DriverControls(steer, brake > 0f ? 0f : 1f, brake, drift, false);
+    }
+
+    /// <summary>Wohin fährt der Fahrer: Lieferzone, Benzin, Boss-Rücken, sonst in den dichtesten Pulk (oder weg, wenn kaputt).</summary>
+    private Vector2 DriverTarget(out bool careful)
+    {
+        careful = false;
+        var res = _combat.Resources;
+        if (MathF.Abs(_pos.X) > Arena - 15f || MathF.Abs(_pos.Y) > Arena - 15f) return Vector2.Zero;
+
+        if (_director.Phase == StopPhase.Open)
+        {
+            Vector2 toZone = _director.ZonePos - _pos;
+            if (toZone.Length() > RunDirector.ZoneRadius - 2f) { careful = true; return _director.ZonePos; }
+            // In der Zone kreisen statt stehen (der Pulk kommt nach).
+            Vector2 tangent = new(-toZone.Y, toZone.X);
+            return _director.ZonePos + Vector2.Normalize(tangent + new Vector2(1e-3f)) * 5f;
+        }
+        // Kunden: den Schützen in Wurfweite bringen.
+        if (res.Fuel >= 0.25f)
+        {
+            float bestC = 55f;
+            Vector2? customer = null;
+            foreach (var c in _combat.Customers.Items)
+            {
+                if (c.State != CustomerState.Waiting) continue;
+                float d = Vector2.Distance(c.Pos, _pos);
+                if (d < bestC) { bestC = d; customer = c.Pos; }
+            }
+            if (customer is { } cp && bestC > 14f) return cp;
+        }
+        if (res.Fuel < 0.25f)
+        {
+            int f = NearestDrop(DropKind.Fuel, 120f);
+            if (f >= 0) return _combat.Drops.Items[f].Pos;
+        }
+
+        var enemies = _combat.Enemies.Items;
+        for (int i = 0; i < enemies.Length; i++)
+        {
+            if (!enemies[i].Boss || Vector2.Distance(enemies[i].Pos, _pos) > 40f) continue;
+            // Boss: von hinten angreifen (GDD 10.3), im Bogen um die Schere herum.
+            var e = enemies[i];
+            Vector2 back = e.Pos - e.Forward * 7f;
+            Vector2 side = new(-e.Forward.Y, e.Forward.X);
+            bool infront = Vector2.Dot(_pos - e.Pos, e.Forward) > 0f;
+            return infront ? e.Pos + side * 12f * MathF.Sign(Vector2.Dot(_pos - e.Pos, side) + 0.01f) : back;
+        }
+
+        return Steer(rammingAllowed: _model.IsTurbo);
+    }
+
+    /// <summary>
+    /// Wie ein Mensch: 16 Richtungen prüfen, wie viele Zwerge im Fahrschlauch (6 m breit, 22 m lang) stehen.
+    /// Normal fährt der Fahrer durch Lücken (ein Zwerg überlebt einen Stoß bei 16 m/s und schlägt zurück),
+    /// mit Turbo oder im Drift sucht er dagegen kleine Pulks zum Abräumen.
+    /// </summary>
+    private Vector2 Steer(bool rammingAllowed)
+    {
+        var enemies = _combat.Enemies.Items;
+        float bestScore = float.MinValue;
+        Vector2 bestDir = _model.Forward;
+        for (int k = 0; k < 16; k++)
+        {
+            float a = _model.Heading + (k - 8) * MathF.Tau / 16f;
+            Vector2 dir = ArcadeDriveModel.DirectionOf(a);
+            Vector2 right = new(-dir.Y, dir.X);
+            int inLane = 0, tough = 0;
+            foreach (var e in enemies)
+            {
+                Vector2 d = e.Pos - _pos;
+                float f = Vector2.Dot(d, dir);
+                if (f < 0f || f > 22f || MathF.Abs(Vector2.Dot(d, right)) > 3f + e.Radius) continue;
+                if (e.Elite) tough++; else inLane++;
+            }
+            float turn = MathF.Abs(FiringArc.Wrap(a - _model.Heading));
+            float score = (rammingAllowed ? Math.Min(inLane, 12) * 2f : -inLane * 3f) - tough * 15f;
+            score -= turn * 2.5f;
+            // Weg von der Bande, Richtung Mitte.
+            Vector2 ahead = _pos + dir * 30f;
+            float edge = MathF.Max(MathF.Abs(ahead.X), MathF.Abs(ahead.Y)) - (Arena - 30f);
+            if (edge > 0f) score -= edge * 1.5f;
+            if (score > bestScore) { bestScore = score; bestDir = dir; }
+        }
+        return _pos + bestDir * 20f;
+    }
+
+    // ----------------------------------------------------------------- Schütze
+
+    private (Vector2 aim, bool fire, bool mortar, bool flavor) GunnerControls()
+    {
+        Vector2 aim;
+        bool fire, mortar = false, flavor = false;
+        switch (_sc.Gunner)
+        {
+            case GunnerBot.Idle:
+                aim = _pos + _model.Forward * 10f;
+                fire = false;
+                break;
+            case GunnerBot.HoldForward:
+                aim = _pos + _model.Forward * 10f;
+                fire = true;
+                break;
+            case GunnerBot.Random:
+                _randomAimTimer -= Dt;
+                if (_randomAimTimer <= 0f)
+                {
+                    _randomAimTimer = 1.5f;
+                    float a = _botRng.Range(0f, MathF.Tau);
+                    _randomAim = new Vector2(MathF.Cos(a), MathF.Sin(a)) * 10f;
+                }
+                aim = _pos + _randomAim;
+                fire = true;
+                break;
+            default:
+                (aim, fire, mortar, flavor) = SmartGunner(_sc.Gunner == GunnerBot.Smart);
+                break;
+        }
+
+        if (NearestEnemy(GunRange) >= 0) _r.TargetTime += Dt;
+        Vector2 rel = aim - _pos;
+        float angle = MathF.Atan2(rel.Y, rel.X);
+        _r.AimTravel += MathF.Abs(FiringArc.Wrap(angle - _lastAimAngle));
+        _lastAimAngle = angle;
+        if (fire != _lastFire) _r.GunnerActions++;
+        if (mortar && !_lastSpecial) _r.GunnerActions++;
+        _lastFire = fire;
+        _lastSpecial = mortar;
+        if (flavor && !_lastFlavorBtn) _r.GunnerActions++;
+        _lastFlavorBtn = flavor;
+        return (aim, fire, mortar, flavor);
+    }
+
+    private bool _lastFlavorBtn;
+
+    /// <summary>Zielt auf die nächste Bedrohung, bevorzugt Boss-Rücken und Elite; Mörser auf den dichtesten Pulk.</summary>
+    private (Vector2 aim, bool fire, bool mortar, bool flavor) SmartGunner(bool useFlavors)
+    {
+        var enemies = _combat.Enemies;
+        int target = -1;
+        float best = float.MaxValue;
+        for (int i = 0; i < enemies.Count; i++)
+        {
+            var e = enemies[i];
+            float d = Vector2.Distance(e.Pos, _pos) - e.Radius;
+            if (d > GunRange) continue;
+            if (e.Boss && EnemyField.HitsArmor(e, _pos)) continue; // auf den Panzer schießen lohnt nicht
+            float score = d - (e.Elite ? 6f : 0f) - (e.Boss ? 10f : 0f);
+            // Am alten Ziel bleiben, solange es nicht deutlich schlechter ist (wie ein Mensch).
+            if (e.Id == _aimTargetId) score -= 3f;
+            if (score < best) { best = score; target = i; }
+        }
+        bool fire = target >= 0;
+        // Hitze: im grünen Bereich abdrücken (aktives Nachladen), sonst überhitzt loslassen.
+        if (_combat.Overheated) fire = _combat.InReloadWindow && !_lastFire;
+        // Ohne nahe Bedrohung kurz absetzen, damit die Maschine abkühlt.
+        else if (_combat.Heat > 0.8f && best > 10f) fire = false;
+        Vector2 aim = _pos + _model.Forward * 10f;
+        if (target >= 0)
+        {
+            var e = enemies[target];
+            float flight = Vector2.Distance(e.Pos, _pos) / CombatWorld.SoftServeSpeed;
+            aim = e.Pos - _model.Velocity * 0.5f * flight; // Wurf erbt halbes Fahrzeugtempo
+            if (e.Id != _aimTargetId) _r.GunnerActions++;
+            _aimTargetId = e.Id;
+        }
+        else _aimTargetId = 0;
+
+        // Sorten: wartender Kunde in Wurfweite geht vor, sonst die Mütze des Ziels.
+        IceFlavor want = target >= 0 ? enemies[target].Cap : IceFlavor.None;
+        if (useFlavors)
+        {
+            foreach (var c in _combat.Customers.Items)
+            {
+                if (c.State != CustomerState.Waiting || Vector2.Distance(c.Pos, _pos) > GunRange - 1f) continue;
+                want = c.Wants;
+                float flight = Vector2.Distance(c.Pos, _pos) / CombatWorld.SoftServeSpeed;
+                aim = c.Pos - _model.Velocity * 0.5f * flight;
+                fire = !_combat.Overheated && _combat.Flavor == c.Wants;
+                break;
+            }
+        }
+        bool flavor = useFlavors && want != IceFlavor.None && want != _combat.Flavor && !_lastFlavorBtn;
+
+        bool mortar = false;
+        if (_combat.MortarMounted && _combat.MortarCharge >= 1f)
+        {
+            Vector2 cluster = DensestPoint(CombatWorld.MortarRange, CombatWorld.MortarRadius, out int count);
+            if (count >= 8)
+            {
+                mortar = true;
+                aim = cluster;
+            }
+        }
+        return (aim, fire, mortar, flavor);
+    }
+
+    private ushort _aimTargetId;
+
+    // ----------------------------------------------------------------- Hilfen
+
+    private int CountEnemies(Vector2 c, float r)
+    {
+        int n = 0;
+        foreach (var e in _combat.Enemies.Items) if (Vector2.DistanceSquared(e.Pos, c) < r * r) n++;
+        return n;
+    }
+
+    private int NearestEnemy(float range)
+    {
+        int idx = -1;
+        float best = range * range;
+        var items = _combat.Enemies.Items;
+        for (int i = 0; i < items.Length; i++)
+        {
+            float d = Vector2.DistanceSquared(items[i].Pos, _pos);
+            if (d < best) { best = d; idx = i; }
+        }
+        return idx;
+    }
+
+    private Vector2 DensestPoint(float range, float radius, out int count)
+    {
+        count = 0;
+        Vector2 best = _pos;
+        var items = _combat.Enemies.Items;
+        for (int i = 0; i < items.Length; i += 2)
+        {
+            if (Vector2.DistanceSquared(items[i].Pos, _pos) > range * range) continue;
+            int n = CountEnemies(items[i].Pos, radius);
+            if (n > count) { count = n; best = items[i].Pos; }
+        }
+        return best;
+    }
+
+    private int NearestDrop(DropKind kind, float range)
+    {
+        int idx = -1;
+        float best = range * range;
+        var items = _combat.Drops.Items;
+        for (int i = 0; i < items.Length; i++)
+        {
+            if (items[i].Kind != kind) continue;
+            float d = Vector2.DistanceSquared(items[i].Pos, _pos);
+            if (d < best) { best = d; idx = i; }
+        }
+        return idx;
+    }
+
+    private void Finish()
+    {
+        var rep = _combat.Report;
+        _r.Seconds = rep.Seconds;
+        _r.Kills = rep.TotalKills;
+        for (int s = 0; s < RunReport.SourceCount; s++) _r.KillsBy[s] = rep.KillsBy((DamageSource)s);
+        _r.Level = _combat.Resources.Level;
+        _r.Delivered = rep.Delivered;
+        _r.Missed = rep.Missed;
+        _r.Bosses = _combat.BossesDefeated;
+        _r.DamageTaken = rep.DamageTaken;
+        _r.MortarShots = _combat.MortarShots;
+        _r.Overheats = _combat.Overheats;
+        _r.PerfectReloads = _combat.PerfectReloads;
+        _r.Served = rep.OrdersServed;
+        _r.Lost = rep.OrdersMissed;
+        _r.FlavorSwitches = _combat.FlavorSwitches;
+    }
+}
+
+public static class Report
+{
+    public static string Build(List<RunResult> all, Scenario[] scenarios, int runs, bool god)
+    {
+        var sb = new StringBuilder();
+        var ci = new NumberFormatInfo { NumberDecimalSeparator = ",", NumberGroupSeparator = "." };
+        sb.AppendLine($"# Bot-Simulation: Fahrer gegen Schütze ({runs} Runden je Szenario{(god ? ", Fahrzeug unverwundbar" : "")})");
+        sb.AppendLine();
+        sb.AppendLine("| Szenario | überlebt | Zeit | Kills | Level | Lieferungen | Bosse | Schaden genommen | Kills Fahrer | Kills Schütze | Kills automatisch | Aktionen/min Fahrer | Aktionen/min Schütze | Zielbewegung °/s | Feuer an |");
+        sb.AppendLine("|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|");
+        foreach (var sc in scenarios)
+        {
+            var rs = all.Where(r => r.Scenario == sc).ToList();
+            if (rs.Count == 0) continue;
+            float kills = rs.Sum(r => (float)r.Kills);
+            float min = rs.Sum(r => r.Seconds) / 60f;
+            string Pct(Func<RunResult, int> f) => (kills == 0 ? 0 : rs.Sum(f) / kills * 100f).ToString("0", ci) + " %";
+            sb.AppendLine(string.Join(" | ", new[]
+            {
+                $"| {sc.Label}",
+                $"{rs.Count(r => !r.Wrecked)}/{rs.Count}",
+                $"{rs.Average(r => r.Seconds) / 60f:0.0} min".Replace('.', ','),
+                rs.Average(r => r.Kills).ToString("0", ci),
+                rs.Average(r => r.Level).ToString("0.0", ci),
+                rs.Average(r => r.Delivered).ToString("0.0", ci),
+                rs.Average(r => r.Bosses).ToString("0.0", ci),
+                rs.Average(r => r.DamageTaken).ToString("0", ci),
+                Pct(r => r.DriverKills),
+                Pct(r => r.GunnerKills),
+                Pct(r => r.AutoKills),
+                (rs.Sum(r => r.DriverActions) / min).ToString("0", ci),
+                (rs.Sum(r => r.GunnerActions) / min).ToString("0", ci),
+                (rs.Sum(r => r.AimTravel) / (min * 60f) * 180f / MathF.PI).ToString("0", ci),
+                (rs.Sum(r => r.FireTime) / (min * 60f) * 100f).ToString("0", ci) + " % |",
+            }));
+        }
+        sb.AppendLine();
+        sb.AppendLine("Schaden genommen nach Lage (Mittel je Runde): Rammen / Lieferzone / langsam / sonst");
+        sb.AppendLine();
+        foreach (var sc in scenarios)
+        {
+            var rs = all.Where(r => r.Scenario == sc).ToList();
+            if (rs.Count == 0) continue;
+            sb.AppendLine($"- {sc.Label}: {rs.Average(r => r.LossRam):0} / {rs.Average(r => r.LossZone):0} / {rs.Average(r => r.LossSlow):0} / {rs.Average(r => r.LossOther):0}");
+        }
+        sb.AppendLine();
+        sb.AppendLine("Kunden bedient / verpasst (Mittel je Runde), Sortenwechsel pro Minute:");
+        sb.AppendLine();
+        foreach (var sc in scenarios)
+        {
+            var rs = all.Where(r => r.Scenario == sc).ToList();
+            if (rs.Count == 0) continue;
+            float min = rs.Sum(r => r.Seconds) / 60f;
+            sb.AppendLine($"- {sc.Label}: {rs.Average(r => r.Served):0.0} / {rs.Average(r => r.Lost):0.0}, {rs.Sum(r => r.FlavorSwitches) / min:0.0}");
+        }
+        sb.AppendLine();
+        sb.AppendLine("Überhitzungen / perfekt nachgeladen pro Minute:");
+        sb.AppendLine();
+        foreach (var sc in scenarios)
+        {
+            var rs = all.Where(r => r.Scenario == sc).ToList();
+            if (rs.Count == 0) continue;
+            float min = rs.Sum(r => r.Seconds) / 60f;
+            sb.AppendLine($"- {sc.Label}: {rs.Sum(r => r.Overheats) / min:0.0} / {rs.Sum(r => r.PerfectReloads) / min:0.0}");
+        }
+        sb.AppendLine();
+        sb.AppendLine("Kills nach Quelle (Summe aller Runden):");
+        sb.AppendLine();
+        foreach (var sc in scenarios)
+        {
+            var rs = all.Where(r => r.Scenario == sc).ToList();
+            if (rs.Count == 0) continue;
+            var parts = Enum.GetValues<DamageSource>()
+                .Select(s => (s, n: rs.Sum(r => r.KillsBy[(int)s])))
+                .Where(x => x.n > 0)
+                .OrderByDescending(x => x.n)
+                .Select(x => $"{x.s} {x.n}");
+            sb.AppendLine($"- {sc.Label}: {string.Join(", ", parts)}");
+        }
+        return sb.ToString();
+    }
+
+    public static string Csv(List<RunResult> all)
+    {
+        var sb = new StringBuilder();
+        sb.Append("scenario,seed,seconds,wrecked,kills,level,delivered,missed,bosses,specials,mortar_shots,overheats,perfect_reloads,served,lost,flavor_switches,damage_taken,driver_actions,gunner_actions,aim_travel_rad,target_time,fire_time");
+        foreach (var s in Enum.GetValues<DamageSource>()) sb.Append(",kills_").Append(s.ToString().ToLowerInvariant());
+        sb.AppendLine();
+        foreach (var r in all)
+        {
+            sb.Append(FormattableString.Invariant(
+                $"{r.Scenario.Name},{r.Seed},{r.Seconds:0.0},{r.Wrecked},{r.Kills},{r.Level},{r.Delivered},{r.Missed},{r.Bosses},{r.Specials},{r.MortarShots},{r.Overheats},{r.PerfectReloads},{r.Served},{r.Lost},{r.FlavorSwitches},{r.DamageTaken:0},{r.DriverActions},{r.GunnerActions},{r.AimTravel:0.0},{r.TargetTime:0.0},{r.FireTime:0.0}"));
+            foreach (int k in r.KillsBy) sb.Append(',').Append(k);
+            sb.AppendLine();
+        }
+        return sb.ToString();
+    }
+}

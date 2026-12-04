@@ -1,6 +1,6 @@
 # Prototyp (Phase 1)
 
-**Stand:** 3. Dezember 2026 (Woche 1 gemergt, Woche 2 im PR) · gehört zu [UMSETZUNGSPLAN.md](UMSETZUNGSPLAN.md), Phase 1
+**Stand:** 3. Dezember 2026 (Woche 1 und 2 gemergt, Woche 3 im PR) · gehört zu [UMSETZUNGSPLAN.md](UMSETZUNGSPLAN.md), Phase 1
 
 ## Woche 1: Fahrzeug, Kamera, Physik (Aufgaben 1.1–1.5)
 
@@ -28,7 +28,7 @@ Bewusste Platzhalter laut GDD 16.1: kein Multiplayer, keine Menüs, Greybox.
 | 1.12 | Kampfgefühl anspielen | **Sebastian** | – |
 
 Die Ramm-Puppen aus Woche 1 sind ersetzt: Blaue Kapseln sind der Gartenzwerg-Mob, lila Kapseln Elite-Gegner (mehr HP, droppen
-Gold-XP und einen Kanister). Rote Zylinder sind explosive Fässer. Level-ups werden nur angezeigt, die Kartenwahl kommt in Woche 3.
+Gold-XP und einen Kanister). Rote Zylinder sind explosive Fässer. Seit Woche 3 öffnet jedes Level-up die Kartenwahl.
 
 **Greifhaken (Schütze, LT bzw. rechte Maustaste):** Der gelbe Ring zeigt das Ziel, das der Haken gerade erfasst (Soft-Lock 5 m um den Zielpunkt, Reichweite 18 m).
 - Fass oder Gegner: kurz drücken = heranziehen und in Zielrichtung schleudern. Gedrückt halten (0,6 s) = Fass klebt als Stoßstangen-Bombe vorne und explodiert beim nächsten Ramm-Treffer.
@@ -57,6 +57,140 @@ Ein Tick hat bei 60 Hz ein Budget von 16,7 ms. Die Kampf-Simulation braucht davo
 messen (nur Software-Rendering). **Bitte einmal auf deinem Rechner messen:** `Godot_v4.7.2-stable_mono_win64_console.exe --path game -- --benchmark`
 (mit Grafik, ohne `--headless`). Die letzte Zeile `BENCHMARK: …` zeigt FPS Ø; Ziel sind 60.
 
+## Woche 3: Netzwerk und Karten (Aufgaben 1.13–1.17)
+
+| # | Aufgabe | Stand | Wo im Code |
+| :--- | :--- | :--- | :--- |
+| 1.13 | Steamworks.NET (NuGet 2024.8.0), Lobby nur für Freunde, Einladung über das Overlay, Networking Sockets über Valves Relay, Test-App-ID 480 | fertig, echter Test offen (1.18) | `game/src/Net/SteamTransport.cs`, `NetSession.cs` |
+| 1.13+ | LAN-Verbindung über ENet als zweiter Weg (zum Testen ohne Steam, auch in der CI) | fertig | `game/src/Net/EnetTransport.cs` |
+| 1.14 | Host rechnet alles, Gast schickt nur Eingaben. Fahrzeug-Vorhersage für den Gast mit Zurücksetzen und Nachspielen, 150 ms Rewind für Treffer des Gast-Schützen | fertig | `core/Net/`, `game/src/Boot/Main.Net.cs` |
+| 1.15 | Latenztest 50/100/200 ms mit Schwankung und 2 % Paketverlust | fertig | `tests/…/NetworkTests.cs`, CI-Schritt „Netz-Smoke-Test“ |
+| 1.16 | Kartenwahl: 6 s Bullet-Time (Zeit × 0,1), Teamgeist, Kapitäns-Token, Veto; 15 Karten als `.tres` | fertig | `core/Cards/`, `game/data/cards/`, `game/src/Cards/` |
+| 1.17 | 15-Minuten-Lauf in 3 Etappen, Lieferstopp-Zone, Platzhalter-Töne, DE/EN-Texte | fertig | `core/Run/RunDirector.cs`, `game/src/Run/`, `game/locale/texte.csv` |
+| 1.18 | Echter Online-Test über zwei Steam-Accounts | **Sebastian** | siehe unten |
+
+**Kartenwahl.** Jedes Level-up (und jeder erledigte Lieferstopp) zeigt drei Karten. Die Zeit läuft 6 s lang zehnmal langsamer.
+Beide wählen mit Stick links/rechts (A/D) und bestätigen mit A (Leertaste).
+- Gleiche Wahl: **Teamgeist**, die Karte und dazu 10 % eines Levels als XP.
+- Verschiedene Wahl oder Zeit um: der **Kapitän** entscheidet. Das Token wandert danach zum Partner, aber nur, wenn ihr euch uneinig wart.
+- **Veto** mit Y (Q): streicht eine Karte aus dem Angebot, einmal pro Spieler und Lauf. Die letzte Karte kann man nicht streichen.
+
+Die Karten: 6 Standard-Module (Softeis stärker/schneller, Waffelrad, Streusel, Magnet, Panzerung), 1 Duo-Synergie (Drift-Scharfschütze),
+6 Kompromiss-Karten (Frittenfett, Offenes Verdeck, Kondensator, Zweiter Tank, Schwerer Unterboden, **Lockvogel-Bimmel**) und 2 Sonderkarten.
+Lockvogel-Bimmel ist neu und nur ein Vorschlag (+50 % XP, +30 % Gegner), weil das GDD nur fünf Kompromiss-Karten nennt.
+Der Kondensator hängt im Prototyp an der Streuselkanone (1 % Tank pro Salve), weil es noch keine Kühltruhe gibt.
+
+**Sonderkarten** landen im Sonderkarten-Slot (Anzeige im HUD). Beide drücken innerhalb von 0,35 s die Hupe (X bzw. H). Solo reicht ein Druck.
+- **Heilige Handgranate:** 3 s unverwundbar, alle Gegner im Umkreis von 32 m werden zu XP.
+- **Zuckerschock:** 10 s kein Spritverbrauch, +80 % Feuerrate, doppeltes Tempo. Danach 3 s Fresskoma: langsam, aber man heilt.
+
+**Lauf und Lieferstopp.** Der Timer oben zählt 15 Minuten herunter, aufgeteilt in drei Etappen zu 4 Minuten plus Final-Sprint.
+75 s vor Etappenende öffnet ein Lieferstopp 60–110 m entfernt; ein Pfeil am Bildrand zeigt hin. Beim Einfahren tauscht ihr sofort
+die Rollen mit Dachsprung (ohne Abklingzeit). 20 s in der Zone bleiben = geliefert: voller Tank, +25 % Reparatur und eine Gratis-Kartenwahl.
+Verpasst ihr den Stopp, kommt der Ordnungsamt-Inspektor (große orange Kapsel, 900 HP). `F7` spult eine Minute vor.
+
+**Texte** stehen in `game/locale/texte.csv` (Spalten Schlüssel, Deutsch, Englisch). `F8` schaltet die Sprache um.
+Die Töne sind Platzhalter, aus Sinuswellen im Code erzeugt (`game/src/Run/Sfx.cs`).
+
+### Online spielen
+
+| Weg | Host | Gast |
+| :--- | :--- | :--- |
+| Steam (Relay, App-ID 480) | `F9`, dann im Steam-Overlay (Shift+Tab) oder in der Steam-Freundesliste „Zum Spiel einladen“ | Spiel **vorher** starten, dann die Einladung annehmen |
+| LAN / gleicher Rechner | `F10` oder Start mit `--host` | `F11` oder Start mit `--join=<IP>` |
+| Trennen | `F12` | `F12` |
+
+Steam muss laufen und eingeloggt sein. Ohne Steam meldet `F9` den Grund. App-ID 480 ist Valves Test-App „Spacewar“,
+deshalb zeigt Steam „Spacewar“ als laufendes Spiel. Wer die Einladung annimmt, ohne dass unser Spiel läuft, startet sonst Spacewar. `--net-latency=100` hängt künstlich 100 ms Verzögerung an (für LAN-Tests).
+Port ist 24680 (`--port=` ändert ihn). Der Host fährt immer zuerst. Der Gast-Bildschirm zeigt unten, wie lange die Bestätigung
+seiner Eingaben dauert und wie stark korrigiert wurde.
+
+Wie es technisch läuft: Der Host rechnet das ganze Spiel mit 60 Hz und schickt 30-mal pro Sekunde einen Snapshot (bei 50 Gegnern ca. 530 Byte).
+Der Gast schickt jeden Tick seine Eingaben, die letzten vier immer mit (gegen Paketverlust). Fährt der Gast, sagt er sein Fahrzeug selbst
+voraus. Kommt ein Snapshot, setzt er auf den Host-Stand zurück und spielt seine noch unbestätigten Eingaben nach. Schießt der Gast, prüft der
+Host Treffer gegen die Gegnerpositionen, die der Gast gesehen hat (bis 150 ms zurück).
+
+| Latenztest (Rundlaufzeit, ±15 % Schwankung, 2 % Verlust) | 50 ms | 100 ms | 200 ms |
+| :--- | :--- | :--- | :--- |
+| Abweichung Gast-Vorhersage zum Host nach dem Nachspielen | ≈ 0 m | ≈ 0 m | ≈ 0 m |
+| größte Korrektur direkt nach einem Ramm-Stoß, den nur der Host kennt | 1,8 m | 2,7 m | 3,9 m |
+| Netz-Smoke-Test, Ø Korrektur beim Gast (Fahrt, Kartenwahl, Teamgeist) | – | 0,10 m | 0,13 m |
+
+### Jolt Physics
+
+Seit Woche 3 rechnet die 3D-Physik mit **Jolt** statt der Godot-eigenen Physik (`[physics] 3d/physics_engine` in `project.godot`).
+Gemessen mit `--benchmark` (300 Gegner, 20 s), je zwei Läufe:
+
+| Cloud-Container, headless | Physik-Frame Ø | Physik-Frame max | Kampf-Tick Ø |
+| :--- | :--- | :--- | :--- |
+| Godot Physics | 6,8 / 6,5 ms | 35 / 33 ms | 0,40–0,44 ms |
+| **Jolt** | **5,2 / 5,5 ms** | **25 / 22 ms** | 0,45 ms |
+
+Jolt ist rund 18 % schneller und hat kleinere Ausreißer. Smoke-Test und Netz-Smoke-Test laufen mit beiden gleich.
+
+## Bot-Simulation (Aufgabe 3.16, vorgezogen am 03.12.2026)
+
+`tools/Simulation` spielt ganze Runden ohne Godot: gleiche Kampf-, Karten-, Lieferstopp- und Boss-Logik wie im Spiel, mit Bots auf beiden Plätzen. Nicht simuliert sind Greifhaken, Dachsprung und Hindernisse.
+
+```
+dotnet run -c Release --project tools/Simulation -- --runs=16
+dotnet run -c Release --project tools/Simulation -- --runs=16 --unverwundbar
+```
+
+Ergebnisse landen in `tools/Simulation/out/` (Bericht und CSV je Runde). Szenarien: beide gut, Schütze hält nur Dauerfeuer nach vorn, Schütze zielt zufällig, Schütze tut nichts, Fahrer fährt nur Kreise, Fahrer tut nichts.
+
+Erste Messung (16 Runden je Szenario):
+
+- Gutes Zielen zählt: Mit Ziel-Bot 1.561 Kills und Level 15,5. Mit Dauerfeuer nach vorn nur 478 Kills und Level 9,3, kaum mehr als ganz ohne Schützen (400, Level 8,7).
+- Die Aufgabe des Schützen ist aber eindimensional: nächsten Zwerg anvisieren, Taste halten. Schießen kostet nichts, darum gibt es keinen Grund, je loszulassen. Die einzige echte Entscheidung ist der Mörser alle 8 s.
+- Stehen bleiben ist die stärkste Taktik: Ein Fahrer, der nichts tut, überlebt am längsten (6 von 16 Runden bis zum Ende, 16.037 Kills, Level 27,7), weil Waffelräder, Feuer und Lautsprecher den anrückenden Mob am Stand zerlegen. Fahrende Bots verlieren die meiste Gesundheit beim Rammen (Zwerge überleben einen normalen Stoß und schlagen zurück).
+- Die Bots sind schwächer als Menschen (ohne Unverwundbarkeit sterben sie nach etwa 5 Minuten), die Zahlen taugen also zum Vergleich der Szenarien, nicht als absolute Werte.
+
+### Überhitzung mit aktivem Nachladen (Folge des Bot-Tests)
+
+Damit der Schütze mehr tun muss als die Taste zu halten, heizt Dauerfeuer den Softeis-Werfer auf: nach etwa 4 s (28 Schüsse) ist er überhitzt und schießt 2,5 s nicht. Wer vorher loslässt, kühlt ab. Während er überhitzt ist, läuft der Hitzebalken durch einen grünen Bereich (Ton „Ping“, HUD „JETZT FEUER DRÜCKEN!“). Ein Feuer-Druck dort kühlt sofort und gibt 4 s lang +30 % Schaden. Daneben gedrückt klemmt er und kühlt halb so schnell. Die Kühlbox kühlt jetzt 50 % schneller (statt +10 % Feuerrate). Protokoll Version 6.
+
+Bot-Test danach (16 Runden): Dauerfeuer nach vorn bringt nichts mehr (388 Kills, Schütze untätig: 400), gutes Zielen mit Nachladen 1.394 Kills. Der Ziel-Bot lädt etwa 2,5-mal pro Minute nach, bei dichtem Mob bis 17-mal.
+
+### Eissorten, Bestellungen und Waffelräder am Antrieb (04.12.2026)
+
+- **Eissorten:** E bzw. Steuerkreuz wechselt Erdbeere → Pistazie → Blaubeere. Ab Minute 1 tragen Zwerge farbige Mützen (Trupps einer Farbe, wechseln alle 12 s). Passende Sorte trifft doppelt, falsche halb, graue Mützen normal. Das Softeis hat die Farbe der Sorte.
+- **Bestellungen:** Ab 0:40 erscheinen Kunden 24–42 m entfernt (höchstens 2 wartend). Die Kugel über dem Kunden zeigt die Sorte, der Balken die Geduld (25 s). Richtige Sorte zugeworfen: +3 Trinkgeld, 12 XP, 8 % Tank. Falsche Sorte: −8 s Geduld. Das HUD zeigt die nächste Bestellung mit Entfernung, die Endstatistik die bedienten Kunden.
+- **Waffelräder am Antrieb:** voll ab 7 m/s, im Stand nur 15 % Drehung und Schaden. Die Feuerspur der Flammenwaffel entsteht nur in Fahrt.
+- **Streusel und Lautsprecher am Fahren:** Die Streuselkanone sprüht nur beim Driften, der Lautsprecher knallt beim Zünden des Drift-Turbos (9 m, 14 Schaden, 1,5 s Betäubung).
+- Protokoll Version 7.
+
+Bot-Test danach (16 Runden): Schütze mit Sorten und Kunden 1.521 Kills, 12,6 Kunden bedient; gut zielender Schütze ohne Sorten 989 Kills, 1,8 Kunden. Ein stehender Wagen überlebt keine Minute mehr.
+
+### Retro-Look, Animation und Sounds (Phase 3: 3.1, 3.7, 3.13, 04.12.2026)
+
+- **PS1-Look (3.1):** Intern 960 × 540 mit harten Pixeln (war schon so). Neu: Alle Greybox-Materialien laufen über `game/shaders/ps1_*.gdshader` mit Vertex-Snapping (Wackeln der Ecken), affinen Texturen und Dither-Transparenz statt Blending. Darüber liegt eine Ebene mit 15-Bit-Farbtiefe und geordnetem Dithering; das HUD bleibt scharf. **F5** schaltet den Retro-Look für den Vergleich ab.
+- **Prozedurale Animation (3.7):** Der Wagen neigt sich in Kurven, nickt beim Bremsen und Beschleunigen und federt bei Landung und Rammstößen nach (`core/Vehicle/BodySpring.cs`). Zwerge hoppeln im eigenen Takt, wackeln und stauchen bei Treffern; eingefroren oder betäubt stehen sie still.
+- **Retro-Sounds (3.13):** `python3 tools/sfx/sfx.py` erzeugt alle 20 Töne als WAV nach `game/assets/sfx/` (Rechteck, Dreieck, Rauschen, Bitcrusher; fester Seed). Das Spiel lädt sie automatisch, fehlende Dateien ersetzt es durch die alten Platzhalter. Neu sind ein „Plopp“ pro Softeis-Schuss und ein Rumms beim Rammen. `tools/sfx/funkfilter.sh <Datei oder Ordner> <Ziel>` macht aus Sprachaufnahmen der Chefin Funksprüche (Bandpass, Kompressor, Verzerrung, Rauschen, Klick und Squelch) als Ogg.
+- Protokoll Version 8.
+
+### Strandpromenade (Phase 3: 3.8, 04.12.2026)
+
+Die Arena ist jetzt in Zonen gebaut statt zufällig gestreut (`game/src/World/ArenaBuilder.cs`, Zonen in `core/World/BeachLayout.cs`):
+
+- **Westen:** Promenade als Holzsteg mit bunten Buden, Laternen (schwer, Greifhaken-Anker), Mülleimern, Hecken dahinter und Poller-Gruppen am Übergang zum Strand.
+- **Mitte:** Strand mit versetzten Schirmreihen und Liegen, Windschutz-Zäunen, Sandburgen und Fässern. Start und Testparcours (−Z) bleiben frei.
+- **Osten:** nasser Sand und flaches Wasser bis zur Katapult-Kante. Im Wasser fährt der Wagen mit 80 % Tempo; Felsen stehen am und im Wasser.
+- **Sonnenschirme** fliegen gerammt als Speer in Fahrtrichtung weiter und treffen alles im Umkreis von 2,6 m (45 Schaden, eigene Quelle „Prop“ in der Statistik).
+- **Sonnencreme-Fässer** (weiß mit orangem Deckel) hinterlassen drei Lachen in Stoßrichtung, 30 s lang: Zwerge darin rutschen und werden langsam, der Wagen fährt darauf mit 125 % Tempo. Sonnencreme brennt wie Öl, Feuer darauf gibt einen Fettbrand.
+- **Riesen-Sandburgen** (mittel) sind Trinkgeld-Truhen: +5 Trinkgeld, ein goldener und vier grüne Eiswürfel.
+- Das Tempo von außen darf jetzt auch über 100 % gehen (bis 150 %), Turbo bleibt davon unberührt.
+
+### Onboarding im Hof (Phase 3: 3.12, 04.12.2026)
+
+Jede Runde beginnt im Innenhof von Speedy Späti (GDD 11.3), ohne Text-Tutorial. Die Uhr steht, es kommen keine Gegner.
+
+1. **Fahrer:** durch die Pappkarton-Barriere driften (gelbe Pfeile auf dem Asphalt, Schild mit der Drift-Taste). Einfach durchrammen zählt nicht.
+2. **Schütze:** ein Fass mit dem Greifhaken packen und auf den roten Schalter neben dem Tor schleudern (roter Kreis am Boden). Gehen die Fässer aus, kommt Nachschub.
+3. **Beide:** wenn zwei Lampen über dem Tor grün sind, erscheint „Zusammen hupen!“. Beide drücken die Hupe innerhalb von 0,6 s (solo reicht eine).
+
+Das Tor fährt hoch, wer hindurchfährt, steht am Start der Strandpromenade und die 15 Minuten laufen. Der Hof liegt außerhalb der Arena (`game/src/World/CourtyardBuilder.cs`), die Regeln stehen in `core/Run/Courtyard.cs` und laufen online mit (Protokoll Version 9). `--ohne-hof` startet direkt in der Arena.
+
 ## Starten
 
 Godot 4.7.2 .NET öffnen → `game/project.godot` → einmal **Build** → **F5**. Die Arena wird beim Start aus Code
@@ -82,13 +216,14 @@ Spieler 1 fährt zuerst. `F4` tauscht, welches Gerät Spieler 1 ist. `F2` schalt
 | Zielen (Schütze) | rechter Stick | Maus |
 | Feuern (Softeis) / Greifhaken (Schütze) | RT / LT | linke / rechte Maustaste |
 | Tausch anfragen / bestätigen | B | Tab |
-| Hupe | X | H |
+| Hupe (Sonderkarte zu zweit zünden) | X | H |
+| Kartenwahl: Karte / wählen / Veto | Stick links-rechts / A / Y | A, D / Leertaste / Q |
 
 Solo mit Gamepad: Auto-Gas, LT bremst, LB driftet, rechter Stick zielt, RB Greifhaken.
 
 Waffelrad und Streuselkanone feuern automatisch.
 
-Sonstige Tasten: `F6` Stresstest mit 300 Gegnern, `F1` Kamera schräg/steil, `F3` Fahrwerte aus der `.tres` neu laden (im Editor ändern, speichern,
+Sonstige Tasten: `F6` Stresstest mit 300 Gegnern, `F7` eine Minute vorspulen, `F8` Deutsch/Englisch, `F9`–`F12` online (siehe oben), `F1` Kamera schräg/steil, `F3` Fahrwerte aus der `.tres` neu laden (im Editor ändern, speichern,
 im laufenden Spiel F3 drücken), Rücktaste oder Start: Neustart.
 
 ## Was beim Anspielen (1.6) wichtig ist
@@ -113,8 +248,19 @@ Geändert: `MaxSpeed` 18 → 16, `Acceleration` 14 → 9, `TurnRate` 2,6 → 2,0
 Funken an den Hinterrädern beim Driften (orange, blau sobald geladen), eine flackernde Flamme hinten und ein
 FOV-Kick der Kamera (+10°, `TurboFovKick`).
 
+**03.12.2026, Woche 3 angespielt (Sebastian):** Jolt fühlt sich gleich an (erwartet, das Fahrmodell ist eigenes Arcade-Modell). Überfahren war viel zu leicht
+im Vergleich zum Schießen, und Karten kamen zu schnell. Geändert:
+- Rammen trifft denselben Gegner nur noch alle 0,5 s (vorher jeden Tick). Schaden 1,5 × Tempo − 6 statt 6 + 1,6 × Tempo: bei Normaltempo 18 (Kleingegner hat 20 HP),
+  erst Drift oder Turbo erledigt mit einem Stoß. Wer den Stoß überlebt, macht Kontaktschaden (Elite 10, Inspektor 18).
+- Softeis 7 → 10 Schaden (zwei Treffer pro Kleingegner).
+- XP pro Level 10 + 8 × (L − 1) → 15 + 12 × (L − 1) + (L − 1)²: 15, 28, 43, 60, 79 … Gold-XP 25 → 12.
+- Gerammte Gegner, die sterben, fliegen im Bogen weg und drehen sich (nur Optik, `CombatRenderer`).
+
 ## Automatischer Test
 
 `godot --headless --path game -- --smoke-test` fährt ein Skript ab: Gas durch einen Zaun, Drift mit Turbo,
-Dachsprung mit Bestätigung durch Spieler 2 (Rollentausch), Katapult-Zone, Rückfahrt durch eine Puppengruppe.
+Dachsprung mit Bestätigung durch Spieler 2 (Rollentausch), Katapult-Zone, Rückfahrt durch eine Puppengruppe,
+Kartenwahl mit Teamgeist, Handgranate, Lieferstopp mit Rollentausch und die DE/EN-Texte.
+`--hof-test` spielt das Onboarding durch (Drift, Fasswurf auf den Schalter, Doppel-Hupe, durchs Tor).
+`--net-smoke-host --host` und `--net-smoke-guest --join=127.0.0.1` (zwei Prozesse) testen Host und Gast über ENet; die CI macht das mit 100 ms Latenz.
 Mit Grafik und `--capture=<Ordner>` speichert er Bildschirmfotos. Die Logik ohne Engine testet `dotnet test tests/ZweiAmSteuer.Core.Tests`.

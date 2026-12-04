@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="CardResource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/Cards/CardResource.cs" id="1_card"]
+
+[resource]
+script = ExtResource("1_card")
+Id = "finanzamt_luftschlag"
+Kind = 3
+Effects = PackedStringArray()
+Special = 4
+MaxStacks = 1
+Weight = 1.0
+Requires = PackedStringArray()

@@ -7,7 +7,7 @@ namespace ZweiAmSteuer.Core.Input;
 public readonly record struct DriverControls(float Steer, float Throttle, float Brake, bool Drift, bool Horn);
 
 /// <summary>Was der Schütze in diesem Tick will (GDD 4). Waffen kommen in Woche 2.</summary>
-public readonly record struct GunnerControls(Vector2 AimWorldXZ, bool Fire, bool Hook, bool Special);
+public readonly record struct GunnerControls(Vector2 AimWorldXZ, bool Fire, bool Hook, bool Special, bool Flavor = false);
 
 /// <summary>
 /// Übersetzt ein neutrales <see cref="PlayerInputPacket"/> in Fahrer- oder Schützen-Steuerung.
@@ -50,6 +50,6 @@ public static class ControlInterpreter
         // Koop: linker Trigger = Greifhaken. Solo-Gamepad: linker Trigger bremst, Greifhaken liegt auf RB.
         bool hookFromTrigger = !solo || kbm;
         bool hook = p.Has(InputButtons.Hook) || (hookFromTrigger && p.Secondary >= TriggerThreshold);
-        return new GunnerControls(p.AimWorldXZ, p.Primary >= TriggerThreshold, hook, p.Has(InputButtons.Special));
+        return new GunnerControls(p.AimWorldXZ, p.Primary >= TriggerThreshold, hook, p.Has(InputButtons.Special), p.Has(InputButtons.Flavor));
     }
 }

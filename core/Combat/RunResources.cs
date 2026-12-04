@@ -23,7 +23,7 @@ public sealed class RunResources
     public bool IsReserve => Fuel <= 0f;
     /// <summary>Gummiband-Schutz aktiv (unter 15 %).</summary>
     public bool IsLowFuel => Fuel < LowFuelThreshold;
-    public int XpToNext => 10 + (Level - 1) * 8;
+    public int XpToNext => 15 + (Level - 1) * 12 + (Level - 1) * (Level - 1);
 
     public event Action<int>? LevelUp;
 
@@ -47,4 +47,27 @@ public sealed class RunResources
     public void TakeDamage(float amount) => Hp = Math.Max(0f, Hp - amount);
 
     public void Repair(float fraction) => Hp = Math.Min(MaxHp, Hp + MaxHp * fraction);
+
+    /// <summary>Neue Höchst-HP (Karte Panzerung): Mehr HP kommen gleich dazu, weniger kappt nur.</summary>
+    public void SetMaxHp(float maxHp)
+    {
+        if (MathF.Abs(maxHp - MaxHp) < 0.01f) return;
+        if (maxHp > MaxHp) Hp += maxHp - MaxHp;
+        MaxHp = maxHp;
+        Hp = Math.Min(Hp, MaxHp);
+    }
+
+    /// <summary>Lieferstopp (GDD 5.3): Tank voll.</summary>
+    public void Refuel() => Fuel = 1f;
+
+    /// <summary>Gast: Anzeige-Werte vom Host übernehmen.</summary>
+    public void LoadReplica(float hp, float maxHp, float fuel, int xp, int level, int kills)
+    {
+        MaxHp = maxHp;
+        Hp = hp;
+        Fuel = fuel;
+        Xp = xp;
+        Level = level;
+        Kills = kills;
+    }
 }

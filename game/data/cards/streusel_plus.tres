@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="CardResource" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/Cards/CardResource.cs" id="1_card"]
+
+[resource]
+script = ExtResource("1_card")
+Id = "streusel_plus"
+Kind = 0
+Effects = PackedStringArray("SprinkleCount:flat:3", "SprinkleFireRate:pct:0.15")
+Special = 0
+MaxStacks = 5
+Weight = 1.0

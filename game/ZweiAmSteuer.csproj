@@ -5,8 +5,30 @@
     <Nullable>enable</Nullable>
     <LangVersion>12</LangVersion>
     <RootNamespace>ZweiAmSteuer</RootNamespace>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../core/ZweiAmSteuer.Core.csproj" />
+    <!-- Steamworks-Anbindung (Aufgabe 1.13), MIT-Lizenz. Die native steam_api-Bibliothek lädt das Ziel unten. -->
+    <PackageReference Include="Steamworks.NET" Version="2024.8.0" />
   </ItemGroup>
+
+  <!--
+    Native Steam-Bibliotheken (Redistributables aus dem Steamworks SDK, gebündelt im Steamworks.NET-Standalone-Paket)
+    beim ersten Build nach game/native/ laden. Ohne Netz: Warnung, das Spiel läuft trotzdem (nur ohne Steam).
+  -->
+  <PropertyGroup>
+    <SteamworksNetVersion>2024.8.0</SteamworksNetVersion>
+    <SteamNativeDir>$(MSBuildProjectDirectory)/native</SteamNativeDir>
+    <SteamNativeZip>$(SteamNativeDir)/Steamworks.NET-Standalone_$(SteamworksNetVersion).zip</SteamNativeZip>
+  </PropertyGroup>
+  <Target Name="FetchSteamNatives" BeforeTargets="Build" Condition="!Exists('$(SteamNativeDir)/win-x64/steam_api64.dll')">
+    <DownloadFile SourceUrl="https://github.com/rlabrecque/Steamworks.NET/releases/download/$(SteamworksNetVersion)/Steamworks.NET-Standalone_$(SteamworksNetVersion).zip"
+                  DestinationFolder="$(SteamNativeDir)" ContinueOnError="WarnAndContinue" />
+    <Unzip SourceFiles="$(SteamNativeZip)" DestinationFolder="$(SteamNativeDir)/tmp" Condition="Exists('$(SteamNativeZip)')" ContinueOnError="WarnAndContinue" />
+    <Copy SourceFiles="$(SteamNativeDir)/tmp/Windows-x64/steam_api64.dll" DestinationFolder="$(SteamNativeDir)/win-x64" Condition="Exists('$(SteamNativeDir)/tmp/Windows-x64/steam_api64.dll')" />
+    <Copy SourceFiles="$(SteamNativeDir)/tmp/OSX-Linux-x64/libsteam_api.so" DestinationFolder="$(SteamNativeDir)/linux-x64" Condition="Exists('$(SteamNativeDir)/tmp/OSX-Linux-x64/libsteam_api.so')" />
+    <RemoveDir Directories="$(SteamNativeDir)/tmp" />
+    <Delete Files="$(SteamNativeZip)" />
+  </Target>
 </Project>

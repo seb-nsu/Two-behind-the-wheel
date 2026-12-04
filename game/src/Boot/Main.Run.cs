@@ -1,0 +1,371 @@
+using Godot;
+using ZweiAmSteuer.Core.Cards;
+using ZweiAmSteuer.Core.Combat;
+using ZweiAmSteuer.Core.Input;
+using ZweiAmSteuer.Core.Run;
+using ZweiAmSteuer.Core.Vehicle;
+using ZweiAmSteuer.Net;
+using ZweiAmSteuer.Run;
+using ZweiAmSteuer.UI;
+
+namespace ZweiAmSteuer.Boot;
+
+/// <summary>Woche 3 (Aufgaben 1.16, 1.17): Kartenwahl, Sonderkarten, Lieferstopps, 15-Minuten-Timer, Banner und Töne.</summary>
+public partial class Main
+{
+    /// <summary>Nur wo gerechnet wird (lokal, Host). Der Gast sieht die Folgen über den Snapshot.</summary>
+    private void HookRunEvents()
+    {
+        _combat.Resources.LevelUp += _ => _pendingLevelUps++;
+        _chef.OrderCompleted += _ =>
+        {
+            // Belohnung (GDD 11.2): Trinkgeld und eine Bonus-Kartenwahl.
+            _director.Tips += ChefRadio.TipsPerOrder;
+            _pendingLevelUps++;
+        };
+        _special.Fired += e => { if (e == SpecialEffect.GhostTow) _chef.OnGhostTow(_seats.DriverPeer); };
+        _director.BossDue += n => _combat.SpawnBoss(n, VehicleSnap(0f));
+        _combat.CratePicked += () => _pendingCrates++;
+        _combat.CustomerServed += tips => _director.Tips += tips;
+        _director.StopEntered += _ =>
+        {
+            // GDD 5.3: Einfahren tauscht sofort die Rollen, mit Dachsprung, ohne Abklingzeit zu verbrauchen.
+            if (!_seats.IsSolo) _vehicle.RoofJump.ForceSwapJump();
+        };
+        _director.StopCompleted += stop =>
+        {
+            _combat.Resources.Refuel();
+            _combat.Resources.Repair(RunDirector.RepairOnDelivery);
+            _combat.Report.Delivered++;
+            _chef.OnDelivered();
+            _pendingLevelUps++; // Gratis-Upgrade-Kiste: eine zusätzliche Kartenwahl
+            _bus.RaiseDeliveryCompleted(stop);
+        };
+        _director.StopMissed += _ =>
+        {
+            _combat.Report.Missed++;
+            _chef.OnStopMissed();
+            _combat.SpawnInspector(VehicleSnap(0f));
+        };
+    }
+
+    private void TryBeginDraft()
+    {
+        if (_pendingCrates > 0 && _pool.Count > 0)
+        {
+            _pendingCrates--;
+            var crate = _pool.EvolutionCrateOffer();
+            if (crate.Length > 0)
+            {
+                _crateDraft = true;
+                _draft.Begin(crate, _seats.IsSolo);
+                _hud.Flash(Loc.T("CRATE_OPEN"), 3.0);
+                _swapHeld[0] = _swapHeld[1] = true;
+                return;
+            }
+            _pendingLevelUps++; // alle Evolutionen schon da: normale Kartenwahl
+        }
+        if (_pendingLevelUps <= 0 || _pool.Count == 0) return;
+        _pendingLevelUps--;
+        var offer = _pool.DrawOffer(_runRng);
+        if (offer.Length == 0) return;
+        _draft.Begin(offer, _seats.IsSolo);
+        _swapHeld[0] = _swapHeld[1] = true; // Tausch-Taste erst nach der Wahl wieder als Druck werten
+    }
+
+    private void DraftTick(float realDt)
+    {
+        int players = _seats.IsSolo ? 1 : 2;
+        for (int p = 0; p < players && _draft.Active; p++)
+        {
+            var input = DraftInput.FromPackets(_prevPackets[p], _packets[p]);
+            if (_draft.Input(p, input) is { } result) ApplyDraftResult(result);
+        }
+        if (_draft.Active && _draft.Update(realDt) is { } timeout) ApplyDraftResult(timeout);
+    }
+
+    private void ApplyDraftResult(DraftResult r)
+    {
+        if (r.CardIndex < 0 || r.CardIndex >= _pool.Count) return;
+        var card = _pool[r.CardIndex];
+        if (_crateDraft)
+        {
+            // Evolutions-Kiste: Waffe sofort auf Stufe 5 bzw. das fehlende Passiv-Modul (GDD 7.1).
+            _crateDraft = false;
+            _pool.TakeToMax(r.CardIndex, _combat.Stats);
+        }
+        else if (card.Kind == CardKind.Special)
+        {
+            _pool.Take(r.CardIndex, _combat.Stats);
+            _special.Load(r.CardIndex, card.Special);
+        }
+        else
+        {
+            _pool.Take(r.CardIndex, _combat.Stats);
+        }
+        if (r.Resolution == DraftResolution.TeamSpirit) { _combat.Report.TeamSpirit++; _chef.OnTeamSpirit(); }
+        if (r.Resolution == DraftResolution.Captain) { _combat.Report.CaptainDecisions++; _chef.OnCaptainOverride(r.DecidedBy + 1); }
+        if (r.Resolution == DraftResolution.TeamSpirit)
+            _combat.Resources.AddXp(Mathf.CeilToInt(_combat.Resources.XpToNext * CardDraft.TeamSpiritXpBonus));
+    }
+
+    /// <summary>Sonderkarte: beide drücken fast gleichzeitig die Hupe (GDD 7.3).</summary>
+    private void HandleHorns(float dt)
+    {
+        int players = _seats.IsSolo ? 1 : 2;
+        for (int p = 0; p < players; p++)
+        {
+            bool edge = _packets[p].Has(InputButtons.Horn) && !_prevPackets[p].Has(InputButtons.Horn);
+            if (!edge) continue;
+            _director.Hof.Horn(p, _seats.IsSolo);
+            var pos = new System.Numerics.Vector2(_vehicle.GlobalPosition.X, _vehicle.GlobalPosition.Z);
+            _special.Press(p, _seats.IsSolo, _combat.Stats, _combat, pos);
+        }
+    }
+
+    /// <summary>F7: eine Minute vorspulen (zum Testen von Lieferstopp und Final-Sprint).</summary>
+    private void SkipMinute()
+    {
+        var pos = new System.Numerics.Vector2(_vehicle.GlobalPosition.X, _vehicle.GlobalPosition.Z);
+        _director.SkipAhead(60f, pos, _runRng, _combat.ArenaHalfExtent);
+        _hud.Flash(Loc.T("DEBUG_SKIP"), 1.0);
+    }
+
+    private void TickChef(float dt, in DriverControls driver)
+    {
+        var s = new ChefSignals
+        {
+            RamKills = _combat.Report.KillsBy(DamageSource.Ram),
+            Swaps = _combat.Report.Swaps,
+            HookThrows = _hookSystem.Throws,
+            Braking = driver.Brake > 0.3f,
+            Drifting = _vehicle.Model.IsDrifting,
+            Reserve = _combat.Resources.IsReserve,
+            DriverPeer = _seats.DriverPeer,
+            DamageTaken = _combat.Report.DamageTaken,
+        };
+        _chef.Tick(dt, _director.Time, s, _runRng, _seats.IsSolo);
+    }
+
+    /// <summary>Funkspruch der Chefin als Text (Platzhalter für die Sprachaufnahmen, Aufgabe 3.15).</summary>
+    private string ChefText()
+    {
+        int variant = 1 + _chef.LineSeq % 2;
+        string who = _chef.LinePeer > 0 ? Loc.F("PLAYER_N", _chef.LinePeer) : "";
+        string text = _chef.Line switch
+        {
+            ChefLine.OrderGiven => Loc.T($"CHEF_ORDER_{(int)_chef.LineOrder}"),
+            ChefLine.OrderDone => Loc.F($"CHEF_DONE_{variant}", ChefRadio.TipsPerOrder),
+            ChefLine.OrderFailed => Loc.T($"CHEF_FAILED_{variant}"),
+            ChefLine.StopMissed => Loc.T($"CHEF_STOP_MISSED_{variant}"),
+            ChefLine.Delivered => Loc.T($"CHEF_DELIVERED_{variant}"),
+            ChefLine.ReserveFuel => Loc.F($"CHEF_RESERVE_{variant}", who),
+            ChefLine.HeavyDamage => Loc.F($"CHEF_DAMAGE_{variant}", who),
+            ChefLine.Veto => Loc.F($"CHEF_VETO_{variant}", who),
+            ChefLine.CaptainOverride => Loc.F($"CHEF_CAPTAIN_{variant}", who),
+            ChefLine.TeamSpirit => Loc.T($"CHEF_TEAMSPIRIT_{variant}"),
+            ChefLine.GhostTow => Loc.F("CHEF_GHOSTTOW_1", who),
+            _ => "",
+        };
+        return text.Length == 0 ? "" : Loc.F("CHEF_PREFIX", text);
+    }
+
+    private string OrderHudText()
+    {
+        if (_chef.Order == ChefOrder.None) return "";
+        int o = (int)_chef.Order;
+        string progress = _chef.Order is ChefOrder.NoBrake or ChefOrder.DriftTime
+            ? $"{_chef.Progress:0}/{ChefRadio.Goal(_chef.Order):0} s"
+            : $"{_chef.Progress:0}/{ChefRadio.Goal(_chef.Order):0}";
+        return Loc.F("ORDER_HUD", Loc.T($"ORDER_{o}"), progress, (int)_chef.OrderTimeLeft);
+    }
+
+    /// <summary>Endbildschirm mit Statistik für den Playtest (1.19). Gleich auf Host, lokal und Gast.</summary>
+    private string EndText()
+    {
+        var rep = _combat.Report;
+        string head = _combat.Resources.IsWrecked ? Loc.T("WRECK") : Loc.F("RUN_DONE", _director.Delivered);
+        int sec = (int)rep.Seconds;
+        return string.Join("\n",
+            head,
+            Loc.F("REPORT_KILLS", rep.TotalKills, rep.KillsBy(DamageSource.Ram), rep.KillsBy(DamageSource.SoftServe),
+                rep.KillsBy(DamageSource.Wheel), rep.KillsBy(DamageSource.Sprinkle), rep.KillsBy(DamageSource.Explosion) + rep.KillsBy(DamageSource.Hook) + rep.KillsBy(DamageSource.Prop),
+                rep.KillsBy(DamageSource.Special)),
+            Loc.F("REPORT_RUN", rep.Delivered, rep.Missed, rep.Swaps, (int)rep.DamageTaken, rep.BossesDefeated),
+            Loc.F("REPORT_DRAFT", rep.TeamSpirit, rep.CaptainDecisions, rep.Vetos, rep.SpecialsFired),
+            Loc.F("REPORT_TIME", sec / 60, (sec % 60).ToString("00"), _combat.Resources.Level),
+            Loc.F("REPORT_CHEF", _chef.OrdersDone, _chef.OrdersDone + _chef.OrdersFailed, _director.Tips),
+            Loc.F("REPORT_CUSTOMERS", rep.OrdersServed, rep.OrdersServed + rep.OrdersMissed, rep.WrongOrders),
+            _chef.WorstDriver > 0
+                ? Loc.F("REPORT_BLAME", _chef.WorstDriver, (int)_chef.DamageWhileDriving[_chef.WorstDriver])
+                : Loc.T("REPORT_BLAME_EVEN"));
+    }
+
+    // ---------- Banner und Töne aus Zustandswechseln (gleich auf Host, lokal und Gast) ----------
+
+    private int _wLevel = 1, _wRound, _wStop, _wDriver = 1, _wSpecialCard = -1, _wStage = 1, _wSecond = -1;
+    private StopPhase _wPhase;
+    private bool _wSwapped, _wFinished, _wVeto0 = true, _wVeto1 = true, _wDraftActive;
+    private SpecialEffect _wRunning;
+    private byte _wChefSeq;
+    private bool _wBoss;
+    private bool _wOverheated, _wReloadWindow, _wHotStreak, _wJammed;
+    private int _wServed, _wLost, _wWrong, _wShots, _wRams;
+    private IceFlavor _wFlavor = IceFlavor.Strawberry;
+    private int _wBossesDefeated, _wArmorHits;
+    private double _armorFlashCooldown;
+
+    private void WatchState()
+    {
+        var r = _combat.Resources;
+        if (r.Level > _wLevel) { _sfx.Play(SfxId.LevelUp); _hud.Flash(Loc.F("LEVEL_UP", r.Level), 1.2); }
+        _wLevel = r.Level;
+
+        // Softeis-Hitze: Töne für Überhitzen, grünen Bereich, perfektes Nachladen und Klemmen.
+        var c = _combat;
+        bool window = c.Overheated && !c.Jammed && c.Heat <= CombatWorld.ReloadWindowHigh && c.Heat >= CombatWorld.ReloadWindowLow;
+        if (c.Overheated && !_wOverheated) _sfx.Play(SfxId.Overheat);
+        if (window && !_wReloadWindow) _sfx.Play(SfxId.ReloadWindow);
+        if (c.HotStreak > 0f && !_wHotStreak) _sfx.Play(SfxId.PerfectReload);
+        if (c.Jammed && !_wJammed) _sfx.Play(SfxId.Jam);
+        _wOverheated = c.Overheated;
+        _wReloadWindow = window;
+        _wHotStreak = c.HotStreak > 0f;
+        _wJammed = c.Jammed;
+
+        // Bestellungen und Sortenwechsel.
+        var rep = c.Report;
+        if (rep.OrdersServed > _wServed) { _sfx.Play(SfxId.Delivered); _hud.Flash(Loc.F("ORDER_SERVED", CombatWorld.CustomerTips), 1.5); }
+        if (rep.OrdersMissed > _wLost) { _sfx.Play(SfxId.Missed); _hud.Flash(Loc.T("ORDER_LOST"), 1.5); }
+        if (rep.WrongOrders > _wWrong) _hud.Flash(Loc.T("ORDER_WRONG"), 1.0);
+        if (c.Flavor != _wFlavor) _sfx.Play(SfxId.CardLock);
+        _wServed = rep.OrdersServed;
+        _wLost = rep.OrdersMissed;
+        _wWrong = rep.WrongOrders;
+        _wFlavor = c.Flavor;
+        // Vergleich auf „ungleich“: Der Gast bekommt nur die unteren 8 Bit der Zähler.
+        if ((byte)c.SoftServeShots != (byte)_wShots) _sfx.Play(SfxId.SoftServe);
+        if ((byte)c.TotalRamHits != (byte)_wRams) _sfx.Play(SfxId.RamHit);
+        _wShots = c.SoftServeShots;
+        _wRams = c.TotalRamHits;
+
+        if (_draft.Round != _wRound)
+        {
+            _wRound = _draft.Round;
+            if (_draft.LastCard >= 0 && _draft.LastCard < _pool.Count)
+            {
+                string name = Loc.T(_pool[_draft.LastCard].NameKey);
+                switch (_draft.LastResolution)
+                {
+                    case DraftResolution.TeamSpirit:
+                        _hud.Flash($"{Loc.T("TEAM_SPIRIT")}\n{Loc.F("CARD_TAKEN", name)}", 2.5);
+                        _sfx.Play(SfxId.TeamSpirit);
+                        break;
+                    case DraftResolution.Captain:
+                        _hud.Flash($"{Loc.F("CAPTAIN_DECIDED", _draft.LastDecidedBy + 1)}\n{Loc.F("CARD_TAKEN", name)}", 2.5);
+                        _sfx.Play(SfxId.CardLock);
+                        break;
+                    default:
+                        _hud.Flash(Loc.F("CARD_TAKEN", name), 2.0);
+                        _sfx.Play(SfxId.CardLock);
+                        break;
+                }
+            }
+        }
+        if (_draft.Active && _wDraftActive)
+        {
+            bool counts = _mode != SessionMode.Guest;
+            if (_wVeto0 && !_draft.VetoAvailable(0)) { _hud.Flash(Loc.F("VETO_USED", 1), 1.2); _sfx.Play(SfxId.Veto); if (counts) { _combat.Report.Vetos++; _chef.OnVeto(1); } }
+            if (_wVeto1 && !_draft.VetoAvailable(1)) { _hud.Flash(Loc.F("VETO_USED", 2), 1.2); _sfx.Play(SfxId.Veto); if (counts) { _combat.Report.Vetos++; _chef.OnVeto(2); } }
+        }
+        _wDraftActive = _draft.Active;
+        _wVeto0 = _draft.VetoAvailable(0);
+        _wVeto1 = _draft.VetoAvailable(1);
+
+        if (_director.Stop != _wStop || _director.Phase != _wPhase)
+        {
+            switch (_director.Phase)
+            {
+                case StopPhase.Open:
+                    _hud.Flash(Loc.F("STOP_OPEN", _director.Stop), 3.0);
+                    _sfx.Play(SfxId.StopOpen);
+                    break;
+                case StopPhase.Completed:
+                    _hud.Flash(Loc.T("STOP_DONE"), 3.0);
+                    _sfx.Play(SfxId.Delivered);
+                    break;
+                case StopPhase.Missed:
+                    _hud.Flash(Loc.T("STOP_MISSED"), 3.0);
+                    _sfx.Play(SfxId.Missed);
+                    break;
+            }
+            _wStop = _director.Stop;
+            _wPhase = _director.Phase;
+        }
+        if (_director.SwappedThisStop && !_wSwapped && !_seats.IsSolo) _hud.Flash(Loc.T("STOP_SWAP"), 2.0);
+        _wSwapped = _director.SwappedThisStop;
+        if (_director.Stage != _wStage && _director.FinalSprint) _hud.Flash(Loc.T("FINAL_START"), 3.0);
+        _wStage = _director.Stage;
+        if (_director.Finished && !_wFinished && _mode == SessionMode.Guest)
+        {
+            _hud.Flash(EndText(), 999);
+            _sfx.Play(SfxId.RunDone);
+        }
+        _wFinished = _director.Finished;
+        int sec = (int)_director.TimeLeft;
+        if (sec != _wSecond && sec < 10 && !_director.Finished) _sfx.Play(SfxId.TimerTick);
+        _wSecond = sec;
+
+        if (_seats.DriverPeer != _wDriver)
+        {
+            _wDriver = _seats.DriverPeer;
+            if (!_seats.IsSolo)
+            {
+                _sfx.Play(SfxId.Swap);
+                if (!_director.SwappedThisStop || _director.Phase != StopPhase.Open)
+                    _hud.Flash($"Rollentausch! Jetzt fährt Spieler {_seats.DriverPeer}");
+            }
+        }
+
+        bool boss = _combat.BossAlive;
+        if (boss && !_wBoss) { _hud.Flash(Loc.T("BOSS_SPAWN"), 4.0); _sfx.Play(SfxId.Missed); }
+        _wBoss = boss;
+        if (_combat.Report.BossesDefeated > _wBossesDefeated)
+        {
+            _hud.Flash(Loc.T(_combat.Report.BossesDefeated == 1 ? "BOSS_DOWN_CRATE" : "BOSS_DOWN"), 4.0);
+            _sfx.Play(SfxId.Delivered);
+        }
+        _wBossesDefeated = _combat.Report.BossesDefeated;
+        _armorFlashCooldown -= Dt;
+        if (_combat.Enemies.ArmorHits > _wArmorHits + 4 && _armorFlashCooldown <= 0)
+        {
+            _hud.Flash(Loc.T("BOSS_ARMOR"), 1.2);
+            _armorFlashCooldown = 6.0;
+            _wArmorHits = _combat.Enemies.ArmorHits;
+        }
+
+        if (_chef.LineSeq != _wChefSeq)
+        {
+            _wChefSeq = _chef.LineSeq;
+            string line = ChefText();
+            if (line.Length > 0) { _hud.Radio(line, ChefRadio.LineShowTime); _sfx.Play(SfxId.Radio); }
+        }
+        _hud.SetOrder(OrderHudText());
+
+        if (_special.CardIndex != _wSpecialCard)
+        {
+            if (_special.CardIndex >= 0) _sfx.Play(SfxId.CardLock);
+            _wSpecialCard = _special.CardIndex;
+        }
+        if (_special.Running != _wRunning)
+        {
+            if (_special.Running != SpecialEffect.None && !_special.FoodComa)
+            {
+                _hud.Flash(Loc.F("SPECIAL_FIRED", Loc.T(SpecialName(_special.Running))), 2.5);
+                if (_mode != SessionMode.Guest) _combat.Report.SpecialsFired++;
+                _sfx.Play(SfxId.Special);
+            }
+            _wRunning = _special.Running;
+        }
+    }
+}

@@ -105,7 +105,7 @@ Zwei Aushilfen eines Lieferdienstes müssen ihre Ware durch eine Ferienregion br
 
 **Look:** Low-Poly im Stil der PlayStation 1 mit kräftigen Farben und gut lesbaren Silhouetten: günstig zu produzieren und auf schwacher Hardware lauffähig. Gemeinsame 32-Farben-Master-Palette, Texturen in 64×64 bzw. 128×128 px. Der finale Feinschliff aller Modelle ist Handarbeit, damit der Stil eigen bleibt (zur Rolle von KI im Blockout siehe 15.5).
 
-**Sound:** Surf-Rock und Schlager-Parodien, die mit der Gefahr lauter werden. Hupen, Bimmeln und das Funkgerät der Chefin (Walkie-Talkie-Filter). Retro-SFX werden synthetisch erzeugt.
+**Sound:** Surf-Rock und Schlager-Parodien, die mit der Gefahr lauter werden. Hupen, Bimmeln und das Funkgerät der Chefin (Walkie-Talkie-Filter). Retro-SFX werden synthetisch erzeugt. Trackliste, Stilrahmen pro Biom und ACE-Step-Prompts: [MUSIKLISTE.md](MUSIKLISTE.md).
 
 ---
 
@@ -125,6 +125,34 @@ Der Fahrer entscheidet, wo das Fahrzeug ist, der Schütze, was es trifft. Beide 
 **Gemeinsame Aktionen:** Rollentausch anfragen/bestätigen, Level-up-Karten wählen, Sonderkarte zünden (beide drücken gleichzeitig Hupe/Ultimate).
 
 **Auto-Feuer:** Wie im Genre üblich schießen die meisten Waffen automatisch. Der Schütze steuert eine zielbare Hauptwaffe, den Greifhaken und die Sonderwaffe. So bleibt er beschäftigt, ohne dass das Spiel zum reinen Twin-Stick-Shooter wird.
+
+**Automatik-Waffen hängen an der Fahrt (Bot-Test 03.12.2026):** In der Bot-Simulation war Stehenbleiben die stärkste Taktik, weil die Automatik-Waffen den Mob am Stand zerlegten. Seit 04.12.2026 drehen die Waffelräder deshalb nur bei Fahrt voll (im Stand 15 %), und die Feuerspur der Flammenwaffel entsteht nur in Bewegung. Danach überlebt ein stehender Wagen im Bot-Test keine Minute mehr. Entschieden 04.12.2026: Auch die übrigen Automatik-Waffen hängen an Fahrmanövern. Die Streuselkanone sprüht nur beim Driften (erste Salve sofort beim Einlenken), der Lautsprecher knallt beim Zünden des Drift-Turbos (9 m, 1,5 s Betäubung), Feuer entsteht nur in Fahrt. Gutes Fahren wird so stärker, ohne neue Tasten.
+
+### 4.1 Aufgaben des Schützen (entschieden 04.12.2026)
+
+Sebastians Test und die Bot-Simulation (Aufgabe 3.16) zeigten: Gutes Zielen zählt, aber „nächsten Gegner anvisieren und Taste halten“ ist zu wenig. Der Schütze bekommt deshalb im Eiswagen drei zusätzliche Aufgaben:
+
+| Aufgabe | Wie | Warum |
+| :--- | :--- | :--- |
+| **Eissorten wechseln** | Drei Sorten (Erdbeere, Pistazie, Blaubeere), Wechsel per Taste (E bzw. Steuerkreuz). Zwerge tragen ab Minute 1 farbige Mützen und kommen in Trupps einer Farbe. Passende Sorte trifft doppelt, falsche nur halb, graue Mützen normal. | ständige kleine Entscheidungen, Lesen des Mobs |
+| **Bestellungen durch die Klappe** | Kunden stehen verteilt in der Arena und wollen eine bestimmte Sorte (Geduldsbalken 25 s). Richtige Sorte zugeworfen: Trinkgeld, 12 XP, 8 % Tank. Falsche Sorte kostet 8 s Geduld. | zwingt zur Absprache mit dem Fahrer („bring mich zum Kunden“), verhindert Stehenbleiben |
+| **Überhitzung mit aktivem Nachladen** | Dauerfeuer überhitzt nach etwa 4 s. Im grünen Bereich abdrücken kühlt sofort und gibt 4 s +30 % Schaden, daneben klemmt der Werfer. | Rhythmus statt Taste halten |
+
+Bot-Test mit den neuen Aufgaben (16 Runden): Ein Schütze, der Sorten und Kunden nutzt, schafft 1.521 Kills und bedient 12,6 Kunden pro Runde. Ein gut zielender Schütze ohne Sorten und Kunden schafft 989 Kills und verpasst fast alle Kunden.
+
+### 4.2 Schützen-Aufgabe je Fahrzeug (Vorschlag)
+
+Jedes Fahrzeug bekommt eine eigene, zum Thema passende Nebenaufgabe für den Schützen, damit ein Fahrzeugwechsel auch für ihn etwas ändert.
+
+| Fahrzeug | Nebenaufgabe des Schützen (Vorschlag) |
+| :--- | :--- |
+| Eiswagen | Eissorten und Bestellungen (siehe 4.1) |
+| Rasenmäher-Traktor | Grasfangkorb: Gemähtes füllt den Korb, der Schütze leert ihn gezielt als Schnittgut-Wolke (blendet und verlangsamt). Zu voll: Mähwerk verstopft. |
+| Pizza-Roller | Pizzen seitlich wie Frisbees an Haustüren liefern; Lieferungen laufen nebenher wie Bestellungen, mit Zeitbonus für heiße Pizza. |
+| Hochzeitslimousine | Hochzeitsgäste am Straßenrand wollen Brautstrauß oder Reis; Reis wirft nach hinten aus dem Schiebedach und lässt Gegner ausrutschen. |
+| Müllwagen | Mülltrennung: Gegnerreste landen in drei Tonnen (gelb, blau, grau). Der Schütze sortiert per Taste; richtig sortiert lädt die Sonderwaffe schneller. |
+| Feuerwehr-Oldtimer | Wasserdruck pumpen (Rhythmus-Taste) und brennende Gartenlauben löschen, die sonst Feuer-Zwerge ausspucken. |
+| Fahrschulwagen | Der Schütze ist der Fahrlehrer: Er hält Schilder hoch (Stopp, Links, Rechts), die der Fahrer befolgen muss, und hat die zweite Bremse. Befolgte Ansagen geben Prüfungspunkte (XP und Trinkgeld). |
 
 **Kommunikation:** Pings per Knopfdruck („Hier lang“, „Achtung hinten“, „Tanken!“) für Spieler ohne Sprachchat. Der eigentliche Spaß entsteht im Sprachchat oder auf der Couch.
 
@@ -413,6 +441,26 @@ Einen Rollentausch gibt es solo nicht; die Tausch-Taste löst nur den Dachsprung
 
 Remote Play Together und Friend's Pass sind Hebel für Viralität: Ein Streamer kann einen Zuschauer ohne eigenen Kauf mitspielen lassen.
 
+### 12.1 Zusätzliche Modi (Ideen von Sebastian, aufgenommen 04.12.2026)
+
+Beide Modi kommen frühestens nach dem Early-Access-Start; der Zeitpunkt ist offen (17.2). Sie nutzen dieselben Fahrzeuge, Waffen und Karten wie der Koop.
+
+**Zombiemeister (asymmetrisch, 1 gegen 1)**
+
+- Ein Spieler fährt und schießt mit der Solo-Doppelsteuerung, der andere ist der Zombiemeister und lässt die Zwergenwellen los.
+- Der Zombiemeister sieht die Arena von oben. Er hat ein Budget, das über Zeit wächst, und gibt es für Gegnertrupps (Mützenfarbe, Elite, Inspektor), Fallen (Ölfleck, Gartenschlauch-Sperre) und am Ende einen Boss aus.
+- Der Fahrer gewinnt, wenn er die 15 Minuten übersteht oder alle Lieferstopps schafft. Der Zombiemeister gewinnt, wenn der Wagen vorher zum Wrack wird.
+- Danach werden die Seiten getauscht; gewertet wird, wer als Fahrer länger durchhielt.
+- Technik: Der Zombiemeister ist ein zusätzlicher Eingabe-Platz im Host-Prinzip und steuert nur Spawns. Das passt zur bestehenden Netz-Architektur (15.2).
+
+**Duell und Wettkampf (1:1 und 2:2)**
+
+- **1:1:** Jeder steuert einen eigenen Wagen inklusive Schießen mit der Solo-Doppelsteuerung. Den Spielfluss und die Bedienung hat Sebastian schon getestet.
+- **2:2:** Zwei Teams mit je Fahrer und Schütze, also das normale Koop-Paar gegen ein anderes Paar.
+- **Ziel:** Den gegnerischen Wagen ausschalten (Wrack) oder bei Zeitablauf mehr Punkte haben. Punkte gibt es für Kills, bediente Kunden, Lieferstopps und Treffer am Gegner.
+- **Sabotage:** dem anderen Team Kunden wegschnappen, Ölspur und Gartenzwerg-Trupps auf den Gegner lenken, ihm mit dem Greifhaken Kanister klauen, mit Lockvogel-Bimmel den Mob zu ihm schicken, Lieferzone blockieren.
+- **Technik:** 2:2 braucht vier Spieler in einer Lobby (Steam-Lobby und Host-Prinzip bleiben). Das ist die größte technische Änderung, weil Netz-Snapshot und Lag-Ausgleich bisher genau ein Fahrzeug kennen.
+
 ---
 
 ## 13. Viralität und Clip-Momente
@@ -495,11 +543,11 @@ Das Projekt bleibt eine Solo-Produktion mit Claude Code als Werkzeug. Extern kom
 | 3D-Modelle | Blockbench mit MCP-Brücke: Claude baut Blockout, gruppiert Teile (`chassis`, `wheel_fl`, `turret_mount`), prüft per Screenshot, exportiert `.glb` nach Godot. Dazu eigene Blockbench-Export-Plugins und Skripte auf `.bbmodel`-JSON | finaler Feinschliff jedes Fahrzeugs und Gegners von Hand in Blockbench |
 | Texturen, Billboards, UI | Aseprite CLI, Batch-Export (`aseprite -b … --sheet atlas.png --data atlas.json`); Effekte als 4–6-Frame-Loops über `AnimatedSprite3D` (Y-Billboard) | Palette und Pixel-Art |
 | Animation | keine Keyframes; prozedural per C#-Federphysik und Vertex-Shader | Gefühl und Timing |
-| Audio | Retro-SFX per Python-Skript; Chefin-Sprachaufnahmen per FFmpeg-Batch durch Walkie-Talkie-Filter | Musik, Sprecher (Menschen) |
+| Audio | Retro-SFX per Python-Skript; Chefin-Sprachaufnahmen per FFmpeg-Batch durch Walkie-Talkie-Filter; Musik-Entwürfe lokal mit ACE-Step 1.5 (Plan: [MUSIKLISTE.md](MUSIKLISTE.md)) | Musik-Auswahl, Schnitt, Bimmel-Motiv, Sprecher (Menschen); ACE-Step-Musik geht final ins Spiel und wird offengelegt (17.1) |
 | Texte und Lokalisierung | KI-Entwürfe für Karten, Funksprüche und Übersetzungen; Godot-`.csv` mit automatischem UI-Überlauf-Check | finale Texte selbst, Prüfung durch Muttersprachler |
 | Prototyp-Grafik | Platzhalter in frühen Tests | werden vor jeder veröffentlichten Version entfernt |
 
-**Steam-KI-Offenlegung:** Code-Werkzeuge und Aseprite gelten als reine Entwicklungswerkzeuge. Modelle, die vollständig per KI erzeugt und unverändert übernommen werden, wären kennzeichnungspflichtig. Deshalb wird jedes Modell nach dem KI-Blockout von Hand fertiggestellt, und finale Texte stammen von Menschen. Ziel ist eine Steam-Seite ohne KI-Hinweis (Prüfung siehe 17).
+**Steam-KI-Offenlegung:** Code-Werkzeuge und Aseprite gelten als reine Entwicklungswerkzeuge. Modelle, die vollständig per KI erzeugt und unverändert übernommen werden, wären kennzeichnungspflichtig. Deshalb wird jedes Modell nach dem KI-Blockout von Hand fertiggestellt, und finale Texte stammen von Menschen. Ziel war eine Steam-Seite ohne KI-Hinweis (Prüfung siehe 17). Ausnahme seit 04.12.2026: Die Musik stammt aus ACE-Step 1.5 und wird deshalb offengelegt (17.1).
 
 ---
 
@@ -577,6 +625,11 @@ Die Schwellen sind eigene Zielwerte, keine Branchenstandards.
 | Kamera-Umschalter | Prototyp: `F1`; fertiges Spiel: Option in den Einstellungen | 5.5 |
 | Schussfelder (03.12.2026) | Fahrzeug-Eigenschaft statt Schwierigkeitsgrad; Eiswagen rundum mit Klappen-Bonus; „Nur aus der Klappe“ als späterer Herausforderungs-Modifikator | 9 |
 | Engine | Godot 4.3+ mit C# | 15.1 |
+| Schützen-Aufgaben (04.12.2026) | Eissorten gegen farbige Mützen und Bestellungen durch die Klappe; Überhitzung mit aktivem Nachladen bleibt | 4.1 |
+| Stehenbleiben und Automatik-Waffen (04.12.2026) | Waffelräder drehen nur bei Fahrt voll, Streusel nur beim Driften, Lautsprecher beim Drift-Turbo, Feuer nur in Fahrt | 4 |
+| Weitere Fahrzeuge (04.12.2026) | jedes Fahrzeug bekommt eine eigene Schützen-Nebenaufgabe (Vorschläge in 4.2) | 4.2 |
+| Zusätzliche Modi (04.12.2026) | Zombiemeister sowie Duell/Wettkampf 1:1 und 2:2 mit Sabotage werden aufgenommen; 1:1 mit Solo-Doppelsteuerung | 12.1 |
+| Musik (04.12.2026) | Musik wird lokal mit ACE-Step 1.5 erzeugt und final verwendet; die KI-Nutzung für Musik wird im Steam-Formular und auf der Store-Seite offengelegt | 3, 15.5, [MUSIKLISTE.md](MUSIKLISTE.md) |
 
 Die Mechanik-Punkte hat Claude empfohlen, Sebastian hat sie am selben Tag bestätigt.
 
@@ -589,6 +642,8 @@ Die Mechanik-Punkte hat Claude empfohlen, Sebastian hat sie am selben Tag bestä
 5. **Eigenveröffentlichung oder Publisher?** Weiterhin offen (CloverPit hatte einen).
 6. **Konkurrenz anspielen:** RIGMAROLE und Co-Drive Chaos vor Produktionsstart anspielen.
 7. **Abschlussboss im Early Access:** Pro Biom einen eigenen Boss für Minute 14 bauen oder eine stärkere Variante der vorhandenen Bosse nutzen (siehe 10.3).
+8. **Schützen-Aufgaben der anderen Fahrzeuge:** Vorschläge in 4.2 bestätigen oder ändern.
+9. **Zeitpunkt der Zusatzmodi:** Zombiemeister und Duell/Wettkampf vor oder nach 1.0.
 
 ---
 

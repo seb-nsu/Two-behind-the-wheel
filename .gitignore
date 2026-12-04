@@ -21,3 +21,6 @@ steam_appid.txt
 
 # Testexporte aus Blockbench/MCP
 game/assets/test/
+
+# Native Steam-Bibliotheken: lädt der Build automatisch (siehe game/ZweiAmSteuer.csproj)
+game/native/

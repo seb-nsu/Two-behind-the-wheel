@@ -17,12 +17,37 @@ public struct Enemy
     public float SlowTimer;
     public float ContactCooldown;
     public float WheelCooldown;
+    /// <summary>Ein Ramm-Stoß trifft denselben Gegner nur einmal, nicht jeden Tick.</summary>
+    public float RamCooldown;
+    /// <summary>Eingefroren (Hirnfrost-Kanone): steht still, Rammen zersplittert.</summary>
+    public float FrozenTimer;
+    /// <summary>Betäubt (Lautsprecher): steht still.</summary>
+    public float StunTimer;
     public float HitFlash;
     public bool Elite;
+    /// <summary>Ordnungsamt-Inspektor (ignorierter Lieferstopp, GDD 5.3).</summary>
+    public bool Inspector;
+    /// <summary>Feste Nummer über die ganze Lebensdauer (Netz-Interpolation, Rewind). Indizes ändern sich dagegen.</summary>
+    public ushort Id;
+    /// <summary>Letzte Schadensquelle, für die Endstatistik.</summary>
+    public DamageSource LastHit;
+    /// <summary>Boss Riesen-Strandkorb-Krabbe (GDD 10.3): dreht sich langsam, nur am Rücken verwundbar.</summary>
+    public bool Boss;
+    /// <summary>Blickrichtung (nur Boss), gleiche Konvention wie das Fahrzeug.</summary>
+    public float Heading;
+    /// <summary>Boss vom Greifhaken umgedreht: liegt auf dem Rücken, überall verwundbar.</summary>
+    public float FlipTimer;
+    /// <summary>Mützenfarbe: die gleiche Eissorte trifft doppelt.</summary>
+    public IceFlavor Cap;
+
+    public readonly Vector2 Forward => new(-MathF.Sin(Heading), -MathF.Cos(Heading));
 }
 
 /// <summary>Gestorbener Gegner, damit der Kampf daraus Drops machen kann.</summary>
-public readonly record struct EnemyDeath(Vector2 Pos, bool Elite);
+public readonly record struct EnemyDeath(Vector2 Pos, bool Elite, DamageSource Source = DamageSource.Other, bool Boss = false);
+
+/// <summary>Woher der tödliche Treffer kam (Endstatistik, Balance Rammen gegen Schießen).</summary>
+public enum DamageSource : byte { Other, Ram, SoftServe, Wheel, Sprinkle, Explosion, Hook, Special, Fire, Mortar, Speaker, Prop }
 
 /// <summary>
 /// Gegner-Array für den Gartenzwerg-Mob (Platzhalter-Kapseln, Aufgabe 1.7). Max. 400 aktiv (GDD 15.1).
@@ -39,23 +64,85 @@ public sealed class EnemyField
     public EnemyField() => Grid = new SpatialHashGrid(Capacity);
 
     public int Count { get; private set; }
+    /// <summary>Treffer, die vom Boss-Panzer abgeprallt sind (Anzeige „Klonk!“).</summary>
+    public int ArmorHits { get; private set; }
     public SpatialHashGrid Grid { get; }
     public ref Enemy this[int i] => ref _items[i];
     public ReadOnlySpan<Enemy> Items => _items.AsSpan(0, Count);
 
-    public bool Spawn(Vector2 pos, bool elite = false)
+    private ushort _nextId;
+
+    public bool Spawn(Vector2 pos, bool elite = false, IceFlavor cap = IceFlavor.None)
     {
         if (Count >= Capacity) return false;
         _items[Count++] = new Enemy
         {
             Pos = pos,
+            Cap = cap,
             Hp = elite ? 120f : 20f,
             MaxHp = elite ? 120f : 20f,
             Radius = elite ? 0.8f : 0.45f,
             Speed = elite ? 2.6f : 3.6f,
             Elite = elite,
+            Id = ++_nextId,
         };
         return true;
+    }
+
+    /// <summary>Ordnungsamt-Inspektor: zäher Elite-Gegner, droppt wie ein Elite.</summary>
+    public bool SpawnInspector(Vector2 pos)
+    {
+        if (!Spawn(pos, elite: true)) return false;
+        ref var e = ref _items[Count - 1];
+        e.Hp = e.MaxHp = 900f;
+        e.Radius = 1.3f;
+        e.Speed = 3.2f;
+        e.Inspector = true;
+        return true;
+    }
+
+    public const float BossRadius = 2.6f;
+    public const float BossSpeed = 3.4f;
+    public const float BossTurnRate = 0.9f;
+    /// <summary>Schaden von vorn/seitlich gegen den Panzer (Rest prallt ab).</summary>
+    public const float BossArmorFactor = 0.1f;
+    public const float BossFlipSeconds = 4f;
+
+    /// <summary>Riesen-Strandkorb-Krabbe. Der zweite Boss (Minute 14) ist zäher.</summary>
+    public bool SpawnBoss(Vector2 pos, float hp, float heading)
+    {
+        if (!Spawn(pos, elite: true)) return false;
+        ref var e = ref _items[Count - 1];
+        e.Hp = e.MaxHp = hp;
+        e.Radius = BossRadius;
+        e.Speed = BossSpeed;
+        e.Boss = true;
+        e.Heading = heading;
+        return true;
+    }
+
+    /// <summary>Trifft der Schaden den Panzer? Nur ein Treffer von hinten (±70°) oder ein umgedrehter Boss zählt voll.</summary>
+    public static bool HitsArmor(in Enemy e, Vector2 from)
+    {
+        if (!e.Boss || e.FlipTimer > 0f) return false;
+        Vector2 d = from - e.Pos;
+        float len = d.Length();
+        if (len < 1e-3f) return false;
+        return Vector2.Dot(d / len, e.Forward) > -0.34f;
+    }
+
+    /// <summary>Index eines Gegners nach <see cref="Enemy.Id"/>, -1 wenn nicht (mehr) da.</summary>
+    public int IndexOfId(ushort id)
+    {
+        for (int i = 0; i < Count; i++) if (_items[i].Id == id) return i;
+        return -1;
+    }
+
+    /// <summary>Gast: Gegnerliste aus einem Host-Snapshot übernehmen (nur zur Anzeige).</summary>
+    public void LoadReplica(ReadOnlySpan<Enemy> enemies)
+    {
+        Count = Math.Min(enemies.Length, Capacity);
+        enemies[..Count].CopyTo(_items);
     }
 
     public void RebuildGrid()
@@ -75,7 +162,20 @@ public sealed class EnemyField
             Vector2 to = target - e.Pos;
             float dist = to.Length();
             float speed = e.Speed * (e.SlowTimer > 0f ? SlowFactor : 1f);
-            Vector2 move = dist > 0.5f ? to / dist * speed : Vector2.Zero;
+            bool held = e.FrozenTimer > 0f || e.StunTimer > 0f || e.FlipTimer > 0f;
+            Vector2 move = dist > 0.5f && !held ? to / dist * speed : Vector2.Zero;
+            if (e.Boss)
+            {
+                if (e.FlipTimer > 0f) e.FlipTimer -= dt;
+                // Dreht sich nur langsam: wer sie umrundet, kommt an den Rücken (GDD 10.3).
+                if (!held && dist > 0.5f)
+                {
+                    float want = MathF.Atan2(-to.X, -to.Y);
+                    float diff = MathF.IEEERemainder(want - e.Heading, MathF.Tau);
+                    e.Heading += Math.Clamp(diff, -BossTurnRate * dt, BossTurnRate * dt);
+                    move = e.Forward * speed * MathF.Max(0f, MathF.Cos(diff));
+                }
+            }
 
             // Abstoßung von Nachbarn, damit der Mob eine Masse bildet statt eines Punkts.
             Grid.Query(e.Pos, 1.6f, _neighbors);
@@ -96,15 +196,27 @@ public sealed class EnemyField
             if (e.SlowTimer > 0f) e.SlowTimer -= dt;
             if (e.ContactCooldown > 0f) e.ContactCooldown -= dt;
             if (e.WheelCooldown > 0f) e.WheelCooldown -= dt;
+            if (e.RamCooldown > 0f) e.RamCooldown -= dt;
+            if (e.FrozenTimer > 0f) e.FrozenTimer -= dt;
+            if (e.StunTimer > 0f) e.StunTimer -= dt;
             if (e.HitFlash > 0f) e.HitFlash -= dt;
         }
     }
 
-    public void Damage(int i, float amount)
+    public void Damage(int i, float amount, DamageSource source = DamageSource.Other) => DamageFrom(i, amount, source, null);
+
+    /// <summary>Schaden mit Herkunft: der Boss nimmt von vorn nur <see cref="BossArmorFactor"/>.</summary>
+    public void DamageFrom(int i, float amount, DamageSource source, Vector2? from)
     {
         ref var e = ref _items[i];
         if (e.Hp <= 0f) return;
+        if (from is { } f && HitsArmor(e, f))
+        {
+            amount *= BossArmorFactor;
+            ArmorHits++;
+        }
         e.Hp -= amount;
+        e.LastHit = source;
         e.HitFlash = 0.1f;
     }
 
@@ -126,7 +238,7 @@ public sealed class EnemyField
         for (int i = Count - 1; i >= 0; i--)
         {
             if (_items[i].Hp > 0f) continue;
-            deaths.Add(new EnemyDeath(_items[i].Pos, _items[i].Elite));
+            deaths.Add(new EnemyDeath(_items[i].Pos, _items[i].Elite, _items[i].LastHit, _items[i].Boss));
             _items[i] = _items[--Count];
         }
     }
