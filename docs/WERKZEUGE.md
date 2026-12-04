@@ -69,6 +69,17 @@ public class KoopCameraRigTest
 - `gdUnit4.analyzers` ist bewusst nicht dabei: braucht einen neueren C#-Compiler als das .NET-8-SDK.
 - gdUnit4.api 5.0.0 ist offiziell für Godot 4.4 gebaut; mit 4.7.2 hier getestet (3 Tests grün). Adapter 3.2.0 wäre für 4.7 gebaut, braucht aber die Vorabversion 5.1.0-rc der API. Wechseln, sobald 5.1.0 stabil ist.
 
+## Testabdeckung (coverlet)
+
+Die Core-Tests sammeln die Abdeckung mit `coverlet.collector` (Paket C-30). Lokal:
+
+```bash
+dotnet test tests/ZweiAmSteuer.Core.Tests --collect:"XPlat Code Coverage" --results-directory coverage
+python3 tools/ci/coverage.py coverage/*/coverage.cobertura.xml --min=85
+```
+
+Stand 04.12.2026: 93 % der Zeilen, 83 % der Zweige. Die CI schreibt die Tabelle je Ordner in die Zusammenfassung und schlägt unter 85 % fehl. Die Godot-Schale (`game/`) ist nicht erfasst; sie prüfen Smoke-, Hof- und Netz-Test.
+
 ## Entfernt am 04.12.2026 (Review 12/2026, Paket C-12)
 
 Phantom Camera, GroveGames.BehaviourTree und Chickensoft LogicBlocks waren eingebunden, wurden im Spiel aber nicht benutzt (nur in eigenen Tests). Entfernt, weil unbenutzter Code mit grünen Tests Fortschritt vortäuscht und Pflege kostet:

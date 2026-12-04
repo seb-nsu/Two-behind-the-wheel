@@ -31,8 +31,12 @@ jobs:
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: "8.0.x"
-      - name: Unit-Tests
-        run: dotnet test tests/ZweiAmSteuer.Core.Tests --logger "console;verbosity=normal"
+      - name: Unit-Tests mit Abdeckung
+        run: dotnet test tests/ZweiAmSteuer.Core.Tests --logger "console;verbosity=normal" --collect:"XPlat Code Coverage" --results-directory coverage
+      - name: Abdeckung auswerten (Schwelle 85 %, C-30)
+        run: |
+          f=$(find coverage -name coverage.cobertura.xml | head -1)
+          { echo "## Testabdeckung Kern"; echo; python3 tools/ci/coverage.py "$f" --min=85; } >> "$GITHUB_STEP_SUMMARY"
 
   simulation:
     name: Bot-Simulation (M3)
