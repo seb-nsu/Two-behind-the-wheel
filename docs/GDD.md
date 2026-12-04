@@ -126,7 +126,7 @@ Der Fahrer entscheidet, wo das Fahrzeug ist, der Schütze, was es trifft. Beide 
 
 **Auto-Feuer:** Wie im Genre üblich schießen die meisten Waffen automatisch. Der Schütze steuert eine zielbare Hauptwaffe, den Greifhaken und die Sonderwaffe. So bleibt er beschäftigt, ohne dass das Spiel zum reinen Twin-Stick-Shooter wird.
 
-**Automatik-Waffen hängen an der Fahrt (Bot-Test 03.12.2026):** In der Bot-Simulation war Stehenbleiben die stärkste Taktik, weil die Automatik-Waffen den Mob am Stand zerlegten. Seit 04.12.2026 drehen die Waffelräder deshalb nur bei Fahrt voll (im Stand 15 %), und die Feuerspur der Flammenwaffel entsteht nur in Bewegung. Danach überlebt ein stehender Wagen im Bot-Test keine Minute mehr. Wie die übrigen Automatik-Waffen (Streuselkanone, Lautsprecher, Feuer) an Aktionen der Spieler gebunden werden, ist noch offen (17.2).
+**Automatik-Waffen hängen an der Fahrt (Bot-Test 03.12.2026):** In der Bot-Simulation war Stehenbleiben die stärkste Taktik, weil die Automatik-Waffen den Mob am Stand zerlegten. Seit 04.12.2026 drehen die Waffelräder deshalb nur bei Fahrt voll (im Stand 15 %), und die Feuerspur der Flammenwaffel entsteht nur in Bewegung. Danach überlebt ein stehender Wagen im Bot-Test keine Minute mehr. Entschieden 04.12.2026: Auch die übrigen Automatik-Waffen hängen an Fahrmanövern. Die Streuselkanone sprüht nur beim Driften (erste Salve sofort beim Einlenken), der Lautsprecher knallt beim Zünden des Drift-Turbos (9 m, 1,5 s Betäubung), Feuer entsteht nur in Fahrt. Gutes Fahren wird so stärker, ohne neue Tasten.
 
 ### 4.1 Aufgaben des Schützen (entschieden 04.12.2026)
 
@@ -626,7 +626,7 @@ Die Schwellen sind eigene Zielwerte, keine Branchenstandards.
 | Schussfelder (03.12.2026) | Fahrzeug-Eigenschaft statt Schwierigkeitsgrad; Eiswagen rundum mit Klappen-Bonus; „Nur aus der Klappe“ als späterer Herausforderungs-Modifikator | 9 |
 | Engine | Godot 4.3+ mit C# | 15.1 |
 | Schützen-Aufgaben (04.12.2026) | Eissorten gegen farbige Mützen und Bestellungen durch die Klappe; Überhitzung mit aktivem Nachladen bleibt | 4.1 |
-| Stehenbleiben (04.12.2026) | Waffelräder drehen nur bei Fahrt voll, Feuerspur nur in Bewegung | 4 |
+| Stehenbleiben und Automatik-Waffen (04.12.2026) | Waffelräder drehen nur bei Fahrt voll, Streusel nur beim Driften, Lautsprecher beim Drift-Turbo, Feuer nur in Fahrt | 4 |
 | Weitere Fahrzeuge (04.12.2026) | jedes Fahrzeug bekommt eine eigene Schützen-Nebenaufgabe (Vorschläge in 4.2) | 4.2 |
 | Zusätzliche Modi (04.12.2026) | Zombiemeister sowie Duell/Wettkampf 1:1 und 2:2 mit Sabotage werden aufgenommen; 1:1 mit Solo-Doppelsteuerung | 12.1 |
 
@@ -641,9 +641,8 @@ Die Mechanik-Punkte hat Claude empfohlen, Sebastian hat sie am selben Tag bestä
 5. **Eigenveröffentlichung oder Publisher?** Weiterhin offen (CloverPit hatte einen).
 6. **Konkurrenz anspielen:** RIGMAROLE und Co-Drive Chaos vor Produktionsstart anspielen.
 7. **Abschlussboss im Early Access:** Pro Biom einen eigenen Boss für Minute 14 bauen oder eine stärkere Variante der vorhandenen Bosse nutzen (siehe 10.3).
-8. **Übrige Automatik-Waffen:** Wie Streuselkanone, Lautsprecher und Feuer an Spieler-Aktionen gebunden werden (Vorschläge liegen Sebastian vor).
-9. **Schützen-Aufgaben der anderen Fahrzeuge:** Vorschläge in 4.2 bestätigen oder ändern.
-10. **Zeitpunkt der Zusatzmodi:** Zombiemeister und Duell/Wettkampf vor oder nach 1.0.
+8. **Schützen-Aufgaben der anderen Fahrzeuge:** Vorschläge in 4.2 bestätigen oder ändern.
+9. **Zeitpunkt der Zusatzmodi:** Zombiemeister und Duell/Wettkampf vor oder nach 1.0.
 
 ---
 

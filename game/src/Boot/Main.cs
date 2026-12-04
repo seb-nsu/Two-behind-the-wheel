@@ -450,7 +450,7 @@ public partial class Main : Node3D
         var m = _vehicle.Model;
         return new VehicleSnapshot(
             new System.Numerics.Vector2(_vehicle.GlobalPosition.X, _vehicle.GlobalPosition.Z), m.Heading, m.Velocity,
-            m.RamWidth, m.IsDrifting, _vehicle.RoofJump.IsInvulnerable || _combat.InvulnerableTime > 0f, _vehicle.Airborne, throttle);
+            m.RamWidth, m.IsDrifting, _vehicle.RoofJump.IsInvulnerable || _combat.InvulnerableTime > 0f, _vehicle.Airborne, throttle, m.IsTurbo);
     }
 
     private void ReadPackets()

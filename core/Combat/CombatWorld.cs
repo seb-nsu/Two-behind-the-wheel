@@ -7,7 +7,7 @@ namespace ZweiAmSteuer.Core.Combat;
 
 /// <summary>Zustand des Fahrzeugs, den der Kampf pro Tick braucht. Vektoren sind (X, Z).</summary>
 public readonly record struct VehicleSnapshot(
-    Vector2 Pos, float Heading, Vector2 Velocity, float RamWidth, bool Drifting, bool Invulnerable, bool Airborne, float Throttle)
+    Vector2 Pos, float Heading, Vector2 Velocity, float RamWidth, bool Drifting, bool Invulnerable, bool Airborne, float Throttle, bool Turbo = false)
 {
     public Vector2 Forward => new(-MathF.Sin(Heading), -MathF.Cos(Heading));
     public Vector2 Right => new(MathF.Cos(Heading), -MathF.Sin(Heading));
@@ -45,6 +45,7 @@ public sealed partial class CombatWorld
     private readonly List<EnemyDeath> _deaths = new(64);
     private float _softCooldown;
     private Action<int, IceFlavor>? _serve;
+    private bool _wasDrifting;
     private float _sprinkleCooldown;
     private int _spawned;
 
@@ -220,8 +221,12 @@ public sealed partial class CombatWorld
         }
 
         // Streuselkanone
+        // Streuselkanone hängt am Drift (Entscheidung 04.12.2026): sprüht nur, solange der Fahrer driftet,
+        // die erste Salve sofort beim Einlenken.
+        if (v.Drifting && !_wasDrifting) _sprinkleCooldown = 0f;
+        _wasDrifting = v.Drifting;
         _sprinkleCooldown -= dt;
-        if (SprinkleMounted && _sprinkleCooldown <= 0f)
+        if (SprinkleMounted && v.Drifting && _sprinkleCooldown <= 0f)
         {
             _sprinkleCooldown = SprinkleInterval / Math.Max(0.1f, Stats[StatId.SprinkleFireRate]);
             float back = v.Heading + MathF.PI;

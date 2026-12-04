@@ -85,12 +85,28 @@ public class ArsenalTests
         w.Enemies[0].Hp = 1000f;
         w.Enemies[0].MaxHp = 1000f;
         w.Enemies[0].Speed = 1f;
-        for (int i = 0; i < 200 && !w.Blasts.Any(b => b.Kind == BlastKind.Speaker); i++) w.Tick(Still(), Vector2.Zero, false, Dt);
+        for (int i = 0; i < 200; i++) w.Tick(Still(), Vector2.Zero, false, Dt);
+        Assert.DoesNotContain(w.Blasts, b => b.Kind == BlastKind.Speaker); // ohne Turbo kein Knall
+        var turbo = new VehicleSnapshot(Vector2.Zero, 0f, Vector2.Zero, 2.2f, false, false, false, 0f, Turbo: true);
+        w.Tick(turbo, Vector2.Zero, false, Dt);
         Assert.True(w.Enemies[0].StunTimer > 0f, $"stun={w.Enemies[0].StunTimer} blasts={w.Blasts.Count} pos={w.Enemies[0].Pos}");
         Vector2 before = w.Enemies[0].Pos;
-        w.Tick(Still(), Vector2.Zero, false, Dt);
+        w.Tick(turbo, Vector2.Zero, false, Dt);
         Assert.True(Vector2.Distance(before, w.Enemies[0].Pos) < 0.01f);
         Assert.Contains(w.Blasts, b => b.Kind == BlastKind.Speaker);
+    }
+
+    [Fact]
+    public void Streusel_spruehen_nur_im_Drift()
+    {
+        var w = new CombatWorld { SpawningEnabled = false };
+        w.Stats.Add(StatId.WheelCount, new StatModifier(StatModifierKind.Flat, -2f, "t"));
+        for (int i = 0; i < 120; i++) w.Tick(Still(), Vector2.Zero, false, Dt);
+        Assert.True(w.SprinkleMounted);
+        Assert.Equal(0, w.Projectiles.Count);
+        var drift = new VehicleSnapshot(Vector2.Zero, 0f, new Vector2(0f, -10f), 4.5f, true, false, false, 1f);
+        w.Tick(drift, Vector2.Zero, false, Dt);
+        Assert.True(w.Projectiles.Count > 0); // erste Salve sofort beim Einlenken
     }
 
     [Fact]

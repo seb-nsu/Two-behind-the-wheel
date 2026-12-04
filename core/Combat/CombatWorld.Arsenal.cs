@@ -21,10 +21,11 @@ public sealed partial class CombatWorld
     public const float MortarDamage = 70f;
     public const float MortarFlightSeconds = 0.7f;
     public const float MortarRange = 30f;
-    public const float SpeakerInterval = 2.5f;
-    public const float SpeakerRadius = 7f;
-    public const float SpeakerDamage = 6f;
-    public const float SpeakerStun = 1.0f;
+    /// <summary>Lautsprecher knallt beim Zünden des Drift-Turbos (Entscheidung 04.12.2026), höchstens so oft.</summary>
+    public const float SpeakerCooldown = 1f;
+    public const float SpeakerRadius = 9f;
+    public const float SpeakerDamage = 14f;
+    public const float SpeakerStun = 1.5f;
     public const float BrainFreezeSeconds = 1.6f;
     public const float ShatterRadius = 3.2f;
     public const float ShatterDamage = 18f;
@@ -33,7 +34,8 @@ public sealed partial class CombatWorld
     private const float FireInterval = 0.15f;
 
     private bool _specialPressed, _specialWasDown;
-    private float _speakerTimer = SpeakerInterval;
+    private float _speakerTimer;
+    private bool _turboWas;
     private float _oilTimer, _fireTimer;
     private int _ramKillsSinceReload;
     private readonly List<(Vector2 Target, float Time)> _shells = new(8);
@@ -82,13 +84,15 @@ public sealed partial class CombatWorld
             Blasts.Add(new BlastEvent(target, MortarRadius, BlastKind.Mortar));
         }
 
-        // Lautsprecher: Schockwelle im Takt, betäubt kurz.
+        // Lautsprecher: Schockwelle beim Zünden des Drift-Turbos, betäubt kurz.
+        bool turboEdge = v.Turbo && !_turboWas;
+        _turboWas = v.Turbo;
+        if (_speakerTimer > 0f) _speakerTimer -= dt;
         if (SpeakerMounted)
         {
-            _speakerTimer -= dt;
-            if (_speakerTimer <= 0f)
+            if (turboEdge && _speakerTimer <= 0f)
             {
-                _speakerTimer = SpeakerInterval;
+                _speakerTimer = SpeakerCooldown;
                 Enemies.QueryRadius(v.Pos, SpeakerRadius, _query);
                 foreach (int i in _query)
                 {

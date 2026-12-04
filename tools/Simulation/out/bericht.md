@@ -2,50 +2,50 @@
 
 | Szenario | überlebt | Zeit | Kills | Level | Lieferungen | Bosse | Schaden genommen | Kills Fahrer | Kills Schütze | Kills automatisch | Aktionen/min Fahrer | Aktionen/min Schütze | Zielbewegung °/s | Feuer an |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| Beide spielen gut | 0/16 | 4,7 min | 1521 | 15,6 | 0,3 | 0,0 | 148 | 52 % | 37 % | 11 % | 297 | 232 | 238 | 53 % |
-| Schütze zielt gut, ignoriert Sorten und Kunden | 0/16 | 3,1 min | 989 | 12,5 | 0,1 | 0,0 | 144 | 52 % | 35 % | 13 % | 319 | 207 | 301 | 68 % |
-| Schütze hält Dauerfeuer nach vorn | 0/16 | 3,4 min | 490 | 9,9 | 0,1 | 0,0 | 123 | 71 % | 9 % | 19 % | 314 | 0 | 41 | 100 % |
-| Schütze zielt zufällig | 0/16 | 2,8 min | 527 | 9,4 | 0,0 | 0,0 | 126 | 76 % | 10 % | 13 % | 324 | 0 | 59 | 100 % |
-| Schütze tut nichts | 0/16 | 1,6 min | 205 | 6,6 | 0,0 | 0,0 | 115 | 81 % | 0 % | 19 % | 390 | 0 | 63 | 0 % |
-| Fahrer fährt nur Kreise | 0/16 | 0,6 min | 160 | 5,4 | 0,0 | 0,0 | 113 | 18 % | 69 % | 13 % | 4 | 261 | 473 | 83 % |
-| Fahrer tut nichts | 0/16 | 0,3 min | 42 | 2,6 | 0,0 | 0,0 | 103 | 0 % | 86 % | 14 % | 0 | 156 | 203 | 79 % |
+| Beide spielen gut | 0/16 | 5,1 min | 1955 | 17,3 | 0,3 | 0,0 | 151 | 48 % | 40 % | 11 % | 303 | 239 | 243 | 52 % |
+| Schütze zielt gut, ignoriert Sorten und Kunden | 0/16 | 2,8 min | 738 | 11,3 | 0,0 | 0,0 | 127 | 52 % | 36 % | 12 % | 323 | 192 | 272 | 68 % |
+| Schütze hält Dauerfeuer nach vorn | 0/16 | 3,4 min | 626 | 10,9 | 0,0 | 0,0 | 127 | 70 % | 8 % | 22 % | 308 | 0 | 44 | 100 % |
+| Schütze zielt zufällig | 0/16 | 2,4 min | 258 | 7,3 | 0,0 | 0,0 | 112 | 67 % | 14 % | 19 % | 356 | 0 | 58 | 100 % |
+| Schütze tut nichts | 0/16 | 1,6 min | 218 | 6,8 | 0,0 | 0,0 | 118 | 77 % | 0 % | 23 % | 383 | 0 | 61 | 0 % |
+| Fahrer fährt nur Kreise | 0/16 | 0,6 min | 142 | 5,1 | 0,0 | 0,0 | 111 | 17 % | 72 % | 11 % | 4 | 259 | 467 | 83 % |
+| Fahrer tut nichts | 0/16 | 0,2 min | 27 | 2,2 | 0,0 | 0,0 | 103 | 0 % | 100 % | 0 % | 0 | 147 | 188 | 77 % |
 
 Schaden genommen nach Lage (Mittel je Runde): Rammen / Lieferzone / langsam / sonst
 
-- Beide spielen gut: 96 / 21 / 0 / 30
-- Schütze zielt gut, ignoriert Sorten und Kunden: 84 / 11 / 0 / 49
-- Schütze hält Dauerfeuer nach vorn: 91 / 17 / 0 / 14
-- Schütze zielt zufällig: 91 / 5 / 0 / 30
-- Schütze tut nichts: 73 / 0 / 0 / 41
-- Fahrer fährt nur Kreise: 58 / 0 / 0 / 56
+- Beide spielen gut: 107 / 15 / 0 / 29
+- Schütze zielt gut, ignoriert Sorten und Kunden: 86 / 5 / 0 / 37
+- Schütze hält Dauerfeuer nach vorn: 96 / 15 / 0 / 16
+- Schütze zielt zufällig: 74 / 2 / 0 / 35
+- Schütze tut nichts: 81 / 0 / 0 / 37
+- Fahrer fährt nur Kreise: 57 / 0 / 0 / 54
 - Fahrer tut nichts: 0 / 0 / 103 / 0
 
 Kunden bedient / verpasst (Mittel je Runde), Sortenwechsel pro Minute:
 
-- Beide spielen gut: 12.6 / 0.7, 54.4
-- Schütze zielt gut, ignoriert Sorten und Kunden: 1.8 / 5.7, 0.0
-- Schütze hält Dauerfeuer nach vorn: 3.1 / 5.4, 0.0
-- Schütze zielt zufällig: 1.9 / 4.4, 0.0
-- Schütze tut nichts: 0.0 / 2.1, 0.0
-- Fahrer fährt nur Kreise: 0.2 / 0.1, 8.8
+- Beide spielen gut: 14.2 / 0.5, 56.1
+- Schütze zielt gut, ignoriert Sorten und Kunden: 1.8 / 4.7, 0.0
+- Schütze hält Dauerfeuer nach vorn: 2.6 / 6.2, 0.0
+- Schütze zielt zufällig: 1.6 / 3.7, 0.0
+- Schütze tut nichts: 0.0 / 2.3, 0.0
+- Fahrer fährt nur Kreise: 0.2 / 0.0, 3.6
 - Fahrer tut nichts: 0.0 / 0.0, 0.0
 
 Überhitzungen / perfekt nachgeladen pro Minute:
 
-- Beide spielen gut: 4.2 / 4.0
-- Schütze zielt gut, ignoriert Sorten und Kunden: 6.8 / 6.8
-- Schütze hält Dauerfeuer nach vorn: 8.5 / 0.0
-- Schütze zielt zufällig: 8.6 / 0.0
+- Beide spielen gut: 4.4 / 4.2
+- Schütze zielt gut, ignoriert Sorten und Kunden: 6.5 / 6.5
+- Schütze hält Dauerfeuer nach vorn: 8.7 / 0.0
+- Schütze zielt zufällig: 8.7 / 0.0
 - Schütze tut nichts: 0.0 / 0.0
-- Fahrer fährt nur Kreise: 10.3 / 9.9
-- Fahrer tut nichts: 8.4 / 7.9
+- Fahrer fährt nur Kreise: 10.5 / 9.8
+- Fahrer tut nichts: 9.2 / 8.1
 
 Kills nach Quelle (Summe aller Runden):
 
-- Beide spielen gut: Ram 12734, SoftServe 6106, Mortar 2845, Wheel 1345, Special 952, Speaker 217, Sprinkle 133
-- Schütze zielt gut, ignoriert Sorten und Kunden: Ram 8228, SoftServe 4404, Mortar 1140, Wheel 1011, Special 768, Sprinkle 188, Speaker 91
-- Schütze hält Dauerfeuer nach vorn: Ram 5571, SoftServe 744, Special 644, Wheel 616, Sprinkle 203, Speaker 61
-- Schütze zielt zufällig: Ram 6448, Wheel 923, SoftServe 875, Sprinkle 153, Speaker 39
-- Schütze tut nichts: Ram 2650, Wheel 373, Special 130, Sprinkle 124, Speaker 2
-- Fahrer fährt nur Kreise: SoftServe 1715, Ram 461, Wheel 206, Special 77, Mortar 52, Sprinkle 38, Speaker 4
-- Fahrer tut nichts: SoftServe 575, Sprinkle 94, Special 1
+- Beide spielen gut: Ram 15170, SoftServe 6964, Mortar 5632, Wheel 1769, Special 913, Speaker 596, Sprinkle 242
+- Schütze zielt gut, ignoriert Sorten und Kunden: Ram 6186, SoftServe 3684, Wheel 775, Mortar 533, Special 395, Sprinkle 167, Speaker 60
+- Schütze hält Dauerfeuer nach vorn: Ram 7034, Wheel 1115, SoftServe 822, Speaker 609, Special 291, Sprinkle 137
+- Schütze zielt zufällig: Ram 2752, SoftServe 580, Wheel 448, Sprinkle 239, Speaker 66, Special 48
+- Schütze tut nichts: Ram 2673, Wheel 440, Special 193, Sprinkle 179, Speaker 5
+- Fahrer fährt nur Kreise: SoftServe 1584, Ram 388, Wheel 171, Special 83, Mortar 40
+- Fahrer tut nichts: SoftServe 430, Wheel 2

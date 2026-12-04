@@ -155,7 +155,7 @@ public sealed class Run
     }
 
     private VehicleSnapshot Snap(float throttle) =>
-        new(_pos, _model.Heading, _model.Velocity, _model.RamWidth, _model.IsDrifting, false, false, throttle);
+        new(_pos, _model.Heading, _model.Velocity, _model.RamWidth, _model.IsDrifting, false, false, throttle, _model.IsTurbo);
 
     public RunResult Play()
     {

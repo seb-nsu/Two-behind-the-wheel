@@ -75,7 +75,8 @@ public class OrdersTests
     public void Kunden_kommen_von_selbst()
     {
         var w = new CombatWorld();
-        for (int i = 0; i < 60 * 60; i++) w.Tick(Still, Vector2.Zero, false, Dt);
+        // Erster Kunde bei 0:40, danach alle 14–22 s: bis 1:05 sind es sicher zwei.
+        for (int i = 0; i < 65 * 60; i++) w.Tick(Still, Vector2.Zero, false, Dt);
         Assert.True(w.Customers.Count + w.Report.OrdersMissed >= 2);
     }
 
