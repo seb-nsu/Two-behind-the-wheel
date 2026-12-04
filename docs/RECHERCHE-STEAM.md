@@ -1,6 +1,6 @@
 # Steam: Fristen, Friend's-Pass-Anfrage, Konkurrenz (Recherche 04.12.2026)
 
-Paket C-23 aus `docs/ARBEITSPAKETE-CLAUDE.md`. Quellen am Ende. Keine Rechtsberatung.
+Paket C-23 aus `docs/review/ARBEITSPAKETE-CLAUDE.md`. Quellen am Ende. Keine Rechtsberatung.
 
 ## 1. Fristen an der Primärquelle geprüft
 

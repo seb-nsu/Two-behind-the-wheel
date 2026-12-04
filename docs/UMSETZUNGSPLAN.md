@@ -12,6 +12,7 @@ Dieser Plan beschreibt den Weg vom ersten Code bis Version 1.0. Jede Aufgabe ist
 2. [Zeitplan auf einen Blick](#2-zeitplan-auf-einen-blick)
 3. [Phase 0: Einrichtung](#3-phase-0-einrichtung)
 4. [Phase 1: Prototyp (3 Wochen)](#4-phase-1-prototyp-3-wochen)
+   - [Offene Pakete aus dem Review 12/2026](#offene-pakete-aus-dem-review-122026)
 5. [Phase 2: Clip-Test (1 Woche)](#5-phase-2-clip-test-1-woche)
 6. [Phase 3: Vertical Slice (6 Wochen)](#6-phase-3-vertical-slice-6-wochen)
 7. [Phase 4: Demo, Friend's Pass, Steam Next Fest (4 Wochen + Fest)](#7-phase-4-demo-friends-pass-steam-next-fest-4-wochen--fest)
@@ -175,6 +176,46 @@ gantt
 | 1.20 | **Steamworks-Partnerkonto beantragen** | **S + E** | partner.steamgames.com: Firmen- oder Personendaten, Identitätsprüfung, Bankverbindung, Steuerfragebogen (für Deutschland u. a. Steuer-ID/USt-ID), App-Credit-Gebühr 100 $ pro App (wird nach 1.000 $ Umsatz erstattet) | Dezember 2026 |
 | 1.21 | Gewerbe/Steuer klären: Gewerbeanmeldung, Kleinunternehmer oder Regelbesteuerung, Steuerberatung | **S + E** | Gewerbeamt, ggf. Steuerberater | vor Steam-Einnahmen, sinnvoll jetzt |
 | 1.22 | Namensprüfung: „Zwei am Steuer“ / „Two Behind The Wheel“ in DPMA/EUIPO, Steam-Suche, Domain | **S + E** | Recherche DPMA-Register, EUIPO eSearch, Domain-Registrar; Claude kann eine Vorrecherche als Bericht liefern (**C**) | vor Phase 3 (Steam-Seite) |
+
+### Offene Pakete aus dem Review 12/2026
+
+Am 04.12.2026 in die nächste Phase übernommen (Entscheidung Sebastian). Details zu jedem Paket: [review/ARBEITSPAKETE-CLAUDE.md](review/ARBEITSPAKETE-CLAUDE.md) und [review/ARBEITSPAKETE-SEBASTIAN.md](review/ARBEITSPAKETE-SEBASTIAN.md), Hintergrund im [Review](review/REVIEW-2026-12.md). Regel aus dem Review: **keine neue Mechanik, bis die fünf Duos gespielt haben** (S-05).
+
+**Claude**
+
+| Paket | Inhalt | Wartet auf | Bis |
+| :--- | :--- | :--- | :--- |
+| C-06 (Rest) | Kleines Hauptmenü, Neustart ohne Szenen-Neuladen, Testskripte auslagern (der EXE-Smoke-Test in der CI braucht sie weiter) | – | vor der Demo |
+| C-08 | Zwei bis drei neue Gegnertypen (Archetypen-Tabelle aus C-07 steht) | Duo-Tests S-05 | nach Go/No-Go |
+| C-16 | Snapshot verkleinern (heute ca. 2,7 KB bei 300 Gegnern, also fragmentiert) | Messwerte aus dem Steam-Test S-03 | 31.03.2027 |
+| C-19 | Asset-Kette: Eiswagen per Blockbench-MCP ins Spiel | Blockbench offen auf Sebastians PC | Clip-Test |
+| C-20 | ACE-Step einrichten | gemeinsame Sitzung am PC | Demo-Musik |
+| C-21, C-22 | Gekürzten Umfang und KI-Linie in GDD und Plan eintragen | Antworten auf die 13 Fragen (S-00) | – |
+| C-24 | Godot 4.8 und .NET 10 | vollständiges Release von Godot 4.8 | – |
+| C-25 | Steam-Upload-Skript, Absturzberichte | Partnerkonto S-01 | vor Tests mit Fremden |
+| C-26, C-31 | Sicherung der Spiele-Basis, alte Ordner aufräumen | Frage 12 | – |
+| C-27, C-28 | Auswertung Steam-Test und Duo-Tests, Rammen-Balance | S-03, S-05 | nach den Tests |
+| C-29 | Entscheidungsvorlage Next Fest Juni oder Oktober | – | ca. 15.04.2027 |
+| C-30 (Rest) | Benchmark-Schwelle in der CI, Forward Plus gegen Mobile | Steam-Deck-Messung S-15 | – |
+
+**Sebastian**
+
+| Paket | Inhalt | Bis |
+| :--- | :--- | :--- |
+| S-00 | Die 13 offenen Fragen aus dem Review beantworten | diese Woche (1, 3, 12, 13 zuerst) |
+| S-01 | Partnerkonto, Gewerbe, Steuer, Namensprüfung | Dezember 2026 |
+| S-02 | Friend's Pass bei Valve anfragen | nach S-01 |
+| S-03 | Echter Steam-Test zu zweit (Netz-Messung mit Taste N, CSV wird gespeichert) | 20.12.2026 |
+| S-04, S-05 | Testpersonen finden, fünf fremde Duos spielen lassen | 15.01.2027 (Go/No-Go) |
+| S-06 | Wöchentliche Anspiel-Sitzung | laufend |
+| S-07 | Konkurrenz anspielen | 20.12.2026 |
+| S-09 | Eiswagen komplett mit Stoppuhr (Blockout macht Claude, siehe C-19) | Clip-Test 18.–22.01.2027 |
+| S-10 bis S-13 | Modelle, Demo-Musik, Funksprüche, Store-Material | 05.03. bzw. 31.03.2027 |
+| S-14 | Clip-Test | 18.–22.01.2027 |
+| S-15, S-16 | Steam-Deck-Messung, Erfolgsziel | vor der Demo |
+| S-18 | Entscheidungstag Next Fest | 25.04.2027 |
+
+Schon erledigt am 04.12.2026: S-08 (Palette mit 32 Farben bestätigt, Art-Bible sonst Entwurf), S-17 (Freigaben C-12, C-18; C-24 später), Solo-Entscheidung (Eissorte solo automatisch, zusätzlich Mausrad; [SOLO-PRUEFUNG.md](SOLO-PRUEFUNG.md)).
 
 ---
 

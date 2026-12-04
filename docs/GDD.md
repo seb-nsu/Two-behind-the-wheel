@@ -458,11 +458,11 @@ Der Solo-Modus mit programmiertem Begleiter ist **gestrichen** (zu aufwendig fü
 | Greifhaken | rechte Schultertaste | rechte Maustaste |
 | Drift | linke Schultertaste | Leertaste |
 | Sonderwaffe / Sonderkarte | Y bzw. beide Schultertasten | Q bzw. E |
-| Eissorte | **automatisch** (Kunde am Zielpunkt, sonst Mütze unter dem Zielpunkt) | automatisch |
+| Eissorte | **automatisch** (Kunde am Zielpunkt, sonst Mütze unter dem Zielpunkt) | automatisch, zusätzlich von Hand per Mausrad |
 
 Einen Rollentausch gibt es solo nicht; die Tausch-Taste löst nur den Dachsprung als Ausweichmanöver aus.
 
-**(Vorschlag) Rückfallweg, falls sich die Doppelsteuerung nicht gut anfühlt:** Solo nach dem Muster von TerraTech Legion. Der Spieler fährt nur, die Waffen feuern automatisch in ihrem Schussfeld, und die Bestellungen werden vereinfacht (z. B. Sorte wählt sich nach dem nächsten Kunden). So bliebe Solo spielbar, ohne zwei Rollen gleichzeitig zu verlangen.
+**(Vorschlag) Rückfallweg, falls sich die Doppelsteuerung nicht gut anfühlt:** Solo nach dem Muster von TerraTech Legion. Der Spieler fährt nur, die Waffen feuern automatisch in ihrem Schussfeld, und die Bestellungen bleiben einfach (die automatische Sorte gibt es seit 04.12.2026 schon; Bot-Simulation: Solo erreicht damit rund 80 % der Duo-Leistung statt 67 %, siehe docs/SOLO-PRUEFUNG.md). So bliebe Solo spielbar, ohne zwei Rollen gleichzeitig zu verlangen.
 
 Remote Play Together und Friend's Pass sind Hebel für Viralität: Ein Streamer kann einen Zuschauer ohne eigenen Kauf mitspielen lassen.
 
