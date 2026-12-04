@@ -43,6 +43,10 @@ public partial class Main
     private readonly Dictionary<uint, ulong> _sendTimeUsec = new();
     private float _correctionAvg;
 
+    // Netz-Messung (Review-Paket C-04): CSV pro Sitzung, Detailanzeige mit Taste N.
+    private readonly NetMeter _meter = new();
+    private bool _netDetails;
+
     public int SnapshotsReceived => _snapshotsReceived;
     public float CorrectionAverage => _correctionAvg;
     public RemoteInputBuffer Remote => _remote;
@@ -62,17 +66,17 @@ public partial class Main
         }
         _inbox.Clear();
         t.Poll(_inbox);
-        var into = new PlayerInputPacket[Protocol.InputRedundancy];
         foreach (var m in _inbox)
         {
             if (m.Length == 0) continue;
+            _meter.Stats.Received(m.Length);
             switch ((NetMessage)m[0])
             {
                 case NetMessage.Inputs:
                     var r = new ByteReader(m);
                     r.Byte();
-                    int n = Protocol.ReadInputs(ref r, into);
-                    for (int i = 0; i < n; i++) _remote.Add(into[i]);
+                    int n = Protocol.ReadInputs(ref r, _inputScratch);
+                    for (int i = 0; i < n; i++) _remote.Add(_inputScratch[i]);
                     break;
                 case NetMessage.Restart:
                     GetTree().ReloadCurrentScene();
@@ -87,10 +91,14 @@ public partial class Main
         return true;
     }
 
+    private readonly PlayerInputPacket[] _inputScratch = new PlayerInputPacket[Protocol.InputRedundancy];
+
     private void HostSend()
     {
         var t = NetSession.Transport;
         if (t == null) return;
+        _meter.Start("host");
+        _meter.Tick(Dt, 0, 0f, _combat.Enemies.Count, _combat.Projectiles.Count);
         if (_eventCount > 0)
         {
             var w = new ByteWriter(_events.Length + 4);
@@ -98,6 +106,7 @@ public partial class Main
             w.UShort((ushort)_eventCount);
             w.Bytes(_events.Written);
             t.Send(w.Written, reliable: true);
+            _meter.Stats.Sent(w.Length);
             _events.Clear();
             _eventCount = 0;
         }
@@ -106,6 +115,8 @@ public partial class Main
         SessionSnapshot.Write(_writer, _tick, _remote.LastConsumedTick, _remote.RepeatsSinceConsume, vs, _parts);
         _hookSystem.CaptureView().Write(_writer);
         t.Send(_writer.Written, reliable: false);
+        _meter.Stats.Sent(_writer.Length);
+        _meter.Stats.SnapshotSent(_writer.Length);
     }
 
     private void OnPropRemoved(BreakableProp prop)
@@ -155,6 +166,7 @@ public partial class Main
             return;
         }
         if (!GuestReceive(t)) return;
+        _meter.Start("gast");
 
         _tick++;
         _prevPackets[0] = _packets[0];
@@ -166,8 +178,10 @@ public partial class Main
         _packets[0] = packet;
         _sent.Add(packet);
         if (_sent.Count > Protocol.InputRedundancy) _sent.RemoveAt(0);
-        Protocol.WriteInputs(_writer, _sent.ToArray());
+        for (int i = 0; i < _sent.Count; i++) _sentScratch[i] = _sent[i];
+        Protocol.WriteInputs(_writer, System.MemoryExtensions.AsSpan(_sentScratch, 0, _sent.Count));
         t.Send(_writer.Written, reliable: false);
+        _meter.Stats.Sent(_writer.Length);
         _sendTimeUsec[_tick] = Time.GetTicksUsec();
         _sendTimeUsec.Remove(_tick - 600);
 
@@ -218,8 +232,11 @@ public partial class Main
         }
         WatchState();
         UpdateHud();
+        _meter.Tick(Dt, _pingMs, _correctionAvg, _combat.Enemies.Count, _combat.Projectiles.Count);
         _netSmoke?.Check(_tick);
     }
+
+    private readonly PlayerInputPacket[] _sentScratch = new PlayerInputPacket[Protocol.InputRedundancy];
 
     /// <summary>Nachrichten vom Host. Nur der neueste Snapshot zählt. False = Szene lädt neu.</summary>
     private bool GuestReceive(INetTransport t)
@@ -229,11 +246,14 @@ public partial class Main
         foreach (var m in _inbox)
         {
             if (m.Length == 0) continue;
+            _meter.Stats.Received(m.Length);
             switch ((NetMessage)m[0])
             {
                 case NetMessage.Snapshot when m.Length >= 5:
                     uint hostTick = System.BitConverter.ToUInt32(m, 1);
                     bool restarted = hostTick + RemoteInputBuffer.RestartThreshold < _latestHostTick;
+                    if (restarted) _meter.Stats.ResetSequence();
+                    _meter.Stats.SnapshotReceived(hostTick, m.Length, Protocol.SnapshotEveryTicks);
                     if (hostTick > _latestHostTick || restarted)
                     {
                         _latestHostTick = hostTick;
@@ -319,8 +339,9 @@ public partial class Main
     {
         if (_mode == SessionMode.Local)
             return NetSession.InLobby ? Loc.F("NET_WAITING", NetSession.Status) : "";
+        string details = _netDetails ? "\n" + NetStats.ToHud(_meter.Stats.Last) : "";
         if (_mode == SessionMode.Host)
-            return Loc.F("HUD_NET_HOST", NetSession.Status) + $"\nEingaben {_remote.Received} · Puffer {_remote.Buffered} · Rewind {_lag.Compensated}";
-        return Loc.F("HUD_NET_GUEST", _pingMs.ToString("0"), _correctionAvg.ToString("0.00")) + $"\nSnapshots {_snapshotsReceived}";
+            return Loc.F("HUD_NET_HOST", NetSession.Status) + $"\nEingaben {_remote.Received} · Puffer {_remote.Buffered} · Rewind {_lag.Compensated}" + details;
+        return Loc.F("HUD_NET_GUEST", _pingMs.ToString("0"), _correctionAvg.ToString("0.00")) + $"\nSnapshots {_snapshotsReceived}" + details;
     }
 }

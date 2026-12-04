@@ -102,6 +102,10 @@ Die Töne sind Platzhalter, aus Sinuswellen im Code erzeugt (`game/src/Run/Sfx.c
 
 Steam muss laufen und eingeloggt sein. Ohne Steam meldet `F9` den Grund. App-ID 480 ist Valves Test-App „Spacewar“,
 deshalb zeigt Steam „Spacewar“ als laufendes Spiel. Wer die Einladung annimmt, ohne dass unser Spiel läuft, startet sonst Spacewar. `--net-latency=100` hängt künstlich 100 ms Verzögerung an (für LAN-Tests).
+Eigene App-ID: Datei `steam_appid.txt` (nur die Zahl) neben die EXE oder nach `game/` legen, oder `--steam-app-id=…`; ohne Datei gilt 480. Sobald der Partner verbunden ist, schließt der Host die Lobby für Dritte; bei Abbruch öffnet er sie wieder.
+
+**Netz-Messung (für den echten Steam-Test, `docs/playtests/VORLAGE-STEAM-TEST.md`):** Jede Online-Sitzung schreibt pro Sekunde eine Zeile nach `netz-messung-host-….csv` bzw. `netz-messung-gast-….csv` im Benutzerordner (Windows: `%APPDATA%\Godot\app_userdata\Zwei am Steuer\`; der Pfad steht beim Start und Ende in der Konsole): Bytes und Nachrichten je Richtung, Snapshot-Größe (Mittel, Maximum), Anteil über 1.200 Byte (zerlegt), Snapshot-Verlust, Ping, Korrektur, Gegner und Projektile. Taste **N** blendet die Werte unten ein. F6 beim Host schaltet 300 Gegner zum Belastungstest.
+
 Port ist 24680 (`--port=` ändert ihn). Der Host fährt immer zuerst. Der Gast-Bildschirm zeigt unten, wie lange die Bestätigung
 seiner Eingaben dauert und wie stark korrigiert wurde.
 
@@ -154,7 +158,7 @@ Bot-Test danach (16 Runden): Dauerfeuer nach vorn bringt nichts mehr (388 Kills,
 
 ### Eissorten, Bestellungen und Waffelräder am Antrieb (04.12.2026)
 
-- **Eissorten:** E bzw. Steuerkreuz wechselt Erdbeere → Pistazie → Blaubeere. Ab Minute 1 tragen Zwerge farbige Mützen (Trupps einer Farbe, wechseln alle 12 s). Passende Sorte trifft doppelt, falsche halb, graue Mützen normal. Das Softeis hat die Farbe der Sorte.
+- **Eissorten:** E, Mausrad bzw. Steuerkreuz wechselt Erdbeere → Pistazie → Blaubeere. Ab Minute 1 tragen Zwerge farbige Mützen (Trupps einer Farbe, wechseln alle 12 s). Passende Sorte trifft doppelt, falsche halb, graue Mützen normal. Das Softeis hat die Farbe der Sorte. Solo (F2) wechselt die Sorte von selbst: Kunde nahe am Zielpunkt zuerst, sonst die Mütze unter dem Zielpunkt.
 - **Bestellungen:** Ab 0:40 erscheinen Kunden 24–42 m entfernt (höchstens 2 wartend). Die Kugel über dem Kunden zeigt die Sorte, der Balken die Geduld (25 s). Richtige Sorte zugeworfen: +3 Trinkgeld, 12 XP, 8 % Tank. Falsche Sorte: −8 s Geduld. Das HUD zeigt die nächste Bestellung mit Entfernung, die Endstatistik die bedienten Kunden.
 - **Waffelräder am Antrieb:** voll ab 7 m/s, im Stand nur 15 % Drehung und Schaden. Die Feuerspur der Flammenwaffel entsteht nur in Fahrt.
 - **Streusel und Lautsprecher am Fahren:** Die Streuselkanone sprüht nur beim Driften, der Lautsprecher knallt beim Zünden des Drift-Turbos (9 m, 14 Schaden, 1,5 s Betäubung).

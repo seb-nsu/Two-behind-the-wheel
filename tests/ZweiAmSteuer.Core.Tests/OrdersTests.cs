@@ -25,6 +25,30 @@ public class OrdersTests
         Assert.Equal(IceFlavor.Strawberry, w.Flavor);
     }
 
+    [Fact]
+    public void Solo_Sorte_folgt_Muetze_unter_dem_Zielpunkt()
+    {
+        var w = new CombatWorld { SpawningEnabled = false, CustomersEnabled = false, AutoFlavor = true };
+        w.Enemies.Spawn(new Vector2(0f, -10f), cap: IceFlavor.Blueberry);
+        w.Enemies.Spawn(new Vector2(10f, 0f), cap: IceFlavor.Pistachio);
+        w.Tick(Still, new Vector2(0f, -9f), false, Dt);
+        Assert.Equal(IceFlavor.Blueberry, w.Flavor);
+        w.Tick(Still, new Vector2(9f, 0f), false, Dt);
+        Assert.Equal(IceFlavor.Pistachio, w.Flavor);
+        // Zielpunkt im Leeren: Sorte bleibt, Taste wirkt solo nicht.
+        w.Tick(Still, new Vector2(-30f, 0f), false, Dt, flavor: true);
+        Assert.Equal(IceFlavor.Pistachio, w.Flavor);
+    }
+
+    [Fact]
+    public void Solo_Sorte_Kunde_geht_vor_Muetze()
+    {
+        var w = new CombatWorld { SpawningEnabled = false, CustomersEnabled = false, AutoFlavor = true };
+        w.Enemies.Spawn(new Vector2(0f, -10f), cap: IceFlavor.Blueberry);
+        w.Customers.Spawn(new Vector2(2f, -10f), IceFlavor.Strawberry);
+        Assert.Equal(IceFlavor.Strawberry, w.AutoFlavorFor(new Vector2(0f, -10f)));
+    }
+
     [Theory]
     [InlineData(IceFlavor.Strawberry, IceFlavor.Strawberry, 2f)]
     [InlineData(IceFlavor.Pistachio, IceFlavor.Strawberry, 0.5f)]

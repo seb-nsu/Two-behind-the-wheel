@@ -21,10 +21,17 @@
     <SteamworksNetVersion>2024.8.0</SteamworksNetVersion>
     <SteamNativeDir>$(MSBuildProjectDirectory)/native</SteamNativeDir>
     <SteamNativeZip>$(SteamNativeDir)/Steamworks.NET-Standalone_$(SteamworksNetVersion).zip</SteamNativeZip>
+    <!-- SHA-256 des Release-Zips (geprüft 04.12.2026). Bei einem Versionswechsel neu berechnen. -->
+    <SteamNativeSha256>08094D1372C6D793D6B5B87C59F1362A10FE8580ACB1DB6BFAF081A511F6758C</SteamNativeSha256>
   </PropertyGroup>
   <Target Name="FetchSteamNatives" BeforeTargets="Build" Condition="!Exists('$(SteamNativeDir)/win-x64/steam_api64.dll')">
     <DownloadFile SourceUrl="https://github.com/rlabrecque/Steamworks.NET/releases/download/$(SteamworksNetVersion)/Steamworks.NET-Standalone_$(SteamworksNetVersion).zip"
                   DestinationFolder="$(SteamNativeDir)" ContinueOnError="WarnAndContinue" />
+    <GetFileHash Files="$(SteamNativeZip)" Algorithm="SHA256" Condition="Exists('$(SteamNativeZip)')">
+      <Output TaskParameter="Hash" PropertyName="SteamNativeActualSha256" />
+    </GetFileHash>
+    <Delete Files="$(SteamNativeZip)" Condition="Exists('$(SteamNativeZip)') And '$(SteamNativeActualSha256)' != '$(SteamNativeSha256)'" />
+    <Error Text="Steamworks.NET-Zip hat eine falsche Prüfsumme ($(SteamNativeActualSha256)). Nicht entpackt." Condition="'$(SteamNativeActualSha256)' != '' And '$(SteamNativeActualSha256)' != '$(SteamNativeSha256)'" />
     <Unzip SourceFiles="$(SteamNativeZip)" DestinationFolder="$(SteamNativeDir)/tmp" Condition="Exists('$(SteamNativeZip)')" ContinueOnError="WarnAndContinue" />
     <Copy SourceFiles="$(SteamNativeDir)/tmp/Windows-x64/steam_api64.dll" DestinationFolder="$(SteamNativeDir)/win-x64" Condition="Exists('$(SteamNativeDir)/tmp/Windows-x64/steam_api64.dll')" />
     <Copy SourceFiles="$(SteamNativeDir)/tmp/OSX-Linux-x64/libsteam_api.so" DestinationFolder="$(SteamNativeDir)/linux-x64" Condition="Exists('$(SteamNativeDir)/tmp/OSX-Linux-x64/libsteam_api.so')" />

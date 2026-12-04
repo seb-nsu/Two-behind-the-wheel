@@ -65,7 +65,7 @@ public enum GunnerBot { Smart, Basic, HoldForward, Random, Idle }
 
 /// <summary>
 /// Solo-Doppelsteuerung (GDD 12): ein Mensch hält beide Sticks. Pad = heutige Belegung (Sorte auf dem Steuerkreuz,
-/// dafür muss der linke Daumen vom Lenk-Stick), AutoFlavor = Vorschlag: Sorte wechselt solo von selbst zur Mütze des Ziels.
+/// dafür muss der linke Daumen vom Lenk-Stick), AutoFlavor = Sorte wechselt solo von selbst (CombatWorld.AutoFlavor, entschieden 04.12.2026).
 /// </summary>
 public enum SoloMode { None, Pad, AutoFlavor }
 
@@ -82,7 +82,7 @@ public sealed record Scenario(string Name, string Label, DriverBot Driver, Gunne
         new("nur-schuetze", "Fahrer tut nichts", DriverBot.Idle, GunnerBot.Smart),
         new("solo", "Solo-Doppelsteuerung (heutige Belegung)", DriverBot.Smart, GunnerBot.Smart, SoloMode.Pad),
         new("solo-ohne-sorten", "Solo, ignoriert Sorten und Kunden", DriverBot.Smart, GunnerBot.Basic, SoloMode.Pad),
-        new("solo-auto-sorte", "Solo mit automatischer Sorte (Vorschlag)", DriverBot.Smart, GunnerBot.Smart, SoloMode.AutoFlavor),
+        new("solo-auto-sorte", "Solo mit automatischer Sorte", DriverBot.Smart, GunnerBot.Smart, SoloMode.AutoFlavor),
     };
 }
 
@@ -138,7 +138,7 @@ public sealed class Run
     public Run(Scenario sc, List<CardDefinition> cards, uint seed, bool god = false)
     {
         _sc = sc;
-        _combat = new CombatWorld(seed) { GodMode = god };
+        _combat = new CombatWorld(seed) { GodMode = god, AutoFlavor = sc.Solo == SoloMode.AutoFlavor };
         _pool = new CardPool(cards);
         _rng = new DeterministicRandom(seed ^ 0xA5A5u);
         _botRng = new DeterministicRandom(seed ^ 0x5A5Au);
@@ -477,24 +477,12 @@ public sealed class Run
         float len = MathF.Max(rel.Length(), 4f);
         aim = _pos + new Vector2(MathF.Cos(_soloAimAngle), MathF.Sin(_soloAimAngle)) * len;
 
-        if (_sc.Solo == SoloMode.AutoFlavor)
-        {
-            // Regel-Vorschlag: Solo stellt sich die Sorte selbst auf die Mütze des Ziels oder den Kundenwunsch ein.
-            if (flavor) _combat.Flavor = WantedFlavor();
-            return (aim, false);
-        }
+        // Solo-Regel (entschieden 04.12.2026): CombatWorld.AutoFlavor stellt die Sorte selbst ein.
+        if (_sc.Solo == SoloMode.AutoFlavor) return (aim, false);
         if (flavor && !_lastFlavorBtn) _thumbOff = SoloThumbOffSeconds;
         return (aim, flavor);
     }
 
-    private IceFlavor WantedFlavor()
-    {
-        foreach (var c in _combat.Customers.Items)
-            if (c.State == CustomerState.Waiting && Vector2.Distance(c.Pos, _pos) <= GunRange - 1f) return c.Wants;
-        var en = _combat.Enemies;
-        for (int i = 0; i < en.Count; i++) if (en[i].Id == _aimTargetId && en[i].Cap != IceFlavor.None) return en[i].Cap;
-        return _combat.Flavor;
-    }
 
     /// <summary>Zielt auf die nächste Bedrohung, bevorzugt Boss-Rücken und Elite; Mörser auf den dichtesten Pulk.</summary>
     private (Vector2 aim, bool fire, bool mortar, bool flavor) SmartGunner(bool useFlavors)

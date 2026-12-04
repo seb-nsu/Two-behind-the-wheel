@@ -10,13 +10,18 @@ namespace ZweiAmSteuer.Controls;
 /// <para>Gamepad: linker Stick, RT = Primär, LT = Sekundär, rechter Stick zielt, A/LB Drift, B Tausch,
 /// X Hupe, Y Sonderwaffe, RB Greifhaken.
 /// Maus + Tastatur: WASD, Maus zielt, linke/rechte Taste = Primär/Sekundär, Leertaste/Shift Drift,
-/// Tab Tausch, H Hupe, Q Sonderwaffe.</para>
+/// Tab Tausch, H Hupe, Q Sonderwaffe, E oder Mausrad Sorte (solo wechselt die Sorte von selbst).</para>
 /// </summary>
 public static class LocalInputReader
 {
     private const float StickDeadzone = 0.15f;
     private const float AimDeadzone = 0.2f;
     private static readonly System.Collections.Generic.Dictionary<int, Vector3> s_lastPadAim = new();
+    private static int s_wheelFlavor;
+    private static bool s_wheelHeld;
+
+    /// <summary>Mausrad wechselt die Sorte (Review-Solo-Prüfung). Ein Rad-Schritt = ein Druck, ein Tick lang gehalten.</summary>
+    public static void WheelFlavor() => s_wheelFlavor++;
 
     public static PlayerInputPacket Read(InputDevice device, bool solo, KoopCameraRig rig, Viewport viewport, uint tick)
     {
@@ -66,6 +71,9 @@ public static class LocalInputReader
         if (Input.IsPhysicalKeyPressed(Godot.Key.H)) b |= InputButtons.Horn;
         if (Input.IsPhysicalKeyPressed(Godot.Key.Q)) b |= InputButtons.Special;
         if (Input.IsPhysicalKeyPressed(Godot.Key.E)) b |= InputButtons.Flavor;
+        // Rad: abwechselnd gedrückt/losgelassen, damit jeder Schritt als eigene Flanke zählt.
+        if (s_wheelHeld) s_wheelHeld = false;
+        else if (s_wheelFlavor > 0) { s_wheelFlavor--; s_wheelHeld = true; b |= InputButtons.Flavor; }
         bool rmb = Input.IsMouseButtonPressed(MouseButton.Right);
         if (rmb) b |= InputButtons.Hook;
 

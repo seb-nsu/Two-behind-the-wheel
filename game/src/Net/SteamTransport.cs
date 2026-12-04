@@ -17,6 +17,32 @@ namespace ZweiAmSteuer.Net;
 public sealed class SteamTransport : INetTransport
 {
     public const uint TestAppId = 480;
+
+    /// <summary>
+    /// App-ID: <c>--steam-app-id=…</c>, sonst <c>steam_appid.txt</c> neben der ausführbaren Datei oder im Projekt,
+    /// sonst die Test-ID 480. Sobald das Partnerkonto die eigene ID liefert, kommt sie in <c>game/steam_appid.txt</c>.
+    /// </summary>
+    public static uint AppId { get; } = ReadAppId();
+
+    private static uint ReadAppId()
+    {
+        foreach (var a in OS.GetCmdlineUserArgs())
+            if (a.StartsWith("--steam-app-id=") && uint.TryParse(a[15..], out var fromArg)) return fromArg;
+        string[] candidates =
+        {
+            System.IO.Path.Combine(System.IO.Path.GetDirectoryName(OS.GetExecutablePath()) ?? "", "steam_appid.txt"),
+            ProjectSettings.GlobalizePath("res://steam_appid.txt"),
+        };
+        foreach (var f in candidates)
+        {
+            try
+            {
+                if (System.IO.File.Exists(f) && uint.TryParse(System.IO.File.ReadAllText(f).Trim(), out var id)) return id;
+            }
+            catch (System.IO.IOException) { }
+        }
+        return TestAppId;
+    }
     private const int VirtualPort = 0;
     private const string LobbyKey = "zwei_am_steuer";
 
@@ -45,9 +71,16 @@ public sealed class SteamTransport : INetTransport
         {
             SteamNative.Register();
             // Statt steam_appid.txt: Steam liest die App-ID beim Init aus der Umgebung.
-            System.Environment.SetEnvironmentVariable("SteamAppId", TestAppId.ToString());
-            System.Environment.SetEnvironmentVariable("SteamGameId", TestAppId.ToString());
+            System.Environment.SetEnvironmentVariable("SteamAppId", AppId.ToString());
+            System.Environment.SetEnvironmentVariable("SteamGameId", AppId.ToString());
             if (!Packsize.Test()) { s_initError = "Packsize falsch (falsche Steamworks.NET-Plattform)"; return false; }
+            // Ausgelieferte Fassung mit eigener App-ID: ohne Steam-Start über Steam neu starten lassen.
+            if (AppId != TestAppId && OS.HasFeature("template") && SteamAPI.RestartAppIfNecessary(new AppId_t(AppId)))
+            {
+                s_initError = "Neustart über Steam";
+                ((SceneTree)Engine.GetMainLoop()).Quit();
+                return false;
+            }
             if (!SteamAPI.Init()) { s_initError = "Steam läuft nicht oder ist nicht eingeloggt"; return false; }
             SteamNetworkingUtils.InitRelayNetworkAccess();
             s_initialized = true;
@@ -186,6 +219,8 @@ public sealed class SteamTransport : INetTransport
             case ESteamNetworkingConnectionState.k_ESteamNetworkingConnectionState_Connected:
                 if (cb.m_hConn != _conn) break;
                 State = TransportState.Connected;
+                // Lobby zu, sobald der Partner da ist: kein Dritter kann mehr beitreten (Review C-14).
+                if (_isHost && _lobby != CSteamID.Nil) SteamMatchmaking.SetLobbyJoinable(_lobby, false);
                 Status = $"Verbunden mit {SteamFriends.GetFriendPersonaName(info.m_identityRemote.GetSteamID())}";
                 break;
             case ESteamNetworkingConnectionState.k_ESteamNetworkingConnectionState_ClosedByPeer:
@@ -193,6 +228,7 @@ public sealed class SteamTransport : INetTransport
                 if (cb.m_hConn != _conn) break;
                 SteamNetworkingSockets.CloseConnection(cb.m_hConn, 0, "", false);
                 _conn = HSteamNetConnection.Invalid;
+                if (_isHost && _lobby != CSteamID.Nil) SteamMatchmaking.SetLobbyJoinable(_lobby, true);
                 State = TransportState.Disconnected;
                 Status = $"Verbindung getrennt ({info.m_eEndReason})";
                 break;

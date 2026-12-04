@@ -207,6 +207,7 @@ public partial class Main : Node3D
 
     public override void _ExitTree()
     {
+        _meter.Dispose();
         if (!_smokeTest && !_benchmark && _netSmoke == null) Input.JoyConnectionChanged -= OnJoyConnectionChanged;
         BreakableProp.Exploded -= OnBarrelExploded;
         BreakableProp.Broke -= OnBeachPropBroke;
@@ -314,12 +315,15 @@ public partial class Main : Node3D
         bool solo = _soloForced || _devices[0] == _devices[1];
         if (solo == _solo && _seats.IsSolo == solo) return;
         _solo = solo;
+        _combat.AutoFlavor = solo;
         if (solo) _seats.Set(PeerOne, PeerOne);
         else _seats.Set(PeerOne, PeerTwo);
     }
 
     public override void _UnhandledInput(InputEvent e)
     {
+        if (e is InputEventMouseButton { Pressed: true } wheel && wheel.ButtonIndex is MouseButton.WheelUp or MouseButton.WheelDown)
+            LocalInputReader.WheelFlavor();
         if (e is InputEventKey { Pressed: true, Echo: false } key)
         {
             switch (key.Keycode)
@@ -365,6 +369,9 @@ public partial class Main : Node3D
                 case Key.F12 when NetSession.Transport != null:
                     NetSession.Close(silent: false);
                     GetTree().ReloadCurrentScene();
+                    break;
+                case Key.N when _mode != SessionMode.Local:
+                    _netDetails = !_netDetails;
                     break;
                 case Key.Backspace:
                     Restart(notifyPeer: true);

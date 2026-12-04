@@ -130,7 +130,7 @@ HEAT_NOW,"JETZT FEUER DRÜCKEN!","PRESS FIRE NOW!"
 HEAT_JAMMED,"klemmt …","jammed …"
 PS1_ON,"Retro-Look an","Retro look on"
 PS1_OFF,"Retro-Look aus","Retro look off"
-HUD_FLAVOR,"Sorte: {0} (E / Steuerkreuz)","Flavor: {0} (E / D-pad)"
+HUD_FLAVOR,"Sorte: {0} (E / Mausrad / Steuerkreuz; solo automatisch)","Flavor: {0} (E / mouse wheel / D-pad; automatic in solo)"
 HUD_ORDER,"Bestellung: {0}, {1} m","Order: {0}, {1} m"
 FLAVOR_STRAWBERRY,Erdbeere,Strawberry
 FLAVOR_PISTACHIO,Pistazie,Pistachio

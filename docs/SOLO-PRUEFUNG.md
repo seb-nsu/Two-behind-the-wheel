@@ -2,7 +2,7 @@
 
 Frage aus dem Review (Abschnitt 10, Frage 7): Die Solo-Doppelsteuerung ist die Grundlage für Solo-Modus, Zombiemeister und Duell 1:1. Hält sie, seit der Schütze Sorten wechseln und Kunden bedienen muss?
 
-**Kurzantwort:** Ja, das Solo-Spiel kann erhalten bleiben, aber nicht mit der heutigen Gamepad-Belegung. Der Sortenwechsel auf dem Steuerkreuz zwingt den linken Daumen vom Lenk-Stick, und das kostet in der Simulation ein Drittel der Überlebenszeit. Mit **automatischer Sorte im Solo** liegt Solo bei rund 80 % der Duo-Leistung. Das ist ein vernünftiger Abstand für einen Modus „für Erfahrene, eigene Bestenliste“ (GDD 12).
+**Kurzantwort:** Ja, das Solo-Spiel kann erhalten bleiben, aber nicht mit der heutigen Gamepad-Belegung. Der Sortenwechsel auf dem Steuerkreuz zwingt den linken Daumen vom Lenk-Stick, und das kostet in der Simulation ein Drittel der Überlebenszeit. Mit **automatischer Sorte im Solo** liegt Solo bei rund 80 % der Duo-Leistung. **Entschieden und umgesetzt am 04.12.2026** (`CombatWorld.AutoFlavor`, Sorte zusätzlich aufs Mausrad). Das ist ein vernünftiger Abstand für einen Modus „für Erfahrene, eigene Bestenliste“ (GDD 12).
 
 ## 1. Was im Code schon solo-fähig ist
 
@@ -40,7 +40,7 @@ Neue Szenarien in `tools/Simulation` (`--only=duo,solo,solo-ohne-sorten,solo-aut
 | Duo, beide spielen gut | 5,1 min | 1.955 | 17,3 | 14,2 | 100 % |
 | Solo, heutige Belegung | 3,4 min | 552 | 10,2 | 8,6 | 67 % |
 | Solo, ignoriert Sorten und Kunden | 3,6 min | 935 | 12,1 | 2,8 | 71 % |
-| **Solo mit automatischer Sorte** | **4,2 min** | **1.332** | **14,3** | **10,8** | **82 %** |
+| **Solo mit automatischer Sorte** (umgesetzt) | **4,1 min** | **1.310** | **14,9** | **9,9** | **80 %** |
 
 Lesart:
 - Mit heutiger Belegung ist es solo sogar besser, die Sorten zu ignorieren. Das heißt, die Sorten-Mechanik ist solo eine Strafe und kein Spiel.
@@ -55,4 +55,4 @@ Lesart:
 4. Folgen für die Zusatzmodi: Zombiemeister und Duell 1:1 bauen auf derselben Solo-Steuerung auf. Mit automatischer Sorte bleiben beide möglich. Sie stehen ohnehin auf „nach 1.0“ (Review 4.4).
 5. Prüfen mit Menschen: In den Duo-Tests (S-05) ein bis zwei Personen zusätzlich solo spielen lassen und die Annahmen oben messen.
 
-Umsetzung von Punkt 1 und 2 ist klein (Regel in `CombatWorld.Orders.cs`, Taste in `LocalInputReader.cs`), aber eine Spielregel. Sie wartet auf Sebastians Ja.
+Punkt 1 und 2 hat Sebastian am 04.12.2026 freigegeben; umgesetzt in `CombatWorld.Orders.cs` (`AutoFlavor`, `AutoFlavorFor`) und `LocalInputReader.cs` (Mausrad). Die Simulation nutzt dieselbe Regel.

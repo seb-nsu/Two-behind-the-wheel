@@ -134,7 +134,7 @@ Sebastians Test und die Bot-Simulation (Aufgabe 3.16) zeigten: Gutes Zielen zäh
 
 | Aufgabe | Wie | Warum |
 | :--- | :--- | :--- |
-| **Eissorten wechseln** | Drei Sorten (Erdbeere, Pistazie, Blaubeere), Wechsel per Taste (E bzw. Steuerkreuz). Zwerge tragen ab Minute 1 farbige Mützen und kommen in Trupps einer Farbe. Passende Sorte trifft doppelt, falsche nur halb, graue Mützen normal. | ständige kleine Entscheidungen, Lesen des Mobs |
+| **Eissorten wechseln** | Drei Sorten (Erdbeere, Pistazie, Blaubeere), Wechsel per Taste (E, Mausrad bzw. Steuerkreuz); in der Solo-Doppelsteuerung wechselt die Sorte automatisch passend zum Ziel (entschieden 04.12.2026, docs/SOLO-PRUEFUNG.md). Zwerge tragen ab Minute 1 farbige Mützen und kommen in Trupps einer Farbe. Passende Sorte trifft doppelt, falsche nur halb, graue Mützen normal. | ständige kleine Entscheidungen, Lesen des Mobs |
 | **Bestellungen durch die Klappe** | Kunden stehen verteilt in der Arena und wollen eine bestimmte Sorte (Geduldsbalken 25 s). Richtige Sorte zugeworfen: Trinkgeld, 12 XP, 8 % Tank. Falsche Sorte kostet 8 s Geduld. | zwingt zur Absprache mit dem Fahrer („bring mich zum Kunden“), verhindert Stehenbleiben |
 | **Überhitzung mit aktivem Nachladen** | Dauerfeuer überhitzt nach etwa 4 s. Im grünen Bereich abdrücken kühlt sofort und gibt 4 s +30 % Schaden, daneben klemmt der Werfer. | Rhythmus statt Taste halten |
 
@@ -436,6 +436,7 @@ Der Solo-Modus mit programmiertem Begleiter ist **gestrichen** (zu aufwendig fü
 | Greifhaken | rechte Schultertaste | rechte Maustaste |
 | Drift | linke Schultertaste | Leertaste |
 | Sonderwaffe / Sonderkarte | Y bzw. beide Schultertasten | Q bzw. E |
+| Eissorte | **automatisch** (Kunde am Zielpunkt, sonst Mütze unter dem Zielpunkt) | automatisch |
 
 Einen Rollentausch gibt es solo nicht; die Tausch-Taste löst nur den Dachsprung als Ausweichmanöver aus.
 
@@ -621,7 +622,7 @@ Die Schwellen sind eigene Zielwerte, keine Branchenstandards.
 | Belohnung 1. Boss | Evolutions-Kiste, Bedingung bleibt | 7.1, 10.3 |
 | Schwerer Unterboden | Nachteil +30 % Treibstoffverbrauch | 7.3 |
 | Dritte Prototyp-Waffe | Streuselkanone | 16.1 |
-| Solo-Doppelsteuerung | Auto-Gas, Belegung wie in 12 | 12 |
+| Solo-Doppelsteuerung | Auto-Gas, Belegung wie in 12; Eissorte wechselt solo automatisch (04.12.2026) | 12 |
 | Kamera-Umschalter | Prototyp: `F1`; fertiges Spiel: Option in den Einstellungen | 5.5 |
 | Schussfelder (03.12.2026) | Fahrzeug-Eigenschaft statt Schwierigkeitsgrad; Eiswagen rundum mit Klappen-Bonus; „Nur aus der Klappe“ als späterer Herausforderungs-Modifikator | 9 |
 | Engine | Godot 4.7.2 mit C# (Version in `.godot-version`) | 15.1 |

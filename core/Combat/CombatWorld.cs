@@ -135,7 +135,7 @@ public sealed partial class CombatWorld
         Enemies.Move(v.Pos, dt);
         Enemies.RebuildGrid();
 
-        TickOrders(v, flavor, dt);
+        TickOrders(v, aimWorldXZ, flavor, dt);
         FireWeapons(v, aimWorldXZ, fire, dt);
         Projectiles.Update(Enemies, dt, 1f, ProjectilePool.SoftServeSlowSeconds * Stats[StatId.SoftServeSlowTime],
             Stats[StatId.BrainFreeze] >= 0.5f ? BrainFreezeSeconds : 0f, Customers, _serve ??= Serve);
