@@ -7,4 +7,8 @@
     <RootNamespace>ZweiAmSteuer.Core</RootNamespace>
     <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
   </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Chickensoft.LogicBlocks" Version="6.2.3" />
+    <PackageReference Include="GroveGames.BehaviourTree" Version="1.1.5" />
+  </ItemGroup>
 </Project>

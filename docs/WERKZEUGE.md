@@ -1,4 +1,4 @@
-# Werkzeuge: gltfpack, gdUnit4Net, Phantom Camera, LimboAI
+# Werkzeuge: gltfpack, gdUnit4Net, Phantom Camera, Gegner-KI
 
 **Stand:** 4. Dezember 2026 · ergänzt [SETUP.md](SETUP.md)
 
@@ -9,7 +9,7 @@ Alles hier läuft **gleich auf Sebastians Windows-Rechner und in der Cloud**. F�
 | **gltfpack 1.3** (meshoptimizer, MIT) | Meshy-/Blockbench-Exporte verkleinern | `tools/bin/` (nicht eingecheckt) | `tools\install-tools.ps1` | `tools/install-tools.sh`, ruft `setup-cloud.sh` automatisch auf | nicht nötig |
 | **gdUnit4Net** (API 5.0.0, Adapter 3.0.0, MIT) | Godot-Tests in C# (`game/test/`) | NuGet, kommt beim Build | `tools\test.ps1` | `tools/test.sh` | Schritt „Godot-Tests“ |
 | **Phantom Camera 0.12.1.1** (MIT) | Kamerafahrten, Kamera-Prioritäten, Splitscreen | `game/addons/phantom_camera/` (eingecheckt) | im Repo, nichts zu tun | im Repo | wird mitgebaut |
-| **LimboAI** | Gegner-/Boss-Verhalten | **nicht eingebaut**, siehe unten | | | |
+| **GroveGames.BehaviourTree 1.1.5**, **Chickensoft.LogicBlocks 6.2.3** (MIT) | Gegner-Verhalten, Boss-Phasen (statt LimboAI) | NuGet in `core/` | kommt beim Build | kommt beim Build | Core-Tests |
 
 ## Einmalig einrichten
 
@@ -87,6 +87,34 @@ Einige Eigenschaften (z. B. `FollowMode`) sind in der Hülle nur lesbar; die ste
 
 Die bestehende `KoopCameraRig` (GDD 5.5, Anhang B) bleibt vorerst die Spielkamera. Phantom Camera ist für Zwischensequenzen, Boss-Auftritte, Splitscreen im Duell-Modus und Kamerawechsel gedacht. Ob die Koop-Kamera darauf umzieht, entscheiden wir, wenn Splitscreen ansteht.
 
+## Gegner-KI: GroveGames.BehaviourTree und Chickensoft LogicBlocks
+
+Ersatz für LimboAI (entschieden 04.12.2026). Beide Pakete sind reines C# (MIT), kommen per NuGet in `core/` und laufen damit gleich auf PC, in der Cloud, in der CI und in der Bot-Simulation, ohne Godot. Nichts zu installieren: `dotnet build` lädt sie.
+
+| Paket | Version | Wofür | Beispiel im Code | Tests |
+| :--- | :--- | :--- | :--- | :--- |
+| [GroveGames.BehaviourTree](https://github.com/grovegs/BehaviourTree) | 1.1.5 | Verhalten von Elite- und Sondergegnern (Behavior Tree) | `core/Ai/EliteBrain.cs` | `EliteBrainTests` |
+| [Chickensoft.LogicBlocks](https://github.com/chickensoft-games/LogicBlocks) | 6.2.3 | Boss-Phasen, Abläufe (hierarchische Zustandsmaschine) | `core/Ai/BossPhaseLogic.cs` | `BossPhaseLogicTests` |
+
+**Behavior Tree (`EliteBrain`):** Selector mit „wenig Leben → fliehen“, „in Reichweite → angreifen (Abklingzeit)“, „in Sicht → verfolgen“, „sonst warten“. Der Baum liefert nur die Absicht (`EnemyIntent`), die Bewegung rechnet weiter der Kampf-Code. Alle Blätter melden sofort Erfolg, damit der Baum jeden Tick von oben neu entscheidet. Für die bis zu 400 Mob-Gegner im `EnemyField` bleibt die einfache Struct-Logik; ein Baum je Gegner wäre dort zu teuer.
+
+```csharp
+var brain = EliteBrain.Create();
+EnemyIntent intent = brain.Think(gegnerPos, fahrzeugPos, hpAnteil, delta);
+```
+
+**Zustandsmaschine (`BossPhaseLogic`):** Auftritt (unverwundbar) → Phase 1 → ab halbem Leben „Wut“ → Besiegt. Eingaben `Tick`/`Damaged`, Ausgaben `PhaseStarted`/`BossDefeated` für Kamera, Funk der Chefin und Musik.
+
+```csharp
+var boss = new BossPhaseLogic(new BossPhaseSettings(IntroSeconds: 3f, RageBelowHp: 0.5f));
+using var binding = boss.Bind();
+binding.OnOutput((in BossPhaseState.Output.PhaseStarted o) => GD.Print(o.Phase));
+boss.Start<BossPhaseState.Intro>();
+boss.Input(new BossPhaseState.Input.Damaged(0.4f));   // → Wut
+```
+
+Hinweise: Ausgabe-Handler brauchen `in` vor dem Parameter. Einen grafischen Editor wie LimboAI gibt es nicht, die Bäume und Zustände stehen im Code. LogicBlocks kann mit `[StateDiagram]` und dem Paket `Chickensoft.LogicBlocks.DiagramGenerator` Zustandsdiagramme erzeugen, falls wir das später wollen. Die bestehende Krabben-Boss-Logik ist noch nicht umgestellt; das passiert, wenn der nächste Boss ansteht.
+
 ## LimboAI: geprüft, nicht eingebaut
 
 Geprüft am 04.12.2026 anhand von LimboAI 1.8.1 (Doku `getting-started/c-sharp.rst`, `deps.env`):
@@ -95,4 +123,4 @@ Geprüft am 04.12.2026 anhand von LimboAI 1.8.1 (Doku `getting-started/c-sharp.r
 - **Die GDExtension-Version** (normales Godot, Addon in den Ordner) ist laut Autor mit C# **nicht erfolgreich getestet**. C#-Code könnte Bäume nur über `Call("…")` starten; eigene Aufgaben (Tasks) müssten in GDScript geschrieben werden. Sie ist außerdem gegen die API von Godot 4.6 gebaut.
 - Für uns hieße das: entweder unser Godot gegen einen Fremd-Build tauschen (auch für CI, Export und Sebastians PC) oder die KI in GDScript schreiben. Beides passt nicht zur Entscheidung für C# mit dem offiziellen Godot.
 
-**Empfehlung:** Gegner- und Boss-Verhalten in C# selbst bauen, als kleine Zustandsmaschinen bzw. einfache Behavior-Trees in `core/` (ohne Godot, mit xUnit testbar, auch in der Bot-Simulation nutzbar). Neu prüfen, falls LimboAI offizielle C#-Bindungen für die GDExtension liefert.
+Stattdessen: GroveGames.BehaviourTree und Chickensoft LogicBlocks, siehe oben. Neu prüfen, falls LimboAI offizielle C#-Bindungen für die GDExtension liefert.
