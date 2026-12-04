@@ -1,6 +1,6 @@
-# Art-Bible „Zwei am Steuer“ (Entwurf 04.12.2026)
+# Art-Bible „Zwei am Steuer“ (Entwurf 04.12.2026, Palette bestätigt)
 
-Eine Seite, damit Modelle, Texturen und Oberfläche über Monate zusammenpassen und KI-Blockouts nicht im Stil driften. Grundlage: GDD Kapitel 3 (Look) und 15.5 (Pipeline). **Status: Vorschlag, Sebastian bestätigt oder ändert (Paket S-08).**
+Eine Seite, damit Modelle, Texturen und Oberfläche über Monate zusammenpassen und KI-Blockouts nicht im Stil driften. Grundlage: GDD Kapitel 3 (Look) und 15.5 (Pipeline). **Status:** Palette von Sebastian am 04.12.2026 bestätigt. Formen, Polygon-Richtwerte und Mützen-Formen sind noch Vorschlag (Paket S-08).
 
 ## 1. Leitbild
 
@@ -8,7 +8,7 @@ Sommer-Chaos auf PS1-Niveau: Low-Poly, kräftige Farben, klare Silhouetten, ein 
 
 **Lesbarkeit vor Detail.** Spieler, Gegner und Beute müssen sich in Form **und** Helligkeit unterscheiden, nicht nur im Farbton.
 
-## 2. Palette
+## 2. Palette (bestätigt 04.12.2026)
 
 32 Farben, Dateien in `docs/art/`:
 - `two-palette-32.gpl` (Aseprite: Palette laden; auch GIMP, Blockbench über Import)
@@ -69,6 +69,5 @@ Regeln:
 
 ## 7. Offen für Sebastian
 
-- Palette bestätigen oder Farben tauschen.
 - Mützen-Formen (Kugel, Zipfel, Krempe) so in Ordnung?
 - Polygon-Richtwerte nach dem ersten fertigen Eiswagen anpassen.

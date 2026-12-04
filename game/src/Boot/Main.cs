@@ -68,6 +68,7 @@ public partial class Main : Node3D
     private DeterministicRandom _runRng = null!;
     private CardDraftView _draftView = null!;
     private DeliveryZoneView _zoneView = null!;
+    private HudPresenter _hudPresenter = null!;
     private Sfx _sfx = null!;
     private SessionParts _parts = null!;
     private DriveTuning _baseTuning = null!;
@@ -92,6 +93,7 @@ public partial class Main : Node3D
     public override void _Ready()
     {
         var args = OS.GetCmdlineUserArgs();
+        InputActions.Register(args.Contains("--testtasten"));
         _smokeTest = args.Contains("--smoke-test");
         _benchmark = args.Contains("--benchmark");
         string? lang = args.FirstOrDefault(a => a.StartsWith("--lang="))?.Substring("--lang=".Length);
@@ -109,6 +111,13 @@ public partial class Main : Node3D
         _vehicle.Init(_bus);
         _baseTuning = _vehicle.Model.Tuning;
         _rig = GetNode<KoopCameraRig>("CameraRig");
+        // Physik-Interpolation (Review-Paket C-11): Die Simulation läuft mit 60 Hz, Fahrzeug und Kamera werden für
+        // Bildschirme mit 90/120/144 Hz und das Steam Deck (40/45 Hz) zwischen zwei Ticks geglättet. Alles andere
+        // (Gegner als MultiMesh, Effekte mit Tweens, Hof-Tor) bewegt sich teils außerhalb des Physik-Takts und bleibt aus.
+        PhysicsInterpolationMode = PhysicsInterpolationModeEnum.Off;
+        _vehicle.PhysicsInterpolationMode = PhysicsInterpolationModeEnum.On;
+        _rig.PhysicsInterpolationMode = PhysicsInterpolationModeEnum.On;
+        if (args.Contains("--ohne-interpolation")) GetTree().PhysicsInterpolation = false;
         _rig.Attach(_vehicle, GetNode<Camera3D>("CameraRig/Camera3D"));
         _hud = GetNode<PrototypeHud>("Hud");
         _ps1 = new Ps1Look { Name = "Ps1Look" };
@@ -140,6 +149,11 @@ public partial class Main : Node3D
         AddChild(_draftView);
         _zoneView = new DeliveryZoneView { Name = "Lieferstopp" };
         AddChild(_zoneView);
+        _hudPresenter = new HudPresenter
+        {
+            Hud = _hud, Vehicle = _vehicle, Combat = _combat, Director = _director, Special = _special, Pool = _pool,
+            Draft = _draft, Rig = _rig, DraftView = _draftView, ZoneView = _zoneView,
+        };
         _sfx = new Sfx { Name = "Sfx" };
         AddChild(_sfx);
         if (_mode != SessionMode.Guest) HookRunEvents();
@@ -323,66 +337,73 @@ public partial class Main : Node3D
     public override void _UnhandledInput(InputEvent e)
     {
         if (e is InputEventMouseButton { Pressed: true } wheel && wheel.ButtonIndex is MouseButton.WheelUp or MouseButton.WheelDown)
-            LocalInputReader.WheelFlavor();
-        if (e is InputEventKey { Pressed: true, Echo: false } key)
         {
-            switch (key.Keycode)
-            {
-                case Key.F2 when _mode == SessionMode.Local:
-                    _soloForced = !_soloForced;
-                    UpdateSolo();
-                    _hud.Flash(_solo ? "Solo-Doppelsteuerung AN" : "Koop (zwei Spieler)");
-                    break;
-                case Key.F3:
-                    ReloadTuning();
-                    break;
-                case Key.F4:
-                    _devicesSwapped = !_devicesSwapped;
-                    AssignDevices();
-                    _hud.Flash($"Spieler 1: {_devices[0]} · Spieler 2: {_devices[1]}");
-                    break;
-                case Key.F5:
-                    _ps1.Toggle();
-                    _hud.Flash(Loc.T(_ps1.Enabled ? "PS1_ON" : "PS1_OFF"));
-                    break;
-                case Key.F6 when _mode != SessionMode.Guest:
-                    _combat.StressTest = !_combat.StressTest;
-                    _hud.Flash(_combat.StressTest ? "Stresstest: 300 Gegner" : "Stresstest aus");
-                    break;
-                case Key.F7 when _mode != SessionMode.Guest:
-                    SkipMinute();
-                    break;
-                case Key.F8:
-                    Loc.Toggle();
-                    _hud.RefreshHelp();
-                    _hud.Flash(Loc.T("LANGUAGE"));
-                    break;
-                case Key.F9 when _mode == SessionMode.Local:
-                    _hud.Flash(NetSession.HostSteam() is { } err ? Loc.F("NET_STEAM_OFF", err) : Loc.F("NET_WAITING", "Steam"), 4.0);
-                    break;
-                case Key.F10 when _mode == SessionMode.Local:
-                    _hud.Flash(NetSession.HostEnet() ?? Loc.F("NET_WAITING", $"LAN, Port {EnetTransport.DefaultPort}"), 4.0);
-                    break;
-                case Key.F11 when _mode == SessionMode.Local:
-                    _hud.Flash(NetSession.JoinEnet(JoinAddress()) ?? Loc.F("NET_CONNECTING", JoinAddress()), 4.0);
-                    break;
-                case Key.F12 when NetSession.Transport != null:
-                    NetSession.Close(silent: false);
-                    GetTree().ReloadCurrentScene();
-                    break;
-                case Key.N when _mode != SessionMode.Local:
-                    _netDetails = !_netDetails;
-                    break;
-                case Key.Backspace:
-                    Restart(notifyPeer: true);
-                    break;
-            }
+            LocalInputReader.WheelFlavor();
+            return;
         }
-        else if (e is InputEventJoypadButton { Pressed: true, ButtonIndex: JoyButton.Start })
+        bool test = InputActions.TestKeys;
+        if (InputActions.Pressed(e, InputActions.Pause)) TogglePause();
+        else if (InputActions.Pressed(e, InputActions.Restart)) Restart(notifyPeer: true);
+        else if (InputActions.Pressed(e, InputActions.ToggleSolo) && _mode == SessionMode.Local)
+        {
+            _soloForced = !_soloForced;
+            UpdateSolo();
+            _hud.Flash(Loc.T(_solo ? "SOLO_ON" : "SOLO_OFF"));
+        }
+        else if (InputActions.Pressed(e, InputActions.TogglePs1))
+        {
+            _ps1.Toggle();
+            _hud.Flash(Loc.T(_ps1.Enabled ? "PS1_ON" : "PS1_OFF"));
+        }
+        else if (InputActions.Pressed(e, InputActions.ToggleLanguage))
+        {
+            Loc.Toggle();
+            _hud.RefreshHelp();
+            _hud.Flash(Loc.T("LANGUAGE"));
+        }
+        else if (InputActions.Pressed(e, InputActions.HostSteam) && _mode == SessionMode.Local)
+            _hud.Flash(NetSession.HostSteam() is { } err ? Loc.F("NET_STEAM_OFF", err) : Loc.F("NET_WAITING", "Steam"), 4.0);
+        else if (InputActions.Pressed(e, InputActions.HostLan) && _mode == SessionMode.Local)
+            _hud.Flash(NetSession.HostEnet() ?? Loc.F("NET_WAITING", $"LAN, Port {EnetTransport.DefaultPort}"), 4.0);
+        else if (InputActions.Pressed(e, InputActions.JoinLan) && _mode == SessionMode.Local)
+            _hud.Flash(NetSession.JoinEnet(JoinAddress()) ?? Loc.F("NET_CONNECTING", JoinAddress()), 4.0);
+        else if (InputActions.Pressed(e, InputActions.LeaveSession) && NetSession.Transport != null)
+        {
+            NetSession.Close(silent: false);
+            GetTree().ReloadCurrentScene();
+        }
+        else if (InputActions.Pressed(e, InputActions.NetDetails) && _mode != SessionMode.Local)
+            _netDetails = !_netDetails;
+        // Testtasten: nur Debug-Build oder --testtasten
+        else if (test && InputActions.Pressed(e, InputActions.DebugTuning)) ReloadTuning();
+        else if (test && InputActions.Pressed(e, InputActions.DebugDevices))
+        {
+            _devicesSwapped = !_devicesSwapped;
+            AssignDevices();
+            _hud.Flash($"Spieler 1: {_devices[0]} · Spieler 2: {_devices[1]}");
+        }
+        else if (test && InputActions.Pressed(e, InputActions.DebugStress) && _mode != SessionMode.Guest)
+        {
+            _combat.StressTest = !_combat.StressTest;
+            _hud.Flash(_combat.StressTest ? "Stresstest: 300 Gegner" : "Stresstest aus");
+        }
+        else if (test && InputActions.Pressed(e, InputActions.DebugSkipMinute) && _mode != SessionMode.Guest)
+            SkipMinute();
+    }
+
+    /// <summary>Pause (Esc / Start), nur lokal: online liefe der Partner weiter. Nach Rundenende und online startet Start neu wie bisher.</summary>
+    private void TogglePause()
+    {
+        if (_mode != SessionMode.Local || _endAnnounced)
         {
             Restart(notifyPeer: true);
+            return;
         }
+        _paused = !_paused;
+        _hud.Flash(_paused ? Loc.T("PAUSED") : "", _paused ? 999 : 0.01);
     }
+
+    private bool _paused;
 
     private static string JoinAddress() =>
         OS.GetCmdlineUserArgs().FirstOrDefault(a => a.StartsWith("--join="))?.Substring("--join=".Length) ?? "127.0.0.1";
@@ -442,6 +463,7 @@ public partial class Main : Node3D
         _netSmoke?.Lobby(_tick);
         if (_mode == SessionMode.Host && !HostReceive()) return;
 
+        if (_paused) return;
         float realDt = (float)delta;
         _tick++;
 
@@ -637,120 +659,21 @@ public partial class Main : Node3D
         tween.TweenCallback(Callable.From(ring.QueueFree));
     }
 
-    private void UpdateHud()
+    private void UpdateHud() => _hudPresenter.Update(SeatsText, NetHudText, _combatMsAvg, Dt);
+
+    private string SeatsText()
     {
-        var m = _vehicle.Model;
-        var r = _combat.Resources;
-        var jump = _vehicle.RoofJump;
         string Device(int peer) => _mode switch
         {
             SessionMode.Local => _devices[peer - 1].ToString(),
             _ => (peer == PeerOne) == (_mode == SessionMode.Host) ? _devices[0].ToString() : "online",
         };
-        string seats = _solo
+        return _solo
             ? Loc.F("HUD_SOLO", Device(PeerOne))
             : Loc.F("HUD_SEATS", _seats.DriverPeer, Device(_seats.DriverPeer), _seats.GunnerPeer, Device(_seats.GunnerPeer));
-        string drift = m.IsDrifting ? Loc.F("HUD_DRIFT", m.DriftTime.ToString("0.0")) + (m.DriftCharged ? " " + Loc.T("HUD_DRIFT_READY") : "") : "";
-        string turbo = m.IsTurbo ? Loc.F("HUD_TURBO", m.TurboTimeLeft.ToString("0.0")) : "";
-        string jumpText = jump.State switch
-        {
-            RoofJumpState.Ready => Loc.T("JUMP_READY"),
-            RoofJumpState.Requested => Loc.F("JUMP_REQUEST", jump.RequestTimeLeft.ToString("0.0")),
-            RoofJumpState.Jumping => Loc.T("JUMP_JUMPING"),
-            _ => Loc.F("JUMP_COOLDOWN", jump.CooldownLeft.ToString("0")),
-        };
-        string fuelNote = r.IsReserve ? " " + Loc.T("HUD_RESERVE") : r.IsLowFuel ? " " + Loc.T("HUD_LOWFUEL") : "";
-        var taken = Enumerable.Range(0, _pool.Count)
-            .Where(i => _pool[i].Kind != CardKind.Special && _pool.TakenCount(i) > 0)
-            .Select(i => _pool.TakenCount(i) > 1 ? $"{Loc.T(_pool[i].NameKey)} ×{_pool.TakenCount(i)}" : Loc.T(_pool[i].NameKey));
-        string cards = string.Join(", ", taken);
-        _hud.SetStatus(
-            $"{seats}\n" +
-            $"{Loc.F("HUD_SPEED", (m.Speed * 3.6f).ToString("0"))} {drift} {turbo}\n" +
-            $"{Loc.F("HUD_JUMP", jumpText)} · F1 {(_rig.UseSteepAngle ? "−70°" : "−52°")}\n" +
-            Loc.F("HUD_RES", r.Hp.ToString("0"), r.MaxHp.ToString("0"), (r.Fuel * 100f).ToString("0"), r.Level, r.Xp, r.XpToNext, r.Kills) + fuelNote + "\n" +
-            Loc.F("HUD_TECH", _combat.Enemies.Count, _combat.Projectiles.Count, Engine.GetFramesPerSecond().ToString("0"), _combatMsAvg.ToString("0.00")) +
-            (cards.Length > 0 ? "\n" + Loc.F("HUD_CARDS", cards) : ""));
-
-        float left = _director.TimeLeft;
-        string time = $"{(int)left / 60}:{(int)left % 60:00}";
-        string stage = _director.FinalSprint ? Loc.T("FINAL_SPRINT") : Loc.F("STAGE", _director.Stage);
-        _hud.SetTimer(time, stage, left <= 30f);
-
-        string special = "";
-        if (_special.Running != SpecialEffect.None)
-            special = _special.FoodComa ? Loc.T("FOOD_COMA") : $"{Loc.T(SpecialName(_special.Running))} {_special.RunningTimeLeft:0.0} s";
-        else if (_special.CardIndex >= 0 && _special.CardIndex < _pool.Count)
-            special = (_special.WaitingForPartner || _special.RemoteWaiting) ? Loc.T("SPECIAL_WAIT") : Loc.F("SPECIAL_READY", Loc.T(_pool[_special.CardIndex].NameKey));
-        string heat = HeatText();
-        if (heat.Length > 0) special = special.Length > 0 ? special + "\n" + heat : heat;
-        string orders = OrdersText();
-        special = special.Length > 0 ? special + "\n" + orders : orders;
-        if (_combat.MortarMounted)
-        {
-            string mortar = Loc.F("HUD_MORTAR", _combat.MortarCharge >= 1f ? Loc.T("MORTAR_READY") : $"{_combat.MortarCharge * 100f:0} %");
-            special = special.Length > 0 ? special + "\n" + mortar : mortar;
-        }
-        _hud.SetSpecial(special);
-        _hud.SetNet(NetHudText());
-
-        _draftView.Show(_draft, _pool);
-        _zoneView.Show(_director, _rig.GetNode<Camera3D>("Camera3D"), _vehicle.GlobalPosition, Dt);
     }
 
-    /// <summary>Hitzebalken des Softeis-Werfers, mit grünem Bereich fürs aktive Nachladen.</summary>
-    private string HeatText()
-    {
-        var c = _combat;
-        if (c.HotStreak > 0f) return Loc.T("HEAT_STREAK");
-        if (!c.Overheated) return c.Heat < 0.05f ? "" : Loc.F("HUD_HEAT", HeatBar(c.Heat));
-        if (c.Jammed) return Loc.F("HEAT_OVER", HeatBar(c.Heat)) + " " + Loc.T("HEAT_JAMMED");
-        bool window = c.Heat <= CombatWorld.ReloadWindowHigh && c.Heat >= CombatWorld.ReloadWindowLow;
-        return Loc.F("HEAT_OVER", HeatBar(c.Heat)) + (window ? " " + Loc.T("HEAT_NOW") : "");
-    }
+    public static string FlavorKey(IceFlavor f) => HudPresenter.FlavorKey(f);
 
-    /// <summary>Aktuelle Eissorte und die nächste offene Bestellung mit Entfernung.</summary>
-    private string OrdersText()
-    {
-        var c = _combat;
-        string text = Loc.F("HUD_FLAVOR", Loc.T(FlavorKey(c.Flavor)));
-        var pos = new System.Numerics.Vector2(_vehicle.GlobalPosition.X, _vehicle.GlobalPosition.Z);
-        float best = float.MaxValue;
-        IceFlavor wants = IceFlavor.None;
-        foreach (var k in c.Customers.Items)
-        {
-            if (k.State != CustomerState.Waiting) continue;
-            float d = System.Numerics.Vector2.Distance(k.Pos, pos);
-            if (d < best) { best = d; wants = k.Wants; }
-        }
-        if (wants != IceFlavor.None) text += "\n" + Loc.F("HUD_ORDER", Loc.T(FlavorKey(wants)), best.ToString("0"));
-        return text;
-    }
-
-    public static string FlavorKey(IceFlavor f) => f switch
-    {
-        IceFlavor.Strawberry => "FLAVOR_STRAWBERRY",
-        IceFlavor.Pistachio => "FLAVOR_PISTACHIO",
-        IceFlavor.Blueberry => "FLAVOR_BLUEBERRY",
-        _ => "FLAVOR_NONE",
-    };
-
-    private static string HeatBar(float heat)
-    {
-        const int cells = 10;
-        int full = (int)System.MathF.Round(heat * cells);
-        var sb = new System.Text.StringBuilder("[");
-        for (int i = 0; i < cells; i++)
-        {
-            bool green = i >= (int)(CombatWorld.ReloadWindowLow * cells) && i < (int)System.MathF.Ceiling(CombatWorld.ReloadWindowHigh * cells);
-            sb.Append(i < full ? (green ? '▓' : '█') : (green ? '▒' : '·'));
-        }
-        return sb.Append(']').ToString();
-    }
-
-    private string SpecialName(SpecialEffect e)
-    {
-        for (int i = 0; i < _pool.Count; i++) if (_pool[i].Special == e) return _pool[i].NameKey;
-        return e.ToString();
-    }
+    private string SpecialName(SpecialEffect e) => _hudPresenter.SpecialName(e);
 }

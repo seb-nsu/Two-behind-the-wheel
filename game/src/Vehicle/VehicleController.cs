@@ -411,5 +411,6 @@ public partial class VehicleController : CharacterBody3D
         _model.Velocity = ArcadeDriveModel.DirectionOf(heading) * forwardSpeed;
         _verticalVelocity = 0f;
         Velocity = Vector3.Zero;
+        ResetPhysicsInterpolation(); // nicht vom alten Ort hergleiten
     }
 }

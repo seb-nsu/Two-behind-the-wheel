@@ -2,7 +2,7 @@
 
 - Datum, Uhrzeit: ___ · Build/Commit: ___
 - Host: Ort ___, Leitung ___ · Gast: Ort ___, Leitung ___ (nicht im selben Netz)
-- Start: Host `--host`, Gast über Steam-Einladung (Overlay) oder Lobby-ID
+- Start: beide mit `--testtasten` (für F6). Host drückt F9, Gast nimmt die Steam-Einladung im Overlay an
 
 ## Ablauf
 
