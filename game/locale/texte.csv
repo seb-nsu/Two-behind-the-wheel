@@ -184,3 +184,7 @@ BOSS_DOWN_CRATE,Krabbe besiegt! Evolutions-Kiste einsammeln!,Crab defeated! Grab
 BOSS_DOWN,Krabbe besiegt!,Crab defeated!
 CRATE_OPEN,"EVOLUTIONS-KISTE: Waffe sofort auf Stufe 5 oder das fehlende Passiv-Modul","EVOLUTION CRATE: weapon straight to level 5 or the missing passive module"
 SANDCASTLE_TIPS,"Sandburg geknackt! +{0} Trinkgeld","Sandcastle cracked! +{0} tips"
+HOF_SIGN_DRIFT,"DRIFTEN!\nA/LB · Leertaste","DRIFT!\nA/LB · Space"
+HOF_SIGN_SWITCH,"FASS DRAUF!\nRB · rechte Maustaste","BARREL ON IT!\nRB · right mouse"
+HOF_SIGN_HORN,"ZUSAMMEN HUPEN!\nX · H","HONK TOGETHER!\nX · H"
+HOF_GO,"Tor auf! Ab in die Strandpromenade!","Gate open! Off to the beach promenade!"

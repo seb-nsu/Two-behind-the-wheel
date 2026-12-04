@@ -181,6 +181,16 @@ Die Arena ist jetzt in Zonen gebaut statt zufällig gestreut (`game/src/World/Ar
 - **Riesen-Sandburgen** (mittel) sind Trinkgeld-Truhen: +5 Trinkgeld, ein goldener und vier grüne Eiswürfel.
 - Das Tempo von außen darf jetzt auch über 100 % gehen (bis 150 %), Turbo bleibt davon unberührt.
 
+### Onboarding im Hof (Phase 3: 3.12, 04.12.2026)
+
+Jede Runde beginnt im Innenhof von Speedy Späti (GDD 11.3), ohne Text-Tutorial. Die Uhr steht, es kommen keine Gegner.
+
+1. **Fahrer:** durch die Pappkarton-Barriere driften (gelbe Pfeile auf dem Asphalt, Schild mit der Drift-Taste). Einfach durchrammen zählt nicht.
+2. **Schütze:** ein Fass mit dem Greifhaken packen und auf den roten Schalter neben dem Tor schleudern (roter Kreis am Boden). Gehen die Fässer aus, kommt Nachschub.
+3. **Beide:** wenn zwei Lampen über dem Tor grün sind, erscheint „Zusammen hupen!“. Beide drücken die Hupe innerhalb von 0,6 s (solo reicht eine).
+
+Das Tor fährt hoch, wer hindurchfährt, steht am Start der Strandpromenade und die 15 Minuten laufen. Der Hof liegt außerhalb der Arena (`game/src/World/CourtyardBuilder.cs`), die Regeln stehen in `core/Run/Courtyard.cs` und laufen online mit (Protokoll Version 9). `--ohne-hof` startet direkt in der Arena.
+
 ## Starten
 
 Godot 4.7.2 .NET öffnen → `game/project.godot` → einmal **Build** → **F5**. Die Arena wird beim Start aus Code
@@ -251,5 +261,6 @@ im Vergleich zum Schießen, und Karten kamen zu schnell. Geändert:
 `godot --headless --path game -- --smoke-test` fährt ein Skript ab: Gas durch einen Zaun, Drift mit Turbo,
 Dachsprung mit Bestätigung durch Spieler 2 (Rollentausch), Katapult-Zone, Rückfahrt durch eine Puppengruppe,
 Kartenwahl mit Teamgeist, Handgranate, Lieferstopp mit Rollentausch und die DE/EN-Texte.
+`--hof-test` spielt das Onboarding durch (Drift, Fasswurf auf den Schalter, Doppel-Hupe, durchs Tor).
 `--net-smoke-host --host` und `--net-smoke-guest --join=127.0.0.1` (zwei Prozesse) testen Host und Gast über ENet; die CI macht das mit 100 ms Latenz.
 Mit Grafik und `--capture=<Ordner>` speichert er Bildschirmfotos. Die Logik ohne Engine testet `dotnet test tests/ZweiAmSteuer.Core.Tests`.

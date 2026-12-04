@@ -47,6 +47,12 @@ public partial class KoopCameraRig : Node3D
         _Ready();
     }
 
+    /// <summary>Nach einem Sprung des Fahrzeugs (Hof → Arena) sofort mitspringen statt hinterherzugleiten.</summary>
+    public void Snap()
+    {
+        if (VehicleTarget != null) GlobalPosition = VehicleTarget.GlobalPosition;
+    }
+
     public override void _Ready()
     {
         _currentPitchDeg = Angle34Deg;

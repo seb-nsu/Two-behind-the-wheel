@@ -117,6 +117,7 @@ public partial class Main
         {
             bool edge = _packets[p].Has(InputButtons.Horn) && !_prevPackets[p].Has(InputButtons.Horn);
             if (!edge) continue;
+            _director.Hof.Horn(p, _seats.IsSolo);
             var pos = new System.Numerics.Vector2(_vehicle.GlobalPosition.X, _vehicle.GlobalPosition.Z);
             _special.Press(p, _seats.IsSolo, _combat.Stats, _combat, pos);
         }

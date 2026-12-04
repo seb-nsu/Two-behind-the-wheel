@@ -49,6 +49,10 @@ public partial class HookSystem : Node3D
     /// <summary>Explosion zum Anzeigen: Mitte und Radius.</summary>
     public event Action<Vector3, float>? Exploded;
     public event Action<string>? Message;
+    /// <summary>Ein geschleudertes Fass ist gelandet und explodiert (Hof-Schalter, Aufgabe 3.12).</summary>
+    public event Action<Vector3>? BarrelLanded;
+    /// <summary>Optional: Flugobjekt trifft hier etwas und landet sofort (z. B. der Hof-Schalter).</summary>
+    public Func<Vector3, bool>? FlyingHit { get; set; }
 
     public HookController Controller => _hook;
     public int Vacuums { get; private set; }
@@ -250,13 +254,15 @@ public partial class HookSystem : Node3D
         _flying.Rotation += new Vector3(8f, 3f, 0f) * dt;
         Vector3 p = _flying.GlobalPosition;
         bool hitEnemy = _combat.NearestEnemy(new CVec2(p.X, p.Z), 1.2f) >= 0 && p.Y < 2.5f;
-        if (!hitEnemy && p.Y > 0.4f && _flyTime < 2f) return;
+        bool hitThing = FlyingHit?.Invoke(p) ?? false;
+        if (!hitEnemy && !hitThing && p.Y > 0.4f && _flyTime < 2f) return;
 
         if (_flyingKind == HeldKind.Barrel)
         {
             float br = 4.5f * BlastScale;
             _combat.Explode(new CVec2(p.X, p.Z), br, 40f, 16f);
             Exploded?.Invoke(p, br);
+            BarrelLanded?.Invoke(p);
         }
         else
         {

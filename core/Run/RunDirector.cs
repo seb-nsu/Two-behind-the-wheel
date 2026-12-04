@@ -45,6 +45,8 @@ public sealed class RunDirector
     public int Delivered { get; private set; }
     /// <summary>Trinkgeld-Scheine (Meta-Währung; im Prototyp nur gezählt).</summary>
     public int Tips { get; set; }
+    /// <summary>Onboarding im Hof vor der Runde (Aufgabe 3.12). Solange es läuft, steht die Uhr.</summary>
+    public Courtyard Hof { get; } = new();
 
     public float TimeLeft => Math.Max(0f, RunLength - Time);
     /// <summary>Etappe 1–3, 4 = Final-Sprint.</summary>
@@ -66,7 +68,7 @@ public sealed class RunDirector
 
     public void Tick(float dt, Vector2 vehiclePos, DeterministicRandom rng, float arenaHalf)
     {
-        if (Finished || dt <= 0f) return;
+        if (Finished || dt <= 0f || Hof.Active) return;
         int stageBefore = Stage;
         Time += dt;
 
@@ -146,6 +148,7 @@ public sealed class RunDirector
         w.Half(HoldProgress);
         w.Byte((byte)((InsideZone ? 1 : 0) | (SwappedThisStop ? 2 : 0) | (Finished ? 4 : 0) | Delivered << 4));
         w.UShort((ushort)Tips);
+        w.Byte(Hof.Flags);
     }
 
     public void Read(ref Net.ByteReader r)
@@ -162,5 +165,6 @@ public sealed class RunDirector
         Finished = (f & 4) != 0;
         Delivered = f >> 4;
         Tips = r.UShort();
+        Hof.LoadFlags(r.Byte());
     }
 }

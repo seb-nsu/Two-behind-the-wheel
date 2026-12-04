@@ -38,6 +38,7 @@ public partial class Main : Node3D
 
     private bool _smokeTest;
     private SmokeScript? _smoke;
+    private HofScript? _hofScript;
     private bool _benchmark;
     private Benchmark? _bench;
     private NetSmoke? _netSmoke;
@@ -49,6 +50,7 @@ public partial class Main : Node3D
     private KoopCameraRig _rig = null!;
     private PrototypeHud _hud = null!;
     private Ps1Look _ps1 = null!;
+    private CourtyardBuilder _hofView = null!;
     private MeshInstance3D _aimMarker = null!;
     private CombatWorld _combat = null!;
     private CombatRenderer _renderer = null!;
@@ -174,6 +176,12 @@ public partial class Main : Node3D
             Input.JoyConnectionChanged += OnJoyConnectionChanged;
         }
         _netSmoke = NetSmoke.Create(this, args);
+        if (args.Contains("--hof-test"))
+        {
+            _hofScript = new HofScript(this);
+            _devices[0] = InputDevice.Pad(0);
+            _devices[1] = InputDevice.Pad(1);
+        }
         if (_netSmoke != null)
         {
             _devices[0] = InputDevice.Pad(0);
@@ -181,6 +189,13 @@ public partial class Main : Node3D
         }
         if (_mode != SessionMode.Local) { _solo = false; _seats.Set(PeerOne, PeerTwo); }
         if (_mode == SessionMode.Guest) InitGuest();
+
+        // Onboarding im Hof (Aufgabe 3.12). Tests und Benchmark starten direkt in der Arena.
+        _hofView = new CourtyardBuilder { Name = "Hof" };
+        _hofView.Init(_director.Hof);
+        AddChild(_hofView);
+        bool skipHof = _smoke != null || _bench != null || _netSmoke != null || _hofScript != null || args.Contains("--ohne-hof");
+        if (_mode != SessionMode.Guest && !skipHof) StartHof();
 
         if (NetSession.PendingBanner is { } banner)
         {
@@ -202,6 +217,29 @@ public partial class Main : Node3D
     {
         if (_mode == SessionMode.Guest) return;
         _hookSystem.OnBarrelExploded(pos);
+    }
+
+    /// <summary>Runde im Hof beginnen: Fahrzeug vor die Barriere, Uhr steht, keine Gegner.</summary>
+    private void StartHof()
+    {
+        var hof = _director.Hof;
+        hof.Begin();
+        _vehicle.Teleport(new Vector3(Courtyard.StartPos.X, 0.3f, Courtyard.StartPos.Y), 0f, 0f);
+        _rig.Snap();
+        hof.DriftDone += () => _sfx.Play(SfxId.CardLock);
+        hof.SwitchDone += () => _sfx.Play(SfxId.CardLock);
+        hof.GateOpened += () => { _sfx.Play(SfxId.TeamSpirit); _hud.Flash(Loc.T("HOF_GO"), 2.0); };
+        hof.Left += () =>
+        {
+            // Durchs Tor: an den Start der Arena, mit dem Tempo von eben.
+            _vehicle.Teleport(new Vector3(0f, 0.3f, 0f), 0f, Mathf.Max(0f, _vehicle.Model.ForwardSpeed));
+            _rig.Snap();
+            _sfx.Play(SfxId.StopOpen);
+        };
+        _hookSystem.BarrelLanded += p => hof.OnBlast(new System.Numerics.Vector2(p.X, p.Z));
+        // Ein Fass, das am Schalter vorbeifliegt, prallt dort ab und zündet (Mauern bremsen Flugobjekte sonst nicht).
+        _hookSystem.FlyingHit = p => hof.Active && !hof.SwitchHit && p.Y < 4f
+            && new Vector2(p.X - Courtyard.SwitchPos.X, p.Z - Courtyard.SwitchPos.Y).Length() < 2.5f;
     }
 
     /// <summary>Strandpromenade (Aufgabe 3.8): Schirm-Speer, Sonnencreme-Spur, Sandburg-Trinkgeld. Nur der Host rechnet.</summary>
@@ -413,6 +451,8 @@ public partial class Main : Node3D
             WatchState();
             UpdateHud();
             _smoke?.Check(_tick);
+        _hofScript?.Check(_tick);
+            _hofScript?.Check(_tick);
             _netSmoke?.Check(_tick);
             return;
         }
@@ -450,17 +490,28 @@ public partial class Main : Node3D
 
         _vehicle.Simulate(driver, aim, dt, _timeScale);
 
+        // Im Hof steht die Runde: kein Kampf, keine Chefin, nur die drei Hof-Aufgaben.
+        bool inHof = _director.Hof.Active;
+        if (inHof)
+            _director.Hof.Update(new System.Numerics.Vector2(_vehicle.GlobalPosition.X, _vehicle.GlobalPosition.Z), _vehicle.Model.IsDrifting, dt);
+
         _combatWatch.Restart();
         var snap = VehicleSnap(driver.Throttle);
-        _combat.Tick(snap, gunner.AimWorldXZ, gunner.Fire && !_draft.Active, dt, gunner.Special && !_draft.Active, gunner.Flavor && !_draft.Active);
-        if (_combat.VehiclePush != System.Numerics.Vector2.Zero) _vehicle.Shove(_combat.VehiclePush * dt * 6f);
-        _vehicle.Bump(_combat.RamHitsThisTick);
+        if (!inHof)
+        {
+            _combat.Tick(snap, gunner.AimWorldXZ, gunner.Fire && !_draft.Active, dt, gunner.Special && !_draft.Active, gunner.Flavor && !_draft.Active);
+            if (_combat.VehiclePush != System.Numerics.Vector2.Zero) _vehicle.Shove(_combat.VehiclePush * dt * 6f);
+            _vehicle.Bump(_combat.RamHitsThisTick);
+        }
         _hookSystem.Tick(gunner.Hook && !_draft.Active, aim, dt);
         _special.Tick(dt, _combat.Stats, _combat, snap.Pos);
         DrainBlasts();
         _director.Tick(dt, snap.Pos, _runRng, _combat.ArenaHalfExtent);
-        _combat.Report.Seconds += dt;
-        TickChef(dt, driver);
+        if (!inHof)
+        {
+            _combat.Report.Seconds += dt;
+            TickChef(dt, driver);
+        }
         _combatWatch.Stop();
         double ms = _combatWatch.Elapsed.TotalMilliseconds;
         _combatMsAvg = _combatMsAvg * 0.95 + ms * 0.05;
@@ -479,6 +530,7 @@ public partial class Main : Node3D
         WatchState();
         UpdateHud();
         _smoke?.Check(_tick);
+        _hofScript?.Check(_tick);
         _bench?.Check(_tick);
         _netSmoke?.Check(_tick);
     }
@@ -499,6 +551,7 @@ public partial class Main : Node3D
         _prevPackets[1] = _packets[1];
         if (_bench != null) _bench.Fill(_tick, _packets);
         else if (_smoke != null) _smoke.Fill(_tick, _packets);
+        else if (_hofScript != null) _hofScript.Fill(_tick, _packets);
         else if (_netSmoke != null) _packets[0] = _netSmoke.Local(_tick);
         else
         {

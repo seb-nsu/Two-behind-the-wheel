@@ -72,6 +72,11 @@ jobs:
           timeout 300 "$GODOT" --headless --path game -- --smoke-test 2>&1 | tee smoke.log
           grep -q "SMOKE-TEST OK" smoke.log
 
+      - name: Hof-Test (Onboarding durchspielen)
+        run: |
+          timeout 120 "$GODOT" --headless --path game -- --hof-test 2>&1 | tee hof.log
+          grep -q "HOF-TEST OK" hof.log
+
       - name: Netz-Smoke-Test (Host + Gast über ENet, 100 ms simulierte Latenz)
         run: |
           timeout 150 "$GODOT" --headless --path game -- --net-smoke-host --host --port=24690 --net-latency=100 > net-host.log 2>&1 &

@@ -237,6 +237,14 @@ public partial class ArenaBuilder : Node3D
     public static BreakableProp? PropById(int id) =>
         id >= 0 && id < Props.Count && IsInstanceValid(Props[id]) ? Props[id] : null;
 
+    /// <summary>Prop außerhalb der Arena (z. B. im Hof) mit fester Netz-Nummer anmelden. Auf Host und Gast in gleicher Reihenfolge aufrufen.</summary>
+    public static BreakableProp Register(BreakableProp prop)
+    {
+        prop.PropId = Props.Count;
+        Props.Add(prop);
+        return prop;
+    }
+
     private void Place(Node3D node, Vector3 pos)
     {
         AddChild(node);
