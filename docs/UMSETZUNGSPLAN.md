@@ -55,7 +55,22 @@ Vorschlag, gerechnet ab Dezember 2026. Die Feiertage sind als eine Woche Puffer 
 | 6 EA-Start | laufend | Juli 2027 (nach dem Next Fest) | M6: Early Access live | > 85 % positive Reviews in Woche 1? |
 | 7 Version 1.0 | 4–6 Monate nach EA | November 2027 – Januar 2028 | M7: 1.0 live | Inhalt komplett, Reviews stabil? |
 
-**Warum Juli 2027 statt fünf Monate ab heute:** Die Steam Next Fests liegen erfahrungsgemäß im Februar, Juni und Oktober. Februar 2027 ist zu früh für eine Demo, also zielt der Plan auf das Next Fest im Juni 2027 und startet den Early Access danach. Die genauen Fest-Termine und Anmeldefristen stehen im Steamworks-Partnerbereich und müssen dort geprüft werden (**S**, siehe Phase 3).
+**Warum Juli 2027 statt fünf Monate ab heute:** Das Februar-Fest 2027 hat Valve gestrichen, also zielt der Plan auf das Next Fest im Juni 2027 und startet den Early Access danach.
+
+**Feste Termine Steam Next Fest Juni 2027** (Steamworks, geprüft 04.12.2026):
+
+| Datum | Was |
+| :--- | :--- |
+| **25.04.2027, 23:59 PDT** (26.04. morgens in Deutschland) | **Anmeldeschluss.** Marketing-Material aktuell. **Entscheidungstag: Juni- oder Oktober-Fest** |
+| 03.05.2027 | Steam holt Trailer für den offiziellen Fest-Trailer |
+| 10.05.2027 | Demo-Build und Store-Seite zur Prüfung einreichen (für die Presse-Vorschau) |
+| 24.05.2027 | letzte Frist für alle Prüfungen |
+| 03.06.2027 | Presse-Vorschau beginnt |
+| 14.–21.06.2027 | Next Fest |
+
+Bedingungen: öffentliche Store-Seite, öffentliche Demo zum Fest-Start, Spiel erscheint erst nach dem 21.06.2027, **jedes Spiel nur einmal im Next Fest**. Nächstes Fest: Oktober 2027 (Termin offen).
+
+Vorlauf außerhalb unserer Kontrolle: 21 Tage Wartezeit zwischen App-Gebühr und Veröffentlichung, Steuerprüfung bis zu 30 Tage, Store-Seite 7 Werktage vor Wunschtermin zur Prüfung einreichen, „Demnächst“-Seite mindestens 2 Wochen vor dem Start. Details in `docs/RECHERCHE-STEAM.md`.
 
 ```mermaid
 gantt
@@ -83,7 +98,7 @@ gantt
 
 | # | Aufgabe | Wer | Was genau wird benötigt | Ab wann |
 | :--- | :--- | :--- | :--- | :--- |
-| 0.1 | Godot-Projekt anlegen: Ordnerstruktur (`game/`, `tools/`, `sim/`, `docs/`), `.csproj`, `.gitignore`, `.gitattributes` mit Git LFS für Binärdateien | **C** | – | sofort |
+| 0.1 | Godot-Projekt anlegen: Ordnerstruktur (`game/`, `tools/` mit `tools/Simulation`, `docs/`), `.csproj`, `.gitignore`, `.gitattributes` mit Git LFS für Binärdateien | **C** | – | sofort |
 | 0.2 | Godot 4.7.2 .NET (aktuelle stabile Version, festgelegt in Phase 0) und .NET 8 SDK lokal installieren | **S + E** | Download godotengine.org (Variante „.NET“), .NET 8 SDK von Microsoft | sofort |
 | 0.3 | Godot .NET + .NET SDK im Cloud-Container verfügbar machen (Setup-Skript der Umgebung), damit Claude kompilieren und headless testen kann | **C + S** | Claude schreibt das Setup-Skript; Sebastian trägt es in den Umgebungs-Einstellungen ein und erlaubt Netzwerkzugriff auf die Download-Quellen | sofort |
 | 0.4 | GitHub Actions: Build (Windows + Linux), Unit-Tests, headless Smoke-Test; Build-Artefakte zum Herunterladen | **C** | GitHub Actions im Repo aktiviert (**S**, ein Klick) | nach 0.1 |
@@ -340,7 +355,7 @@ Sortiert nach dem Zeitpunkt, ab dem es gebraucht wird. Kosten sind Richtwerte (S
 | **Blockbench + MCP-Plugin** | 3D-Blockout durch Claude, Feinschliff durch Sebastian | C über Remote Control auf Sebastians Rechner; S für Feinschliff | frei | Phase 3 (Test schon in Phase 1) |
 | **Aseprite (inkl. CLI)** | Texturen, Effekte, UI | S (Pixel-Art), C (Batch-Export) | ca. 20 $ einmalig | Phase 3 |
 | **FFmpeg** | Funkfilter, Replay-Export | C | frei (Lizenz LGPL beachten, wenn mit dem Spiel ausgeliefert) | Phase 2–3 |
-| **Musik** (Komponist oder Lizenz) | Soundtrack, Streamer-Modus | S | je nach Vertrag, offen | Auswahl Phase 3, Lieferung bis Phase 4 |
+| **Musik** (lokal mit ACE-Step, entschieden 04.12.2026; KI-Offenlegung bei Steam) | Soundtrack, Streamer-Modus | S | je nach Vertrag, offen | Auswahl Phase 3, Lieferung bis Phase 4 |
 | **Sprecherin der Chefin** (oder selbst) | Funksprüche | S (Entscheidung 17.2/4) | je nach Umfang und Plattform | Entscheidung Phase 3 Woche 1 |
 | **Capsule-Künstler** (optional) | Steam-Grafiken | S | je nach Auftrag | Phase 3 |
 | **Domain + Hosting** (oder GitHub Pages) | Presskit, Impressum | S | Domain ca. 10–20 €/Jahr | Phase 3 |
@@ -400,6 +415,9 @@ Aus GDD Kapitel 17.2, jeweils mit dem spätesten sinnvollen Zeitpunkt.
 | 6 | Abschlussboss im EA (eigener Boss pro Biom oder Varianten) | Phase 5 Woche 1 | bestimmt den Aufwand der EA-Inhaltsphase | Aufwandsschätzung beider Varianten |
 | 7 | Zeitpunkt Fahrschulwagen | Phase 5 | Freischalt-Bedingung und Balancing | Vorschlag mit Werten |
 | 8 | Preis der Erweiterungen | vor 1.0 | erst relevant nach 1.0 | Vergleich ähnlicher Indie-DLCs |
+| 9 | Schützen-Aufgaben der übrigen Fahrzeuge (GDD 17.2 Punkt 8) | beim Bau von Fahrzeug 2 | nur für Fahrzeug 2 entscheiden, Rest beim jeweiligen Bau | Vorschläge in GDD 4.2 |
+| 10 | Zeitpunkt der Zusatzmodi Zombiemeister und Duell (GDD 17.2 Punkt 9) | vor Phase 5 | Review-Empfehlung: nach 1.0 | Aufwandsschätzung |
+| 11 | **Juni- oder Oktober-Fest** | **25.04.2027** | Anmeldeschluss, nur eine Teilnahme pro Spiel | Entscheidungsvorlage bis ca. 15.04. |
 
 Neue Entscheidungen werden in GDD 17.1 eingetragen und dieser Plan angepasst.
 

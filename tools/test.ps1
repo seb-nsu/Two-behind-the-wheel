@@ -45,7 +45,7 @@ if ($what -eq 'alle' -or $what -eq 'godot') {
     $env:GODOT_BIN = $godot
     Write-Host ">> Godot-Tests mit $godot"
     $game = Join-Path $root 'game'
-    # Ohne Import kennt Godot die Addon-Klassen (Phantom Camera) bei einem frischen Klon noch nicht
+    # Ohne Import kennt Godot die Addon-Klassen bei einem frischen Klon noch nicht
     # Windows PowerShell 5.1 macht aus stderr-Zeilen einer .exe bei 2>&1 Fehler, die mit 'Stop' das Skript beenden
     if (-not (Test-Path (Join-Path $game '.godot'))) {
         $vorher = $ErrorActionPreference

@@ -14,6 +14,20 @@ public class CombatTests
         new(pos, 0f, Vector2.Zero, 2.2f, false, false, false, 0f);
 
     [Fact]
+    public void Gegner_Kennung_laeuft_ueber_ohne_null()
+    {
+        var field = new EnemyField();
+        var deaths = new List<EnemyDeath>();
+        for (int i = 0; i < 70_000; i++)
+        {
+            Assert.True(field.Spawn(Vector2.Zero));
+            Assert.NotEqual(0, field[0].Id);
+            field[0].Hp = 0f;
+            field.RemoveDead(deaths);
+        }
+    }
+
+    [Fact]
     public void Gitter_findet_alle_Nachbarn_und_keine_Duplikate()
     {
         var grid = new SpatialHashGrid(1000, 4f, 64); // kleine Tabelle erzwingt Bucket-Kollisionen

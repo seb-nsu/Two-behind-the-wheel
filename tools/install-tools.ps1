@@ -6,7 +6,7 @@
 # Derzeit: gltfpack (meshoptimizer) zum Verkleinern von Meshy-/Blockbench-Exporten. Liegt die passende Version
 # schon in der Spiele-Basis ($env:SPIELE_BASIS, Standard E:\Claude\Spiele-Basis, unter werkzeuge\cli\), wird sie
 # von dort kopiert statt heruntergeladen.
-# Phantom Camera liegt fertig unter game\addons\, gdUnit4Net kommt per NuGet beim Build.
+# godot-ai liegt fertig unter game\addons\, gdUnit4Net kommt per NuGet beim Build.
 $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'   # sonst ist Invoke-WebRequest in PowerShell 5.1 sehr langsam
 

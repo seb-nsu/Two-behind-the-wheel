@@ -72,6 +72,13 @@ public sealed class EnemyField
 
     private ushort _nextId;
 
+    /// <summary>Nächste Kennung. Läuft nach 65.535 Spawns über und überspringt dabei 0 (= „kein Gegner“).</summary>
+    private ushort NextId()
+    {
+        if (++_nextId == 0) _nextId = 1;
+        return _nextId;
+    }
+
     public bool Spawn(Vector2 pos, bool elite = false, IceFlavor cap = IceFlavor.None)
     {
         if (Count >= Capacity) return false;
@@ -84,7 +91,7 @@ public sealed class EnemyField
             Radius = elite ? 0.8f : 0.45f,
             Speed = elite ? 2.6f : 3.6f,
             Elite = elite,
-            Id = ++_nextId,
+            Id = NextId(),
         };
         return true;
     }

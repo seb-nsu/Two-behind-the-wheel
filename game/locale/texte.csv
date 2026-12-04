@@ -188,3 +188,9 @@ HOF_SIGN_DRIFT,"DRIFTEN!\nA/LB · Leertaste","DRIFT!\nA/LB · Space"
 HOF_SIGN_SWITCH,"FASS DRAUF!\nRB · rechte Maustaste","BARREL ON IT!\nRB · right mouse"
 HOF_SIGN_HORN,"ZUSAMMEN HUPEN!\nX · H","HONK TOGETHER!\nX · H"
 HOF_GO,"Tor auf! Ab in die Strandpromenade!","Gate open! Off to the beach promenade!"
+SWAP_DECLINED,Tausch abgelehnt (keine Bestätigung),Swap declined (not confirmed)
+DRIFT_TURBO,DRIFT-TURBO!,DRIFT TURBO!
+ROLE_DRIVER,Fahrer,driver
+ROLE_GUNNER,Schütze,gunner
+SWAP_REQUEST,Spieler {0} will tauschen. {1}: Tausch-Taste!,Player {0} wants to swap. {1}: press swap!
+SWAP_DONE,Rollentausch! Jetzt fährt Spieler {0},Role swap! Player {0} drives now

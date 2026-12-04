@@ -23,7 +23,7 @@ if [ "$what" = "alle" ] || [ "$what" = "godot" ]; then
   fi
   export GODOT_BIN
   echo ">> Godot-Tests mit $GODOT_BIN"
-  # Ohne Import kennt Godot die Addon-Klassen (Phantom Camera) bei einem frischen Klon noch nicht
+  # Ohne Import kennt Godot die Addon-Klassen bei einem frischen Klon noch nicht
   [ -d "$root/game/.godot" ] || "$GODOT_BIN" --headless --path "$root/game" --import >/dev/null 2>&1 || true
   dotnet build "$root/game/ZweiAmSteuer.csproj" -c Debug
   dotnet test "$root/game/ZweiAmSteuer.csproj" --no-build --settings "$root/game/.runsettings"

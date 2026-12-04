@@ -38,7 +38,8 @@ public static class Program
 
         string report = Report.Build(results, scenarios, runs, god);
         Console.WriteLine(report);
-        string outDir = Path.Combine(root, "tools/Simulation/out");
+        // --out=ORDNER: z. B. für CI-Artefakte. Ohne Angabe der eingecheckte Referenzbericht unter tools/Simulation/out.
+        string outDir = args.FirstOrDefault(a => a.StartsWith("--out="))?[6..] ?? Path.Combine(root, "tools/Simulation/out");
         Directory.CreateDirectory(outDir);
         File.WriteAllText(Path.Combine(outDir, god ? "bericht-unverwundbar.md" : "bericht.md"), report);
         File.WriteAllText(Path.Combine(outDir, god ? "runs-unverwundbar.csv" : "runs.csv"), Report.Csv(results));
@@ -62,7 +63,13 @@ public static class Program
 public enum DriverBot { Smart, Circle, Idle }
 public enum GunnerBot { Smart, Basic, HoldForward, Random, Idle }
 
-public sealed record Scenario(string Name, string Label, DriverBot Driver, GunnerBot Gunner)
+/// <summary>
+/// Solo-Doppelsteuerung (GDD 12): ein Mensch hält beide Sticks. Pad = heutige Belegung (Sorte auf dem Steuerkreuz,
+/// dafür muss der linke Daumen vom Lenk-Stick), AutoFlavor = Vorschlag: Sorte wechselt solo von selbst zur Mütze des Ziels.
+/// </summary>
+public enum SoloMode { None, Pad, AutoFlavor }
+
+public sealed record Scenario(string Name, string Label, DriverBot Driver, GunnerBot Gunner, SoloMode Solo = SoloMode.None)
 {
     public static readonly Scenario[] All =
     {
@@ -73,6 +80,9 @@ public sealed record Scenario(string Name, string Label, DriverBot Driver, Gunne
         new("nur-fahrer", "Schütze tut nichts", DriverBot.Smart, GunnerBot.Idle),
         new("fahrer-kreis", "Fahrer fährt nur Kreise", DriverBot.Circle, GunnerBot.Smart),
         new("nur-schuetze", "Fahrer tut nichts", DriverBot.Idle, GunnerBot.Smart),
+        new("solo", "Solo-Doppelsteuerung (heutige Belegung)", DriverBot.Smart, GunnerBot.Smart, SoloMode.Pad),
+        new("solo-ohne-sorten", "Solo, ignoriert Sorten und Kunden", DriverBot.Smart, GunnerBot.Basic, SoloMode.Pad),
+        new("solo-auto-sorte", "Solo mit automatischer Sorte (Vorschlag)", DriverBot.Smart, GunnerBot.Smart, SoloMode.AutoFlavor),
     };
 }
 
@@ -275,6 +285,13 @@ public sealed class Run
             DriverBot.Circle => new DriverControls(0.6f, 1f, 0f, false, false),
             _ => SmartDriver(),
         };
+        if (_sc.Solo != SoloMode.None)
+        {
+            // Auto-Gas: Solo gibt es nur Bremse (LT), kein dosiertes Gas.
+            c = c with { Throttle = c.Brake > 0.05f ? 0f : 1f };
+            // Linker Daumen auf dem Steuerkreuz (Sortenwechsel): kein Lenken in dieser Zeit.
+            if (_thumbOff > 0f) { _thumbOff -= Dt; c = c with { Steer = 0f }; }
+        }
         int bucket = (int)MathF.Round(c.Steer * 2f);
         int pedal = c.Brake > 0.05f ? -1 : c.Throttle > 0.05f ? 1 : 0;
         if (bucket != _lastSteerBucket) _r.DriverActions++;
@@ -416,6 +433,7 @@ public sealed class Run
                 (aim, fire, mortar, flavor) = SmartGunner(_sc.Gunner == GunnerBot.Smart);
                 break;
         }
+        if (_sc.Solo != SoloMode.None) (aim, flavor) = SoloLimits(aim, flavor);
 
         if (NearestEnemy(GunRange) >= 0) _r.TargetTime += Dt;
         Vector2 rel = aim - _pos;
@@ -432,6 +450,51 @@ public sealed class Run
     }
 
     private bool _lastFlavorBtn;
+
+    // Solo: geteilte Aufmerksamkeit. Annahmen (nicht gemessen, siehe docs/SOLO-PRUEFUNG.md):
+    // der rechte Stick dreht höchstens 300 °/s, ein neues Ziel wird erst nach 0,35 s angenommen,
+    // ein Druck aufs Steuerkreuz nimmt den linken Daumen 0,3 s vom Lenk-Stick.
+    private const float SoloAimTurnRate = 300f * MathF.PI / 180f;
+    private const float SoloRetargetDelay = 0.35f;
+    private const float SoloThumbOffSeconds = 0.3f;
+    private float _thumbOff, _soloAimAngle, _soloRetarget;
+    private Vector2 _soloAimTarget;
+
+    private (Vector2 aim, bool flavor) SoloLimits(Vector2 aim, bool flavor)
+    {
+        // Neues Ziel erst nach Reaktionszeit übernehmen.
+        _soloRetarget -= Dt;
+        if (Vector2.Distance(aim, _soloAimTarget) > 4f)
+        {
+            if (_soloRetarget <= 0f) { _soloAimTarget = aim; _soloRetarget = SoloRetargetDelay; }
+        }
+        else _soloAimTarget = aim;
+        Vector2 rel = _soloAimTarget - _pos;
+        float want = MathF.Atan2(rel.Y, rel.X);
+        float diff = FiringArc.Wrap(want - _soloAimAngle);
+        float step = SoloAimTurnRate * Dt;
+        _soloAimAngle = FiringArc.Wrap(_soloAimAngle + Math.Clamp(diff, -step, step));
+        float len = MathF.Max(rel.Length(), 4f);
+        aim = _pos + new Vector2(MathF.Cos(_soloAimAngle), MathF.Sin(_soloAimAngle)) * len;
+
+        if (_sc.Solo == SoloMode.AutoFlavor)
+        {
+            // Regel-Vorschlag: Solo stellt sich die Sorte selbst auf die Mütze des Ziels oder den Kundenwunsch ein.
+            if (flavor) _combat.Flavor = WantedFlavor();
+            return (aim, false);
+        }
+        if (flavor && !_lastFlavorBtn) _thumbOff = SoloThumbOffSeconds;
+        return (aim, flavor);
+    }
+
+    private IceFlavor WantedFlavor()
+    {
+        foreach (var c in _combat.Customers.Items)
+            if (c.State == CustomerState.Waiting && Vector2.Distance(c.Pos, _pos) <= GunRange - 1f) return c.Wants;
+        var en = _combat.Enemies;
+        for (int i = 0; i < en.Count; i++) if (en[i].Id == _aimTargetId && en[i].Cap != IceFlavor.None) return en[i].Cap;
+        return _combat.Flavor;
+    }
 
     /// <summary>Zielt auf die nächste Bedrohung, bevorzugt Boss-Rücken und Elite; Mörser auf den dichtesten Pulk.</summary>
     private (Vector2 aim, bool fire, bool mortar, bool flavor) SmartGunner(bool useFlavors)

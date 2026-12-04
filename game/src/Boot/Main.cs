@@ -152,9 +152,9 @@ public partial class Main : Node3D
         AddChild(_aimMarker);
 
         _vehicle.RoofJump.Landed += OnRoofJumpLanded;
-        _vehicle.RoofJump.RequestExpired += () => _hud.Flash("Tausch abgelehnt (keine Bestätigung)", 1.0);
+        _vehicle.RoofJump.RequestExpired += () => _hud.Flash(Loc.T("SWAP_DECLINED"), 1.0);
         _vehicle.Shockwave += OnShockwave;
-        _bus.DriftEnded += t => { if (t >= _vehicle.Model.Tuning.DriftChargeTime) _hud.Flash("DRIFT-TURBO!", 1.0); };
+        _bus.DriftEnded += t => { if (t >= _vehicle.Model.Tuning.DriftChargeTime) _hud.Flash(Loc.T("DRIFT_TURBO"), 1.0); };
 
         if (_benchmark)
         {
@@ -451,7 +451,6 @@ public partial class Main : Node3D
             WatchState();
             UpdateHud();
             _smoke?.Check(_tick);
-        _hofScript?.Check(_tick);
             _hofScript?.Check(_tick);
             _netSmoke?.Check(_tick);
             return;
@@ -579,8 +578,8 @@ public partial class Main : Node3D
             if (!_vehicle.RoofJump.Press(role, _seats.IsSolo)) continue;
             if (before == RoofJumpState.Ready && _vehicle.RoofJump.State == RoofJumpState.Requested)
             {
-                string partner = role == SeatRole.Driver ? "Schütze" : "Fahrer";
-                _hud.Flash($"Spieler {peer} will tauschen – {partner}: Tausch-Taste!", RoofJumpController.RequestWindow);
+                string partner = Loc.T(role == SeatRole.Driver ? "ROLE_GUNNER" : "ROLE_DRIVER");
+                _hud.Flash(Loc.F("SWAP_REQUEST", peer, partner), RoofJumpController.RequestWindow);
             }
         }
     }

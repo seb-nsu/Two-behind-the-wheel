@@ -138,7 +138,7 @@ Sebastians Test und die Bot-Simulation (Aufgabe 3.16) zeigten: Gutes Zielen zäh
 | **Bestellungen durch die Klappe** | Kunden stehen verteilt in der Arena und wollen eine bestimmte Sorte (Geduldsbalken 25 s). Richtige Sorte zugeworfen: Trinkgeld, 12 XP, 8 % Tank. Falsche Sorte kostet 8 s Geduld. | zwingt zur Absprache mit dem Fahrer („bring mich zum Kunden“), verhindert Stehenbleiben |
 | **Überhitzung mit aktivem Nachladen** | Dauerfeuer überhitzt nach etwa 4 s. Im grünen Bereich abdrücken kühlt sofort und gibt 4 s +30 % Schaden, daneben klemmt der Werfer. | Rhythmus statt Taste halten |
 
-Bot-Test mit den neuen Aufgaben (16 Runden): Ein Schütze, der Sorten und Kunden nutzt, schafft 1.521 Kills und bedient 12,6 Kunden pro Runde. Ein gut zielender Schütze ohne Sorten und Kunden schafft 989 Kills und verpasst fast alle Kunden.
+Bot-Test mit den neuen Aufgaben (16 Runden): Ein Schütze, der Sorten und Kunden nutzt, schafft 1.955 Kills und bedient 14,2 Kunden pro Runde. Ein gut zielender Schütze ohne Sorten und Kunden schafft 738 Kills und verpasst fast alle Kunden (Stand `tools/Simulation/out/bericht.md`). Solo-Doppelsteuerung siehe `docs/SOLO-PRUEFUNG.md`.
 
 ### 4.2 Schützen-Aufgabe je Fahrzeug (Vorschlag)
 
@@ -504,7 +504,7 @@ Im fertigen Spiel läuft keine KI. KI beschleunigt nur die Entwicklung.
 
 ### 15.1 Engine, Rendering, Performance
 
-- **Engine:** Godot 4.3+ mit C# (.NET 8). (Die Frage „Godot oder Unity“ aus dem Konzept ist damit entschieden.)
+- **Engine:** Godot 4.7.2 mit C# (.NET 8; Umstieg auf Godot 4.8 und .NET 10 geplant, sobald 4.8 stabil ist). (Die Frage „Godot oder Unity“ aus dem Konzept ist damit entschieden.)
 - **Simulation:** strikter Fixed Timestep mit 60 Hz für Physik, Trefferabfragen und Netcode-Ticks.
 - **Ziel:** 60 FPS auf dem Steam Deck.
 - **PS1-Render-Pipeline:** interne Auflösung 960 × 540 mit Nearest-Upscaling, abschaltbarer Vertex-Snapping- und Affine-Texture-Shader, Dither-Transparenz für verdeckende Objekte, max. 25.000 Dreiecke pro Frame.
@@ -517,7 +517,7 @@ Im fertigen Spiel läuft keine KI. KI beschleunigt nur die Entwicklung.
 - **Host-autoritativ:** Der Host berechnet Physik und Simulation. Weil beide im selben Fahrzeug sitzen, gibt es nur ein Spieler-Physikobjekt.
 - **Rollen-Entkopplung:** Clients senden neutrale `PlayerInputPacket`s (`StickLeft`, `AimWorldXZ`, `ButtonsBitmask`). Der Host ordnet `Peer_1`/`Peer_2` dynamisch `DriverSlot` bzw. `GunnerSlot` zu.
 - **Gegen Latenz:** Client-Side Prediction der Fahrzeugbewegung beim Gast (30-Hz-Snapshots vom Host) und 150 ms Rewind-Toleranz für Greifhaken und Schüsse.
-- **Reconnect:** Der komplette Run-State passt in unter 15 KB.
+- **Reconnect (geplant, noch nicht gebaut):** Der komplette Run-State passt in unter 15 KB. Heute endet die Runde bei Verbindungsabbruch.
 - **Unterstützt:** Couch-Koop, Online-Koop, Remote Play Together, Friend's Pass.
 
 ### 15.3 System-Architektur und Telemetrie
@@ -526,11 +526,11 @@ Im fertigen Spiel läuft keine KI. KI beschleunigt nur die Entwicklung.
 - **Gameplay Event Bus:** zentrale C#-Events, z. B. `OnDriftStarted`, `OnEnemyRammed`, `OnPropHooked`, `OnRoleSwapped`, `OnDeliveryCompleted`.
 - **Daten:** Waffen, Evolutionen, Karten, Gegner-Archetypen und Biom-Tabellen als Godot-`Resource` (`.tres`).
 - **Blame-Tracker:** zählt Missgeschicke im Hintergrund, speist Chefin-Funksprüche und Duo-Statistik.
-- **Replay-Puffer:** Ringpuffer der letzten 900 Frames (ca. 120 MB RAM), Export als 1080 × 1920 MP4.
+- **Replay-Puffer (Kürzung empfohlen, Review 12/2026: Steam-Aufzeichnung reicht):** Ringpuffer der letzten 900 Frames (ca. 120 MB RAM), Export als 1080 × 1920 MP4.
 
 ### 15.4 Balancing und QA
 
-- Start per `--headless --simulate=5000`: zwei deterministische Testbots (*Ramm-Fahrer* und *Artillerie-Fahrer*) spielen 5.000 Runs in wenigen Minuten und schreiben eine Telemetrie-CSV (Winrate, Treibstoff-Notstände, DPS pro Waffe/Karte).
+- Umgesetzt als `tools/Simulation` (`dotnet run -c Release -- --runs=16`, `--unverwundbar` für Minute 7 bis 15, `--only=…`, `--out=…`), läuft in CI mit. Ursprüngliche Planung: `--headless --simulate=5000`: zwei deterministische Testbots (*Ramm-Fahrer* und *Artillerie-Fahrer*) spielen 5.000 Runs in wenigen Minuten und schreiben eine Telemetrie-CSV (Winrate, Treibstoff-Notstände, DPS pro Waffe/Karte).
 - Der Mensch entscheidet, welche Builds stark sein sollen.
 
 ### 15.5 Produktions-Pipeline (solo, KI-gestützt)
@@ -624,7 +624,7 @@ Die Schwellen sind eigene Zielwerte, keine Branchenstandards.
 | Solo-Doppelsteuerung | Auto-Gas, Belegung wie in 12 | 12 |
 | Kamera-Umschalter | Prototyp: `F1`; fertiges Spiel: Option in den Einstellungen | 5.5 |
 | Schussfelder (03.12.2026) | Fahrzeug-Eigenschaft statt Schwierigkeitsgrad; Eiswagen rundum mit Klappen-Bonus; „Nur aus der Klappe“ als späterer Herausforderungs-Modifikator | 9 |
-| Engine | Godot 4.3+ mit C# | 15.1 |
+| Engine | Godot 4.7.2 mit C# (Version in `.godot-version`) | 15.1 |
 | Schützen-Aufgaben (04.12.2026) | Eissorten gegen farbige Mützen und Bestellungen durch die Klappe; Überhitzung mit aktivem Nachladen bleibt | 4.1 |
 | Stehenbleiben und Automatik-Waffen (04.12.2026) | Waffelräder drehen nur bei Fahrt voll, Streusel nur beim Driften, Lautsprecher beim Drift-Turbo, Feuer nur in Fahrt | 4 |
 | Weitere Fahrzeuge (04.12.2026) | jedes Fahrzeug bekommt eine eigene Schützen-Nebenaufgabe (Vorschläge in 4.2) | 4.2 |

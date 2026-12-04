@@ -5,7 +5,7 @@
 #   bash tools/install-tools.sh
 #
 # Derzeit: gltfpack (meshoptimizer) zum Verkleinern von Meshy-/Blockbench-Exporten.
-# Phantom Camera liegt fertig unter game/addons/, gdUnit4Net kommt per NuGet beim Build.
+# godot-ai liegt fertig unter game/addons/, gdUnit4Net kommt per NuGet beim Build.
 set -euo pipefail
 
 GLTFPACK_VERSION="${GLTFPACK_VERSION:-1.3}"
