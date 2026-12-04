@@ -105,7 +105,7 @@ Zwei Aushilfen eines Lieferdienstes müssen ihre Ware durch eine Ferienregion br
 
 **Look:** Low-Poly im Stil der PlayStation 1 mit kräftigen Farben und gut lesbaren Silhouetten: günstig zu produzieren und auf schwacher Hardware lauffähig. Gemeinsame 32-Farben-Master-Palette, Texturen in 64×64 bzw. 128×128 px. Der finale Feinschliff aller Modelle ist Handarbeit, damit der Stil eigen bleibt (zur Rolle von KI im Blockout siehe 15.5).
 
-**Sound:** Surf-Rock und Schlager-Parodien, die mit der Gefahr lauter werden. Hupen, Bimmeln und das Funkgerät der Chefin (Walkie-Talkie-Filter). Retro-SFX werden synthetisch erzeugt.
+**Sound:** Surf-Rock und Schlager-Parodien, die mit der Gefahr lauter werden. Hupen, Bimmeln und das Funkgerät der Chefin (Walkie-Talkie-Filter). Retro-SFX werden synthetisch erzeugt. Trackliste, Stilrahmen pro Biom und ACE-Step-Prompts: [MUSIKLISTE.md](MUSIKLISTE.md).
 
 ---
 
@@ -495,7 +495,7 @@ Das Projekt bleibt eine Solo-Produktion mit Claude Code als Werkzeug. Extern kom
 | 3D-Modelle | Blockbench mit MCP-Brücke: Claude baut Blockout, gruppiert Teile (`chassis`, `wheel_fl`, `turret_mount`), prüft per Screenshot, exportiert `.glb` nach Godot. Dazu eigene Blockbench-Export-Plugins und Skripte auf `.bbmodel`-JSON | finaler Feinschliff jedes Fahrzeugs und Gegners von Hand in Blockbench |
 | Texturen, Billboards, UI | Aseprite CLI, Batch-Export (`aseprite -b … --sheet atlas.png --data atlas.json`); Effekte als 4–6-Frame-Loops über `AnimatedSprite3D` (Y-Billboard) | Palette und Pixel-Art |
 | Animation | keine Keyframes; prozedural per C#-Federphysik und Vertex-Shader | Gefühl und Timing |
-| Audio | Retro-SFX per Python-Skript; Chefin-Sprachaufnahmen per FFmpeg-Batch durch Walkie-Talkie-Filter | Musik, Sprecher (Menschen) |
+| Audio | Retro-SFX per Python-Skript; Chefin-Sprachaufnahmen per FFmpeg-Batch durch Walkie-Talkie-Filter; Musik-Entwürfe lokal mit ACE-Step 1.5 (Plan: [MUSIKLISTE.md](MUSIKLISTE.md)) | Musik-Auswahl, Schnitt, Bimmel-Motiv, Sprecher (Menschen); ob ACE-Step-Musik final ins Spiel geht, ist offen (17.2) |
 | Texte und Lokalisierung | KI-Entwürfe für Karten, Funksprüche und Übersetzungen; Godot-`.csv` mit automatischem UI-Überlauf-Check | finale Texte selbst, Prüfung durch Muttersprachler |
 | Prototyp-Grafik | Platzhalter in frühen Tests | werden vor jeder veröffentlichten Version entfernt |
 
@@ -589,6 +589,7 @@ Die Mechanik-Punkte hat Claude empfohlen, Sebastian hat sie am selben Tag bestä
 5. **Eigenveröffentlichung oder Publisher?** Weiterhin offen (CloverPit hatte einen).
 6. **Konkurrenz anspielen:** RIGMAROLE und Co-Drive Chaos vor Produktionsstart anspielen.
 7. **Abschlussboss im Early Access:** Pro Biom einen eigenen Boss für Minute 14 bauen oder eine stärkere Variante der vorhandenen Bosse nutzen (siehe 10.3).
+8. **Musik aus ACE-Step 1.5 und Steam-Hinweis (04.12.2026):** Laut Steam-Formular (Stand Januar 2026) ist KI-erzeugter Sound, der mit dem Spiel ausgeliefert wird, offenzulegen. ACE-Step-Musik im Spiel oder Trailer bedeutet also einen KI-Hinweis auf der Store-Seite. Optionen: offenlegen, nur als Entwurf nutzen und von Menschen einspielen lassen, oder Mischform (siehe [MUSIKLISTE.md, Kapitel 2](MUSIKLISTE.md#2-rechtliches-lizenz-und-steam-offenlegung)).
 
 ---
 
