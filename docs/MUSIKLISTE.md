@@ -98,7 +98,7 @@ GDD 3 verlangt Musik, die „mit der Gefahr lauter wird“. Jedes Biom bekommt d
 
 ### 3.4 Ablage und Nachweis
 
-- Rohdateien (FLAC) und Projektdateien nicht ins Spiel-Repo, sondern in einen Ordner auf Sebastians Rechner, z. B. `E:\Claude\Two-behind-the-wheel-audio\`.
+- Rohdateien (FLAC) und Projektdateien nicht ins Spiel-Repo, sondern in einen Ordner auf Sebastians Rechner, `E:\Claude\Spiele-Basis\assets\two\quelle\` (Ausgaben von ACE-Step nach `assets\two\generiert\`).
 - Pro Track eine Zeile in `musik_log.csv`: Track-ID, Modell, Seed, Caption, BPM, Tonart, Datum, gewählte Variante, Bearbeitungsschritte. Das dient als Herkunftsnachweis (Kapitel 2) und macht Neuerzeugung möglich.
 - Ins Repo kommen nur die fertigen OGGs unter `game/audio/music/` mit der Track-ID als Dateiname, z. B. `b1_strand_stufe1.ogg`.
 

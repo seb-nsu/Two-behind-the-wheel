@@ -1,9 +1,11 @@
 # Godot
 .godot/
+/android/
 *.translation
 export_credentials.cfg
 
 # .NET
+.mono/
 bin/
 obj/
 *.user
@@ -13,14 +15,20 @@ TestResults/
 
 # Builds
 build/
+/exporte/
 
 # Steam-Zugangsdaten und lokale Secrets nie einchecken
 steam_appid.txt
 *.vdf.local
 .env
 
-# Testexporte aus Blockbench/MCP
+# Testexporte aus Blockbench/MCP (Quell- und Testdateien gehören nach Spiele-Basis\assets\two\)
 game/assets/test/
 
 # Native Steam-Bibliotheken: lädt der Build automatisch (siehe game/ZweiAmSteuer.csproj)
 game/native/
+
+# Betriebssystem
+.DS_Store
+Thumbs.db
+desktop.ini
