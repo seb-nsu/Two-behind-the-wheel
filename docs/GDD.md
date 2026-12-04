@@ -105,7 +105,7 @@ Zwei Aushilfen eines Lieferdienstes müssen ihre Ware durch eine Ferienregion br
 
 **Look:** Low-Poly im Stil der PlayStation 1 mit kräftigen Farben und gut lesbaren Silhouetten: günstig zu produzieren und auf schwacher Hardware lauffähig. Gemeinsame 32-Farben-Master-Palette, Texturen in 64×64 bzw. 128×128 px. Der finale Feinschliff aller Modelle ist Handarbeit, damit der Stil eigen bleibt (zur Rolle von KI im Blockout siehe 15.5).
 
-**Sound:** Surf-Rock und Schlager-Parodien, die mit der Gefahr lauter werden. Hupen, Bimmeln und das Funkgerät der Chefin (Walkie-Talkie-Filter). Retro-SFX werden synthetisch erzeugt.
+**Sound:** Surf-Rock und Schlager-Parodien, die mit der Gefahr lauter werden. Hupen, Bimmeln und das Funkgerät der Chefin (Walkie-Talkie-Filter). Retro-SFX werden synthetisch erzeugt. Trackliste, Stilrahmen pro Biom und ACE-Step-Prompts: [MUSIKLISTE.md](MUSIKLISTE.md).
 
 ---
 
@@ -543,11 +543,11 @@ Das Projekt bleibt eine Solo-Produktion mit Claude Code als Werkzeug. Extern kom
 | 3D-Modelle | Blockbench mit MCP-Brücke: Claude baut Blockout, gruppiert Teile (`chassis`, `wheel_fl`, `turret_mount`), prüft per Screenshot, exportiert `.glb` nach Godot. Dazu eigene Blockbench-Export-Plugins und Skripte auf `.bbmodel`-JSON | finaler Feinschliff jedes Fahrzeugs und Gegners von Hand in Blockbench |
 | Texturen, Billboards, UI | Aseprite CLI, Batch-Export (`aseprite -b … --sheet atlas.png --data atlas.json`); Effekte als 4–6-Frame-Loops über `AnimatedSprite3D` (Y-Billboard) | Palette und Pixel-Art |
 | Animation | keine Keyframes; prozedural per C#-Federphysik und Vertex-Shader | Gefühl und Timing |
-| Audio | Retro-SFX per Python-Skript; Chefin-Sprachaufnahmen per FFmpeg-Batch durch Walkie-Talkie-Filter | Musik, Sprecher (Menschen) |
+| Audio | Retro-SFX per Python-Skript; Chefin-Sprachaufnahmen per FFmpeg-Batch durch Walkie-Talkie-Filter; Musik-Entwürfe lokal mit ACE-Step 1.5 (Plan: [MUSIKLISTE.md](MUSIKLISTE.md)) | Musik-Auswahl, Schnitt, Bimmel-Motiv, Sprecher (Menschen); ACE-Step-Musik geht final ins Spiel und wird offengelegt (17.1) |
 | Texte und Lokalisierung | KI-Entwürfe für Karten, Funksprüche und Übersetzungen; Godot-`.csv` mit automatischem UI-Überlauf-Check | finale Texte selbst, Prüfung durch Muttersprachler |
 | Prototyp-Grafik | Platzhalter in frühen Tests | werden vor jeder veröffentlichten Version entfernt |
 
-**Steam-KI-Offenlegung:** Code-Werkzeuge und Aseprite gelten als reine Entwicklungswerkzeuge. Modelle, die vollständig per KI erzeugt und unverändert übernommen werden, wären kennzeichnungspflichtig. Deshalb wird jedes Modell nach dem KI-Blockout von Hand fertiggestellt, und finale Texte stammen von Menschen. Ziel ist eine Steam-Seite ohne KI-Hinweis (Prüfung siehe 17).
+**Steam-KI-Offenlegung:** Code-Werkzeuge und Aseprite gelten als reine Entwicklungswerkzeuge. Modelle, die vollständig per KI erzeugt und unverändert übernommen werden, wären kennzeichnungspflichtig. Deshalb wird jedes Modell nach dem KI-Blockout von Hand fertiggestellt, und finale Texte stammen von Menschen. Ziel war eine Steam-Seite ohne KI-Hinweis (Prüfung siehe 17). Ausnahme seit 04.12.2026: Die Musik stammt aus ACE-Step 1.5 und wird deshalb offengelegt (17.1).
 
 ---
 
@@ -629,6 +629,7 @@ Die Schwellen sind eigene Zielwerte, keine Branchenstandards.
 | Stehenbleiben und Automatik-Waffen (04.12.2026) | Waffelräder drehen nur bei Fahrt voll, Streusel nur beim Driften, Lautsprecher beim Drift-Turbo, Feuer nur in Fahrt | 4 |
 | Weitere Fahrzeuge (04.12.2026) | jedes Fahrzeug bekommt eine eigene Schützen-Nebenaufgabe (Vorschläge in 4.2) | 4.2 |
 | Zusätzliche Modi (04.12.2026) | Zombiemeister sowie Duell/Wettkampf 1:1 und 2:2 mit Sabotage werden aufgenommen; 1:1 mit Solo-Doppelsteuerung | 12.1 |
+| Musik (04.12.2026) | Musik wird lokal mit ACE-Step 1.5 erzeugt und final verwendet; die KI-Nutzung für Musik wird im Steam-Formular und auf der Store-Seite offengelegt | 3, 15.5, [MUSIKLISTE.md](MUSIKLISTE.md) |
 
 Die Mechanik-Punkte hat Claude empfohlen, Sebastian hat sie am selben Tag bestätigt.
 

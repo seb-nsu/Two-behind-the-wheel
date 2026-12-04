@@ -201,7 +201,7 @@ gantt
 | 3.11 | Lieferstopp final, Ordnungsamt-Inspektor, Zusatzaufträge der Chefin, Blame-Tracker | **C** | – | Woche 3–4 |
 | 3.12 | Diegetisches Onboarding im Hof | **C** | – | Woche 4 |
 | 3.13 | Retro-SFX per Python-Skript, Funkfilter-Kette per FFmpeg | **C** | – | Woche 3 |
-| 3.14 | **Musik** (Surf-Rock, Schlager-Parodie) | **S + E** | selbst komponieren oder Komponist beauftragen bzw. lizenzierte Musik mit Streaming-Freigabe; Vertrag mit Nutzungsrechten für Spiel, Trailer und Streams | Auswahl bis Woche 2, Lieferung bis Ende Phase 4 |
+| 3.14 | **Musik** (Surf-Rock, Schlager-Parodie) | **S** (Erzeugen, Auswahl, Schnitt) + **C** (Godot-Einbindung, Beat-Takt) | Plan mit Trackliste und Prompts: [MUSIKLISTE.md](MUSIKLISTE.md). Lokal mit ACE-Step 1.5 (MIT-Lizenz), final verwendet und im Steam-Formular offengelegt (entschieden 04.12.2026) | Demo-Paket (13 Tracks) bis Ende Phase 4 |
 | 3.15 | Chefin-Funksprüche: Texte entwerfen (**C**), finale Texte (**S**), Aufnahme (**S** oder Sprecherin, offener Punkt 17.2/4) | **C + S + E** | Für Vertical Slice reichen ca. 20 Sätze DE; Mikrofon oder Sprecherin über Casting-Plattform | Entscheidung Woche 1, Aufnahme Woche 4 |
 | 3.16 | Headless-Balancing-Simulation (`--simulate=5000`), Ramm- und Artillerie-Bot, Telemetrie-CSV, Bericht | **C** | – | Woche 4–5 |
 | 3.17 | **Balancing-Entscheidungen** anhand des Berichts | **S** | – | Woche 5 |
