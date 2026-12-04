@@ -111,6 +111,8 @@ public sealed class SteamTransport : INetTransport
 
     public TransportState State { get; private set; } = TransportState.Idle;
     public string Description { get; private set; } = "Steam";
+    /// <summary>Host: der Gast war verbunden und ist weg (Host wartet weiter).</summary>
+    public bool LostPeer { get; set; }
     /// <summary>Für die Anzeige: was gerade passiert (Lobby, Einladung, verbunden mit …).</summary>
     public string Status { get; private set; } = "";
 
@@ -228,8 +230,14 @@ public sealed class SteamTransport : INetTransport
                 if (cb.m_hConn != _conn) break;
                 SteamNetworkingSockets.CloseConnection(cb.m_hConn, 0, "", false);
                 _conn = HSteamNetConnection.Invalid;
-                if (_isHost && _lobby != CSteamID.Nil) SteamMatchmaking.SetLobbyJoinable(_lobby, true);
-                State = TransportState.Disconnected;
+                if (_isHost)
+                {
+                    // Host wartet weiter auf demselben Listen-Socket; der Gast darf zurück in die Lobby (C-15).
+                    if (_lobby != CSteamID.Nil) SteamMatchmaking.SetLobbyJoinable(_lobby, true);
+                    State = TransportState.Connecting;
+                    LostPeer = true;
+                }
+                else State = TransportState.Disconnected;
                 Status = $"Verbindung getrennt ({info.m_eEndReason})";
                 break;
         }

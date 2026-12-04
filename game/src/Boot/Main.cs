@@ -413,7 +413,7 @@ public partial class Main : Node3D
         if (notifyPeer && _mode != SessionMode.Local && NetSession.Transport is { } t)
         {
             t.Send(new[] { (byte)NetMessage.Restart }, reliable: true);
-            if (t is LatencyTransport lt) lt.Flush();
+            if (t is LatencyTransport lt) lt.Flush(all: true);
         }
         GetTree().ReloadCurrentScene();
     }

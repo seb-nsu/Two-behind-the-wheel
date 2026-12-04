@@ -60,6 +60,21 @@ public class NetworkTests
     }
 
     [Fact]
+    public void Puffer_nimmt_nach_Reset_wieder_kleine_Ticks()
+    {
+        var buf = new RemoteInputBuffer();
+        for (uint t = 400; t <= 405; t++) buf.Add(new PlayerInputPacket { Tick = t, Primary = 1f });
+        buf.Next();
+        int before = buf.Buffered;
+        buf.Add(new PlayerInputPacket { Tick = 5 }); // Gast neu gestartet, nur 400 Ticks zurück: ohne Reset verworfen
+        Assert.Equal(before, buf.Buffered);
+        buf.Reset();
+        Assert.Equal(0f, buf.Next().Primary); // keine gehaltene Taste aus der alten Verbindung
+        buf.Add(new PlayerInputPacket { Tick = 5, Primary = 0.5f });
+        Assert.Equal(5u, buf.Next().Tick);
+    }
+
+    [Fact]
     public void Latenz_Transport_verzoegert_und_haelt_Reihenfolge()
     {
         double now = 0;

@@ -86,6 +86,9 @@ HELP_3,F1 Kamera · F2 Solo · F3 Fahrwerte · F4 Geräte · F5 Retro-Look · F7
 NET_WAITING,Warte auf Mitspieler: {0},Waiting for partner: {0}
 NET_CONNECTING,Verbinde: {0},Connecting: {0}
 NET_CONNECTED,Verbunden! Runde startet neu.,Connected! Restarting the run.
+NET_WAIT_GUEST,Mitspieler getrennt – warte noch {0} s,Partner disconnected – waiting {0} s
+NET_RECONNECTING,Verbindung weg – verbinde neu ({0} s),Connection lost – reconnecting ({0} s)
+NET_BACK,Wieder verbunden,Reconnected
 NET_LOST,Verbindung getrennt – weiter lokal,Connection lost – continuing locally
 NET_STEAM_OFF,Steam nicht verfügbar: {0},Steam not available: {0}
 NET_VERSION,Andere Spielversion beim Partner – bitte beide aktualisieren,Partner runs a different version – please update both

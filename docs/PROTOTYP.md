@@ -266,5 +266,7 @@ im Vergleich zum Schießen, und Karten kamen zu schnell. Geändert:
 Dachsprung mit Bestätigung durch Spieler 2 (Rollentausch), Katapult-Zone, Rückfahrt durch eine Puppengruppe,
 Kartenwahl mit Teamgeist, Handgranate, Lieferstopp mit Rollentausch und die DE/EN-Texte.
 `--hof-test` spielt das Onboarding durch (Drift, Fasswurf auf den Schalter, Doppel-Hupe, durchs Tor).
-`--net-smoke-host --host` und `--net-smoke-guest --join=127.0.0.1` (zwei Prozesse) testen Host und Gast über ENet; die CI macht das mit 100 ms Latenz.
+`--net-smoke-host --host` und `--net-smoke-guest --join=127.0.0.1` (zwei Prozesse) testen Host und Gast über ENet; die CI macht das mit 100 ms Latenz. Mit `--net-drop=300` auf beiden Seiten kappt der Gast bei Tick 300 die Verbindung und muss zurückfinden.
+
+**Wiederverbinden (C-15):** Reißt die Verbindung ab, steht die Runde beim Host still („Mitspieler getrennt – warte noch … s“), und der Gast versucht 60 Sekunden lang, sich neu zu verbinden (ENet: gleiche Adresse; Steam: gleiche Lobby, die dafür wieder offen ist). Startet der Gast das Spiel ganz neu, kommt er über die Steam-Einladung bzw. `--join` zurück; der Host nimmt ihn ohne Neustart der Runde auf. Wer absichtlich beendet (F12, Spiel schließen), schickt `Bye`, dann wartet die Gegenseite nicht. Bekannte Lücke: Ein komplett neu gestarteter Gast sieht Props, die in seiner Abwesenheit zerbrochen sind, noch stehen.
 Mit Grafik und `--capture=<Ordner>` speichert er Bildschirmfotos. Die Logik ohne Engine testet `dotnet test tests/ZweiAmSteuer.Core.Tests`.

@@ -75,7 +75,12 @@ public static class NetSession
 
     public static string? JoinEnet(string address, int port = EnetTransport.DefaultPort)
     {
-        try { Start(EnetTransport.Connect(address, port), host: false); return null; }
+        try
+        {
+            Start(EnetTransport.Connect(address, port), host: false);
+            s_rejoin = () => EnetTransport.Connect(address, port);
+            return null;
+        }
         catch (Exception e) { return e.Message; }
     }
 
@@ -90,6 +95,83 @@ public static class NetSession
     {
         if (!SteamTransport.Available) return;
         Start(SteamTransport.Join(lobby), host: false);
+        s_rejoin = () => SteamTransport.Join(lobby);
+    }
+
+    // ---------- Wiederverbinden (Review-Paket C-15) ----------
+
+    /// <summary>So lange wartet der Host pausiert auf den Gast, und so lange versucht der Gast es erneut.</summary>
+    public const float ReconnectSeconds = 60f;
+
+    private static Func<INetTransport>? s_rejoin;
+
+    /// <summary>Host: der Gast war verbunden und ist weg; die Verbindung lauscht weiter.</summary>
+    public static bool PeerLost => s_raw is EnetTransport { LostPeer: true } || s_raw is SteamTransport { LostPeer: true };
+
+    /// <summary>Host: Gast ist wieder da (Hello empfangen).</summary>
+    public static void PeerBack()
+    {
+        if (s_raw is EnetTransport e) e.LostPeer = false;
+        if (s_raw is SteamTransport st) st.LostPeer = false;
+    }
+
+    /// <summary>Gast: weiß, wohin er zurück kann.</summary>
+    public static bool CanRejoin => s_rejoin != null;
+
+    /// <summary>Gast: alte Verbindung weg, neue zum selben Host aufbauen. Modus und Seed bleiben.</summary>
+    public static void Rejoin()
+    {
+        if (s_rejoin == null) return;
+        Transport?.Dispose();
+        try
+        {
+            s_raw = s_rejoin();
+            Transport = Wrap(s_raw);
+        }
+        catch (Exception)
+        {
+            s_raw = null;
+            Transport = null;
+        }
+        s_helloSent = false;
+    }
+
+    /// <summary>Nur für den Netz-Smoke-Test: Verbindung hart kappen, ohne die Sitzung zu beenden.</summary>
+    public static void DropForTest()
+    {
+        Transport?.Dispose();
+    }
+
+    public enum RejoinResult { Waiting, SameRun, NewRun, WrongVersion }
+
+    /// <summary>
+    /// Gast beim Wiederverbinden: Verbindung pumpen, Hello schicken, auf Welcome warten. Andere Nachrichten werden
+    /// verworfen, bis der Host bestätigt hat; danach kommen wieder volle Snapshots. Anderer Seed = Host hat eine neue
+    /// Runde, dann lädt der Gast neu.
+    /// </summary>
+    public static RejoinResult PumpRejoin()
+    {
+        if (Transport == null) return RejoinResult.Waiting;
+        s_inbox.Clear();
+        Transport.Poll(s_inbox);
+        if (Transport.State == TransportState.Connected && !s_helloSent)
+        {
+            Protocol.WriteHello(s_writer);
+            Transport.Send(s_writer.Written, reliable: true);
+            s_helloSent = true;
+        }
+        foreach (var m in s_inbox)
+        {
+            if (m.Length < 7 || (NetMessage)m[0] != NetMessage.Welcome) continue;
+            var r = new ByteReader(m);
+            r.Byte();
+            if (r.UShort() != Protocol.Version) return RejoinResult.WrongVersion;
+            uint seed = r.UInt();
+            if (seed == Seed) return RejoinResult.SameRun;
+            Seed = seed;
+            return RejoinResult.NewRun;
+        }
+        return RejoinResult.Waiting;
     }
 
     private static INetTransport? s_raw;
@@ -177,6 +259,12 @@ public static class NetSession
     {
         if (Transport != null)
         {
+            // Absichtlich beendet: Gegenseite soll nicht 60 s aufs Wiederverbinden warten.
+            if (Transport.State == TransportState.Connected)
+            {
+                Transport.Send(new[] { (byte)NetMessage.Bye }, reliable: true);
+                if (Transport is LatencyTransport lt) lt.Flush(all: true);
+            }
             Transport.Dispose();
             Transport = null;
             s_raw = null;
@@ -185,5 +273,6 @@ public static class NetSession
         Mode = SessionMode.Local;
         Status = "";
         Seed = 2026;
+        s_rejoin = null;
     }
 }

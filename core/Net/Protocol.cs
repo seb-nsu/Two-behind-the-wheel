@@ -19,6 +19,9 @@ public enum NetMessage : byte
     Events = 5,
     /// <summary>Beide Richtungen, verlässlich: Runde neu starten (Rücktaste/Start).</summary>
     Restart = 6,
+    /// <summary>Beide Richtungen, verlässlich: Spieler beendet die Sitzung absichtlich. Die Gegenseite wartet dann
+    /// nicht auf Wiederverbinden (C-15).</summary>
+    Bye = 7,
 }
 
 public enum NetEvent : byte

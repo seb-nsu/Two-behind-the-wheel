@@ -254,10 +254,24 @@ public partial class Main
         private float _guestDriveDistance;
         private int _maxReceived;
 
+        /// <summary><c>--net-drop=T</c>: der Gast kappt bei Tick T die Verbindung und muss zurückfinden (C-15).</summary>
+        private readonly uint _dropAt;
+        private bool _dropped;
+
         private NetSmoke(Main main, bool host)
         {
             _main = main;
             _host = host;
+            string? a = OS.GetCmdlineUserArgs().FirstOrDefault(x => x.StartsWith("--net-drop="));
+            if (a != null) uint.TryParse(a["--net-drop=".Length..], out _dropAt);
+        }
+
+        public void MaybeDrop(uint t)
+        {
+            if (_host || _dropAt == 0 || _dropped || t < _dropAt) return;
+            _dropped = true;
+            GD.Print($"  [Gast] t={t} kappt die Verbindung (Test Wiederverbinden)");
+            NetSession.DropForTest();
         }
 
         public static NetSmoke? Create(Main main, string[] args)
@@ -333,10 +347,11 @@ public partial class Main
             bool receivedOk = _maxReceived > (_host ? 250 : 120);
             bool drove = _sawGuestDriver && _guestDriveDistance > 10f;
             bool predictionOk = _host || m._correctionAvg < 1.0f;
-            bool ok = receivedOk && drove && _sawDraft && _teamSpirit && predictionOk;
+            bool reconnectOk = _dropAt == 0 || m._reconnects == 1;
+            bool ok = receivedOk && drove && _sawDraft && _teamSpirit && predictionOk && reconnectOk;
             string report = $"[{(_host ? "Host" : "Gast")}] grund={why} empfangen={_maxReceived} gast-faehrt={_sawGuestDriver} " +
                             $"strecke-gast={_guestDriveDistance:0.0} m kartenwahl={_sawDraft} teamgeist={_teamSpirit} " +
-                            $"korrektur-schnitt={m._correctionAvg:0.000} m rewind={m._lag.Compensated}";
+                            $"korrektur-schnitt={m._correctionAvg:0.000} m rewind={m._lag.Compensated} wiederverbunden={m._reconnects}";
             if (ok) GD.Print($"NET-SMOKE OK {report}");
             else GD.PrintErr($"NET-SMOKE FEHLER {report}");
             NetSession.Close(silent: true);

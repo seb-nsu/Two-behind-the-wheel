@@ -124,6 +124,16 @@ jobs:
           grep -aq "NET-SMOKE OK \[Host\]" net-host.log
           grep -aq "NET-SMOKE OK \[Gast\]" net-guest.log
 
+      - name: Netz-Smoke-Test mit Verbindungsabbruch (Gast kappt bei Tick 300 und verbindet neu, C-15)
+        run: |
+          timeout 150 "$GODOT" --headless --path game -- --net-smoke-host --host --port=24691 --net-latency=100 --net-drop=300 > net-host-drop.log 2>&1 &
+          sleep 2
+          timeout 150 "$GODOT" --headless --path game -- --net-smoke-guest --join=127.0.0.1 --port=24691 --net-latency=100 --net-drop=300 > net-guest-drop.log 2>&1 || true
+          wait || true
+          grep -a "NET-SMOKE" net-host-drop.log net-guest-drop.log || true
+          grep -aq "NET-SMOKE OK \[Host\].*wiederverbunden=1" net-host-drop.log
+          grep -aq "NET-SMOKE OK \[Gast\].*wiederverbunden=1" net-guest-drop.log
+
       - name: Export-Vorlagen aus dem Cache
         if: github.event_name == 'push' || inputs.export
         id: cache-templates
