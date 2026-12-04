@@ -24,15 +24,20 @@ public struct Enemy
     /// <summary>Betäubt (Lautsprecher): steht still.</summary>
     public float StunTimer;
     public float HitFlash;
-    public bool Elite;
+    /// <summary>Gegnertyp; Werte und Verhalten stehen in <see cref="EnemyArchetypes"/>.</summary>
+    public EnemyArchetype Type;
+    /// <summary>Zäher Gegner (Elite, Inspektor, Boss): besserer Drop.</summary>
+    public readonly bool Elite => EnemyArchetypes.All[(int)Type].Tough;
     /// <summary>Ordnungsamt-Inspektor (ignorierter Lieferstopp, GDD 5.3).</summary>
-    public bool Inspector;
+    public readonly bool Inspector => Type == EnemyArchetype.Inspector;
+    /// <summary>Riesen-Strandkorb-Krabbe (GDD 10.3): dreht sich langsam, nur am Rücken verwundbar.</summary>
+    public readonly bool Boss => Type == EnemyArchetype.CrabBoss;
+    public readonly EnemyArchetypeDef Def => EnemyArchetypes.All[(int)Type];
+    public readonly bool Immune(EnemyImmunity i) => (EnemyArchetypes.All[(int)Type].Immune & i) != 0;
     /// <summary>Feste Nummer über die ganze Lebensdauer (Netz-Interpolation, Rewind). Indizes ändern sich dagegen.</summary>
     public ushort Id;
     /// <summary>Letzte Schadensquelle, für die Endstatistik.</summary>
     public DamageSource LastHit;
-    /// <summary>Boss Riesen-Strandkorb-Krabbe (GDD 10.3): dreht sich langsam, nur am Rücken verwundbar.</summary>
-    public bool Boss;
     /// <summary>Blickrichtung (nur Boss), gleiche Konvention wie das Fahrzeug.</summary>
     public float Heading;
     /// <summary>Boss vom Greifhaken umgedreht: liegt auf dem Rücken, überall verwundbar.</summary>
@@ -79,37 +84,33 @@ public sealed class EnemyField
         return _nextId;
     }
 
-    public bool Spawn(Vector2 pos, bool elite = false, IceFlavor cap = IceFlavor.None)
+    public bool Spawn(Vector2 pos, bool elite = false, IceFlavor cap = IceFlavor.None) =>
+        Spawn(pos, elite ? EnemyArchetype.Elite : EnemyArchetype.Gnome, cap);
+
+    /// <summary>Gegner eines Typs mit den Werten aus <see cref="EnemyArchetypes"/>.</summary>
+    public bool Spawn(Vector2 pos, EnemyArchetype type, IceFlavor cap = IceFlavor.None)
     {
         if (Count >= Capacity) return false;
+        var def = EnemyArchetypes.Get(type);
         _items[Count++] = new Enemy
         {
             Pos = pos,
             Cap = cap,
-            Hp = elite ? 120f : 20f,
-            MaxHp = elite ? 120f : 20f,
-            Radius = elite ? 0.8f : 0.45f,
-            Speed = elite ? 2.6f : 3.6f,
-            Elite = elite,
+            Type = type,
+            Hp = def.Hp,
+            MaxHp = def.Hp,
+            Radius = def.Radius,
+            Speed = def.Speed,
             Id = NextId(),
         };
         return true;
     }
 
     /// <summary>Ordnungsamt-Inspektor: zäher Elite-Gegner, droppt wie ein Elite.</summary>
-    public bool SpawnInspector(Vector2 pos)
-    {
-        if (!Spawn(pos, elite: true)) return false;
-        ref var e = ref _items[Count - 1];
-        e.Hp = e.MaxHp = 900f;
-        e.Radius = 1.3f;
-        e.Speed = 3.2f;
-        e.Inspector = true;
-        return true;
-    }
+    public bool SpawnInspector(Vector2 pos) => Spawn(pos, EnemyArchetype.Inspector);
 
-    public const float BossRadius = 2.6f;
-    public const float BossSpeed = 3.4f;
+    public static float BossRadius => EnemyArchetypes.Get(EnemyArchetype.CrabBoss).Radius;
+    public static float BossSpeed => EnemyArchetypes.Get(EnemyArchetype.CrabBoss).Speed;
     public const float BossTurnRate = 0.9f;
     /// <summary>Schaden von vorn/seitlich gegen den Panzer (Rest prallt ab).</summary>
     public const float BossArmorFactor = 0.1f;
@@ -118,12 +119,9 @@ public sealed class EnemyField
     /// <summary>Riesen-Strandkorb-Krabbe. Der zweite Boss (Minute 14) ist zäher.</summary>
     public bool SpawnBoss(Vector2 pos, float hp, float heading)
     {
-        if (!Spawn(pos, elite: true)) return false;
+        if (!Spawn(pos, EnemyArchetype.CrabBoss)) return false;
         ref var e = ref _items[Count - 1];
         e.Hp = e.MaxHp = hp;
-        e.Radius = BossRadius;
-        e.Speed = BossSpeed;
-        e.Boss = true;
         e.Heading = heading;
         return true;
     }
@@ -171,7 +169,7 @@ public sealed class EnemyField
             float speed = e.Speed * (e.SlowTimer > 0f ? SlowFactor : 1f);
             bool held = e.FrozenTimer > 0f || e.StunTimer > 0f || e.FlipTimer > 0f;
             Vector2 move = dist > 0.5f && !held ? to / dist * speed : Vector2.Zero;
-            if (e.Boss)
+            if (e.Def.Movement == EnemyMovement.SlowTurn)
             {
                 if (e.FlipTimer > 0f) e.FlipTimer -= dt;
                 // Dreht sich nur langsam: wer sie umrundet, kommt an den Rücken (GDD 10.3).

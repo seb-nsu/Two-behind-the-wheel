@@ -86,10 +86,11 @@ public static class SessionSnapshot
         {
             w.UShort(e.Id);
             w.Pos(e.Pos);
-            w.Byte((byte)((e.Elite ? 1 : 0) | (e.Inspector ? 2 : 0) | (e.SlowTimer > 0f ? 4 : 0) | (e.HitFlash > 0f ? 8 : 0)
-                | (e.FrozenTimer > 0f ? 16 : 0) | (e.StunTimer > 0f ? 32 : 0) | (e.Boss ? 64 : 0) | (e.FlipTimer > 0f ? 128 : 0)));
+            w.Byte((byte)((e.SlowTimer > 0f ? 4 : 0) | (e.HitFlash > 0f ? 8 : 0)
+                | (e.FrozenTimer > 0f ? 16 : 0) | (e.StunTimer > 0f ? 32 : 0) | (e.FlipTimer > 0f ? 128 : 0)));
             w.Byte((byte)Math.Clamp(e.Hp / Math.Max(1f, e.MaxHp) * 255f, 0f, 255f));
-            w.Byte((byte)e.Cap);
+            // Typ im oberen, Mützenfarbe im unteren Halbbyte (C-07, Protokoll 10).
+            w.Byte((byte)((byte)e.Type << 4 | (byte)e.Cap & 0x0F));
             if (e.Boss)
             {
                 w.Half(e.Heading);
@@ -228,10 +229,14 @@ public sealed class CombatReplica
             var pos = r.Pos();
             byte flags = r.Byte();
             float hpFrac = r.Byte() / 255f;
-            var cap = (IceFlavor)r.Byte();
-            bool elite = (flags & 1) != 0, inspector = (flags & 2) != 0, boss = (flags & 64) != 0;
+            byte tc = r.Byte();
+            var cap = (IceFlavor)(tc & 0x0F);
+            var type = (EnemyArchetype)(tc >> 4);
+            if ((int)type >= EnemyArchetypes.All.Length) type = EnemyArchetype.Gnome;
+            var def = EnemyArchetypes.Get(type);
+            bool boss = type == EnemyArchetype.CrabBoss;
             float heading = 0f;
-            float maxHp = inspector ? 900f : elite ? 120f : 20f;
+            float maxHp = def.Hp;
             if (boss)
             {
                 heading = r.Half();
@@ -242,19 +247,17 @@ public sealed class CombatReplica
             {
                 Id = id,
                 Pos = pos,
-                Elite = elite,
-                Inspector = inspector,
+                Type = type,
                 SlowTimer = (flags & 4) != 0 ? 0.1f : 0f,
                 HitFlash = (flags & 8) != 0 ? 0.05f : 0f,
                 FrozenTimer = (flags & 16) != 0 ? 0.1f : 0f,
                 StunTimer = (flags & 32) != 0 ? 0.1f : 0f,
-                Boss = boss,
                 Heading = heading,
                 FlipTimer = (flags & 128) != 0 ? 0.1f : 0f,
                 MaxHp = maxHp,
                 Cap = cap,
                 Hp = Math.Max(0.01f, hpFrac * maxHp),
-                Radius = boss ? EnemyField.BossRadius : inspector ? 1.3f : elite ? 0.8f : 0.45f,
+                Radius = def.Radius,
             };
             _target[i] = pos;
             _from[i] = _previous.TryGetValue(id, out var prev) && Vector2.DistanceSquared(prev, pos) < 25f ? prev : pos;

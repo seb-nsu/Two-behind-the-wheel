@@ -525,7 +525,7 @@ Im fertigen Spiel läuft keine KI. KI beschleunigt nur die Entwicklung.
 
 - **Unified Stat System:** `ModifiableStat` mit `BaseValue`, `FlatBonus`, `PercentAdditive`, `PercentMultiplicative`.
 - **Gameplay Event Bus:** zentrale C#-Events, z. B. `OnDriftStarted`, `OnEnemyRammed`, `OnPropHooked`, `OnRoleSwapped`, `OnDeliveryCompleted`.
-- **Daten:** Waffen, Evolutionen, Karten, Gegner-Archetypen und Biom-Tabellen als Godot-`Resource` (`.tres`).
+- **Daten:** Waffen, Evolutionen, Karten und Biom-Tabellen als Godot-`Resource` (`.tres`). Gegner-Archetypen liegen als Tabelle im Kern (`core/Combat/EnemyArchetype.cs`: Lebenspunkte, Radius, Tempo, Kontaktschaden, Bewegungsart, Immunitäten), weil der Kern ohne Godot läuft und die Bot-Simulation dieselben Werte braucht. Neue Gegner = neue Zeile, kein neues Feld im Struct.
 - **Blame-Tracker:** zählt Missgeschicke im Hintergrund, speist Chefin-Funksprüche und Duo-Statistik.
 - **Replay-Puffer (Kürzung empfohlen, Review 12/2026: Steam-Aufzeichnung reicht):** Ringpuffer der letzten 900 Frames (ca. 120 MB RAM), Export als 1080 × 1920 MP4.
 

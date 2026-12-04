@@ -122,7 +122,7 @@ public class ArsenalTests
         Assert.True(w.Enemies[0].FrozenTimer > 0f);
 
         // Ein Standardgegner mit vielen HP: eingefroren zersplittert er beim Rammen trotzdem.
-        w.Enemies[0].Elite = false;
+        w.Enemies[0].Type = EnemyArchetype.Gnome;
         var ram = new VehicleSnapshot(new Vector2(0f, -3.5f), 0f, new Vector2(0f, -10f), 2.2f, false, false, false, 1f);
         w.Tick(ram, Vector2.Zero, false, Dt);
         Assert.Equal(0, w.Enemies.Count); // gesplittert, Splitter erledigen den Nachbarn

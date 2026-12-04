@@ -73,7 +73,7 @@ public sealed class ProjectilePool
                     foreach (int e in _hits)
                     {
                         enemies.DamageFrom(e, p.Damage, DamageSource.Prop, p.Pos - dir * 3f);
-                        if (!enemies[e].Boss) enemies[e].Knock += dir * 8f;
+                        if (!enemies[e].Immune(EnemyImmunity.Knockback)) enemies[e].Knock += dir * 8f;
                     }
                     hitCount += _hits.Count;
                     remove = true;
@@ -86,9 +86,9 @@ public sealed class ProjectilePool
                     if (p.Kind == ProjectileKind.SoftServe)
                     {
                         enemies[target].SlowTimer = slowSeconds;
-                        if (freezeSeconds > 0f && !enemies[target].Inspector && !enemies[target].Boss) enemies[target].FrozenTimer = freezeSeconds;
+                        if (freezeSeconds > 0f && !enemies[target].Immune(EnemyImmunity.Freeze)) enemies[target].FrozenTimer = freezeSeconds;
                     }
-                    if (!enemies[target].Boss) enemies[target].Knock += Vector2.Normalize(p.Vel) * (p.Kind == ProjectileKind.SoftServe ? 2f : 1f);
+                    if (!enemies[target].Immune(EnemyImmunity.Knockback)) enemies[target].Knock += Vector2.Normalize(p.Vel) * (p.Kind == ProjectileKind.SoftServe ? 2f : 1f);
                     hitCount++;
                     remove = true;
                 }

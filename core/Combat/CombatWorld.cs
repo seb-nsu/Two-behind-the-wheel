@@ -225,7 +225,7 @@ public sealed partial class CombatWorld
                 Enemies.DamageFrom(i, wheelDamage, DamageSource.Wheel, wp);
                 e.WheelCooldown = 0.4f;
                 Vector2 away = e.Pos - v.Pos;
-                if (away.LengthSquared() > 1e-4f && !e.Boss) e.Knock += Vector2.Normalize(away) * 4f;
+                if (away.LengthSquared() > 1e-4f && !e.Immune(EnemyImmunity.Knockback)) e.Knock += Vector2.Normalize(away) * 4f;
             }
         }
 
@@ -284,7 +284,7 @@ public sealed partial class CombatWorld
                 TakeHit(ContactDamage(e) * Stats[StatId.CollisionDamageTaken]);
             }
             float side = l >= 0f ? 1f : -1f;
-            if (!e.Boss) e.Knock = (fwd * 0.7f + right * side * (v.Drifting ? 1.3f : 0.5f)) * speed * 0.9f;
+            if (!e.Immune(EnemyImmunity.Knockback)) e.Knock = (fwd * 0.7f + right * side * (v.Drifting ? 1.3f : 0.5f)) * speed * 0.9f;
             RamHitsThisTick++;
             TotalRamHits++;
         }
@@ -297,7 +297,7 @@ public sealed partial class CombatWorld
         Report.DamageTaken += before - Resources.Hp;
     }
 
-    private static float ContactDamage(in Enemy e) => e.Boss ? 15f : e.Inspector ? 18f : e.Elite ? 10f : 3f;
+    private static float ContactDamage(in Enemy e) => e.Def.ContactDamage;
 
     private void BodyContact(in VehicleSnapshot v)
     {
@@ -330,7 +330,7 @@ public sealed partial class CombatWorld
             Enemies.DamageFrom(i, damage, source, center);
             Vector2 d = e.Pos - center;
             float len = d.Length();
-            if (!e.Boss) e.Knock += (len > 1e-3f ? d / len : Vector2.UnitX) * knockback;
+            if (!e.Immune(EnemyImmunity.Knockback)) e.Knock += (len > 1e-3f ? d / len : Vector2.UnitX) * knockback;
         }
         return _query.Count;
     }
@@ -364,7 +364,7 @@ public sealed partial class CombatWorld
         for (int i = 0; i < Enemies.Count; i++)
         {
             ref var e = ref Enemies[i];
-            if (e.Inspector || Vector2.DistanceSquared(e.Pos, center) > radius * radius) continue;
+            if (e.Immune(EnemyImmunity.Convert) || Vector2.DistanceSquared(e.Pos, center) > radius * radius) continue;
             e.Hp = 0f;
             e.LastHit = DamageSource.Special;
             n++;
