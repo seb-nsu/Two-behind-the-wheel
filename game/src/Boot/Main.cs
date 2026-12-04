@@ -422,6 +422,7 @@ public partial class Main : Node3D
         var snap = VehicleSnap(driver.Throttle);
         _combat.Tick(snap, gunner.AimWorldXZ, gunner.Fire && !_draft.Active, dt, gunner.Special && !_draft.Active, gunner.Flavor && !_draft.Active);
         if (_combat.VehiclePush != System.Numerics.Vector2.Zero) _vehicle.Shove(_combat.VehiclePush * dt * 6f);
+        _vehicle.Bump(_combat.RamHitsThisTick);
         _hookSystem.Tick(gunner.Hook && !_draft.Active, aim, dt);
         _special.Tick(dt, _combat.Stats, _combat, snap.Pos);
         DrainBlasts();

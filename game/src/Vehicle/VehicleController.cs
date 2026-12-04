@@ -38,7 +38,8 @@ public partial class VehicleController : CharacterBody3D
     private float _verticalVelocity;
     private float _lastSteer;
     private float _hornCooldown;
-    private float _bodyRoll;
+    private readonly BodySpring _spring = new();
+    private bool _wasAirborne;
     private float _rollDirection = 1f;
 
     public GameplayEventBus Bus { get; private set; } = new();
@@ -225,6 +226,13 @@ public partial class VehicleController : CharacterBody3D
     }
 
     /// <summary>Gast: Anzeige aktualisieren (Turm, Funken, Neigung) mit optischem Versatz der Vorhersage-Glättung.</summary>
+    /// <summary>Rammstoß: Aufbau federt kurz ein und wackelt seitlich nach.</summary>
+    public void Bump(int hits)
+    {
+        if (hits <= 0) return;
+        _spring.Kick(0.6f * Mathf.Min(hits, 4), (GD.Randf() - 0.5f) * 0.8f);
+    }
+
     public void RefreshVisual(Vector3 aimWorld, float dt, Vector3 smoothing)
     {
         _visual.Position = new Vector3(0, BodySize.Y / 2f, 0) + smoothing;
@@ -277,11 +285,16 @@ public partial class VehicleController : CharacterBody3D
 
     private void UpdateVisual(Vector3 aimWorld, float dt)
     {
-        // Prozedurale Animation (GDD 9): Seitenneigung aus Quergeschwindigkeit, Fassrolle im Dachsprung.
-        float targetRoll = Mathf.Clamp(-_model.LateralSpeed * 0.02f, -0.18f, 0.18f);
-        _bodyRoll = Mathf.Lerp(_bodyRoll, targetRoll, dt * 8f);
+        // Prozedurale Animation (Aufgabe 3.7, GDD 9): Federung aus der Beschleunigung (Neigen, Nicken),
+        // Stauchen bei Landung und Rammen, Fassrolle im Dachsprung.
+        if (_wasAirborne && !Airborne) _spring.Kick(2.5f);
+        _wasAirborne = Airborne;
+        _spring.Step(_model.Velocity, _model.Forward, _model.Right, dt);
         float jumpRoll = RoofJump.IsJumping ? RoofJump.JumpProgress * Mathf.Tau * _rollDirection : 0f;
-        _visual.Rotation = new Vector3(0, 0, _bodyRoll + jumpRoll);
+        // Godot: positive Z-Rotation kippt nach links, positive X-Rotation hebt die Nase.
+        _visual.Rotation = new Vector3(-_spring.Pitch, 0, _spring.Roll + jumpRoll);
+        float sq = Mathf.Clamp(_spring.Squash, -0.25f, 0.35f);
+        _visual.Scale = new Vector3(1f + sq * 0.5f, 1f - sq, 1f + sq * 0.5f);
         _turboGlow.Visible = _model.IsTurbo;
         if (_model.IsTurbo)
         {

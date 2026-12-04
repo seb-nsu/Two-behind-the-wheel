@@ -229,8 +229,14 @@ public partial class CombatRenderer : Node3D
                 continue;
             }
             float s = e.Radius / 0.45f;
-            var basis = Basis.Identity.Scaled(new Vector3(s, s, s));
-            var pos = new Vector3(e.Pos.X, 0.75f * s, e.Pos.Y);
+            // Prozedurale Animation (Aufgabe 3.7): Hoppeln im eigenen Takt, Stauchen bei Treffern, Stillstand wenn gehalten.
+            bool held = e.FrozenTimer > 0f || e.StunTimer > 0f;
+            float phase = _time * (e.Elite ? 6f : 9f) + e.Id * 0.73f;
+            float hop = held ? 0f : Mathf.Abs(Mathf.Sin(phase)) * 0.22f * s;
+            float squash = e.HitFlash > 0f ? 0.25f : held ? 0f : (1f - Mathf.Abs(Mathf.Sin(phase))) * 0.12f;
+            float wobble = held ? 0f : Mathf.Sin(phase * 0.5f) * 0.12f;
+            var basis = new Basis(Vector3.Forward, wobble).Scaled(new Vector3(s * (1f + squash * 0.6f), s * (1f - squash), s * (1f + squash * 0.6f)));
+            var pos = new Vector3(e.Pos.X, 0.75f * s * (1f - squash) + hop, e.Pos.Y);
             _enemies.SetInstanceTransform(i, new Transform3D(basis, pos));
             Color baseColor = e.Inspector ? InspectorOrange : e.Elite ? EliteViolet : GnomeRed;
             Color c = baseColor;
@@ -239,7 +245,7 @@ public partial class CombatRenderer : Node3D
             if (e.FrozenTimer > 0f) c = FrozenIce;
             if (e.HitFlash > 0f) c = Colors.White;
             _enemies.SetInstanceColor(i, c);
-            _caps.SetInstanceTransform(i, new Transform3D(basis, pos + new Vector3(0f, 1.05f * s, 0f)));
+            _caps.SetInstanceTransform(i, new Transform3D(basis, pos + basis * new Vector3(0f, 1.05f, 0f)));
             _caps.SetInstanceColor(i, e.Cap == IceFlavor.None ? CapGrey : FlavorColor(e.Cap));
             _seenNext[e.Id] = (pos, s, baseColor);
         }
