@@ -48,4 +48,7 @@ if [ "${WITH_TEMPLATES:-0}" = "1" ]; then
   fi
 fi
 
+# Projekt-Werkzeuge (gltfpack) nach tools/bin/
+bash "$(dirname "${BASH_SOURCE[0]}")/install-tools.sh"
+
 echo ">> Fertig: $(dotnet --version) / $(godot --version 2>/dev/null | tail -1)"

@@ -1,0 +1,5 @@
+# Godot-Addons von Drittanbietern direkt einchecken (ohne LFS), damit sie auch per git bundle
+# auf Sebastians Rechner vollständig ankommen. Klein, ändert sich nur bei Updates.
+*.png -filter -diff -merge binary
+*.ttf -filter -diff -merge binary
+*.otf -filter -diff -merge binary
