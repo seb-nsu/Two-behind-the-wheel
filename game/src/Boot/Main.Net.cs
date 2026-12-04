@@ -43,6 +43,10 @@ public partial class Main
     private readonly Dictionary<uint, ulong> _sendTimeUsec = new();
     private float _correctionAvg;
 
+    // Netz-Messung (Review-Paket C-04): CSV pro Sitzung, Detailanzeige mit Taste N.
+    private readonly NetMeter _meter = new();
+    private bool _netDetails;
+
     public int SnapshotsReceived => _snapshotsReceived;
     public float CorrectionAverage => _correctionAvg;
     public RemoteInputBuffer Remote => _remote;
@@ -53,44 +57,175 @@ public partial class Main
     private bool HostReceive()
     {
         var t = NetSession.Transport;
-        if (t == null || t.State == TransportState.Disconnected || (t is EnetTransport { LostPeer: true }))
+        if (t == null || t.State == TransportState.Disconnected)
         {
             _netSmoke?.Finish("Gast getrennt");
             NetSession.Close(silent: false);
             GetTree().ReloadCurrentScene();
             return false;
         }
+        if (NetSession.PeerLost && !HostWaitForGuest(t)) return false;
         _inbox.Clear();
         t.Poll(_inbox);
-        var into = new PlayerInputPacket[Protocol.InputRedundancy];
         foreach (var m in _inbox)
         {
             if (m.Length == 0) continue;
+            _meter.Stats.Received(m.Length);
             switch ((NetMessage)m[0])
             {
                 case NetMessage.Inputs:
                     var r = new ByteReader(m);
                     r.Byte();
-                    int n = Protocol.ReadInputs(ref r, into);
-                    for (int i = 0; i < n; i++) _remote.Add(into[i]);
+                    int n = Protocol.ReadInputs(ref r, _inputScratch);
+                    for (int i = 0; i < n; i++) _remote.Add(_inputScratch[i]);
                     break;
                 case NetMessage.Restart:
                     GetTree().ReloadCurrentScene();
                     return false;
+                case NetMessage.Bye:
+                    _netSmoke?.Finish("Gast beendet");
+                    NetSession.Close(silent: false);
+                    GetTree().ReloadCurrentScene();
+                    return false;
                 case NetMessage.Hello:
                     // Gast hat neu verbunden (z. B. nach Neustart): nochmal begrüßen.
-                    Protocol.WriteWelcome(_writer, NetSession.Seed);
-                    t.Send(_writer.Written, reliable: true);
+                    GreetReturningGuest(t);
                     break;
             }
         }
         return true;
     }
 
+    // ---------- Wiederverbinden (Review-Paket C-15) ----------
+
+    private bool _waitingForGuest;
+    private float _reconnectLeft;
+    private int _reconnectShown = -1;
+    private int _reconnects;
+
+    /// <summary>
+    /// Host: Gast ist weg. Runde steht still, bis er sich innerhalb von <see cref="NetSession.ReconnectSeconds"/>
+    /// mit Hello zurückmeldet. True = Gast ist wieder da, die Runde läuft in diesem Tick weiter.
+    /// </summary>
+    private bool HostWaitForGuest(INetTransport t)
+    {
+        if (!_waitingForGuest)
+        {
+            _waitingForGuest = true;
+            _reconnectLeft = NetSession.ReconnectSeconds;
+            _reconnectShown = -1;
+            _remote.Reset();
+        }
+        _reconnectLeft -= Dt;
+        if (_reconnectLeft <= 0f)
+        {
+            _waitingForGuest = false;
+            _netSmoke?.Finish("Gast getrennt");
+            NetSession.Close(silent: false);
+            GetTree().ReloadCurrentScene();
+            return false;
+        }
+        ShowReconnectCountdown("NET_WAIT_GUEST");
+        _inbox.Clear();
+        t.Poll(_inbox);
+        foreach (var m in _inbox)
+        {
+            if (m.Length >= 3 && (NetMessage)m[0] == NetMessage.Hello)
+            {
+                GreetReturningGuest(t);
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private void GreetReturningGuest(INetTransport t)
+    {
+        Protocol.WriteWelcome(_writer, NetSession.Seed);
+        t.Send(_writer.Written, reliable: true);
+        _remote.Reset();
+        NetSession.PeerBack();
+        if (_waitingForGuest)
+        {
+            _waitingForGuest = false;
+            _reconnects++;
+            _hud.Flash(Loc.T("NET_BACK"), 2.0);
+        }
+    }
+
+    /// <summary>Gast: Verbindung zum Host weg. Bis zu 60 s neu verbinden, solange steht die Anzeige.</summary>
+    private bool _guestReconnecting;
+    private float _retryIn;
+
+    /// <summary>True = wieder verbunden, GuestTick läuft in diesem Tick weiter.</summary>
+    private bool GuestReconnect(float dt)
+    {
+        if (!_guestReconnecting)
+        {
+            _guestReconnecting = true;
+            _reconnectLeft = NetSession.ReconnectSeconds;
+            _reconnectShown = -1;
+            _retryIn = 0.5f;
+            _sent.Clear();
+        }
+        _reconnectLeft -= dt;
+        if (_reconnectLeft <= 0f || !NetSession.CanRejoin)
+        {
+            _guestReconnecting = false;
+            _netSmoke?.Finish("Host getrennt");
+            NetSession.Close(silent: false);
+            GetTree().ReloadCurrentScene();
+            return false;
+        }
+        ShowReconnectCountdown("NET_RECONNECTING");
+        var t = NetSession.Transport;
+        if (t == null || t.State == TransportState.Disconnected)
+        {
+            _retryIn -= dt;
+            if (_retryIn <= 0f)
+            {
+                NetSession.Rejoin();
+                _retryIn = 2f;
+            }
+            return false;
+        }
+        switch (NetSession.PumpRejoin())
+        {
+            case NetSession.RejoinResult.SameRun:
+                _guestReconnecting = false;
+                _reconnects++;
+                _hud.Flash(Loc.T("NET_BACK"), 2.0);
+                return true;
+            case NetSession.RejoinResult.NewRun:
+                // Host hat inzwischen eine neue Runde: als Gast neu laden.
+                NetSession.PendingBanner = "NET_CONNECTED";
+                GetTree().ReloadCurrentScene();
+                return false;
+            case NetSession.RejoinResult.WrongVersion:
+                NetSession.Close(silent: true);
+                NetSession.PendingBanner = "NET_VERSION";
+                GetTree().ReloadCurrentScene();
+                return false;
+        }
+        return false;
+    }
+
+    private void ShowReconnectCountdown(string key)
+    {
+        int left = Mathf.CeilToInt(_reconnectLeft);
+        if (left == _reconnectShown) return;
+        _reconnectShown = left;
+        _hud.Flash(Loc.F(key, left), 1.5);
+    }
+
+    private readonly PlayerInputPacket[] _inputScratch = new PlayerInputPacket[Protocol.InputRedundancy];
+
     private void HostSend()
     {
         var t = NetSession.Transport;
         if (t == null) return;
+        _meter.Start("host");
+        _meter.Tick(Dt, 0, 0f, _combat.Enemies.Count, _combat.Projectiles.Count);
         if (_eventCount > 0)
         {
             var w = new ByteWriter(_events.Length + 4);
@@ -98,6 +233,7 @@ public partial class Main
             w.UShort((ushort)_eventCount);
             w.Bytes(_events.Written);
             t.Send(w.Written, reliable: true);
+            _meter.Stats.Sent(w.Length);
             _events.Clear();
             _eventCount = 0;
         }
@@ -106,6 +242,8 @@ public partial class Main
         SessionSnapshot.Write(_writer, _tick, _remote.LastConsumedTick, _remote.RepeatsSinceConsume, vs, _parts);
         _hookSystem.CaptureView().Write(_writer);
         t.Send(_writer.Written, reliable: false);
+        _meter.Stats.Sent(_writer.Length);
+        _meter.Stats.SnapshotSent(_writer.Length);
     }
 
     private void OnPropRemoved(BreakableProp prop)
@@ -147,14 +285,14 @@ public partial class Main
     private void GuestTick(float realDt)
     {
         var t = NetSession.Transport;
-        if (t == null || t.State == TransportState.Disconnected)
+        if (_guestReconnecting || t == null || t.State == TransportState.Disconnected)
         {
-            _netSmoke?.Finish("Host getrennt");
-            NetSession.Close(silent: false);
-            GetTree().ReloadCurrentScene();
-            return;
+            if (!GuestReconnect(realDt)) return;
+            t = NetSession.Transport!;
         }
+        _netSmoke?.MaybeDrop(_tick);
         if (!GuestReceive(t)) return;
+        _meter.Start("gast");
 
         _tick++;
         _prevPackets[0] = _packets[0];
@@ -166,8 +304,10 @@ public partial class Main
         _packets[0] = packet;
         _sent.Add(packet);
         if (_sent.Count > Protocol.InputRedundancy) _sent.RemoveAt(0);
-        Protocol.WriteInputs(_writer, _sent.ToArray());
+        for (int i = 0; i < _sent.Count; i++) _sentScratch[i] = _sent[i];
+        Protocol.WriteInputs(_writer, System.MemoryExtensions.AsSpan(_sentScratch, 0, _sent.Count));
         t.Send(_writer.Written, reliable: false);
+        _meter.Stats.Sent(_writer.Length);
         _sendTimeUsec[_tick] = Time.GetTicksUsec();
         _sendTimeUsec.Remove(_tick - 600);
 
@@ -218,8 +358,11 @@ public partial class Main
         }
         WatchState();
         UpdateHud();
+        _meter.Tick(Dt, _pingMs, _correctionAvg, _combat.Enemies.Count, _combat.Projectiles.Count);
         _netSmoke?.Check(_tick);
     }
+
+    private readonly PlayerInputPacket[] _sentScratch = new PlayerInputPacket[Protocol.InputRedundancy];
 
     /// <summary>Nachrichten vom Host. Nur der neueste Snapshot zählt. False = Szene lädt neu.</summary>
     private bool GuestReceive(INetTransport t)
@@ -229,11 +372,14 @@ public partial class Main
         foreach (var m in _inbox)
         {
             if (m.Length == 0) continue;
+            _meter.Stats.Received(m.Length);
             switch ((NetMessage)m[0])
             {
                 case NetMessage.Snapshot when m.Length >= 5:
                     uint hostTick = System.BitConverter.ToUInt32(m, 1);
                     bool restarted = hostTick + RemoteInputBuffer.RestartThreshold < _latestHostTick;
+                    if (restarted) _meter.Stats.ResetSequence();
+                    _meter.Stats.SnapshotReceived(hostTick, m.Length, Protocol.SnapshotEveryTicks);
                     if (hostTick > _latestHostTick || restarted)
                     {
                         _latestHostTick = hostTick;
@@ -244,6 +390,11 @@ public partial class Main
                     ApplyEvents(m);
                     break;
                 case NetMessage.Restart:
+                    GetTree().ReloadCurrentScene();
+                    return false;
+                case NetMessage.Bye:
+                    _netSmoke?.Finish("Host beendet");
+                    NetSession.Close(silent: false);
                     GetTree().ReloadCurrentScene();
                     return false;
             }
@@ -319,8 +470,9 @@ public partial class Main
     {
         if (_mode == SessionMode.Local)
             return NetSession.InLobby ? Loc.F("NET_WAITING", NetSession.Status) : "";
+        string details = _netDetails ? "\n" + NetStats.ToHud(_meter.Stats.Last) : "";
         if (_mode == SessionMode.Host)
-            return Loc.F("HUD_NET_HOST", NetSession.Status) + $"\nEingaben {_remote.Received} · Puffer {_remote.Buffered} · Rewind {_lag.Compensated}";
-        return Loc.F("HUD_NET_GUEST", _pingMs.ToString("0"), _correctionAvg.ToString("0.00")) + $"\nSnapshots {_snapshotsReceived}";
+            return Loc.F("HUD_NET_HOST", NetSession.Status) + $"\nEingaben {_remote.Received} · Puffer {_remote.Buffered} · Rewind {_lag.Compensated}" + details;
+        return Loc.F("HUD_NET_GUEST", _pingMs.ToString("0"), _correctionAvg.ToString("0.00")) + $"\nSnapshots {_snapshotsReceived}" + details;
     }
 }

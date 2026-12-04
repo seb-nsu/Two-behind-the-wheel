@@ -98,7 +98,7 @@ public sealed partial class CombatWorld
                 {
                     ref var e = ref Enemies[i];
                     Enemies.Damage(i, SpeakerDamage * Stats[StatId.SpeakerDamage], DamageSource.Speaker);
-                    if (!e.Inspector) e.StunTimer = SpeakerStun;
+                    if (!e.Immune(EnemyImmunity.Stun)) e.StunTimer = SpeakerStun;
                 }
                 Blasts.Add(new BlastEvent(v.Pos, SpeakerRadius, BlastKind.Speaker));
             }
@@ -142,7 +142,7 @@ public sealed partial class CombatWorld
         ref var e = ref Enemies[index];
         e.FrozenTimer = 0f;
         Vector2 pos = e.Pos;
-        bool standard = !e.Elite && !e.Inspector;
+        bool standard = !e.Immune(EnemyImmunity.Shatter);
         float dmg = standard ? e.Hp + 1f : ramDamage * 2f;
         foreach (int j in QueryCopy(pos, ShatterRadius))
             if (j != index) Enemies.Damage(j, ShatterDamage, DamageSource.Ram);

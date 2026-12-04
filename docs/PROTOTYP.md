@@ -102,6 +102,10 @@ Die Töne sind Platzhalter, aus Sinuswellen im Code erzeugt (`game/src/Run/Sfx.c
 
 Steam muss laufen und eingeloggt sein. Ohne Steam meldet `F9` den Grund. App-ID 480 ist Valves Test-App „Spacewar“,
 deshalb zeigt Steam „Spacewar“ als laufendes Spiel. Wer die Einladung annimmt, ohne dass unser Spiel läuft, startet sonst Spacewar. `--net-latency=100` hängt künstlich 100 ms Verzögerung an (für LAN-Tests).
+Eigene App-ID: Datei `steam_appid.txt` (nur die Zahl) neben die EXE oder nach `game/` legen, oder `--steam-app-id=…`; ohne Datei gilt 480. Sobald der Partner verbunden ist, schließt der Host die Lobby für Dritte; bei Abbruch öffnet er sie wieder.
+
+**Netz-Messung (für den echten Steam-Test, `docs/playtests/VORLAGE-STEAM-TEST.md`):** Jede Online-Sitzung schreibt pro Sekunde eine Zeile nach `netz-messung-host-….csv` bzw. `netz-messung-gast-….csv` im Benutzerordner (Windows: `%APPDATA%\Godot\app_userdata\Zwei am Steuer\`; der Pfad steht beim Start und Ende in der Konsole): Bytes und Nachrichten je Richtung, Snapshot-Größe (Mittel, Maximum), Anteil über 1.200 Byte (zerlegt), Snapshot-Verlust, Ping, Korrektur, Gegner und Projektile. Taste **N** blendet die Werte unten ein. F6 beim Host schaltet 300 Gegner zum Belastungstest.
+
 Port ist 24680 (`--port=` ändert ihn). Der Host fährt immer zuerst. Der Gast-Bildschirm zeigt unten, wie lange die Bestätigung
 seiner Eingaben dauert und wie stark korrigiert wurde.
 
@@ -154,7 +158,7 @@ Bot-Test danach (16 Runden): Dauerfeuer nach vorn bringt nichts mehr (388 Kills,
 
 ### Eissorten, Bestellungen und Waffelräder am Antrieb (04.12.2026)
 
-- **Eissorten:** E bzw. Steuerkreuz wechselt Erdbeere → Pistazie → Blaubeere. Ab Minute 1 tragen Zwerge farbige Mützen (Trupps einer Farbe, wechseln alle 12 s). Passende Sorte trifft doppelt, falsche halb, graue Mützen normal. Das Softeis hat die Farbe der Sorte.
+- **Eissorten:** E, Mausrad bzw. Steuerkreuz wechselt Erdbeere → Pistazie → Blaubeere. Ab Minute 1 tragen Zwerge farbige Mützen (Trupps einer Farbe, wechseln alle 12 s). Passende Sorte trifft doppelt, falsche halb, graue Mützen normal. Das Softeis hat die Farbe der Sorte. Solo (F2) wechselt die Sorte von selbst: Kunde nahe am Zielpunkt zuerst, sonst die Mütze unter dem Zielpunkt.
 - **Bestellungen:** Ab 0:40 erscheinen Kunden 24–42 m entfernt (höchstens 2 wartend). Die Kugel über dem Kunden zeigt die Sorte, der Balken die Geduld (25 s). Richtige Sorte zugeworfen: +3 Trinkgeld, 12 XP, 8 % Tank. Falsche Sorte: −8 s Geduld. Das HUD zeigt die nächste Bestellung mit Entfernung, die Endstatistik die bedienten Kunden.
 - **Waffelräder am Antrieb:** voll ab 7 m/s, im Stand nur 15 % Drehung und Schaden. Die Feuerspur der Flammenwaffel entsteht nur in Fahrt.
 - **Streusel und Lautsprecher am Fahren:** Die Streuselkanone sprüht nur beim Driften, der Lautsprecher knallt beim Zünden des Drift-Turbos (9 m, 14 Schaden, 1,5 s Betäubung).
@@ -219,12 +223,12 @@ Spieler 1 fährt zuerst. `F4` tauscht, welches Gerät Spieler 1 ist. `F2` schalt
 | Hupe (Sonderkarte zu zweit zünden) | X | H |
 | Kartenwahl: Karte / wählen / Veto | Stick links-rechts / A / Y | A, D / Leertaste / Q |
 
-Solo mit Gamepad: Auto-Gas, LT bremst, LB driftet, rechter Stick zielt, RB Greifhaken.
+Solo mit Gamepad: Auto-Gas, LT bremst, LB driftet, rechter Stick zielt, RB Greifhaken, die Eissorte wechselt von selbst.
 
 Waffelrad und Streuselkanone feuern automatisch.
 
-Sonstige Tasten: `F6` Stresstest mit 300 Gegnern, `F7` eine Minute vorspulen, `F8` Deutsch/Englisch, `F9`–`F12` online (siehe oben), `F1` Kamera schräg/steil, `F3` Fahrwerte aus der `.tres` neu laden (im Editor ändern, speichern,
-im laufenden Spiel F3 drücken), Rücktaste oder Start: Neustart.
+Sonstige Tasten: `F6` Stresstest mit 300 Gegnern und `F7` eine Minute vorspulen (wie `F3`/`F4` nur im Debug-Build oder mit Startparameter `--testtasten`), `F8` Deutsch/Englisch, `F9`–`F12` online (siehe oben), `F1` Kamera schräg/steil, `F3` Fahrwerte aus der `.tres` neu laden (im Editor ändern, speichern,
+im laufenden Spiel F3 drücken), Rücktaste oder Select: Neustart; Esc oder Start: Pause (lokal; nach Rundenende und online startet Start neu).
 
 ## Was beim Anspielen (1.6) wichtig ist
 
@@ -262,5 +266,7 @@ im Vergleich zum Schießen, und Karten kamen zu schnell. Geändert:
 Dachsprung mit Bestätigung durch Spieler 2 (Rollentausch), Katapult-Zone, Rückfahrt durch eine Puppengruppe,
 Kartenwahl mit Teamgeist, Handgranate, Lieferstopp mit Rollentausch und die DE/EN-Texte.
 `--hof-test` spielt das Onboarding durch (Drift, Fasswurf auf den Schalter, Doppel-Hupe, durchs Tor).
-`--net-smoke-host --host` und `--net-smoke-guest --join=127.0.0.1` (zwei Prozesse) testen Host und Gast über ENet; die CI macht das mit 100 ms Latenz.
+`--net-smoke-host --host` und `--net-smoke-guest --join=127.0.0.1` (zwei Prozesse) testen Host und Gast über ENet; die CI macht das mit 100 ms Latenz. Mit `--net-drop=300` auf beiden Seiten kappt der Gast bei Tick 300 die Verbindung und muss zurückfinden.
+
+**Wiederverbinden (C-15):** Reißt die Verbindung ab, steht die Runde beim Host still („Mitspieler getrennt – warte noch … s“), und der Gast versucht 60 Sekunden lang, sich neu zu verbinden (ENet: gleiche Adresse; Steam: gleiche Lobby, die dafür wieder offen ist). Startet der Gast das Spiel ganz neu, kommt er über die Steam-Einladung bzw. `--join` zurück; der Host nimmt ihn ohne Neustart der Runde auf. Wer absichtlich beendet (F12, Spiel schließen), schickt `Bye`, dann wartet die Gegenseite nicht. Bekannte Lücke: Ein komplett neu gestarteter Gast sieht Props, die in seiner Abwesenheit zerbrochen sind, noch stehen.
 Mit Grafik und `--capture=<Ordner>` speichert er Bildschirmfotos. Die Logik ohne Engine testet `dotnet test tests/ZweiAmSteuer.Core.Tests`.

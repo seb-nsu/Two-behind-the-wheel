@@ -91,9 +91,23 @@ public sealed class EnetTransport : INetTransport
     /// <summary>Host: der Gast war verbunden und ist weg (Host wartet weiter).</summary>
     public bool LostPeer { get; set; }
 
+    private bool _disposed;
+
     public void Dispose()
     {
-        _peer?.PeerDisconnectNow();
+        if (_disposed) return;
+        _disposed = true;
+        if (_peer != null)
+        {
+            // Sanft trennen: ENet schickt zuerst alles Ausstehende (z. B. Bye), dann die Trennung. Höchstens 200 ms warten.
+            _peer.PeerDisconnectLater();
+            for (int i = 0; i < 20; i++)
+            {
+                var ev = _host.Service(10);
+                if ((ENetConnection.EventType)(int)ev[0] == ENetConnection.EventType.Disconnect) break;
+            }
+            _peer = null;
+        }
         _host.Flush();
         _host.Destroy();
         State = TransportState.Disconnected;

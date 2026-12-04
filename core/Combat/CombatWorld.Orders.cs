@@ -29,6 +29,16 @@ public sealed partial class CombatWorld
     private float _customerTimer = FirstCustomerAt;
 
     public IceFlavor Flavor { get; set; } = IceFlavor.Strawberry;
+
+    /// <summary>
+    /// Solo-Doppelsteuerung (entschieden 04.12.2026, docs/SOLO-PRUEFUNG.md): Die Sorte stellt sich selbst auf den
+    /// Wunsch eines Kunden nahe am Zielpunkt oder die Mütze des Zwergs unter dem Zielpunkt ein. Im Duo aus.
+    /// </summary>
+    public bool AutoFlavor { get; set; }
+    /// <summary>So nah am Zielpunkt muss ein Kunde stehen, damit die Automatik seine Sorte nimmt.</summary>
+    public const float AutoFlavorCustomerRadius = 6f;
+    /// <summary>So nah am Zielpunkt muss ein Zwerg mit Mütze stehen.</summary>
+    public const float AutoFlavorEnemyRadius = 4f;
     public int FlavorSwitches { get; private set; }
     public CustomerField Customers { get; } = new();
     /// <summary>Bedient: Trinkgeld für den Lauf (zählt der Lieferstopp-Direktor).</summary>
@@ -37,9 +47,18 @@ public sealed partial class CombatWorld
     /// <summary>Nur für Tests und Bots: keine Kunden.</summary>
     public bool CustomersEnabled { get; set; } = true;
 
-    private void TickOrders(in VehicleSnapshot v, bool flavorButton, float dt)
+    private void TickOrders(in VehicleSnapshot v, Vector2 aim, bool flavorButton, float dt)
     {
-        if (flavorButton && !_flavorWasDown)
+        if (AutoFlavor)
+        {
+            var want = AutoFlavorFor(aim);
+            if (want != IceFlavor.None && want != Flavor)
+            {
+                Flavor = want;
+                FlavorSwitches++;
+            }
+        }
+        else if (flavorButton && !_flavorWasDown)
         {
             Flavor = IceFlavors.Next(Flavor);
             FlavorSwitches++;
@@ -71,6 +90,28 @@ public sealed partial class CombatWorld
         float lim = ArenaHalfExtent - 6f;
         p = Vector2.Clamp(p, new Vector2(-lim), new Vector2(lim));
         Customers.Spawn(p, IceFlavors.FromIndex((int)Rng.Range(0f, IceFlavors.Count)));
+    }
+
+    /// <summary>Sorte, die die Solo-Automatik für diesen Zielpunkt wählt (None = nichts ändern).</summary>
+    public IceFlavor AutoFlavorFor(Vector2 aim)
+    {
+        float best = AutoFlavorCustomerRadius * AutoFlavorCustomerRadius;
+        IceFlavor want = IceFlavor.None;
+        foreach (ref readonly var c in Customers.Items)
+        {
+            if (c.State != CustomerState.Waiting) continue;
+            float d = Vector2.DistanceSquared(c.Pos, aim);
+            if (d < best) { best = d; want = c.Wants; }
+        }
+        if (want != IceFlavor.None) return want;
+        best = AutoFlavorEnemyRadius * AutoFlavorEnemyRadius;
+        foreach (ref readonly var e in Enemies.Items)
+        {
+            if (e.Cap == IceFlavor.None) continue;
+            float d = Vector2.DistanceSquared(e.Pos, aim);
+            if (d < best) { best = d; want = e.Cap; }
+        }
+        return want;
     }
 
     /// <summary>Mützenfarbe für einen neuen Zwerg: meist die des aktuellen Trupps.</summary>

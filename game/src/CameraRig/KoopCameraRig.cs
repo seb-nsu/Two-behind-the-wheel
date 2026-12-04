@@ -51,6 +51,7 @@ public partial class KoopCameraRig : Node3D
     public void Snap()
     {
         if (VehicleTarget != null) GlobalPosition = VehicleTarget.GlobalPosition;
+        ResetPhysicsInterpolation();
     }
 
     public override void _Ready()
@@ -63,11 +64,12 @@ public partial class KoopCameraRig : Node3D
             Camera.Fov = 45.0f;
         }
         if (VehicleTarget != null) GlobalPosition = VehicleTarget.GlobalPosition;
+        ResetPhysicsInterpolation();
     }
 
     public override void _UnhandledInput(InputEvent @event)
     {
-        if (@event is InputEventKey key && key.Pressed && !key.Echo && key.Keycode == Key.F1)
+        if (Controls.InputActions.Pressed(@event, Controls.InputActions.CameraAngle))
             _useSteepAngle = !_useSteepAngle;
     }
 

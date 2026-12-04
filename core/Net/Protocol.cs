@@ -19,6 +19,9 @@ public enum NetMessage : byte
     Events = 5,
     /// <summary>Beide Richtungen, verlässlich: Runde neu starten (Rücktaste/Start).</summary>
     Restart = 6,
+    /// <summary>Beide Richtungen, verlässlich: Spieler beendet die Sitzung absichtlich. Die Gegenseite wartet dann
+    /// nicht auf Wiederverbinden (C-15).</summary>
+    Bye = 7,
 }
 
 public enum NetEvent : byte
@@ -32,7 +35,7 @@ public enum NetEvent : byte
 public static class Protocol
 {
     /// <summary>Bei jeder inkompatiblen Änderung erhöhen; Host lehnt fremde Versionen ab.</summary>
-    public const ushort Version = 9;
+    public const ushort Version = 10;
     /// <summary>GDD 15.2: Snapshots mit 30 Hz (jeder zweite 60-Hz-Tick).</summary>
     public const int SnapshotEveryTicks = 2;
     /// <summary>So viele der letzten Eingaben schickt der Gast in jedem Paket mit.</summary>

@@ -86,6 +86,9 @@ HELP_3,F1 Kamera · F2 Solo · F3 Fahrwerte · F4 Geräte · F5 Retro-Look · F7
 NET_WAITING,Warte auf Mitspieler: {0},Waiting for partner: {0}
 NET_CONNECTING,Verbinde: {0},Connecting: {0}
 NET_CONNECTED,Verbunden! Runde startet neu.,Connected! Restarting the run.
+NET_WAIT_GUEST,Mitspieler getrennt – warte noch {0} s,Partner disconnected – waiting {0} s
+NET_RECONNECTING,Verbindung weg – verbinde neu ({0} s),Connection lost – reconnecting ({0} s)
+NET_BACK,Wieder verbunden,Reconnected
 NET_LOST,Verbindung getrennt – weiter lokal,Connection lost – continuing locally
 NET_STEAM_OFF,Steam nicht verfügbar: {0},Steam not available: {0}
 NET_VERSION,Andere Spielversion beim Partner – bitte beide aktualisieren,Partner runs a different version – please update both
@@ -130,7 +133,7 @@ HEAT_NOW,"JETZT FEUER DRÜCKEN!","PRESS FIRE NOW!"
 HEAT_JAMMED,"klemmt …","jammed …"
 PS1_ON,"Retro-Look an","Retro look on"
 PS1_OFF,"Retro-Look aus","Retro look off"
-HUD_FLAVOR,"Sorte: {0} (E / Steuerkreuz)","Flavor: {0} (E / D-pad)"
+HUD_FLAVOR,"Sorte: {0} (E / Mausrad / Steuerkreuz; solo automatisch)","Flavor: {0} (E / mouse wheel / D-pad; automatic in solo)"
 HUD_ORDER,"Bestellung: {0}, {1} m","Order: {0}, {1} m"
 FLAVOR_STRAWBERRY,Erdbeere,Strawberry
 FLAVOR_PISTACHIO,Pistazie,Pistachio
@@ -188,3 +191,12 @@ HOF_SIGN_DRIFT,"DRIFTEN!\nA/LB · Leertaste","DRIFT!\nA/LB · Space"
 HOF_SIGN_SWITCH,"FASS DRAUF!\nRB · rechte Maustaste","BARREL ON IT!\nRB · right mouse"
 HOF_SIGN_HORN,"ZUSAMMEN HUPEN!\nX · H","HONK TOGETHER!\nX · H"
 HOF_GO,"Tor auf! Ab in die Strandpromenade!","Gate open! Off to the beach promenade!"
+SWAP_DECLINED,Tausch abgelehnt (keine Bestätigung),Swap declined (not confirmed)
+DRIFT_TURBO,DRIFT-TURBO!,DRIFT TURBO!
+ROLE_DRIVER,Fahrer,driver
+ROLE_GUNNER,Schütze,gunner
+SWAP_REQUEST,Spieler {0} will tauschen. {1}: Tausch-Taste!,Player {0} wants to swap. {1}: press swap!
+SWAP_DONE,Rollentausch! Jetzt fährt Spieler {0},Role swap! Player {0} drives now
+SOLO_ON,Solo-Doppelsteuerung AN (Sorte wechselt automatisch),Solo dual control ON (flavor switches automatically)
+SOLO_OFF,Koop (zwei Spieler),Co-op (two players)
+PAUSED,PAUSE · Esc / Start: weiter · Rücktaste / Select: neu starten,PAUSED · Esc / Start: resume · Backspace / Select: restart

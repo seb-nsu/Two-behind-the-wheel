@@ -60,6 +60,21 @@ public class NetworkTests
     }
 
     [Fact]
+    public void Puffer_nimmt_nach_Reset_wieder_kleine_Ticks()
+    {
+        var buf = new RemoteInputBuffer();
+        for (uint t = 400; t <= 405; t++) buf.Add(new PlayerInputPacket { Tick = t, Primary = 1f });
+        buf.Next();
+        int before = buf.Buffered;
+        buf.Add(new PlayerInputPacket { Tick = 5 }); // Gast neu gestartet, nur 400 Ticks zurück: ohne Reset verworfen
+        Assert.Equal(before, buf.Buffered);
+        buf.Reset();
+        Assert.Equal(0f, buf.Next().Primary); // keine gehaltene Taste aus der alten Verbindung
+        buf.Add(new PlayerInputPacket { Tick = 5, Primary = 0.5f });
+        Assert.Equal(5u, buf.Next().Tick);
+    }
+
+    [Fact]
     public void Latenz_Transport_verzoegert_und_haelt_Reihenfolge()
     {
         double now = 0;
@@ -83,7 +98,9 @@ public class NetworkTests
     {
         var host = Parts(out _);
         host.Combat.SpawningEnabled = false;
-        for (int i = 0; i < 50; i++) host.Combat.Enemies.Spawn(new Vector2(i * 1.5f - 30f, 12f), elite: i % 10 == 0);
+        for (int i = 0; i < 48; i++) host.Combat.Enemies.Spawn(new Vector2(i * 1.5f - 30f, 12f), elite: i % 10 == 0);
+        host.Combat.Enemies.SpawnInspector(new Vector2(0f, 20f));
+        host.Combat.Enemies.SpawnBoss(new Vector2(5f, 25f), 4000f, 1f);
         host.Combat.Drops.Spawn(new Vector2(3f, 3f), DropKind.XpGold);
         host.Combat.Drops.Spawn(new Vector2(500f, 3f), DropKind.Fuel); // zu weit weg, nicht im Snapshot
         host.Combat.Projectiles.Fire(new Projectile { Pos = new Vector2(1f, 2f), Vel = new Vector2(28f, 0f), Kind = ProjectileKind.SoftServe, Life = 1f });
@@ -111,6 +128,12 @@ public class NetworkTests
         Assert.Equal(50, guest.Combat.Enemies.Count);
         Assert.Equal(host.Combat.Enemies[10].Id, guest.Combat.Enemies[10].Id);
         Assert.True(guest.Combat.Enemies[10].Elite);
+        Assert.Equal(EnemyArchetype.Gnome, guest.Combat.Enemies[11].Type);
+        Assert.Equal(EnemyArchetype.Inspector, guest.Combat.Enemies[48].Type);
+        Assert.Equal(1.3f, guest.Combat.Enemies[48].Radius, 3);
+        Assert.True(guest.Combat.Enemies[49].Boss);
+        Assert.Equal(4000f, guest.Combat.Enemies[49].MaxHp);
+        Assert.Equal(EnemyField.BossRadius, guest.Combat.Enemies[49].Radius);
         Assert.Equal(1, guest.Combat.Drops.Count);
         Assert.Equal(1, guest.Combat.Projectiles.Count);
         Assert.True(guest.Draft.Active);

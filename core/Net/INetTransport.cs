@@ -120,11 +120,12 @@ public sealed class LatencyTransport : INetTransport
         _inner.Poll(received);
     }
 
-    /// <summary>Fällige Nachrichten abschicken (auch ohne Empfang aufrufbar).</summary>
-    public void Flush()
+    /// <summary>Fällige Nachrichten abschicken (auch ohne Empfang aufrufbar). <paramref name="all"/>: auch noch nicht
+    /// fällige, z. B. vor dem Schließen, damit Bye und Restart nicht in der Verzögerung hängen bleiben.</summary>
+    public void Flush(bool all = false)
     {
         if (_outbox.Count == 0) return;
-        double now = _clock();
+        double now = all ? double.MaxValue : _clock();
         _outbox.Sort((a, b) => a.due != b.due ? a.due.CompareTo(b.due) : a.seq.CompareTo(b.seq));
         int n = 0;
         while (n < _outbox.Count && _outbox[n].due <= now)

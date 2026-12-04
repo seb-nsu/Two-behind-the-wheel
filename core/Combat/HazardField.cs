@@ -63,7 +63,7 @@ public sealed class HazardField
                 foreach (int e in _query)
                 {
                     ref var en = ref enemies[e];
-                    if (en.Boss) continue;
+                    if (en.Immune(EnemyImmunity.Slow)) continue;
                     en.SlowTimer = Math.Max(en.SlowTimer, SunscreenSlowSeconds);
                 }
                 continue;

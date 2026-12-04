@@ -12,6 +12,7 @@ Dieser Plan beschreibt den Weg vom ersten Code bis Version 1.0. Jede Aufgabe ist
 2. [Zeitplan auf einen Blick](#2-zeitplan-auf-einen-blick)
 3. [Phase 0: Einrichtung](#3-phase-0-einrichtung)
 4. [Phase 1: Prototyp (3 Wochen)](#4-phase-1-prototyp-3-wochen)
+   - [Offene Pakete aus dem Review 12/2026](#offene-pakete-aus-dem-review-122026)
 5. [Phase 2: Clip-Test (1 Woche)](#5-phase-2-clip-test-1-woche)
 6. [Phase 3: Vertical Slice (6 Wochen)](#6-phase-3-vertical-slice-6-wochen)
 7. [Phase 4: Demo, Friend's Pass, Steam Next Fest (4 Wochen + Fest)](#7-phase-4-demo-friends-pass-steam-next-fest-4-wochen--fest)
@@ -55,7 +56,22 @@ Vorschlag, gerechnet ab Dezember 2026. Die Feiertage sind als eine Woche Puffer 
 | 6 EA-Start | laufend | Juli 2027 (nach dem Next Fest) | M6: Early Access live | > 85 % positive Reviews in Woche 1? |
 | 7 Version 1.0 | 4–6 Monate nach EA | November 2027 – Januar 2028 | M7: 1.0 live | Inhalt komplett, Reviews stabil? |
 
-**Warum Juli 2027 statt fünf Monate ab heute:** Die Steam Next Fests liegen erfahrungsgemäß im Februar, Juni und Oktober. Februar 2027 ist zu früh für eine Demo, also zielt der Plan auf das Next Fest im Juni 2027 und startet den Early Access danach. Die genauen Fest-Termine und Anmeldefristen stehen im Steamworks-Partnerbereich und müssen dort geprüft werden (**S**, siehe Phase 3).
+**Warum Juli 2027 statt fünf Monate ab heute:** Das Februar-Fest 2027 hat Valve gestrichen, also zielt der Plan auf das Next Fest im Juni 2027 und startet den Early Access danach.
+
+**Feste Termine Steam Next Fest Juni 2027** (Steamworks, geprüft 04.12.2026):
+
+| Datum | Was |
+| :--- | :--- |
+| **25.04.2027, 23:59 PDT** (26.04. morgens in Deutschland) | **Anmeldeschluss.** Marketing-Material aktuell. **Entscheidungstag: Juni- oder Oktober-Fest** |
+| 03.05.2027 | Steam holt Trailer für den offiziellen Fest-Trailer |
+| 10.05.2027 | Demo-Build und Store-Seite zur Prüfung einreichen (für die Presse-Vorschau) |
+| 24.05.2027 | letzte Frist für alle Prüfungen |
+| 03.06.2027 | Presse-Vorschau beginnt |
+| 14.–21.06.2027 | Next Fest |
+
+Bedingungen: öffentliche Store-Seite, öffentliche Demo zum Fest-Start, Spiel erscheint erst nach dem 21.06.2027, **jedes Spiel nur einmal im Next Fest**. Nächstes Fest: Oktober 2027 (Termin offen).
+
+Vorlauf außerhalb unserer Kontrolle: 21 Tage Wartezeit zwischen App-Gebühr und Veröffentlichung, Steuerprüfung bis zu 30 Tage, Store-Seite 7 Werktage vor Wunschtermin zur Prüfung einreichen, „Demnächst“-Seite mindestens 2 Wochen vor dem Start. Details in `docs/RECHERCHE-STEAM.md`.
 
 ```mermaid
 gantt
@@ -83,7 +99,7 @@ gantt
 
 | # | Aufgabe | Wer | Was genau wird benötigt | Ab wann |
 | :--- | :--- | :--- | :--- | :--- |
-| 0.1 | Godot-Projekt anlegen: Ordnerstruktur (`game/`, `tools/`, `sim/`, `docs/`), `.csproj`, `.gitignore`, `.gitattributes` mit Git LFS für Binärdateien | **C** | – | sofort |
+| 0.1 | Godot-Projekt anlegen: Ordnerstruktur (`game/`, `tools/` mit `tools/Simulation`, `docs/`), `.csproj`, `.gitignore`, `.gitattributes` mit Git LFS für Binärdateien | **C** | – | sofort |
 | 0.2 | Godot 4.7.2 .NET (aktuelle stabile Version, festgelegt in Phase 0) und .NET 8 SDK lokal installieren | **S + E** | Download godotengine.org (Variante „.NET“), .NET 8 SDK von Microsoft | sofort |
 | 0.3 | Godot .NET + .NET SDK im Cloud-Container verfügbar machen (Setup-Skript der Umgebung), damit Claude kompilieren und headless testen kann | **C + S** | Claude schreibt das Setup-Skript; Sebastian trägt es in den Umgebungs-Einstellungen ein und erlaubt Netzwerkzugriff auf die Download-Quellen | sofort |
 | 0.4 | GitHub Actions: Build (Windows + Linux), Unit-Tests, headless Smoke-Test; Build-Artefakte zum Herunterladen | **C** | GitHub Actions im Repo aktiviert (**S**, ein Klick) | nach 0.1 |
@@ -160,6 +176,46 @@ gantt
 | 1.20 | **Steamworks-Partnerkonto beantragen** | **S + E** | partner.steamgames.com: Firmen- oder Personendaten, Identitätsprüfung, Bankverbindung, Steuerfragebogen (für Deutschland u. a. Steuer-ID/USt-ID), App-Credit-Gebühr 100 $ pro App (wird nach 1.000 $ Umsatz erstattet) | Dezember 2026 |
 | 1.21 | Gewerbe/Steuer klären: Gewerbeanmeldung, Kleinunternehmer oder Regelbesteuerung, Steuerberatung | **S + E** | Gewerbeamt, ggf. Steuerberater | vor Steam-Einnahmen, sinnvoll jetzt |
 | 1.22 | Namensprüfung: „Zwei am Steuer“ / „Two Behind The Wheel“ in DPMA/EUIPO, Steam-Suche, Domain | **S + E** | Recherche DPMA-Register, EUIPO eSearch, Domain-Registrar; Claude kann eine Vorrecherche als Bericht liefern (**C**) | vor Phase 3 (Steam-Seite) |
+
+### Offene Pakete aus dem Review 12/2026
+
+Am 04.12.2026 in die nächste Phase übernommen (Entscheidung Sebastian). Details zu jedem Paket: [review/ARBEITSPAKETE-CLAUDE.md](review/ARBEITSPAKETE-CLAUDE.md) und [review/ARBEITSPAKETE-SEBASTIAN.md](review/ARBEITSPAKETE-SEBASTIAN.md), Hintergrund im [Review](review/REVIEW-2026-12.md). Regel aus dem Review: **keine neue Mechanik, bis die fünf Duos gespielt haben** (S-05).
+
+**Claude**
+
+| Paket | Inhalt | Wartet auf | Bis |
+| :--- | :--- | :--- | :--- |
+| C-06 (Rest) | Kleines Hauptmenü, Neustart ohne Szenen-Neuladen, Testskripte auslagern (der EXE-Smoke-Test in der CI braucht sie weiter) | – | vor der Demo |
+| C-08 | Zwei bis drei neue Gegnertypen (Archetypen-Tabelle aus C-07 steht) | Duo-Tests S-05 | nach Go/No-Go |
+| C-16 | Snapshot verkleinern (heute ca. 2,7 KB bei 300 Gegnern, also fragmentiert) | Messwerte aus dem Steam-Test S-03 | 31.03.2027 |
+| C-19 | Asset-Kette: Eiswagen per Blockbench-MCP ins Spiel | Blockbench offen auf Sebastians PC | Clip-Test |
+| C-20 | ACE-Step einrichten | gemeinsame Sitzung am PC | Demo-Musik |
+| C-21, C-22 | Gekürzten Umfang und KI-Linie in GDD und Plan eintragen | Antworten auf die 13 Fragen (S-00) | – |
+| C-24 | Godot 4.8 und .NET 10 | vollständiges Release von Godot 4.8 | – |
+| C-25 | Steam-Upload-Skript, Absturzberichte | Partnerkonto S-01 | vor Tests mit Fremden |
+| C-26, C-31 | Sicherung der Spiele-Basis, alte Ordner aufräumen | Frage 12 | – |
+| C-27, C-28 | Auswertung Steam-Test und Duo-Tests, Rammen-Balance | S-03, S-05 | nach den Tests |
+| C-29 | Entscheidungsvorlage Next Fest Juni oder Oktober | – | ca. 15.04.2027 |
+| C-30 (Rest) | Benchmark-Schwelle in der CI, Forward Plus gegen Mobile | Steam-Deck-Messung S-15 | – |
+
+**Sebastian**
+
+| Paket | Inhalt | Bis |
+| :--- | :--- | :--- |
+| S-00 | Die 13 offenen Fragen aus dem Review beantworten | diese Woche (1, 3, 12, 13 zuerst) |
+| S-01 | Partnerkonto, Gewerbe, Steuer, Namensprüfung | Dezember 2026 |
+| S-02 | Friend's Pass bei Valve anfragen | nach S-01 |
+| S-03 | Echter Steam-Test zu zweit (Netz-Messung mit Taste N, CSV wird gespeichert) | 20.12.2026 |
+| S-04, S-05 | Testpersonen finden, fünf fremde Duos spielen lassen | 15.01.2027 (Go/No-Go) |
+| S-06 | Wöchentliche Anspiel-Sitzung | laufend |
+| S-07 | Konkurrenz anspielen | 20.12.2026 |
+| S-09 | Eiswagen komplett mit Stoppuhr (Blockout macht Claude, siehe C-19) | Clip-Test 18.–22.01.2027 |
+| S-10 bis S-13 | Modelle, Demo-Musik, Funksprüche, Store-Material | 05.03. bzw. 31.03.2027 |
+| S-14 | Clip-Test | 18.–22.01.2027 |
+| S-15, S-16 | Steam-Deck-Messung, Erfolgsziel | vor der Demo |
+| S-18 | Entscheidungstag Next Fest | 25.04.2027 |
+
+Schon erledigt am 04.12.2026: S-08 (Palette mit 32 Farben bestätigt, Art-Bible sonst Entwurf), S-17 (Freigaben C-12, C-18; C-24 später), Solo-Entscheidung (Eissorte solo automatisch, zusätzlich Mausrad; [SOLO-PRUEFUNG.md](SOLO-PRUEFUNG.md)).
 
 ---
 
@@ -340,7 +396,7 @@ Sortiert nach dem Zeitpunkt, ab dem es gebraucht wird. Kosten sind Richtwerte (S
 | **Blockbench + MCP-Plugin** | 3D-Blockout durch Claude, Feinschliff durch Sebastian | C über Remote Control auf Sebastians Rechner; S für Feinschliff | frei | Phase 3 (Test schon in Phase 1) |
 | **Aseprite (inkl. CLI)** | Texturen, Effekte, UI | S (Pixel-Art), C (Batch-Export) | ca. 20 $ einmalig | Phase 3 |
 | **FFmpeg** | Funkfilter, Replay-Export | C | frei (Lizenz LGPL beachten, wenn mit dem Spiel ausgeliefert) | Phase 2–3 |
-| **Musik** (Komponist oder Lizenz) | Soundtrack, Streamer-Modus | S | je nach Vertrag, offen | Auswahl Phase 3, Lieferung bis Phase 4 |
+| **Musik** (lokal mit ACE-Step, entschieden 04.12.2026; KI-Offenlegung bei Steam) | Soundtrack, Streamer-Modus | S | je nach Vertrag, offen | Auswahl Phase 3, Lieferung bis Phase 4 |
 | **Sprecherin der Chefin** (oder selbst) | Funksprüche | S (Entscheidung 17.2/4) | je nach Umfang und Plattform | Entscheidung Phase 3 Woche 1 |
 | **Capsule-Künstler** (optional) | Steam-Grafiken | S | je nach Auftrag | Phase 3 |
 | **Domain + Hosting** (oder GitHub Pages) | Presskit, Impressum | S | Domain ca. 10–20 €/Jahr | Phase 3 |
@@ -400,6 +456,9 @@ Aus GDD Kapitel 17.2, jeweils mit dem spätesten sinnvollen Zeitpunkt.
 | 6 | Abschlussboss im EA (eigener Boss pro Biom oder Varianten) | Phase 5 Woche 1 | bestimmt den Aufwand der EA-Inhaltsphase | Aufwandsschätzung beider Varianten |
 | 7 | Zeitpunkt Fahrschulwagen | Phase 5 | Freischalt-Bedingung und Balancing | Vorschlag mit Werten |
 | 8 | Preis der Erweiterungen | vor 1.0 | erst relevant nach 1.0 | Vergleich ähnlicher Indie-DLCs |
+| 9 | Schützen-Aufgaben der übrigen Fahrzeuge (GDD 17.2 Punkt 8) | beim Bau von Fahrzeug 2 | nur für Fahrzeug 2 entscheiden, Rest beim jeweiligen Bau | Vorschläge in GDD 4.2 |
+| 10 | Zeitpunkt der Zusatzmodi Zombiemeister und Duell (GDD 17.2 Punkt 9) | vor Phase 5 | Review-Empfehlung: nach 1.0 | Aufwandsschätzung |
+| 11 | **Juni- oder Oktober-Fest** | **25.04.2027** | Anmeldeschluss, nur eine Teilnahme pro Spiel | Entscheidungsvorlage bis ca. 15.04. |
 
 Neue Entscheidungen werden in GDD 17.1 eingetragen und dieser Plan angepasst.
 

@@ -28,6 +28,16 @@ public sealed class RemoteInputBuffer
     /// <summary>Tick-Sprung nach unten um mehr als 10 s: Der Gast hat die Runde neu gestartet.</summary>
     public const uint RestartThreshold = 600;
 
+    /// <summary>Gast hat neu verbunden (C-15): alte Ticks vergessen, gehaltene Tasten loslassen.</summary>
+    public void Reset()
+    {
+        _queue.Clear();
+        _last = default;
+        HasReceived = false;
+        LastConsumedTick = 0;
+        RepeatsSinceConsume = 0;
+    }
+
     public void Add(in PlayerInputPacket p)
     {
         if (HasReceived && p.Tick + RestartThreshold < LastConsumedTick)

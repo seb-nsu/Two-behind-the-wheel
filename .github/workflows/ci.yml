@@ -4,6 +4,9 @@ on:
   pull_request:
   push:
     branches: [main]
+  schedule:
+    # Montags 05:00 UTC: Windows-Lauf (Review 12/2026, C-17)
+    - cron: "0 5 * * 1"
   workflow_dispatch:
     inputs:
       export:
@@ -28,13 +31,41 @@ jobs:
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: "8.0.x"
-      - name: Unit-Tests
-        run: dotnet test tests/ZweiAmSteuer.Core.Tests --logger "console;verbosity=normal"
+      - name: Unit-Tests mit Abdeckung
+        run: dotnet test tests/ZweiAmSteuer.Core.Tests --logger "console;verbosity=normal" --collect:"XPlat Code Coverage" --results-directory coverage
+      - name: Abdeckung auswerten (Schwelle 85 %, C-30)
+        run: |
+          f=$(find coverage -name coverage.cobertura.xml | head -1)
+          { echo "## Testabdeckung Kern"; echo; python3 tools/ci/coverage.py "$f" --min=85; } >> "$GITHUB_STEP_SUMMARY"
+
+  simulation:
+    name: Bot-Simulation (M3)
+    runs-on: ubuntu-24.04
+    needs: test
+    if: github.event_name != 'schedule'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+      - name: Simulation normal und unverwundbar (Minute 7 bis 15)
+        run: |
+          cd tools/Simulation
+          dotnet run -c Release -- --runs=8 --out="$GITHUB_WORKSPACE/sim-out" > /dev/null
+          dotnet run -c Release -- --runs=4 --unverwundbar --out="$GITHUB_WORKSPACE/sim-out" > /dev/null
+          cat "$GITHUB_WORKSPACE/sim-out/bericht.md" >> "$GITHUB_STEP_SUMMARY"
+          cat "$GITHUB_WORKSPACE/sim-out/bericht-unverwundbar.md" >> "$GITHUB_STEP_SUMMARY"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: simulation-${{ github.sha }}
+          path: sim-out
+          retention-days: 14
 
   godot:
     name: Godot-Build und Smoke-Test
     runs-on: ubuntu-24.04
     needs: test
+    if: github.event_name != 'schedule'
     steps:
       - uses: actions/checkout@v4
         with:
@@ -97,6 +128,16 @@ jobs:
           grep -aq "NET-SMOKE OK \[Host\]" net-host.log
           grep -aq "NET-SMOKE OK \[Gast\]" net-guest.log
 
+      - name: Netz-Smoke-Test mit Verbindungsabbruch (Gast kappt bei Tick 300 und verbindet neu, C-15)
+        run: |
+          timeout 150 "$GODOT" --headless --path game -- --net-smoke-host --host --port=24691 --net-latency=100 --net-drop=300 > net-host-drop.log 2>&1 &
+          sleep 2
+          timeout 150 "$GODOT" --headless --path game -- --net-smoke-guest --join=127.0.0.1 --port=24691 --net-latency=100 --net-drop=300 > net-guest-drop.log 2>&1 || true
+          wait || true
+          grep -a "NET-SMOKE" net-host-drop.log net-guest-drop.log || true
+          grep -aq "NET-SMOKE OK \[Host\].*wiederverbunden=1" net-host-drop.log
+          grep -aq "NET-SMOKE OK \[Gast\].*wiederverbunden=1" net-guest-drop.log
+
       - name: Export-Vorlagen aus dem Cache
         if: github.event_name == 'push' || inputs.export
         id: cache-templates
@@ -142,4 +183,47 @@ jobs:
         with:
           name: ZweiAmSteuer-linux-${{ github.sha }}
           path: build/linux
+          retention-days: 5
+
+  windows:
+    name: Windows-Export und Smoke-Test
+    # Wöchentlich und auf Knopfdruck: die Fassung, die fast alle Käufer spielen (Review 12/2026, C-17).
+    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    runs-on: windows-latest
+    needs: test
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+      - name: Godot und Export-Vorlagen laden
+        run: |
+          kennung="$(tr -d '[:space:]' < .godot-version)"
+          v="${kennung%%-*}"
+          curl -sSL -o godot.zip "https://github.com/godotengine/godot/releases/download/${v}-stable/Godot_v${v}-stable_mono_win64.zip"
+          unzip -q godot.zip -d "$HOME/godot"
+          echo "GODOT=$HOME/godot/Godot_v${v}-stable_mono_win64/Godot_v${v}-stable_mono_win64_console.exe" >> "$GITHUB_ENV"
+          curl -sSL -o tpl.tpz "https://github.com/godotengine/godot/releases/download/${v}-stable/Godot_v${v}-stable_mono_export_templates.tpz"
+          unzip -q tpl.tpz -d tpl
+          dest="$APPDATA/Godot/export_templates/${v}.stable.mono"
+          mkdir -p "$dest"
+          mv tpl/templates/version.txt tpl/templates/windows_*x86_64*.exe "$dest/"
+      - name: Import, Build, Export
+        run: |
+          "$GODOT" --headless --path game --import || true
+          dotnet build game/ZweiAmSteuer.sln -c Debug -warnaserror
+          mkdir -p build/windows
+          "$GODOT" --headless --path game --export-release "Windows" ../build/windows/ZweiAmSteuer.exe
+          cp game/native/win-x64/steam_api64.dll build/windows/
+      - name: Smoke-Test der EXE
+        run: |
+          timeout 300 build/windows/ZweiAmSteuer.console.exe --headless -- --smoke-test 2>&1 | tee smoke.log || timeout 300 build/windows/ZweiAmSteuer.exe --headless -- --smoke-test 2>&1 | tee smoke.log
+          grep -q "SMOKE-TEST OK" smoke.log
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ZweiAmSteuer-windows-wochenlauf-${{ github.sha }}
+          path: build/windows
           retention-days: 5

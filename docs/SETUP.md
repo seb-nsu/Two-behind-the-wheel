@@ -9,7 +9,7 @@
 | `game/` | Godot-Projekt (`project.godot`, `ZweiAmSteuer.csproj`, `ZweiAmSteuer.sln`, Szenen, C#-Skripte) |
 | `core/` | Reine Spiel-Logik ohne Godot (Stat-System, Event-Bus, später Karten, Balancing). Wird vom Spiel referenziert und ist ohne Engine testbar |
 | `tests/` | xUnit-Tests für `core/` |
-| `tools/` | Skripte, z. B. `setup-cloud.sh` |
+| `tools/` | Skripte (`setup-cloud.sh`, `test.ps1`/`test.sh`, `install-tools.*`), Bot-Simulation `tools/Simulation`, SFX-Erzeuger `tools/sfx` |
 | `docs/` | GDD, Umsetzungsplan, diese Datei |
 | `.github/workflows/ci.yml` | CI: Tests, Godot-Build, Smoke-Test, Export Windows/Linux |
 
@@ -21,7 +21,7 @@ Das Projekt liegt in der Spiele-Basis unter `E:\Claude\Spiele-Basis\projekte\two
 
 1. **Godot .NET** liegt unter `E:\Claude\Spiele-Basis\werkzeuge\godot\4.7.2-stable-mono\` (Version laut `.godot-version`). `tools\test.ps1` findet es dort von selbst; liegt die Spiele-Basis woanders, Umgebungsvariable `SPIELE_BASIS` setzen.
 2. **.NET 8 SDK** installieren (`winget install Microsoft.DotNet.SDK.8`), falls `dotnet --list-sdks` noch keine 8.x zeigt.
-3. **Git LFS** aktivieren: `git lfs install` (einmalig pro Rechner).
+3. **Git LFS** aktivieren: `git lfs install` (einmalig pro Rechner). LFS gilt nur für Musik, Sprache, Videos und schwere Quellformate; Modelle (`.glb`) und Texturen (`.png`) liegen normal im Repo, damit die Cloud sie sieht.
 4. Repo öffnen: Godot starten → Importieren → `E:\Claude\Spiele-Basis\projekte\two-behind-the-wheel\game\project.godot`.
 5. **Prüfen:** Szene läuft (F5) und zeigt Sandboden mit grauem Klotz. In der Konsole steht `Zwei am Steuer startet. Godot 4.7.2 …`.
 6. Tests ohne Godot: im Repo-Ordner `dotnet test tests/ZweiAmSteuer.Core.Tests`.

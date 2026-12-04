@@ -323,7 +323,7 @@ public partial class Main
             {
                 _sfx.Play(SfxId.Swap);
                 if (!_director.SwappedThisStop || _director.Phase != StopPhase.Open)
-                    _hud.Flash($"Rollentausch! Jetzt fährt Spieler {_seats.DriverPeer}");
+                    _hud.Flash(Loc.F("SWAP_DONE", _seats.DriverPeer));
             }
         }
 

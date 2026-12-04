@@ -1,0 +1,154 @@
+using System.Linq;
+using Godot;
+using ZweiAmSteuer.CameraRig;
+using ZweiAmSteuer.Cards;
+using ZweiAmSteuer.Core.Cards;
+using ZweiAmSteuer.Core.Combat;
+using ZweiAmSteuer.Core.Run;
+using ZweiAmSteuer.Core.Vehicle;
+using ZweiAmSteuer.Run;
+using ZweiAmSteuer.Vehicle;
+
+namespace ZweiAmSteuer.UI;
+
+/// <summary>
+/// Baut die Texte der Prototyp-Anzeige aus dem Spielzustand (Review-Paket C-06: aus <c>Main</c> gelöst).
+/// Die Textzeilen werden nur mit 10 Hz neu gebaut (spart Speicher-Anforderungen pro Tick), Kartenwahl und
+/// Lieferzonen-Pfeil laufen jeden Tick.
+/// </summary>
+public sealed class HudPresenter
+{
+    private const int TextEveryTicks = 6;
+
+    public required PrototypeHud Hud { get; init; }
+    public required VehicleController Vehicle { get; init; }
+    public required CombatWorld Combat { get; init; }
+    public required RunDirector Director { get; init; }
+    public required SpecialSlot Special { get; init; }
+    public required CardPool Pool { get; init; }
+    public required CardDraft Draft { get; init; }
+    public required KoopCameraRig Rig { get; init; }
+    public required CardDraftView DraftView { get; init; }
+    public required DeliveryZoneView ZoneView { get; init; }
+
+    private Camera3D? _camera;
+    private int _tick;
+
+    /// <param name="seats">Zeile „wer sitzt wo“ (kennt nur Main: Geräte und Modus).</param>
+    /// <param name="net">Netz-Zeile oder leer.</param>
+    public void Update(System.Func<string> seats, System.Func<string> net, double combatMs, float dt, bool force = false)
+    {
+        if (force || _tick++ % TextEveryTicks == 0)
+        {
+            Hud.SetStatus(StatusText(seats(), combatMs));
+            float left = Director.TimeLeft;
+            string time = $"{(int)left / 60}:{(int)left % 60:00}";
+            string stage = Director.FinalSprint ? Loc.T("FINAL_SPRINT") : Loc.F("STAGE", Director.Stage);
+            Hud.SetTimer(time, stage, left <= 30f);
+            Hud.SetSpecial(SpecialText());
+            Hud.SetNet(net());
+        }
+        DraftView.Show(Draft, Pool);
+        _camera ??= Rig.GetNode<Camera3D>("Camera3D");
+        ZoneView.Show(Director, _camera, Vehicle.GlobalPosition, dt);
+    }
+
+    private string StatusText(string seats, double combatMs)
+    {
+        var m = Vehicle.Model;
+        var r = Combat.Resources;
+        var jump = Vehicle.RoofJump;
+        string drift = m.IsDrifting ? Loc.F("HUD_DRIFT", m.DriftTime.ToString("0.0")) + (m.DriftCharged ? " " + Loc.T("HUD_DRIFT_READY") : "") : "";
+        string turbo = m.IsTurbo ? Loc.F("HUD_TURBO", m.TurboTimeLeft.ToString("0.0")) : "";
+        string jumpText = jump.State switch
+        {
+            RoofJumpState.Ready => Loc.T("JUMP_READY"),
+            RoofJumpState.Requested => Loc.F("JUMP_REQUEST", jump.RequestTimeLeft.ToString("0.0")),
+            RoofJumpState.Jumping => Loc.T("JUMP_JUMPING"),
+            _ => Loc.F("JUMP_COOLDOWN", jump.CooldownLeft.ToString("0")),
+        };
+        string fuelNote = r.IsReserve ? " " + Loc.T("HUD_RESERVE") : r.IsLowFuel ? " " + Loc.T("HUD_LOWFUEL") : "";
+        var taken = Enumerable.Range(0, Pool.Count)
+            .Where(i => Pool[i].Kind != CardKind.Special && Pool.TakenCount(i) > 0)
+            .Select(i => Pool.TakenCount(i) > 1 ? $"{Loc.T(Pool[i].NameKey)} ×{Pool.TakenCount(i)}" : Loc.T(Pool[i].NameKey));
+        string cards = string.Join(", ", taken);
+        return $"{seats}\n" +
+               $"{Loc.F("HUD_SPEED", (m.Speed * 3.6f).ToString("0"))} {drift} {turbo}\n" +
+               $"{Loc.F("HUD_JUMP", jumpText)} · F1 {(Rig.UseSteepAngle ? "−70°" : "−52°")}\n" +
+               Loc.F("HUD_RES", r.Hp.ToString("0"), r.MaxHp.ToString("0"), (r.Fuel * 100f).ToString("0"), r.Level, r.Xp, r.XpToNext, r.Kills) + fuelNote + "\n" +
+               Loc.F("HUD_TECH", Combat.Enemies.Count, Combat.Projectiles.Count, Engine.GetFramesPerSecond().ToString("0"), combatMs.ToString("0.00")) +
+               (cards.Length > 0 ? "\n" + Loc.F("HUD_CARDS", cards) : "");
+    }
+
+    private string SpecialText()
+    {
+        string special = "";
+        if (Special.Running != SpecialEffect.None)
+            special = Special.FoodComa ? Loc.T("FOOD_COMA") : $"{Loc.T(SpecialName(Special.Running))} {Special.RunningTimeLeft:0.0} s";
+        else if (Special.CardIndex >= 0 && Special.CardIndex < Pool.Count)
+            special = (Special.WaitingForPartner || Special.RemoteWaiting) ? Loc.T("SPECIAL_WAIT") : Loc.F("SPECIAL_READY", Loc.T(Pool[Special.CardIndex].NameKey));
+        special = Join(special, HeatText());
+        special = Join(special, OrdersText());
+        if (Combat.MortarMounted)
+            special = Join(special, Loc.F("HUD_MORTAR", Combat.MortarCharge >= 1f ? Loc.T("MORTAR_READY") : $"{Combat.MortarCharge * 100f:0} %"));
+        return special;
+    }
+
+    private static string Join(string a, string b) => b.Length == 0 ? a : a.Length == 0 ? b : a + "\n" + b;
+
+    /// <summary>Hitzebalken des Softeis-Werfers, mit grünem Bereich fürs aktive Nachladen.</summary>
+    private string HeatText()
+    {
+        var c = Combat;
+        if (c.HotStreak > 0f) return Loc.T("HEAT_STREAK");
+        if (!c.Overheated) return c.Heat < 0.05f ? "" : Loc.F("HUD_HEAT", HeatBar(c.Heat));
+        if (c.Jammed) return Loc.F("HEAT_OVER", HeatBar(c.Heat)) + " " + Loc.T("HEAT_JAMMED");
+        bool window = c.Heat <= CombatWorld.ReloadWindowHigh && c.Heat >= CombatWorld.ReloadWindowLow;
+        return Loc.F("HEAT_OVER", HeatBar(c.Heat)) + (window ? " " + Loc.T("HEAT_NOW") : "");
+    }
+
+    /// <summary>Aktuelle Eissorte und die nächste offene Bestellung mit Entfernung.</summary>
+    private string OrdersText()
+    {
+        var c = Combat;
+        string text = Loc.F("HUD_FLAVOR", Loc.T(FlavorKey(c.Flavor)));
+        var pos = new System.Numerics.Vector2(Vehicle.GlobalPosition.X, Vehicle.GlobalPosition.Z);
+        float best = float.MaxValue;
+        IceFlavor wants = IceFlavor.None;
+        foreach (var k in c.Customers.Items)
+        {
+            if (k.State != CustomerState.Waiting) continue;
+            float d = System.Numerics.Vector2.Distance(k.Pos, pos);
+            if (d < best) { best = d; wants = k.Wants; }
+        }
+        if (wants != IceFlavor.None) text += "\n" + Loc.F("HUD_ORDER", Loc.T(FlavorKey(wants)), best.ToString("0"));
+        return text;
+    }
+
+    public static string FlavorKey(IceFlavor f) => f switch
+    {
+        IceFlavor.Strawberry => "FLAVOR_STRAWBERRY",
+        IceFlavor.Pistachio => "FLAVOR_PISTACHIO",
+        IceFlavor.Blueberry => "FLAVOR_BLUEBERRY",
+        _ => "FLAVOR_NONE",
+    };
+
+    private static string HeatBar(float heat)
+    {
+        const int cells = 10;
+        int full = (int)System.MathF.Round(heat * cells);
+        var sb = new System.Text.StringBuilder("[");
+        for (int i = 0; i < cells; i++)
+        {
+            bool green = i >= (int)(CombatWorld.ReloadWindowLow * cells) && i < (int)System.MathF.Ceiling(CombatWorld.ReloadWindowHigh * cells);
+            sb.Append(i < full ? (green ? '▓' : '█') : (green ? '▒' : '·'));
+        }
+        return sb.Append(']').ToString();
+    }
+
+    public string SpecialName(SpecialEffect e)
+    {
+        for (int i = 0; i < Pool.Count; i++) if (Pool[i].Special == e) return Pool[i].NameKey;
+        return e.ToString();
+    }
+}
