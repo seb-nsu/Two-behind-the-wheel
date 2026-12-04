@@ -24,11 +24,13 @@ public enum SfxId
     ReloadWindow,
     PerfectReload,
     Jam,
+    RamHit,
+    SoftServe,
 }
 
 /// <summary>
-/// Platzhalter-Töne (Aufgabe 1.17): kurze Rechteck-/Sinus-Melodien, im Code erzeugt. Echte SFX kommen später
-/// per Skript (GDD 15.5). Läuft auch auf dem Gast, weil die Auslöser aus dem gemeinsamen Zustand kommen.
+/// Retro-SFX (Aufgabe 3.13): lädt die per <c>tools/sfx/sfx.py</c> erzeugten WAVs aus <c>res://assets/sfx/</c>
+/// (Name = SfxId in snake_case). Fehlt eine Datei, spielt ein im Code erzeugter Platzhalter-Ton (Aufgabe 1.17). Läuft auch auf dem Gast, weil die Auslöser aus dem gemeinsamen Zustand kommen.
 /// </summary>
 public partial class Sfx : Node
 {
@@ -62,10 +64,41 @@ public partial class Sfx : Node
         _streams[SfxId.ReloadWindow] = Tones((1800, 0.04f));
         _streams[SfxId.PerfectReload] = Tones((880, 0.04f), (1320, 0.06f));
         _streams[SfxId.Jam] = Tones((160, 0.08f), (0, 0.03f), (160, 0.1f));
+        _streams[SfxId.RamHit] = Tones((120, 0.06f));
+        _streams[SfxId.SoftServe] = Tones((700, 0.03f));
+
+        foreach (SfxId id in Enum.GetValues<SfxId>())
+        {
+            string path = $"res://assets/sfx/{SnakeCase(id.ToString())}.wav";
+            if (ResourceLoader.Exists(path) && GD.Load<AudioStream>(path) is AudioStreamWav wav) { _streams[id] = wav; LoadedFiles++; }
+        }
+        // Häufige Töne bekommen eigene Spieler, damit sie die Melodien nicht abschneiden.
+        _shotPlayer = new AudioStreamPlayer { VolumeDb = -24f, Stream = _streams[SfxId.SoftServe] };
+        _ramPlayer = new AudioStreamPlayer { VolumeDb = -14f, Stream = _streams[SfxId.RamHit] };
+        AddChild(_shotPlayer);
+        AddChild(_ramPlayer);
+    }
+
+    private AudioStreamPlayer _shotPlayer = null!, _ramPlayer = null!;
+
+    /// <summary>Wie viele Töne aus WAV-Dateien kommen (Rest: Platzhalter).</summary>
+    public int LoadedFiles { get; private set; }
+
+    public static string SnakeCase(string name)
+    {
+        var sb = new System.Text.StringBuilder();
+        for (int i = 0; i < name.Length; i++)
+        {
+            if (i > 0 && char.IsUpper(name[i])) sb.Append('_');
+            sb.Append(char.ToLowerInvariant(name[i]));
+        }
+        return sb.ToString();
     }
 
     public void Play(SfxId id)
     {
+        if (id == SfxId.SoftServe) { _shotPlayer.Play(); return; }
+        if (id == SfxId.RamHit) { if (!_ramPlayer.Playing || _ramPlayer.GetPlaybackPosition() > 0.06f) _ramPlayer.Play(); return; }
         if (!_streams.TryGetValue(id, out var s)) return;
         var p = _players[_next];
         _next = (_next + 1) % _players.Length;

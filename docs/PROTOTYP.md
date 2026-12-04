@@ -162,6 +162,13 @@ Bot-Test danach (16 Runden): Dauerfeuer nach vorn bringt nichts mehr (388 Kills,
 
 Bot-Test danach (16 Runden): Schütze mit Sorten und Kunden 1.521 Kills, 12,6 Kunden bedient; gut zielender Schütze ohne Sorten 989 Kills, 1,8 Kunden. Ein stehender Wagen überlebt keine Minute mehr.
 
+### Retro-Look, Animation und Sounds (Phase 3: 3.1, 3.7, 3.13, 04.12.2026)
+
+- **PS1-Look (3.1):** Intern 960 × 540 mit harten Pixeln (war schon so). Neu: Alle Greybox-Materialien laufen über `game/shaders/ps1_*.gdshader` mit Vertex-Snapping (Wackeln der Ecken), affinen Texturen und Dither-Transparenz statt Blending. Darüber liegt eine Ebene mit 15-Bit-Farbtiefe und geordnetem Dithering; das HUD bleibt scharf. **F5** schaltet den Retro-Look für den Vergleich ab.
+- **Prozedurale Animation (3.7):** Der Wagen neigt sich in Kurven, nickt beim Bremsen und Beschleunigen und federt bei Landung und Rammstößen nach (`core/Vehicle/BodySpring.cs`). Zwerge hoppeln im eigenen Takt, wackeln und stauchen bei Treffern; eingefroren oder betäubt stehen sie still.
+- **Retro-Sounds (3.13):** `python3 tools/sfx/sfx.py` erzeugt alle 20 Töne als WAV nach `game/assets/sfx/` (Rechteck, Dreieck, Rauschen, Bitcrusher; fester Seed). Das Spiel lädt sie automatisch, fehlende Dateien ersetzt es durch die alten Platzhalter. Neu sind ein „Plopp“ pro Softeis-Schuss und ein Rumms beim Rammen. `tools/sfx/funkfilter.sh <Datei oder Ordner> <Ziel>` macht aus Sprachaufnahmen der Chefin Funksprüche (Bandpass, Kompressor, Verzerrung, Rauschen, Klick und Squelch) als Ogg.
+- Protokoll Version 8.
+
 ## Starten
 
 Godot 4.7.2 .NET öffnen → `game/project.godot` → einmal **Build** → **F5**. Die Arena wird beim Start aus Code

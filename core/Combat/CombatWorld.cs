@@ -80,6 +80,14 @@ public sealed partial class CombatWorld
     /// <summary>Endstatistik (Playtest 1.19).</summary>
     public ZweiAmSteuer.Core.Run.RunReport Report { get; } = new();
     public int TotalRamHits { get; private set; }
+    public int SoftServeShots { get; private set; }
+
+    /// <summary>Gast: Zähler für Töne (Schuss, Rammen) aus dem Snapshot, nur die unteren 8 Bit.</summary>
+    public void SetReplicaCounters(int shots, int rams)
+    {
+        SoftServeShots = shots;
+        TotalRamHits = rams;
+    }
     public int ShotsBlockedByArc { get; private set; }
     public float LastSoftServeMultiplier { get; private set; } = 1f;
 
@@ -191,6 +199,7 @@ public sealed partial class CombatWorld
                         Flavor = Flavor,
                     });
                     AddShotHeat();
+                    SoftServeShots++;
                 }
                 else
                 {

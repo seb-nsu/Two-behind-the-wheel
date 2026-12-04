@@ -209,7 +209,7 @@ public partial class Main
     private byte _wChefSeq;
     private bool _wBoss;
     private bool _wOverheated, _wReloadWindow, _wHotStreak, _wJammed;
-    private int _wServed, _wLost, _wWrong;
+    private int _wServed, _wLost, _wWrong, _wShots, _wRams;
     private IceFlavor _wFlavor = IceFlavor.Strawberry;
     private int _wBossesDefeated, _wArmorHits;
     private double _armorFlashCooldown;
@@ -242,6 +242,11 @@ public partial class Main
         _wLost = rep.OrdersMissed;
         _wWrong = rep.WrongOrders;
         _wFlavor = c.Flavor;
+        // Vergleich auf „ungleich“: Der Gast bekommt nur die unteren 8 Bit der Zähler.
+        if ((byte)c.SoftServeShots != (byte)_wShots) _sfx.Play(SfxId.SoftServe);
+        if ((byte)c.TotalRamHits != (byte)_wRams) _sfx.Play(SfxId.RamHit);
+        _wShots = c.SoftServeShots;
+        _wRams = c.TotalRamHits;
 
         if (_draft.Round != _wRound)
         {

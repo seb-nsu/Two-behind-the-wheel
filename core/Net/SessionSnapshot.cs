@@ -69,6 +69,8 @@ public static class SessionSnapshot
         w.Byte((byte)(c.Heat * 255f));
         w.Byte((byte)((c.Overheated ? 1 : 0) | (c.Jammed ? 2 : 0) | (c.HotStreak > 0f ? 4 : 0)));
         w.Byte((byte)c.Flavor);
+        w.Byte((byte)c.SoftServeShots);
+        w.Byte((byte)c.TotalRamHits);
         var customers = c.Customers.Items;
         w.Byte((byte)customers.Length);
         foreach (ref readonly var k in customers)
@@ -202,6 +204,7 @@ public sealed class CombatReplica
         byte hf = r.Byte();
         w.SetReplicaHeat(heat, (hf & 1) != 0, (hf & 2) != 0, (hf & 4) != 0);
         w.Flavor = (IceFlavor)r.Byte();
+        w.SetReplicaCounters(r.Byte(), r.Byte());
         int customers = r.Byte();
         for (int i = 0; i < customers; i++)
         {
