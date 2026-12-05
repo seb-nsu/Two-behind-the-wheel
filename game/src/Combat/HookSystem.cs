@@ -53,6 +53,8 @@ public partial class HookSystem : Node3D
     public event Action<Vector3>? BarrelLanded;
     /// <summary>Optional: Flugobjekt trifft hier etwas und landet sofort (z. B. der Hof-Schalter).</summary>
     public Func<Vector3, bool>? FlyingHit { get; set; }
+    /// <summary>Optional: Stoßstangen-Bombe zündet hier auch ohne Ramm-Treffer (Hof-Schalter anfahren, 05.12.2026).</summary>
+    public Func<Vector3, bool>? BumperHit { get; set; }
 
     public HookController Controller => _hook;
     public int Vacuums { get; private set; }
@@ -281,13 +283,15 @@ public partial class HookSystem : Node3D
     {
         if (_bumperVisual == null) return;
         _bumperVisual.GlobalPosition = _vehicle.BumperPosition;
-        if (_combat.RamHitsThisTick <= 0) return;
-        // Detonation beim Ramm-Treffer: doppelter Flächenschaden, kein Selbstschaden (GDD 6).
         Vector3 p = _vehicle.BumperPosition;
+        bool hitThing = BumperHit?.Invoke(p) ?? false;
+        if (_combat.RamHitsThisTick <= 0 && !hitThing) return;
+        // Detonation beim Ramm-Treffer: doppelter Flächenschaden, kein Selbstschaden (GDD 6).
         float r = 6.5f * BlastScale;
         _combat.Explode(new CVec2(p.X, p.Z), r, 80f, 22f);
         _combat.FlushDeaths();
         Exploded?.Invoke(p, r);
+        if (hitThing) BarrelLanded?.Invoke(p);
         _hook.BumperDetonated();
         _bumperVisual.QueueFree();
         _bumperVisual = null;

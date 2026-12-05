@@ -53,6 +53,26 @@ public partial class Main
                     _placed = true;
                     v.Teleport(new Vector3(Local(8f, -12f).X, 0.3f, Local(8f, -12f).Y), 0f, 0f);
                 }
+                if (_ram)
+                {
+                    // Variante --hof-ramme: Fass an die Stoßstange (Haken halten), dann auf den Schalter fahren.
+                    var hook = _main._hookSystem.Controller;
+                    if (!hook.HasBumperBomb && !_bumperPlaced)
+                    {
+                        p2.Secondary = 1f;
+                        p2.AimWorldXZ = NearestBarrel(v.GlobalPosition);
+                    }
+                    else
+                    {
+                        if (!_bumperPlaced)
+                        {
+                            _bumperPlaced = true;
+                            v.Teleport(new Vector3(sw.X, 0.3f, sw.Y + 12f), 0f, 0f);
+                        }
+                        p1.Primary = 1f;
+                    }
+                }
+                else
                 {
                     _holdTicks++;
                     if (_holdTicks < 14) p2.Secondary = 1f; else _pulling = true;
@@ -75,7 +95,8 @@ public partial class Main
             packets[1] = p2;
         }
 
-        private bool _shotOk;
+        private bool _shotOk, _bumperPlaced;
+        private readonly bool _ram = OS.GetCmdlineUserArgs().Contains("--hof-ramme");
         private int _holdTicks;
         private bool _pulling, _placed;
         private uint _gateTick;

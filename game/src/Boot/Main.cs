@@ -255,6 +255,20 @@ public partial class Main : Node3D
         // Ein Fass, das am Schalter vorbeifliegt, prallt dort ab und zündet (Mauern bremsen Flugobjekte sonst nicht).
         _hookSystem.FlyingHit = p => hof.Active && !hof.SwitchHit && p.Y < 4f
             && new Vector2(p.X - Courtyard.SwitchPos.X, p.Z - Courtyard.SwitchPos.Y).Length() < 2.5f;
+        // Mit dem Fass an der Stoßstange auf den Schalter fahren zählt auch (Sebastian, 05.12.2026).
+        _hookSystem.BumperHit = p => hof.Active && !hof.SwitchHit
+            && new Vector2(p.X - Courtyard.SwitchPos.X, p.Z - Courtyard.SwitchPos.Y).Length() < Courtyard.SwitchRadius;
+    }
+
+    /// <summary>Hof überspringen (Enter): direkt an den Start der Arena, die Runde beginnt.</summary>
+    private void SkipHof()
+    {
+        var hof = _director.Hof;
+        if (!hof.Active) return;
+        hof.Skip();
+        _vehicle.Teleport(new Vector3(0f, 0.3f, 0f), 0f, 0f);
+        _rig.Snap();
+        _sfx.Play(SfxId.StopOpen);
     }
 
     /// <summary>Strandpromenade (Aufgabe 3.8): Schirm-Speer, Sonnencreme-Spur, Sandburg-Trinkgeld. Nur der Host rechnet.</summary>
@@ -344,6 +358,7 @@ public partial class Main : Node3D
         bool test = InputActions.TestKeys;
         if (InputActions.Pressed(e, InputActions.Pause)) TogglePause();
         else if (InputActions.Pressed(e, InputActions.Restart)) Restart(notifyPeer: true);
+        else if (InputActions.Pressed(e, InputActions.SkipHof) && _mode != SessionMode.Guest) SkipHof();
         else if (InputActions.Pressed(e, InputActions.ToggleSolo) && _mode == SessionMode.Local)
         {
             _soloForced = !_soloForced;

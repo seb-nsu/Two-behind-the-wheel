@@ -14,6 +14,7 @@ public static class InputActions
 {
     public const string Pause = "zas_pause";
     public const string Restart = "zas_restart";
+    public const string SkipHof = "zas_skip_hof";
     public const string CameraAngle = "zas_camera_angle";
     public const string ToggleSolo = "zas_toggle_solo";
     public const string TogglePs1 = "zas_toggle_ps1";
@@ -36,6 +37,7 @@ public static class InputActions
         TestKeys = OS.IsDebugBuild() || testKeysArg;
         Add(Pause, Key.Escape, JoyButton.Start);
         Add(Restart, Key.Backspace, JoyButton.Back);
+        Add(SkipHof, Key.Enter);
         Add(CameraAngle, Key.F1);
         Add(ToggleSolo, Key.F2);
         Add(TogglePs1, Key.F5);
