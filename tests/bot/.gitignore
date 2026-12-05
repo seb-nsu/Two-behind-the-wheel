@@ -1,0 +1,5 @@
+# Ergebnisse der Bot-Läufe entstehen bei jedem Lauf neu (Logs nennen lokale Pfade, Screenshots sind groß)
+bericht/logs/
+bericht/screens/
+bericht/lauf.txt
+bericht/*.log

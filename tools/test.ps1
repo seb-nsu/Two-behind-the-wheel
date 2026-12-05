@@ -23,6 +23,13 @@ if ($what -eq 'alle' -or $what -eq 'core') {
 
 if ($what -eq 'alle' -or $what -eq 'godot') {
     $godot = $env:GODOT_BIN
+    # Bot-Test 05.12.2026: GODOT_BIN zeigte systemweit auf die normale Godot-Fassung (für die GDScript-Projekte).
+    # Die kann kein C# laden, der Testlauf endete dann mit "Failed to connect: Connection timeout".
+    # Ohne "mono" im Dateinamen gilt GODOT_BIN hier nicht, dann zählt die Fassung laut .godot-version.
+    if ($godot -and -not $IsLinux -and (Split-Path -Leaf $godot) -notmatch 'mono') {
+        Write-Warning "GODOT_BIN ist keine .NET-Fassung ($godot), nehme die Fassung laut .godot-version."
+        $godot = $null
+    }
     if (-not $godot) {
         $basis = if ($env:SPIELE_BASIS) { $env:SPIELE_BASIS } else { 'E:\Claude\Spiele-Basis' }
         $kennung = (Get-Content (Join-Path $root '.godot-version') -Raw).Trim()   # z. B. 4.7.2-stable-mono
@@ -54,5 +61,10 @@ if ($what -eq 'alle' -or $what -eq 'godot') {
         $ErrorActionPreference = $vorher
     }
     Run 'dotnet' @('build', (Join-Path $game 'ZweiAmSteuer.csproj'), '-c', 'Debug')
-    Run 'dotnet' @('test', (Join-Path $game 'ZweiAmSteuer.csproj'), '--no-build', '--settings', (Join-Path $game '.runsettings'))
+    & dotnet test (Join-Path $game 'ZweiAmSteuer.csproj') --no-build --settings (Join-Path $game '.runsettings')
+    $testExit = $LASTEXITCODE
+    # Den Ordner legt der Test-Adapter bei jedem Lauf an. Bleibt er liegen, meldet das Spiel im Debug-Build beim Start
+    # "No loader found for resource: res://gdunit4_testadapter_v5/GdUnit4TestRunnerScene.cs" (wie in der CI entfernen).
+    Get-ChildItem $game -Directory -Filter 'gdunit4_testadapter*' | Remove-Item -Recurse -Force
+    if ($testExit -ne 0) { exit $testExit }
 }

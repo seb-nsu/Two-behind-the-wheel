@@ -257,6 +257,24 @@ Review 3.3, 3.4. Wartet auf **S-Frage 12**.
 
 ---
 
+### Block F: Aus dem Bot-Test 05.12.2026
+
+Bericht: `tests/bot/bericht/BOT-TEST.md`. Alle drei Pakete am 05.12.2026 erledigt.
+
+#### C-32 Endbildschirm bleibt stehen · hoch · Cloud
+- Befund: Nach HP 0 im Final-Sprint oder nach 15:00 stand die Simulation (gewollt), aber ohne Endbildschirm.
+- Ursache: Der Endtext war ein Banner mit 999 s. `WatchState` und F7 setzten danach weitere Banner, das letzte lief ab, das Banner blieb leer.
+- Lösung: `PrototypeHud.ShowEnd`, danach ändert `Flash` nichts mehr; F7 nach dem Ende gesperrt. Test `--ende-test` (Feierabend) und `--ende-test --ende-wrack`, gegen den alten Code rot.
+
+#### C-33 gdUnit-Testlauf auf dem PC · mittel · PC
+- Befund: `tools\test.ps1` → „Failed to connect: Connection timeout“.
+- Ursache: Benutzer-Umgebungsvariable `GODOT_BIN` zeigt auf `4.7.2-stable\Godot_v4.7.2-stable_win64_console.exe` (ohne C#).
+- Lösung: `test.ps1` übergeht ein `GODOT_BIN` ohne „mono“ mit Warnung und löscht `game/gdunit4_testadapter*` nach dem Lauf.
+
+#### C-34 Testhook für virtuelle Gamepads · mittel · Cloud
+- `game/src/Controls/PadSource.cs`: `Pads.Source` (echte Geräte oder `VirtualPads`), genutzt von `LocalInputReader` und der Gerätezuordnung.
+- Test `--gamepad-test` über den normalen Eingabeweg.
+
 ## 4. Abhängigkeiten zu Sebastians Paketen
 
 | Claude liefert | damit Sebastian kann |

@@ -95,8 +95,22 @@ public partial class PrototypeHud : CanvasLayer
 
     public void Flash(string text, double seconds = 1.5)
     {
+        // Nach Rundenende bleibt der Endbildschirm stehen. Vorher überschrieben spätere Banner
+        // (Level, Bestellung, Final-Sprint, F7) den Endtext, und nach ihrer Zeit war das Banner leer (Bot-Test 05.12.2026).
+        if (EndShown) return;
         _banner.Text = text;
         _bannerTime = seconds;
+    }
+
+    /// <summary>True, sobald der Endbildschirm steht. Danach ändern Flash-Aufrufe das Banner nicht mehr.</summary>
+    public bool EndShown { get; private set; }
+
+    /// <summary>Endbildschirm (Feierabend oder Wrack) mit Statistik. Bleibt bis zum Neustart (Szene lädt neu) stehen.</summary>
+    public void ShowEnd(string text)
+    {
+        EndShown = true;
+        _banner.Text = text;
+        _bannerTime = 0;
     }
 
     public override void _Process(double delta)

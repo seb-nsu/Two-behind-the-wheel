@@ -353,7 +353,7 @@ public partial class Main
 
         if ((_combat.Resources.IsWrecked) && !_endAnnounced)
         {
-            _hud.Flash(EndText(), 999);
+            _hud.ShowEnd(EndText());
             _endAnnounced = true;
         }
         WatchState();

@@ -39,6 +39,8 @@ public partial class Main : Node3D
     private bool _smokeTest;
     private SmokeScript? _smoke;
     private HofScript? _hofScript;
+    private EndScript? _endScript;
+    private GamepadScript? _padScript;
     private bool _benchmark;
     private Benchmark? _bench;
     private NetSmoke? _netSmoke;
@@ -190,6 +192,13 @@ public partial class Main : Node3D
             Input.JoyConnectionChanged += OnJoyConnectionChanged;
         }
         _netSmoke = NetSmoke.Create(this, args);
+        if (args.Contains("--gamepad-test")) _padScript = new GamepadScript(this);
+        if (args.Contains("--ende-test"))
+        {
+            _endScript = new EndScript(this, args.Contains("--ende-wrack"));
+            _devices[0] = InputDevice.Pad(0);
+            _devices[1] = InputDevice.Pad(1);
+        }
         if (args.Contains("--hof-test"))
         {
             _hofScript = new HofScript(this);
@@ -208,7 +217,7 @@ public partial class Main : Node3D
         _hofView = new CourtyardBuilder { Name = "Hof" };
         _hofView.Init(_director.Hof);
         AddChild(_hofView);
-        bool skipHof = _smoke != null || _bench != null || _netSmoke != null || _hofScript != null || args.Contains("--ohne-hof");
+        bool skipHof = _smoke != null || _bench != null || _netSmoke != null || _hofScript != null || _endScript != null || _padScript != null || args.Contains("--ohne-hof");
         if (_mode != SessionMode.Guest && !skipHof) StartHof();
 
         if (NetSession.PendingBanner is { } banner)
@@ -329,7 +338,7 @@ public partial class Main : Node3D
     /// </summary>
     private void AssignDevices()
     {
-        var pads = Input.GetConnectedJoypads().Select(i => (int)i).OrderBy(i => i).ToArray();
+        var pads = Pads.Source.Connected();
         if (pads.Length >= 2) { _devices[0] = InputDevice.Pad(pads[0]); _devices[1] = InputDevice.Pad(pads[1]); }
         else if (pads.Length == 1) { _devices[0] = InputDevice.Pad(pads[0]); _devices[1] = InputDevice.KeyboardMouse; }
         else { _devices[0] = InputDevice.KeyboardMouse; _devices[1] = InputDevice.KeyboardMouse; }
@@ -402,7 +411,7 @@ public partial class Main : Node3D
             _combat.StressTest = !_combat.StressTest;
             _hud.Flash(_combat.StressTest ? "Stresstest: 300 Gegner" : "Stresstest aus");
         }
-        else if (test && InputActions.Pressed(e, InputActions.DebugSkipMinute) && _mode != SessionMode.Guest)
+        else if (test && InputActions.Pressed(e, InputActions.DebugSkipMinute) && _mode != SessionMode.Guest && !_endAnnounced)
             SkipMinute();
     }
 
@@ -487,7 +496,7 @@ public partial class Main : Node3D
         {
             if (!_endAnnounced)
             {
-                _hud.Flash(EndText(), 999);
+                _hud.ShowEnd(EndText());
                 if (_director.Finished) _sfx.Play(SfxId.RunDone);
             }
             _endAnnounced = true;
@@ -496,6 +505,7 @@ public partial class Main : Node3D
             UpdateHud();
             _smoke?.Check(_tick);
             _hofScript?.Check(_tick);
+            _endScript?.Check(_tick);
             _netSmoke?.Check(_tick);
             return;
         }
@@ -575,7 +585,9 @@ public partial class Main : Node3D
         UpdateHud();
         _smoke?.Check(_tick);
         _hofScript?.Check(_tick);
+        _endScript?.Check(_tick);
         _bench?.Check(_tick);
+        _padScript?.Check(_tick);
         _netSmoke?.Check(_tick);
     }
 
@@ -596,6 +608,7 @@ public partial class Main : Node3D
         if (_bench != null) _bench.Fill(_tick, _packets);
         else if (_smoke != null) _smoke.Fill(_tick, _packets);
         else if (_hofScript != null) _hofScript.Fill(_tick, _packets);
+        else if (_endScript != null) _endScript.Fill(_tick, _packets);
         else if (_netSmoke != null) _packets[0] = _netSmoke.Local(_tick);
         else
         {

@@ -35,25 +35,25 @@ public static class LocalInputReader
 
     private static PlayerInputPacket ReadPad(int id, KoopCameraRig rig)
     {
-        var stick = Deadzone(new Vector2(Input.GetJoyAxis(id, JoyAxis.LeftX), Input.GetJoyAxis(id, JoyAxis.LeftY)), StickDeadzone);
-        var right = Deadzone(new Vector2(Input.GetJoyAxis(id, JoyAxis.RightX), Input.GetJoyAxis(id, JoyAxis.RightY)), AimDeadzone);
+        var stick = Deadzone(new Vector2(Pads.Source.Axis(id, JoyAxis.LeftX), Pads.Source.Axis(id, JoyAxis.LeftY)), StickDeadzone);
+        var right = Deadzone(new Vector2(Pads.Source.Axis(id, JoyAxis.RightX), Pads.Source.Axis(id, JoyAxis.RightY)), AimDeadzone);
         if (!s_lastPadAim.TryGetValue(id, out var lastDir)) lastDir = Vector3.Zero;
         var aim = rig.AimFromStick(right, ref lastDir);
         s_lastPadAim[id] = lastDir;
 
         var b = InputButtons.None;
-        if (Input.IsJoyButtonPressed(id, JoyButton.A) || Input.IsJoyButtonPressed(id, JoyButton.LeftShoulder)) b |= InputButtons.Drift;
-        if (Input.IsJoyButtonPressed(id, JoyButton.B)) b |= InputButtons.Swap;
-        if (Input.IsJoyButtonPressed(id, JoyButton.X)) b |= InputButtons.Horn;
-        if (Input.IsJoyButtonPressed(id, JoyButton.Y)) b |= InputButtons.Special;
-        if (Input.IsJoyButtonPressed(id, JoyButton.RightShoulder)) b |= InputButtons.Hook;
-        if (Input.IsJoyButtonPressed(id, JoyButton.DpadRight) || Input.IsJoyButtonPressed(id, JoyButton.DpadUp)) b |= InputButtons.Flavor;
+        if (Pads.Source.Button(id, JoyButton.A) || Pads.Source.Button(id, JoyButton.LeftShoulder)) b |= InputButtons.Drift;
+        if (Pads.Source.Button(id, JoyButton.B)) b |= InputButtons.Swap;
+        if (Pads.Source.Button(id, JoyButton.X)) b |= InputButtons.Horn;
+        if (Pads.Source.Button(id, JoyButton.Y)) b |= InputButtons.Special;
+        if (Pads.Source.Button(id, JoyButton.RightShoulder)) b |= InputButtons.Hook;
+        if (Pads.Source.Button(id, JoyButton.DpadRight) || Pads.Source.Button(id, JoyButton.DpadUp)) b |= InputButtons.Flavor;
 
         return new PlayerInputPacket
         {
             StickLeft = new System.Numerics.Vector2(stick.X, stick.Y),
-            Primary = Input.GetJoyAxis(id, JoyAxis.TriggerRight),
-            Secondary = Input.GetJoyAxis(id, JoyAxis.TriggerLeft),
+            Primary = Pads.Source.Axis(id, JoyAxis.TriggerRight),
+            Secondary = Pads.Source.Axis(id, JoyAxis.TriggerLeft),
             AimWorldXZ = new System.Numerics.Vector2(aim.X, aim.Z),
             Buttons = b,
         };

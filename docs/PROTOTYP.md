@@ -265,6 +265,8 @@ im Vergleich zum Schießen, und Karten kamen zu schnell. Geändert:
 `godot --headless --path game -- --smoke-test` fährt ein Skript ab: Gas durch einen Zaun, Drift mit Turbo,
 Dachsprung mit Bestätigung durch Spieler 2 (Rollentausch), Katapult-Zone, Rückfahrt durch eine Puppengruppe,
 Kartenwahl mit Teamgeist, Handgranate, Lieferstopp mit Rollentausch und die DE/EN-Texte.
+`--ende-test` spult mit F7 bis zum Rundenende und prüft, dass der Endbildschirm stehen bleibt (`--ende-wrack`: Wagen im Final-Sprint zerlegt). `--gamepad-test` spielt mit zwei virtuellen Gamepads (Gas, Schuss, Tausch, Pause, Abstecken).
+
 `--hof-test` spielt das Onboarding durch (Drift, Fasswurf auf den Schalter, Doppel-Hupe, durchs Tor). Mit `--hof-ramme` fährt der Test das Fass an der Stoßstange auf den Schalter, statt es zu werfen.
 `--net-smoke-host --host` und `--net-smoke-guest --join=127.0.0.1` (zwei Prozesse) testen Host und Gast über ENet; die CI macht das mit 100 ms Latenz. Mit `--net-drop=300` auf beiden Seiten kappt der Gast bei Tick 300 die Verbindung und muss zurückfinden.
 

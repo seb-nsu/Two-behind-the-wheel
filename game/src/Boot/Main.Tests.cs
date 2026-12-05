@@ -4,6 +4,7 @@ using ZweiAmSteuer.Core.Cards;
 using ZweiAmSteuer.Core.Input;
 using ZweiAmSteuer.Core.Run;
 using ZweiAmSteuer.Core.Stats;
+using ZweiAmSteuer.Controls;
 using ZweiAmSteuer.Net;
 using ZweiAmSteuer.UI;
 
@@ -355,6 +356,161 @@ public partial class Main
             if (ok) GD.Print($"NET-SMOKE OK {report}");
             else GD.PrintErr($"NET-SMOKE FEHLER {report}");
             NetSession.Close(silent: true);
+            m.GetTree().Quit(ok ? 0 : 1);
+        }
+    }
+
+    /// <summary>
+    /// Endbildschirm-Test (Bot-Test 05.12.2026): <c>--ende-test</c> spult wie der Fenster-Bot mit F7 bis zum Rundenende,
+    /// <c>--ende-test --ende-wrack</c> zerlegt den Wagen im Final-Sprint. Danach kommen weitere F7-Drücke und Banner.
+    /// Erwartet: Der Endtext steht auch Sekunden später noch, die Simulation steht, die Physik läuft weiter.
+    /// </summary>
+    private sealed class EndScript
+    {
+        private const uint SkipFrom = 30, SkipEvery = 10, Skips = 16, Settle = 300;
+        private readonly Main _main;
+        private readonly bool _wreck;
+        private uint _endTick;
+        private float _timeAtEnd;
+        private int _f7Sent;
+
+        public EndScript(Main main, bool wreck)
+        {
+            _main = main;
+            _wreck = wreck;
+        }
+
+        public void Fill(uint t, PlayerInputPacket[] packets)
+        {
+            // Niemand fährt, wie im Bot-Lauf.
+            packets[0] = new PlayerInputPacket { Tick = t };
+            packets[1] = new PlayerInputPacket { Tick = t };
+        }
+
+        private void PressF7()
+        {
+            var down = new InputEventKey { PhysicalKeycode = Key.F7, Pressed = true };
+            _main._UnhandledInput(down);
+            _f7Sent++;
+        }
+
+        public void Check(uint t)
+        {
+            var m = _main;
+            // Variante Feierabend: unverwundbar, damit die Runde über die Zeit endet und nicht vorher als Wrack.
+            if (t == 1) m._combat.GodMode = !_wreck;
+            // F7 wie im Bot: 16 Minuten vorspulen, auch noch nach Rundenende.
+            if (t >= SkipFrom && (t - SkipFrom) % SkipEvery == 0 && _f7Sent < Skips)
+            {
+                // Variante Wrack: im Final-Sprint vor dem Rundenende auf HP 0.
+                if (_wreck && m._director.FinalSprint && !m._combat.Resources.IsWrecked)
+                    m._combat.Resources.TakeDamage(m._combat.Resources.MaxHp * 10f);
+                PressF7();
+            }
+            if (_endTick == 0 && m._endAnnounced)
+            {
+                _endTick = t;
+                _timeAtEnd = m._director.Time;
+            }
+            // Nach dem Ende: Banner aus anderen Quellen (wie Level, Bestellung, F7) dürfen den Endtext nicht ersetzen.
+            if (_endTick != 0 && t == _endTick + 5) m._hud.Flash("Störbanner", 1.0);
+
+            uint limit = SkipFrom + SkipEvery * Skips + Settle + 60;
+            bool done = _endTick != 0 && _f7Sent >= Skips && t >= _endTick + Settle && t >= SkipFrom + SkipEvery * Skips + Settle;
+            if (!done && t < limit) return;
+
+            string head = _wreck ? Loc.T("WRECK") : Loc.F("RUN_DONE", m._director.Delivered);
+            string banner = m._hud.BannerText;
+            bool endedOk = _endTick != 0 && (_wreck ? m._combat.Resources.IsWrecked : m._director.Finished);
+            bool bannerOk = banner.StartsWith(head) && banner == m.EndText();
+            bool frozenOk = _endTick != 0 && m._director.Time == _timeAtEnd; // Simulation steht nach dem Ende (gewollt)
+            bool aliveOk = t > _endTick + 200; // Physik-Takt läuft weiter, kein Hänger
+            bool ok = endedOk && bannerOk && frozenOk && aliveOk;
+            string report = $"variante={(_wreck ? "wrack" : "feierabend")} ende={endedOk} endtext={bannerOk} sim-steht={frozenOk} takt={aliveOk} " +
+                            $"f7={_f7Sent} hp={m._combat.Resources.Hp:0} zeit={m._director.Time:0} banner=\"{banner.Split('\n')[0]}\"";
+            if (ok) GD.Print($"ENDE-TEST OK: {t} Ticks. {report}");
+            else GD.PrintErr($"ENDE-TEST FEHLER: {report}");
+            m.GetTree().Quit(ok ? 0 : 1);
+        }
+    }
+
+    /// <summary>
+    /// Gamepad-Test (Bot-Test 05.12.2026): <c>--gamepad-test</c> steckt zwei virtuelle Gamepads an und spielt über den
+    /// normalen Eingabeweg (<see cref="LocalInputReader"/>): Gas mit RT, Schießen mit RT des Schützen, Rollentausch mit B,
+    /// Pause mit Start, dann Gamepad 2 abstecken und wieder anstecken.
+    /// </summary>
+    private sealed class GamepadScript
+    {
+        private const uint End = 420;
+        private readonly Main _main;
+        private readonly VirtualPads _pads = new();
+        private bool _assignOk, _driveOk, _fireOk, _swapOk, _pauseOk, _unplugOk, _replugOk, _secondDriverOk;
+        private Vector3 _start, _afterSwap;
+        private int _shotsBefore;
+
+        public GamepadScript(Main main) => _main = main;
+
+        public void Check(uint t)
+        {
+            var m = _main;
+            if (t == 1)
+            {
+                _pads.Connect(0);
+                _pads.Connect(1);
+                Pads.Source = _pads;
+                m.AssignDevices();
+                _assignOk = m._devices[0] == InputDevice.Pad(0) && m._devices[1] == InputDevice.Pad(1) && !m._solo && m._seats.DriverPeer == PeerOne;
+                _start = m.Vehicle.GlobalPosition;
+                _shotsBefore = m._combat.SoftServeShots;
+            }
+            // Fahrer (Gamepad 1) gibt Gas, Schütze (Gamepad 2) feuert.
+            _pads.SetAxis(0, JoyAxis.TriggerRight, t is >= 5 and < 200 ? 1f : 0f);
+            // Ab Tick 260 fährt Gamepad 2 (nach dem Tausch), ebenfalls mit RT.
+            _pads.SetAxis(1, JoyAxis.TriggerRight, t is >= 20 and < 80 or >= 260 and < 330 ? 1f : 0f);
+            if (t == 120)
+            {
+                _driveOk = (m.Vehicle.GlobalPosition - _start).Length() > 10f;
+                _fireOk = m._combat.SoftServeShots > _shotsBefore;
+            }
+            // Rollentausch: Fahrer bittet mit B, Schütze bestätigt mit B (Dachsprung).
+            _pads.SetButton(0, JoyButton.B, t is >= 130 and < 135);
+            _pads.SetButton(1, JoyButton.B, t is >= 140 and < 145);
+            if (t == 260)
+            {
+                _swapOk = m._seats.DriverPeer == PeerTwo;
+                _afterSwap = m.Vehicle.GlobalPosition;
+            }
+            if (t == 330) _secondDriverOk = (m.Vehicle.GlobalPosition - _afterSwap).Length() > 5f;
+            if (t == 335)
+            {
+                // Start pausiert und setzt fort (Godot-InputMap, Gerät egal).
+                var start = new InputEventJoypadButton { ButtonIndex = JoyButton.Start, Pressed = true, Device = 0 };
+                m._UnhandledInput(start);
+                bool paused = m._paused;
+                m._UnhandledInput(start);
+                _pauseOk = paused && !m._paused;
+            }
+            if (t == 340)
+            {
+                _pads.Disconnect(1);
+                m.OnJoyConnectionChanged(1, false);
+                _unplugOk = m._devices[0] == InputDevice.Pad(0) && m._devices[1] == InputDevice.KeyboardMouse
+                            && m._hud.BannerText == "Gamepad 2 getrennt";
+            }
+            if (t == 360)
+            {
+                _pads.Connect(1);
+                m.OnJoyConnectionChanged(1, true);
+                _replugOk = m._devices[1] == InputDevice.Pad(1) && !m._solo && m._hud.BannerText == "Gamepad 2 verbunden";
+            }
+            if (t < End) return;
+
+            Pads.Source = Pads.Real;
+            bool ok = _assignOk && _driveOk && _fireOk && _swapOk && _secondDriverOk && _pauseOk && _unplugOk && _replugOk;
+            string report = $"zuordnung={_assignOk} gas={_driveOk} schuss={_fireOk} tausch={_swapOk} fahrer2={_secondDriverOk} " +
+                            $"pause={_pauseOk} abstecken={_unplugOk} anstecken={_replugOk} schuesse={m._combat.SoftServeShots - _shotsBefore}";
+            if (ok) GD.Print($"GAMEPAD-TEST OK: {t} Ticks. {report}");
+            else GD.PrintErr($"GAMEPAD-TEST FEHLER: {report}");
             m.GetTree().Quit(ok ? 0 : 1);
         }
     }
