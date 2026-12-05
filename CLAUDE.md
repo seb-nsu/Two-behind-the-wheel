@@ -8,7 +8,7 @@ Koop-Survivors-like für genau zwei Spieler in einem Fahrzeug (Godot 4.7.2 mit C
 - `docs/UMSETZUNGSPLAN.md`: Phasen, Meilensteine, offene Pakete. `docs/review/ARBEITSPAKETE-*.md`: Pakete C-xx (Claude) und S-xx (Sebastian) mit Status.
 - `docs/PROTOTYP.md`: was gebaut ist, Tasten, Testparameter. `docs/SOLO-PRUEFUNG.md`: Solo-Entscheidung.
 - `docs/ASSETS.md`: Herkunft jedes Assets, vor dem Einbinden eintragen.
-- Code: `core/` ist enginefrei (Fahren, Kampf, Runde, Netz), `game/src/` verbindet es mit Godot. Arena und Hof entstehen aus Code.
+- Code: `core/` ist enginefrei (Fahren, Kampf, Runde, Netz), `game/src/` verbindet es mit Godot. Arena und Hof entstehen aus Code. Hauptszene ist `game/scenes/Game.tscn` (bleibt bestehen, hält Retro-Look); sie hängt je Run eine `Main.tscn` darunter und tauscht sie beim Neustart aus.
 
 ## Bauen und testen
 

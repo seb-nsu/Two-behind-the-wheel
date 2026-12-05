@@ -1,6 +1,6 @@
 # Zwei am Steuer – Umsetzungsplan
 
-**Stand:** 2. Dezember 2026 · **Grundlage:** [GDD.md](GDD.md) (Gesamtstand inkl. Entscheidungen aus Kapitel 17.1)
+**Stand:** 2. Dezember 2026, fortgeschrieben bis 5. Dezember 2026 (Review-Pakete, Hauptmenü, Eiswagen-Blockout, ACE-Step) · **Grundlage:** [GDD.md](GDD.md) (Gesamtstand inkl. Entscheidungen aus Kapitel 17.1)
 
 Dieser Plan beschreibt den Weg vom ersten Code bis Version 1.0. Jede Aufgabe ist markiert, wer sie erledigt und was dafür von außen gebraucht wird. Kalenderdaten sind **Vorschläge** und werden nach jedem Go/No-Go neu gesetzt.
 
@@ -185,11 +185,11 @@ Am 04.12.2026 in die nächste Phase übernommen (Entscheidung Sebastian). Detail
 
 | Paket | Inhalt | Wartet auf | Bis |
 | :--- | :--- | :--- | :--- |
-| C-06 (Rest) | Hauptmenü erledigt 05.12.2026 (`Main.Menu.cs`, Test `--menue-test` in der CI). Offen: Neustart ohne Szenen-Neuladen (heute bleiben Solo, Geräte, Sprache und Retro-Look über statische Felder erhalten), Testskripte auslagern (der EXE-Smoke-Test in der CI braucht sie weiter) | – | vor der Demo |
+| C-06 (Rest) | Hauptmenü erledigt 05.12.2026 (`Main.Menu.cs`, Test `--menue-test` in der CI). Neustart ohne Szenen-Neuladen erledigt 05.12.2026 (`Game.tscn` bleibt, tauscht nur den Run `Main.tscn` aus). Offen: Testskripte auslagern (der EXE-Smoke-Test in der CI braucht sie weiter) | – | vor der Demo |
 | C-08 | Zwei bis drei neue Gegnertypen (Archetypen-Tabelle aus C-07 steht) | Duo-Tests S-05 | nach Go/No-Go |
 | C-16 | Snapshot verkleinern (heute ca. 2,7 KB bei 300 Gegnern, also fragmentiert) | Messwerte aus dem Steam-Test S-03 | 31.03.2027 |
-| C-19 | Asset-Kette: Eiswagen per Blockbench-MCP ins Spiel | Blockbench offen auf Sebastians PC | Clip-Test |
-| C-20 | ACE-Step einrichten | gemeinsame Sitzung am PC | Demo-Musik |
+| C-19 | Asset-Kette: Eiswagen per Blockbench-MCP ins Spiel. Blockout, Export, gltfpack, Import und PS1-Material erledigt 05.12.2026; offen: Pixel-Textur (S-09) und die Stunden in den Plan übertragen | Textur und Zeitmessung aus S-09 | Clip-Test |
+| C-20 | ACE-Step eingerichtet (05.12.2026), drei Proben erzeugt, von Sebastian für gut befunden (S-11) | – | erledigt |
 | C-21, C-22 | Gekürzten Umfang und KI-Linie in GDD und Plan eintragen | Antworten auf die 13 Fragen (S-00) | – |
 | C-24 | Godot 4.8 und .NET 10 | vollständiges Release von Godot 4.8 | – |
 | C-25 | Steam-Upload-Skript, Absturzberichte | Partnerkonto S-01 | vor Tests mit Fremden |
@@ -205,7 +205,7 @@ Am 04.12.2026 in die nächste Phase übernommen (Entscheidung Sebastian). Detail
 | C-32 | Endbildschirm verschwand nach Rundenende oder Wrack, das Spiel wirkte eingefroren. Ursache: spätere Banner (F7, Level, Bestellung, Final-Sprint) überschrieben den Endtext, nach ihrer Zeit war das Banner leer. Behoben (Endtext bleibt stehen, F7 nach dem Ende gesperrt), neuer Headless-Test `--ende-test` und `--ende-test --ende-wrack` in der CI | erledigt 05.12.2026 |
 | C-33 | gdUnit-Testlauf auf dem PC brach mit „Connection timeout“ ab. Ursache: `GODOT_BIN` zeigte systemweit auf die Godot-Fassung ohne C#. `tools\test.ps1` nimmt dann die .NET-Fassung laut `.godot-version` und räumt den Adapter-Ordner `gdunit4_testadapter_v5` nach dem Lauf weg | erledigt 05.12.2026 |
 | C-34 | Gamepad ohne Gerät prüfbar: virtuelle Gamepads (`VirtualPads`) hinter `LocalInputReader`, Headless-Test `--gamepad-test` (Gas, Schuss, Tausch, Pause, Abstecken und Anstecken) in der CI | erledigt 05.12.2026 |
-| C-06 (Rest) | Menüs und Optionen ließen sich nicht testen, weil es keine Menüszene gibt. Hauptmenü steht, Headless-Test `--menue-test` prüft Fokus, Sprache, Spielen und Neustart | erledigt 05.12.2026 |
+| C-06 (Rest) | Menüs und Optionen ließen sich nicht testen, weil es keine Menüszene gibt. Hauptmenü steht, Headless-Test `--menue-test` prüft Fokus, Online-Seite, Sprache, Einzelspieler und Neustart über `Game` | erledigt 05.12.2026 |
 
 **Aus der Codex-Prüfung 05.12.2026** ([Bericht](review/CODEX-REVIEW-PRUEFUNG.md))
 
@@ -262,8 +262,8 @@ Schon erledigt am 04.12.2026: S-08 (Palette mit 32 Farben bestätigt, Art-Bible 
 | # | Aufgabe | Wer | Was genau wird benötigt | Ab wann |
 | :--- | :--- | :--- | :--- | :--- |
 | 3.1 | PS1-Render-Pipeline: 960 × 540 intern, Nearest-Upscaling, Vertex-Snapping, Affine-Texturen, Dither-Transparenz | **C** | – | Woche 1 |
-| 3.2 | **32-Farben-Master-Palette festlegen** | **S** | Aseprite | Woche 1 |
-| 3.3 | Fahrzeug-Blockouts Eiswagen und Rasenmäher-Traktor in Blockbench, gruppiert (`chassis`, `wheel_fl`, `turret_mount`), Export `.glb` | **C + E** | Blockbench mit MCP-Plugin auf Sebastians Rechner, Remote-Control-Sitzung | Woche 1–2 |
+| 3.2 | **32-Farben-Master-Palette festlegen** | **S** | Aseprite | erledigt 04.12.2026 (`docs/art/two-palette-32.*`) |
+| 3.3 | Fahrzeug-Blockouts Eiswagen und Rasenmäher-Traktor in Blockbench, gruppiert (`chassis`, `wheel_fl`, `turret_mount`), Export `.glb` | **C + E** | Blockbench mit MCP-Plugin auf Sebastians Rechner, Remote-Control-Sitzung | Eiswagen erledigt 05.12.2026 (Gruppen `karosserie`, `raeder`, `tuete`; im Spiel, Ablauf in [WERKZEUGE.md](WERKZEUGE.md)); Rasenmäher-Traktor offen |
 | 3.4 | **Feinschliff jedes Modells von Hand** (Pflicht für Steam ohne KI-Hinweis) | **S** | Blockbench, ca. 0,5–1 Tag pro Fahrzeug, 0,5 Tag pro Gegner | Woche 2–5 |
 | 3.5 | Gegner-Blockouts: Möwe, Strandkrabbe, Gartenzwerg, Quallen-Pfütze, Sonnencreme-Spucker, Klammer-Kraken | **C + E** | wie 3.3 | Woche 2–3 |
 | 3.6 | **Texturen 64 × 64 / 128 × 128, Effekt-Loops, UI-Pixel-Art** | **S** (Pixel-Art) + **C** (Batch-Export, Atlas, Import) | Aseprite + CLI | Woche 2–5 |
@@ -274,7 +274,7 @@ Schon erledigt am 04.12.2026: S-08 (Palette mit 32 Farben bestätigt, Art-Bible 
 | 3.11 | Lieferstopp final, Ordnungsamt-Inspektor, Zusatzaufträge der Chefin, Blame-Tracker | **C** | – | Woche 3–4 |
 | 3.12 | Diegetisches Onboarding im Hof | **C** | – | Woche 4 |
 | 3.13 | Retro-SFX per Python-Skript, Funkfilter-Kette per FFmpeg | **C** | – | Woche 3 |
-| 3.14 | **Musik** (Surf-Rock, Schlager-Parodie) | **S** (Erzeugen, Auswahl, Schnitt) + **C** (Godot-Einbindung, Beat-Takt) | Plan mit Trackliste und Prompts: [MUSIKLISTE.md](MUSIKLISTE.md). Lokal mit ACE-Step 1.5 (MIT-Lizenz), final verwendet und im Steam-Formular offengelegt (entschieden 04.12.2026) | Demo-Paket (13 Tracks) bis Ende Phase 4 |
+| 3.14 | **Musik** (Surf-Rock, Schlager-Parodie) | **S** (Erzeugen, Auswahl, Schnitt) + **C** (Godot-Einbindung, Beat-Takt) | Plan mit Trackliste und Prompts: [MUSIKLISTE.md](MUSIKLISTE.md). Lokal mit ACE-Step 1.5 (MIT-Lizenz), final verwendet und im Steam-Formular offengelegt (entschieden 04.12.2026) | Demo-Paket (13 Tracks) bis Ende Phase 4. ACE-Step läuft seit 05.12.2026, drei Proben in [musik_log.csv](musik_log.csv) |
 | 3.15 | Chefin-Funksprüche: Texte entwerfen (**C**), finale Texte (**S**), Aufnahme (**S** oder Sprecherin, offener Punkt 17.2/4) | **C + S + E** | Für Vertical Slice reichen ca. 20 Sätze DE; Mikrofon oder Sprecherin über Casting-Plattform | Entscheidung Woche 1, Aufnahme Woche 4 |
 | 3.16 | Headless-Balancing-Simulation (`--simulate=5000`), Ramm- und Artillerie-Bot, Telemetrie-CSV, Bericht | **C** | – | Woche 4–5 |
 | 3.17 | **Balancing-Entscheidungen** anhand des Berichts | **S** | – | Woche 5 |

@@ -5,6 +5,8 @@
 
 **Stand 04.12.2026 abends (PR #11 gemergt):** Erledigt sind C-01, C-02, C-03, C-04, C-05, C-07, C-09, C-10, C-11, C-12, C-13, C-14, C-15, C-17, C-18, C-23, dazu Teile von C-06 (HUD-Presenter, Pause) und C-30 (Testabdeckung in der CI). Die offenen Pakete stehen im Umsetzungsplan, Abschnitt „Offene Pakete aus dem Review“.
 
+**Stand 05.12.2026 abends:** Dazu erledigt C-32 bis C-37 (Bot-Test und Codex-Prüfung), C-20 (ACE-Step eingerichtet, drei Proben), C-06 bis auf das Auslagern der Testskripte (Hauptmenü nach Spielart, Neustart über `Game.tscn` ohne Szenen-Neuladen), C-19 bis auf Textur und Zeitmessung (Eiswagen-Blockout im Spiel). PRs 15 bis 17.
+
 Hier steht alles, was Claude erledigen kann: Code, Tests, CI, Doku, Recherche, Auswertung. „Cloud“ heißt: geht in einer Cloud-Sitzung mit dem Repo. „PC“ heißt: braucht Sebastians Rechner (Spiele-Basis außerhalb des Repos, MCP-Werkzeuge, Godot-Fenster, ACE-Step).
 
 **Priorität** wie im Review: **hoch** = vor dem nächsten Meilenstein, **mittel** = vor der Demo, **niedrig** = bei Gelegenheit.
@@ -40,12 +42,12 @@ Die Daten vor dem 25.04. sind aus dem Umsetzungsplan übernommen und vom Anmelde
 | 4 | C-04 Netz-Messung für den Steam-Test | hoch | Cloud | – | erledigt |
 | 5 | C-23 Recherche Steam-Fristen, Friend's-Pass-Anfrage, Konkurrenz | hoch | Cloud | – | erledigt |
 | 6 | C-05 Art-Bible-Entwurf | hoch | Cloud | – (S-08 bestätigt) | erledigt |
-| 7 | C-06 `Main` aufteilen, Spielablauf-Schicht | hoch | Cloud | – | teilweise (Hauptmenü erledigt 05.12.; Neustart ohne Neuladen, Testskripte auslagern offen) |
+| 7 | C-06 `Main` aufteilen, Spielablauf-Schicht | hoch | Cloud | – | teilweise (Hauptmenü und Neustart ohne Neuladen erledigt 05.12.; Testskripte auslagern offen) |
 | 8 | C-07 Gegner-Archetypen als Daten | hoch | Cloud | – | erledigt |
 | 9 | C-27 Auswertung Steam-Test und Duo-Tests | hoch | Cloud | S-03, S-05 | offen |
 | 10 | C-21 Gekürzten Umfang in GDD und Plan eintragen | hoch | Cloud | S-Fragen 4, 5, 8 | offen |
 | 11 | C-22 KI-Linie in GDD, Musikliste, Store-Text | hoch | Cloud | S-Frage 3 | offen |
-| 12 | C-20 ACE-Step einrichten | hoch | PC | S-11 (Rechte, Installation) | offen |
+| 12 | C-20 ACE-Step einrichten | hoch | PC | S-11 (Rechte, Installation) | erledigt 05.12.2026 (ComfyUI + `werkzeuge/skripte/ace_step.py`, drei Proben in `docs/musik_log.csv`, von Sebastian für gut befunden) |
 | 13 | C-19 Asset-Kette: Eiswagen ins Spiel | hoch | PC + Cloud | S-08, S-09 | teilweise (Blockout im Spiel 05.12.; Pixel-Textur und Stunden aus S-09 offen) |
 | 14 | C-18 LFS-Regel einschränken | mittel | Cloud | Freigabe (S-17), vor C-19 | erledigt |
 | 15 | C-26 Sicherung der Spiele-Basis | hoch | PC | S-Frage 12 | offen |

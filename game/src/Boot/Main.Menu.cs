@@ -101,7 +101,7 @@ public partial class Main
     {
         s_menuDone = false;
         if (NetSession.Transport != null) NetSession.Close(silent: false);
-        GetTree().ReloadCurrentScene();
+        ReloadRun();
     }
 
     private string HostSteamMessage() =>
@@ -202,6 +202,8 @@ public partial class Main
                 if (!m._director.Hof.Active) Fail("Hof nach Neustart nicht gestartet");
                 if (TranslationServer.GetLocale() != s_langAfterToggle) Fail("Sprache nach Neustart zurückgesetzt");
                 if (!m._solo) Fail("Einzelspieler nach Neustart verloren");
+                if (Game.Current == null || Game.RunsStarted != 2) Fail($"Neustart lief nicht über Game (Runs {Game.RunsStarted})");
+                if (m.GetParent() != Game.Current) Fail("Neuer Run hängt nicht unter Game");
                 Finish();
             }
         }
@@ -209,7 +211,7 @@ public partial class Main
         private void Finish()
         {
             bool ok = _error.Length == 0;
-            if (ok) GD.Print($"MENUE-TEST OK: Menü, Fokus, Online-Seite und zurück, Sprache ({s_langAfterToggle}), Einzelspieler, Neustart ohne Menü");
+            if (ok) GD.Print($"MENUE-TEST OK: Menü, Fokus, Online-Seite und zurück, Sprache ({s_langAfterToggle}), Einzelspieler, Neustart ohne Menü und ohne Szenen-Neuladen");
             else GD.PrintErr($"MENUE-TEST FEHLER: {_error}");
             _main.GetTree().Quit(ok ? 0 : 1);
         }

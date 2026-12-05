@@ -1,6 +1,6 @@
 # Prototyp (Phase 1)
 
-**Stand:** 3. Dezember 2026 (Woche 1 und 2 gemergt, Woche 3 im PR) · gehört zu [UMSETZUNGSPLAN.md](UMSETZUNGSPLAN.md), Phase 1
+**Stand:** 5. Dezember 2026 (Phase 1 gemergt, Teile aus Phase 3 vorgezogen, Hauptmenü und Eiswagen-Modell neu) · gehört zu [UMSETZUNGSPLAN.md](UMSETZUNGSPLAN.md), Phase 1
 
 ## Woche 1: Fahrzeug, Kamera, Physik (Aufgaben 1.1–1.5)
 
@@ -13,7 +13,7 @@
 | 1.5 | Input-Schicht: zwei Gamepads oder Gamepad + M/T, `PlayerInputPacket` | fertig | `core/Input/`, `game/src/Controls/` |
 | 1.6 | Fahrgefühl anspielen und Werte nachjustieren | **Sebastian** | `game/data/vehicles/eiswagen_tuning.tres` |
 
-Bewusste Platzhalter laut GDD 16.1: kein Multiplayer, keine Menüs, Greybox.
+Bewusste Platzhalter laut GDD 16.1: kein Multiplayer, keine Menüs, Greybox. (Inzwischen überholt: Online-Koop seit Woche 3, Hauptmenü und Eiswagen-Modell seit 05.12.2026.)
 
 ## Woche 2: Gegner, Waffen, Greifhaken (Aufgaben 1.7–1.11)
 
@@ -198,7 +198,9 @@ Das Tor fährt hoch, wer hindurchfährt, steht am Start der Strandpromenade und 
 ## Starten
 
 Godot 4.7.2 .NET öffnen → `game/project.godot` → einmal **Build** → **F5**. Die Arena wird beim Start aus Code
-gebaut (`ArenaBuilder`, fester Seed), deshalb ist sie im Editor leer.
+gebaut (`ArenaBuilder`, fester Seed), deshalb ist sie im Editor leer. Hauptszene ist `scenes/Game.tscn`; sie hängt den Run (`scenes/Main.tscn`) darunter und tauscht ihn beim Neustart aus. Beim Start erscheint das Hauptmenü.
+
+**Eiswagen-Modell (05.12.2026):** Statt der Greybox fährt der Blockbench-Blockout (`game/assets/modelle/fahrzeug_eiswagen.glb`, Tüte als eigener Turm in `fahrzeug_eiswagen_tuete.glb`). Fehlen die Dateien, baut `VehicleController` wieder die Greybox.
 
 ## Geräte
 
@@ -230,7 +232,7 @@ Waffelrad und Streuselkanone feuern automatisch.
 Sonstige Tasten: `F6` Stresstest mit 300 Gegnern und `F7` eine Minute vorspulen (wie `F3`/`F4` nur im Debug-Build oder mit Startparameter `--testtasten`), `F8` Deutsch/Englisch, `F9`–`F12` online (siehe oben), `F1` Kamera schräg/steil, `F3` Fahrwerte aus der `.tres` neu laden (im Editor ändern, speichern,
 im laufenden Spiel F3 drücken), Rücktaste oder Select: Neustart, im laufenden Run erst nach zweitem Druck innerhalb von 3 s (aus der Pause und nach Rundenende sofort); Esc oder Start: Pause (nur lokal; online gibt es keine Pause, nach Rundenende startet Start neu). In der Pause führt M oder Y zurück ins Hauptmenü.
 
-**Hauptmenü (C-06, 05.12.2026):** Beim Start (lokal) erscheint ein kleines Menü vor dem Hof. Die erste Seite wählt die Spielart: Einzelspieler (Solo-Doppelsteuerung), zu zweit an einem Rechner, online zu zweit (zweite Seite: über Steam hosten, im LAN hosten oder beitreten, zurück). Dazu Sprache, Retro-Look, Beenden. Weitere Spielarten wie der Zombiemeister (GDD 12.1) kommen als eigene Einträge auf die erste Seite. Bedienung mit Maus, Pfeiltasten, Enter und Esc oder Steuerkreuz/Stick, A und B. Ein Neustart zeigt das Menü nicht wieder; Solo, Geräte-Tausch, Sprache und Retro-Look bleiben über den Neustart erhalten. Tests, Benchmark und `--ohne-hof` überspringen das Menü.
+**Hauptmenü (C-06, 05.12.2026):** Beim Start (lokal) erscheint ein kleines Menü vor dem Hof. Die erste Seite wählt die Spielart: Einzelspieler (Solo-Doppelsteuerung), zu zweit an einem Rechner, online zu zweit (zweite Seite: über Steam hosten, im LAN hosten oder beitreten, zurück). Dazu Sprache, Retro-Look, Beenden. Weitere Spielarten wie der Zombiemeister (GDD 12.1) kommen als eigene Einträge auf die erste Seite. Bedienung mit Maus, Pfeiltasten, Enter und Esc oder Steuerkreuz/Stick, A und B. Ein Neustart zeigt das Menü nicht wieder und lädt die Szene nicht mehr neu (die Hauptszene `Game` tauscht nur den Run aus); Solo, Geräte-Tausch, Sprache und Retro-Look bleiben über den Neustart erhalten. Tests, Benchmark und `--ohne-hof` überspringen das Menü.
 
 ## Was beim Anspielen (1.6) wichtig ist
 

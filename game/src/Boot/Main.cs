@@ -127,8 +127,13 @@ public partial class Main : Node3D
         if (args.Contains("--ohne-interpolation")) GetTree().PhysicsInterpolation = false;
         _rig.Attach(_vehicle, GetNode<Camera3D>("CameraRig/Camera3D"));
         _hud = GetNode<PrototypeHud>("Hud");
-        _ps1 = new Ps1Look { Name = "Ps1Look" };
-        AddChild(_ps1);
+        // Retro-Look gehört zum bleibenden Teil (Game); ohne Game (Main.tscn direkt gestartet) eine eigene Ebene.
+        if (Game.Current is { } game) _ps1 = game.Ps1;
+        else
+        {
+            _ps1 = new Ps1Look { Name = "Ps1Look" };
+            AddChild(_ps1);
+        }
 
         // Woche 2: Kampf (Gegner, Waffen, Drops) und Greifhaken
         _combat = new CombatWorld(NetSession.Seed);
@@ -380,6 +385,7 @@ public partial class Main : Node3D
 
     public override void _UnhandledInput(InputEvent e)
     {
+        if (_restarting) return;
         if (e is InputEventMouseButton { Pressed: true } wheel && wheel.ButtonIndex is MouseButton.WheelUp or MouseButton.WheelDown)
         {
             LocalInputReader.WheelFlavor();
@@ -420,7 +426,7 @@ public partial class Main : Node3D
         else if (InputActions.Pressed(e, InputActions.LeaveSession) && NetSession.Transport != null)
         {
             NetSession.Close(silent: false);
-            GetTree().ReloadCurrentScene();
+            ReloadRun();
         }
         else if (InputActions.Pressed(e, InputActions.NetDetails) && _mode != SessionMode.Local)
             _netDetails = !_netDetails;
@@ -499,7 +505,16 @@ public partial class Main : Node3D
             t.Send(new[] { (byte)NetMessage.Restart }, reliable: true);
             if (t is LatencyTransport lt) lt.Flush(all: true);
         }
-        GetTree().ReloadCurrentScene();
+        ReloadRun();
+    }
+
+    private bool _restarting;
+
+    /// <summary>Run neu beginnen: <see cref="Game"/> tauscht den Run aus (C-06), ohne Game wird die Szene neu geladen.</summary>
+    private void ReloadRun()
+    {
+        _restarting = true;
+        Game.Restart(this);
     }
 
     private void ReloadTuning()
@@ -533,6 +548,7 @@ public partial class Main : Node3D
 
     public override void _PhysicsProcess(double delta)
     {
+        if (_restarting) return;
         SteamTransport.RunCallbacks();
         if (_mode == SessionMode.Guest)
         {
@@ -541,11 +557,11 @@ public partial class Main : Node3D
         }
         if (_mode == SessionMode.Local && NetSession.PumpLobby())
         {
-            GetTree().ReloadCurrentScene();
+            ReloadRun();
             return;
         }
         _menuScript?.Frame();
-        if (!IsInsideTree()) return; // Der Menü-Test hat eben neu gestartet.
+        if (_restarting) return; // Neustart ist angefordert, dieser Run endet mit dem Bild.
         if (InMenu) return; // Simulation steht, solange das Hauptmenü offen ist.
         _netSmoke?.Lobby(_tick);
         if (_mode == SessionMode.Host && !HostReceive()) return;
