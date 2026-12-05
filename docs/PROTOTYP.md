@@ -173,6 +173,15 @@ Bot-Test danach (16 Runden): Schütze mit Sorten und Kunden 1.521 Kills, 12,6 Ku
 - **Retro-Sounds (3.13):** `python3 tools/sfx/sfx.py` erzeugt alle 20 Töne als WAV nach `game/assets/sfx/` (Rechteck, Dreieck, Rauschen, Bitcrusher; fester Seed). Das Spiel lädt sie automatisch, fehlende Dateien ersetzt es durch die alten Platzhalter. Neu sind ein „Plopp“ pro Softeis-Schuss und ein Rumms beim Rammen. `tools/sfx/funkfilter.sh <Datei oder Ordner> <Ziel>` macht aus Sprachaufnahmen der Chefin Funksprüche (Bandpass, Kompressor, Verzerrung, Rauschen, Klick und Squelch) als Ogg.
 - Protokoll Version 8.
 
+### Musik im Spiel (Phase 3: 3.14, 05.12.2026)
+
+- **Musik-Spieler** in der bleibenden Hauptszene `Game` (`game/src/Audio/MusicPlayer.cs`), läuft über Neustarts weiter. Er fragt den Run jedes Bild nach dem Zustand und wählt das Stück (Regeln in `core/Audio/MusicDirector.cs`): Hauptmenü → `menu_titel`, Hof → `hof_onboarding`, Etappe 1 → Stufe 1, Etappe 2 und 3 → Stufe 2, Final-Sprint → Stufe 3, in der Lieferzone → Lieferstopp-Fassung, Boss → Boss-Stück, Ende → `ergebnis_lieferung` bzw. `ergebnis_wrack`.
+- **Übergänge im Takt:** Stufen und Lieferstopp wechseln am nächsten Takt mit einem Takt Überblendung und laufen an derselben Stelle weiter, der Boss kommt am nächsten Schlag, Menü, Hof und Rundenende sofort. Kartenwahl und Pause klingen dumpf (Tiefpass bis 800 Hz, 85 % Tempo).
+- **Takt-Sync für Effekte:** Fanfaren-Töne (Level-up, Teamgeist, Lieferung, Sonderkarte, Lieferstopp, perfektes Nachladen, Rundenende) fallen auf das nächste Sechzehntel, höchstens 89 ms später (bei 168 BPM). Treffer, Schüsse und Warnungen bleiben sofort. Der Zielmarker des Schützen pumpt im Takt, die Lieferzone blinkt im Takt.
+- **Dateien:** `game/audio/music/<track-id>.ogg` mit den IDs aus [MUSIKLISTE.md](MUSIKLISTE.md). Fehlt ein Stück, greift die Rückfall-Kette (Stufe 3 → 2 → 1, Lieferstopp und Boss → Stufe, Hof → Menü), am Ende ein im Code erzeugter Platzhalter im Tempo und in der Tonart des Bioms (`MusicSynth`). Bis die Demo-Stücke da sind: `tools\musik-proben.ps1` kopiert die drei ACE-Step-Proben als `menu_titel`, `b1_strand_stufe1` und `boss_krabbe` (nur lokal, nicht im Repo).
+- **Lautstärke:** Hauptmenü „Musik“ und „Effekte“, Enter geht im Kreis, Links/Rechts in 10er-Schritten. Gespeichert in `user://einstellungen.cfg`. Busse `Musik` und `Effekte` legt das Spiel selbst an.
+- Test: `--musik-test` (Stufe 2 erst am Takt, Boss am Schlag, dumpf in der Kartenwahl, Wrack sofort, Töne auf dem Takt, Lautstärke auf dem Bus).
+
 ### Strandpromenade (Phase 3: 3.8, 04.12.2026)
 
 Die Arena ist jetzt in Zonen gebaut statt zufällig gestreut (`game/src/World/ArenaBuilder.cs`, Zonen in `core/World/BeachLayout.cs`):
@@ -266,7 +275,7 @@ im Vergleich zum Schießen, und Karten kamen zu schnell. Geändert:
 
 ## Automatischer Test
 
-Alle Headless-Spieltests auf einmal: `bash tools/spieltests.sh` (Windows: `powershell -ExecutionPolicy Bypass -File tools\spieltests.ps1`), einzelne mit Namen (`smoke`, `hof`, `hof-ramme`, `ende`, `ende-wrack`, `menue`, `gamepad`, `netz`, `netz-abbruch`), gegen einen exportierten Build mit `--exe <Pfad>`. Logs landen in `spieltest-logs/`. Die Skripte liegen in `game/src/Testing/` (seit 05.12.2026 nicht mehr in `Main`) und werden nur mit dem Build-Schalter `Testskripte` mitgebaut (Standard an; `Testskripte=false` lässt sie weg).
+Alle Headless-Spieltests auf einmal: `bash tools/spieltests.sh` (Windows: `powershell -ExecutionPolicy Bypass -File tools\spieltests.ps1`), einzelne mit Namen (`smoke`, `hof`, `hof-ramme`, `ende`, `ende-wrack`, `menue`, `musik`, `gamepad`, `netz`, `netz-abbruch`), gegen einen exportierten Build mit `--exe <Pfad>`. Logs landen in `spieltest-logs/`. Die Skripte liegen in `game/src/Testing/` (seit 05.12.2026 nicht mehr in `Main`) und werden nur mit dem Build-Schalter `Testskripte` mitgebaut (Standard an; `Testskripte=false` lässt sie weg).
 
 `godot --headless --path game -- --smoke-test` fährt ein Skript ab: Gas durch einen Zaun, Drift mit Turbo,
 Dachsprung mit Bestätigung durch Spieler 2 (Rollentausch), Katapult-Zone, Rückfahrt durch eine Puppengruppe,

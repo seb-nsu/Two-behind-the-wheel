@@ -17,10 +17,10 @@ Koop-Survivors-like für genau zwei Spieler in einem Fahrzeug: einer fährt, ein
 
 Spielbarer Prototyp (Phase 1) mit Online-Koop über Steam und LAN, Hof-Onboarding, Strandpromenade, Kartenwahl und 15-Minuten-Runde. Neu am 05.12.:
 
-- **Hauptmenü** nach Spielart: Einzelspieler, zu zweit an einem Rechner, online zu zweit (Steam, LAN), dazu Sprache und Retro-Look.
+- **Hauptmenü** nach Spielart: Einzelspieler, zu zweit an einem Rechner, online zu zweit (Steam, LAN), dazu Sprache, Retro-Look und Lautstärke.
 - **Neustart ohne Szenen-Neuladen:** Hauptszene `game/scenes/Game.tscn` bleibt bestehen und tauscht je Run `Main.tscn` aus.
 - **Eiswagen-Modell** aus Blockbench im Spiel (Blockout, gefällt als Grafik; Pixel-Textur folgt), Quelle in `art/blockbench/`.
-- **ACE-Step-Musik** eingerichtet, drei Probe-Tracks erzeugt, Musikrichtung passt.
+- **ACE-Step-Musik** eingerichtet, drei Probe-Tracks erzeugt, Musikrichtung passt. **Musik im Spiel:** Stücke wechseln im Takt mit Etappe, Lieferzone, Boss und Rundenende, Fanfaren und Effekte laufen im Takt, Musik- und Effekt-Lautstärke im Hauptmenü.
 - **Sieben neue Gegnertypen** (Eimer-Zwerg, Möwe, Böller-Zwerg, Strandkrabbe, Maulwurf, Sonnencreme-Spucker, Rettungsschwimmer) mit Blockbench-Modellen für alle Gegner; Übersicht in GDD 10.1, Bildtest `--gegner-galerie=<ordner>`.
 - **KI-Offenlegung für Steam** entworfen (`docs/KI-OFFENLEGUNG.md`, Linie „offen“).
 - **Testskripte ausgelagert:** alle Headless-Spieltests liegen in `game/src/Testing/` und laufen mit `tools/spieltests.sh`, auch gegen den exportierten Build.

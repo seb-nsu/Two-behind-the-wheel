@@ -1,0 +1,4 @@
+# Platzhalter: ACE-Step-Proben (tools/musik-proben.ps1) bleiben lokal, bis die Demo-Stücke fertig sind.
+# Dann entscheidet sich, ob fertige Musik per Git LFS oder wie die SFX direkt ins Repo kommt (README in diesem Ordner).
+*.ogg
+*.ogg.import

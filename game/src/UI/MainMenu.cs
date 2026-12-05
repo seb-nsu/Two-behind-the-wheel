@@ -6,7 +6,8 @@ namespace ZweiAmSteuer.UI;
 
 /// <summary>
 /// Kleines Hauptmenü (Review-Paket C-06). Erste Seite wählt die Spielart (Einzelspieler, zu zweit an einem Rechner,
-/// online zu zweit), dazu Sprache, Retro-Look und Beenden. „Online“ öffnet eine zweite Seite (Steam hosten,
+/// online zu zweit), dazu Sprache, Retro-Look, Musik- und Effekt-Lautstärke (Enter weiter im Kreis, Links/Rechts
+/// in 10er-Schritten) und Beenden. „Online“ öffnet eine zweite Seite (Steam hosten,
 /// LAN hosten, LAN beitreten, zurück). Bedienbar mit Maus, Tastatur (Pfeile, Enter, Esc) und Gamepad
 /// (Steuerkreuz oder linker Stick, A, B). Das Menü entscheidet nichts selbst, es meldet die Wahl über
 /// <see cref="Chosen"/>; <c>Main</c> führt sie aus. Weitere Spielarten (Zombiemeister, Duell) kommen als eigene
@@ -23,9 +24,11 @@ public partial class MainMenu : CanvasLayer
     public const string Back = "back";
     public const string Language = "language";
     public const string Retro = "retro";
+    public const string Music = "music";
+    public const string Sfx = "sfx";
     public const string Quit = "quit";
 
-    private static readonly string[] MainPage = { Single, Couch, Online, Language, Retro, Quit };
+    private static readonly string[] MainPage = { Single, Couch, Online, Language, Retro, Music, Sfx, Quit };
     private static readonly string[] OnlinePage = { HostSteam, HostLan, JoinLan, Back };
 
     private readonly Dictionary<string, Button> _buttons = new();
@@ -36,6 +39,9 @@ public partial class MainMenu : CanvasLayer
 
     /// <summary>Gewählter Eintrag (Konstanten oben).</summary>
     public event Action<string>? Chosen;
+
+    /// <summary>Links/Rechts auf einem Lautstärke-Eintrag: Eintrag und Richtung (−1 oder +1).</summary>
+    public event Action<string, int>? Adjusted;
 
     /// <summary>Liefert den Text für Schalter mit Zustand (Sprache, Retro-Look an/aus).</summary>
     public Func<string, string>? StateText { get; set; }
@@ -100,9 +106,16 @@ public partial class MainMenu : CanvasLayer
         _buttons[focus ?? (online ? HostSteam : Single)].GrabFocus();
     }
 
-    /// <summary>Esc oder B: auf der Online-Seite zurück.</summary>
+    /// <summary>Esc oder B: auf der Online-Seite zurück. Links/Rechts: Lautstärke.</summary>
     public override void _UnhandledInput(InputEvent e)
     {
+        if (!OnlineOpen && Focused is Music or Sfx && (e.IsActionPressed("ui_left") || e.IsActionPressed("ui_right")))
+        {
+            GetViewport().SetInputAsHandled();
+            Adjusted?.Invoke(Focused!, e.IsActionPressed("ui_left") ? -1 : 1);
+            Refresh();
+            return;
+        }
         if (OnlineOpen && e.IsActionPressed("ui_cancel"))
         {
             GetViewport().SetInputAsHandled();

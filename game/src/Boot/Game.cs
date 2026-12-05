@@ -1,11 +1,12 @@
 using Godot;
+using ZweiAmSteuer.Audio;
 using ZweiAmSteuer.World;
 
 namespace ZweiAmSteuer.Boot;
 
 /// <summary>
 /// Bleibender Teil des Spiels (Review-Paket C-06): Hauptszene, die über alle Runs bestehen bleibt. Sie hält, was
-/// einen Neustart überdauern soll (heute der Retro-Look; später Musik, Einstellungen, Speicherstand), und darunter
+/// einen Neustart überdauern soll (Retro-Look, Musik und Lautstärke-Einstellungen; später der Speicherstand), und darunter
 /// genau einen Run (<c>Main.tscn</c>). Ein Neustart tauscht nur diesen Run aus, statt die ganze Szene neu zu laden.
 /// Die Netz-Sitzung (<c>NetSession</c>) ist statisch und überlebt den Tausch ohnehin.
 /// <para>Startet man <c>Main.tscn</c> direkt (Editor, F6), fehlt <see cref="Game"/>; dann lädt der Neustart wie
@@ -24,6 +25,9 @@ public partial class Game : Node
     /// <summary>Retro-Look, gemeinsam für alle Runs.</summary>
     public Ps1Look Ps1 { get; private set; } = null!;
 
+    /// <summary>Musik (Aufgabe 3.14), läuft über Neustarts weiter.</summary>
+    public MusicPlayer Music { get; private set; } = null!;
+
     /// <summary>Wie oft der Run seit dem Programmstart getauscht wurde (für Tests).</summary>
     public static int RunsStarted { get; private set; }
 
@@ -38,6 +42,9 @@ public partial class Game : Node
     {
         Ps1 = new Ps1Look { Name = "Ps1Look" };
         AddChild(Ps1);
+        AudioSettings.Init();
+        Music = new MusicPlayer { Name = "Musik" };
+        AddChild(Music);
         _runScene = GD.Load<PackedScene>(RunScene);
         StartRun();
     }
