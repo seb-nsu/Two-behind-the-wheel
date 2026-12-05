@@ -1,0 +1,86 @@
+using System.Linq;
+using Godot;
+using ZweiAmSteuer.Boot;
+using ZweiAmSteuer.Controls;
+using ZweiAmSteuer.Core.Cards;
+using ZweiAmSteuer.Core.Input;
+using ZweiAmSteuer.Core.Net;
+using ZweiAmSteuer.Core.Run;
+using ZweiAmSteuer.Core.Stats;
+using ZweiAmSteuer.Net;
+using ZweiAmSteuer.UI;
+
+namespace ZweiAmSteuer.Testing;
+
+/// <summary>
+/// Endbildschirm-Test (Bot-Test 05.12.2026): <c>--ende-test</c> spult wie der Fenster-Bot mit F7 bis zum Rundenende,
+/// <c>--ende-test --ende-wrack</c> zerlegt den Wagen im Final-Sprint. Danach kommen weitere F7-Drücke und Banner.
+/// Erwartet: Der Endtext steht auch Sekunden später noch, die Simulation steht, die Physik läuft weiter.
+/// </summary>
+internal sealed class EndScript : RunScript
+{
+    private const uint SkipFrom = 30, SkipEvery = 10, Skips = 16, Settle = 300;
+    private readonly bool _wreck;
+    private uint _endTick;
+    private float _timeAtEnd;
+    private int _f7Sent;
+
+    public EndScript(Main main, bool wreck) : base(main)
+    {
+        _wreck = wreck;
+    }
+
+    public override bool Fill(uint t, PlayerInputPacket[] packets)
+    {
+        // Niemand fährt, wie im Bot-Lauf.
+        packets[0] = new PlayerInputPacket { Tick = t };
+        packets[1] = new PlayerInputPacket { Tick = t };
+        return true;
+    }
+
+    private void PressF7()
+    {
+        var down = new InputEventKey { PhysicalKeycode = Key.F7, Pressed = true };
+        Main._UnhandledInput(down);
+        _f7Sent++;
+    }
+
+    public override void Check(uint t)
+    {
+        var m = Main;
+        // Variante Feierabend: unverwundbar, damit die Runde über die Zeit endet und nicht vorher als Wrack.
+        if (t == 1) m.Combat.GodMode = !_wreck;
+        // F7 wie im Bot: 16 Minuten vorspulen, auch noch nach Rundenende.
+        if (t >= SkipFrom && (t - SkipFrom) % SkipEvery == 0 && _f7Sent < Skips)
+        {
+            // Variante Wrack: im Final-Sprint vor dem Rundenende auf HP 0.
+            if (_wreck && m.Director.FinalSprint && !m.Combat.Resources.IsWrecked)
+                m.Combat.Resources.TakeDamage(m.Combat.Resources.MaxHp * 10f);
+            PressF7();
+        }
+        if (_endTick == 0 && m.EndAnnounced)
+        {
+            _endTick = t;
+            _timeAtEnd = m.Director.Time;
+        }
+        // Nach dem Ende: Banner aus anderen Quellen (wie Level, Bestellung, F7) dürfen den Endtext nicht ersetzen.
+        if (_endTick != 0 && t == _endTick + 5) m.Hud.Flash("Störbanner", 1.0);
+
+        uint limit = SkipFrom + SkipEvery * Skips + Settle + 60;
+        bool done = _endTick != 0 && _f7Sent >= Skips && t >= _endTick + Settle && t >= SkipFrom + SkipEvery * Skips + Settle;
+        if (!done && t < limit) return;
+
+        string head = _wreck ? Loc.T("WRECK") : Loc.F("RUN_DONE", m.Director.Delivered);
+        string banner = m.Hud.BannerText;
+        bool endedOk = _endTick != 0 && (_wreck ? m.Combat.Resources.IsWrecked : m.Director.Finished);
+        bool bannerOk = banner.StartsWith(head) && banner == m.EndTextForTest();
+        bool frozenOk = _endTick != 0 && m.Director.Time == _timeAtEnd; // Simulation steht nach dem Ende (gewollt)
+        bool aliveOk = t > _endTick + 200; // Physik-Takt läuft weiter, kein Hänger
+        bool ok = endedOk && bannerOk && frozenOk && aliveOk;
+        string report = $"variante={(_wreck ? "wrack" : "feierabend")} ende={endedOk} endtext={bannerOk} sim-steht={frozenOk} takt={aliveOk} " +
+                        $"f7={_f7Sent} hp={m.Combat.Resources.Hp:0} zeit={m.Director.Time:0} banner=\"{banner.Split('\n')[0]}\"";
+        if (ok) GD.Print($"ENDE-TEST OK: {t} Ticks. {report}");
+        else GD.PrintErr($"ENDE-TEST FEHLER: {report}");
+        m.GetTree().Quit(ok ? 0 : 1);
+    }
+}

@@ -22,7 +22,7 @@ dotnet build game/ZweiAmSteuer.sln -warnaserror
 powershell -ExecutionPolicy Bypass -File tools\test.ps1
 ```
 
-Headless-Spieltests (Godot laut `.godot-version`, unter Windows in `E:\Claude\Spiele-Basis\werkzeuge\godot\`): `--smoke-test`, `--hof-test`, `--hof-test --hof-ramme`, `--ende-test`, `--ende-test --ende-wrack`, `--gamepad-test`, `--menue-test`, z. B. `godot --headless --path game -- --gamepad-test`. Vorher einmal `--import`. Bot-Simulation: `tools/Simulation`, `dotnet run -c Release -- --runs=16`.
+Headless-Spieltests (Godot laut `.godot-version`, unter Windows in `E:\Claude\Spiele-Basis\werkzeuge\godot\`): alle mit `bash tools/spieltests.sh` bzw. `tools\spieltests.ps1` (einzelne per Name, gegen einen Export mit `--exe`), oder direkt `--smoke-test`, `--hof-test`, `--ende-test`, `--gamepad-test`, `--menue-test`, z. B. `godot --headless --path game -- --gamepad-test`. Vorher einmal `--import`. Die Testskripte liegen in `game/src/Testing/` und hängen über `RunScript` an `Main`. Bot-Simulation: `tools/Simulation`, `dotnet run -c Release -- --runs=16`.
 
 ## Arbeitsweise
 

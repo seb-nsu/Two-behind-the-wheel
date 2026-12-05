@@ -32,3 +32,7 @@ game/native/
 .DS_Store
 Thumbs.db
 desktop.ini
+
+# Logs der Headless-Spieltests (tools/spieltests.sh)
+spieltest-logs/
+export-logs/

@@ -30,7 +30,7 @@ Hinweis: Der Godot-Editor entfernt Einstellungen, die dem Standard entsprechen, 
 
 **Wichtig bei frischem Klon:** vor dem Smoke-Test einmal `dotnet build game/ZweiAmSteuer.sln` (oder im Editor „Build“). Ohne gebaute C#-Assembly läuft das Smoke-Skript nicht, und Godot beendet sich nie. CI baut deshalb vorher und hat ein Zeitlimit.
 
-Smoke-Test wie in CI: `Godot_v4.7.2-stable_mono_win64_console.exe --headless --path game -- --smoke-test`
+Smoke-Test wie in CI: `Godot_v4.7.2-stable_mono_win64_console.exe --headless --path game -- --smoke-test`. Alle Spieltests wie in CI: `powershell -ExecutionPolicy Bypass -File tools\spieltests.ps1` (Cloud: `bash tools/spieltests.sh`).
 
 ## Cloud-Umgebung (Claude Code)
 

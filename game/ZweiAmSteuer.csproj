@@ -7,6 +7,19 @@
     <RootNamespace>ZweiAmSteuer</RootNamespace>
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
   </PropertyGroup>
+
+  <!--
+    Testskripte (Review-Paket C-06): Smoke-, Hof-, Ende-, Gamepad-, Menü- und Netztests sowie der Benchmark liegen in
+    src/Testing/. Standard ist an, damit CI und EXE-Smoke-Test sie nutzen. Ein Build ohne sie (z. B. für Steam):
+    Umgebungsvariable Testskripte=false setzen oder dotnet build -p:Testskripte=false.
+  -->
+  <PropertyGroup>
+    <Testskripte Condition="'$(Testskripte)' == ''">true</Testskripte>
+    <DefineConstants Condition="'$(Testskripte)' == 'true'">$(DefineConstants);TESTSKRIPTE</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(Testskripte)' != 'true'">
+    <Compile Remove="src/Testing/**" />
+  </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="../core/ZweiAmSteuer.Core.csproj" />
     <!-- Steamworks-Anbindung (Aufgabe 1.13), MIT-Lizenz. Die native steam_api-Bibliothek lädt das Ziel unten. -->

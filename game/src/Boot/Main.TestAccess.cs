@@ -1,0 +1,56 @@
+using System.Collections.Generic;
+using ZweiAmSteuer.Cards;
+using ZweiAmSteuer.Combat;
+using ZweiAmSteuer.Controls;
+using ZweiAmSteuer.Core.Cards;
+using ZweiAmSteuer.Core.Combat;
+using ZweiAmSteuer.Core.Net;
+using ZweiAmSteuer.Net;
+using ZweiAmSteuer.Core.Run;
+using ZweiAmSteuer.Run;
+using ZweiAmSteuer.UI;
+
+namespace ZweiAmSteuer.Boot;
+
+/// <summary>
+/// Zugriff für die Testskripte in <c>game/src/Testing/</c> (C-06): Sie lesen den Zustand des Runs und lösen
+/// dieselben Abläufe aus wie Spieler. Alles <c>internal</c>, nur innerhalb der Spiel-Assembly sichtbar.
+/// </summary>
+public partial class Main
+{
+    internal CombatWorld Combat => _combat;
+    internal CardDraft Draft => _draft;
+    internal CardPool Pool => _pool;
+    internal SpecialSlot Special => _special;
+    internal RunDirector Director => _director;
+    internal DeterministicRandom RunRng => _runRng;
+    internal ChefRadio Chef => _chef;
+    internal CombatRenderer Renderer => _renderer;
+    internal HookSystem Hooks => _hookSystem;
+    internal Sfx Sounds => _sfx;
+    internal PrototypeHud Hud => _hud;
+    internal MainMenu? Menu => _menu;
+    internal SessionMode Mode => _mode;
+    internal uint Tick => _tick;
+    internal IReadOnlyList<InputDevice> Devices => _devices;
+    internal bool Solo => _solo;
+    internal bool Paused => _paused;
+    internal bool EndAnnounced => _endAnnounced;
+    internal bool RestartArmed => _restartArmedUntilMs > 0;
+    internal float CorrectionAvg => _correctionAvg;
+    internal int Reconnects => _reconnects;
+    internal int LagCompensated => _lag.Compensated;
+
+    /// <summary>Rückfrage zum Neustart verwerfen, damit ein Test nicht versehentlich neu startet.</summary>
+    internal void ClearRestartConfirm() => _restartArmedUntilMs = 0;
+
+    internal string EndTextForTest() => EndText();
+    internal string ChefTextForTest() => ChefText();
+    internal string NetHudTextForTest() => NetHudText();
+    internal VehicleSnapshot VehicleSnapForTest() => VehicleSnap(0f);
+    internal void AssignDevicesForTest() => AssignDevices();
+    internal void JoyChangedForTest(long device, bool connected) => OnJoyConnectionChanged(device, connected);
+    internal void UpdateSoloForTest() => UpdateSolo();
+    internal void StartHofForTest() => StartHof();
+    internal void RestartForTest() => Restart(notifyPeer: false);
+}

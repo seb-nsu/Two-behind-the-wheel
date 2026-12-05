@@ -94,7 +94,7 @@ Muster: Öffentlicher Unstable-Zweig für Tests, Reaktion auf die zwei Hauptkrit
 
 ### Vermeiden
 
-1. **Demo darf nicht besser sein als das Spiel.** Mehrere TTL-Verrisse kommen von Demo-Spielern. Wer im Next Fest eine starke Demo zeigt, muss diesen Spaß im EA-Start halten (keine Vereinfachungen „für die Demo“, die später wegfallen).
+1. **Demo darf nicht besser sein als das Spiel.** Mehrere TTL-Verrisse kommen von Demo-Spielern. Wer eine starke Demo zeigt, muss diesen Spaß im EA-Start halten (keine Vereinfachungen „für die Demo“, die später wegfallen).
 2. **Zeitlimit, das den fertigen Bau abwürgt.** Unser Lauf hat eine feste Länge; am Ende sollte der stärkste Moment stehen (Boss, Endlos-Option), nicht ein Abbruch.
 3. **Biome, die sich nur in der Farbe unterscheiden.** Jedes Biom braucht eine eigene Fahr- oder Gefahrenregel (Sand, Glätte, Engstellen), und die Gefahren müssen klar lesbar sein (Kritik: versteckte Gefahren, Hängenbleiben). Passt zur Review-Empfehlung, im EA lieber zwei klar verschiedene Biome als drei ähnliche.
 4. **Kleinteilige Prozent-Upgrades im Meta.** Lieber wenige, spürbare Freischaltungen (neue Eissorte, neues Werkzeug) als „+2 % Schaden“.

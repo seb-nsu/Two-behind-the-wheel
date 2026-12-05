@@ -12,7 +12,9 @@ Paket C-23 aus `docs/review/ARBEITSPAKETE-CLAUDE.md`. Quellen am Ende. Keine Rec
 | „Demnächst“-Seite vor Veröffentlichung | mindestens **2 Wochen** | Steamworks „Coming Soon“ |
 | App-Gebühr | nicht erstattbar, wird ab 1.000 $ bereinigtem Umsatz verrechnet; nur wer zahlt, kann die Gutschrift einlösen | Steamworks „App Fee“ |
 
-### Next Fest Juni 2027
+### Next Fest Juni 2027 (Archiv: nicht geplant)
+
+**Entscheidung 05.12.2026:** Sebastian nimmt nicht am Next Fest teil, die Termine gelten für das Projekt nicht. Sie bleiben hier nur als Nachschlag stehen, falls sich das ändert.
 
 | Datum | Was |
 | :--- | :--- |
@@ -26,9 +28,10 @@ Paket C-23 aus `docs/review/ARBEITSPAKETE-CLAUDE.md`. Quellen am Ende. Keine Rec
 
 Bedingungen: Entwicklerkonto in gutem Stand, öffentliche Store-Seite, öffentlich spielbare Demo zum Fest-Start, Spiel erscheint nach dem 21.06.2027, **jedes Spiel nur einmal**. Nächstes Fest: Oktober 2027.
 
-### Rückwärts gerechnet
+### Rückwärts gerechnet (ohne Fest, Stand 05.12.2026)
 
-- Store-Seite öffentlich **vor dem 25.04.** → Einreichung spätestens **Anfang April**, besser Anfang März (Plan: 05.03.), damit Wunschlisten Zeit haben.
+- Der Early Access hat kein festes Datum; er startet, wenn Sebastian das Spiel für fertig hält. Vom gewählten Tag rückwärts: Store-Seite mindestens **2 Wochen „Demnächst“**, eingereicht mindestens **7 Werktage** vorher, Release-Build rechtzeitig zur Prüfung.
+- Die Store-Seite trotzdem **früh** öffentlich machen: Wunschlisten brauchen Zeit, und die Demo braucht die öffentliche Seite.
 - Dafür muss das Partnerkonto samt Steuerprüfung stehen: bis zu 30 Tage. **Partnerkonto im Dezember 2026 beantragen**, dann ist Luft für Rückfragen.
 - Die 21 Tage Wartezeit betreffen erst die Veröffentlichung (Early Access), nicht die Store-Seite oder die Demo.
 
@@ -48,7 +51,7 @@ Absenden über den Steamworks-Support, sobald das Partnerkonto und die App-ID st
 > 1. Is a free companion app of this kind allowed for a small developer, and which app type should it use (demo, free-to-play, or something else)?
 > 2. May the free app be the same build as our demo, with the join-only restriction enforced at runtime via ownership checks?
 > 3. Are there requirements for the store presentation (e.g. it must clearly say it requires a friend who owns the game)?
-> 4. Can the Friend's Pass take part in Steam Next Fest together with the demo, or should it launch with Early Access?
+> 4. Can the Friend's Pass launch together with our public demo, or should it launch with Early Access?
 >
 > Fallback if this is not possible: Remote Play Together plus a two-pack gift option.
 >
