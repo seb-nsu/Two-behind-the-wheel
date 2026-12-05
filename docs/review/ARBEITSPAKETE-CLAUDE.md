@@ -254,7 +254,7 @@ Review 3.4, 3.5. **Vor C-19**, Freigabe über **S-17**.
 
 ### Erledigt am 05.12.2026
 
-Bot-Test (`tests/bot/bericht/BOT-TEST.md`), Codex-Prüfung (`docs/review/CODEX-REVIEW-PRUEFUNG.md`), Hauptmenü, Neustart, Testskripte, ACE-Step.
+Bot-Test (`docs/review/BOT-TEST.md`), Codex-Prüfung (`docs/review/CODEX-REVIEW-PRUEFUNG.md`), Hauptmenü, Neustart, Testskripte, ACE-Step.
 
 #### C-06 `Main` aufteilen, Spielablauf-Schicht · hoch · Cloud · erledigt 05.12.2026
 Review 6.2, 6.4, Top 10 Nr. 8.

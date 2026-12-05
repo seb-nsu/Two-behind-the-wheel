@@ -7,7 +7,7 @@
 #   powershell -ExecutionPolicy Bypass -File tools\spieltests.ps1 -Exe build\windows\ZweiAmSteuer.console.exe
 #
 # Tests: smoke, hof, hof-ramme, ende, ende-wrack, menue, gamepad, netz, netz-abbruch.
-# Godot wie in tools\test.ps1: GODOT_BIN (nur .NET-Fassung) oder die Fassung laut .godot-version in der Spiele-Basis.
+# Godot findet tools\godot-finden.ps1: GODOT_BIN (nur .NET-Fassung) oder die Fassung laut .godot-version in der Spiele-Basis.
 # Logs landen in $env:SPIELTEST_LOGS (Standard spieltest-logs\).
 # Voraussetzung mit Editor: einmal "--import" und "dotnet build game\ZweiAmSteuer.sln".
 param(
@@ -25,22 +25,8 @@ if ($Exe) {
     $prog = (Resolve-Path $Exe).Path
     $basis = @('--headless')
 } else {
-    $prog = $env:GODOT_BIN
-    if ($prog -and -not $IsLinux -and (Split-Path -Leaf $prog) -notmatch 'mono') { $prog = $null }
-    if (-not $prog) {
-        $sb = if ($env:SPIELE_BASIS) { $env:SPIELE_BASIS } else { 'E:\Claude\Spiele-Basis' }
-        $kennung = (Get-Content (Join-Path $root '.godot-version') -Raw).Trim()
-        $version = $kennung.Split('-')[0]
-        $ordner = Join-Path $sb "werkzeuge\godot\$kennung"
-        $prog = @(
-            (Join-Path $ordner "Godot_v$version-stable_mono_win64_console.exe"),
-            (Join-Path $ordner "Godot_v$version-stable_mono_win64.exe")
-        ) | Where-Object { Test-Path $_ } | Select-Object -First 1
-    }
-    if (-not $prog -or -not (Test-Path $prog)) {
-        Write-Error 'Godot .NET nicht gefunden (Version laut .godot-version). GODOT_BIN auf die Godot-.exe setzen.'
-        exit 1
-    }
+    . (Join-Path $PSScriptRoot 'godot-finden.ps1')
+    $prog = Find-Godot -Konsole
     $basis = @('--headless', '--path', (Join-Path $root 'game'))
 }
 

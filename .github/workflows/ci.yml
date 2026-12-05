@@ -31,6 +31,13 @@ jobs:
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: "8.0.x"
+      - name: NuGet-Pakete aus dem Cache
+        uses: actions/cache@v4
+        with:
+          # NuGet-Pakete aller Projekte (Kern, Tests, Spiel, Simulation) zwischen Läufen behalten
+          path: ~/.nuget/packages
+          key: nuget-${{ runner.os }}-${{ hashFiles('**/*.csproj', 'game/Directory.Build.targets') }}
+          restore-keys: nuget-${{ runner.os }}-
       - name: Unit-Tests mit Abdeckung
         run: dotnet test tests/ZweiAmSteuer.Core.Tests --logger "console;verbosity=normal" --collect:"XPlat Code Coverage" --results-directory coverage
       - name: Abdeckung auswerten (Schwelle 85 %, C-30)
@@ -41,13 +48,19 @@ jobs:
   simulation:
     name: Bot-Simulation (M3)
     runs-on: ubuntu-24.04
-    needs: test
     if: github.event_name != 'schedule'
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: "8.0.x"
+      - name: NuGet-Pakete aus dem Cache
+        uses: actions/cache@v4
+        with:
+          # NuGet-Pakete aller Projekte (Kern, Tests, Spiel, Simulation) zwischen Läufen behalten
+          path: ~/.nuget/packages
+          key: nuget-${{ runner.os }}-${{ hashFiles('**/*.csproj', 'game/Directory.Build.targets') }}
+          restore-keys: nuget-${{ runner.os }}-
       - name: Simulation normal und unverwundbar (Minute 7 bis 15)
         run: |
           cd tools/Simulation
@@ -64,7 +77,6 @@ jobs:
   godot:
     name: Godot-Build und Smoke-Test
     runs-on: ubuntu-24.04
-    needs: test
     if: github.event_name != 'schedule'
     steps:
       - uses: actions/checkout@v4
@@ -73,6 +85,13 @@ jobs:
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: "8.0.x"
+      - name: NuGet-Pakete aus dem Cache
+        uses: actions/cache@v4
+        with:
+          # NuGet-Pakete aller Projekte (Kern, Tests, Spiel, Simulation) zwischen Läufen behalten
+          path: ~/.nuget/packages
+          key: nuget-${{ runner.os }}-${{ hashFiles('**/*.csproj', 'game/Directory.Build.targets') }}
+          restore-keys: nuget-${{ runner.os }}-
 
       - name: Godot-Version aus .godot-version
         run: |
@@ -108,15 +127,9 @@ jobs:
           rm -rf game/gdunit4_testadapter_v5
 
       - name: Spieltests headless (Smoke, Hof, Ende, Menü, Gamepad, Netz; tools/spieltests.sh, C-06)
-        run: GODOT_BIN="$GODOT" SPIELTEST_LOGS=spieltest-logs bash tools/spieltests.sh
-
-      - name: Spieltest-Logs bei Fehler hochladen
-        if: failure()
-        uses: actions/upload-artifact@v4
-        with:
-          name: spieltest-logs-${{ github.sha }}
-          path: spieltest-logs
-          retention-days: 7
+        # Läuft der Export unten, prüft er dieselben Tests am exportierten Build; dann hier nicht doppelt.
+        if: ${{ !(github.event_name == 'push' || inputs.export) }}
+        run: SPIELTEST_LOGS=spieltest-logs bash tools/spieltests.sh
 
       - name: Export-Vorlagen aus dem Cache
         if: github.event_name == 'push' || inputs.export
@@ -165,12 +178,22 @@ jobs:
           path: build/linux
           retention-days: 5
 
+      - name: Spieltest-Logs bei Fehler hochladen
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: spieltest-logs-${{ github.sha }}
+          path: |
+            spieltest-logs
+            export-logs
+          retention-days: 7
+          if-no-files-found: ignore
+
   windows:
     name: Windows-Export und Smoke-Test
     # Wöchentlich und auf Knopfdruck: die Fassung, die fast alle Käufer spielen (Review 12/2026, C-17).
     if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
     runs-on: windows-latest
-    needs: test
     defaults:
       run:
         shell: bash
@@ -179,6 +202,13 @@ jobs:
       - uses: actions/setup-dotnet@v4
         with:
           dotnet-version: "8.0.x"
+      - name: NuGet-Pakete aus dem Cache
+        uses: actions/cache@v4
+        with:
+          # NuGet-Pakete aller Projekte (Kern, Tests, Spiel, Simulation) zwischen Läufen behalten
+          path: ~/.nuget/packages
+          key: nuget-${{ runner.os }}-${{ hashFiles('**/*.csproj', 'game/Directory.Build.targets') }}
+          restore-keys: nuget-${{ runner.os }}-
       - name: Godot und Export-Vorlagen laden
         run: |
           kennung="$(tr -d '[:space:]' < .godot-version)"

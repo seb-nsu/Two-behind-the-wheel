@@ -8,7 +8,7 @@
 - **Fehler 1, gdUnit „Connection timeout“:** Die Benutzer-Umgebungsvariable `GODOT_BIN` zeigte auf die Godot-Fassung ohne C#. `tools\test.ps1` übergeht sie jetzt und nimmt die .NET-Fassung; danach laufen die Godot-Tests grün. Der Ladefehler `GdUnit4TestRunnerScene.cs` im Spiel-Log betrifft den Adapter-Ordner, der nach dem Testlauf liegen blieb; `test.ps1` löscht ihn jetzt wie die CI. Paket C-33.
 - **Gamepad nicht testbar:** virtuelle Gamepads als Testhook, Headless-Test `--gamepad-test` (Gas, Schuss, Tausch, Pause, Abstecken, Anstecken). Paket C-34.
 - **Menüs und Optionen:** weiter offen, Teil von C-06 (Hauptmenü).
-- `Run-BotTest.ps1` startet die neuen Tests mit. Logs und Screenshots unter `bericht/` bleiben lokal (`.gitignore`).
+- Die Headless-Prüfungen laufen inzwischen über `tools/spieltests.sh` bzw. `tools\spieltests.ps1` (`Run-BotTest.ps1` ist seit 05.12.2026 entfernt). Logs und Screenshots des Fenster-Bots unter `tests/bot/bericht/` bleiben lokal (`.gitignore`).
 
 ## Zusammenfassung
 
@@ -116,5 +116,5 @@ Das stammt vom gdUnit-Testadapter, der im Debug-Build liegt, auch wenn das Spiel
 
 ## Hinweis zum Lauf
 
-- `tests/bot/Run-BotTest.ps1` startet die Headless-Prüfungen und schreibt Logs nach `tests/bot/bericht/logs/`. Die Erfolgsprüfung zählt jetzt die OK-Marker im Log, nicht den Exitcode, der beim Start über PowerShell nicht zuverlässig kam.
+- `tests/bot/Run-BotTest.ps1` (inzwischen ersetzt durch `tools/spieltests.ps1`) startete die Headless-Prüfungen und schrieb Logs nach `tests/bot/bericht/logs/`. Die Erfolgsprüfung zählt jetzt die OK-Marker im Log, nicht den Exitcode, der beim Start über PowerShell nicht zuverlässig kam.
 - Die Logs der Netz-Läufe nennen Messdateien unter `AppData\Roaming\Godot\app_userdata\Zwei am Steuer\`.

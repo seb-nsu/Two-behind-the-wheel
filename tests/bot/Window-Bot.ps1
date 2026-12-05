@@ -2,14 +2,16 @@
 # Startet das Spiel im Fenster (nicht headless), gibt echte Tastatur- und Mausereignisse
 # auf Betriebssystem-Ebene ab (keybd_event/mouse_event mit Scancodes; das Spiel liest
 # die Tasten physisch) und macht nach jedem Schritt einen Screenshot.
-# Ergebnis: Screenshots in tests/bot/bericht/screens/, Protokoll in tests/bot/bericht/fenster-lauf.log.
+# Ergebnis: Screenshots in tests/bot/bericht/screens/, Protokoll in tests/bot/bericht/fenster-lauf.log (beides lokal, .gitignore).
+# Headless-Prüfungen laufen über tools\spieltests.ps1; der Bericht vom 05.12.2026 steht in docs/review/BOT-TEST.md.
 # Aendert keinen Spielcode. Nicht fuer den Start ohne Fokus gedacht: Waehrend des Laufs
 # keine anderen Fenster bedienen, die Eingaben landen im Vordergrundfenster.
 
 param(
     [int]$MonkeySeconds = 120,
     [switch]$Ablauf,
-    [string]$GameExe = "E:\Claude\Spiele-Basis\werkzeuge\godot\4.7.2-stable-mono\Godot_v4.7.2-stable_mono_win64.exe",
+    # Leer: Godot .NET laut .godot-version über tools\godot-finden.ps1 (Fensterfassung)
+    [string]$GameExe = "",
     [string]$ProjectPath = "",
     [string[]]$GameArgs = @()
 )
@@ -17,6 +19,7 @@ param(
 $ErrorActionPreference = "Continue"
 $root = (Resolve-Path (Join-Path $PSScriptRoot "..\..")).Path
 if ($ProjectPath -eq "") { $ProjectPath = Join-Path $root "game" }
+if ($GameExe -eq "") { . (Join-Path $root "tools\godot-finden.ps1"); $GameExe = Find-Godot }
 $shots = Join-Path $PSScriptRoot "bericht\screens"
 $logFile = Join-Path $PSScriptRoot "bericht\fenster-lauf.log"
 New-Item -ItemType Directory -Force -Path $shots | Out-Null
