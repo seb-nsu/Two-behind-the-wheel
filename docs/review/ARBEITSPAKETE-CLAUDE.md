@@ -40,12 +40,12 @@ Die Daten vor dem 25.04. sind aus dem Umsetzungsplan übernommen und vom Anmelde
 | 4 | C-04 Netz-Messung für den Steam-Test | hoch | Cloud | – | erledigt |
 | 5 | C-23 Recherche Steam-Fristen, Friend's-Pass-Anfrage, Konkurrenz | hoch | Cloud | – | erledigt |
 | 6 | C-05 Art-Bible-Entwurf | hoch | Cloud | – (S-08 bestätigt) | erledigt |
-| 7 | C-06 `Main` aufteilen, Spielablauf-Schicht | hoch | Cloud | – | teilweise (Hauptmenü erledigt 05.12.; Neustart ohne Neuladen, Testskripte auslagern offen) |
+| 7 | C-06 `Main` aufteilen, Spielablauf-Schicht | hoch | Cloud | – | teilweise (Hauptmenü und Neustart ohne Neuladen erledigt 05.12.; Testskripte auslagern offen) |
 | 8 | C-07 Gegner-Archetypen als Daten | hoch | Cloud | – | erledigt |
 | 9 | C-27 Auswertung Steam-Test und Duo-Tests | hoch | Cloud | S-03, S-05 | offen |
 | 10 | C-21 Gekürzten Umfang in GDD und Plan eintragen | hoch | Cloud | S-Fragen 4, 5, 8 | offen |
 | 11 | C-22 KI-Linie in GDD, Musikliste, Store-Text | hoch | Cloud | S-Frage 3 | offen |
-| 12 | C-20 ACE-Step einrichten | hoch | PC | S-11 (Rechte, Installation) | offen |
+| 12 | C-20 ACE-Step einrichten | hoch | PC | S-11 (Rechte, Installation) | erledigt 05.12.2026 (ComfyUI + `werkzeuge/skripte/ace_step.py`, drei Proben in `docs/musik_log.csv`; Anhören S-11 offen) |
 | 13 | C-19 Asset-Kette: Eiswagen ins Spiel | hoch | PC + Cloud | S-08, S-09 | offen |
 | 14 | C-18 LFS-Regel einschränken | mittel | Cloud | Freigabe (S-17), vor C-19 | erledigt |
 | 15 | C-26 Sicherung der Spiele-Basis | hoch | PC | S-Frage 12 | offen |

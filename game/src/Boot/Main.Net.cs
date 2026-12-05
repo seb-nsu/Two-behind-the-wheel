@@ -61,7 +61,7 @@ public partial class Main
         {
             _netSmoke?.Finish("Gast getrennt");
             NetSession.Close(silent: false);
-            GetTree().ReloadCurrentScene();
+            ReloadRun();
             return false;
         }
         if (NetSession.PeerLost && !HostWaitForGuest(t)) return false;
@@ -80,12 +80,12 @@ public partial class Main
                     for (int i = 0; i < n; i++) _remote.Add(_inputScratch[i]);
                     break;
                 case NetMessage.Restart:
-                    GetTree().ReloadCurrentScene();
+                    ReloadRun();
                     return false;
                 case NetMessage.Bye:
                     _netSmoke?.Finish("Gast beendet");
                     NetSession.Close(silent: false);
-                    GetTree().ReloadCurrentScene();
+                    ReloadRun();
                     return false;
                 case NetMessage.Hello:
                     // Gast hat neu verbunden (z. B. nach Neustart): nochmal begrüßen.
@@ -122,7 +122,7 @@ public partial class Main
             _waitingForGuest = false;
             _netSmoke?.Finish("Gast getrennt");
             NetSession.Close(silent: false);
-            GetTree().ReloadCurrentScene();
+            ReloadRun();
             return false;
         }
         ShowReconnectCountdown("NET_WAIT_GUEST");
@@ -174,7 +174,7 @@ public partial class Main
             _guestReconnecting = false;
             _netSmoke?.Finish("Host getrennt");
             NetSession.Close(silent: false);
-            GetTree().ReloadCurrentScene();
+            ReloadRun();
             return false;
         }
         ShowReconnectCountdown("NET_RECONNECTING");
@@ -199,12 +199,12 @@ public partial class Main
             case NetSession.RejoinResult.NewRun:
                 // Host hat inzwischen eine neue Runde: als Gast neu laden.
                 NetSession.PendingBanner = "NET_CONNECTED";
-                GetTree().ReloadCurrentScene();
+                ReloadRun();
                 return false;
             case NetSession.RejoinResult.WrongVersion:
                 NetSession.Close(silent: true);
                 NetSession.PendingBanner = "NET_VERSION";
-                GetTree().ReloadCurrentScene();
+                ReloadRun();
                 return false;
         }
         return false;
@@ -390,12 +390,12 @@ public partial class Main
                     ApplyEvents(m);
                     break;
                 case NetMessage.Restart:
-                    GetTree().ReloadCurrentScene();
+                    ReloadRun();
                     return false;
                 case NetMessage.Bye:
                     _netSmoke?.Finish("Host beendet");
                     NetSession.Close(silent: false);
-                    GetTree().ReloadCurrentScene();
+                    ReloadRun();
                     return false;
             }
         }
