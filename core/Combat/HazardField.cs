@@ -12,6 +12,8 @@ public enum HazardKind : byte
     Fire,
     /// <summary>Sonnencreme-Lache (Strandpromenade, GDD 10.2): Gegner rutschen und werden langsam, der Wagen wird schneller. Brennt wie Öl.</summary>
     Sunscreen,
+    /// <summary>Stinkwolke aus einem Dixi-Klo (Campingplatz, GDD 10.2): Gegner darin stehen betäubt. Brennt nicht.</summary>
+    Stink,
 }
 
 public struct Hazard
@@ -31,6 +33,8 @@ public sealed class HazardField
     public const float GreaseFireDamage = 45f;
     /// <summary>So lange bleibt ein Gegner nach dem Ausrutschen langsam.</summary>
     public const float SunscreenSlowSeconds = 0.5f;
+    /// <summary>So lange steht ein Gegner nach dem Verlassen der Stinkwolke noch benommen.</summary>
+    public const float StinkStunSeconds = 0.6f;
 
     private readonly Hazard[] _items = new Hazard[Capacity];
     private readonly List<int> _query = new(64);
@@ -65,6 +69,17 @@ public sealed class HazardField
                     ref var en = ref enemies[e];
                     if (en.Immune(EnemyImmunity.Slow)) continue;
                     en.SlowTimer = Math.Max(en.SlowTimer, SunscreenSlowSeconds);
+                }
+                continue;
+            }
+            if (h.Kind == HazardKind.Stink)
+            {
+                enemies.QueryRadius(h.Pos, h.Radius, _query);
+                foreach (int e in _query)
+                {
+                    ref var en = ref enemies[e];
+                    if (en.Immune(EnemyImmunity.Stun)) continue;
+                    en.StunTimer = Math.Max(en.StunTimer, StinkStunSeconds);
                 }
                 continue;
             }

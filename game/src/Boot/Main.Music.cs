@@ -13,7 +13,7 @@ public partial class Main
     private void HookMusic()
     {
         if (Game.Current?.Music is not { } music) return;
-        music.Biome = MusicCatalog.ForBiome(1);
+        music.Biome = MusicCatalog.ForBiome((int)ZweiAmSteuer.Net.NetSession.Biome);
         music.Source = MusicNow;
     }
 

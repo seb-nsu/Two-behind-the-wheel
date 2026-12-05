@@ -138,7 +138,7 @@ public partial class Main : Node3D
         }
 
         // Woche 2: Kampf (Gegner, Waffen, Drops) und Greifhaken
-        _combat = new CombatWorld(NetSession.Seed);
+        _combat = new CombatWorld(NetSession.Seed) { Biome = NetSession.Biome };
         _combat.ScatterFuelCanisters(25);
         _renderer = new CombatRenderer { Name = "CombatRenderer" };
         AddChild(_renderer);
@@ -271,7 +271,7 @@ public partial class Main : Node3D
         _sfx.Play(SfxId.StopOpen);
     }
 
-    /// <summary>Strandpromenade (Aufgabe 3.8): Schirm-Speer, Sonnencreme-Spur, Sandburg-Trinkgeld. Nur der Host rechnet.</summary>
+    /// <summary>Strandpromenade (Aufgabe 3.8): Schirm-Speer, Sonnencreme-Spur, Sandburg-Trinkgeld. Campingplatz (C-38): Stinkwolke, Gas-Kettenreaktion. Nur der Host rechnet.</summary>
     private void OnBeachPropBroke(PropKind kind, Vector3 pos, Vector3 push)
     {
         if (_mode == SessionMode.Guest) return;
@@ -291,13 +291,41 @@ public partial class Main : Node3D
                 _hud.Flash(Loc.F("SANDCASTLE_TIPS", tips), 1.2);
                 _sfx.Play(SfxId.CardLock);
                 break;
+            case PropKind.Toilet:
+                _combat.StinkCloud(p);
+                _hud.Flash(Loc.T("STINK_CLOUD"), 1.2);
+                break;
+            case PropKind.Propane:
+                // Kettenreaktion (GDD 10.2): Flaschen und Fässer in der Nähe gehen kurz danach hoch.
+                GetTree().CreateTimer(PropaneChainDelay).Timeout += () => IgniteAround(pos, PropaneChainRadius);
+                break;
         }
     }
 
-    /// <summary>Untergrund-Tempo: Sonnencreme schneller, flaches Wasser langsamer.</summary>
+    private const float PropaneChainRadius = 6f;
+    private const double PropaneChainDelay = 0.18;
+
+    /// <summary>Zahl der Gasflaschen, die eine andere gezündet hat (für Tests).</summary>
+    internal int PropaneChained { get; private set; }
+
+    private void IgniteAround(Vector3 pos, float radius)
+    {
+        if (_restarting || !IsInsideTree()) return;
+        foreach (var prop in ArenaBuilder.Props)
+        {
+            if (!IsInstanceValid(prop) || prop.IsBroken || !prop.Explosive) continue;
+            if ((prop.GlobalPosition - pos).Length() > radius) continue;
+            if (prop.Kind == PropKind.Propane) PropaneChained++;
+            prop.Break(((prop.GlobalPosition - pos) with { Y = 0 }).Normalized() * 10f);
+        }
+    }
+
+    /// <summary>Untergrund-Tempo: Sonnencreme schneller, flaches Wasser langsamer, Rasen am Campingplatz etwas langsamer als Kies.</summary>
     private float SurfaceSpeed()
     {
         var p = new System.Numerics.Vector2(_vehicle.GlobalPosition.X, _vehicle.GlobalPosition.Z);
+        if (NetSession.Biome == ZweiAmSteuer.Core.World.BiomeId.Camping)
+            return _combat.SurfaceSpeedFactor(p, false) * (ZweiAmSteuer.Core.World.CampingLayout.OnLane(p) ? 1f : ZweiAmSteuer.Core.World.CampingLayout.GrassSpeedFactor);
         return _combat.SurfaceSpeedFactor(p, ZweiAmSteuer.Core.World.BeachLayout.IsInWater(p));
     }
 

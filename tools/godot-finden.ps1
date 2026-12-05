@@ -27,9 +27,10 @@ function Find-Godot([switch]$Konsole) {
     $kennung = (Get-Content (Join-Path $root '.godot-version') -Raw).Trim()   # z. B. 4.7.2-stable-mono
     $version = $kennung.Split('-')[0]
     $ordner = Join-Path $basis "werkzeuge\godot\$kennung"
-    $konsole = Join-Path $ordner "Godot_v$version-stable_mono_win64_console.exe"
+    # Nicht $konsole nennen: PowerShell unterscheidet keine Groß-/Kleinschreibung, das überschriebe den Schalter -Konsole.
+    $konsolenExe = Join-Path $ordner "Godot_v$version-stable_mono_win64_console.exe"
     $fenster = Join-Path $ordner "Godot_v$version-stable_mono_win64.exe"
-    $reihe = if ($Konsole) { @($konsole, $fenster) } else { @($fenster, $konsole) }
+    $reihe = if ($Konsole) { @($konsolenExe, $fenster) } else { @($fenster, $konsolenExe) }
     $treffer = $reihe | Where-Object { Test-Path $_ } | Select-Object -First 1
     if ($treffer) { return $treffer }
 

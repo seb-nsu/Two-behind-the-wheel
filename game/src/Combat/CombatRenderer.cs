@@ -37,6 +37,7 @@ public partial class CombatRenderer : Node3D
     private static readonly Color FrozenIce = new(0.75f, 0.97f, 1f);
     private static readonly Color StunnedYellow = new(1f, 0.92f, 0.35f);
     private static readonly Color OilBrown = new(0.22f, 0.16f, 0.05f);
+    private static readonly Color StinkGreen = new(0.55f, 0.7f, 0.15f, 0.45f);
     private static readonly Color SunscreenCream = new(1f, 0.97f, 0.85f);
     private static readonly Color UmbrellaRed = new(0.95f, 0.35f, 0.35f);
     private static readonly Color FireOrange = new(1f, 0.45f, 0.05f);
@@ -483,11 +484,12 @@ public partial class CombatRenderer : Node3D
         {
             ref readonly var h = ref hz[i];
             bool fire = h.Kind == HazardKind.Fire;
+            bool stink = h.Kind == HazardKind.Stink;
             float flicker = fire ? 1f + 0.15f * Mathf.Sin(_time * 20f + i) : 1f;
             float fade = Mathf.Clamp(h.Life / 0.5f, 0.2f, 1f);
-            var basis = Basis.Identity.Scaled(new Vector3(h.Radius * flicker, fire ? 6f : 1f, h.Radius * flicker));
-            _hazards.SetInstanceTransform(i, new Transform3D(basis, new Vector3(h.Pos.X, fire ? 0.12f : 0.03f, h.Pos.Y)));
-            var hc = h.Kind switch { HazardKind.Fire => FireOrange, HazardKind.Sunscreen => SunscreenCream, _ => OilBrown };
+            var basis = Basis.Identity.Scaled(new Vector3(h.Radius * flicker, fire ? 6f : stink ? 40f + 5f * Mathf.Sin(_time * 3f + i) : 1f, h.Radius * flicker));
+            _hazards.SetInstanceTransform(i, new Transform3D(basis, new Vector3(h.Pos.X, fire ? 0.12f : stink ? 0.8f : 0.03f, h.Pos.Y)));
+            var hc = h.Kind switch { HazardKind.Fire => FireOrange, HazardKind.Sunscreen => SunscreenCream, HazardKind.Stink => StinkGreen, _ => OilBrown };
             _hazards.SetInstanceColor(i, hc * new Color(1f, 1f, 1f, fade));
         }
         _hazards.VisibleInstanceCount = hz.Length;

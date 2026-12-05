@@ -6,7 +6,7 @@ namespace ZweiAmSteuer.UI;
 
 /// <summary>
 /// Kleines Hauptmenü (Review-Paket C-06). Erste Seite wählt die Spielart (Einzelspieler, zu zweit an einem Rechner,
-/// online zu zweit), dazu Sprache, Retro-Look, Musik- und Effekt-Lautstärke (Enter weiter im Kreis, Links/Rechts
+/// online zu zweit), dazu Biom (Strandpromenade oder Campingplatz), Sprache, Retro-Look, Musik- und Effekt-Lautstärke (Enter weiter im Kreis, Links/Rechts
 /// in 10er-Schritten) und Beenden. „Online“ öffnet eine zweite Seite (Steam hosten,
 /// LAN hosten, LAN beitreten, zurück). Bedienbar mit Maus, Tastatur (Pfeile, Enter, Esc) und Gamepad
 /// (Steuerkreuz oder linker Stick, A, B). Das Menü entscheidet nichts selbst, es meldet die Wahl über
@@ -22,13 +22,14 @@ public partial class MainMenu : CanvasLayer
     public const string HostLan = "host_lan";
     public const string JoinLan = "join_lan";
     public const string Back = "back";
+    public const string Biome = "biome";
     public const string Language = "language";
     public const string Retro = "retro";
     public const string Music = "music";
     public const string Sfx = "sfx";
     public const string Quit = "quit";
 
-    private static readonly string[] MainPage = { Single, Couch, Online, Language, Retro, Music, Sfx, Quit };
+    private static readonly string[] MainPage = { Single, Couch, Online, Biome, Language, Retro, Music, Sfx, Quit };
     private static readonly string[] OnlinePage = { HostSteam, HostLan, JoinLan, Back };
 
     private readonly Dictionary<string, Button> _buttons = new();
@@ -48,6 +49,9 @@ public partial class MainMenu : CanvasLayer
 
     /// <summary>Zeile unter dem Menü: welches Gerät welcher Spieler hat.</summary>
     public Func<string>? DeviceText { get; set; }
+
+    /// <summary>Eintrag, der beim Öffnen den Fokus bekommt (nach dem Biom-Wechsel lädt der Run neu).</summary>
+    public string? InitialFocus { get; set; }
 
     /// <summary>Gerade die Online-Seite offen.</summary>
     public bool OnlineOpen { get; private set; }
@@ -81,7 +85,7 @@ public partial class MainMenu : CanvasLayer
         _devices = MakeLabel(11, new Color(0.72f, 0.88f, 0.48f));
         box.AddChild(_devices);
 
-        ShowPage(online: false);
+        ShowPage(online: false, focus: InitialFocus);
     }
 
     /// <summary>Hauptseite oder Online-Seite zeigen; der Fokus springt auf den passenden Eintrag.</summary>

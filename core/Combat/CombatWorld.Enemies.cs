@@ -62,16 +62,20 @@ public sealed partial class CombatWorld
     private static EnemyArchetype PlannedType(int spawnNumber, float time, out int group, out int max) =>
         PlannedType(spawnNumber, time, out group, out max, out _);
 
-    private static EnemyArchetype PlannedType(int spawnNumber, float time, out int group, out int max, out float gap)
+    private static EnemyArchetype PlannedType(int spawnNumber, float time, out int group, out int max, out float gap) =>
+        PlannedType(spawnNumber, time, SpawnPlan, out group, out max, out gap);
+
+    private static EnemyArchetype PlannedType(int spawnNumber, float time,
+        (EnemyArchetype Type, float From, int Every, int Group, int Max, float Gap)[] plan, out int group, out int max, out float gap)
     {
         group = 1;
         max = int.MaxValue;
         gap = 0f;
         if (spawnNumber % 40 == 0) return EnemyArchetype.Elite;
         // Später freigeschaltete Typen zuerst prüfen, damit die seltenen nicht von den häufigen verdeckt werden.
-        for (int k = SpawnPlan.Length - 1; k >= 0; k--)
+        for (int k = plan.Length - 1; k >= 0; k--)
         {
-            var p = SpawnPlan[k];
+            var p = plan[k];
             if (time >= p.From && spawnNumber % p.Every == 0)
             {
                 group = p.Group;
@@ -86,7 +90,7 @@ public sealed partial class CombatWorld
     private void SpawnPlanned(Vector2 p)
     {
         _spawned++;
-        var type = PlannedType(_spawned, Time, out int group, out int max, out float gap);
+        var type = PlannedType(_spawned, Time, SpawnPlanFor(Biome), out int group, out int max, out float gap);
         if (max < int.MaxValue)
         {
             int alive = 0;
