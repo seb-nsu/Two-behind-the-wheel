@@ -1,5 +1,7 @@
 # Werkzeuge: gltfpack, gdUnit4Net, godot-ai, Simulation
 
+Musik mit ACE-Step: siehe [MUSIKLISTE.md](MUSIKLISTE.md), Abschnitt 3.0 (Skript der Spiele-Basis, kein Projekt-Werkzeug).
+
 **Stand:** 4. Dezember 2026 · ergänzt [SETUP.md](SETUP.md)
 
 Alles hier läuft **gleich auf Sebastians Windows-Rechner und in der Cloud**. Für jeden Schritt gibt es ein Skript-Paar mit derselben Bedienung: `.ps1` für Windows, `.sh` für Linux (Cloud und CI). Läuft der PC, wird dort gearbeitet; sonst übernimmt die Cloud mit demselben Repo-Stand.

@@ -1,6 +1,6 @@
 # Prototyp (Phase 1)
 
-**Stand:** 3. Dezember 2026 (Woche 1 und 2 gemergt, Woche 3 im PR) · gehört zu [UMSETZUNGSPLAN.md](UMSETZUNGSPLAN.md), Phase 1
+**Stand:** 5. Dezember 2026 (Phase 1 gemergt, Teile aus Phase 3 vorgezogen, Hauptmenü und Eiswagen-Modell neu) · gehört zu [UMSETZUNGSPLAN.md](UMSETZUNGSPLAN.md), Phase 1
 
 ## Woche 1: Fahrzeug, Kamera, Physik (Aufgaben 1.1–1.5)
 
@@ -13,7 +13,7 @@
 | 1.5 | Input-Schicht: zwei Gamepads oder Gamepad + M/T, `PlayerInputPacket` | fertig | `core/Input/`, `game/src/Controls/` |
 | 1.6 | Fahrgefühl anspielen und Werte nachjustieren | **Sebastian** | `game/data/vehicles/eiswagen_tuning.tres` |
 
-Bewusste Platzhalter laut GDD 16.1: kein Multiplayer, keine Menüs, Greybox.
+Bewusste Platzhalter laut GDD 16.1: kein Multiplayer, keine Menüs, Greybox. (Inzwischen überholt: Online-Koop seit Woche 3, Hauptmenü und Eiswagen-Modell seit 05.12.2026.)
 
 ## Woche 2: Gegner, Waffen, Greifhaken (Aufgaben 1.7–1.11)
 
@@ -198,7 +198,9 @@ Das Tor fährt hoch, wer hindurchfährt, steht am Start der Strandpromenade und 
 ## Starten
 
 Godot 4.7.2 .NET öffnen → `game/project.godot` → einmal **Build** → **F5**. Die Arena wird beim Start aus Code
-gebaut (`ArenaBuilder`, fester Seed), deshalb ist sie im Editor leer.
+gebaut (`ArenaBuilder`, fester Seed), deshalb ist sie im Editor leer. Hauptszene ist `scenes/Game.tscn`; sie hängt den Run (`scenes/Main.tscn`) darunter und tauscht ihn beim Neustart aus. Beim Start erscheint das Hauptmenü.
+
+**Eiswagen-Modell (05.12.2026):** Statt der Greybox fährt der Blockbench-Blockout (`game/assets/modelle/fahrzeug_eiswagen.glb`, Tüte als eigener Turm in `fahrzeug_eiswagen_tuete.glb`). Fehlen die Dateien, baut `VehicleController` wieder die Greybox.
 
 ## Geräte
 

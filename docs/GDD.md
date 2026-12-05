@@ -1,6 +1,6 @@
 # Zwei am Steuer – Game Design Document (Gesamtstand)
 
-**Stand:** 2. Dezember 2026 (inkl. Entscheidungen vom selben Tag) · **Arbeitstitel:** Zwei am Steuer · **Plattform:** PC/Steam (Steam Deck verifiziert als Ziel) · **Preis:** 7,99 $
+**Stand:** 2. Dezember 2026 (inkl. Entscheidungen vom selben Tag), Ergänzungen bis 5. Dezember 2026 · **Arbeitstitel:** Zwei am Steuer · **Plattform:** PC/Steam (Steam Deck verifiziert als Ziel) · **Preis:** 7,99 $
 
 Dieses Dokument führt zwei Quellen zu einem widerspruchsfreien Stand zusammen:
 
@@ -442,6 +442,8 @@ Jeder Run startet im Innenhof von Speedy Späti. Um das Ausfahrtstor zu öffnen,
 ## 12. Spielmodi
 
 Das Spiel ist für zwei Menschen gebaut. Auf der Store-Seite steht ehrlich „für zwei gemacht“.
+
+**Im Menü (Stand 05.12.2026):** Die erste Seite des Hauptmenüs wählt die Spielart: Einzelspieler (Solo-Doppelsteuerung), zu zweit an einem Rechner, online zu zweit (Steam oder LAN). Zusatzmodi aus 12.1 wie der Zombiemeister bekommen dort je einen eigenen Eintrag, mit einer zweiten Seite für lokal oder online und die Rollenwahl.
 
 | Modus | Wie | Wichtig |
 | :--- | :--- | :--- |
