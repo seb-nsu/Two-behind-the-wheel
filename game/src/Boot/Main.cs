@@ -83,9 +83,10 @@ public partial class Main : Node3D
     private readonly PlayerInputPacket[] _packets = new PlayerInputPacket[2];
     private readonly PlayerInputPacket[] _prevPackets = new PlayerInputPacket[2];
     private readonly bool[] _swapHeld = new bool[2];
-    private bool _soloForced;
+    // Statisch, damit F2 (Solo) und F4 (Geräte tauschen) einen Neustart per Szenen-Neuladen überstehen (Codex-Prüfung T4).
+    private static bool s_soloForced;
     private bool _solo;
-    private bool _devicesSwapped;
+    private static bool s_devicesSwapped;
     private uint _tick;
     private float _timeScale = 1f;
 
@@ -96,6 +97,7 @@ public partial class Main : Node3D
     {
         var args = OS.GetCmdlineUserArgs();
         InputActions.Register(args.Contains("--testtasten"));
+        LocalInputReader.Reset();
         _smokeTest = args.Contains("--smoke-test");
         _benchmark = args.Contains("--benchmark");
         string? lang = args.FirstOrDefault(a => a.StartsWith("--lang="))?.Substring("--lang=".Length);
@@ -325,10 +327,22 @@ public partial class Main : Node3D
         OnExplosion(center, RoofJumpController.ShockwaveRadius);
     }
 
+    /// <summary>
+    /// Gamepad an- oder abgesteckt: Geräte neu zuordnen und lokal pausieren, damit niemand mitten im Kampf
+    /// unbemerkt die Steuerung verliert oder bekommt. Mit Start/Esc geht es mit der angezeigten Zuordnung weiter
+    /// (Codex-Prüfung T4).
+    /// </summary>
     private void OnJoyConnectionChanged(long device, bool connected)
     {
+        LocalInputReader.Reset();
         AssignDevices();
-        _hud.Flash(connected ? $"Gamepad {device + 1} verbunden" : $"Gamepad {device + 1} getrennt");
+        string head = connected ? $"Gamepad {device + 1} verbunden" : $"Gamepad {device + 1} getrennt";
+        if (_mode == SessionMode.Local && !_endAnnounced)
+        {
+            _paused = true;
+            _hud.Flash($"{head}\n{Loc.F("DEVICES_CHANGED", _devices[0], _devices[1])}", 999);
+        }
+        else _hud.Flash(head);
     }
 
     /// <summary>
@@ -342,14 +356,14 @@ public partial class Main : Node3D
         if (pads.Length >= 2) { _devices[0] = InputDevice.Pad(pads[0]); _devices[1] = InputDevice.Pad(pads[1]); }
         else if (pads.Length == 1) { _devices[0] = InputDevice.Pad(pads[0]); _devices[1] = InputDevice.KeyboardMouse; }
         else { _devices[0] = InputDevice.KeyboardMouse; _devices[1] = InputDevice.KeyboardMouse; }
-        if (_devicesSwapped) (_devices[0], _devices[1]) = (_devices[1], _devices[0]);
+        if (s_devicesSwapped) (_devices[0], _devices[1]) = (_devices[1], _devices[0]);
         UpdateSolo();
     }
 
     private void UpdateSolo()
     {
         if (_mode != SessionMode.Local) return;
-        bool solo = _soloForced || _devices[0] == _devices[1];
+        bool solo = s_soloForced || _devices[0] == _devices[1];
         if (solo == _solo && _seats.IsSolo == solo) return;
         _solo = solo;
         _combat.AutoFlavor = solo;
@@ -364,13 +378,15 @@ public partial class Main : Node3D
             LocalInputReader.WheelFlavor();
             return;
         }
+        // Pad-Tasten nur von zugeordneten Geräten (Codex-Prüfung T2): ein drittes Pad auf dem Tisch pausiert nichts.
+        if (e is InputEventJoypadButton jb && !IsAssignedPad(jb.Device)) return;
         bool test = InputActions.TestKeys;
         if (InputActions.Pressed(e, InputActions.Pause)) TogglePause();
-        else if (InputActions.Pressed(e, InputActions.Restart)) Restart(notifyPeer: true);
+        else if (InputActions.Pressed(e, InputActions.Restart)) RequestRestart();
         else if (InputActions.Pressed(e, InputActions.SkipHof) && _mode != SessionMode.Guest) SkipHof();
         else if (InputActions.Pressed(e, InputActions.ToggleSolo) && _mode == SessionMode.Local)
         {
-            _soloForced = !_soloForced;
+            s_soloForced = !s_soloForced;
             UpdateSolo();
             _hud.Flash(Loc.T(_solo ? "SOLO_ON" : "SOLO_OFF"));
         }
@@ -402,7 +418,7 @@ public partial class Main : Node3D
         else if (test && InputActions.Pressed(e, InputActions.DebugTuning)) ReloadTuning();
         else if (test && InputActions.Pressed(e, InputActions.DebugDevices))
         {
-            _devicesSwapped = !_devicesSwapped;
+            s_devicesSwapped = !s_devicesSwapped;
             AssignDevices();
             _hud.Flash($"Spieler 1: {_devices[0]} · Spieler 2: {_devices[1]}");
         }
@@ -415,12 +431,20 @@ public partial class Main : Node3D
             SkipMinute();
     }
 
-    /// <summary>Pause (Esc / Start), nur lokal: online liefe der Partner weiter. Nach Rundenende und online startet Start neu wie bisher.</summary>
+    /// <summary>
+    /// Pause (Esc / Start), nur lokal. Nach Rundenende startet Start neu (so steht es auf dem Endbildschirm).
+    /// Online gibt es keine Pause, Start startet dort aber auch nicht mehr beide Rechner neu (Codex-Prüfung T2).
+    /// </summary>
     private void TogglePause()
     {
-        if (_mode != SessionMode.Local || _endAnnounced)
+        if (_endAnnounced)
         {
             Restart(notifyPeer: true);
+            return;
+        }
+        if (_mode != SessionMode.Local)
+        {
+            _hud.Flash(Loc.T("NET_NO_PAUSE"), 2.5);
             return;
         }
         _paused = !_paused;
@@ -428,6 +452,32 @@ public partial class Main : Node3D
     }
 
     private bool _paused;
+    private ulong _restartArmedUntilMs;
+    private const ulong RestartConfirmMs = 3000;
+
+    /// <summary>
+    /// Rücktaste / Select: nach Rundenende oder aus der Pause sofort neu, sonst erst beim zweiten Druck innerhalb
+    /// von drei Sekunden, damit ein Versehen nicht den Run verwirft (online auf beiden Rechnern).
+    /// </summary>
+    private void RequestRestart()
+    {
+        ulong now = Time.GetTicksMsec();
+        if (_endAnnounced || _paused || now < _restartArmedUntilMs)
+        {
+            _restartArmedUntilMs = 0;
+            Restart(notifyPeer: true);
+            return;
+        }
+        _restartArmedUntilMs = now + RestartConfirmMs;
+        _hud.Flash(Loc.T("RESTART_CONFIRM"), RestartConfirmMs / 1000.0);
+    }
+
+    private bool IsAssignedPad(int joyId)
+    {
+        foreach (var d in _devices)
+            if (d.Kind == InputDeviceKind.Gamepad && d.JoyId == joyId) return true;
+        return false;
+    }
 
     private static string JoinAddress() =>
         OS.GetCmdlineUserArgs().FirstOrDefault(a => a.StartsWith("--join="))?.Substring("--join=".Length) ?? "127.0.0.1";

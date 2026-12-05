@@ -202,6 +202,9 @@ ROLE_DRIVER,Fahrer,driver
 ROLE_GUNNER,Schütze,gunner
 SWAP_REQUEST,Spieler {0} will tauschen. {1}: Tausch-Taste!,Player {0} wants to swap. {1}: press swap!
 SWAP_DONE,Rollentausch! Jetzt fährt Spieler {0},Role swap! Player {0} drives now
-SOLO_ON,Solo-Doppelsteuerung AN (Sorte wechselt automatisch),Solo dual control ON (flavor switches automatically)
+SOLO_ON,Solo-Doppelsteuerung AN (Sorte wechselt automatisch · Mausrad/E von Hand),Solo dual control ON (flavor switches automatically · mouse wheel/E by hand)
 SOLO_OFF,Koop (zwei Spieler),Co-op (two players)
 PAUSED,PAUSE · Esc / Start: weiter · Rücktaste / Select: neu starten,PAUSED · Esc / Start: resume · Backspace / Select: restart
+NET_NO_PAUSE,Online gibt es keine Pause · Rücktaste/Select zweimal: neu starten,No pause online · Backspace/Select twice: restart
+RESTART_CONFIRM,Neu starten? Rücktaste/Select nochmal drücken,Restart? Press Backspace/Select again
+DEVICES_CHANGED,PAUSE · Spieler 1: {0} · Spieler 2: {1} · Esc/Start: weiter,PAUSED · Player 1: {0} · Player 2: {1} · Esc/Start: resume

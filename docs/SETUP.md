@@ -47,7 +47,7 @@ Hinweis: `builds.dotnet.microsoft.com` (offizielles .NET-Installationsskript) is
 
 ## Projekt-Werkzeuge (PC und Cloud)
 
-gltfpack (Meshy-Exporte verkleinern), gdUnit4Net (Godot-Tests in C#), Phantom Camera (Kamera-Addon) und die Prüfung von LimboAI stehen in [WERKZEUGE.md](WERKZEUGE.md). Kurz: Windows `tools\install-tools.ps1` und `tools\test.ps1`, Linux/Cloud `tools/install-tools.sh` und `tools/test.sh`.
+gltfpack (Blockbench-Exporte verkleinern), gdUnit4Net (Godot-Tests in C#), die entfernten Addons und die Prüfung von LimboAI stehen in [WERKZEUGE.md](WERKZEUGE.md). Herkunft und Rechte jedes Assets stehen in [ASSETS.md](ASSETS.md). Kurz: Windows `tools\install-tools.ps1` und `tools\test.ps1`, Linux/Cloud `tools/install-tools.sh` und `tools/test.sh`.
 
 ## Werkzeuge auf Sebastians Rechner
 
@@ -60,6 +60,6 @@ Projektbezogen gilt:
 | godot-ai | Addon `game/addons/godot_ai/` in Version 4.4.2, gleich der Kopie in `werkzeuge\godot-addons\godot-ai-4.4.2\`. Plugin und Autoload `_mcp_game_helper` sind aktiv. Nach einem Update der globalen Fassung das Addon hier ersetzen, die Versionen müssen gleich sein. Der MCP verbindet sich nur bei offenem Editor |
 | Blockbench | Ablauf bis zum `.glb` und Einstellungen (`risky_eval` aus) in `werkzeuge\mcp\mcp.md`. Testexporte nach `game/assets/test/` (per `.gitignore` ausgeschlossen), Quelldateien (`.bbmodel`) nach `assets\two\quelle\` |
 | Gemini-Bild | nur für Entwürfe und Referenzen (`assets\two\referenzen\`), nie als finales Asset (Steam-KI-Regeln, GDD 15.5) |
-| Meshy | nur Referenz und Ideenfindung; vollständig KI-generierte Modelle wären auf Steam kennzeichnungspflichtig |
+| Meshy | nur Referenz und Ideenfindung, nie als Spiel-Asset; vollständig KI-generierte Modelle wären auf Steam kennzeichnungspflichtig. Rechte: kostenlose Stufe CC BY 4.0 (Namensnennung), bezahlte Stufen mit weitergehenden Rechten, veröffentlichte Community-Modelle CC0 ([Nutzungsbedingungen](https://www.meshy.ai/terms-of-use)) |
 
 **Wichtig:** Die lokalen MCP-Server laufen auf Sebastians Rechner. Ein Claude in der Cloud erreicht sie nicht direkt. Sie sind nutzbar, wenn Claude Code **auf dem Rechner selbst** läuft, z. B. als Remote-Control-Sitzung oder lokal im Ordner `E:\Claude\Spiele-Basis\projekte\two-behind-the-wheel`.

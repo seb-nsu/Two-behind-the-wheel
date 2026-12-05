@@ -35,9 +35,51 @@ public class OrdersTests
         Assert.Equal(IceFlavor.Blueberry, w.Flavor);
         w.Tick(Still, new Vector2(9f, 0f), false, Dt);
         Assert.Equal(IceFlavor.Pistachio, w.Flavor);
-        // Zielpunkt im Leeren: Sorte bleibt, Taste wirkt solo nicht.
-        w.Tick(Still, new Vector2(-30f, 0f), false, Dt, flavor: true);
+        // Zielrichtung ins Leere: Sorte bleibt.
+        w.Tick(Still, new Vector2(-30f, 0f), false, Dt);
         Assert.Equal(IceFlavor.Pistachio, w.Flavor);
+    }
+
+    [Fact]
+    public void Solo_Sorte_von_Hand_haelt_einige_Sekunden()
+    {
+        // GDD 12: solo automatisch, zusätzlich von Hand per Mausrad (Codex-Prüfung K8).
+        var w = new CombatWorld { SpawningEnabled = false, CustomersEnabled = false, AutoFlavor = true };
+        w.Enemies.Spawn(new Vector2(0f, -10f), cap: IceFlavor.Blueberry);
+        w.Tick(Still, new Vector2(0f, -9f), false, Dt);
+        Assert.Equal(IceFlavor.Blueberry, w.Flavor);
+        w.Tick(Still, new Vector2(0f, -9f), false, Dt, flavor: true);
+        var manual = w.Flavor;
+        Assert.NotEqual(IceFlavor.Blueberry, manual);
+        // Zielt weiter auf die blaue Mütze: die Hand-Wahl gilt, bis die Haltezeit um ist.
+        int holdTicks = (int)(CombatWorld.ManualFlavorHold / Dt) - 2;
+        for (int i = 0; i < holdTicks; i++) w.Tick(Still, new Vector2(0f, -9f), false, Dt);
+        Assert.Equal(manual, w.Flavor);
+        for (int i = 0; i < 5; i++) w.Tick(Still, new Vector2(0f, -9f), false, Dt);
+        Assert.Equal(IceFlavor.Blueberry, w.Flavor);
+    }
+
+    [Fact]
+    public void Solo_Sorte_sucht_entlang_der_Schussrichtung()
+    {
+        // Pad zielt auf einen Punkt 10 m vor dem Wagen; ein Kunde 18 m weit in derselben Richtung zählt trotzdem.
+        var w = new CombatWorld { SpawningEnabled = false, CustomersEnabled = false, AutoFlavor = true };
+        w.Customers.Spawn(new Vector2(1f, -18f), IceFlavor.Pistachio);
+        Assert.Equal(IceFlavor.Pistachio, w.AutoFlavorFor(Vector2.Zero, new Vector2(0f, -10f)));
+        // Hinter dem Wagen oder außer Wurfweite: nichts.
+        Assert.Equal(IceFlavor.None, w.AutoFlavorFor(Vector2.Zero, new Vector2(0f, 10f)));
+        var far = new CombatWorld { SpawningEnabled = false, CustomersEnabled = false, AutoFlavor = true };
+        far.Customers.Spawn(new Vector2(0f, -40f), IceFlavor.Pistachio);
+        Assert.Equal(IceFlavor.None, far.AutoFlavorFor(Vector2.Zero, new Vector2(0f, -10f)));
+    }
+
+    [Fact]
+    public void Solo_Sorte_nimmt_den_ersten_Zwerg_auf_der_Linie()
+    {
+        var w = new CombatWorld { SpawningEnabled = false, CustomersEnabled = false, AutoFlavor = true };
+        w.Enemies.Spawn(new Vector2(0f, -15f), cap: IceFlavor.Pistachio);
+        w.Enemies.Spawn(new Vector2(0.5f, -6f), cap: IceFlavor.Blueberry);
+        Assert.Equal(IceFlavor.Blueberry, w.AutoFlavorFor(Vector2.Zero, new Vector2(0f, -15f)));
     }
 
     [Fact]
@@ -46,7 +88,7 @@ public class OrdersTests
         var w = new CombatWorld { SpawningEnabled = false, CustomersEnabled = false, AutoFlavor = true };
         w.Enemies.Spawn(new Vector2(0f, -10f), cap: IceFlavor.Blueberry);
         w.Customers.Spawn(new Vector2(2f, -10f), IceFlavor.Strawberry);
-        Assert.Equal(IceFlavor.Strawberry, w.AutoFlavorFor(new Vector2(0f, -10f)));
+        Assert.Equal(IceFlavor.Strawberry, w.AutoFlavorFor(Vector2.Zero, new Vector2(0f, -10f)));
     }
 
     [Theory]

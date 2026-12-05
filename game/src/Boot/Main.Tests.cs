@@ -437,14 +437,15 @@ public partial class Main
     /// <summary>
     /// Gamepad-Test (Bot-Test 05.12.2026): <c>--gamepad-test</c> steckt zwei virtuelle Gamepads an und spielt über den
     /// normalen Eingabeweg (<see cref="LocalInputReader"/>): Gas mit RT, Schießen mit RT des Schützen, Rollentausch mit B,
-    /// Pause mit Start, dann Gamepad 2 abstecken und wieder anstecken.
+    /// Pause mit Start, Neustart nur nach Bestätigung, fremdes Pad wirkungslos, dann Gamepad 2 abstecken und wieder
+    /// anstecken (beides pausiert mit Hinweis, Start setzt fort).
     /// </summary>
     private sealed class GamepadScript
     {
         private const uint End = 420;
         private readonly Main _main;
         private readonly VirtualPads _pads = new();
-        private bool _assignOk, _driveOk, _fireOk, _swapOk, _pauseOk, _unplugOk, _replugOk, _secondDriverOk;
+        private bool _assignOk, _driveOk, _fireOk, _swapOk, _pauseOk, _restartOk, _foreignOk, _unplugOk, _replugOk, _secondDriverOk;
         private Vector3 _start, _afterSwap;
         private int _shotsBefore;
 
@@ -483,35 +484,53 @@ public partial class Main
             if (t == 330) _secondDriverOk = (m.Vehicle.GlobalPosition - _afterSwap).Length() > 5f;
             if (t == 335)
             {
-                // Start pausiert und setzt fort (Godot-InputMap, Gerät egal).
+                // Start pausiert und setzt fort.
                 var start = new InputEventJoypadButton { ButtonIndex = JoyButton.Start, Pressed = true, Device = 0 };
                 m._UnhandledInput(start);
                 bool paused = m._paused;
                 m._UnhandledInput(start);
                 _pauseOk = paused && !m._paused;
+                // Ein drittes, nicht zugeordnetes Pad pausiert nicht.
+                m._UnhandledInput(new InputEventJoypadButton { ButtonIndex = JoyButton.Start, Pressed = true, Device = 5 });
+                _foreignOk = !m._paused;
+                // Select einmal: nur Rückfrage, kein Neustart (die Szene liefe sonst neu und der Test bräche ab).
+                m._UnhandledInput(new InputEventJoypadButton { ButtonIndex = JoyButton.Back, Pressed = true, Device = 0 });
+                _restartOk = m._restartArmedUntilMs > 0 && m._hud.BannerText == Loc.T("RESTART_CONFIRM");
+                m._restartArmedUntilMs = 0;
             }
             if (t == 340)
             {
                 _pads.Disconnect(1);
                 m.OnJoyConnectionChanged(1, false);
                 _unplugOk = m._devices[0] == InputDevice.Pad(0) && m._devices[1] == InputDevice.KeyboardMouse
-                            && m._hud.BannerText == "Gamepad 2 getrennt";
+                            && m._hud.BannerText.StartsWith("Gamepad 2 getrennt") && m._paused;
+                Resume(m);
             }
             if (t == 360)
             {
                 _pads.Connect(1);
                 m.OnJoyConnectionChanged(1, true);
-                _replugOk = m._devices[1] == InputDevice.Pad(1) && !m._solo && m._hud.BannerText == "Gamepad 2 verbunden";
+                _replugOk = m._devices[1] == InputDevice.Pad(1) && !m._solo && m._hud.BannerText.StartsWith("Gamepad 2 verbunden")
+                            && m._paused;
+                Resume(m);
             }
             if (t < End) return;
 
             Pads.Source = Pads.Real;
-            bool ok = _assignOk && _driveOk && _fireOk && _swapOk && _secondDriverOk && _pauseOk && _unplugOk && _replugOk;
+            bool ok = _assignOk && _driveOk && _fireOk && _swapOk && _secondDriverOk && _pauseOk && _foreignOk && _restartOk
+                      && _unplugOk && _replugOk;
             string report = $"zuordnung={_assignOk} gas={_driveOk} schuss={_fireOk} tausch={_swapOk} fahrer2={_secondDriverOk} " +
-                            $"pause={_pauseOk} abstecken={_unplugOk} anstecken={_replugOk} schuesse={m._combat.SoftServeShots - _shotsBefore}";
+                            $"pause={_pauseOk} fremdpad={_foreignOk} neustart-rueckfrage={_restartOk} " +
+                            $"abstecken={_unplugOk} anstecken={_replugOk} schuesse={m._combat.SoftServeShots - _shotsBefore}";
             if (ok) GD.Print($"GAMEPAD-TEST OK: {t} Ticks. {report}");
             else GD.PrintErr($"GAMEPAD-TEST FEHLER: {report}");
             m.GetTree().Quit(ok ? 0 : 1);
+        }
+
+        /// <summary>Pause per Start von Gamepad 1 aufheben; während der Pause läuft dieses Skript nicht weiter.</summary>
+        private static void Resume(Main m)
+        {
+            if (m._paused) m._UnhandledInput(new InputEventJoypadButton { ButtonIndex = JoyButton.Start, Pressed = true, Device = 0 });
         }
     }
 }

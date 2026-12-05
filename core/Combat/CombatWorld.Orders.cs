@@ -35,10 +35,20 @@ public sealed partial class CombatWorld
     /// Wunsch eines Kunden nahe am Zielpunkt oder die Mütze des Zwergs unter dem Zielpunkt ein. Im Duo aus.
     /// </summary>
     public bool AutoFlavor { get; set; }
-    /// <summary>So nah am Zielpunkt muss ein Kunde stehen, damit die Automatik seine Sorte nimmt.</summary>
-    public const float AutoFlavorCustomerRadius = 6f;
-    /// <summary>So nah am Zielpunkt muss ein Zwerg mit Mütze stehen.</summary>
-    public const float AutoFlavorEnemyRadius = 4f;
+    /// <summary>
+    /// So weit seitlich der Schusslinie darf ein Kunde stehen, damit die Automatik seine Sorte nimmt. Gesucht wird
+    /// entlang der Schussrichtung bis zur Wurfweite (Codex-Prüfung K8): Das Pad zielt immer auf einen Punkt 10 m vor
+    /// dem Wagen, ein Kreis um diesen Punkt fand Kunden dahinter nie.
+    /// </summary>
+    public const float AutoFlavorCustomerRadius = 3f;
+    /// <summary>So weit seitlich der Schusslinie darf ein Zwerg mit Mütze stehen.</summary>
+    public const float AutoFlavorEnemyRadius = 1.5f;
+    /// <summary>Wurfweite des Softeis-Werfers (Tempo × Lebensdauer + Abstand vom Wagen), Suchlänge der Automatik.</summary>
+    public const float AutoFlavorRange = SoftServeSpeed * 0.8f + 1.5f;
+    /// <summary>Solo: Nach einem Druck auf Mausrad oder Sorten-Taste ruht die Automatik so lange (GDD 12).</summary>
+    public const float ManualFlavorHold = 4f;
+    /// <summary>Restzeit, in der solo die von Hand gewählte Sorte gilt.</summary>
+    public float ManualFlavorTimer { get; private set; }
     public int FlavorSwitches { get; private set; }
     public CustomerField Customers { get; } = new();
     /// <summary>Bedient: Trinkgeld für den Lauf (zählt der Lieferstopp-Direktor).</summary>
@@ -49,21 +59,28 @@ public sealed partial class CombatWorld
 
     private void TickOrders(in VehicleSnapshot v, Vector2 aim, bool flavorButton, float dt)
     {
-        if (AutoFlavor)
+        bool pressed = flavorButton && !_flavorWasDown;
+        _flavorWasDown = flavorButton;
+        if (pressed)
         {
-            var want = AutoFlavorFor(aim);
-            if (want != IceFlavor.None && want != Flavor)
-            {
-                Flavor = want;
-                FlavorSwitches++;
-            }
-        }
-        else if (flavorButton && !_flavorWasDown)
-        {
+            // Von Hand geht immer, auch solo (GDD 12: „automatisch, zusätzlich von Hand per Mausrad“).
             Flavor = IceFlavors.Next(Flavor);
             FlavorSwitches++;
+            if (AutoFlavor) ManualFlavorTimer = ManualFlavorHold;
         }
-        _flavorWasDown = flavorButton;
+        else if (AutoFlavor)
+        {
+            if (ManualFlavorTimer > 0f) ManualFlavorTimer = MathF.Max(0f, ManualFlavorTimer - dt);
+            else
+            {
+                var want = AutoFlavorFor(v.Pos, aim);
+                if (want != IceFlavor.None && want != Flavor)
+                {
+                    Flavor = want;
+                    FlavorSwitches++;
+                }
+            }
+        }
 
         _troopTimer -= dt;
         if (_troopTimer <= 0f)
@@ -92,26 +109,47 @@ public sealed partial class CombatWorld
         Customers.Spawn(p, IceFlavors.FromIndex((int)Rng.Range(0f, IceFlavors.Count)));
     }
 
-    /// <summary>Sorte, die die Solo-Automatik für diesen Zielpunkt wählt (None = nichts ändern).</summary>
-    public IceFlavor AutoFlavorFor(Vector2 aim)
+    /// <summary>
+    /// Sorte, die die Solo-Automatik wählt (None = nichts ändern): erst ein wartender Kunde nahe der Schusslinie vom
+    /// Wagen <paramref name="origin"/> Richtung <paramref name="aim"/> in Wurfweite, sonst der erste Zwerg mit Mütze,
+    /// den der Schuss auf dieser Linie träfe.
+    /// </summary>
+    public IceFlavor AutoFlavorFor(Vector2 origin, Vector2 aim)
     {
-        float best = AutoFlavorCustomerRadius * AutoFlavorCustomerRadius;
+        Vector2 dir = aim - origin;
+        if (dir.LengthSquared() < 0.01f) return IceFlavor.None;
+        dir = Vector2.Normalize(dir);
+        float bestAlong = float.MaxValue;
         IceFlavor want = IceFlavor.None;
         foreach (ref readonly var c in Customers.Items)
         {
             if (c.State != CustomerState.Waiting) continue;
-            float d = Vector2.DistanceSquared(c.Pos, aim);
-            if (d < best) { best = d; want = c.Wants; }
+            if (OnLine(origin, dir, c.Pos, AutoFlavorCustomerRadius, out float along) && along < bestAlong)
+            {
+                bestAlong = along;
+                want = c.Wants;
+            }
         }
         if (want != IceFlavor.None) return want;
-        best = AutoFlavorEnemyRadius * AutoFlavorEnemyRadius;
         foreach (ref readonly var e in Enemies.Items)
         {
             if (e.Cap == IceFlavor.None) continue;
-            float d = Vector2.DistanceSquared(e.Pos, aim);
-            if (d < best) { best = d; want = e.Cap; }
+            if (OnLine(origin, dir, e.Pos, AutoFlavorEnemyRadius, out float along) && along < bestAlong)
+            {
+                bestAlong = along;
+                want = e.Cap;
+            }
         }
         return want;
+    }
+
+    private static bool OnLine(Vector2 origin, Vector2 dir, Vector2 p, float maxSide, out float along)
+    {
+        Vector2 to = p - origin;
+        along = Vector2.Dot(to, dir);
+        if (along < 0f || along > AutoFlavorRange) return false;
+        float side = MathF.Abs(to.X * dir.Y - to.Y * dir.X);
+        return side <= maxSide;
     }
 
     /// <summary>Mützenfarbe für einen neuen Zwerg: meist die des aktuellen Trupps.</summary>

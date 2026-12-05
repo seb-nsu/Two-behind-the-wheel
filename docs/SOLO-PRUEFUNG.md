@@ -56,3 +56,5 @@ Lesart:
 5. Prüfen mit Menschen: In den Duo-Tests (S-05) ein bis zwei Personen zusätzlich solo spielen lassen und die Annahmen oben messen.
 
 Punkt 1 und 2 hat Sebastian am 04.12.2026 freigegeben; umgesetzt in `CombatWorld.Orders.cs` (`AutoFlavor`, `AutoFlavorFor`) und `LocalInputReader.cs` (Mausrad). Die Simulation nutzt dieselbe Regel.
+
+**Nachtrag 05.12.2026 (Codex-Prüfung, Paket C-35):** Die Hand-Wahl wirkte solo zunächst gar nicht, obwohl GDD 12 sie zusagt. Jetzt gilt: Mausrad, E oder Steuerkreuz wählen solo von Hand, danach ruht die Automatik 4 Sekunden. Die Automatik sucht entlang der Schusslinie bis zur Wurfweite (Kunde bis 3 m seitlich, sonst der erste Zwerg mit Mütze bis 1,5 m seitlich), weil das Pad immer auf einen Punkt 10 m vor dem Wagen zielt und ein Kreis um diesen Punkt Kunden dahinter nicht fand.

@@ -32,41 +32,44 @@ Die Daten vor dem 25.04. sind aus dem Umsetzungsplan übernommen und vom Anmelde
 
 ## 2. Übersicht nach Reihenfolge
 
-| Reihenfolge | Paket | Priorität | Ort | Wartet auf |
-| :--- | :--- | :--- | :--- | :--- |
-| 1 | C-01 Doku-Fehler im Repo berichtigen, Fest-Termine eintragen | hoch | Cloud | – |
-| 2 | C-02 Zentrale Werkzeug-Dateien berichtigen | hoch | PC | – |
-| 3 | C-03 Playtest-Fragebogen und Berichtsvorlage | hoch | Cloud | – |
-| 4 | C-04 Netz-Messung für den Steam-Test | hoch | Cloud | – |
-| 5 | C-23 Recherche Steam-Fristen, Friend's-Pass-Anfrage, Konkurrenz | hoch | Cloud | – |
-| 6 | C-05 Art-Bible-Entwurf | hoch | Cloud | – (S-08 bestätigt) |
-| 7 | C-06 `Main` aufteilen, Spielablauf-Schicht | hoch | Cloud | – |
-| 8 | C-07 Gegner-Archetypen als Daten | hoch | Cloud | – |
-| 9 | C-27 Auswertung Steam-Test und Duo-Tests | hoch | Cloud | S-03, S-05 |
-| 10 | C-21 Gekürzten Umfang in GDD und Plan eintragen | hoch | Cloud | S-Fragen 4, 5, 8 |
-| 11 | C-22 KI-Linie in GDD, Musikliste, Store-Text | hoch | Cloud | S-Frage 3 |
-| 12 | C-20 ACE-Step einrichten | hoch | PC | S-11 (Rechte, Installation) |
-| 13 | C-19 Asset-Kette: Eiswagen ins Spiel | hoch | PC + Cloud | S-08, S-09 |
-| 14 | C-18 LFS-Regel einschränken | mittel | Cloud | Freigabe (S-17), vor C-19 |
-| 15 | C-26 Sicherung der Spiele-Basis | hoch | PC | S-Frage 12 |
-| 16 | C-08 Zwei bis drei neue Gegnertypen | hoch | Cloud | C-07, Go aus S-05 |
-| 17 | C-28 Rammen-Balance | hoch | Cloud | C-27 |
-| 18 | C-09 Simulation für Minute 7 bis 15, in CI | mittel | Cloud | C-07 |
-| 19 | C-10 Eingabe-Aktionen (InputMap) | mittel | Cloud | C-06 |
-| 20 | C-11 Darstellung interpolieren | mittel | Cloud | C-06 |
-| 21 | C-12 Unbenutzte Bibliotheken und Addons entfernen | mittel | Cloud | Freigabe (S-17) |
-| 22 | C-14 Steam-Härtung | mittel | Cloud | S-01 (eigene App-ID) |
-| 23 | C-24 Godot 4.8 und .NET 10 | mittel | Cloud + PC | erste 4.8-Fehlerkorrektur, Freigabe (S-17) |
-| 24 | C-15 Wiederverbinden | mittel | Cloud | C-06 |
-| 25 | C-16 Snapshot verkleinern | mittel | Cloud | C-04, Messwerte aus S-03 |
-| 26 | C-17 Windows-Lauf in CI | mittel | Cloud | – |
-| 27 | C-25 Steam-Upload-Skript, Absturzberichte | mittel | Cloud | S-01 |
-| 28 | C-29 Entscheidungsvorlage zum 25.04. | hoch | Cloud | bis ca. 15.04. |
-| 29 | C-13 Kleinigkeiten | niedrig | Cloud | – |
-| 30 | C-30 Messungen und Komfort | niedrig | Cloud / PC | teils S-15 |
-| 31 | C-31 Alte Ordner aufräumen | niedrig | PC | S-Frage 12 |
+| Reihenfolge | Paket | Priorität | Ort | Wartet auf | Status (05.12.2026) |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| 1 | C-01 Doku-Fehler im Repo berichtigen, Fest-Termine eintragen | hoch | Cloud | – | erledigt |
+| 2 | C-02 Zentrale Werkzeug-Dateien berichtigen | hoch | PC | – | erledigt laut zentralen Dateien (außerhalb des Repos) |
+| 3 | C-03 Playtest-Fragebogen und Berichtsvorlage | hoch | Cloud | – | erledigt |
+| 4 | C-04 Netz-Messung für den Steam-Test | hoch | Cloud | – | erledigt |
+| 5 | C-23 Recherche Steam-Fristen, Friend's-Pass-Anfrage, Konkurrenz | hoch | Cloud | – | erledigt |
+| 6 | C-05 Art-Bible-Entwurf | hoch | Cloud | – (S-08 bestätigt) | erledigt |
+| 7 | C-06 `Main` aufteilen, Spielablauf-Schicht | hoch | Cloud | – | teilweise (Menü, Neustart ohne Neuladen offen) |
+| 8 | C-07 Gegner-Archetypen als Daten | hoch | Cloud | – | erledigt |
+| 9 | C-27 Auswertung Steam-Test und Duo-Tests | hoch | Cloud | S-03, S-05 | offen |
+| 10 | C-21 Gekürzten Umfang in GDD und Plan eintragen | hoch | Cloud | S-Fragen 4, 5, 8 | offen |
+| 11 | C-22 KI-Linie in GDD, Musikliste, Store-Text | hoch | Cloud | S-Frage 3 | offen |
+| 12 | C-20 ACE-Step einrichten | hoch | PC | S-11 (Rechte, Installation) | offen |
+| 13 | C-19 Asset-Kette: Eiswagen ins Spiel | hoch | PC + Cloud | S-08, S-09 | offen |
+| 14 | C-18 LFS-Regel einschränken | mittel | Cloud | Freigabe (S-17), vor C-19 | erledigt |
+| 15 | C-26 Sicherung der Spiele-Basis | hoch | PC | S-Frage 12 | offen |
+| 16 | C-08 Zwei bis drei neue Gegnertypen | hoch | Cloud | C-07, Go aus S-05 | offen |
+| 17 | C-28 Rammen-Balance | hoch | Cloud | C-27 | offen |
+| 18 | C-09 Simulation für Minute 7 bis 15, in CI | mittel | Cloud | C-07 | erledigt |
+| 19 | C-10 Eingabe-Aktionen (InputMap) | mittel | Cloud | C-06 | erledigt |
+| 20 | C-11 Darstellung interpolieren | mittel | Cloud | C-06 | erledigt |
+| 21 | C-12 Unbenutzte Bibliotheken und Addons entfernen | mittel | Cloud | Freigabe (S-17) | erledigt |
+| 22 | C-14 Steam-Härtung | mittel | Cloud | S-01 (eigene App-ID) | erledigt |
+| 23 | C-24 Godot 4.8 und .NET 10 | mittel | Cloud + PC | erste 4.8-Fehlerkorrektur, Freigabe (S-17) | offen |
+| 24 | C-15 Wiederverbinden | mittel | Cloud | C-06 | erledigt |
+| 25 | C-16 Snapshot verkleinern | mittel | Cloud | C-04, Messwerte aus S-03 | offen |
+| 26 | C-17 Windows-Lauf in CI | mittel | Cloud | – | erledigt |
+| 27 | C-25 Steam-Upload-Skript, Absturzberichte | mittel | Cloud | S-01 | offen |
+| 28 | C-29 Entscheidungsvorlage zum 25.04. | hoch | Cloud | bis ca. 15.04. | offen |
+| 29 | C-13 Kleinigkeiten | niedrig | Cloud | – | erledigt |
+| 30 | C-30 Messungen und Komfort | niedrig | Cloud / PC | teils S-15 | teilweise (Benchmark-Schwelle, Mobile-Renderer offen) |
+| 31 | C-31 Alte Ordner aufräumen | niedrig | PC | S-Frage 12 | offen |
+| 32 | C-35 Solo-Sorte von Hand und entlang der Schussrichtung | hoch | Cloud | – | erledigt |
+| 33 | C-36 Pause und Neustart absichern, Hotplug pausiert | hoch | Cloud | – | erledigt |
+| 34 | C-37 Kleinfunde aus der Codex-Prüfung | niedrig | Cloud | – | erledigt |
 
-**Regel aus dem Review (Abschnitt 4.5 und 8.3):** Bis die fünf Duos gespielt haben (S-05), baut Claude **keine neue Mechanik**. Umbau, Aufräumen, Doku, Tests und Werkzeuge sind erlaubt. Neue Inhalte werden erst gebaut, wenn Sebastian sie in der wöchentlichen Anspiel-Sitzung (S-06) abgenommen hat.
+**Empfehlung aus dem Review (Abschnitt 4.5 und 8.3):** Neue Mechaniken lohnen sich eher nach den Duo-Tests (S-05), weil die Tests zeigen, was bleibt. Das ist eine Empfehlung, keine Sperre: Wenn Sebastian weiterbauen will, wird weitergebaut.
 
 ---
 
@@ -137,6 +140,7 @@ Review 4.3, 6.2, 6.4. Voraussetzung für C-08 und C-09.
 Wartet auf **S-03** und **S-05**.
 - Steam-Test: CSV aus C-04 auswerten, Empfehlung für C-16.
 - Duo-Tests: Fragebögen zusammenfassen, Go/No-Go-Vorlage nach `docs/UMSETZUNGSPLAN.md` Zeilen 149 bis 154, Liste „streichen, ändern, behalten“ für die Schützen-Aufgaben und das Rammen.
+- Ideen aus der Codex-Prüfung als Optionen mitbewerten (`docs/review/CODEX-REVIEW-PRUEFUNG.md`): früher Kunde abseits der sicheren Route (K6), Lieferziel mit eigener Solo- und Duo-Wertung im Final-Sprint (K7), bei Solo-Überlastung Schusshilfe oder mehr Lieferzeit (K4), Hof-Erklärung Schritt für Schritt für Solo (K3).
 
 #### C-21 Gekürzten Umfang in GDD und Plan eintragen · hoch · Cloud
 Review 5.4, 5.5, Top 10 Nr. 6. Wartet auf Sebastians Antworten (S-Fragen 4, 5, 8).
@@ -181,6 +185,7 @@ Review 4.3, 4.5, Top 10 Nr. 9. Wartet auf C-07 und das Go aus S-05.
 #### C-28 Rammen-Balance · hoch · Cloud
 Review 4.3, 4.5. Wartet auf C-27.
 - Optionen vorbereiten und per Simulation vergleichen: Ramm-Schaden begrenzen oder voller Schaden nur bei vom Schützen eingefrorenem Ziel. Umsetzen erst nach Sebastians Wahl.
+- Ergänzung aus der Codex-Prüfung (K2): dem schwächeren Sitz eine früh erreichbare, sichtbare Erfolgshandlung geben; Auswertung getrennt nach Sitzverteilung erfahren/neu.
 
 #### C-09 Simulation für Minute 7 bis 15, in CI · mittel · Cloud
 Review 4.5, 6.4, 3.2.
@@ -274,6 +279,25 @@ Bericht: `tests/bot/bericht/BOT-TEST.md`. Alle drei Pakete am 05.12.2026 erledig
 #### C-34 Testhook für virtuelle Gamepads · mittel · Cloud
 - `game/src/Controls/PadSource.cs`: `Pads.Source` (echte Geräte oder `VirtualPads`), genutzt von `LocalInputReader` und der Gerätezuordnung.
 - Test `--gamepad-test` über den normalen Eingabeweg.
+
+### Block G: Aus der Codex-Prüfung 05.12.2026
+
+Bericht: `docs/review/CODEX-REVIEW-PRUEFUNG.md`. Alle drei Pakete am 05.12.2026 erledigt.
+
+#### C-35 Solo-Sorte · hoch · Cloud
+- Befund (K8): Solo ignorierte Mausrad und E, obwohl GDD 12 „automatisch, zusätzlich von Hand“ zusagt. Am Pad suchte die Automatik nur 6 m um einen festen Punkt 10 m vor dem Wagen.
+- Lösung: Von Hand geht solo immer, danach ruht die Automatik 4 s (`CombatWorld.ManualFlavorHold`). Die Automatik sucht entlang der Schusslinie bis zur Wurfweite (Kunde bis 3 m seitlich, sonst erster Zwerg bis 1,5 m seitlich). Tests in `OrdersTests.cs`.
+
+#### C-36 Pause, Neustart, Geräte · hoch · Cloud
+- Befund (T2, T4, K3): Start startete online beide Rechner neu, Select startete ohne Rückfrage neu, jedes Pad löste das aus. Hotplug verteilte Sitze still um, F2/F4 gingen beim Neustart verloren.
+- Lösung: online keine Pause und kein Neustart über Start; Select/Rücktaste im laufenden Run erst beim zweiten Druck; nur zugeordnete Pads; An- und Abstecken pausiert mit Anzeige der neuen Zuordnung; F2 und F4 bleiben über den Neustart. `--gamepad-test` prüft das. Hauptmenü mit Modus- und Gerätewahl bleibt in C-06.
+
+#### C-37 Kleinfunde · niedrig · Cloud
+- Greifhaken-Seil zieht über `MoveAndCollide` statt per Teleport, Drehung hängt an `dt` (T6).
+- `LocalInputReader.Reset()` beim Start und Gerätewechsel (T7).
+- Greybox mit wenigen Segmenten (T3): Zwerg-Kapsel 12 Segmente statt 64.
+- CI bricht ab, wenn der exportierte Build „Failed to instantiate an autoload“ meldet (T1).
+- Doku: GDD 2, 11.2, 11.3, 12; WERKZEUGE/SETUP zu Meshy; `docs/ASSETS.md`; `CLAUDE.md`; Paketstatus in dieser Datei.
 
 ## 4. Abhängigkeiten zu Sebastians Paketen
 

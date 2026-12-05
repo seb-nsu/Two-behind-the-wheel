@@ -158,7 +158,7 @@ Bot-Test danach (16 Runden): Dauerfeuer nach vorn bringt nichts mehr (388 Kills,
 
 ### Eissorten, Bestellungen und Waffelräder am Antrieb (04.12.2026)
 
-- **Eissorten:** E, Mausrad bzw. Steuerkreuz wechselt Erdbeere → Pistazie → Blaubeere. Ab Minute 1 tragen Zwerge farbige Mützen (Trupps einer Farbe, wechseln alle 12 s). Passende Sorte trifft doppelt, falsche halb, graue Mützen normal. Das Softeis hat die Farbe der Sorte. Solo (F2) wechselt die Sorte von selbst: Kunde nahe am Zielpunkt zuerst, sonst die Mütze unter dem Zielpunkt.
+- **Eissorten:** E, Mausrad bzw. Steuerkreuz wechselt Erdbeere → Pistazie → Blaubeere. Ab Minute 1 tragen Zwerge farbige Mützen (Trupps einer Farbe, wechseln alle 12 s). Passende Sorte trifft doppelt, falsche halb, graue Mützen normal. Das Softeis hat die Farbe der Sorte. Solo (F2) wechselt die Sorte von selbst: wartender Kunde nahe der Schusslinie in Wurfweite zuerst, sonst die Mütze des ersten Zwergs auf der Linie. E, Mausrad oder Steuerkreuz wählen solo trotzdem von Hand, dann ruht die Automatik 4 Sekunden (GDD 12, seit 05.12.2026).
 - **Bestellungen:** Ab 0:40 erscheinen Kunden 24–42 m entfernt (höchstens 2 wartend). Die Kugel über dem Kunden zeigt die Sorte, der Balken die Geduld (25 s). Richtige Sorte zugeworfen: +3 Trinkgeld, 12 XP, 8 % Tank. Falsche Sorte: −8 s Geduld. Das HUD zeigt die nächste Bestellung mit Entfernung, die Endstatistik die bedienten Kunden.
 - **Waffelräder am Antrieb:** voll ab 7 m/s, im Stand nur 15 % Drehung und Schaden. Die Feuerspur der Flammenwaffel entsteht nur in Fahrt.
 - **Streusel und Lautsprecher am Fahren:** Die Streuselkanone sprüht nur beim Driften, der Lautsprecher knallt beim Zünden des Drift-Turbos (9 m, 14 Schaden, 1,5 s Betäubung).
@@ -208,7 +208,7 @@ gebaut (`ArenaBuilder`, fester Seed), deshalb ist sie im Editor leer.
 | ein Gamepad | Gamepad | Maus + Tastatur |
 | kein Gamepad | Solo-Doppelsteuerung auf Maus + Tastatur | – |
 
-Spieler 1 fährt zuerst. `F4` tauscht, welches Gerät Spieler 1 ist. `F2` schaltet die Solo-Doppelsteuerung (GDD 12) an und aus.
+Spieler 1 fährt zuerst. `F4` tauscht, welches Gerät Spieler 1 ist. `F2` schaltet die Solo-Doppelsteuerung (GDD 12) an und aus. Beide Einstellungen bleiben über einen Neustart erhalten. Wird ein Gamepad an- oder abgesteckt, pausiert das Spiel und zeigt die neue Zuordnung; Esc oder Start setzt fort. Tasten eines Gamepads, das keinem Spieler zugeordnet ist, wirken nicht.
 
 ## Steuerung
 
@@ -223,12 +223,12 @@ Spieler 1 fährt zuerst. `F4` tauscht, welches Gerät Spieler 1 ist. `F2` schalt
 | Hupe (Sonderkarte zu zweit zünden) | X | H |
 | Kartenwahl: Karte / wählen / Veto | Stick links-rechts / A / Y | A, D / Leertaste / Q |
 
-Solo mit Gamepad: Auto-Gas, LT bremst, LB driftet, rechter Stick zielt, RB Greifhaken, die Eissorte wechselt von selbst.
+Solo mit Gamepad: Auto-Gas, LT bremst, LB driftet, rechter Stick zielt, RB Greifhaken, die Eissorte wechselt von selbst (Steuerkreuz wählt von Hand).
 
 Waffelrad und Streuselkanone feuern automatisch.
 
 Sonstige Tasten: `F6` Stresstest mit 300 Gegnern und `F7` eine Minute vorspulen (wie `F3`/`F4` nur im Debug-Build oder mit Startparameter `--testtasten`), `F8` Deutsch/Englisch, `F9`–`F12` online (siehe oben), `F1` Kamera schräg/steil, `F3` Fahrwerte aus der `.tres` neu laden (im Editor ändern, speichern,
-im laufenden Spiel F3 drücken), Rücktaste oder Select: Neustart; Esc oder Start: Pause (lokal; nach Rundenende und online startet Start neu).
+im laufenden Spiel F3 drücken), Rücktaste oder Select: Neustart, im laufenden Run erst nach zweitem Druck innerhalb von 3 s (aus der Pause und nach Rundenende sofort); Esc oder Start: Pause (nur lokal; online gibt es keine Pause, nach Rundenende startet Start neu).
 
 ## Was beim Anspielen (1.6) wichtig ist
 
@@ -265,7 +265,7 @@ im Vergleich zum Schießen, und Karten kamen zu schnell. Geändert:
 `godot --headless --path game -- --smoke-test` fährt ein Skript ab: Gas durch einen Zaun, Drift mit Turbo,
 Dachsprung mit Bestätigung durch Spieler 2 (Rollentausch), Katapult-Zone, Rückfahrt durch eine Puppengruppe,
 Kartenwahl mit Teamgeist, Handgranate, Lieferstopp mit Rollentausch und die DE/EN-Texte.
-`--ende-test` spult mit F7 bis zum Rundenende und prüft, dass der Endbildschirm stehen bleibt (`--ende-wrack`: Wagen im Final-Sprint zerlegt). `--gamepad-test` spielt mit zwei virtuellen Gamepads (Gas, Schuss, Tausch, Pause, Abstecken).
+`--ende-test` spult mit F7 bis zum Rundenende und prüft, dass der Endbildschirm stehen bleibt (`--ende-wrack`: Wagen im Final-Sprint zerlegt). `--gamepad-test` spielt mit zwei virtuellen Gamepads (Gas, Schuss, Tausch, Pause, fremdes Pad, Neustart-Rückfrage, Abstecken und Anstecken mit Pause).
 
 `--hof-test` spielt das Onboarding durch (Drift, Fasswurf auf den Schalter, Doppel-Hupe, durchs Tor). Mit `--hof-ramme` fährt der Test das Fass an der Stoßstange auf den Schalter, statt es zu werfen.
 `--net-smoke-host --host` und `--net-smoke-guest --join=127.0.0.1` (zwei Prozesse) testen Host und Gast über ENet; die CI macht das mit 100 ms Latenz. Mit `--net-drop=300` auf beiden Seiten kappt der Gast bei Tick 300 die Verbindung und muss zurückfinden.

@@ -67,7 +67,8 @@ public partial class CombatRenderer : Node3D
 
     public override void _Ready()
     {
-        _enemies = AddMulti("Gegner", new CapsuleMesh { Radius = 0.45f, Height = 1.5f }, EnemyField.Capacity);
+        // Wenige Segmente: 300 Zwerge à Standard-Kapsel (64 Segmente) wären über 1 Mio. Dreiecke (Codex-Prüfung T3).
+        _enemies = AddMulti("Gegner", new CapsuleMesh { Radius = 0.45f, Height = 1.5f, RadialSegments = 12, Rings = 2 }, EnemyField.Capacity);
         _caps = AddMulti("Muetzen", new CylinderMesh { TopRadius = 0f, BottomRadius = 0.42f, Height = 0.7f, RadialSegments = 8, Rings = 1 }, EnemyField.Capacity);
         for (int k = 0; k < _customers.Length; k++)
         {
@@ -77,7 +78,7 @@ public partial class CombatRenderer : Node3D
             cone.RotationDegrees = new Vector3(180f, 0f, 0f); // Waffel steht auf der Spitze
             cone.Name = "Waffel";
             c.AddChild(cone);
-            var scoop = new MeshInstance3D { Name = "Kugel", Mesh = new SphereMesh { Radius = 0.5f, Height = 1f }, Position = new Vector3(0f, 3.5f, 0f) };
+            var scoop = new MeshInstance3D { Name = "Kugel", Mesh = new SphereMesh { Radius = 0.5f, Height = 1f, RadialSegments = 12, Rings = 6 }, Position = new Vector3(0f, 3.5f, 0f) };
             c.AddChild(scoop);
             var bar = Greybox.Box(new Vector3(1.6f, 0.15f, 0.15f), new Color(0.3f, 0.9f, 0.3f), new Vector3(0f, 4.3f, 0f));
             bar.Name = "Geduld";
@@ -86,7 +87,7 @@ public partial class CombatRenderer : Node3D
             _customers[k] = c;
         }
         _projectiles = AddMulti("Projektile", new SphereMesh { Radius = 0.3f, Height = 0.6f, RadialSegments = 8, Rings = 4 }, ProjectilePool.Capacity);
-        _flying = AddMulti("Weggeflogen", new CapsuleMesh { Radius = 0.45f, Height = 1.5f }, MaxFlyers);
+        _flying = AddMulti("Weggeflogen", new CapsuleMesh { Radius = 0.45f, Height = 1.5f, RadialSegments = 12, Rings = 2 }, MaxFlyers);
         _hazards = AddMulti("Bodenflaechen", new CylinderMesh { TopRadius = 1f, BottomRadius = 1f, Height = 0.04f, RadialSegments = 12, Rings = 1 }, HazardField.Capacity);
         _drops = AddMulti("Drops", new BoxMesh { Size = new Vector3(0.5f, 0.5f, 0.5f) }, DropField.Capacity);
         for (int k = 0; k < _wheels.Length; k++)

@@ -105,7 +105,7 @@ public partial class VehicleController : CharacterBody3D
         _visual.AddChild(_turret);
         var cone = Greybox.Cylinder(0.05f, 1.0f, new Color(0.85f, 0.6f, 0.3f), new Vector3(0, 0.5f, 0), topRadius: 0.4f);
         _turret.AddChild(cone);
-        _turret.AddChild(new MeshInstance3D { Mesh = new SphereMesh { Radius = 0.45f, Height = 0.8f, Material = Greybox.Mat(new Color(1f, 0.95f, 0.85f)) }, Position = new Vector3(0, 1.1f, 0) });
+        _turret.AddChild(new MeshInstance3D { Mesh = new SphereMesh { Radius = 0.45f, Height = 0.8f, RadialSegments = 12, Rings = 6, Material = Greybox.Mat(new Color(1f, 0.95f, 0.85f)) }, Position = new Vector3(0, 1.1f, 0) });
         // Rohr zeigt in Zielrichtung des Schützen (−Z des Turms).
         _turret.AddChild(Greybox.Box(new Vector3(0.25f, 0.25f, 1.2f), new Color(0.9f, 0.4f, 0.6f), new Vector3(0, 1.1f, -0.8f)));
 
@@ -113,7 +113,7 @@ public partial class VehicleController : CharacterBody3D
         // blau sobald der Turbo geladen ist (Loslassen lohnt sich).
         _turboGlow = new MeshInstance3D
         {
-            Mesh = new CylinderMesh { TopRadius = 0.05f, BottomRadius = 0.55f, Height = 2.4f, Material = Greybox.Mat(new Color(0.3f, 0.85f, 1f, 0.85f), unshaded: true) },
+            Mesh = new CylinderMesh { TopRadius = 0.05f, BottomRadius = 0.55f, Height = 2.4f, RadialSegments = 12, Rings = 1, Material = Greybox.Mat(new Color(0.3f, 0.85f, 1f, 0.85f), unshaded: true) },
             Position = new Vector3(0, -0.2f, 3.3f),
             RotationDegrees = new Vector3(-90, 0, 0),
             Visible = false,
@@ -122,7 +122,7 @@ public partial class VehicleController : CharacterBody3D
         _sparkMat = Greybox.Mat(new Color(1f, 0.55f, 0.1f), unshaded: true);
         foreach (float x in new[] { -1.2f, 1.2f })
         {
-            var spark = new MeshInstance3D { Mesh = new SphereMesh { Radius = 0.35f, Height = 0.7f, Material = _sparkMat }, Position = new Vector3(x, -0.6f, 1.6f), Visible = false };
+            var spark = new MeshInstance3D { Mesh = new SphereMesh { Radius = 0.35f, Height = 0.7f, RadialSegments = 8, Rings = 4, Material = _sparkMat }, Position = new Vector3(x, -0.6f, 1.6f), Visible = false };
             _visual.AddChild(spark);
             _sparks.Add(spark);
         }
@@ -374,14 +374,16 @@ public partial class VehicleController : CharacterBody3D
     /// <summary>
     /// Anker-Schwung (GDD 6): hält das Fahrzeug auf einem Kreis um den Anker. Der nach außen gerichtete Anteil der
     /// Geschwindigkeit wird entfernt, der Tangentialanteil bleibt, so schwingt das Auto herum.
+    /// Die Korrektur auf die Seillänge läuft über <c>MoveAndCollide</c>, damit das Seil den Wagen nicht in Zaun oder
+    /// Props zieht; die Drehung hängt an <paramref name="dt"/> statt am Physiktakt (Codex-Prüfung T6).
     /// </summary>
-    public void ApplyRope(Vector3 anchor, float length)
+    public void ApplyRope(Vector3 anchor, float length, float dt)
     {
         Vector3 r = (GlobalPosition - anchor) with { Y = 0 };
         float dist = r.Length();
         if (dist <= length || dist < 0.01f) return;
         Vector3 n = r / dist;
-        GlobalPosition -= n * (dist - length);
+        MoveAndCollide(-n * (dist - length));
         var v = new Vector3(_model.Velocity.X, 0, _model.Velocity.Y);
         float outward = v.Dot(n);
         if (outward > 0f) v -= n * outward;
@@ -390,7 +392,9 @@ public partial class VehicleController : CharacterBody3D
         if (v.LengthSquared() > 0.01f) v = v.Normalized() * speed;
         _model.Velocity = new System.Numerics.Vector2(v.X, v.Z);
         // Nase dreht mit der Bewegung (Heck fegt durch die Masse).
-        _model.Heading = Mathf.LerpAngle(_model.Heading, ArcadeDriveModel.AngleOf(_model.Velocity), 0.25f);
+        // 25 % pro Tick bei 60 Hz, auf beliebige Schrittweiten umgerechnet.
+        float turn = 1f - Mathf.Pow(0.75f, dt * 60f);
+        _model.Heading = Mathf.LerpAngle(_model.Heading, ArcadeDriveModel.AngleOf(_model.Velocity), turn);
     }
 
     /// <summary>Position der Stoßstange vorne (für die Stoßstangen-Bombe).</summary>
