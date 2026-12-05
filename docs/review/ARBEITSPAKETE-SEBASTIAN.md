@@ -5,7 +5,7 @@
 
 **Stand 04.12.2026 abends:** S-08 Palette bestätigt (Art-Bible sonst Entwurf). S-17 beantwortet: C-12 und C-18 ja, C-24 erst nach vollständigem Release von Godot 4.8. Solo-Frage entschieden: Eissorte wechselt solo automatisch, zusätzlich Mausrad (docs/SOLO-PRUEFUNG.md). S-09 baut Claude per Blockbench-MCP, Blockbench muss dafür offen sein. Die offenen Pakete stehen im Umsetzungsplan, Abschnitt „Offene Pakete aus dem Review“.
 
-**Stand 05.12.2026 abends:** S-09: Der Eiswagen-Blockout steht im Spiel (Claude, PR 15). Für dich bleiben die Pixel-Textur 128 × 128 in Aseprite, der Feinschliff und die Stundenzählung ab jetzt. S-11: ACE-Step ist eingerichtet, drei Probe-Tracks liegen in `Spiele-Basis\assets\two\generiert\ace-step\`; offen ist nur noch dein Urteil und danach Frage 3.
+**Stand 05.12.2026 abends:** S-09: Der Eiswagen-Blockout steht im Spiel (Claude, PR 15). Für dich bleiben die Pixel-Textur 128 × 128 in Aseprite, der Feinschliff und die Stundenzählung ab jetzt. S-11: ACE-Step ist eingerichtet, drei Probe-Tracks liegen in `Spiele-Basis\assets\two\generiert\ace-step\`; Sebastians Urteil am 05.12.: „hört sich erstmal gut an“, S-11 damit erledigt.
 
 Hier steht alles, was nur du machen kannst: spielen und testen lassen, Modelle und Pixel-Art, Musik auswählen, einsprechen, Konten und Formalien, Entscheidungen. Wo Claude dir zuarbeitet, steht das `C-xx`-Paket dabei.
 
@@ -50,7 +50,7 @@ Hier steht alles, was nur du machen kannst: spielen und testen lassen, Modelle u
 | 8 | S-17 Freigaben für Claude | mittel | – | – |
 | 9 | S-08 Palette festlegen, Art-Bible bestätigen | hoch | C-05 | C-05 |
 | 10 | S-09 Eiswagen komplett, mit Stoppuhr (Blockout fertig 05.12., Textur offen) | hoch | S-08 | C-19 |
-| 11 | S-11 ACE-Step: Probe-Tracks anhören (Einrichtung und Proben fertig 05.12.) | hoch | – | C-20 |
+| 11 | S-11 ACE-Step: Probe-Tracks anhören (erledigt 05.12., klingt gut) | hoch | – | C-20 |
 | 12 | S-02 Friend's Pass bei Valve anfragen | hoch | S-01 | C-23 |
 | 13 | S-14 Clip-Test (mit Setting-Test) | mittel | S-09 | – |
 | 14 | S-13 Steam-Seite: Grafiken, Trailer, Texte | hoch | S-01, S-09 | Texte, C-22 |

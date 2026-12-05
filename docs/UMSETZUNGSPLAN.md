@@ -189,7 +189,7 @@ Am 04.12.2026 in die nächste Phase übernommen (Entscheidung Sebastian). Detail
 | C-08 | Zwei bis drei neue Gegnertypen (Archetypen-Tabelle aus C-07 steht) | Duo-Tests S-05 | nach Go/No-Go |
 | C-16 | Snapshot verkleinern (heute ca. 2,7 KB bei 300 Gegnern, also fragmentiert) | Messwerte aus dem Steam-Test S-03 | 31.03.2027 |
 | C-19 | Asset-Kette: Eiswagen per Blockbench-MCP ins Spiel. Blockout, Export, gltfpack, Import und PS1-Material erledigt 05.12.2026; offen: Pixel-Textur (S-09) und die Stunden in den Plan übertragen | Textur und Zeitmessung aus S-09 | Clip-Test |
-| C-20 | ACE-Step eingerichtet (05.12.2026), drei Proben erzeugt; Sebastian hört sie an (S-11) | – | erledigt |
+| C-20 | ACE-Step eingerichtet (05.12.2026), drei Proben erzeugt, von Sebastian für gut befunden (S-11) | – | erledigt |
 | C-21, C-22 | Gekürzten Umfang und KI-Linie in GDD und Plan eintragen | Antworten auf die 13 Fragen (S-00) | – |
 | C-24 | Godot 4.8 und .NET 10 | vollständiges Release von Godot 4.8 | – |
 | C-25 | Steam-Upload-Skript, Absturzberichte | Partnerkonto S-01 | vor Tests mit Fremden |

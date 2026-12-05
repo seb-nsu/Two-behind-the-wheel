@@ -47,7 +47,7 @@ Die Daten vor dem 25.04. sind aus dem Umsetzungsplan übernommen und vom Anmelde
 | 9 | C-27 Auswertung Steam-Test und Duo-Tests | hoch | Cloud | S-03, S-05 | offen |
 | 10 | C-21 Gekürzten Umfang in GDD und Plan eintragen | hoch | Cloud | S-Fragen 4, 5, 8 | offen |
 | 11 | C-22 KI-Linie in GDD, Musikliste, Store-Text | hoch | Cloud | S-Frage 3 | offen |
-| 12 | C-20 ACE-Step einrichten | hoch | PC | S-11 (Rechte, Installation) | erledigt 05.12.2026 (ComfyUI + `werkzeuge/skripte/ace_step.py`, drei Proben in `docs/musik_log.csv`; Anhören S-11 offen) |
+| 12 | C-20 ACE-Step einrichten | hoch | PC | S-11 (Rechte, Installation) | erledigt 05.12.2026 (ComfyUI + `werkzeuge/skripte/ace_step.py`, drei Proben in `docs/musik_log.csv`, von Sebastian für gut befunden) |
 | 13 | C-19 Asset-Kette: Eiswagen ins Spiel | hoch | PC + Cloud | S-08, S-09 | teilweise (Blockout im Spiel 05.12.; Pixel-Textur und Stunden aus S-09 offen) |
 | 14 | C-18 LFS-Regel einschränken | mittel | Cloud | Freigabe (S-17), vor C-19 | erledigt |
 | 15 | C-26 Sicherung der Spiele-Basis | hoch | PC | S-Frage 12 | offen |
