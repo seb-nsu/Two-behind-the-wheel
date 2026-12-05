@@ -9,7 +9,7 @@
 #   bash tools/spieltests.sh --exe build/linux/ZweiAmSteuer.x86_64 smoke
 #
 # Tests: smoke, hof, hof-ramme, ende, ende-wrack, menue, gamepad, netz, netz-abbruch.
-# Godot wird über GODOT_BIN gefunden, sonst über "godot" im PATH. Logs landen in $SPIELTEST_LOGS (Standard spieltest-logs/).
+# Godot wird über GODOT_BIN (oder GODOT wie in der CI) gefunden, sonst über "godot" im PATH. Logs landen in $SPIELTEST_LOGS (Standard spieltest-logs/).
 # Voraussetzung mit Editor: einmal "godot --headless --path game --import" und "dotnet build game/ZweiAmSteuer.sln".
 # Ein Build mit Testskripte=false enthält die Skripte nicht; dort schlägt jeder Test fehl.
 set -uo pipefail
@@ -31,6 +31,7 @@ if [ -n "$exe" ]; then
   [ -x "$exe" ] || { echo "Build nicht gefunden oder nicht ausführbar: $exe" >&2; exit 1; }
   run=("$exe" --headless)
 else
+  GODOT_BIN="${GODOT_BIN:-${GODOT:-}}"
   if [ -z "${GODOT_BIN:-}" ]; then
     command -v godot >/dev/null || { echo "Godot nicht gefunden: GODOT_BIN setzen oder tools/setup-cloud.sh ausführen" >&2; exit 1; }
     GODOT_BIN="$(readlink -f "$(command -v godot)")"
