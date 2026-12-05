@@ -56,6 +56,7 @@ Innerhalb einer Stufe gilt die Reihenfolge der Tabelle in Abschnitt 2.
 | C-01 Doku-Fehler, C-02 zentrale Werkzeug-Dateien, C-03 Fragebogen, C-04 Netz-Messung, C-05 Art-Bible, C-07 Gegner-Archetypen, C-09 Simulation in CI, C-10 InputMap, C-11 Interpolation, C-12 Bibliotheken entfernt, C-13 Kleinigkeiten, C-14 Steam-Härtung, C-15 Wiederverbinden, C-17 Windows-Lauf, C-18 LFS-Regel, C-23 Recherche | 04.12.2026 (PR 11) |
 | C-06 `Main` aufteilen: Hauptmenü, Neustart ohne Szenen-Neuladen, Testskripte ausgelagert | 05.12.2026 (PR 16, 17 und dieser PR) |
 | C-20 ACE-Step eingerichtet, drei Proben, von Sebastian für gut befunden | 05.12.2026 |
+| Plan 3.14 (C-Teil) Musik im Spiel: Spieler in `Game`, Übergänge im Takt, Takt-Sync, Lautstärke im Menü, Proben als Platzhalter | 05.12.2026 |
 | C-22 KI-Linie „offen“: GDD, Plan, Musikliste angepasst, Texte für Steam-Formular und Store-Seite DE/EN in `docs/KI-OFFENLEGUNG.md` (Sebastian hat Ton A gewählt) | 05.12.2026 |
 | C-08 Sieben neue Gegnertypen statt zwei bis drei (Eimer-Zwerg, Möwe, Böller-Zwerg, Strandkrabbe, Maulwurf, Spucker, Rettungsschwimmer), vorgezogen ohne Duo-Go, dazu Blockbench-Modelle (Plan 3.5) | 05.12.2026 |
 | C-32 bis C-34 (Bot-Test), C-35 bis C-37 (Codex-Prüfung) | 05.12.2026 (PR 13, 14) |

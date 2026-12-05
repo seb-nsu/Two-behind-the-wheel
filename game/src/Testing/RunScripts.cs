@@ -12,6 +12,7 @@ namespace ZweiAmSteuer.Testing;
 /// <item><c>--ende-test</c> (mit <c>--ende-wrack</c>): Endbildschirm bleibt stehen</item>
 /// <item><c>--gamepad-test</c>: zwei virtuelle Gamepads, Abstecken und Anstecken</item>
 /// <item><c>--menue-test</c>: Hauptmenü und Neustart über <c>Game</c></item>
+/// <item><c>--musik-test</c>: Musik-Spieler, Übergänge im Takt, Lautstärke (Aufgabe 3.14)</item>
 /// <item><c>--gegner-galerie=ordner</c>: alle Gegnertypen in einer Reihe, Bild speichern (braucht ein Fenster)</item>
 /// <item><c>--net-smoke-host</c> / <c>--net-smoke-guest</c>: zwei Prozesse über ENet (mit <c>--net-drop=T</c>)</item>
 /// </list>
@@ -26,6 +27,7 @@ public static class RunScripts
         if (args.Contains("--ende-test")) return new EndScript(main, args.Contains("--ende-wrack"));
         if (args.Contains("--gamepad-test")) return new GamepadScript(main);
         if (args.Contains("--menue-test")) return new MenuScript(main);
+        if (args.Contains("--musik-test")) return new MusicScript(main);
         if (args.FirstOrDefault(a => a.StartsWith("--gegner-galerie")) is { } g)
             return new GalleryScript(main, g.Contains('=') ? g[(g.IndexOf('=') + 1)..] : "user://galerie");
         return NetSmoke.Create(main, args);

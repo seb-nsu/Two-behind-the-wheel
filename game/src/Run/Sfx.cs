@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using Godot;
+using ZweiAmSteuer.Audio;
 
 namespace ZweiAmSteuer.Run;
 
@@ -43,7 +44,7 @@ public partial class Sfx : Node
     {
         for (int i = 0; i < _players.Length; i++)
         {
-            _players[i] = new AudioStreamPlayer { VolumeDb = -12f };
+            _players[i] = new AudioStreamPlayer { VolumeDb = -12f, Bus = AudioSettings.SfxBus };
             AddChild(_players[i]);
         }
         _streams[SfxId.LevelUp] = Tones((523, 0.08f), (659, 0.08f), (784, 0.12f));
@@ -73,8 +74,8 @@ public partial class Sfx : Node
             if (ResourceLoader.Exists(path) && GD.Load<AudioStream>(path) is AudioStreamWav wav) { _streams[id] = wav; LoadedFiles++; }
         }
         // Häufige Töne bekommen eigene Spieler, damit sie die Melodien nicht abschneiden.
-        _shotPlayer = new AudioStreamPlayer { VolumeDb = -24f, Stream = _streams[SfxId.SoftServe] };
-        _ramPlayer = new AudioStreamPlayer { VolumeDb = -14f, Stream = _streams[SfxId.RamHit] };
+        _shotPlayer = new AudioStreamPlayer { VolumeDb = -24f, Bus = AudioSettings.SfxBus, Stream = _streams[SfxId.SoftServe] };
+        _ramPlayer = new AudioStreamPlayer { VolumeDb = -14f, Bus = AudioSettings.SfxBus, Stream = _streams[SfxId.RamHit] };
         AddChild(_shotPlayer);
         AddChild(_ramPlayer);
     }
@@ -95,7 +96,47 @@ public partial class Sfx : Node
         return sb.ToString();
     }
 
+    /// <summary>
+    /// Musikalische Töne (Fanfaren, Level-up) fallen auf das nächste Sechzehntel der Musik (Aufgabe 3.14, Takt-Sync);
+    /// die Wartezeit ist höchstens ein Sechzehntel (bei 168 BPM 89 ms). Treffer, Schüsse und Warnungen kommen sofort.
+    /// </summary>
+    public static bool IsMusical(SfxId id) => id is SfxId.LevelUp or SfxId.TeamSpirit or SfxId.Delivered or SfxId.Special
+        or SfxId.RunDone or SfxId.StopOpen or SfxId.PerfectReload;
+
+    private readonly List<(double at, SfxId id)> _queued = new();
+    private double _clock;
+
+    /// <summary>Wie viele Töne auf den Takt verschoben wurden (für Tests).</summary>
+    public int Quantized { get; private set; }
+
+    public override void _Process(double delta)
+    {
+        _clock += delta;
+        for (int i = _queued.Count - 1; i >= 0; i--)
+        {
+            if (_queued[i].at > _clock) continue;
+            var id = _queued[i].id;
+            _queued.RemoveAt(i);
+            PlayNow(id);
+        }
+    }
+
     public void Play(SfxId id)
+    {
+        if (IsMusical(id) && MusicPlayer.Current is { } music)
+        {
+            double wait = music.QuantizeDelay();
+            if (wait > 0.005)
+            {
+                _queued.Add((_clock + wait, id));
+                Quantized++;
+                return;
+            }
+        }
+        PlayNow(id);
+    }
+
+    private void PlayNow(SfxId id)
     {
         if (id == SfxId.SoftServe) { _shotPlayer.Play(); return; }
         if (id == SfxId.RamHit) { if (!_ramPlayer.Playing || _ramPlayer.GetPlaybackPosition() > 0.06f) _ramPlayer.Play(); return; }

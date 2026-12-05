@@ -1,4 +1,5 @@
 using Godot;
+using ZweiAmSteuer.Audio;
 using ZweiAmSteuer.Core.Run;
 using ZweiAmSteuer.UI;
 using ZweiAmSteuer.World;
@@ -60,7 +61,8 @@ public partial class DeliveryZoneView : Node3D
         _time += (float)delta;
         var zone = new Vector3(d.ZonePos.X, 0.08f, d.ZonePos.Y);
         GlobalPosition = zone;
-        float blink = 0.35f + 0.3f * Mathf.Sin(_time * 6f);
+        // Blinkt im Takt der Musik (Aufgabe 3.14); ohne Musik wie bisher gleichmäßig.
+        float blink = MusicPlayer.Current?.Track != null ? 0.3f + 0.45f * MusicPlayer.Pulse : 0.35f + 0.3f * Mathf.Sin(_time * 6f);
         Greybox.SetColor(_ringMat, new Color(1f, 0.85f, 0.1f, blink));
         float k = d.HoldProgress / RunDirector.HoldTime;
         _fill.Visible = k > 0f;

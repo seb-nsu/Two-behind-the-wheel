@@ -286,6 +286,8 @@ Die übrigen Retro-SFX (Schüsse, Treffer, Explosionen, Motor) gehören nicht in
 
 Godot 4.3+ hat alles Nötige an Bord; Claude Code kann das im Repo umsetzen (gehört zu Aufgabe 3.14).
 
+**Umgesetzt am 05.12.2026** (Details in [PROTOTYP.md](PROTOTYP.md), Abschnitt „Musik im Spiel“): Statt `AudioStreamInteractive` blendet ein eigener `MusicPlayer` (`game/src/Audio/`) über zwei Spieler; die Regeln (welcher Cue, wann gewechselt wird) liegen enginefrei in `core/Audio/` und sind mit xUnit getestet. Tempo und Takt stehen je Biom in `MusicCatalog` statt in `.tres`-Dateien; Loop, BPM und Takt setzt der Spieler beim Laden, eine Einstellung im Import ist nicht nötig. Tiefpass und 85 % Tempo bei Kartenwahl und Pause sind drin, ebenso die Takt-Uhr (`BeatClock`, Ereignis `Beat`). Noch offen aus dieser Liste: Gefahr-Lautstärke, Ducking bei Funk (erst mit Sprachaufnahmen sinnvoll) und die Lautsprecher-Schockwelle im Takt (braucht eine Takt-Uhr, die Host und Gast gleich sehen, also aus der Rundenzeit statt aus der Wiedergabe).
+
 - **Import:** OGGs mit `loop = true`, dazu in der Import-Ansicht `bpm`, `beat_count` und `bar_beats` setzen. Damit kann Godot taktgenau wechseln.
 - **`AudioStreamInteractive`** pro Biom mit den Clips `stufe1`, `stufe2`, `stufe3`, `lieferstopp`, `boss_*`. Übergänge „am nächsten Takt“ mit kurzer Überblendung (1 Takt). Die Rundenlogik ruft nur noch `switch_to_clip_by_name()` auf.
 - **Gefahr-Lautstärke:** Zusätzlich zur Stufe hebt ein Bus-Effekt bei vielen Gegnern auf dem Schirm leicht an (Kompressor + 1–2 dB), damit es „lauter mit der Gefahr“ wird, ohne neue Tracks.

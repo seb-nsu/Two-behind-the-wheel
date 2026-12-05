@@ -103,6 +103,7 @@ public partial class Main : Node3D
         InputActions.Register(args.Contains("--testtasten"));
         LocalInputReader.Reset();
         _script = CreateScript(args);
+        if (_script != null) ZweiAmSteuer.Audio.AudioSettings.Persist = false; // Tests ändern die Lautstärke, speichern sie aber nicht.
         string? lang = args.FirstOrDefault(a => a.StartsWith("--lang="))?.Substring("--lang=".Length);
         Loc.Init(lang ?? s_language ?? _script?.DefaultLanguage);
         s_language = Loc.IsGerman ? "de" : "en";
@@ -207,6 +208,8 @@ public partial class Main : Node3D
         if (showMenu) OpenMenu();
         else if (_mode != SessionMode.Guest && !skipHof) StartHof();
 
+        HookMusic();
+
         if (NetSession.PendingBanner is { } banner)
         {
             var parts = banner.Split('|');
@@ -217,6 +220,7 @@ public partial class Main : Node3D
 
     public override void _ExitTree()
     {
+        UnhookMusic();
         _meter.Dispose();
         if (_joyHooked) Input.JoyConnectionChanged -= OnJoyConnectionChanged;
         BreakableProp.Exploded -= OnBarrelExploded;
@@ -626,7 +630,7 @@ public partial class Main : Node3D
         _rig.SetGunnerAimWorld(aim);
         _rig.TurboActive = _vehicle.Model.IsTurbo;
         _aimMarker.GlobalPosition = aim with { Y = 0.1f };
-        float s = gunner.Fire ? 1.4f : (gunner.Hook ? 0.7f : 1f);
+        float s = (gunner.Fire ? 1.4f : (gunner.Hook ? 0.7f : 1f)) * BeatScale();
         _aimMarker.Scale = new Vector3(s, 1f, s);
         _lastAim = gunner.AimWorldXZ;
 

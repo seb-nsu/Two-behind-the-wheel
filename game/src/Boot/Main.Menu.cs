@@ -1,4 +1,5 @@
 using Godot;
+using ZweiAmSteuer.Audio;
 using ZweiAmSteuer.Core.Net;
 using ZweiAmSteuer.Net;
 using ZweiAmSteuer.UI;
@@ -22,6 +23,7 @@ public partial class Main
     {
         _menu = new MainMenu { Name = "Hauptmenue", StateText = MenuStateText, DeviceText = MenuDeviceText };
         _menu.Chosen += OnMenuChosen;
+        _menu.Adjusted += OnMenuAdjusted;
         AddChild(_menu);
         _hud.Visible = false;
     }
@@ -66,6 +68,10 @@ public partial class Main
             case MainMenu.Retro:
                 _ps1.Toggle();
                 break;
+            case MainMenu.Music:
+            case MainMenu.Sfx:
+                OnMenuAdjusted(id, 0);
+                break;
             case MainMenu.HostSteam:
             case MainMenu.HostLan:
             case MainMenu.JoinLan:
@@ -87,8 +93,17 @@ public partial class Main
         _menu?.Refresh();
     }
 
+    /// <summary>Lautstärke ändern: 0 = weiter im Kreis (Enter), sonst 10er-Schritt. Effekte spielen zur Probe einen Ton.</summary>
+    private void OnMenuAdjusted(string id, int dir)
+    {
+        if (id == MainMenu.Music) AudioSettings.ChangeMusic(dir);
+        else { AudioSettings.ChangeSfx(dir); _sfx.Play(Run.SfxId.CardLock); }
+    }
+
     private string MenuStateText(string id) => id switch
     {
+        MainMenu.Music => Loc.F("MENU_MUSIC", AudioSettings.MusicPercent),
+        MainMenu.Sfx => Loc.F("MENU_SFX", AudioSettings.SfxPercent),
         MainMenu.Retro => Loc.T(_ps1.Enabled ? "MENU_RETRO_ON" : "MENU_RETRO_OFF"),
         _ => Loc.T("MENU_" + id.ToUpperInvariant()),
     };
