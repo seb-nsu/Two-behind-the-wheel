@@ -40,7 +40,7 @@ Die Daten vor dem 25.04. sind aus dem Umsetzungsplan übernommen und vom Anmelde
 | 4 | C-04 Netz-Messung für den Steam-Test | hoch | Cloud | – | erledigt |
 | 5 | C-23 Recherche Steam-Fristen, Friend's-Pass-Anfrage, Konkurrenz | hoch | Cloud | – | erledigt |
 | 6 | C-05 Art-Bible-Entwurf | hoch | Cloud | – (S-08 bestätigt) | erledigt |
-| 7 | C-06 `Main` aufteilen, Spielablauf-Schicht | hoch | Cloud | – | teilweise (Menü, Neustart ohne Neuladen offen) |
+| 7 | C-06 `Main` aufteilen, Spielablauf-Schicht | hoch | Cloud | – | teilweise (Hauptmenü erledigt 05.12.; Neustart ohne Neuladen, Testskripte auslagern offen) |
 | 8 | C-07 Gegner-Archetypen als Daten | hoch | Cloud | – | erledigt |
 | 9 | C-27 Auswertung Steam-Test und Duo-Tests | hoch | Cloud | S-03, S-05 | offen |
 | 10 | C-21 Gekürzten Umfang in GDD und Plan eintragen | hoch | Cloud | S-Fragen 4, 5, 8 | offen |

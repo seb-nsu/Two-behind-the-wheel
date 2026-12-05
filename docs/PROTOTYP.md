@@ -228,7 +228,9 @@ Solo mit Gamepad: Auto-Gas, LT bremst, LB driftet, rechter Stick zielt, RB Greif
 Waffelrad und Streuselkanone feuern automatisch.
 
 Sonstige Tasten: `F6` Stresstest mit 300 Gegnern und `F7` eine Minute vorspulen (wie `F3`/`F4` nur im Debug-Build oder mit Startparameter `--testtasten`), `F8` Deutsch/Englisch, `F9`–`F12` online (siehe oben), `F1` Kamera schräg/steil, `F3` Fahrwerte aus der `.tres` neu laden (im Editor ändern, speichern,
-im laufenden Spiel F3 drücken), Rücktaste oder Select: Neustart, im laufenden Run erst nach zweitem Druck innerhalb von 3 s (aus der Pause und nach Rundenende sofort); Esc oder Start: Pause (nur lokal; online gibt es keine Pause, nach Rundenende startet Start neu).
+im laufenden Spiel F3 drücken), Rücktaste oder Select: Neustart, im laufenden Run erst nach zweitem Druck innerhalb von 3 s (aus der Pause und nach Rundenende sofort); Esc oder Start: Pause (nur lokal; online gibt es keine Pause, nach Rundenende startet Start neu). In der Pause führt M oder Y zurück ins Hauptmenü.
+
+**Hauptmenü (C-06, 05.12.2026):** Beim Start (lokal) erscheint ein kleines Menü vor dem Hof. Die erste Seite wählt die Spielart: Einzelspieler (Solo-Doppelsteuerung), zu zweit an einem Rechner, online zu zweit (zweite Seite: über Steam hosten, im LAN hosten oder beitreten, zurück). Dazu Sprache, Retro-Look, Beenden. Weitere Spielarten wie der Zombiemeister (GDD 12.1) kommen als eigene Einträge auf die erste Seite. Bedienung mit Maus, Pfeiltasten, Enter und Esc oder Steuerkreuz/Stick, A und B. Ein Neustart zeigt das Menü nicht wieder; Solo, Geräte-Tausch, Sprache und Retro-Look bleiben über den Neustart erhalten. Tests, Benchmark und `--ohne-hof` überspringen das Menü.
 
 ## Was beim Anspielen (1.6) wichtig ist
 

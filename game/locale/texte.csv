@@ -204,7 +204,24 @@ SWAP_REQUEST,Spieler {0} will tauschen. {1}: Tausch-Taste!,Player {0} wants to s
 SWAP_DONE,Rollentausch! Jetzt fährt Spieler {0},Role swap! Player {0} drives now
 SOLO_ON,Solo-Doppelsteuerung AN (Sorte wechselt automatisch · Mausrad/E von Hand),Solo dual control ON (flavor switches automatically · mouse wheel/E by hand)
 SOLO_OFF,Koop (zwei Spieler),Co-op (two players)
-PAUSED,PAUSE · Esc / Start: weiter · Rücktaste / Select: neu starten,PAUSED · Esc / Start: resume · Backspace / Select: restart
+PAUSED,PAUSE · Esc / Start: weiter · Rücktaste / Select: neu starten · M / Y: Hauptmenü,PAUSED · Esc / Start: resume · Backspace / Select: restart · M / Y: main menu
 NET_NO_PAUSE,Online gibt es keine Pause · Rücktaste/Select zweimal: neu starten,No pause online · Backspace/Select twice: restart
 RESTART_CONFIRM,Neu starten? Rücktaste/Select nochmal drücken,Restart? Press Backspace/Select again
 DEVICES_CHANGED,PAUSE · Spieler 1: {0} · Spieler 2: {1} · Esc/Start: weiter,PAUSED · Player 1: {0} · Player 2: {1} · Esc/Start: resume
+MENU_TITLE,Zwei am Steuer,Two Behind the Wheel
+MENU_SUBTITLE,Einer lenkt · einer ballert,One drives · one shoots
+MENU_HOST_STEAM,Online über Steam hosten,Host online via Steam
+MENU_HOST_LAN,Im LAN hosten,Host on LAN
+MENU_JOIN_LAN,Im LAN beitreten,Join on LAN
+MENU_LANGUAGE,Sprache: Deutsch,Language: English
+MENU_RETRO_ON,Retro-Look: an,Retro look: on
+MENU_RETRO_OFF,Retro-Look: aus,Retro look: off
+MENU_QUIT,Beenden,Quit
+MENU_DEVICES,Spieler 1: {0} · Spieler 2: {1},Player 1: {0} · Player 2: {1}
+MENU_SINGLE,Einzelspieler,Single player
+MENU_COUCH,Zu zweit an einem Rechner,Two players on one PC
+MENU_ONLINE,Online zu zweit …,Online with two …
+MENU_ONLINE_TITLE,Online zu zweit,Online with two
+MENU_ONLINE_SUBTITLE,Einer hostet · der andere tritt bei,One hosts · the other joins
+MENU_BACK,Zurück,Back
+MENU_COUCH_ONE_DEVICE,Nur ein Gerät gefunden: Solo-Steuerung. Gamepad anstecken für zu zweit.,Only one device found: solo controls. Plug in a gamepad to play as two.
