@@ -40,13 +40,25 @@ public partial class Main
     {
         switch (id)
         {
-            case MainMenu.Play:
+            case MainMenu.Single:
+                // Einzelspieler: Solo-Doppelsteuerung (GDD 12), einer fährt und zielt.
+                s_soloForced = true;
+                UpdateSolo();
                 CloseMenuAndPlay();
                 return;
-            case MainMenu.Solo:
-                s_soloForced = !s_soloForced;
+            case MainMenu.Couch:
+                // Zu zweit an einem Rechner. Mit nur einem Gerät bleibt es bei der Solo-Steuerung, das sagt der Hinweis.
+                s_soloForced = false;
                 UpdateSolo();
-                break;
+                CloseMenuAndPlay();
+                if (_solo) _hud.Flash(Loc.T("MENU_COUCH_ONE_DEVICE"), 5.0);
+                return;
+            case MainMenu.Online:
+                _menu?.ShowPage(online: true);
+                return;
+            case MainMenu.Back:
+                _menu?.ShowPage(online: false, focus: MainMenu.Online);
+                return;
             case MainMenu.Language:
                 Loc.Toggle();
                 s_language = Loc.IsGerman ? "de" : "en";
@@ -58,6 +70,8 @@ public partial class Main
             case MainMenu.HostSteam:
             case MainMenu.HostLan:
             case MainMenu.JoinLan:
+                s_soloForced = false;
+                UpdateSolo();
                 // Wie F9, F10, F11: lokal weiterspielen, bis der Mitspieler da ist; dann lädt die Szene als Host oder Gast.
                 CloseMenuAndPlay();
                 _hud.Flash(id switch
@@ -76,7 +90,6 @@ public partial class Main
 
     private string MenuStateText(string id) => id switch
     {
-        MainMenu.Solo => Loc.T(s_soloForced || _solo ? "MENU_SOLO_ON" : "MENU_SOLO_OFF"),
         MainMenu.Retro => Loc.T(_ps1.Enabled ? "MENU_RETRO_ON" : "MENU_RETRO_OFF"),
         _ => Loc.T("MENU_" + id.ToUpperInvariant()),
     };
@@ -102,7 +115,7 @@ public partial class Main
 
     /// <summary>
     /// Menü-Test (<c>--menue-test</c>): Menü erscheint, Simulation steht, Steuerkreuz/Pfeile bewegen den Fokus,
-    /// Sprache umschalten wirkt, „Spielen“ startet den Hof. Danach Neustart per Szenen-Neuladen: Das Menü darf
+    /// Online-Seite öffnen und mit Esc/B zurück, Sprache umschalten, „Einzelspieler“ startet den Hof solo. Danach Neustart per Szenen-Neuladen: Das Menü darf
     /// nicht wiederkommen, die Sprache bleibt. Gesteuert wird über echte UI-Aktionen (<c>ui_down</c>, <c>ui_accept</c>).
     /// </summary>
     private sealed class MenuScript
@@ -135,29 +148,40 @@ public partial class Main
                 {
                     case 5:
                         if (m._menu == null) Fail("Menü fehlt");
-                        else if (m._menu.Focused != MainMenu.Play) Fail($"Fokus {m._menu.Focused} statt Spielen");
+                        else if (m._menu.Focused != MainMenu.Single) Fail($"Fokus {m._menu.Focused} statt Einzelspieler");
                         if (m._director.Hof.Active) Fail("Hof läuft schon hinter dem Menü");
-                        for (int i = 0; i < 5; i++) Ui("ui_down"); // Spielen → Solo → Steam → LAN hosten → beitreten → Sprache
+                        for (int i = 0; i < 2; i++) Ui("ui_down"); // Einzelspieler → Zu zweit → Online
                         break;
                     case 10:
-                        if (m._menu?.Focused != MainMenu.Language) Fail($"Fokus {m._menu?.Focused} statt Sprache");
-                        _langBefore = TranslationServer.GetLocale();
+                        if (m._menu?.Focused != MainMenu.Online) Fail($"Fokus {m._menu?.Focused} statt Online");
                         Ui("ui_accept"); // UI-Ereignisse kommen erst im nächsten Bild an
                         break;
-                    case 13:
-                        s_langAfterToggle = TranslationServer.GetLocale();
-                        if (s_langAfterToggle == _langBefore) Fail("Sprache nicht umgeschaltet");
-                        break;
                     case 15:
-                        if (m._tick != 0) Fail($"Simulation lief im Menü ({m._tick} Ticks)");
-                        for (int i = 0; i < 5; i++) Ui("ui_up");
+                        if (m._menu is not { OnlineOpen: true } || m._menu.Focused != MainMenu.HostSteam) Fail("Online-Seite nicht offen");
+                        Ui("ui_cancel"); // Esc/B: zurück
                         break;
                     case 20:
-                        if (m._menu?.Focused != MainMenu.Play) Fail($"Fokus {m._menu?.Focused} statt Spielen (zurück)");
+                        if (m._menu is not { OnlineOpen: false } || m._menu.Focused != MainMenu.Online) Fail("Zurück von der Online-Seite klappt nicht");
+                        Ui("ui_down"); // Online → Sprache
+                        break;
+                    case 25:
+                        if (m._menu?.Focused != MainMenu.Language) Fail($"Fokus {m._menu?.Focused} statt Sprache");
+                        _langBefore = TranslationServer.GetLocale();
                         Ui("ui_accept");
                         break;
                     case 30:
-                        if (m._menu != null) Fail("Menü nach Spielen noch offen");
+                        s_langAfterToggle = TranslationServer.GetLocale();
+                        if (s_langAfterToggle == _langBefore) Fail("Sprache nicht umgeschaltet");
+                        if (m._tick != 0) Fail($"Simulation lief im Menü ({m._tick} Ticks)");
+                        for (int i = 0; i < 3; i++) Ui("ui_up");
+                        break;
+                    case 35:
+                        if (m._menu?.Focused != MainMenu.Single) Fail($"Fokus {m._menu?.Focused} statt Einzelspieler (zurück)");
+                        Ui("ui_accept");
+                        break;
+                    case 45:
+                        if (m._menu != null) Fail("Menü nach Einzelspieler noch offen");
+                        if (!m._solo) Fail("Einzelspieler startet nicht solo");
                         if (!m._director.Hof.Active) Fail("Hof nicht gestartet");
                         if (m._tick == 0) Fail("Simulation läuft nicht");
                         if (_error.Length > 0)
@@ -177,6 +201,7 @@ public partial class Main
                 if (m._menu != null) Fail("Menü nach Neustart wieder da");
                 if (!m._director.Hof.Active) Fail("Hof nach Neustart nicht gestartet");
                 if (TranslationServer.GetLocale() != s_langAfterToggle) Fail("Sprache nach Neustart zurückgesetzt");
+                if (!m._solo) Fail("Einzelspieler nach Neustart verloren");
                 Finish();
             }
         }
@@ -184,7 +209,7 @@ public partial class Main
         private void Finish()
         {
             bool ok = _error.Length == 0;
-            if (ok) GD.Print($"MENUE-TEST OK: Menü, Fokus, Sprache ({s_langAfterToggle}), Spielen, Neustart ohne Menü");
+            if (ok) GD.Print($"MENUE-TEST OK: Menü, Fokus, Online-Seite und zurück, Sprache ({s_langAfterToggle}), Einzelspieler, Neustart ohne Menü");
             else GD.PrintErr($"MENUE-TEST FEHLER: {_error}");
             _main.GetTree().Quit(ok ? 0 : 1);
         }
