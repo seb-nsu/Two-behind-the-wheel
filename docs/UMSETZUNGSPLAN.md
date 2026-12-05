@@ -198,6 +198,15 @@ Am 04.12.2026 in die nächste Phase übernommen (Entscheidung Sebastian). Detail
 | C-29 | Entscheidungsvorlage Next Fest Juni oder Oktober | – | ca. 15.04.2027 |
 | C-30 (Rest) | Benchmark-Schwelle in der CI, Forward Plus gegen Mobile | Steam-Deck-Messung S-15 | – |
 
+**Aus dem Bot-Test 05.12.2026** ([Bericht](../tests/bot/bericht/BOT-TEST.md), Skripte unter `tests/bot/`)
+
+| Paket | Inhalt | Stand |
+| :--- | :--- | :--- |
+| C-32 | Endbildschirm verschwand nach Rundenende oder Wrack, das Spiel wirkte eingefroren. Ursache: spätere Banner (F7, Level, Bestellung, Final-Sprint) überschrieben den Endtext, nach ihrer Zeit war das Banner leer. Behoben (Endtext bleibt stehen, F7 nach dem Ende gesperrt), neuer Headless-Test `--ende-test` und `--ende-test --ende-wrack` in der CI | erledigt 05.12.2026 |
+| C-33 | gdUnit-Testlauf auf dem PC brach mit „Connection timeout“ ab. Ursache: `GODOT_BIN` zeigte systemweit auf die Godot-Fassung ohne C#. `tools\test.ps1` nimmt dann die .NET-Fassung laut `.godot-version` und räumt den Adapter-Ordner `gdunit4_testadapter_v5` nach dem Lauf weg | erledigt 05.12.2026 |
+| C-34 | Gamepad ohne Gerät prüfbar: virtuelle Gamepads (`VirtualPads`) hinter `LocalInputReader`, Headless-Test `--gamepad-test` (Gas, Schuss, Tausch, Pause, Abstecken und Anstecken) in der CI | erledigt 05.12.2026 |
+| C-06 (Rest) | Menüs und Optionen ließen sich nicht testen, weil es keine Menüszene gibt. Bleibt Teil von C-06 (oben); sobald das Hauptmenü steht, bekommt es einen eigenen Headless-Test | vor der Demo |
+
 **Sebastian**
 
 | Paket | Inhalt | Bis |

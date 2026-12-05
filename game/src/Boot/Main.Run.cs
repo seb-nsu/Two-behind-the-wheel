@@ -316,7 +316,7 @@ public partial class Main
         _wStage = _director.Stage;
         if (_director.Finished && !_wFinished && _mode == SessionMode.Guest)
         {
-            _hud.Flash(EndText(), 999);
+            _hud.ShowEnd(EndText());
             _sfx.Play(SfxId.RunDone);
         }
         _wFinished = _director.Finished;
