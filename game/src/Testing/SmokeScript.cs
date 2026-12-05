@@ -155,8 +155,8 @@ internal sealed class SmokeScript : RunScript
         if (t == 700)
         {
             int kinds = m.Combat.Enemies.Items.ToArray().Select(e => e.Type).Where(e => e >= ZweiAmSteuer.Core.Combat.EnemyArchetype.Gull).Distinct().Count();
-            _varietyOk = kinds >= 6 && m.Combat.CreamHits > 0 && Loc.Has("ENEMY_MOLE_HINT");
-            GD.Print($"gegnertypen: arten={kinds} creme={m.Combat.CreamHits} text={Loc.Has("ENEMY_MOLE_HINT")}");
+            _varietyOk = kinds >= 6 && m.Combat.CreamHits > 0 && Loc.Has("ENEMY_MOLE_HINT") && m.Renderer.EnemyModelsLoaded == 8;
+            GD.Print($"gegnertypen: arten={kinds} creme={m.Combat.CreamHits} text={Loc.Has("ENEMY_MOLE_HINT")} modelle={m.Renderer.EnemyModelsLoaded}");
         }
         if (t == 750)
         {

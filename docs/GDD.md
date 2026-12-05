@@ -357,6 +357,20 @@ Gegner fordern die beiden Rollen unterschiedlich: Manche muss der Fahrer umfahre
 | Klammer-Kraken | hängt sich ans Fahrzeug und bremst | beide (Drift zum Abschütteln oder Greifhaken) |
 | Ordnungsamt-Inspektor (Elite) | erscheint, wenn ein Lieferstopp ignoriert wird | beide |
 
+**Umgesetzt seit 05.12.2026 (Paket C-08)** nach zwei Vorbildern, die Sebastian genannt hat: *Plants vs. Zombies* (jeder Gegner hat eine klare Antwort, Varianten über Ausrüstung wie Eimer und Schild) und *Serious Sam* (jeder Gegner ist an Form, Bewegung und Ton sofort erkennbar, wenige Spezialisten in einer großen Masse).
+
+| Gegner | Verhalten | Antwort | ab Minute |
+| :--- | :--- | :--- | :--- |
+| Eimer-Zwerg | Sandeimer als Helm schluckt 45 Schaden | Fahrer: ein Stoß schlägt den Eimer ab | 1:00 |
+| Mutanten-Möwe | Schwarm von drei, kreist und stößt herab, nicht rammbar | Schütze | 1:30 |
+| Böller-Zwerg | rennt schnell heran, explodiert bei Berührung oder Tod und trifft Nachbarn | Schütze aus der Ferne; Rammen kostet HP | 2:00 |
+| Strandkrabbe | dreht langsam, vorn gepanzert | Fahrer von der Seite; Haken dreht sie um | 2:30 |
+| Maulwurf | gräbt sich mit Erdhügel unter den Wagen, unter der Erde unverwundbar, taucht auf | Fahrer weicht aus, Schütze trifft ihn oben | 3:00 |
+| Sonnencreme-Spucker | hält 9 bis 15 m Abstand, spuckt mit Vorhalt; Creme auf der Scheibe blendet | Fahrer lenkt, Schütze erledigt ihn | 3:30 |
+| Rettungsschwimmer | holt sichtbar Anlauf, sprintet geradeaus, ist danach benommen | Fahrer weicht aus, beide strafen ihn danach | 4:30 |
+
+Jeder Typ hat eine Obergrenze und eine Mindestpause (`CombatWorld.SpawnPlan`), damit die Masse Zwerge bleibt. Beim ersten Auftritt zeigt das Spiel einen kurzen Hinweis, wer ihn erledigt. Quallen-Pfütze und Klammer-Kraken sind noch offen.
+
 ### 10.2 Biome
 
 Je eine Arena (350 × 350 m), über Lieferungen freischaltbar. Zum **Early-Access-Start** gibt es die Biome 1–3 (Strandpromenade, Campingplatz, Kleingartenkolonie). Seebrücke und Hafen kommen während des Early Access, der Vulkan-Freizeitpark mit dem Finalboss kommt mit Version 1.0.

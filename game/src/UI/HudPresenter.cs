@@ -56,6 +56,8 @@ public sealed class HudPresenter
     }
 
     private readonly bool[] _announced = new bool[EnemyArchetypes.All.Length];
+    private readonly System.Collections.Generic.Queue<string> _hints = new();
+    private float _hintWait;
 
     /// <summary>
     /// Erster Auftritt eines Sondergegners: kurzer Hinweis, wer ihn erledigt (wie die Zombie-Karte bei Plants vs. Zombies).
@@ -69,7 +71,14 @@ public sealed class HudPresenter
             if (t >= _announced.Length || _announced[t]) continue;
             _announced[t] = true;
             string key = $"{EnemyArchetypes.All[t].NameKey}_HINT";
-            if (Loc.Has(key)) Hud.Flash(Loc.T(key), 3.0);
+            if (Loc.Has(key)) _hints.Enqueue(Loc.T(key));
+        }
+        // Mehrere Neue auf einmal: nacheinander zeigen, nicht überschreiben.
+        _hintWait -= 1f / 60f;
+        if (_hintWait <= 0f && _hints.Count > 0)
+        {
+            Hud.Flash(_hints.Dequeue(), 3.0);
+            _hintWait = 3.5f;
         }
     }
 

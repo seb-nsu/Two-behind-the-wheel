@@ -58,6 +58,19 @@ Nützliche Optionen:
 
 Ablauf: Blockbench-Export unverändert nach `art/…` legen, mit gltfpack nach `game/assets/…` schreiben, nur die verkleinerte Fassung ins Spiel einbinden und eine Zeile in [ASSETS.md](ASSETS.md) eintragen. Meshy-Modelle sind laut [SETUP.md](SETUP.md) nur Referenz und Ideenfindung, kein Spiel-Asset (Codex-Prüfung T8). Die gltfpack-Optionen funktionieren für beide Quellen gleich.
 
+## Gegner-Blockouts aus dem Skript (C-08, Plan 3.5)
+
+`tools/blockbench/gegner_blockouts.py` beschreibt alle Gegnermodelle als Würfel und schreibt sie als Blockbench-Datei und als `.glb`:
+
+```bash
+python3 tools/blockbench/gegner_blockouts.py art/blockbench --glb=game/assets/modelle
+```
+
+- Eine Textur für alle: die 32-Farben-Palette (32 × 1 Pixel), jede Würfelfläche zeigt auf ein Palettenpixel. Deshalb hat jedes Modell nur ein Material, und das Spiel zeichnet es per MultiMesh hundertfach (`game/src/Combat/EnemyModels.cs`).
+- Maßstab wie beim Eiswagen (16 Einheiten = 1 m, Boden bei y = 0, Front nach −Z). Die Mütze des Zwergs fehlt absichtlich: Das Spiel setzt sie in der Eissorten-Farbe auf.
+- **Feinschliff von Hand:** `.bbmodel` aus `art/blockbench/` (Kopie in `Spiele-Basis\assets\two\quelle\gegner\`) in Blockbench öffnen, ändern, als glTF exportieren, mit `tools/gltfpack.sh` bzw. `.ps1` nach `game/assets/modelle/` schreiben. Das Spiel verschmilzt beim Laden alle Meshes einer Datei, ein Export mit einem Mesh je Würfel geht also auch. Danach das Skript nicht mehr über die Datei laufen lassen, sonst ist die Handarbeit weg.
+- **Prüfen:** `godot --path game -- --gegner-galerie=<ordner>` stellt alle Gegner in eine Reihe vor den Wagen und speichert `gegner_galerie.png` (braucht ein Fenster, in der Cloud `xvfb-run … --rendering-driver opengl3`).
+
 ## gdUnit4Net: Godot-Tests in C#
 
 Zwei Testebenen:
