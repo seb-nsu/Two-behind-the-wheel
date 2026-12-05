@@ -21,11 +21,13 @@ Spielbarer Prototyp (Phase 1) mit Online-Koop über Steam und LAN, Hof-Onboardin
 - **Neustart ohne Szenen-Neuladen:** Hauptszene `game/scenes/Game.tscn` bleibt bestehen und tauscht je Run `Main.tscn` aus.
 - **Eiswagen-Modell** aus Blockbench im Spiel (Blockout, gefällt als Grafik; Pixel-Textur folgt), Quelle in `art/blockbench/`.
 - **ACE-Step-Musik** eingerichtet, drei Probe-Tracks erzeugt, Musikrichtung passt.
+- **Sieben neue Gegnertypen** (Eimer-Zwerg, Möwe, Böller-Zwerg, Strandkrabbe, Maulwurf, Sonnencreme-Spucker, Rettungsschwimmer) mit Blockbench-Modellen für alle Gegner; Übersicht in GDD 10.1, Bildtest `--gegner-galerie=<ordner>`.
+- **KI-Offenlegung für Steam** entworfen (`docs/KI-OFFENLEGUNG.md`, Linie „offen“).
 - **Testskripte ausgelagert:** alle Headless-Spieltests liegen in `game/src/Testing/` und laufen mit `tools/spieltests.sh`, auch gegen den exportierten Build.
 
 **Planung ohne Festtermine (05.12.2026):** Kein Steam Next Fest. Der Early Access startet, wenn das Spiel fertig, ausgereift und gut ist; der Umsetzungsplan ordnet die Arbeit nach Abhängigkeiten.
 
-Nächste Schritte: Partnerkonto beantragen, Duo-Tests und Steam-Test (Sebastian), Eiswagen-Textur mit Zeitmessung. Nach dem Go: Auswertung, Rammen-Balance, neue Gegner sowie Fahrzeug 2 und Biom 2 als Greybox.
+Nächste Schritte: Partnerkonto beantragen, Duo-Tests und Steam-Test (Sebastian), Eiswagen-Textur mit Zeitmessung. Nach dem Go: Auswertung, Rammen-Balance sowie Fahrzeug 2 und Biom 2 als Greybox.
 
 ## Starten und testen
 

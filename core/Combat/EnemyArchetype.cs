@@ -13,6 +13,20 @@ public enum EnemyArchetype : byte
     Inspector,
     /// <summary>Riesen-Strandkorb-Krabbe (GDD 10.3).</summary>
     CrabBoss,
+    /// <summary>Mutanten-Möwe: Schwarm aus der Luft, kreist und stößt herab, nicht rammbar (C-08, Schütze).</summary>
+    Gull,
+    /// <summary>Strandkrabbe: langsam, vorn gepanzert, von der Seite rammen oder per Haken umdrehen (C-08, Fahrer).</summary>
+    Crab,
+    /// <summary>Sonnencreme-Spucker: hält Abstand und spuckt Creme, die den Schützen blendet (C-08, Schütze).</summary>
+    Spitter,
+    /// <summary>Böller-Zwerg: rennt kreischend los und explodiert bei Berührung oder Tod (C-08, beide).</summary>
+    Kamikaze,
+    /// <summary>Eimer-Zwerg: Sandeimer als Helm schluckt Schaden, Rammen schlägt ihn sofort ab (C-08, Fahrer).</summary>
+    Bucket,
+    /// <summary>Rettungsschwimmer: holt Anlauf, sprintet geradeaus und ist nach einem Fehlschlag benommen (C-08, Fahrer).</summary>
+    Lifeguard,
+    /// <summary>Maulwurf: gräbt sich unverwundbar mit Erdspur heran und taucht unter dem Wagen auf (C-08, beide).</summary>
+    Mole,
 }
 
 /// <summary>Wie sich ein Typ bewegt. Eine schlichte Zustandsmaschine pro Verhalten statt eines Baums je Gegner.</summary>
@@ -22,6 +36,44 @@ public enum EnemyMovement : byte
     Chase,
     /// <summary>Dreht sich langsam zum Ziel und läuft nur nach vorn (Boss, Rücken verwundbar).</summary>
     SlowTurn,
+    /// <summary>Kreist in der Luft um das Fahrzeug und stößt in Abständen herab (Möwe).</summary>
+    Swoop,
+    /// <summary>Hält Abstand, weicht seitlich aus und greift aus der Ferne an (Spucker).</summary>
+    Ranged,
+    /// <summary>Läuft heran, holt sichtbar Anlauf und sprintet geradeaus (Rettungsschwimmer).</summary>
+    Charge,
+    /// <summary>Gräbt sich unter der Erde heran, taucht auf, bleibt kurz oben und gräbt sich wieder ein (Maulwurf).</summary>
+    Burrow,
+}
+
+/// <summary>Zustand eines Gegners mit Angriffsablauf (Möwe, Rettungsschwimmer). Zwei Bit im Netz-Snapshot.</summary>
+public enum EnemyState : byte
+{
+    /// <summary>Normal unterwegs.</summary>
+    Idle,
+    /// <summary>Holt Anlauf (Rettungsschwimmer) bzw. stößt herab (Möwe).</summary>
+    WindUp,
+    /// <summary>Sprintet geradeaus (Rettungsschwimmer).</summary>
+    Attack,
+    /// <summary>Benommen nach dem Sprint, steht still.</summary>
+    Dazed,
+}
+
+/// <summary>Besonderheiten eines Typs, die nicht in Bewegung oder Immunität passen.</summary>
+[Flags]
+public enum EnemyTraits : byte
+{
+    None = 0,
+    /// <summary>Fliegt: Rammen und Waffelräder gehen ins Leere, Kontakt nur im Sturzflug.</summary>
+    Flying = 1,
+    /// <summary>Vorn gepanzert (Strandkrabbe): Schaden von vorn prallt ab, der Haken dreht sie um.</summary>
+    FrontArmor = 2,
+    /// <summary>Explodiert beim Tod und bei Berührung (Böller-Zwerg).</summary>
+    Explodes = 4,
+    /// <summary>Trägt eine Mütze in Eissorten-Farbe.</summary>
+    Cap = 8,
+    /// <summary>Gräbt sich ein: unter der Erde unverwundbar und unberührbar (Maulwurf).</summary>
+    Burrowing = 16,
 }
 
 /// <summary>Was ein Typ nicht mitmacht.</summary>
@@ -54,22 +106,43 @@ public sealed record EnemyArchetypeDef(
     /// <summary>Zählt als „zäh“: besserer Drop, Greifhaken-Sonderwurf, Fahrer-Bot weicht aus.</summary>
     bool Tough,
     EnemyMovement Movement,
-    EnemyImmunity Immune);
+    EnemyImmunity Immune,
+    EnemyTraits Traits = EnemyTraits.None,
+    /// <summary>Panzer, der zuerst Schaden schluckt (Sandeimer). Rammen schlägt ihn sofort ab.</summary>
+    float Armor = 0f);
 
 /// <summary>Tabelle aller Gegnertypen. Index = <see cref="EnemyArchetype"/>.</summary>
 public static class EnemyArchetypes
 {
     public static readonly EnemyArchetypeDef[] All =
     {
-        new(EnemyArchetype.Gnome, "ENEMY_GNOME", Hp: 20f, Radius: 0.45f, Speed: 3.6f, ContactDamage: 3f, Tough: false, EnemyMovement.Chase, EnemyImmunity.None),
-        new(EnemyArchetype.Elite, "ENEMY_ELITE", Hp: 120f, Radius: 0.8f, Speed: 2.6f, ContactDamage: 10f, Tough: true, EnemyMovement.Chase, EnemyImmunity.Shatter),
+        new(EnemyArchetype.Gnome, "ENEMY_GNOME", Hp: 20f, Radius: 0.45f, Speed: 3.6f, ContactDamage: 3f, Tough: false, EnemyMovement.Chase, EnemyImmunity.None, EnemyTraits.Cap),
+        new(EnemyArchetype.Elite, "ENEMY_ELITE", Hp: 120f, Radius: 0.8f, Speed: 2.6f, ContactDamage: 10f, Tough: true, EnemyMovement.Chase, EnemyImmunity.Shatter, EnemyTraits.Cap),
         new(EnemyArchetype.Inspector, "ENEMY_INSPECTOR", Hp: 900f, Radius: 1.3f, Speed: 3.2f, ContactDamage: 18f, Tough: true, EnemyMovement.Chase,
             EnemyImmunity.Freeze | EnemyImmunity.Stun | EnemyImmunity.Convert | EnemyImmunity.Shatter),
         new(EnemyArchetype.CrabBoss, "ENEMY_CRAB_BOSS", Hp: 3000f, Radius: 2.6f, Speed: 3.4f, ContactDamage: 15f, Tough: true, EnemyMovement.SlowTurn,
             EnemyImmunity.Knockback | EnemyImmunity.Freeze | EnemyImmunity.Slow | EnemyImmunity.Shatter),
+        // C-08 (05.12.2026): Gegner-Vielfalt nach dem Muster „jeder Typ hat eine Antwort“ (Plants vs. Zombies)
+        // und „jeder Typ ist an Form und Bewegung sofort erkennbar“ (Serious Sam). Übersicht in GDD 10.1.
+        new(EnemyArchetype.Gull, "ENEMY_GULL", Hp: 14f, Radius: 0.4f, Speed: 7f, ContactDamage: 4f, Tough: false, EnemyMovement.Swoop,
+            EnemyImmunity.Slow, EnemyTraits.Flying),
+        new(EnemyArchetype.Crab, "ENEMY_CRAB", Hp: 60f, Radius: 0.75f, Speed: 2.6f, ContactDamage: 5f, Tough: false, EnemyMovement.SlowTurn,
+            EnemyImmunity.Knockback, EnemyTraits.FrontArmor),
+        new(EnemyArchetype.Spitter, "ENEMY_SPITTER", Hp: 30f, Radius: 0.5f, Speed: 3.2f, ContactDamage: 3f, Tough: false, EnemyMovement.Ranged,
+            EnemyImmunity.None),
+        new(EnemyArchetype.Kamikaze, "ENEMY_KAMIKAZE", Hp: 8f, Radius: 0.4f, Speed: 7.5f, ContactDamage: 0f, Tough: false, EnemyMovement.Chase,
+            EnemyImmunity.Convert, EnemyTraits.Explodes | EnemyTraits.Cap),
+        new(EnemyArchetype.Bucket, "ENEMY_BUCKET", Hp: 20f, Radius: 0.5f, Speed: 3.2f, ContactDamage: 4f, Tough: false, EnemyMovement.Chase,
+            EnemyImmunity.None, EnemyTraits.Cap, Armor: 45f),
+        new(EnemyArchetype.Lifeguard, "ENEMY_LIFEGUARD", Hp: 90f, Radius: 0.7f, Speed: 3.4f, ContactDamage: 4f, Tough: true, EnemyMovement.Charge,
+            EnemyImmunity.Shatter),
+        new(EnemyArchetype.Mole, "ENEMY_MOLE", Hp: 35f, Radius: 0.5f, Speed: 6f, ContactDamage: 8f, Tough: false, EnemyMovement.Burrow,
+            EnemyImmunity.Knockback, EnemyTraits.Burrowing),
     };
 
     public static EnemyArchetypeDef Get(EnemyArchetype t) => All[(int)t];
 
     public static bool Has(EnemyArchetype t, EnemyImmunity i) => (All[(int)t].Immune & i) != 0;
+
+    public static bool Has(EnemyArchetype t, EnemyTraits trait) => (All[(int)t].Traits & trait) != 0;
 }

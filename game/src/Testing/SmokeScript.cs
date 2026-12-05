@@ -23,7 +23,7 @@ internal sealed class SmokeScript : RunScript
     private const uint End = 760;
     private Vector3 _start;
     private bool _turboOk, _jumpOk, _swapOk, _launchOk, _movedOk;
-    private bool _draftOpened, _teamSpiritOk, _grenadeOk, _stopSwapOk, _bossOk, _flameOk, _ordersOk, _beachOk;
+    private bool _draftOpened, _teamSpiritOk, _grenadeOk, _stopSwapOk, _bossOk, _flameOk, _ordersOk, _beachOk, _varietyOk;
     private int _tipsBefore;
     private int _driverBeforeStop;
     private float _maxDistance;
@@ -136,6 +136,28 @@ internal sealed class SmokeScript : RunScript
             foreach (string id in new[] { "waffelrad_plus", "waffelrad_plus", "waffelrad_plus", "waffelrad_plus", "turbo_modul", "flammenwaffel" })
                 m.Pool.Take(m.Pool.IndexOf(id), m.Combat.Stats);
         }
+        if (t == 690)
+        {
+            // C-08: je ein neuer Gegnertyp in einer Reihe vor dem Fahrzeug, dazu ein Creme-Spritzer auf den Wagen.
+            var here = new System.Numerics.Vector2(v.GlobalPosition.X, v.GlobalPosition.Z);
+            var types = new[] { ZweiAmSteuer.Core.Combat.EnemyArchetype.Gull, ZweiAmSteuer.Core.Combat.EnemyArchetype.Crab,
+                ZweiAmSteuer.Core.Combat.EnemyArchetype.Spitter, ZweiAmSteuer.Core.Combat.EnemyArchetype.Kamikaze,
+                ZweiAmSteuer.Core.Combat.EnemyArchetype.Bucket, ZweiAmSteuer.Core.Combat.EnemyArchetype.Lifeguard,
+                ZweiAmSteuer.Core.Combat.EnemyArchetype.Mole };
+            for (int k = 0; k < types.Length; k++)
+                m.Combat.Enemies.Spawn(here + new System.Numerics.Vector2(-12f + k * 4f, -30f), types[k]);
+            m.Combat.Projectiles.Fire(new ZweiAmSteuer.Core.Combat.Projectile
+            {
+                Pos = here, Vel = new System.Numerics.Vector2(0f, 0.1f), Life = 1f, Radius = 0.45f, // direkt am Wagen: trifft im nächsten Tick
+                Kind = ZweiAmSteuer.Core.Combat.ProjectileKind.Cream,
+            });
+        }
+        if (t == 700)
+        {
+            int kinds = m.Combat.Enemies.Items.ToArray().Select(e => e.Type).Where(e => e >= ZweiAmSteuer.Core.Combat.EnemyArchetype.Gull).Distinct().Count();
+            _varietyOk = kinds >= 6 && m.Combat.CreamHits > 0 && Loc.Has("ENEMY_MOLE_HINT") && m.Renderer.EnemyModelsLoaded == 8;
+            GD.Print($"gegnertypen: arten={kinds} creme={m.Combat.CreamHits} text={Loc.Has("ENEMY_MOLE_HINT")} modelle={m.Renderer.EnemyModelsLoaded}");
+        }
         if (t == 750)
         {
             _bossOk = m.Combat.BossAlive && m.Renderer.GetChildren().Any(c => c.Name.ToString().StartsWith("Krabbe"));
@@ -167,14 +189,14 @@ internal sealed class SmokeScript : RunScript
                         && end.Contains(combat.Report.TotalKills.ToString()) && !end.Contains('{');
         bool chefOk = Main.Chef.LineSeq > 0 && Main.ChefTextForTest().Length > 0 && !Main.ChefTextForTest().Contains('{');
         bool sfxOk = Main.Sounds.LoadedFiles == System.Enum.GetValues<ZweiAmSteuer.Run.SfxId>().Length;
-        bool phase3 = _bossOk && _flameOk && _ordersOk && sfxOk && _beachOk;
+        bool phase3 = _bossOk && _flameOk && _ordersOk && sfxOk && _beachOk && _varietyOk;
         bool week3 = phase3 && cardsOk && _draftOpened && _teamSpiritOk && _grenadeOk && _stopSwapOk && textOk && timerOk && reportOk && chefOk;
         bool ok = coreOk && tickOk && _turboOk && _jumpOk && _swapOk && _launchOk && _movedOk && smashOk && ramOk && killOk && hookOk && week3;
         string report = $"core={coreOk} takt60={tickOk} turbo={_turboOk} dachsprung={_jumpOk} tausch={_swapOk} " +
                         $"katapult={_launchOk} gefahren={_movedOk} zerlegt={v.PropsBroken} gerammt={combat.TotalRamHits} " +
                         $"haken-wurf={hookOk} erledigt={combat.Resources.Kills} level={combat.Resources.Level} hp={combat.Resources.Hp:0} gegner={combat.Enemies.Count} " +
                         $"karten={cardsOk} kartenwahl={_draftOpened} teamgeist={_teamSpiritOk} handgranate={_grenadeOk} lieferstopp-tausch={_stopSwapOk} " +
-                        $"texte-de-en={textOk} timer={timerOk} endstatistik={reportOk} chefin={chefOk} boss={_bossOk} flammenwaffel={_flameOk} kunden={_ordersOk} sfx={sfxOk} strand={_beachOk} rammanteil={combat.Report.RamShare:P0}";
+                        $"texte-de-en={textOk} timer={timerOk} endstatistik={reportOk} chefin={chefOk} boss={_bossOk} flammenwaffel={_flameOk} kunden={_ordersOk} sfx={sfxOk} strand={_beachOk} gegnertypen={_varietyOk} rammanteil={combat.Report.RamShare:P0}";
         if (ok) GD.Print($"SMOKE-TEST OK: {t} Physik-Frames. {report}");
         else GD.PrintErr($"SMOKE-TEST FEHLER: {report}");
         Main.GetTree().Quit(ok ? 0 : 1);

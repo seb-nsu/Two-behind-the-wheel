@@ -3,6 +3,8 @@
 **Quelle:** `docs/review/REVIEW-2026-12.md` · **Gegenstück:** `docs/review/ARBEITSPAKETE-SEBASTIAN.md` (Pakete `S-xx`)
 **Stand:** 5. Dezember 2026 · **Status:** im Repo seit 04.12.2026, am 05.12.2026 ohne Festtermine nach Abhängigkeiten neu geordnet
 
+**Abends am 05.12.2026:** C-22 und C-08 erledigt (C-08 auf Sebastians Wunsch vorgezogen, mit Plants vs. Zombies und Serious Sam als Vorbild; Details GDD 10.1). Nächste Claude-Pakete ohne Wartezeit gibt es damit keine mehr; C-38 (Greybox Fahrzeug 2 und Biom 2) kann ebenso vorgezogen werden, braucht für das Fahrzeug aber GDD 17.2 Punkt 8.
+
 **Was sich am 05.12.2026 geändert hat:** Das Steam Next Fest ist abgesagt und mit allen Fristen gestrichen (C-29 entfällt). Der Early Access startet ohne festes Datum, wenn Sebastian das Spiel für fertig hält; Messlatte ist die EA-Reife-Liste im Umsetzungsplan (Abnahme M5). Die Pakete stehen deshalb in Stufen nach Abhängigkeiten statt nach Terminen. C-06 ist vollständig erledigt (Testskripte ausgelagert), C-20 erledigt, C-19 bis auf die Textur. Neu ist C-38 (Fahrzeug 2 und Biom 2 als Greybox, vorgezogen aus Phase 5).
 
 Hier steht alles, was Claude erledigen kann: Code, Tests, CI, Doku, Recherche, Auswertung. „Cloud“ heißt: geht in einer Cloud-Sitzung mit dem Repo. „PC“ heißt: braucht Sebastians Rechner (Spiele-Basis außerhalb des Repos, MCP-Werkzeuge, Godot-Fenster, ACE-Step).
@@ -16,9 +18,9 @@ Hier steht alles, was Claude erledigen kann: Code, Tests, CI, Doku, Recherche, A
 
 | Stufe | Startet, wenn | Claude-Pakete | Führt zu |
 | :--- | :--- | :--- | :--- |
-| **A Jetzt** | – | C-22 KI-Text für Steam | Store-Text und Offenlegung liegen bereit |
+| **A Jetzt** | – | ~~C-22 KI-Text für Steam~~ erledigt 05.12.2026 | Store-Text und Offenlegung liegen bereit |
 | **B Tests** | Sebastian testet (S-03, S-05) | C-27 Auswertung | **M1 Go/No-Go** |
-| **C Nach dem Go** | M1 | C-28 Rammen-Balance, C-08 neue Gegner, C-38 Greybox Fahrzeug 2 und Biom 2, C-16 Snapshot (Messwerte aus S-03), C-21 Umfang (Fragen 5, 8), C-19 Rest (Textur aus S-09) | Clip-Test M2, Vertical Slice |
+| **C Nach dem Go** | M1 | C-28 Rammen-Balance, ~~C-08 neue Gegner~~ (vorgezogen, erledigt 05.12.2026), C-38 Greybox Fahrzeug 2 und Biom 2, C-16 Snapshot (Messwerte aus S-03), C-21 Umfang (Fragen 5, 8), C-19 Rest (Textur aus S-09) | Clip-Test M2, Vertical Slice |
 | **D Partnerkonto** | S-01 | C-25 Upload-Skript und Absturzberichte, eigene App-ID eintragen | Steam-Seite, Tests mit Fremden über Steam, **M3** |
 | **E Vor Demo und EA** | Godot 4.8 erschienen, S-15 | C-24 Godot 4.8 und .NET 10, C-30 Rest | Demo M4, EA-Reife M5 |
 | **Sicherung** | Frage 12 | C-26, C-31 | Sicherung vor weiteren Modellen |
@@ -35,10 +37,8 @@ Innerhalb einer Stufe gilt die Reihenfolge der Tabelle in Abschnitt 2.
 
 | Reihenfolge | Paket | Priorität | Ort | Wartet auf | Stand (05.12.2026) |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| 1 | C-22 KI-Linie durchziehen | hoch | Cloud | – (Ton des Store-Texts bestätigt Sebastian) | offen, kann starten |
 | 2 | C-27 Auswertung Steam-Test und Duo-Tests | hoch | Cloud | S-03, S-05 | offen |
 | 3 | C-28 Rammen-Balance | hoch | Cloud | C-27 | offen |
-| 4 | C-08 Zwei bis drei neue Gegnertypen | hoch | Cloud | Go aus S-05 | offen |
 | 5 | C-38 Fahrzeug 2 und Biom 2 als Greybox | mittel | Cloud | M1, GDD 17.2 Punkt 8 | neu 05.12.2026 |
 | 6 | C-16 Snapshot verkleinern | mittel | Cloud | Messwerte aus S-03 | offen |
 | 7 | C-21 Gekürzten Umfang in GDD und Plan eintragen | hoch | Cloud | Fragen 5, 8 | offen |
@@ -56,6 +56,8 @@ Innerhalb einer Stufe gilt die Reihenfolge der Tabelle in Abschnitt 2.
 | C-01 Doku-Fehler, C-02 zentrale Werkzeug-Dateien, C-03 Fragebogen, C-04 Netz-Messung, C-05 Art-Bible, C-07 Gegner-Archetypen, C-09 Simulation in CI, C-10 InputMap, C-11 Interpolation, C-12 Bibliotheken entfernt, C-13 Kleinigkeiten, C-14 Steam-Härtung, C-15 Wiederverbinden, C-17 Windows-Lauf, C-18 LFS-Regel, C-23 Recherche | 04.12.2026 (PR 11) |
 | C-06 `Main` aufteilen: Hauptmenü, Neustart ohne Szenen-Neuladen, Testskripte ausgelagert | 05.12.2026 (PR 16, 17 und dieser PR) |
 | C-20 ACE-Step eingerichtet, drei Proben, von Sebastian für gut befunden | 05.12.2026 |
+| C-22 KI-Linie „offen“: GDD, Plan, Musikliste angepasst, Texte für Steam-Formular und Store-Seite DE/EN in `docs/KI-OFFENLEGUNG.md` (Sebastian hat Ton A gewählt) | 05.12.2026 |
+| C-08 Sieben neue Gegnertypen statt zwei bis drei (Eimer-Zwerg, Möwe, Böller-Zwerg, Strandkrabbe, Maulwurf, Spucker, Rettungsschwimmer), vorgezogen ohne Duo-Go, dazu Blockbench-Modelle (Plan 3.5) | 05.12.2026 |
 | C-32 bis C-34 (Bot-Test), C-35 bis C-37 (Codex-Prüfung) | 05.12.2026 (PR 13, 14) |
 | ~~C-29 Entscheidungsvorlage Next Fest~~ | gestrichen 05.12.2026 (kein Next Fest) |
 
@@ -65,7 +67,8 @@ Innerhalb einer Stufe gilt die Reihenfolge der Tabelle in Abschnitt 2.
 
 ### Stufe A: Jetzt, ohne Wartezeit
 
-#### C-22 KI-Linie durchziehen · hoch · Cloud
+#### C-22 KI-Linie durchziehen · hoch · Cloud · erledigt 05.12.2026
+**Erledigt:** Linie „offen“ in GDD 15.5, 16.4, 17.2, Plan 3.4, 3.20 und Musikliste; Texte für Formular und Store-Seite in `docs/KI-OFFENLEGUNG.md`. Sebastian hat am 05.12. Ton A gewählt; Feinschliff des Wortlauts vor der Store-Seite.
 Review 7.3, 17.2 Punkt 3. Kann starten: Musik mit ACE-Step und ihre Offenlegung sind seit 04.12. entschieden, ein KI-Hinweis auf Steam ist damit ohnehin nötig. Den Ton des Store-Texts bestätigt Sebastian (Rest von Frage 3).
 - GDD 16.4 (Zeilen 601, 602) und Plan (Zeilen 194, 381) an die gewählte Linie anpassen.
 - `docs/MUSIKLISTE.md` Zeile 49: riskante Formulierung „Grafik, Code-Design und Texte sind von Menschen gemacht“ ersetzen.
@@ -88,7 +91,8 @@ Review 4.3, 4.5. Wartet auf C-27.
 - Optionen vorbereiten und per Simulation vergleichen: Ramm-Schaden begrenzen oder voller Schaden nur bei vom Schützen eingefrorenem Ziel. Umsetzen erst nach Sebastians Wahl.
 - Ergänzung aus der Codex-Prüfung (K2): dem schwächeren Sitz eine früh erreichbare, sichtbare Erfolgshandlung geben; Auswertung getrennt nach Sitzverteilung erfahren/neu.
 
-#### C-08 Zwei bis drei neue Gegnertypen · hoch · Cloud
+#### C-08 Zwei bis drei neue Gegnertypen · hoch · Cloud · erledigt 05.12.2026
+**Erledigt:** sieben Typen statt zwei bis drei (GDD 10.1), Spawnplan mit Obergrenze und Pause, Bot-Simulation kennt sie, Blockbench-Modelle für alle Gegner (Plan 3.5), Hinweis beim ersten Auftritt, Smoke-Test und Gegner-Galerie. Bot-Simulation: Runde „Beide spielen gut“ endet im Mittel nach 4,2 statt 5,1 Minuten, der Anteil des Schützen an den Kills steigt. Feinschliff der Balance nach den Duo-Tests.
 Review 4.3, 4.5, Top 10 Nr. 9. Wartet auf C-07 und das Go aus S-05.
 - Ein Typ fordert den Fahrer (blockiert, weicht aus), einer den Schützen (fliegt, greift aus der Distanz an), optional einer für beide.
 - Greybox-Darstellung, bis Sebastian Modelle liefert (S-10).

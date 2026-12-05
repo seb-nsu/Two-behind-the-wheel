@@ -36,3 +36,4 @@ desktop.ini
 # Logs der Headless-Spieltests (tools/spieltests.sh)
 spieltest-logs/
 export-logs/
+__pycache__/

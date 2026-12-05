@@ -182,12 +182,12 @@ Am 04.12.2026 in die nächste Phase übernommen (Entscheidung Sebastian), am 05.
 | :--- | :--- | :--- | :--- |
 | **A Jetzt, ohne Wartezeit** | S-00 restliche Fragen, S-01 Partnerkonto und Formalien, S-04 Testpersonen, S-07 Konkurrenz, S-09 Eiswagen-Textur mit Stoppuhr | C-22 KI-Text für Steam (Musik-Offenlegung steht), bei Bedarf Greybox-Vorarbeit für Fahrzeug 2 | Formalien laufen, Tests sind vorbereitet |
 | **B Tests** | S-03 Steam-Test (nach S-04), S-05 fünf Duos (nach S-04), S-06 wöchentlich anspielen | C-27 Auswertung | **M1 Go/No-Go** |
-| **C Nach dem Go** | S-14 Clip-Test (nach S-09), S-10 Modelle (nach der Zeitmessung aus S-09), S-12 Funksprüche | C-28 Rammen-Balance, C-08 neue Gegner, C-16 Snapshot (nach S-03), C-21 Umfang eintragen (nach Fragen 5 und 8), Greybox Fahrzeug 2 und Biom 2 | M2, Vertical Slice |
+| **C Nach dem Go** | S-14 Clip-Test (nach S-09), S-10 Modelle (nach der Zeitmessung aus S-09), S-12 Funksprüche | C-28 Rammen-Balance, C-16 Snapshot (nach S-03), C-21 Umfang eintragen (nach Fragen 5 und 8), Greybox Fahrzeug 2 und Biom 2 | M2, Vertical Slice |
 | **D Mit dem Partnerkonto** | S-02 Friend's Pass bei Valve, S-13 Steam-Seite, S-16 Erfolgsziel | C-25 Upload-Skript und Absturzberichte, eigene App-ID in die Konfiguration (C-14 hat das vorbereitet) | Steam-Seite „Demnächst“, **M3** |
 | **E Vor Demo und EA** | S-15 Steam-Deck-Messung | C-24 Godot 4.8 (sobald vollständig erschienen), C-30 Rest (Benchmark-Schwelle, Mobile-Renderer, nach S-15) | M4, EA-Reife |
 | **Ohne feste Stufe** | Frage 12 (Sicherung) | C-26 Sicherung der Spiele-Basis, C-31 alte Ordner (beide nach Frage 12) | Sicherung vor weiteren Modellen |
 
-**Erledigt bis 05.12.2026:** C-01 bis C-07, C-09 bis C-15, C-17, C-18, C-20, C-23, C-32 bis C-37, Teile von C-19 (Eiswagen-Blockout im Spiel, gefällt Sebastian als Grafik) und C-30 (Testabdeckung in der CI). C-06 ist seit 05.12. vollständig: Hauptmenü, Neustart über `Game.tscn` ohne Szenen-Neuladen und ausgelagerte Testskripte (`game/src/Testing/`, `tools/spieltests.sh`). Bei Sebastian: S-08 (Palette mit 32 Farben bestätigt), S-11 (Musikrichtung mit ACE-Step gut), S-17 (Freigaben), Solo-Entscheidung ([SOLO-PRUEFUNG.md](SOLO-PRUEFUNG.md)). Herkunft: [Bot-Test-Bericht](review/BOT-TEST.md) und [Codex-Prüfung](review/CODEX-REVIEW-PRUEFUNG.md).
+**Erledigt bis 05.12.2026:** C-01 bis C-08, C-09 bis C-15, C-22, C-17, C-18, C-20, C-23, C-32 bis C-37, Teile von C-19 (Eiswagen-Blockout im Spiel, gefällt Sebastian als Grafik) und C-30 (Testabdeckung in der CI). C-06 ist seit 05.12. vollständig: Hauptmenü, Neustart über `Game.tscn` ohne Szenen-Neuladen und ausgelagerte Testskripte (`game/src/Testing/`, `tools/spieltests.sh`). Bei Sebastian: S-08 (Palette mit 32 Farben bestätigt), S-11 (Musikrichtung mit ACE-Step gut), S-17 (Freigaben), Solo-Entscheidung ([SOLO-PRUEFUNG.md](SOLO-PRUEFUNG.md)). Herkunft: [Bot-Test-Bericht](review/BOT-TEST.md) und [Codex-Prüfung](review/CODEX-REVIEW-PRUEFUNG.md).
 
 **Gestrichen am 05.12.2026** (kein Next Fest): C-29 Entscheidungsvorlage Juni oder Oktober, S-18 Entscheidungstag 25.04.2027.
 
@@ -221,8 +221,8 @@ Am 04.12.2026 in die nächste Phase übernommen (Entscheidung Sebastian), am 05.
 | 3.1 | PS1-Render-Pipeline: 960 × 540 intern, Nearest-Upscaling, Vertex-Snapping, Affine-Texturen, Dither-Transparenz | **C** | – | erledigt 04.12.2026 |
 | 3.2 | **32-Farben-Master-Palette festlegen** | **S** | Aseprite | erledigt 04.12.2026 (`docs/art/two-palette-32.*`) |
 | 3.3 | Fahrzeug-Blockouts Eiswagen und Rasenmäher-Traktor in Blockbench, gruppiert (`chassis`, `wheel_fl`, `turret_mount`), Export `.glb` | **C + E** | Blockbench mit MCP-Plugin auf Sebastians Rechner, Remote-Control-Sitzung | Eiswagen erledigt 05.12.2026 (Gruppen `karosserie`, `raeder`, `tuete`; im Spiel, Ablauf in [WERKZEUGE.md](WERKZEUGE.md)); Rasenmäher-Traktor offen |
-| 3.4 | **Feinschliff jedes Modells von Hand** (Pflicht für Steam ohne KI-Hinweis) | **S** | Blockbench, ca. 0,5–1 Tag pro Fahrzeug, 0,5 Tag pro Gegner | Woche 2–5 |
-| 3.5 | Gegner-Blockouts: Möwe, Strandkrabbe, Gartenzwerg, Quallen-Pfütze, Sonnencreme-Spucker, Klammer-Kraken | **C + E** | wie 3.3 | Woche 2–3 |
+| 3.4 | **Feinschliff jedes Modells von Hand** (Pflicht aus Stilgründen; der KI-Hinweis kommt wegen der Musik ohnehin, [KI-OFFENLEGUNG.md](KI-OFFENLEGUNG.md)) | **S** | Blockbench, ca. 0,5–1 Tag pro Fahrzeug, 0,5 Tag pro Gegner | Woche 2–5 |
+| 3.5 | Gegner-Blockouts: Möwe, Strandkrabbe, Gartenzwerg, Quallen-Pfütze, Sonnencreme-Spucker, Klammer-Kraken | **C + E** | wie 3.3 | 05.12.2026 erledigt für Zwerg, Böller-Zwerg, Möwe, Strandkrabbe, Spucker, Rettungsschwimmer, Maulwurf und Erdhügel (`tools/blockbench/gegner_blockouts.py`, Quellen in `art/blockbench/`, im Spiel per MultiMesh); Quallen-Pfütze und Klammer-Kraken offen |
 | 3.6 | **Texturen 64 × 64 / 128 × 128, Effekt-Loops, UI-Pixel-Art** | **S** (Pixel-Art) + **C** (Batch-Export, Atlas, Import) | Aseprite + CLI | Woche 2–5 |
 | 3.7 | Prozedurale Animation: Federphysik für Body Roll, Hoppel-Shader, Squash & Stretch | **C** | – | erledigt 03./04.12.2026 |
 | 3.8 | Strandpromenade: Arena 350 × 350 m, Sonnenschirme, Sonnencreme-Fässer, Sandburgen | **C** (Layout, Logik) + **S** (Abnahme Lesbarkeit) | – | Layout und Logik erledigt 04.12.2026; Abnahme der Lesbarkeit offen |
@@ -242,7 +242,7 @@ Am 04.12.2026 in die nächste Phase übernommen (Entscheidung Sebastian), am 05.
 | # | Aufgabe | Wer | Was genau wird benötigt | Ab wann |
 | :--- | :--- | :--- | :--- | :--- |
 | 3.19 | **App-ID anlegen** (Hauptspiel) | **S + E** | freigeschaltetes Partnerkonto (1.20), 100 $ App-Credit | sobald das Partnerkonto freigeschaltet ist (1.20, S-01) |
-| 3.20 | **Steam-KI-Regeln prüfen** und Offenlegungs-Fragebogen ausfüllen (offener Punkt 17.2/3) | **S** (Entscheidung, Fragebogen) + **C** (Zusammenfassung der aktuellen Regeln aus der Steamworks-Doku) | Zugriff auf Steamworks-Dokumentation | Woche 1–2 |
+| 3.20 | **Steam-KI-Regeln prüfen** und Offenlegungs-Fragebogen ausfüllen (offener Punkt 17.2/3) | **S** (Ton bestätigen, Fragebogen absenden) + **C** (Regeln und Texte) | Zugriff auf Steamworks-Dokumentation | Texte und Regel-Zusammenfassung erledigt 05.12.2026 ([KI-OFFENLEGUNG.md](KI-OFFENLEGUNG.md), C-22); Absenden mit S-13 |
 | 3.21 | Store-Texte DE/EN (Kurz- und Langbeschreibung, Tags inkl. „Bullet Heaven“, Koop-Kennzeichnung) | **C** (Entwurf) + **S** (final) | – | Woche 3 |
 | 3.22 | Capsule-Grafiken (Header, Small, Main, Vertical, Library Hero, Logo) in den von Steam verlangten Formaten | **S** oder **E** | Grafik-Programm oder Capsule-Künstler (bezahlt); Claude liefert Maßtabelle und Prüfskript für Formate (**C**) | Woche 3–5 |
 | 3.23 | Screenshots (mind. 5) und Trailer (30–60 s, Hook in den ersten Sekunden) | **S** (Aufnahme, Schnitt) + **C** (Kamerafahrten/Debug-Modus für schöne Aufnahmen, Drehbuch) | OBS, Schnittprogramm | Woche 4–6 |
@@ -421,7 +421,7 @@ Kompakt, damit nichts zwischen den Phasen verloren geht.
 
 **Handarbeit, die nicht an Claude geht**
 
-- Feinschliff jedes 3D-Modells (Voraussetzung für eine Steam-Seite ohne KI-Hinweis).
+- Feinschliff jedes 3D-Modells (aus Stilgründen; der KI-Hinweis kommt wegen der Musik ohnehin).
 - 32-Farben-Palette, Pixel-Art, finale Texte, Musik-Auswahl.
 - Clips, Trailer, Screenshots aufnehmen und schneiden.
 - Alles in Steamworks: App-IDs, Store-Seite, Preise, Fragebögen, Einreichungen, Start.
@@ -437,7 +437,7 @@ Aus GDD Kapitel 17.2, jeweils mit dem spätesten sinnvollen Zeitpunkt. Seit 05.1
 | :--- | :--- | :--- | :--- | :--- |
 | 1 | Konkurrenz anspielen (RIGMAROLE, Co-Drive Chaos) | vor M1 (Go/No-Go) | Ergebnis fließt in den Clip-Test und die Store-Texte | Vergleichsraster als Notizvorlage |
 | 2 | Setting-Test mit Standbildern ja/nein | Anfang Phase 2 | Test läuft nur im Clip-Test | Greybox-Standbilder |
-| 3 | Steam-KI-Regeln: Reicht „KI-Blockout, Feinschliff von Hand“ ohne Hinweis? | Phase 3 Woche 2 | vor Einreichung der Store-Seite | Zusammenfassung der aktuellen Regeln |
+| 3 | KI-Linie: Linie „offen“ und Store-Absatz Ton A (05.12.2026), Wortlaut wird noch feingeschliffen | vor Einreichung der Store-Seite | Text geht mit der Store-Seite raus | erledigt: [KI-OFFENLEGUNG.md](KI-OFFENLEGUNG.md) |
 | 4 | Chefin: selbst einsprechen oder Sprecherin | Phase 3 Woche 1 | Aufnahmen für Vertical Slice in Woche 4 | Skript mit allen Funksprüchen, Länge in Minuten |
 | 5 | Eigenveröffentlichung oder Publisher | Ende Phase 3 | Pitch mit Vertical Slice am stärksten; ein Publisher müsste vor Demo und EA-Start an Bord sein | Pitch-Deck, Kennzahlen |
 | 6 | Abschlussboss im EA (eigener Boss pro Biom oder Varianten) | Phase 5 Woche 1 | bestimmt den Aufwand der EA-Inhaltsphase | Aufwandsschätzung beider Varianten |
@@ -491,6 +491,6 @@ Neue Entscheidungen werden in GDD 17.1 eingetragen und dieser Plan angepasst.
 | Ohne Fest fehlt der Sichtbarkeits-Schub | weniger Wunschlisten vor dem Start | Steam-Seite früh live schalten, Demo-Start und Clips selbst bewerben (4.12, Phase 2), Steam-Themen-Festivals bei Bedarf einzeln prüfen |
 | Handarbeit an Modellen ist der Engpass (eine Person) | Vertical Slice und EA verzögern sich | Modellliste früh festlegen, Gegner-Varianten über Farbe und Skalierung, Feinschliff in festen Blöcken pro Woche |
 | Godot .NET im Container nicht lauffähig | Claude kann nicht selbst testen | Phase 0 klärt das zuerst; Rückfall: CI-Builds in GitHub Actions |
-| Steam-KI-Regeln ändern sich | KI-Hinweis nötig | Regeln vor jeder Store-Änderung neu prüfen; Herkunft der Assets im Repo dokumentieren |
+| Steam-KI-Regeln ändern sich | Offenlegungstext passt nicht mehr | Regeln vor jeder Store-Änderung neu prüfen ([KI-OFFENLEGUNG.md](KI-OFFENLEGUNG.md) Abschnitt 2); Herkunft der Assets in [ASSETS.md](ASSETS.md) |
 | Übersetzungen kommen zu spät | EA-Start ohne alle Sprachen | Beauftragung in Phase 5 Woche 2; notfalls Start mit DE/EN und Nachlieferung |
 | Go/No-Go fällt negativ aus | Plan ab dieser Phase hinfällig | bewusst eingeplant: Nachbessern max. 2 Wochen, dann neu entscheiden |

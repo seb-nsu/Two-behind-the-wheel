@@ -31,6 +31,7 @@ public partial class HookSystem : Node3D
     private bool _held;
     private HeldKind _heldKind;
     private bool _heldElite;
+    private EnemyArchetype _heldType;
     private Vector3 _heldPos;
     private Node3D? _heldVisual;
     private Node3D? _anchor;
@@ -40,6 +41,7 @@ public partial class HookSystem : Node3D
     private Node3D? _flying;
     private HeldKind _flyingKind;
     private bool _flyingElite;
+    private EnemyArchetype _flyingType;
     private Vector3 _flyVel;
     private float _flyTime;
 
@@ -148,7 +150,7 @@ public partial class HookSystem : Node3D
                 _heldKind = HeldKind.Barrel;
                 _heldVisual = MakeBarrelVisual();
                 break;
-            case HookTargetKind.Enemy when _combat.Enemies[enemyIndex].Boss:
+            case HookTargetKind.Enemy when _combat.Enemies[enemyIndex].Boss || _combat.Enemies[enemyIndex].Has(EnemyTraits.FrontArmor):
                 // Boss ist zu schwer: der Haken dreht die Krabbe auf den Rücken (GDD 10.3).
                 if (_combat.FlipBoss(enemyIndex)) Message?.Invoke(Loc.T("BOSS_FLIPPED"));
                 _hook.Cancel();
@@ -158,6 +160,7 @@ public partial class HookSystem : Node3D
                 _heldPos = new Vector3(e.Pos.X, 0.8f, e.Pos.Y);
                 _heldKind = HeldKind.Enemy;
                 _heldElite = e.Elite;
+                _heldType = e.Type;
                 _heldVisual = MakeEnemyVisual(e.Elite);
                 // Tank anzapfen (GDD 6/8.1): unter 15 % gibt ein gepackter Elite-Gegner +15 %.
                 if (e.Elite && _combat.Resources.IsLowFuel)
@@ -220,6 +223,7 @@ public partial class HookSystem : Node3D
         _flying = _heldVisual;
         _flyingKind = _heldKind;
         _flyingElite = _heldElite;
+        _flyingType = _heldType; // ein geschleuderter Böller-Zwerg explodiert am Ziel
         _flyVel = dir.Normalized() * ThrowSpeed + Vector3.Up * 4f + (_vehicle.Velocity with { Y = 0 }) * 0.5f;
         _flyTime = 0f;
         _heldVisual = null;
@@ -271,7 +275,7 @@ public partial class HookSystem : Node3D
             // Abrissbirne: der geschleuderte Gegner schadet seiner Umgebung und stirbt selbst.
             float er = 2.8f * BlastScale;
             _combat.Explode(new CVec2(p.X, p.Z), er, 25f, 12f, DamageSource.Hook);
-            _combat.OnEnemyDied(new EnemyDeath(new CVec2(p.X, p.Z), _flyingElite, DamageSource.Hook));
+            _combat.OnEnemyDied(new EnemyDeath(new CVec2(p.X, p.Z), _flyingElite, DamageSource.Hook, Type: _flyingType));
             Exploded?.Invoke(p, er);
         }
         _combat.FlushDeaths();

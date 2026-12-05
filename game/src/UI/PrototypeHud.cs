@@ -17,8 +17,25 @@ public partial class PrototypeHud : CanvasLayer
     private double _radioTime;
     private double _bannerTime;
 
+    // Sonnencreme auf der Scheibe (C-08): Flecken über der Bildmitte, blendet den Schützen.
+    private readonly System.Collections.Generic.List<Panel> _cream = new();
+    private static readonly (float X, float Y, float R)[] CreamBlobs =
+    {
+        (300, 170, 70), (430, 230, 95), (560, 160, 60), (620, 290, 80), (360, 320, 55), (500, 360, 65),
+    };
+
     public override void _Ready()
     {
+        // Zuerst anlegen, damit die Texte darüber lesbar bleiben.
+        foreach (var (x, y, r) in CreamBlobs)
+        {
+            var style = new StyleBoxFlat { BgColor = new Color(1f, 0.96f, 0.82f) };
+            style.SetCornerRadiusAll((int)r);
+            var blob = new Panel { Position = new Vector2(x - r, y - r), Size = new Vector2(r * 2f, r * 2f), Visible = false, MouseFilter = Control.MouseFilterEnum.Ignore };
+            blob.AddThemeStyleboxOverride("panel", style);
+            AddChild(blob);
+            _cream.Add(blob);
+        }
         _status = MakeLabel(new Vector2(8, 6), 13);
         _help = MakeLabel(new Vector2(8, 482), 10);
         _banner = MakeLabel(new Vector2(0, 130), 22);
@@ -64,6 +81,18 @@ public partial class PrototypeHud : CanvasLayer
     public string RadioText => _radioTime > 0 ? _radio.Text : "";
 
     public void SetOrder(string text) => _order.Text = text;
+
+    /// <summary>Creme-Flecken, 0 = weg, 1 = frisch getroffen. Sie verblassen mit der Restzeit.</summary>
+    public void SetCreamSplat(float amount)
+    {
+        for (int k = 0; k < _cream.Count; k++)
+        {
+            // Die Flecken laufen nacheinander ab, die großen zuletzt.
+            float a = Mathf.Clamp(amount * 1.4f - k * 0.08f, 0f, 0.92f);
+            _cream[k].Visible = a > 0.01f;
+            _cream[k].Modulate = new Color(1f, 1f, 1f, a);
+        }
+    }
 
     private Label MakeLabel(Vector2 pos, int fontSize)
     {
