@@ -12,7 +12,10 @@ public partial class Ps1Look : CanvasLayer
 {
     private ColorRect _rect = null!;
 
-    public bool Enabled { get; private set; } = true;
+    // Statisch, damit die Wahl aus Menü oder F5 einen Neustart per Szenen-Neuladen übersteht.
+    private static bool s_enabled = true;
+
+    public bool Enabled => s_enabled;
 
     public override void _Ready()
     {
@@ -30,7 +33,7 @@ public partial class Ps1Look : CanvasLayer
 
     public void Toggle()
     {
-        Enabled = !Enabled;
+        s_enabled = !s_enabled;
         Apply();
     }
 

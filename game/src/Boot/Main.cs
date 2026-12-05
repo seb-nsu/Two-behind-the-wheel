@@ -87,6 +87,8 @@ public partial class Main : Node3D
     private static bool s_soloForced;
     private bool _solo;
     private static bool s_devicesSwapped;
+    // Statisch wie Solo und Geräte: Die Sprache aus Menü oder F8 übersteht den Neustart.
+    private static string? s_language;
     private uint _tick;
     private float _timeScale = 1f;
 
@@ -101,7 +103,8 @@ public partial class Main : Node3D
         _smokeTest = args.Contains("--smoke-test");
         _benchmark = args.Contains("--benchmark");
         string? lang = args.FirstOrDefault(a => a.StartsWith("--lang="))?.Substring("--lang=".Length);
-        Loc.Init(lang ?? (_smokeTest || _benchmark ? "de" : null));
+        Loc.Init(lang ?? s_language ?? (_smokeTest || _benchmark ? "de" : null));
+        s_language = Loc.IsGerman ? "de" : "en";
         NetSession.Boot();
         _mode = NetSession.Mode;
 
@@ -201,6 +204,7 @@ public partial class Main : Node3D
             _devices[0] = InputDevice.Pad(0);
             _devices[1] = InputDevice.Pad(1);
         }
+        if (args.Contains("--menue-test")) _menuScript = new MenuScript(this);
         if (args.Contains("--hof-test"))
         {
             _hofScript = new HofScript(this);
@@ -220,7 +224,9 @@ public partial class Main : Node3D
         _hofView.Init(_director.Hof);
         AddChild(_hofView);
         bool skipHof = _smoke != null || _bench != null || _netSmoke != null || _hofScript != null || _endScript != null || _padScript != null || args.Contains("--ohne-hof");
-        if (_mode != SessionMode.Guest && !skipHof) StartHof();
+        bool showMenu = _mode == SessionMode.Local && !skipHof && !s_menuDone && NetSession.Transport == null;
+        if (showMenu) OpenMenu();
+        else if (_mode != SessionMode.Guest && !skipHof) StartHof();
 
         if (NetSession.PendingBanner is { } banner)
         {
@@ -336,6 +342,7 @@ public partial class Main : Node3D
     {
         LocalInputReader.Reset();
         AssignDevices();
+        if (InMenu) { _menu!.Refresh(); return; }
         string head = connected ? $"Gamepad {device + 1} verbunden" : $"Gamepad {device + 1} getrennt";
         if (_mode == SessionMode.Local && !_endAnnounced)
         {
@@ -381,7 +388,9 @@ public partial class Main : Node3D
         // Pad-Tasten nur von zugeordneten Geräten (Codex-Prüfung T2): ein drittes Pad auf dem Tisch pausiert nichts.
         if (e is InputEventJoypadButton jb && !IsAssignedPad(jb.Device)) return;
         bool test = InputActions.TestKeys;
-        if (InputActions.Pressed(e, InputActions.Pause)) TogglePause();
+        if (InMenu) return; // Das Menü bedient sich über die UI-Aktionen selbst.
+        if (InputActions.Pressed(e, InputActions.ToMenu) && _paused && _mode == SessionMode.Local) BackToMenu();
+        else if (InputActions.Pressed(e, InputActions.Pause)) TogglePause();
         else if (InputActions.Pressed(e, InputActions.Restart)) RequestRestart();
         else if (InputActions.Pressed(e, InputActions.SkipHof) && _mode != SessionMode.Guest) SkipHof();
         else if (InputActions.Pressed(e, InputActions.ToggleSolo) && _mode == SessionMode.Local)
@@ -398,15 +407,16 @@ public partial class Main : Node3D
         else if (InputActions.Pressed(e, InputActions.ToggleLanguage))
         {
             Loc.Toggle();
+            s_language = Loc.IsGerman ? "de" : "en";
             _hud.RefreshHelp();
             _hud.Flash(Loc.T("LANGUAGE"));
         }
         else if (InputActions.Pressed(e, InputActions.HostSteam) && _mode == SessionMode.Local)
-            _hud.Flash(NetSession.HostSteam() is { } err ? Loc.F("NET_STEAM_OFF", err) : Loc.F("NET_WAITING", "Steam"), 4.0);
+            _hud.Flash(HostSteamMessage(), 4.0);
         else if (InputActions.Pressed(e, InputActions.HostLan) && _mode == SessionMode.Local)
-            _hud.Flash(NetSession.HostEnet() ?? Loc.F("NET_WAITING", $"LAN, Port {EnetTransport.DefaultPort}"), 4.0);
+            _hud.Flash(HostLanMessage(), 4.0);
         else if (InputActions.Pressed(e, InputActions.JoinLan) && _mode == SessionMode.Local)
-            _hud.Flash(NetSession.JoinEnet(JoinAddress()) ?? Loc.F("NET_CONNECTING", JoinAddress()), 4.0);
+            _hud.Flash(JoinLanMessage(), 4.0);
         else if (InputActions.Pressed(e, InputActions.LeaveSession) && NetSession.Transport != null)
         {
             NetSession.Close(silent: false);
@@ -534,6 +544,9 @@ public partial class Main : Node3D
             GetTree().ReloadCurrentScene();
             return;
         }
+        _menuScript?.Frame();
+        if (!IsInsideTree()) return; // Der Menü-Test hat eben neu gestartet.
+        if (InMenu) return; // Simulation steht, solange das Hauptmenü offen ist.
         _netSmoke?.Lobby(_tick);
         if (_mode == SessionMode.Host && !HostReceive()) return;
 

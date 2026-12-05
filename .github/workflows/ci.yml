@@ -130,6 +130,11 @@ jobs:
           timeout 120 "$GODOT" --headless --path game -- --ende-test --ende-wrack 2>&1 | tee ende-wrack.log
           grep -q "ENDE-TEST OK" ende-wrack.log
 
+      - name: Menü-Test (Hauptmenü per UI-Aktionen, Sprache, Spielen, Neustart ohne Menü)
+        run: |
+          timeout 120 "$GODOT" --headless --path game -- --menue-test 2>&1 | tee menue.log
+          grep -q "MENUE-TEST OK" menue.log
+
       - name: Gamepad-Test (zwei virtuelle Gamepads, Abstecken und Anstecken)
         run: |
           timeout 120 "$GODOT" --headless --path game -- --gamepad-test 2>&1 | tee gamepad.log

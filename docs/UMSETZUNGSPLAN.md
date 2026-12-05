@@ -185,7 +185,7 @@ Am 04.12.2026 in die nächste Phase übernommen (Entscheidung Sebastian). Detail
 
 | Paket | Inhalt | Wartet auf | Bis |
 | :--- | :--- | :--- | :--- |
-| C-06 (Rest) | Kleines Hauptmenü, Neustart ohne Szenen-Neuladen, Testskripte auslagern (der EXE-Smoke-Test in der CI braucht sie weiter) | – | vor der Demo |
+| C-06 (Rest) | Hauptmenü erledigt 05.12.2026 (`Main.Menu.cs`, Test `--menue-test` in der CI). Offen: Neustart ohne Szenen-Neuladen (heute bleiben Solo, Geräte, Sprache und Retro-Look über statische Felder erhalten), Testskripte auslagern (der EXE-Smoke-Test in der CI braucht sie weiter) | – | vor der Demo |
 | C-08 | Zwei bis drei neue Gegnertypen (Archetypen-Tabelle aus C-07 steht) | Duo-Tests S-05 | nach Go/No-Go |
 | C-16 | Snapshot verkleinern (heute ca. 2,7 KB bei 300 Gegnern, also fragmentiert) | Messwerte aus dem Steam-Test S-03 | 31.03.2027 |
 | C-19 | Asset-Kette: Eiswagen per Blockbench-MCP ins Spiel | Blockbench offen auf Sebastians PC | Clip-Test |
@@ -205,7 +205,7 @@ Am 04.12.2026 in die nächste Phase übernommen (Entscheidung Sebastian). Detail
 | C-32 | Endbildschirm verschwand nach Rundenende oder Wrack, das Spiel wirkte eingefroren. Ursache: spätere Banner (F7, Level, Bestellung, Final-Sprint) überschrieben den Endtext, nach ihrer Zeit war das Banner leer. Behoben (Endtext bleibt stehen, F7 nach dem Ende gesperrt), neuer Headless-Test `--ende-test` und `--ende-test --ende-wrack` in der CI | erledigt 05.12.2026 |
 | C-33 | gdUnit-Testlauf auf dem PC brach mit „Connection timeout“ ab. Ursache: `GODOT_BIN` zeigte systemweit auf die Godot-Fassung ohne C#. `tools\test.ps1` nimmt dann die .NET-Fassung laut `.godot-version` und räumt den Adapter-Ordner `gdunit4_testadapter_v5` nach dem Lauf weg | erledigt 05.12.2026 |
 | C-34 | Gamepad ohne Gerät prüfbar: virtuelle Gamepads (`VirtualPads`) hinter `LocalInputReader`, Headless-Test `--gamepad-test` (Gas, Schuss, Tausch, Pause, Abstecken und Anstecken) in der CI | erledigt 05.12.2026 |
-| C-06 (Rest) | Menüs und Optionen ließen sich nicht testen, weil es keine Menüszene gibt. Bleibt Teil von C-06 (oben); sobald das Hauptmenü steht, bekommt es einen eigenen Headless-Test | vor der Demo |
+| C-06 (Rest) | Menüs und Optionen ließen sich nicht testen, weil es keine Menüszene gibt. Hauptmenü steht, Headless-Test `--menue-test` prüft Fokus, Sprache, Spielen und Neustart | erledigt 05.12.2026 |
 
 **Aus der Codex-Prüfung 05.12.2026** ([Bericht](review/CODEX-REVIEW-PRUEFUNG.md))
 
