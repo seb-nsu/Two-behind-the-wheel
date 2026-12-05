@@ -19,7 +19,7 @@ dotnet test tests/ZweiAmSteuer.Core.Tests
 dotnet build game/ZweiAmSteuer.sln -warnaserror
 ```
 ```powershell
-powershell -ExecutionPolicy Bypass -File tools\test.ps1
+powershell -ExecutionPolicy Bypass -File tools\test.ps1            # Core + Godot; "komplett" auch die Spieltests
 ```
 
 Headless-Spieltests (Godot laut `.godot-version`, unter Windows in `E:\Claude\Spiele-Basis\werkzeuge\godot\`): alle mit `bash tools/spieltests.sh` bzw. `tools\spieltests.ps1` (einzelne per Name, gegen einen Export mit `--exe`), oder direkt `--smoke-test`, `--hof-test`, `--ende-test`, `--gamepad-test`, `--menue-test`, z. B. `godot --headless --path game -- --gamepad-test`. Vorher einmal `--import`. Die Testskripte liegen in `game/src/Testing/` und hängen über `RunScript` an `Main`. Bot-Simulation: `tools/Simulation`, `dotnet run -c Release -- --runs=16`.

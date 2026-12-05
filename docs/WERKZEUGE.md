@@ -77,10 +77,10 @@ public class KoopCameraRigTest
 }
 ```
 
-- Ausführen: `tools/test.sh` bzw. `tools\test.ps1` (beides), mit `core` oder `godot` nur eine Ebene. Godot läuft dabei ohne Fenster (`--headless`, siehe `game/.runsettings`).
-- Godot wird über `GODOT_BIN` gefunden. Auf dem PC sucht `test.ps1` sonst unter `E:\Claude\Spiele-Basis\werkzeuge\godot\<.godot-version>\`. Ein `GODOT_BIN` ohne „mono“ im Dateinamen (normale Godot-Fassung, lädt kein C#, Folge: „Connection timeout“) übergeht `test.ps1` mit Warnung.
+- Ausführen: `tools/test.sh` bzw. `tools\test.ps1` (Core und Godot), mit `core` oder `godot` nur eine Ebene, mit `spiel` nur die Headless-Spieltests, mit `komplett` alles wie in der CI. Godot läuft dabei ohne Fenster (`--headless`, siehe `game/.runsettings`).
+- Godot sucht für alle Testskripte eine Stelle: `tools/godot-finden.ps1` bzw. `tools/godot-finden.sh`. Reihenfolge `GODOT_BIN`, `GODOT` (CI), dann auf dem PC `E:\Claude\Spiele-Basis\werkzeuge\godot\<.godot-version>\` (anderer Ort: `SPIELE_BASIS`), in der Cloud `godot` im PATH. Ein Pfad ohne „mono“ im Dateinamen (normale Godot-Fassung für die GDScript-Projekte, lädt kein C#, Folge: „Connection timeout“) wird mit Warnung übergangen. Die systemweite `GODOT_BIN` auf dem PC darf also auf die normale Fassung zeigen.
 - Die Pakete hängen nur an der Konfiguration **Debug** (`game/Directory.Build.targets`). Beim Export fallen Testcode und Pakete heraus; zusätzlich schließt `export_presets.cfg` `test/*` aus.
-- Der Test-Adapter legt beim Lauf `game/gdunit4_testadapter_v5/` an. Der Ordner ist in `game/.gitignore`; `test.ps1` und die CI löschen ihn nach dem Lauf.
+- Der Test-Adapter legt beim Lauf `game/gdunit4_testadapter_v5/` an. Der Ordner ist in `game/.gitignore`; `test.ps1`, `test.sh` und die CI löschen ihn nach dem Lauf.
 - `gdUnit4.analyzers` ist bewusst nicht dabei: braucht einen neueren C#-Compiler als das .NET-8-SDK.
 - gdUnit4.api 5.0.0 ist offiziell für Godot 4.4 gebaut; mit 4.7.2 hier getestet (3 Tests grün). Adapter 3.2.0 wäre für 4.7 gebaut, braucht aber die Vorabversion 5.1.0-rc der API. Wechseln, sobald 5.1.0 stabil ist.
 

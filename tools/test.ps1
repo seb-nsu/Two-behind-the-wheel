@@ -4,51 +4,32 @@
 #   powershell -ExecutionPolicy Bypass -File tools\test.ps1            # beides
 #   powershell -ExecutionPolicy Bypass -File tools\test.ps1 core       # nur Core-Tests
 #   powershell -ExecutionPolicy Bypass -File tools\test.ps1 godot      # nur Godot-Tests
+#   powershell -ExecutionPolicy Bypass -File tools\test.ps1 spiel      # nur Headless-Spieltests (tools\spieltests.ps1)
+#   powershell -ExecutionPolicy Bypass -File tools\test.ps1 komplett   # alles wie in der CI: Core, Godot, Spieltests
 #
-# Godot wird über die Umgebungsvariable GODOT_BIN gefunden, sonst in der Spiele-Basis:
-#   $env:SPIELE_BASIS (Standard E:\Claude\Spiele-Basis)\werkzeuge\godot\<Inhalt von .godot-version>\
+# Godot findet tools\godot-finden.ps1: GODOT_BIN (nur .NET-Fassung), sonst die Fassung laut .godot-version
+# in der Spiele-Basis ($env:SPIELE_BASIS, Standard E:\Claude\Spiele-Basis).
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
 $what = if ($args.Count -gt 0) { $args[0] } else { 'alle' }
+if ($what -notin @('alle', 'komplett', 'core', 'godot', 'spiel')) {
+    Write-Error "Unbekannte Auswahl: $what (alle, komplett, core, godot, spiel)"
+    exit 1
+}
 
 function Run([string]$exe, [string[]]$arguments) {
     & $exe @arguments
     if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 }
 
-if ($what -eq 'alle' -or $what -eq 'core') {
+if ($what -in @('alle', 'komplett', 'core')) {
     Write-Host '>> Core-Tests'
     Run 'dotnet' @('test', (Join-Path $root 'tests/ZweiAmSteuer.Core.Tests'))
 }
 
-if ($what -eq 'alle' -or $what -eq 'godot') {
-    $godot = $env:GODOT_BIN
-    # Bot-Test 05.12.2026: GODOT_BIN zeigte systemweit auf die normale Godot-Fassung (für die GDScript-Projekte).
-    # Die kann kein C# laden, der Testlauf endete dann mit "Failed to connect: Connection timeout".
-    # Ohne "mono" im Dateinamen gilt GODOT_BIN hier nicht, dann zählt die Fassung laut .godot-version.
-    if ($godot -and -not $IsLinux -and (Split-Path -Leaf $godot) -notmatch 'mono') {
-        Write-Warning "GODOT_BIN ist keine .NET-Fassung ($godot), nehme die Fassung laut .godot-version."
-        $godot = $null
-    }
-    if (-not $godot) {
-        $basis = if ($env:SPIELE_BASIS) { $env:SPIELE_BASIS } else { 'E:\Claude\Spiele-Basis' }
-        $kennung = (Get-Content (Join-Path $root '.godot-version') -Raw).Trim()   # z. B. 4.7.2-stable-mono
-        $version = $kennung.Split('-')[0]
-        $ordner = Join-Path $basis "werkzeuge\godot\$kennung"
-        $candidates = @(
-            (Join-Path $ordner "Godot_v$version-stable_mono_win64_console.exe"),
-            (Join-Path $ordner "Godot_v$version-stable_mono_win64.exe")
-        )
-        $godot = $candidates | Where-Object { Test-Path $_ } | Select-Object -First 1
-        if (-not $godot -and $IsLinux) {
-            $cmd = Get-Command godot -ErrorAction SilentlyContinue
-            if ($cmd) { $godot = (Get-Item $cmd.Source).ResolvedTarget; if (-not $godot) { $godot = $cmd.Source } }
-        }
-    }
-    if (-not $godot -or -not (Test-Path $godot)) {
-        Write-Error 'Godot .NET nicht gefunden (Version laut .godot-version). Umgebungsvariable GODOT_BIN auf die Godot-.exe setzen.'
-        exit 1
-    }
+if ($what -in @('alle', 'komplett', 'godot')) {
+    . (Join-Path $PSScriptRoot 'godot-finden.ps1')
+    $godot = Find-Godot -Konsole
     $env:GODOT_BIN = $godot
     Write-Host ">> Godot-Tests mit $godot"
     $game = Join-Path $root 'game'
@@ -67,4 +48,10 @@ if ($what -eq 'alle' -or $what -eq 'godot') {
     # "No loader found for resource: res://gdunit4_testadapter_v5/GdUnit4TestRunnerScene.cs" (wie in der CI entfernen).
     Get-ChildItem $game -Directory -Filter 'gdunit4_testadapter*' | Remove-Item -Recurse -Force
     if ($testExit -ne 0) { exit $testExit }
+}
+
+if ($what -in @('komplett', 'spiel')) {
+    # Braucht den Debug-Build von oben (bei "spiel" allein: einmal "dotnet build game\ZweiAmSteuer.sln").
+    & (Join-Path $PSScriptRoot 'spieltests.ps1')
+    if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 }
