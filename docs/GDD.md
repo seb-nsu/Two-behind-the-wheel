@@ -582,7 +582,7 @@ Das Projekt bleibt eine Solo-Produktion mit Claude Code als Werkzeug. Extern kom
 | Texte und Lokalisierung | KI-Entwürfe für Karten, Funksprüche und Übersetzungen; Godot-`.csv` mit automatischem UI-Überlauf-Check | finale Texte selbst, Prüfung durch Muttersprachler |
 | Prototyp-Grafik | Platzhalter in frühen Tests | werden vor jeder veröffentlichten Version entfernt |
 
-**Steam-KI-Offenlegung:** Code-Werkzeuge und Aseprite gelten als reine Entwicklungswerkzeuge. Modelle, die vollständig per KI erzeugt und unverändert übernommen werden, wären kennzeichnungspflichtig. Deshalb wird jedes Modell nach dem KI-Blockout von Hand fertiggestellt, und finale Texte stammen von Menschen. Ziel war eine Steam-Seite ohne KI-Hinweis (Prüfung siehe 17). Ausnahme seit 04.12.2026: Die Musik stammt aus ACE-Step 1.5 und wird deshalb offengelegt (17.1).
+**Steam-KI-Offenlegung (Linie seit 05.12.2026: offen):** Weil die Musik aus ACE-Step 1.5 stammt (17.1), zeigt die Store-Seite ohnehin einen KI-Hinweis. Das frühere Ziel einer Seite ohne Hinweis ist damit erledigt. Das Spiel tritt offen als Solo-Projekt mit KI-Werkzeugen auf: Der Hinweis nennt Musik, KI-Rohformen der Modelle und KI-Textentwürfe und sagt, was von Hand kommt. Code-Werkzeuge gelten laut Steam als Effizienz-Werkzeuge und sind nicht offenzulegen. Jedes Modell wird weiter von Hand fertiggestellt, jetzt aus Stilgründen. Texte für Formular und Store-Seite: [KI-OFFENLEGUNG.md](KI-OFFENLEGUNG.md).
 
 ---
 
@@ -634,8 +634,8 @@ Die Schwellen sind eigene Zielwerte, keine Branchenstandards.
 | Solo macht keinen Spaß, schlechte Reviews | Solo-Doppelsteuerung früh testen; Friend's Pass senkt die Hürde, einen Partner zu finden; ehrlich „für zwei gemacht“ sagen |
 | Koop-Chaos kippt in Frust oder Motion Sickness | keine Steuerungs-Sabotage, aktiver Dachsprung, zerstörbare Umgebung, Katapult-Rampen statt Sackgassen |
 | Netzwerk-Latenz macht Steuern als Gast schwammig | Bewegungsvorhersage, Rewind-Toleranz, frühe Online-Tests über große Entfernungen |
-| KI-Label auf Steam | KI nur für Blockout, Code und Entwürfe; jedes finale Asset von Hand fertig |
-| Schnelle KI-Klone nach einem Erfolg | Tempo bei Updates, Community auf Discord, handgemachter Stil |
+| KI-Hinweis auf Steam schreckt Teile des Publikums ab | offen und vollständig offenlegen statt beschönigen ([KI-OFFENLEGUNG.md](KI-OFFENLEGUNG.md)); keine KI-Bilder in Capsule und Werbung; Herkunft jedes Assets in [ASSETS.md](ASSETS.md) belegen |
+| Schnelle KI-Klone nach einem Erfolg | Tempo bei Updates, Community auf Discord, eigener PS1-Look mit Feinschliff von Hand, Humor der Chefin |
 | Friendslop-Müdigkeit | echte Tiefe durch Builds, Evolutionen und Status-Kombos |
 
 ---
@@ -676,7 +676,7 @@ Die Mechanik-Punkte hat Claude empfohlen, Sebastian hat sie am selben Tag bestä
 
 1. **Preis der Erweiterungen nach 1.0:** noch unklar, eher günstiger als 2,99 $.
 2. **Setting-Test (optional):** Im Clip-Test (Phase 2) können zur Absicherung Standbilder alternativer Settings (Fahrschule, Umzug, Rentnerpaar im Wohnmobil) gegen den Eiswagen getestet werden.
-3. **„Handgemacht“ und Steam-Hinweis:** Vor dem Online-Gang der Steam-Seite die aktuellen Steam-Regeln prüfen, ob „KI-Blockout, Feinschliff von Hand“ ohne KI-Hinweis auskommt.
+3. **KI-Linie:** Linie „offen“ ist umgesetzt (05.12.2026, [KI-OFFENLEGUNG.md](KI-OFFENLEGUNG.md)); offen ist nur der Ton des Store-Absatzes (Variante A oder B). Vor dem Absenden des Formulars die Steam-Regeln neu prüfen.
 4. **Sprachaufnahmen der Chefin:** selbst einsprechen oder Sprecherin buchen.
 5. **Eigenveröffentlichung oder Publisher?** Weiterhin offen (CloverPit hatte einen).
 6. **Konkurrenz anspielen:** RIGMAROLE und Co-Drive Chaos vor Produktionsstart anspielen. TerraTech Legion ist analysiert (Kapitel 2); kurz anspielen lohnt fürs Rammen-Gefühl, die Demo ist kostenlos.
