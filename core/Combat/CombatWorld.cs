@@ -125,6 +125,7 @@ public sealed partial class CombatWorld
     public void Tick(in VehicleSnapshot v, Vector2 aimWorldXZ, bool fire, float dt, bool special = false, bool flavor = false)
     {
         Time += dt;
+        _vehicle = v;
         RamHitsThisTick = 0;
         VehiclePush = Vector2.Zero;
         _specialPressed = special;
@@ -140,6 +141,7 @@ public sealed partial class CombatWorld
         Projectiles.Update(Enemies, dt, 1f, ProjectilePool.SoftServeSlowSeconds * Stats[StatId.SoftServeSlowTime],
             Stats[StatId.BrainFreeze] >= 0.5f ? BrainFreezeSeconds : 0f, Customers, _serve ??= Serve);
         TickArsenal(v, aimWorldXZ, dt);
+        TickEnemyAttacks(v, dt);
         Ram(v);
         BodyContact(v);
 
@@ -171,8 +173,7 @@ public sealed partial class CombatWorld
             float r = Rng.Range(26f, 38f);
             var p = center + new Vector2(MathF.Cos(a), MathF.Sin(a)) * r;
             p = Vector2.Clamp(p, new Vector2(-ArenaHalfExtent), new Vector2(ArenaHalfExtent));
-            _spawned++;
-            Enemies.Spawn(p, elite: _spawned % 40 == 0, cap: NextCap());
+            SpawnPlanned(p);
         }
     }
 
@@ -231,7 +232,7 @@ public sealed partial class CombatWorld
             foreach (int i in _query)
             {
                 ref var e = ref Enemies[i];
-                if (e.WheelCooldown > 0f) continue;
+                if (e.WheelCooldown > 0f || e.Aloft) continue;
                 Enemies.DamageFrom(i, wheelDamage, DamageSource.Wheel, wp);
                 e.WheelCooldown = 0.4f;
                 Vector2 away = e.Pos - v.Pos;
@@ -278,12 +279,14 @@ public sealed partial class CombatWorld
         foreach (int i in _query)
         {
             ref var e = ref Enemies[i];
+            if (e.Has(EnemyTraits.Flying)) continue; // Möwen sind nicht rammbar (GDD 10.1)
             Vector2 d = e.Pos - v.Pos;
             float f = Vector2.Dot(d, fwd);
             float l = Vector2.Dot(d, right);
             if (f < -1f || f > 3.4f || MathF.Abs(l) > v.RamWidth * 0.5f + e.Radius) continue;
             if (e.RamCooldown > 0f) continue;
             e.RamCooldown = RamCooldown;
+            Enemies.KnockOffArmor(i); // der Sandeimer fliegt beim ersten Stoß
             float dmg = MathF.Max(0f, speed * RamDamagePerSpeed - RamDamageOffset) * (v.Drifting ? 1.25f : 1f) * Stats[StatId.RamDamage];
             if (e.FrozenTimer > 0f) dmg = Shatter(i, dmg);
             Enemies.DamageFrom(i, dmg, DamageSource.Ram, v.Pos);
@@ -307,7 +310,8 @@ public sealed partial class CombatWorld
         Report.DamageTaken += before - Resources.Hp;
     }
 
-    private static float ContactDamage(in Enemy e) => e.Def.ContactDamage;
+    private static float ContactDamage(in Enemy e) =>
+        e.Type == EnemyArchetype.Lifeguard && e.State == EnemyState.Attack ? LifeguardChargeDamage : e.Def.ContactDamage;
 
     private void BodyContact(in VehicleSnapshot v)
     {
@@ -315,18 +319,31 @@ public sealed partial class CombatWorld
         foreach (int i in _query)
         {
             ref var e = ref Enemies[i];
+            if (e.Aloft || e.Hp <= 0f) continue; // Möwe hoch in der Luft
             Vector2 d = e.Pos - v.Pos;
             float len = d.Length();
             float min = VehicleRadius + e.Radius;
+            bool charging = e.Type == EnemyArchetype.Lifeguard && e.State == EnemyState.Attack;
             if (len > 1e-3f && len < min)
             {
                 if (e.Boss && e.FlipTimer <= 0f) VehiclePush -= d / len * BossPushSpeed; // die Krabbe schiebt das Fahrzeug (GDD 10.3)
+                else if (charging) VehiclePush += e.Forward * LifeguardPushSpeed; // der Sprint stößt den Wagen weg
                 else e.Pos += d / len * (min - len); // aus dem Fahrzeug schieben
             }
-            if (e.ContactCooldown > 0f || e.Hp <= 0f) continue;
+            if (e.Has(EnemyTraits.Explodes) && !v.Airborne)
+            {
+                // Böller-Zwerg zündet bei Berührung; den Schaden macht die Explosion.
+                e.Hp = 0f;
+                e.LastHit = DamageSource.Other;
+                continue;
+            }
+            if (e.ContactCooldown > 0f) continue;
+            float damage = ContactDamage(e);
             e.ContactCooldown = 1f;
+            if (charging) EnemyField.EndCharge(ref e);
+            if (e.Has(EnemyTraits.Flying)) { e.State = EnemyState.Idle; e.AttackTimer = 3.5f + e.Id % 5 * 0.4f; } // Möwe steigt nach dem Treffer wieder auf
             if (!v.Invulnerable && !GodMode && InvulnerableTime <= 0f)
-                TakeHit(ContactDamage(e) * Stats[StatId.CollisionDamageTaken]);
+                TakeHit(damage * Stats[StatId.CollisionDamageTaken]);
         }
     }
 
@@ -374,7 +391,7 @@ public sealed partial class CombatWorld
         for (int i = 0; i < Enemies.Count; i++)
         {
             ref var e = ref Enemies[i];
-            if (e.Immune(EnemyImmunity.Convert) || Vector2.DistanceSquared(e.Pos, center) > radius * radius) continue;
+            if (e.Immune(EnemyImmunity.Convert) || e.Hidden || Vector2.DistanceSquared(e.Pos, center) > radius * radius) continue;
             e.Hp = 0f;
             e.LastHit = DamageSource.Special;
             n++;
@@ -397,6 +414,7 @@ public sealed partial class CombatWorld
         Report.AddKill(d.Source);
         if (d.Source == DamageSource.Ram) OnRamKill();
         if (d.Boss) { OnBossDied(d); return; }
+        if (EnemyArchetypes.Has(d.Type, EnemyTraits.Explodes)) KamikazeBlast(d.Pos);
         if (d.Elite)
         {
             Drops.Spawn(d.Pos, DropKind.XpGold);

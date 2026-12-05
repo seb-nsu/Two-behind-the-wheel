@@ -44,12 +44,26 @@ public struct Enemy
     public float FlipTimer;
     /// <summary>Mützenfarbe: die gleiche Eissorte trifft doppelt.</summary>
     public IceFlavor Cap;
+    /// <summary>Angriffsablauf (Möwe, Rettungsschwimmer).</summary>
+    public EnemyState State;
+    /// <summary>Zeit bis zum nächsten Angriff bzw. bis zum Ende des aktuellen Zustands.</summary>
+    public float AttackTimer;
+    /// <summary>Rest-Panzer (Sandeimer), schluckt Schaden vor den HP.</summary>
+    public float Armor;
+    public readonly bool Has(EnemyTraits t) => (EnemyArchetypes.All[(int)Type].Traits & t) != 0;
+    /// <summary>Fliegt gerade hoch (Möwe außerhalb des Sturzflugs): kein Rammen, keine Waffelräder, kein Kontakt.</summary>
+    public readonly bool Aloft => Has(EnemyTraits.Flying) && State != EnemyState.WindUp;
+    /// <summary>Maulwurf unter der Erde (gräbt oder wühlt sich hoch): nicht zu treffen, nicht zu berühren.</summary>
+    public readonly bool Hidden => Has(EnemyTraits.Burrowing) && State is EnemyState.Idle or EnemyState.WindUp;
+    /// <summary>Braucht die Blickrichtung im Snapshot (Boss, Strandkrabbe, Rettungsschwimmer).</summary>
+    public readonly bool HasHeading => Def.Movement is EnemyMovement.SlowTurn or EnemyMovement.Charge or EnemyMovement.Swoop;
 
     public readonly Vector2 Forward => new(-MathF.Sin(Heading), -MathF.Cos(Heading));
 }
 
 /// <summary>Gestorbener Gegner, damit der Kampf daraus Drops machen kann.</summary>
-public readonly record struct EnemyDeath(Vector2 Pos, bool Elite, DamageSource Source = DamageSource.Other, bool Boss = false);
+public readonly record struct EnemyDeath(Vector2 Pos, bool Elite, DamageSource Source = DamageSource.Other, bool Boss = false,
+    EnemyArchetype Type = EnemyArchetype.Gnome);
 
 /// <summary>Woher der tödliche Treffer kam (Endstatistik, Balance Rammen gegen Schießen).</summary>
 public enum DamageSource : byte { Other, Ram, SoftServe, Wheel, Sprinkle, Explosion, Hook, Special, Fire, Mortar, Speaker, Prop }
@@ -71,6 +85,16 @@ public sealed class EnemyField
     public int Count { get; private set; }
     /// <summary>Treffer, die vom Boss-Panzer abgeprallt sind (Anzeige „Klonk!“).</summary>
     public int ArmorHits { get; private set; }
+    /// <summary>Abgeschlagene Sandeimer (Anzeige, Ton).</summary>
+    public int ArmorPopped { get; private set; }
+
+    /// <summary>Rammen schlägt den Sandeimer sofort ab (Antwort des Fahrers auf den Eimer-Zwerg).</summary>
+    public void KnockOffArmor(int i)
+    {
+        if (_items[i].Armor <= 0f) return;
+        _items[i].Armor = 0f;
+        ArmorPopped++;
+    }
     public SpatialHashGrid Grid { get; }
     public ref Enemy this[int i] => ref _items[i];
     public ReadOnlySpan<Enemy> Items => _items.AsSpan(0, Count);
@@ -101,8 +125,12 @@ public sealed class EnemyField
             MaxHp = def.Hp,
             Radius = def.Radius,
             Speed = def.Speed,
+            Armor = def.Armor,
             Id = NextId(),
         };
+        ref var e = ref _items[Count - 1];
+        // Versetzter erster Angriff, damit ein Schwarm nicht im Gleichtakt zustößt.
+        e.AttackTimer = 1.5f + e.Id % 5 * 0.35f;
         return true;
     }
 
@@ -115,6 +143,26 @@ public sealed class EnemyField
     /// <summary>Schaden von vorn/seitlich gegen den Panzer (Rest prallt ab).</summary>
     public const float BossArmorFactor = 0.1f;
     public const float BossFlipSeconds = 4f;
+    /// <summary>Kleine Strandkrabbe dreht schneller als der Boss, aber langsamer als ein Fahrzeug, das sie umkreist.</summary>
+    public const float CrabTurnRate = 1.5f;
+    // Möwe: Kreisbahn und Sturzflug.
+    public const float GullOrbitRadius = 8f;
+    public const float GullDiveSeconds = 1.0f;
+    public const float GullDiveSpeedFactor = 2f;
+    // Spucker: Wohlfühlabstand.
+    public const float SpitterMinRange = 9f;
+    public const float SpitterMaxRange = 15f;
+    // Rettungsschwimmer: Anlauf, Sprint, Benommenheit.
+    public const float ChargeTriggerRange = 16f;
+    public const float ChargeWindUpSeconds = 0.8f;
+    public const float ChargeSeconds = 1.1f;
+    public const float ChargeSpeed = 15f;
+    public const float ChargeDazedSeconds = 1.6f;
+    // Maulwurf: taucht so nah am Ziel auf, wühlt sich sichtbar hoch und bleibt eine Weile oben.
+    public const float MoleSurfaceRange = 2.0f;
+    public const float MoleWindUpSeconds = 0.7f;
+    public const float MoleUpSeconds = 3.5f;
+    public const float MoleSurfacedSpeedFactor = 0.4f;
 
     /// <summary>Riesen-Strandkorb-Krabbe. Der zweite Boss (Minute 14) ist zäher.</summary>
     public bool SpawnBoss(Vector2 pos, float hp, float heading)
@@ -126,14 +174,20 @@ public sealed class EnemyField
         return true;
     }
 
-    /// <summary>Trifft der Schaden den Panzer? Nur ein Treffer von hinten (±70°) oder ein umgedrehter Boss zählt voll.</summary>
+    /// <summary>
+    /// Trifft der Schaden den Panzer? Boss: nur ein Treffer von hinten (±70°) zählt voll.
+    /// Strandkrabbe: nur von vorn (±70°) gepanzert, Seite und Rücken zählen voll. Umgedreht zählt alles.
+    /// </summary>
     public static bool HitsArmor(in Enemy e, Vector2 from)
     {
-        if (!e.Boss || e.FlipTimer > 0f) return false;
+        if (e.FlipTimer > 0f) return false;
+        bool front = e.Has(EnemyTraits.FrontArmor);
+        if (!e.Boss && !front) return false;
         Vector2 d = from - e.Pos;
         float len = d.Length();
         if (len < 1e-3f) return false;
-        return Vector2.Dot(d / len, e.Forward) > -0.34f;
+        float dot = Vector2.Dot(d / len, e.Forward);
+        return e.Boss ? dot > -0.34f : dot > 0.34f;
     }
 
     /// <summary>Index eines Gegners nach <see cref="Enemy.Id"/>, -1 wenn nicht (mehr) da.</summary>
@@ -169,25 +223,49 @@ public sealed class EnemyField
             float speed = e.Speed * (e.SlowTimer > 0f ? SlowFactor : 1f);
             bool held = e.FrozenTimer > 0f || e.StunTimer > 0f || e.FlipTimer > 0f;
             Vector2 move = dist > 0.5f && !held ? to / dist * speed : Vector2.Zero;
-            if (e.Def.Movement == EnemyMovement.SlowTurn)
+            switch (e.Def.Movement)
             {
-                if (e.FlipTimer > 0f) e.FlipTimer -= dt;
-                // Dreht sich nur langsam: wer sie umrundet, kommt an den Rücken (GDD 10.3).
-                if (!held && dist > 0.5f)
-                {
-                    float want = MathF.Atan2(-to.X, -to.Y);
-                    float diff = MathF.IEEERemainder(want - e.Heading, MathF.Tau);
-                    e.Heading += Math.Clamp(diff, -BossTurnRate * dt, BossTurnRate * dt);
-                    move = e.Forward * speed * MathF.Max(0f, MathF.Cos(diff));
-                }
+                case EnemyMovement.SlowTurn:
+                    if (e.FlipTimer > 0f) e.FlipTimer -= dt;
+                    // Dreht sich nur langsam: wer sie umrundet, kommt an den Rücken (GDD 10.3) bzw. an die Seite.
+                    if (!held && dist > 0.5f)
+                    {
+                        float rate = e.Boss ? BossTurnRate : CrabTurnRate;
+                        float want = MathF.Atan2(-to.X, -to.Y);
+                        float diff = MathF.IEEERemainder(want - e.Heading, MathF.Tau);
+                        e.Heading += Math.Clamp(diff, -rate * dt, rate * dt);
+                        move = e.Forward * speed * MathF.Max(0f, MathF.Cos(diff));
+                    }
+                    break;
+                case EnemyMovement.Swoop:
+                    move = held ? Vector2.Zero : Swoop(ref e, to, dist, speed);
+                    break;
+                case EnemyMovement.Ranged:
+                    if (!held && dist > 0.5f)
+                    {
+                        Vector2 dir = to / dist;
+                        float side = e.Id % 2 == 0 ? 1f : -1f;
+                        move = dist > SpitterMaxRange ? dir * speed
+                            : dist < SpitterMinRange ? -dir * speed
+                            : new Vector2(-dir.Y, dir.X) * side * speed * 0.5f;
+                        e.Heading = MathF.Atan2(-to.X, -to.Y);
+                    }
+                    break;
+                case EnemyMovement.Charge:
+                    move = Charge(ref e, to, dist, speed, held);
+                    break;
+                case EnemyMovement.Burrow:
+                    move = Burrow(ref e, to, dist, speed, held);
+                    break;
             }
+            if (e.AttackTimer > 0f) e.AttackTimer -= dt;
 
             // Abstoßung von Nachbarn, damit der Mob eine Masse bildet statt eines Punkts.
             Grid.Query(e.Pos, 1.6f, _neighbors);
             Vector2 push = Vector2.Zero;
             foreach (int j in _neighbors)
             {
-                if (j == i) continue;
+                if (j == i || e.Hidden || _items[j].Hidden) continue; // unter der Erde schiebt niemand
                 Vector2 d = e.Pos - _items[j].Pos;
                 float min = e.Radius + _items[j].Radius;
                 float l2 = d.LengthSquared();
@@ -208,6 +286,91 @@ public sealed class EnemyField
         }
     }
 
+    /// <summary>Möwe: kreist um das Ziel und stößt in Abständen geradeaus herab.</summary>
+    private static Vector2 Swoop(ref Enemy e, Vector2 to, float dist, float speed)
+    {
+        if (e.State == EnemyState.WindUp)
+        {
+            if (e.AttackTimer <= 0f)
+            {
+                e.State = EnemyState.Idle;
+                e.AttackTimer = 3.5f + e.Id % 5 * 0.4f;
+            }
+            return e.Forward * speed * GullDiveSpeedFactor;
+        }
+        if (dist < 0.5f) return Vector2.Zero;
+        Vector2 radial = to / dist;
+        float side = e.Id % 2 == 0 ? 1f : -1f;
+        Vector2 tangent = new Vector2(-radial.Y, radial.X) * side;
+        if (e.AttackTimer <= 0f && dist < GullOrbitRadius * 2f)
+        {
+            e.State = EnemyState.WindUp;
+            e.AttackTimer = GullDiveSeconds;
+            e.Heading = MathF.Atan2(-to.X, -to.Y);
+        }
+        return tangent * speed + radial * Math.Clamp((dist - GullOrbitRadius) * 0.8f, -speed, speed);
+    }
+
+    /// <summary>Rettungsschwimmer: Anlauf (Richtung folgt dem Ziel), dann Sprint mit fester Richtung, danach benommen.</summary>
+    private static Vector2 Charge(ref Enemy e, Vector2 to, float dist, float speed, bool held)
+    {
+        if (held) return Vector2.Zero; // eingefroren oder betäubt: Zustand wartet
+        float want = dist > 1e-3f ? MathF.Atan2(-to.X, -to.Y) : e.Heading;
+        switch (e.State)
+        {
+            case EnemyState.WindUp:
+                e.Heading = want;
+                if (e.AttackTimer <= 0f) { e.State = EnemyState.Attack; e.AttackTimer = ChargeSeconds; }
+                return Vector2.Zero;
+            case EnemyState.Attack:
+                if (e.AttackTimer <= 0f) { e.State = EnemyState.Dazed; e.AttackTimer = ChargeDazedSeconds; return Vector2.Zero; }
+                return e.Forward * ChargeSpeed;
+            case EnemyState.Dazed:
+                if (e.AttackTimer <= 0f) { e.State = EnemyState.Idle; e.AttackTimer = 2.5f; }
+                return Vector2.Zero;
+            default:
+                if (dist < 0.5f) return Vector2.Zero;
+                e.Heading = want;
+                if (e.AttackTimer <= 0f && dist < ChargeTriggerRange)
+                {
+                    e.State = EnemyState.WindUp;
+                    e.AttackTimer = ChargeWindUpSeconds;
+                    return Vector2.Zero;
+                }
+                return to / dist * speed;
+        }
+    }
+
+    /// <summary>Maulwurf: unter der Erde schnell heran, nah am Ziel hochwühlen (Vorwarnung), oben langsam, dann wieder abtauchen.</summary>
+    private static Vector2 Burrow(ref Enemy e, Vector2 to, float dist, float speed, bool held)
+    {
+        if (held) return Vector2.Zero;
+        switch (e.State)
+        {
+            case EnemyState.WindUp:
+                if (e.AttackTimer <= 0f) { e.State = EnemyState.Attack; e.AttackTimer = MoleUpSeconds; }
+                return Vector2.Zero;
+            case EnemyState.Attack:
+                if (e.AttackTimer <= 0f) { e.State = EnemyState.Idle; e.AttackTimer = 2f; }
+                return dist > 0.5f ? to / dist * speed * MoleSurfacedSpeedFactor : Vector2.Zero;
+            default:
+                if (dist < MoleSurfaceRange && e.AttackTimer <= 0f)
+                {
+                    e.State = EnemyState.WindUp;
+                    e.AttackTimer = MoleWindUpSeconds;
+                    return Vector2.Zero;
+                }
+                return dist > 0.5f ? to / dist * speed : Vector2.Zero;
+        }
+    }
+
+    /// <summary>Rettungsschwimmer nach einem Treffer am Fahrzeug: Sprint endet, er ist benommen.</summary>
+    public static void EndCharge(ref Enemy e)
+    {
+        e.State = EnemyState.Dazed;
+        e.AttackTimer = ChargeDazedSeconds;
+    }
+
     public void Damage(int i, float amount, DamageSource source = DamageSource.Other) => DamageFrom(i, amount, source, null);
 
     /// <summary>Schaden mit Herkunft: der Boss nimmt von vorn nur <see cref="BossArmorFactor"/>.</summary>
@@ -219,6 +382,14 @@ public sealed class EnemyField
         {
             amount *= BossArmorFactor;
             ArmorHits++;
+        }
+        if (e.Armor > 0f)
+        {
+            // Sandeimer schluckt zuerst; was übrig bleibt, geht durch (wie der Eimer bei Plants vs. Zombies).
+            float absorbed = MathF.Min(e.Armor, amount);
+            e.Armor -= absorbed;
+            amount -= absorbed;
+            if (e.Armor <= 0f) ArmorPopped++;
         }
         e.Hp -= amount;
         e.LastHit = source;
@@ -233,7 +404,7 @@ public sealed class EnemyField
         {
             ref var e = ref _items[results[k]];
             float r = radius + e.Radius;
-            if (e.Hp <= 0f || Vector2.DistanceSquared(e.Pos, center) > r * r) results.RemoveAt(k);
+            if (e.Hp <= 0f || e.Hidden || Vector2.DistanceSquared(e.Pos, center) > r * r) results.RemoveAt(k);
         }
     }
 
@@ -243,7 +414,7 @@ public sealed class EnemyField
         for (int i = Count - 1; i >= 0; i--)
         {
             if (_items[i].Hp > 0f) continue;
-            deaths.Add(new EnemyDeath(_items[i].Pos, _items[i].Elite, _items[i].LastHit, _items[i].Boss));
+            deaths.Add(new EnemyDeath(_items[i].Pos, _items[i].Elite, _items[i].LastHit, _items[i].Boss, _items[i].Type));
             _items[i] = _items[--Count];
         }
     }

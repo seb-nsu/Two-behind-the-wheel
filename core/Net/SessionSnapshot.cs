@@ -67,7 +67,7 @@ public static class SessionSnapshot
         w.Half(c.WheelAngle);
         w.Byte((byte)(c.MortarCharge * 255f));
         w.Byte((byte)(c.Heat * 255f));
-        w.Byte((byte)((c.Overheated ? 1 : 0) | (c.Jammed ? 2 : 0) | (c.HotStreak > 0f ? 4 : 0)));
+        w.Byte((byte)((c.Overheated ? 1 : 0) | (c.Jammed ? 2 : 0) | (c.HotStreak > 0f ? 4 : 0) | (c.CreamSplat > 0f ? 8 : 0)));
         w.Byte((byte)c.Flavor);
         w.Byte((byte)c.SoftServeShots);
         w.Byte((byte)c.TotalRamHits);
@@ -86,16 +86,14 @@ public static class SessionSnapshot
         {
             w.UShort(e.Id);
             w.Pos(e.Pos);
-            w.Byte((byte)((e.SlowTimer > 0f ? 4 : 0) | (e.HitFlash > 0f ? 8 : 0)
-                | (e.FrozenTimer > 0f ? 16 : 0) | (e.StunTimer > 0f ? 32 : 0) | (e.FlipTimer > 0f ? 128 : 0)));
+            // Bit 0–1 Angriffszustand, 6 Sandeimer (C-08, Protokoll 11).
+            w.Byte((byte)((byte)e.State & 3 | (e.SlowTimer > 0f ? 4 : 0) | (e.HitFlash > 0f ? 8 : 0)
+                | (e.FrozenTimer > 0f ? 16 : 0) | (e.StunTimer > 0f ? 32 : 0) | (e.Armor > 0f ? 64 : 0) | (e.FlipTimer > 0f ? 128 : 0)));
             w.Byte((byte)Math.Clamp(e.Hp / Math.Max(1f, e.MaxHp) * 255f, 0f, 255f));
             // Typ im oberen, Mützenfarbe im unteren Halbbyte (C-07, Protokoll 10).
             w.Byte((byte)((byte)e.Type << 4 | (byte)e.Cap & 0x0F));
-            if (e.Boss)
-            {
-                w.Half(e.Heading);
-                w.UShort((ushort)Math.Min(e.MaxHp, ushort.MaxValue));
-            }
+            if (e.HasHeading) w.Half(e.Heading);
+            if (e.Boss) w.UShort((ushort)Math.Min(e.MaxHp, ushort.MaxValue));
         }
 
         var shots = c.Projectiles.Items;
@@ -204,6 +202,7 @@ public sealed class CombatReplica
         float heat = r.Byte() / 255f;
         byte hf = r.Byte();
         w.SetReplicaHeat(heat, (hf & 1) != 0, (hf & 2) != 0, (hf & 4) != 0);
+        w.SetReplicaCreamSplat((hf & 8) != 0);
         w.Flavor = (IceFlavor)r.Byte();
         w.SetReplicaCounters(r.Byte(), r.Byte());
         int customers = r.Byte();
@@ -237,11 +236,8 @@ public sealed class CombatReplica
             bool boss = type == EnemyArchetype.CrabBoss;
             float heading = 0f;
             float maxHp = def.Hp;
-            if (boss)
-            {
-                heading = r.Half();
-                maxHp = r.UShort();
-            }
+            if (def.Movement is EnemyMovement.SlowTurn or EnemyMovement.Charge or EnemyMovement.Swoop) heading = r.Half(); // wie Enemy.HasHeading
+            if (boss) maxHp = r.UShort();
             if (i >= _enemies.Length) continue;
             _enemies[i] = new Enemy
             {
@@ -254,6 +250,8 @@ public sealed class CombatReplica
                 StunTimer = (flags & 32) != 0 ? 0.1f : 0f,
                 Heading = heading,
                 FlipTimer = (flags & 128) != 0 ? 0.1f : 0f,
+                State = (EnemyState)(flags & 3),
+                Armor = (flags & 64) != 0 ? 1f : 0f,
                 MaxHp = maxHp,
                 Cap = cap,
                 Hp = Math.Max(0.01f, hpFrac * maxHp),

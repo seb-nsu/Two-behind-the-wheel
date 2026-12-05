@@ -148,7 +148,7 @@ public partial class HookSystem : Node3D
                 _heldKind = HeldKind.Barrel;
                 _heldVisual = MakeBarrelVisual();
                 break;
-            case HookTargetKind.Enemy when _combat.Enemies[enemyIndex].Boss:
+            case HookTargetKind.Enemy when _combat.Enemies[enemyIndex].Boss || _combat.Enemies[enemyIndex].Has(EnemyTraits.FrontArmor):
                 // Boss ist zu schwer: der Haken dreht die Krabbe auf den Rücken (GDD 10.3).
                 if (_combat.FlipBoss(enemyIndex)) Message?.Invoke(Loc.T("BOSS_FLIPPED"));
                 _hook.Cancel();

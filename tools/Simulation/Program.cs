@@ -388,7 +388,11 @@ public sealed class Run
                 Vector2 d = e.Pos - _pos;
                 float f = Vector2.Dot(d, dir);
                 if (f < 0f || f > 22f || MathF.Abs(Vector2.Dot(d, right)) > 3f + e.Radius) continue;
-                if (e.Elite) tough++; else inLane++;
+                if (e.Aloft || e.Hidden) continue; // Möwe in der Luft, Maulwurf unter der Erde: nichts zu rammen
+                // Meiden wie einen Elite: Böller-Zwerg (explodiert), Krabbe von vorn (Panzer), sprintender Rettungsschwimmer.
+                bool avoid = e.Elite || e.Type == EnemyArchetype.Kamikaze || EnemyField.HitsArmor(e, _pos)
+                    || (e.Type == EnemyArchetype.Lifeguard && e.State == EnemyState.Attack);
+                if (avoid) tough++; else inLane++;
             }
             float turn = MathF.Abs(FiringArc.Wrap(a - _model.Heading));
             float score = (rammingAllowed ? Math.Min(inLane, 12) * 2f : -inLane * 3f) - tough * 15f;
@@ -495,8 +499,16 @@ public sealed class Run
             var e = enemies[i];
             float d = Vector2.Distance(e.Pos, _pos) - e.Radius;
             if (d > GunRange) continue;
-            if (e.Boss && EnemyField.HitsArmor(e, _pos)) continue; // auf den Panzer schießen lohnt nicht
-            float score = d - (e.Elite ? 6f : 0f) - (e.Boss ? 10f : 0f);
+            if (e.Hidden || EnemyField.HitsArmor(e, _pos)) continue; // auf Panzer oder Erde schießen lohnt nicht
+            // Gegner, die nur der Schütze gut erledigt, zuerst (C-08): Böller-Zwerg, Möwe, Spucker.
+            float priority = e.Type switch
+            {
+                EnemyArchetype.Kamikaze => 8f,
+                EnemyArchetype.Gull => 5f,
+                EnemyArchetype.Spitter => 5f,
+                _ => 0f,
+            };
+            float score = d - (e.Elite ? 6f : 0f) - (e.Boss ? 10f : 0f) - priority;
             // Am alten Ziel bleiben, solange es nicht deutlich schlechter ist (wie ein Mensch).
             if (e.Id == _aimTargetId) score -= 3f;
             if (score < best) { best = score; target = i; }

@@ -10,6 +10,8 @@ public enum ProjectileKind : byte
     Sprinkle,
     /// <summary>Gerammter Sonnenschirm fliegt als Speer (GDD 10.2) und trifft alles im Umkreis des Einschlags.</summary>
     Umbrella,
+    /// <summary>Sonnencreme vom Spucker (C-08): trifft nur das Fahrzeug, nie Gegner oder Kunden.</summary>
+    Cream,
 }
 
 public struct Projectile
@@ -54,6 +56,11 @@ public sealed class ProjectilePool
             p.Pos += p.Vel * dt;
             p.Life -= dt;
             bool remove = p.Life <= 0f;
+            if (p.Kind == ProjectileKind.Cream)
+            {
+                if (remove) _items[i] = _items[--Count];
+                continue;
+            }
             if (!remove && customers != null && p.Kind == ProjectileKind.SoftServe)
             {
                 int c = customers.HitTest(p.Pos, p.Radius);
@@ -96,6 +103,23 @@ public sealed class ProjectilePool
             if (remove) _items[i] = _items[--Count];
         }
         return hitCount;
+    }
+
+    /// <summary>Gegner-Geschosse, die das Fahrzeug treffen, verschwinden; zurück kommt ihre Anzahl. Im Sprung fliegen sie durch.</summary>
+    public int HitVehicle(Vector2 pos, float radius, bool passThrough = false)
+    {
+        int hits = 0;
+        for (int i = Count - 1; i >= 0; i--)
+        {
+            ref var p = ref _items[i];
+            if (p.Kind != ProjectileKind.Cream) continue;
+            float r = radius + p.Radius;
+            if (Vector2.DistanceSquared(p.Pos, pos) > r * r) continue;
+            if (passThrough) continue;
+            _items[i] = _items[--Count];
+            hits++;
+        }
+        return hits;
     }
 
     public void Clear() => Count = 0;

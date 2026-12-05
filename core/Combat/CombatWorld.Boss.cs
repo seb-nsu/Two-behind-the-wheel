@@ -34,11 +34,11 @@ public sealed partial class CombatWorld
         if (Enemies.SpawnBoss(p, number >= 2 ? Boss2Hp : Boss1Hp, heading)) BossesSpawned++;
     }
 
-    /// <summary>Greifhaken am Boss: dreht ihn auf den Rücken, kurz überall verwundbar (GDD 10.3).</summary>
+    /// <summary>Greifhaken am Boss oder an der Strandkrabbe: dreht sie auf den Rücken, kurz überall verwundbar (GDD 10.1, 10.3).</summary>
     public bool FlipBoss(int index)
     {
         ref var e = ref Enemies[index];
-        if (!e.Boss || e.FlipTimer > 0f) return false;
+        if ((!e.Boss && !e.Has(EnemyTraits.FrontArmor)) || e.FlipTimer > 0f) return false;
         e.FlipTimer = EnemyField.BossFlipSeconds;
         return true;
     }
