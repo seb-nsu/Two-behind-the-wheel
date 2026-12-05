@@ -59,7 +59,7 @@ public partial class Main
         var t = NetSession.Transport;
         if (t == null || t.State == TransportState.Disconnected)
         {
-            _netSmoke?.Finish("Gast getrennt");
+            _script?.PeerGone("Gast getrennt");
             NetSession.Close(silent: false);
             ReloadRun();
             return false;
@@ -83,7 +83,7 @@ public partial class Main
                     ReloadRun();
                     return false;
                 case NetMessage.Bye:
-                    _netSmoke?.Finish("Gast beendet");
+                    _script?.PeerGone("Gast beendet");
                     NetSession.Close(silent: false);
                     ReloadRun();
                     return false;
@@ -120,7 +120,7 @@ public partial class Main
         if (_reconnectLeft <= 0f)
         {
             _waitingForGuest = false;
-            _netSmoke?.Finish("Gast getrennt");
+            _script?.PeerGone("Gast getrennt");
             NetSession.Close(silent: false);
             ReloadRun();
             return false;
@@ -172,7 +172,7 @@ public partial class Main
         if (_reconnectLeft <= 0f || !NetSession.CanRejoin)
         {
             _guestReconnecting = false;
-            _netSmoke?.Finish("Host getrennt");
+            _script?.PeerGone("Host getrennt");
             NetSession.Close(silent: false);
             ReloadRun();
             return false;
@@ -290,15 +290,14 @@ public partial class Main
             if (!GuestReconnect(realDt)) return;
             t = NetSession.Transport!;
         }
-        _netSmoke?.MaybeDrop(_tick);
+        _script?.BeforeGuestReceive(_tick);
         if (!GuestReceive(t)) return;
         _meter.Start("gast");
 
         _tick++;
         _prevPackets[0] = _packets[0];
-        var packet = _netSmoke != null
-            ? _netSmoke.Local(_tick)
-            : LocalInputReader.Read(_devices[0], false, _rig, GetViewport(), _tick);
+        var packet = _script?.LocalPacket(_tick)
+            ?? LocalInputReader.Read(_devices[0], false, _rig, GetViewport(), _tick);
         packet.Tick = _tick;
         packet.ViewTick = _replica.ViewTick;
         _packets[0] = packet;
@@ -313,7 +312,7 @@ public partial class Main
 
         bool fresh = _latestSnapshot != null;
         if (fresh) ApplyLatestSnapshot();
-        if (!_haveSnapshot) { _netSmoke?.Check(_tick); return; }
+        if (!_haveSnapshot) { _script?.Check(_tick); return; }
 
         _timeScale = _draft.Active ? CardDraft.TimeScale : 1f;
         float dt = realDt * _timeScale;
@@ -359,7 +358,7 @@ public partial class Main
         WatchState();
         UpdateHud();
         _meter.Tick(Dt, _pingMs, _correctionAvg, _combat.Enemies.Count, _combat.Projectiles.Count);
-        _netSmoke?.Check(_tick);
+        _script?.Check(_tick);
     }
 
     private readonly PlayerInputPacket[] _sentScratch = new PlayerInputPacket[Protocol.InputRedundancy];
@@ -393,7 +392,7 @@ public partial class Main
                     ReloadRun();
                     return false;
                 case NetMessage.Bye:
-                    _netSmoke?.Finish("Host beendet");
+                    _script?.PeerGone("Host beendet");
                     NetSession.Close(silent: false);
                     ReloadRun();
                     return false;

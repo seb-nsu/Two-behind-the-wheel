@@ -1,0 +1,30 @@
+using System.Linq;
+using ZweiAmSteuer.Boot;
+
+namespace ZweiAmSteuer.Testing;
+
+/// <summary>
+/// Wählt das Testskript nach der Kommandozeile (Review-Paket C-06). Höchstens eins läuft pro Run.
+/// <list type="bullet">
+/// <item><c>--smoke-test</c>: Fahren, Kampf, Karten, Lieferstopp, Boss, Texte (CI und EXE-Smoke-Test)</item>
+/// <item><c>--benchmark</c>: 300 Gegner, Rechenzeit und Bildrate (Aufgabe 1.11)</item>
+/// <item><c>--hof-test</c> (mit <c>--hof-ramme</c>): Onboarding im Hof (Aufgabe 3.12)</item>
+/// <item><c>--ende-test</c> (mit <c>--ende-wrack</c>): Endbildschirm bleibt stehen</item>
+/// <item><c>--gamepad-test</c>: zwei virtuelle Gamepads, Abstecken und Anstecken</item>
+/// <item><c>--menue-test</c>: Hauptmenü und Neustart über <c>Game</c></item>
+/// <item><c>--net-smoke-host</c> / <c>--net-smoke-guest</c>: zwei Prozesse über ENet (mit <c>--net-drop=T</c>)</item>
+/// </list>
+/// </summary>
+public static class RunScripts
+{
+    public static RunScript? Create(Main main, string[] args)
+    {
+        if (args.Contains("--benchmark")) return new Benchmark(main);
+        if (args.Contains("--smoke-test")) return new SmokeScript(main);
+        if (args.Contains("--hof-test")) return new HofScript(main);
+        if (args.Contains("--ende-test")) return new EndScript(main, args.Contains("--ende-wrack"));
+        if (args.Contains("--gamepad-test")) return new GamepadScript(main);
+        if (args.Contains("--menue-test")) return new MenuScript(main);
+        return NetSmoke.Create(main, args);
+    }
+}

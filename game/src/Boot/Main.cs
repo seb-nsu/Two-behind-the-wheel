@@ -28,7 +28,8 @@ namespace ZweiAmSteuer.Boot;
 /// <para>Drei Modi (<see cref="SessionMode"/>): lokal (Couch/Solo), Online-Host (rechnet alles, Peer 1 lokal,
 /// Peer 2 übers Netz) und Online-Gast (zeigt an, sagt das Fahrzeug voraus, wenn er fährt). Woche 3 bringt dazu
 /// Kartenwahl, Sonderkarten, 15-Minuten-Timer und Lieferstopps.</para>
-/// <para>Testmodi: <c>--smoke-test</c>, <c>--benchmark</c>, <c>--net-smoke-host</c>/<c>--net-smoke-guest</c>.</para>
+/// <para>Testläufe (<c>--smoke-test</c>, <c>--benchmark</c>, <c>--hof-test</c> …) liegen als <see cref="RunScript"/> in
+/// <c>game/src/Testing/</c> und werden nur mit dem Build-Schalter <c>TESTSKRIPTE</c> mitgebaut.</para>
 /// </summary>
 public partial class Main : Node3D
 {
@@ -36,14 +37,15 @@ public partial class Main : Node3D
     private const int PeerTwo = 2;
     private const float Dt = 1f / 60f;
 
-    private bool _smokeTest;
-    private SmokeScript? _smoke;
-    private HofScript? _hofScript;
-    private EndScript? _endScript;
-    private GamepadScript? _padScript;
-    private bool _benchmark;
-    private Benchmark? _bench;
-    private NetSmoke? _netSmoke;
+    /// <summary>Laufender Testlauf (C-06), sonst null.</summary>
+    private RunScript? _script;
+
+#if TESTSKRIPTE
+    private RunScript? CreateScript(string[] args) => ZweiAmSteuer.Testing.RunScripts.Create(this, args);
+#else
+    private RunScript? CreateScript(string[] args) => null;
+#endif
+    private bool _joyHooked;
 
     private SessionMode _mode;
     private GameplayEventBus _bus = null!;
@@ -100,10 +102,9 @@ public partial class Main : Node3D
         var args = OS.GetCmdlineUserArgs();
         InputActions.Register(args.Contains("--testtasten"));
         LocalInputReader.Reset();
-        _smokeTest = args.Contains("--smoke-test");
-        _benchmark = args.Contains("--benchmark");
+        _script = CreateScript(args);
         string? lang = args.FirstOrDefault(a => a.StartsWith("--lang="))?.Substring("--lang=".Length);
-        Loc.Init(lang ?? s_language ?? (_smokeTest || _benchmark ? "de" : null));
+        Loc.Init(lang ?? s_language ?? _script?.DefaultLanguage);
         s_language = Loc.IsGerman ? "de" : "en";
         NetSession.Boot();
         _mode = NetSession.Mode;
@@ -182,17 +183,8 @@ public partial class Main : Node3D
         _vehicle.Shockwave += OnShockwave;
         _bus.DriftEnded += t => { if (t >= _vehicle.Model.Tuning.DriftChargeTime) _hud.Flash(Loc.T("DRIFT_TURBO"), 1.0); };
 
-        if (_benchmark)
+        if (_script is { FixedPads: true })
         {
-            _bench = new Benchmark(this);
-            _combat.StressTest = true;
-            _combat.GodMode = true;
-            _devices[0] = InputDevice.Pad(0);
-            _devices[1] = InputDevice.Pad(1);
-        }
-        else if (_smokeTest)
-        {
-            _smoke = new SmokeScript(this);
             _devices[0] = InputDevice.Pad(0);
             _devices[1] = InputDevice.Pad(1);
         }
@@ -200,27 +192,9 @@ public partial class Main : Node3D
         {
             AssignDevices();
             Input.JoyConnectionChanged += OnJoyConnectionChanged;
+            _joyHooked = true;
         }
-        _netSmoke = NetSmoke.Create(this, args);
-        if (args.Contains("--gamepad-test")) _padScript = new GamepadScript(this);
-        if (args.Contains("--ende-test"))
-        {
-            _endScript = new EndScript(this, args.Contains("--ende-wrack"));
-            _devices[0] = InputDevice.Pad(0);
-            _devices[1] = InputDevice.Pad(1);
-        }
-        if (args.Contains("--menue-test")) _menuScript = new MenuScript(this);
-        if (args.Contains("--hof-test"))
-        {
-            _hofScript = new HofScript(this);
-            _devices[0] = InputDevice.Pad(0);
-            _devices[1] = InputDevice.Pad(1);
-        }
-        if (_netSmoke != null)
-        {
-            _devices[0] = InputDevice.Pad(0);
-            _devices[1] = InputDevice.Pad(1);
-        }
+        _script?.Prepare();
         if (_mode != SessionMode.Local) { _solo = false; _seats.Set(PeerOne, PeerTwo); }
         if (_mode == SessionMode.Guest) InitGuest();
 
@@ -228,7 +202,7 @@ public partial class Main : Node3D
         _hofView = new CourtyardBuilder { Name = "Hof" };
         _hofView.Init(_director.Hof);
         AddChild(_hofView);
-        bool skipHof = _smoke != null || _bench != null || _netSmoke != null || _hofScript != null || _endScript != null || _padScript != null || args.Contains("--ohne-hof");
+        bool skipHof = _script is { SkipsHof: true } || args.Contains("--ohne-hof");
         bool showMenu = _mode == SessionMode.Local && !skipHof && !s_menuDone && NetSession.Transport == null;
         if (showMenu) OpenMenu();
         else if (_mode != SessionMode.Guest && !skipHof) StartHof();
@@ -244,7 +218,7 @@ public partial class Main : Node3D
     public override void _ExitTree()
     {
         _meter.Dispose();
-        if (!_smokeTest && !_benchmark && _netSmoke == null) Input.JoyConnectionChanged -= OnJoyConnectionChanged;
+        if (_joyHooked) Input.JoyConnectionChanged -= OnJoyConnectionChanged;
         BreakableProp.Exploded -= OnBarrelExploded;
         BreakableProp.Broke -= OnBeachPropBroke;
         BreakableProp.Removed -= OnPropRemoved;
@@ -560,10 +534,10 @@ public partial class Main : Node3D
             ReloadRun();
             return;
         }
-        _menuScript?.Frame();
+        _script?.Frame();
         if (_restarting) return; // Neustart ist angefordert, dieser Run endet mit dem Bild.
         if (InMenu) return; // Simulation steht, solange das Hauptmenü offen ist.
-        _netSmoke?.Lobby(_tick);
+        if (_script != null && _mode == SessionMode.Local) _script.Lobby();
         if (_mode == SessionMode.Host && !HostReceive()) return;
 
         if (_paused) return;
@@ -582,10 +556,7 @@ public partial class Main : Node3D
             if (_mode == SessionMode.Host) HostSend();
             WatchState();
             UpdateHud();
-            _smoke?.Check(_tick);
-            _hofScript?.Check(_tick);
-            _endScript?.Check(_tick);
-            _netSmoke?.Check(_tick);
+            _script?.Check(_tick);
             return;
         }
 
@@ -608,7 +579,7 @@ public partial class Main : Node3D
         if (_mode == SessionMode.Host && _seats.GunnerPeer == PeerTwo)
             gunner = gunner with { AimWorldXZ = _lag.CompensateAim(gunner.AimWorldXZ, gunnerPacket.ViewTick, _tick, _combat.Enemies) };
         var aim = new Vector3(gunner.AimWorldXZ.X, 1f, gunner.AimWorldXZ.Y);
-        if (_smoke != null || _bench != null)
+        if (_script is { AimsAhead: true })
         {
             aim = _vehicle.GlobalPosition + new Vector3(10f, 1f, 0f);
             gunner = gunner with { AimWorldXZ = new System.Numerics.Vector2(aim.X, aim.Z) };
@@ -648,7 +619,7 @@ public partial class Main : Node3D
         _combatWatch.Stop();
         double ms = _combatWatch.Elapsed.TotalMilliseconds;
         _combatMsAvg = _combatMsAvg * 0.95 + ms * 0.05;
-        _bench?.Record(ms);
+        _script?.Record(ms);
         if (_mode == SessionMode.Host) _lag.Record(_tick, _combat.Enemies);
         _renderer.Render(_combat, _vehicle.GlobalPosition, delta);
 
@@ -662,12 +633,7 @@ public partial class Main : Node3D
         if (_mode == SessionMode.Host) HostSend();
         WatchState();
         UpdateHud();
-        _smoke?.Check(_tick);
-        _hofScript?.Check(_tick);
-        _endScript?.Check(_tick);
-        _bench?.Check(_tick);
-        _padScript?.Check(_tick);
-        _netSmoke?.Check(_tick);
+        _script?.Check(_tick);
     }
 
     private System.Numerics.Vector2 _lastAim;
@@ -684,12 +650,14 @@ public partial class Main : Node3D
     {
         _prevPackets[0] = _packets[0];
         _prevPackets[1] = _packets[1];
-        if (_bench != null) _bench.Fill(_tick, _packets);
-        else if (_smoke != null) _smoke.Fill(_tick, _packets);
-        else if (_hofScript != null) _hofScript.Fill(_tick, _packets);
-        else if (_endScript != null) _endScript.Fill(_tick, _packets);
-        else if (_netSmoke != null) _packets[0] = _netSmoke.Local(_tick);
-        else
+        // Testlauf: beide Eingaben vom Skript, online nur die eigene. Sonst die echten Geräte.
+        bool scripted = _script?.Fill(_tick, _packets) ?? false;
+        if (!scripted && _script?.LocalPacket(_tick) is { } own)
+        {
+            _packets[0] = own;
+            scripted = true;
+        }
+        if (!scripted)
         {
             var viewport = GetViewport();
             _packets[0] = LocalInputReader.Read(_devices[0], _solo, _rig, viewport, _tick);

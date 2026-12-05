@@ -107,58 +107,16 @@ jobs:
           # Vom Test-Adapter erzeugter Ordner gehört nicht in den Export
           rm -rf game/gdunit4_testadapter_v5
 
-      - name: Smoke-Test (headless)
-        run: |
-          # Zeitlimit: Ohne gebaute C#-Assembly läuft das Smoke-Skript nicht und Godot beendet sich nie.
-          timeout 300 "$GODOT" --headless --path game -- --smoke-test 2>&1 | tee smoke.log
-          grep -q "SMOKE-TEST OK" smoke.log
+      - name: Spieltests headless (Smoke, Hof, Ende, Menü, Gamepad, Netz; tools/spieltests.sh, C-06)
+        run: SPIELTEST_LOGS=spieltest-logs bash tools/spieltests.sh
 
-      - name: Hof-Test (Onboarding durchspielen)
-        run: |
-          timeout 120 "$GODOT" --headless --path game -- --hof-test 2>&1 | tee hof.log
-          grep -q "HOF-TEST OK" hof.log
-
-      - name: Hof-Test mit Stoßstangen-Fass (Schalter anfahren statt werfen)
-        run: |
-          timeout 120 "$GODOT" --headless --path game -- --hof-test --hof-ramme 2>&1 | tee hof-ramme.log
-          grep -q "HOF-TEST OK" hof-ramme.log
-
-      - name: Ende-Test (Endbildschirm bleibt nach Feierabend und Wrack stehen)
-        run: |
-          timeout 120 "$GODOT" --headless --path game -- --ende-test 2>&1 | tee ende.log
-          grep -q "ENDE-TEST OK" ende.log
-          timeout 120 "$GODOT" --headless --path game -- --ende-test --ende-wrack 2>&1 | tee ende-wrack.log
-          grep -q "ENDE-TEST OK" ende-wrack.log
-
-      - name: Menü-Test (Hauptmenü per UI-Aktionen, Sprache, Spielen, Neustart ohne Menü)
-        run: |
-          timeout 120 "$GODOT" --headless --path game -- --menue-test 2>&1 | tee menue.log
-          grep -q "MENUE-TEST OK" menue.log
-
-      - name: Gamepad-Test (zwei virtuelle Gamepads, Abstecken und Anstecken)
-        run: |
-          timeout 120 "$GODOT" --headless --path game -- --gamepad-test 2>&1 | tee gamepad.log
-          grep -q "GAMEPAD-TEST OK" gamepad.log
-
-      - name: Netz-Smoke-Test (Host + Gast über ENet, 100 ms simulierte Latenz)
-        run: |
-          timeout 150 "$GODOT" --headless --path game -- --net-smoke-host --host --port=24690 --net-latency=100 > net-host.log 2>&1 &
-          sleep 2
-          timeout 150 "$GODOT" --headless --path game -- --net-smoke-guest --join=127.0.0.1 --port=24690 --net-latency=100 > net-guest.log 2>&1 || true
-          wait || true
-          grep -a "NET-SMOKE" net-host.log net-guest.log || true
-          grep -aq "NET-SMOKE OK \[Host\]" net-host.log
-          grep -aq "NET-SMOKE OK \[Gast\]" net-guest.log
-
-      - name: Netz-Smoke-Test mit Verbindungsabbruch (Gast kappt bei Tick 300 und verbindet neu, C-15)
-        run: |
-          timeout 150 "$GODOT" --headless --path game -- --net-smoke-host --host --port=24691 --net-latency=100 --net-drop=300 > net-host-drop.log 2>&1 &
-          sleep 2
-          timeout 150 "$GODOT" --headless --path game -- --net-smoke-guest --join=127.0.0.1 --port=24691 --net-latency=100 --net-drop=300 > net-guest-drop.log 2>&1 || true
-          wait || true
-          grep -a "NET-SMOKE" net-host-drop.log net-guest-drop.log || true
-          grep -aq "NET-SMOKE OK \[Host\].*wiederverbunden=1" net-host-drop.log
-          grep -aq "NET-SMOKE OK \[Gast\].*wiederverbunden=1" net-guest-drop.log
+      - name: Spieltest-Logs bei Fehler hochladen
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: spieltest-logs-${{ github.sha }}
+          path: spieltest-logs
+          retention-days: 7
 
       - name: Export-Vorlagen aus dem Cache
         if: github.event_name == 'push' || inputs.export
@@ -188,10 +146,8 @@ jobs:
           # Steam-Bibliothek neben die ausführbare Datei (lädt der C#-Build nach game/native/)
           cp game/native/win-x64/steam_api64.dll build/windows/
           cp game/native/linux-x64/libsteam_api.so build/linux/
-          timeout 120 build/linux/ZweiAmSteuer.x86_64 --headless -- --smoke-test 2>&1 | tee export-smoke.log
-          grep -q "SMOKE-TEST OK" export-smoke.log
-          # Das godot-ai-Addon streicht seinen Autoload beim Export selbst (Codex-Prüfung T1). Fehlt das, meldet der Build es hier.
-          if grep -q "Failed to instantiate an autoload" export-smoke.log; then echo "Autoload im Export kaputt"; exit 1; fi
+          # Spieltests gegen den exportierten Build. Das Skript prüft auch, ob ein Autoload im Export fehlt (Codex-Prüfung T1).
+          SPIELTEST_LOGS=export-logs bash tools/spieltests.sh --exe build/linux/ZweiAmSteuer.x86_64
 
       - name: Windows-Build hochladen
         if: github.event_name == 'push' || inputs.export
@@ -242,11 +198,11 @@ jobs:
           mkdir -p build/windows
           "$GODOT" --headless --path game --export-release "Windows" ../build/windows/ZweiAmSteuer.exe
           cp game/native/win-x64/steam_api64.dll build/windows/
-      - name: Smoke-Test der EXE
+      - name: Spieltests gegen die EXE (tools/spieltests.sh)
         run: |
-          timeout 300 build/windows/ZweiAmSteuer.console.exe --headless -- --smoke-test 2>&1 | tee smoke.log || timeout 300 build/windows/ZweiAmSteuer.exe --headless -- --smoke-test 2>&1 | tee smoke.log
-          grep -q "SMOKE-TEST OK" smoke.log
-          if grep -q "Failed to instantiate an autoload" smoke.log; then echo "Autoload im Export kaputt"; exit 1; fi
+          exe=build/windows/ZweiAmSteuer.console.exe
+          [ -f "$exe" ] || exe=build/windows/ZweiAmSteuer.exe
+          SPIELTEST_LOGS=spieltest-logs bash tools/spieltests.sh --exe "$exe" smoke hof hof-ramme ende ende-wrack menue gamepad
       - uses: actions/upload-artifact@v4
         with:
           name: ZweiAmSteuer-windows-wochenlauf-${{ github.sha }}
