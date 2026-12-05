@@ -46,7 +46,7 @@ Die Daten vor dem 25.04. sind aus dem Umsetzungsplan übernommen und vom Anmelde
 | 10 | C-21 Gekürzten Umfang in GDD und Plan eintragen | hoch | Cloud | S-Fragen 4, 5, 8 | offen |
 | 11 | C-22 KI-Linie in GDD, Musikliste, Store-Text | hoch | Cloud | S-Frage 3 | offen |
 | 12 | C-20 ACE-Step einrichten | hoch | PC | S-11 (Rechte, Installation) | offen |
-| 13 | C-19 Asset-Kette: Eiswagen ins Spiel | hoch | PC + Cloud | S-08, S-09 | offen |
+| 13 | C-19 Asset-Kette: Eiswagen ins Spiel | hoch | PC + Cloud | S-08, S-09 | teilweise (Blockout im Spiel 05.12.; Pixel-Textur und Stunden aus S-09 offen) |
 | 14 | C-18 LFS-Regel einschränken | mittel | Cloud | Freigabe (S-17), vor C-19 | erledigt |
 | 15 | C-26 Sicherung der Spiele-Basis | hoch | PC | S-Frage 12 | offen |
 | 16 | C-08 Zwei bis drei neue Gegnertypen | hoch | Cloud | C-07, Go aus S-05 | offen |
