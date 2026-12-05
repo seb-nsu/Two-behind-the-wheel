@@ -437,7 +437,7 @@ Aus GDD Kapitel 17.2, jeweils mit dem spätesten sinnvollen Zeitpunkt. Seit 05.1
 | :--- | :--- | :--- | :--- | :--- |
 | 1 | Konkurrenz anspielen (RIGMAROLE, Co-Drive Chaos) | vor M1 (Go/No-Go) | Ergebnis fließt in den Clip-Test und die Store-Texte | Vergleichsraster als Notizvorlage |
 | 2 | Setting-Test mit Standbildern ja/nein | Anfang Phase 2 | Test läuft nur im Clip-Test | Greybox-Standbilder |
-| 3 | KI-Linie: Ton des Store-Absatzes (A oder B); Linie „offen“ steht seit 05.12.2026 | vor Einreichung der Store-Seite | Text geht mit der Store-Seite raus | erledigt: [KI-OFFENLEGUNG.md](KI-OFFENLEGUNG.md) |
+| 3 | KI-Linie: Linie „offen“ und Store-Absatz Ton A (05.12.2026), Wortlaut wird noch feingeschliffen | vor Einreichung der Store-Seite | Text geht mit der Store-Seite raus | erledigt: [KI-OFFENLEGUNG.md](KI-OFFENLEGUNG.md) |
 | 4 | Chefin: selbst einsprechen oder Sprecherin | Phase 3 Woche 1 | Aufnahmen für Vertical Slice in Woche 4 | Skript mit allen Funksprüchen, Länge in Minuten |
 | 5 | Eigenveröffentlichung oder Publisher | Ende Phase 3 | Pitch mit Vertical Slice am stärksten; ein Publisher müsste vor Demo und EA-Start an Bord sein | Pitch-Deck, Kennzahlen |
 | 6 | Abschlussboss im EA (eigener Boss pro Biom oder Varianten) | Phase 5 Woche 1 | bestimmt den Aufwand der EA-Inhaltsphase | Aufwandsschätzung beider Varianten |

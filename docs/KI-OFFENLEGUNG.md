@@ -59,14 +59,14 @@ Das Formular wird auf Englisch ausgefüllt; der öffentliche Text erscheint so a
 
 ## 4. Abschnitt für die Store-Beschreibung
 
-Ein kurzer Absatz am Ende der Langbeschreibung, damit die Haltung nicht nur im Pflichtkasten steht. Zwei Tonlagen zur Wahl; empfohlen ist **A**.
+Ein kurzer Absatz am Ende der Langbeschreibung, damit die Haltung nicht nur im Pflichtkasten steht. Zwei Tonlagen waren zur Wahl; Sebastian hat am 05.12.2026 **A** gewählt. Der Wortlaut wird vor der Store-Seite noch feingeschliffen.
 
-**A, sachlich-persönlich (empfohlen)**
+**A, sachlich-persönlich (gewählt)**
 
 - **DE:** „Zwei am Steuer ist ein Solo-Projekt. Ich nutze KI-Werkzeuge, wo sie mir als Einzelnem Zeit sparen: beim Programmieren, für Rohformen der 3D-Modelle und für die Musik, die ein lokales KI-Modell erzeugt und ich von Hand auswähle und schneide. Spielidee, Gestaltung, Pixel-Art, Feinschliff und die Entscheidung, was ins Spiel kommt, bleiben Handarbeit.“
 - **EN:** “Two Behind The Wheel is a solo project. I use AI tools where they save one person time: for coding, for rough 3D shapes and for the music, which a local AI model generates and I select and edit by hand. Game design, art direction, pixel art, the final polish and every decision about what goes into the game are done by hand.”
 
-**B, knapp**
+**B, knapp (nicht gewählt, als Vorlage für kurze Stellen)**
 
 - **DE:** „Gebaut von einer Person, mit KI-Werkzeugen für Code, Rohformen und Musik. Gestaltung und Feinschliff von Hand.“
 - **EN:** “Made by one person, with AI tools for code, rough shapes and music. Design and polish by hand.”
@@ -82,6 +82,6 @@ Ein kurzer Absatz am Ende der Langbeschreibung, damit die Haltung nicht nur im P
 
 ## 6. Offene Punkte
 
-- Ton der Store-Absätze (A oder B) bestätigt Sebastian; danach Frage 3 im Fragenkatalog als beantwortet markieren.
+- Wortlaut von A vor dem Einreichen der Store-Seite feinschleifen.
 - Vor dem Absenden des Formulars (S-13) Regeln neu prüfen (Abschnitt 2).
 - Lizenz der ACE-Step-Gewichte vor der Demo noch einmal prüfen (Review 7.3, Diskussion auf Hugging Face).

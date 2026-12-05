@@ -56,7 +56,7 @@ Innerhalb einer Stufe gilt die Reihenfolge der Tabelle in Abschnitt 2.
 | C-01 Doku-Fehler, C-02 zentrale Werkzeug-Dateien, C-03 Fragebogen, C-04 Netz-Messung, C-05 Art-Bible, C-07 Gegner-Archetypen, C-09 Simulation in CI, C-10 InputMap, C-11 Interpolation, C-12 Bibliotheken entfernt, C-13 Kleinigkeiten, C-14 Steam-Härtung, C-15 Wiederverbinden, C-17 Windows-Lauf, C-18 LFS-Regel, C-23 Recherche | 04.12.2026 (PR 11) |
 | C-06 `Main` aufteilen: Hauptmenü, Neustart ohne Szenen-Neuladen, Testskripte ausgelagert | 05.12.2026 (PR 16, 17 und dieser PR) |
 | C-20 ACE-Step eingerichtet, drei Proben, von Sebastian für gut befunden | 05.12.2026 |
-| C-22 KI-Linie „offen“: GDD, Plan, Musikliste angepasst, Texte für Steam-Formular und Store-Seite DE/EN in `docs/KI-OFFENLEGUNG.md` (Ton A oder B wählt Sebastian) | 05.12.2026 |
+| C-22 KI-Linie „offen“: GDD, Plan, Musikliste angepasst, Texte für Steam-Formular und Store-Seite DE/EN in `docs/KI-OFFENLEGUNG.md` (Sebastian hat Ton A gewählt) | 05.12.2026 |
 | C-08 Sieben neue Gegnertypen statt zwei bis drei (Eimer-Zwerg, Möwe, Böller-Zwerg, Strandkrabbe, Maulwurf, Spucker, Rettungsschwimmer), vorgezogen ohne Duo-Go, dazu Blockbench-Modelle (Plan 3.5) | 05.12.2026 |
 | C-32 bis C-34 (Bot-Test), C-35 bis C-37 (Codex-Prüfung) | 05.12.2026 (PR 13, 14) |
 | ~~C-29 Entscheidungsvorlage Next Fest~~ | gestrichen 05.12.2026 (kein Next Fest) |
@@ -68,7 +68,7 @@ Innerhalb einer Stufe gilt die Reihenfolge der Tabelle in Abschnitt 2.
 ### Stufe A: Jetzt, ohne Wartezeit
 
 #### C-22 KI-Linie durchziehen · hoch · Cloud · erledigt 05.12.2026
-**Erledigt:** Linie „offen“ in GDD 15.5, 16.4, 17.2, Plan 3.4, 3.20 und Musikliste; Texte für Formular und Store-Seite in `docs/KI-OFFENLEGUNG.md`. Offen bei Sebastian: Ton A oder B.
+**Erledigt:** Linie „offen“ in GDD 15.5, 16.4, 17.2, Plan 3.4, 3.20 und Musikliste; Texte für Formular und Store-Seite in `docs/KI-OFFENLEGUNG.md`. Sebastian hat am 05.12. Ton A gewählt; Feinschliff des Wortlauts vor der Store-Seite.
 Review 7.3, 17.2 Punkt 3. Kann starten: Musik mit ACE-Step und ihre Offenlegung sind seit 04.12. entschieden, ein KI-Hinweis auf Steam ist damit ohnehin nötig. Den Ton des Store-Texts bestätigt Sebastian (Rest von Frage 3).
 - GDD 16.4 (Zeilen 601, 602) und Plan (Zeilen 194, 381) an die gewählte Linie anpassen.
 - `docs/MUSIKLISTE.md` Zeile 49: riskante Formulierung „Grafik, Code-Design und Texte sind von Menschen gemacht“ ersetzen.

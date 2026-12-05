@@ -690,7 +690,7 @@ Die Mechanik-Punkte hat Claude empfohlen, Sebastian hat sie am selben Tag bestä
 
 1. **Preis der Erweiterungen nach 1.0:** noch unklar, eher günstiger als 2,99 $.
 2. **Setting-Test (optional):** Im Clip-Test (Phase 2) können zur Absicherung Standbilder alternativer Settings (Fahrschule, Umzug, Rentnerpaar im Wohnmobil) gegen den Eiswagen getestet werden.
-3. **KI-Linie:** Linie „offen“ ist umgesetzt (05.12.2026, [KI-OFFENLEGUNG.md](KI-OFFENLEGUNG.md)); offen ist nur der Ton des Store-Absatzes (Variante A oder B). Vor dem Absenden des Formulars die Steam-Regeln neu prüfen.
+3. **KI-Linie:** Linie „offen“ ist umgesetzt (05.12.2026, [KI-OFFENLEGUNG.md](KI-OFFENLEGUNG.md)); für den Store-Absatz hat Sebastian Ton A gewählt, Feinschliff folgt. Vor dem Absenden des Formulars die Steam-Regeln neu prüfen.
 4. **Sprachaufnahmen der Chefin:** selbst einsprechen oder Sprecherin buchen.
 5. **Eigenveröffentlichung oder Publisher?** Weiterhin offen (CloverPit hatte einen).
 6. **Konkurrenz anspielen:** RIGMAROLE und Co-Drive Chaos vor Produktionsstart anspielen. TerraTech Legion ist analysiert (Kapitel 2); kurz anspielen lohnt fürs Rammen-Gefühl, die Demo ist kostenlos.
