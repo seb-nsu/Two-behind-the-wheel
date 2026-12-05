@@ -24,6 +24,14 @@ public partial class CombatRenderer : Node3D
         _ => new Color(1f, 0.95f, 0.88f),
     };
     private static readonly Color EliteViolet = new(0.55f, 0.2f, 0.8f);
+    private static readonly Color GullWhite = new(0.95f, 0.95f, 0.92f);
+    private static readonly Color BeachCrab = new(0.95f, 0.45f, 0.2f);
+    private static readonly Color SpitterCream = new(1f, 0.9f, 0.55f);
+    private static readonly Color KamikazeRed = new(1f, 0.1f, 0.05f);
+    private static readonly Color BucketBlue = new(0.2f, 0.55f, 1f);
+    private static readonly Color LifeguardRed = new(1f, 0.25f, 0.2f);
+    private static readonly Color MoleBrown = new(0.35f, 0.25f, 0.2f);
+    private static readonly Color DirtBrown = new(0.5f, 0.36f, 0.2f);
     private static readonly Color InspectorOrange = new(1f, 0.45f, 0.05f); // Ordnungsamt-Inspektor
     private static readonly Color SlowedBlue = new(0.65f, 0.85f, 1f);
     private static readonly Color FrozenIce = new(0.75f, 0.97f, 1f);
@@ -125,6 +133,90 @@ public partial class CombatRenderer : Node3D
         if (flipped) basis = basis * new Basis(Vector3.Forward, Mathf.Pi);
         float flash = e.HitFlash > 0f ? 1.06f : 1f;
         node.Transform = new Transform3D(basis.Scaled(Vector3.One * flash), new Vector3(e.Pos.X, flipped ? 3.0f : 0f, e.Pos.Y));
+    }
+
+    /// <summary>Form und Farbe der C-08-Gegner aus der gemeinsamen Kapsel (Greybox).</summary>
+    private void EnemyLook(in Enemy e, float s, float phase, bool held, ref Basis basis, ref Vector3 pos, ref Color color)
+    {
+        var face = new Basis(Vector3.Up, e.Heading);
+        switch (e.Type)
+        {
+            case EnemyArchetype.Gull:
+            {
+                // Flach und hoch oben; im Sturzflug tief und nach vorn geneigt. Flügelschlag über die Breite.
+                bool diving = e.State == EnemyState.WindUp;
+                float flap = held ? 1f : 1f + 0.35f * Mathf.Sin(_time * 14f + e.Id);
+                basis = face * new Basis(Vector3.Right, diving ? -0.6f : 0f) * Basis.Identity.Scaled(new Vector3(1.4f * flap * s, 0.4f * s, 1.1f * s));
+                pos = new Vector3(e.Pos.X, diving ? 1.2f : 4.5f + 0.3f * Mathf.Sin(_time * 2f + e.Id), e.Pos.Y);
+                color = GullWhite;
+                break;
+            }
+            case EnemyArchetype.Crab:
+            {
+                bool flipped = e.FlipTimer > 0f;
+                var b = face * Basis.Identity.Scaled(new Vector3(1.8f * s, 0.5f * s, 1.1f * s));
+                if (flipped) b = new Basis(Vector3.Forward, Mathf.Pi) * b;
+                basis = b;
+                pos = new Vector3(e.Pos.X, flipped ? 0.6f : 0.35f * s + Mathf.Abs(Mathf.Sin(phase)) * 0.05f, e.Pos.Y);
+                color = BeachCrab;
+                break;
+            }
+            case EnemyArchetype.Spitter:
+                basis = basis * Basis.Identity.Scaled(new Vector3(0.9f, 1.35f, 0.9f));
+                pos.Y *= 1.35f;
+                color = SpitterCream;
+                break;
+            case EnemyArchetype.Kamikaze:
+            {
+                // Rennt vorgebeugt und blinkt wie eine Zündschnur.
+                basis = basis * new Basis(Vector3.Right, -0.35f);
+                bool blink = Mathf.Sin(_time * 30f + e.Id) > 0f;
+                color = blink ? KamikazeRed : new Color(1f, 0.85f, 0.3f);
+                break;
+            }
+            case EnemyArchetype.Lifeguard:
+            {
+                switch (e.State)
+                {
+                    case EnemyState.WindUp: // Anlauf: zittert und duckt sich
+                        basis = face * Basis.Identity.Scaled(new Vector3(s * 1.1f, s * 0.85f, s * 1.1f));
+                        pos += new Vector3(Mathf.Sin(_time * 60f) * 0.08f, -0.1f, 0f);
+                        color = new Color(1f, 0.9f, 0.2f);
+                        break;
+                    case EnemyState.Attack: // Sprint: weit vorgebeugt
+                        basis = face * new Basis(Vector3.Right, -0.8f) * Basis.Identity.Scaled(Vector3.One * s);
+                        color = LifeguardRed;
+                        break;
+                    case EnemyState.Dazed: // benommen: torkelt
+                        basis = face * new Basis(Vector3.Forward, Mathf.Sin(_time * 6f) * 0.4f) * Basis.Identity.Scaled(Vector3.One * s);
+                        color = LifeguardRed.Lerp(StunnedYellow, 0.5f);
+                        break;
+                    default:
+                        color = LifeguardRed;
+                        break;
+                }
+                break;
+            }
+            case EnemyArchetype.Mole:
+            {
+                if (e.Hidden)
+                {
+                    // Erdhügel wandert über den Boden; beim Hochwühlen wird er größer und zittert.
+                    bool rising = e.State == EnemyState.WindUp;
+                    float grow = rising ? 1.5f : 1f;
+                    basis = Basis.Identity.Scaled(new Vector3(1.5f * grow, 0.3f * grow, 1.5f * grow));
+                    pos = new Vector3(e.Pos.X + (rising ? Mathf.Sin(_time * 50f) * 0.06f : 0f), 0.12f, e.Pos.Y);
+                    color = DirtBrown;
+                }
+                else
+                {
+                    basis = basis * Basis.Identity.Scaled(new Vector3(1.1f, 0.8f, 1.1f));
+                    pos.Y *= 0.8f;
+                    color = MoleBrown;
+                }
+                break;
+            }
+        }
     }
 
     private void LaunchFlyer(Vector3 pos, float scale, Color color, Vector3 away, Vector3 vehVel)
@@ -240,16 +332,32 @@ public partial class CombatRenderer : Node3D
             float wobble = held ? 0f : Mathf.Sin(phase * 0.5f) * 0.12f;
             var basis = new Basis(Vector3.Forward, wobble).Scaled(new Vector3(s * (1f + squash * 0.6f), s * (1f - squash), s * (1f + squash * 0.6f)));
             var pos = new Vector3(e.Pos.X, 0.75f * s * (1f - squash) + hop, e.Pos.Y);
-            _enemies.SetInstanceTransform(i, new Transform3D(basis, pos));
             Color baseColor = e.Inspector ? InspectorOrange : e.Elite ? EliteViolet : GnomeRed;
+            // C-08: jeder neue Typ ist an Form, Farbe und Bewegung erkennbar (Greybox, bis die Blockbench-Modelle kommen).
+            EnemyLook(e, s, phase, held, ref basis, ref pos, ref baseColor);
+            _enemies.SetInstanceTransform(i, new Transform3D(basis, pos));
             Color c = baseColor;
             if (e.SlowTimer > 0f) c = c.Lerp(SlowedBlue, 0.6f);
             if (e.StunTimer > 0f) c = c.Lerp(StunnedYellow, 0.6f);
             if (e.FrozenTimer > 0f) c = FrozenIce;
             if (e.HitFlash > 0f) c = Colors.White;
             _enemies.SetInstanceColor(i, c);
-            _caps.SetInstanceTransform(i, new Transform3D(basis, pos + basis * new Vector3(0f, 1.05f, 0f)));
-            _caps.SetInstanceColor(i, e.Cap == IceFlavor.None ? CapGrey : FlavorColor(e.Cap));
+            if (e.Armor > 0f)
+            {
+                // Sandeimer: umgedrehter Kegel als Eimer, deutlich größer als eine Mütze.
+                var bucket = basis * new Basis(Vector3.Right, Mathf.Pi).Scaled(new Vector3(1.25f, 0.9f, 1.25f));
+                _caps.SetInstanceTransform(i, new Transform3D(bucket, pos + basis * new Vector3(0f, 1.0f, 0f)));
+                _caps.SetInstanceColor(i, BucketBlue);
+            }
+            else if (e.Has(EnemyTraits.Cap))
+            {
+                _caps.SetInstanceTransform(i, new Transform3D(basis, pos + basis * new Vector3(0f, 1.05f, 0f)));
+                _caps.SetInstanceColor(i, e.Cap == IceFlavor.None ? CapGrey : FlavorColor(e.Cap));
+            }
+            else
+            {
+                _caps.SetInstanceTransform(i, new Transform3D(Basis.Identity.Scaled(Vector3.One * 0.001f), new Vector3(e.Pos.X, -5f, e.Pos.Y)));
+            }
             _seenNext[e.Id] = (pos, s, baseColor);
         }
         _enemies.VisibleInstanceCount = enemies.Length;
@@ -287,12 +395,13 @@ public partial class CombatRenderer : Node3D
         for (int i = 0; i < shots.Length; i++)
         {
             ref readonly var p = ref shots[i];
-            float s = p.Kind switch { ProjectileKind.SoftServe => 1.2f, ProjectileKind.Umbrella => 1.8f, _ => 0.6f };
+            float s = p.Kind switch { ProjectileKind.SoftServe => 1.2f, ProjectileKind.Umbrella => 1.8f, ProjectileKind.Cream => 1.5f, _ => 0.6f };
             _projectiles.SetInstanceTransform(i, new Transform3D(Basis.Identity.Scaled(new Vector3(s, s, s)), new Vector3(p.Pos.X, p.Kind == ProjectileKind.Umbrella ? 1.6f : 1.0f, p.Pos.Y)));
             _projectiles.SetInstanceColor(i, p.Kind switch
             {
                 ProjectileKind.SoftServe => FlavorColor(p.Flavor),
                 ProjectileKind.Umbrella => UmbrellaRed,
+                ProjectileKind.Cream => SunscreenCream,
                 _ => SprinkleColors[i % SprinkleColors.Length],
             });
         }

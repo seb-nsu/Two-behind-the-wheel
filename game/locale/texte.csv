@@ -225,3 +225,21 @@ MENU_ONLINE_TITLE,Online zu zweit,Online with two
 MENU_ONLINE_SUBTITLE,Einer hostet · der andere tritt bei,One hosts · the other joins
 MENU_BACK,Zurück,Back
 MENU_COUCH_ONE_DEVICE,Nur ein Gerät gefunden: Solo-Steuerung. Gamepad anstecken für zu zweit.,Only one device found: solo controls. Plug in a gamepad to play as two.
+ENEMY_GNOME,Gartenzwerg,Garden Gnome
+ENEMY_ELITE,Zäher Zwerg,Tough Gnome
+ENEMY_INSPECTOR,Ordnungsamt-Inspektor,Code Inspector
+ENEMY_CRAB_BOSS,Riesen-Strandkorb-Krabbe,Giant Beach-Chair Crab
+ENEMY_GULL,Mutanten-Möwe,Mutant Gull
+ENEMY_GULL_HINT,"Möwen! Rammen geht ins Leere, der Schütze holt sie runter.","Gulls! Ramming misses them, the gunner has to shoot them down."
+ENEMY_CRAB,Strandkrabbe,Beach Crab
+ENEMY_CRAB_HINT,"Strandkrabbe: vorn gepanzert. Von der Seite rammen oder mit dem Haken umdrehen!","Beach crab: armoured in front. Ram it from the side or flip it with the hook!"
+ENEMY_SPITTER,Sonnencreme-Spucker,Sunscreen Spitter
+ENEMY_SPITTER_HINT,"Spucker! Creme auf der Scheibe blendet. Ausweichen, der Schütze erledigt ihn.","Spitter! Cream on the windscreen blinds you. Dodge it, the gunner takes it out."
+ENEMY_KAMIKAZE,Böller-Zwerg,Firecracker Gnome
+ENEMY_KAMIKAZE_HINT,"Böller-Zwerge! Nicht rammen, aus der Ferne abschießen: Sie reißen ihre Nachbarn mit.","Firecracker gnomes! Don't ram them, shoot them from afar: they take their neighbours with them."
+ENEMY_BUCKET,Eimer-Zwerg,Bucket Gnome
+ENEMY_BUCKET_HINT,"Eimer-Zwerg: Der Sandeimer schluckt Schüsse. Ein Stoß schlägt ihn ab.","Bucket gnome: the sand bucket soaks up shots. One ram knocks it off."
+ENEMY_LIFEGUARD,Rettungsschwimmer,Lifeguard
+ENEMY_LIFEGUARD_HINT,"Rettungsschwimmer! Wenn er zittert, kommt der Sprint. Ausweichen, dann ist er benommen.","Lifeguard! When he shakes, he's about to sprint. Dodge and he's dazed."
+ENEMY_MOLE,Maulwurf,Mole
+ENEMY_MOLE_HINT,"Maulwurf! Der Erdhügel kommt unter den Wagen. Weiterfahren, oben trifft ihn der Schütze.","Mole! The dirt mound tunnels under the truck. Keep moving, the gunner hits it once it's up."

@@ -48,9 +48,29 @@ public sealed class HudPresenter
             Hud.SetSpecial(SpecialText());
             Hud.SetNet(net());
         }
+        Hud.SetCreamSplat(Combat.CreamSplat / CombatWorld.CreamSplatSeconds);
+        AnnounceNewEnemies();
         DraftView.Show(Draft, Pool);
         _camera ??= Rig.GetNode<Camera3D>("Camera3D");
         ZoneView.Show(Director, _camera, Vehicle.GlobalPosition, dt);
+    }
+
+    private readonly bool[] _announced = new bool[EnemyArchetypes.All.Length];
+
+    /// <summary>
+    /// Erster Auftritt eines Sondergegners: kurzer Hinweis, wer ihn erledigt (wie die Zombie-Karte bei Plants vs. Zombies).
+    /// Läuft auf Host und Gast gleich, weil es nur die Gegnerliste liest.
+    /// </summary>
+    private void AnnounceNewEnemies()
+    {
+        foreach (ref readonly var e in Combat.Enemies.Items)
+        {
+            int t = (int)e.Type;
+            if (t >= _announced.Length || _announced[t]) continue;
+            _announced[t] = true;
+            string key = $"{EnemyArchetypes.All[t].NameKey}_HINT";
+            if (Loc.Has(key)) Hud.Flash(Loc.T(key), 3.0);
+        }
     }
 
     private string StatusText(string seats, double combatMs)

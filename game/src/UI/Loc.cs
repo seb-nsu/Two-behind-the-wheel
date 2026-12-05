@@ -16,6 +16,9 @@ public static class Loc
         catch (System.FormatException) { return $"{key} {string.Join(" ", args)}"; } // veralteter Import: nicht abstürzen
     }
 
+    /// <summary>Gibt es eine Übersetzung für den Schlüssel?</summary>
+    public static bool Has(string key) => T(key) != key;
+
     public static bool IsGerman => TranslationServer.GetLocale().StartsWith("de");
 
     /// <summary>Beim Start: Deutsch, wenn das System Deutsch spricht, sonst Englisch. <c>--lang=en</c> erzwingt.</summary>
