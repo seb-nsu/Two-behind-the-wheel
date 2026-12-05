@@ -151,6 +151,16 @@ public sealed partial class CombatWorld
         Resources.ConsumeFuel(v.Throttle, dt, Stats[StatId.FuelConsumption]);
     }
 
+    /// <summary>
+    /// Im Hof (Onboarding): nur der Softeis-Werfer mit Überhitzung, ohne Gegner, Kunden, Uhr, Sprit und Automatik-Waffen.
+    /// Vorher stand im Hof der ganze Kampf still, und ein Klick tat scheinbar nichts.
+    /// </summary>
+    public void PracticeTick(in VehicleSnapshot v, Vector2 aimWorldXZ, bool fire, float dt)
+    {
+        FireWeapons(v, aimWorldXZ, fire, dt);
+        Projectiles.Update(Enemies, dt, 1f, ProjectilePool.SoftServeSlowSeconds * Stats[StatId.SoftServeSlowTime], 0f, Customers, _serve ??= Serve);
+    }
+
     private void SpawnToTarget(Vector2 center)
     {
         int missing = TargetEnemyCount - Enemies.Count;

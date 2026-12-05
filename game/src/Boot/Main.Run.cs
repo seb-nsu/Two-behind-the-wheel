@@ -172,6 +172,14 @@ public partial class Main
 
     private string OrderHudText()
     {
+        var hof = _director.Hof;
+        if (hof.Active)
+        {
+            // Rückmeldung 05.12.2026: ohne Hinweis kam man nicht aus dem Hof. Nächste offene Aufgabe mit Tasten.
+            string key = !hof.Drifted ? "HOF_HINT_DRIFT" : !hof.SwitchHit ? "HOF_HINT_SWITCH" : !hof.Honked ? "HOF_HINT_HORN" : "HOF_HINT_GO";
+            string skip = _mode == SessionMode.Guest ? "" : "\n" + Loc.T("HOF_HINT_SKIP");
+            return Loc.T(key) + skip;
+        }
         if (_chef.Order == ChefOrder.None) return "";
         int o = (int)_chef.Order;
         string progress = _chef.Order is ChefOrder.NoBrake or ChefOrder.DriftTime
