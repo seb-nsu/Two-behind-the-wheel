@@ -194,6 +194,16 @@ Die Arena ist jetzt in Zonen gebaut statt zufällig gestreut (`game/src/World/Ar
 - **Riesen-Sandburgen** (mittel) sind Trinkgeld-Truhen: +5 Trinkgeld, ein goldener und vier grüne Eiswürfel.
 - Das Tempo von außen darf jetzt auch über 100 % gehen (bis 150 %), Turbo bleibt davon unberührt.
 
+### Biom 2 Campingplatz als Greybox (C-38, 05.12.2026)
+
+- **Wählbar** im Hauptmenü („Biom: Strandpromenade / Campingplatz“; der Run baut dann die andere Arena, das Menü bleibt offen) oder mit `--biom=camping`. Online übernimmt der Gast das Biom des Hosts (Welcome trägt es, Protokoll Version 12).
+- **Layout** (`core/World/CampingLayout.cs`, `game/src/World/ArenaBuilder.Camping.cs`): Rasen mit Kies-Gassen im 32-m-Raster (8 m breit), zwei 16 m breite Hauptstraßen kreuzen sich am Start. Dazwischen Parzellen mit Wohnwagen (mittel), ausgebrannten Wohnwagen (schwer, Greifhaken-Anker für 180°-Drifts), Zelten, Picknick-Tischen, Lattenzäunen und Hecken mit Lücke. Auf dem Rasen fährt der Wagen mit 90 % Tempo, auf Kies voll: Die Gassen locken, Abkürzungen bleiben erlaubt. Testparcours und Startfässer wie am Strand.
+- **Interaktiv (GDD 10.2):** Propangas-Flaschen (grau mit rotem Ventil) explodieren und zünden Flaschen und Fässer im Umkreis von 6 m kurz danach mit (Kettenreaktion). Dixi-Klos (blau) hinterlassen umgefahren eine grüne Stinkwolke (5,5 m, 8 s), in der Gegner betäubt stehen.
+- **Gegnermix** (`CombatWorld.CampingSpawnPlan`): Böller-Zwerge ab 75 s und als Dreiertrupp, Maulwürfe und Eimer-Zwerge häufiger, Möwen seltener, Spucker selten; keine Strandkrabben und Rettungsschwimmer. Boss bleibt vorerst die Krabbe (eigener Campingplatz-Boss offen).
+- **Musik:** eigener Rahmen (132 BPM, G-Dur, Track-IDs `b2_camping_*`); bis Stücke da sind, spielt der Platzhalter im Campingplatz-Tempo.
+- Keine Modelle und Texturen (kommen nach der Zeitmessung aus S-09). Fahrzeug 2 fehlt noch (wartet auf GDD 17.2 Punkt 8).
+- Test: `--camping-test --biom=camping` (Arena und Kampf kennen das Biom, Gas-Kette, Stinkwolke, Fahrt durch die Gassen); mit Grafik und `--capture=<Ordner>` Bilder.
+
 ### Onboarding im Hof (Phase 3: 3.12, 04.12.2026)
 
 Jede Runde beginnt im Innenhof von Speedy Späti (GDD 11.3), ohne Text-Tutorial. Die Uhr steht, es kommen keine Gegner. Der Softeis-Werfer schießt trotzdem schon (zum Üben, mit Überhitzung); Automatik-Waffen, Kunden und Sprit laufen erst in der Arena (seit 05.12.2026, vorher tat ein Klick im Hof nichts). Unten im Bild steht die nächste offene Aufgabe mit den Tasten; **Enter** überspringt den Hof. Den Schalter trifft man mit einem geworfenen Fass oder indem man mit einem Fass an der Stoßstange (Haken gedrückt halten) daraufzufährt.
@@ -275,7 +285,7 @@ im Vergleich zum Schießen, und Karten kamen zu schnell. Geändert:
 
 ## Automatischer Test
 
-Alle Headless-Spieltests auf einmal: `bash tools/spieltests.sh` (Windows: `powershell -ExecutionPolicy Bypass -File tools\spieltests.ps1`), einzelne mit Namen (`smoke`, `hof`, `hof-ramme`, `ende`, `ende-wrack`, `menue`, `musik`, `gamepad`, `netz`, `netz-abbruch`), gegen einen exportierten Build mit `--exe <Pfad>`. Logs landen in `spieltest-logs/`. Die Skripte liegen in `game/src/Testing/` (seit 05.12.2026 nicht mehr in `Main`) und werden nur mit dem Build-Schalter `Testskripte` mitgebaut (Standard an; `Testskripte=false` lässt sie weg).
+Alle Headless-Spieltests auf einmal: `bash tools/spieltests.sh` (Windows: `powershell -ExecutionPolicy Bypass -File tools\spieltests.ps1`), einzelne mit Namen (`smoke`, `hof`, `hof-ramme`, `ende`, `ende-wrack`, `menue`, `musik`, `camping`, `gamepad`, `netz`, `netz-abbruch`), gegen einen exportierten Build mit `--exe <Pfad>`. Logs landen in `spieltest-logs/`. Die Skripte liegen in `game/src/Testing/` (seit 05.12.2026 nicht mehr in `Main`) und werden nur mit dem Build-Schalter `Testskripte` mitgebaut (Standard an; `Testskripte=false` lässt sie weg).
 
 `godot --headless --path game -- --smoke-test` fährt ein Skript ab: Gas durch einen Zaun, Drift mit Turbo,
 Dachsprung mit Bestätigung durch Spieler 2 (Rollentausch), Katapult-Zone, Rückfahrt durch eine Puppengruppe,

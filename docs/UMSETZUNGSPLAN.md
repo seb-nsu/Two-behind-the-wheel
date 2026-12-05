@@ -300,7 +300,7 @@ Am 04.12.2026 in die nächste Phase übernommen (Entscheidung Sebastian), am 05.
 | # | Aufgabe | Wer | Was genau wird benötigt | Ab wann |
 | :--- | :--- | :--- | :--- | :--- |
 | 5.1 | **Entscheidung Abschlussboss im EA** (eigener Boss pro Biom oder stärkere Varianten, offener Punkt 17.2/7) | **S** | Claude liefert Aufwandsschätzung beider Varianten (**C**) | Woche 1 |
-| 5.2 | Biom 2 Campingplatz und Biom 3 Kleingartenkolonie: Layout, Props, Gegnermix | **C** + **S** (Feinschliff Modelle, Texturen) | Blockbench, Aseprite | Woche 1–4 |
+| 5.2 | Biom 2 Campingplatz und Biom 3 Kleingartenkolonie: Layout, Props, Gegnermix | **C** + **S** (Feinschliff Modelle, Texturen) | Blockbench, Aseprite | Woche 1–4. **Campingplatz als Greybox vorgezogen (05.12.2026, C-38):** Gassen-Layout, Gasflaschen-Kette, Dixi-Klo-Stinkwolke, ausgebrannte Wohnwagen, eigener Gegnermix, im Menü wählbar ([PROTOTYP.md](PROTOTYP.md)). Offen: Modelle, eigener Boss, Biom 3 |
 | 5.3 | Boss König der Möwen + EA-Abschlussbosse nach 5.1 | **C** | – | Woche 2–4 |
 | 5.4 | Fahrzeuge Müllwagen und Hochzeitslimousine (Blockout **C**, Feinschliff **S**), Sonderfähigkeiten | **C + S** | Blockbench | Woche 1–3 |
 | 5.5 | Meta-Fortschritt: Firmenzentrale, Werkstatt, Kartenpool, Biom-Freischaltung, Duo-Statistik als Bild | **C** | – | Woche 2–4 |

@@ -1,6 +1,7 @@
 using Godot;
 using ZweiAmSteuer.Audio;
 using ZweiAmSteuer.Core.Net;
+using ZweiAmSteuer.Core.World;
 using ZweiAmSteuer.Net;
 using ZweiAmSteuer.UI;
 
@@ -16,12 +17,15 @@ public partial class Main
     // Statisch: Das Menü kommt nur beim Spielstart und nach „Zum Hauptmenü“, nicht nach jedem Neustart.
     private static bool s_menuDone;
     private MainMenu? _menu;
+    // Nach dem Biom-Wechsel baut ein neuer Run die andere Arena; das Menü kommt mit dem Fokus auf „Biom“ wieder.
+    private static string? s_menuFocus;
 
     private bool InMenu => _menu != null;
 
     private void OpenMenu()
     {
-        _menu = new MainMenu { Name = "Hauptmenue", StateText = MenuStateText, DeviceText = MenuDeviceText };
+        _menu = new MainMenu { Name = "Hauptmenue", StateText = MenuStateText, DeviceText = MenuDeviceText, InitialFocus = s_menuFocus };
+        s_menuFocus = null;
         _menu.Chosen += OnMenuChosen;
         _menu.Adjusted += OnMenuAdjusted;
         AddChild(_menu);
@@ -59,6 +63,11 @@ public partial class Main
                 return;
             case MainMenu.Back:
                 _menu?.ShowPage(online: false, focus: MainMenu.Online);
+                return;
+            case MainMenu.Biome:
+                NetSession.Biome = Biomes.Next(NetSession.Biome);
+                s_menuFocus = MainMenu.Biome;
+                ReloadRun();
                 return;
             case MainMenu.Language:
                 Loc.Toggle();
@@ -102,6 +111,7 @@ public partial class Main
 
     private string MenuStateText(string id) => id switch
     {
+        MainMenu.Biome => Loc.F("MENU_BIOME", Loc.T(Biomes.NameKey(NetSession.Biome))),
         MainMenu.Music => Loc.F("MENU_MUSIC", AudioSettings.MusicPercent),
         MainMenu.Sfx => Loc.F("MENU_SFX", AudioSettings.SfxPercent),
         MainMenu.Retro => Loc.T(_ps1.Enabled ? "MENU_RETRO_ON" : "MENU_RETRO_OFF"),

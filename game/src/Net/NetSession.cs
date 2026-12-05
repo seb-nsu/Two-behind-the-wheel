@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using Godot;
+using ZweiAmSteuer.Core.World;
 using ZweiAmSteuer.Core.Net;
 
 namespace ZweiAmSteuer.Net;
@@ -26,6 +27,19 @@ public static class NetSession
     public static SessionMode Mode { get; private set; } = SessionMode.Local;
     public static INetTransport? Transport { get; private set; }
     public static uint Seed { get; private set; } = 2026;
+
+    /// <summary>
+    /// Biom der Runde (C-38). Lokal aus Menü oder <c>--biom=camping</c>; der Gast übernimmt es aus dem Welcome des
+    /// Hosts, damit beide dieselbe Arena bauen. Überlebt Neustarts und das Trennen.
+    /// </summary>
+    public static BiomeId Biome { get; set; } = BiomeFromArgs();
+
+    private static BiomeId BiomeFromArgs()
+    {
+        foreach (string a in OS.GetCmdlineUserArgs())
+            if (a.StartsWith("--biom=")) return Biomes.Parse(a["--biom=".Length..]);
+        return BiomeId.Beach;
+    }
     public static string Status { get; private set; } = "";
     /// <summary>Wurde gerade verbunden bzw. getrennt: Main zeigt das einmal an.</summary>
     public static string? PendingBanner { get; set; }
@@ -162,13 +176,14 @@ public static class NetSession
         }
         foreach (var m in s_inbox)
         {
-            if (m.Length < 7 || (NetMessage)m[0] != NetMessage.Welcome) continue;
+            if (m.Length < 3 || (NetMessage)m[0] != NetMessage.Welcome) continue;
             var r = new ByteReader(m);
             r.Byte();
             if (r.UShort() != Protocol.Version) return RejoinResult.WrongVersion;
-            uint seed = r.UInt();
-            if (seed == Seed) return RejoinResult.SameRun;
+            var (seed, biome) = Protocol.ReadWelcome(ref r);
+            if (seed == Seed && Biomes.FromByte(biome) == Biome) return RejoinResult.SameRun;
             Seed = seed;
+            Biome = Biomes.FromByte(biome);
             return RejoinResult.NewRun;
         }
         return RejoinResult.Waiting;
@@ -237,7 +252,7 @@ public static class NetSession
             if (type == NetMessage.Hello && isHostSide)
             {
                 Seed = (uint)(Time.GetTicksUsec() & 0x7FFFFFFF) | 1u;
-                Protocol.WriteWelcome(s_writer, Seed);
+                Protocol.WriteWelcome(s_writer, Seed, (byte)Biome);
                 Transport.Send(s_writer.Written, reliable: true);
                 Mode = SessionMode.Host;
                 PendingBanner = "NET_CONNECTED";
@@ -245,7 +260,9 @@ public static class NetSession
             }
             if (type == NetMessage.Welcome && !isHostSide)
             {
-                Seed = r.UInt();
+                var (seed, biome) = Protocol.ReadWelcome(ref r);
+                Seed = seed;
+                Biome = Biomes.FromByte(biome);
                 Mode = SessionMode.Guest;
                 PendingBanner = "NET_CONNECTED";
                 return true;

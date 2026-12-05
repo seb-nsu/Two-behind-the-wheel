@@ -64,7 +64,11 @@ internal sealed class MenuScript : RunScript
                     break;
                 case 20:
                     if (m.Menu is not { OnlineOpen: false } || m.Menu.Focused != MainMenu.Online) Fail("Zurück von der Online-Seite klappt nicht");
-                    Ui("ui_down"); // Online → Sprache
+                    Ui("ui_down"); // Online → Biom
+                    break;
+                case 22:
+                    if (m.Menu?.Focused != MainMenu.Biome) Fail($"Fokus {m.Menu?.Focused} statt Biom");
+                    Ui("ui_down"); // Biom → Sprache (Biom selbst baut den Run neu, das prüft der Camping-Test nicht hier)
                     break;
                 case 25:
                     if (m.Menu?.Focused != MainMenu.Language) Fail($"Fokus {m.Menu?.Focused} statt Sprache");
@@ -75,7 +79,7 @@ internal sealed class MenuScript : RunScript
                     s_langAfterToggle = TranslationServer.GetLocale();
                     if (s_langAfterToggle == _langBefore) Fail("Sprache nicht umgeschaltet");
                     if (m.Tick != 0) Fail($"Simulation lief im Menü ({m.Tick} Ticks)");
-                    for (int i = 0; i < 3; i++) Ui("ui_up");
+                    for (int i = 0; i < 4; i++) Ui("ui_up");
                     break;
                 case 35:
                     if (m.Menu?.Focused != MainMenu.Single) Fail($"Fokus {m.Menu?.Focused} statt Einzelspieler (zurück)");

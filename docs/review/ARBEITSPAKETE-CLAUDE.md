@@ -39,7 +39,7 @@ Innerhalb einer Stufe gilt die Reihenfolge der Tabelle in Abschnitt 2.
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | 2 | C-27 Auswertung Steam-Test und Duo-Tests | hoch | Cloud | S-03, S-05 | offen |
 | 3 | C-28 Rammen-Balance | hoch | Cloud | C-27 | offen |
-| 5 | C-38 Fahrzeug 2 und Biom 2 als Greybox | mittel | Cloud | M1, GDD 17.2 Punkt 8 | neu 05.12.2026 |
+| 5 | C-38 Fahrzeug 2 und Biom 2 als Greybox | mittel | Cloud | M1, GDD 17.2 Punkt 8 | Biom 2 erledigt 05.12.2026, Fahrzeug 2 wartet auf GDD 17.2 Punkt 8 |
 | 6 | C-16 Snapshot verkleinern | mittel | Cloud | Messwerte aus S-03 | offen |
 | 7 | C-21 Gekürzten Umfang in GDD und Plan eintragen | hoch | Cloud | Fragen 5, 8 | offen |
 | 8 | C-19 Asset-Kette: Eiswagen ins Spiel | hoch | PC + Cloud | Textur und Stunden aus S-09 | teilweise (Blockout im Spiel, gefällt als Grafik) |
@@ -104,6 +104,7 @@ Neu 05.12.2026 (Plan Abschnitt 2, „Was früher kommen kann“). Wartet auf M1 
 - Campingplatz (Plan 5.2) als Greybox-Layout mit Zonen und Gegnermix aus der Archetypen-Tabelle; prüft Biom-Daten und Biom-Wechsel.
 - Keine Modelle und Texturen; die kommen nach der Zeitmessung aus S-09.
 - **Fertig, wenn:** beides wählbar und mit Smoke-Test abgedeckt ist.
+- **Stand 05.12.2026:** Campingplatz fertig als Greybox (auf Sebastians Wunsch vorgezogen): im Menü und mit `--biom=camping` wählbar, online übertragen, eigener Gegnermix, Gasflaschen-Kette, Stinkwolke, Test `--camping-test`. Fahrzeug 2 offen.
 
 #### C-16 Snapshot verkleinern · mittel · Cloud
 Review 6.2. Nach C-04 und den Messwerten aus S-03.

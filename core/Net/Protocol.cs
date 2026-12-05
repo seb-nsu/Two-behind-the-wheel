@@ -35,7 +35,7 @@ public enum NetEvent : byte
 public static class Protocol
 {
     /// <summary>Bei jeder inkompatiblen Änderung erhöhen; Host lehnt fremde Versionen ab.</summary>
-    public const ushort Version = 11;
+    public const ushort Version = 12;
     /// <summary>GDD 15.2: Snapshots mit 30 Hz (jeder zweite 60-Hz-Tick).</summary>
     public const int SnapshotEveryTicks = 2;
     /// <summary>So viele der letzten Eingaben schickt der Gast in jedem Paket mit.</summary>
@@ -50,13 +50,23 @@ public static class Protocol
         w.UShort(Version);
     }
 
-    public static void WriteWelcome(ByteWriter w, uint seed)
+    /// <summary>Welcome: Version, Seed, Peer-Nummer des Gasts und Biom (seit Version 12, Campingplatz C-38).</summary>
+    public static void WriteWelcome(ByteWriter w, uint seed, byte biome = 1)
     {
         w.Clear();
         w.Byte((byte)NetMessage.Welcome);
         w.UShort(Version);
         w.UInt(seed);
         w.Byte(GuestPeer);
+        w.Byte(biome);
+    }
+
+    /// <summary>Liest ein Welcome nach dem Typ-Byte und der Version: Seed und Biom.</summary>
+    public static (uint Seed, byte Biome) ReadWelcome(scoped ref ByteReader r)
+    {
+        uint seed = r.UInt();
+        r.Byte(); // Peer-Nummer des Gasts, heute immer 2
+        return (seed, r.Byte());
     }
 
     /// <summary>Schreibt die letzten bis zu <see cref="InputRedundancy"/> Pakete, ältestes zuerst.</summary>

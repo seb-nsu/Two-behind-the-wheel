@@ -1,5 +1,6 @@
 using Godot;
 using ZweiAmSteuer.Core.World;
+using ZweiAmSteuer.Net;
 
 namespace ZweiAmSteuer.World;
 
@@ -8,6 +9,7 @@ namespace ZweiAmSteuer.World;
 /// Strand und flachem Wasser, Katapult-Zonen an allen vier Kanten, Props aller drei Kollisionsstufen,
 /// Schirmreihen, Sandburgen, Sonnencreme- und explosive Fässer. Fester Seed, damit jede
 /// Runde gleich aussieht und der Smoke-Test reproduzierbar bleibt. Rund um den Start bleibt Platz frei.
+/// Welches Biom gebaut wird, steht in <see cref="NetSession.Biome"/> (Campingplatz: <c>ArenaBuilder.Camping.cs</c>).
 /// </summary>
 public partial class ArenaBuilder : Node3D
 {
@@ -38,13 +40,27 @@ public partial class ArenaBuilder : Node3D
 
     public float Half => ArenaSize / 2f;
 
+    /// <summary>Gebautes Biom.</summary>
+    public BiomeId Biome { get; private set; }
+
     public override void _Ready()
     {
         Props.Clear();
+        Biome = NetSession.Biome;
         var rng = new RandomNumberGenerator { Seed = Seed };
-        BuildGround();
-        BuildEdges();
-        BuildProps(rng);
+        if (Biome == BiomeId.Camping)
+        {
+            BuildCampingGround();
+            BuildEdges();
+            BuildCampingProps(rng);
+        }
+        else
+        {
+            BuildGround();
+            BuildEdges();
+            BuildProps(rng);
+        }
+        BuildTestCourse();
     }
 
     private void BuildGround()
@@ -152,10 +168,15 @@ public partial class ArenaBuilder : Node3D
         // Explosive Fässer (leicht, Greifhaken-Ziel): zum Schleudern und als Stoßstangen-Bombe (GDD 6).
         for (int i = 0; i < 45; i++)
             Place(BreakableProp.Create(CollisionTier.Light, new Vector3(1.0f, 1.3f, 1.0f), BarrelRed, cylinder: true, explosive: true), RandomPos(rng, inner));
+    }
+
+    /// <summary>Gleich in jedem Biom: drei Fässer am Start und ein fester Testparcours (Richtung −Z) für den Smoke-Test.</summary>
+    private void BuildTestCourse()
+    {
         foreach (var p in new[] { new Vector3(8f, 0, -20f), new Vector3(-8f, 0, -24f), new Vector3(10f, 0, -30f) })
             Place(BreakableProp.Create(CollisionTier.Light, new Vector3(1.0f, 1.3f, 1.0f), BarrelRed, cylinder: true, explosive: true), p);
 
-        // Ein fester Testparcours vor dem Start (Richtung −Z): Zaun, Bude, Poller.
+        // Zaun, Bude, Poller.
         for (int k = 0; k < 5; k++)
             Place(BreakableProp.Create(CollisionTier.Light, new Vector3(2f, 1.1f, 0.25f), FenceWhite), new Vector3(-4.2f + k * 2.1f, 0, -40f));
         Place(BreakableProp.Create(CollisionTier.Medium, new Vector3(4f, 3f, 3f), Booth), new Vector3(14f, 0, -55f));

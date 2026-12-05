@@ -3,7 +3,7 @@ using ZweiAmSteuer.Core.World;
 
 namespace ZweiAmSteuer.World;
 
-/// <summary>Was ein Prop beim Zerbrechen im Kampf auslöst (Strandpromenade, GDD 10.2).</summary>
+/// <summary>Was ein Prop beim Zerbrechen im Kampf auslöst (Strandpromenade und Campingplatz, GDD 10.2).</summary>
 public enum PropKind
 {
     Plain,
@@ -13,6 +13,10 @@ public enum PropKind
     Sunscreen,
     /// <summary>Trinkgeld-Truhe mit Eiswürfeln.</summary>
     Sandcastle,
+    /// <summary>Propangas-Flasche (Campingplatz): explodiert und zündet Flaschen in der Nähe (Kettenreaktion).</summary>
+    Propane,
+    /// <summary>Dixi-Klo (Campingplatz): umgefahren bleibt eine Stinkwolke, die Gegner betäubt.</summary>
+    Toilet,
 }
 
 /// <summary>
