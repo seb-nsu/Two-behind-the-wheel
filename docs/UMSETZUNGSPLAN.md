@@ -1,27 +1,27 @@
 # Zwei am Steuer – Umsetzungsplan
 
-**Stand:** 2. Dezember 2026, fortgeschrieben bis 5. Dezember 2026 (Review-Pakete, Hauptmenü, Eiswagen-Blockout, ACE-Step) · **Grundlage:** [GDD.md](GDD.md) (Gesamtstand inkl. Entscheidungen aus Kapitel 17.1)
+**Stand:** 2. Dezember 2026, fortgeschrieben bis 5. Dezember 2026 (ohne Next Fest, Reihenfolge nach Abhängigkeiten statt Festterminen) · **Grundlage:** [GDD.md](GDD.md) (Gesamtstand inkl. Entscheidungen aus Kapitel 17.1)
 
-Dieser Plan beschreibt den Weg vom ersten Code bis Version 1.0. Jede Aufgabe ist markiert, wer sie erledigt und was dafür von außen gebraucht wird. Kalenderdaten sind **Vorschläge** und werden nach jedem Go/No-Go neu gesetzt.
+Dieser Plan beschreibt den Weg vom ersten Code bis Version 1.0. Jede Aufgabe ist markiert, wer sie erledigt und was dafür von außen gebraucht wird. Seit 05.12.2026 gibt es **keine Festtermine** mehr: kein Next Fest, und der Early Access startet, wenn Sebastian das Spiel für fertig hält. Die Phasen stehen in der Reihenfolge ihrer Abhängigkeiten; „Ab wann“ heißt deshalb „wenn das Vorherige steht“, nicht ein Kalenderdatum.
 
 ---
 
 ## Inhalt
 
 1. [Legende: Wer macht was?](#1-legende-wer-macht-was)
-2. [Zeitplan auf einen Blick](#2-zeitplan-auf-einen-blick)
+2. [Reihenfolge auf einen Blick](#2-reihenfolge-auf-einen-blick)
 3. [Phase 0: Einrichtung](#3-phase-0-einrichtung)
 4. [Phase 1: Prototyp (3 Wochen)](#4-phase-1-prototyp-3-wochen)
    - [Offene Pakete aus dem Review 12/2026](#offene-pakete-aus-dem-review-122026)
 5. [Phase 2: Clip-Test (1 Woche)](#5-phase-2-clip-test-1-woche)
 6. [Phase 3: Vertical Slice (6 Wochen)](#6-phase-3-vertical-slice-6-wochen)
-7. [Phase 4: Demo, Friend's Pass, Steam Next Fest (4 Wochen + Fest)](#7-phase-4-demo-friends-pass-steam-next-fest-4-wochen--fest)
+7. [Phase 4: Demo und Friend's Pass (4 Wochen)](#7-phase-4-demo-und-friends-pass-4-wochen)
 8. [Phase 5: Early-Access-Inhalt (6 Wochen)](#8-phase-5-early-access-inhalt-6-wochen)
 9. [Phase 6: Early-Access-Start und Betrieb](#9-phase-6-early-access-start-und-betrieb)
 10. [Phase 7: Version 1.0](#10-phase-7-version-10)
 11. [Externe Systeme und Accounts: Übersicht](#11-externe-systeme-und-accounts-übersicht)
 12. [Was Sebastian selbst tun muss: Übersicht](#12-was-sebastian-selbst-tun-muss-übersicht)
-13. [Offene Entscheidungen mit Frist](#13-offene-entscheidungen-mit-frist)
+13. [Offene Entscheidungen und ihr spätester Zeitpunkt](#13-offene-entscheidungen-und-ihr-spätester-zeitpunkt)
 14. [Arbeitsweise mit Claude Code](#14-arbeitsweise-mit-claude-code)
 15. [Risiken für den Plan](#15-risiken-für-den-plan)
 
@@ -41,55 +41,50 @@ Viele Aufgaben sind kombiniert, z. B. **C + S**: Claude baut, Sebastian beurteil
 
 ---
 
-## 2. Zeitplan auf einen Blick
+## 2. Reihenfolge auf einen Blick
 
-Vorschlag, gerechnet ab Dezember 2026. Die Feiertage sind als eine Woche Puffer eingeplant.
+**Seit 05.12.2026 ohne Festtermine.** Sebastian hat das Steam Next Fest abgesagt; es ist mit allen Fristen (Anmeldeschluss, Presse-Vorschau, Demo-Prüfung) aus dem Plan gestrichen. Der Early Access hat kein festes Datum mehr: Er startet, wenn Sebastian das Spiel für fertig, ausgereift und gut hält. Der Plan ordnet deshalb nach Abhängigkeiten. Jede Phase nennt, was vorher stehen muss; die Dauern sind Schätzungen der Arbeit, keine Termine.
 
-| Phase | Dauer | Zeitraum (Vorschlag) | Meilenstein | Go/No-Go-Frage |
-| :--- | :--- | :--- | :--- | :--- |
-| 0 Einrichtung | 1 Woche | 03.–11.12.2026 | M0: Projekt baut in CI, Werkzeuge laufen | Läuft die Pipeline Claude → Repo → Build? |
-| 1 Prototyp | 3 Wochen + 1 Puffer | 14.12.2026 – 15.01.2027 | M1: spielbarer Online-Koop-Prototyp | Ist Fahren plus Schießen zu zweit lustig? |
-| 2 Clip-Test | 1 Woche | 18.–22.01.2027 | M2: 5 Clips veröffentlicht, ausgewertet | Reagieren Menschen auf den Hook? |
-| 3 Vertical Slice | 6 Wochen | 25.01. – 05.03.2027 | M3: ein Biom final, Steam-Seite online | Hält der finale Look, wachsen Wunschlisten? |
-| 4 Demo | 4 Wochen + Fest | 08.03. – 02.04.2027, Next Fest Juni 2027 | M4: Demo + Friend's Pass bei Valve freigegeben | Spielzeit > 30 min, Wunschlisten-Sprung? |
-| 5 EA-Inhalt | 6 Wochen | April – Mai 2027 (parallel zur Fest-Vorbereitung) | M5: EA-Build feature-complete | Ist der EA-Umfang fertig und stabil? |
-| 6 EA-Start | laufend | Juli 2027 (nach dem Next Fest) | M6: Early Access live | > 85 % positive Reviews in Woche 1? |
-| 7 Version 1.0 | 4–6 Monate nach EA | November 2027 – Januar 2028 | M7: 1.0 live | Inhalt komplett, Reviews stabil? |
-
-**Warum Juli 2027 statt fünf Monate ab heute:** Das Februar-Fest 2027 hat Valve gestrichen, also zielt der Plan auf das Next Fest im Juni 2027 und startet den Early Access danach.
-
-**Feste Termine Steam Next Fest Juni 2027** (Steamworks, geprüft 04.12.2026):
-
-| Datum | Was |
-| :--- | :--- |
-| **25.04.2027, 23:59 PDT** (26.04. morgens in Deutschland) | **Anmeldeschluss.** Marketing-Material aktuell. **Entscheidungstag: Juni- oder Oktober-Fest** |
-| 03.05.2027 | Steam holt Trailer für den offiziellen Fest-Trailer |
-| 10.05.2027 | Demo-Build und Store-Seite zur Prüfung einreichen (für die Presse-Vorschau) |
-| 24.05.2027 | letzte Frist für alle Prüfungen |
-| 03.06.2027 | Presse-Vorschau beginnt |
-| 14.–21.06.2027 | Next Fest |
-
-Bedingungen: öffentliche Store-Seite, öffentliche Demo zum Fest-Start, Spiel erscheint erst nach dem 21.06.2027, **jedes Spiel nur einmal im Next Fest**. Nächstes Fest: Oktober 2027 (Termin offen).
-
-Vorlauf außerhalb unserer Kontrolle: 21 Tage Wartezeit zwischen App-Gebühr und Veröffentlichung, Steuerprüfung bis zu 30 Tage, Store-Seite 7 Werktage vor Wunschtermin zur Prüfung einreichen, „Demnächst“-Seite mindestens 2 Wochen vor dem Start. Details in `docs/RECHERCHE-STEAM.md`.
+| Phase | Geschätzte Arbeit | Startet, wenn | Stand 05.12.2026 | Meilenstein | Go/No-Go-Frage |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| 0 Einrichtung | 1 Woche | – | **erledigt** 02.12.2026 | M0: Projekt baut in CI, Werkzeuge laufen | Läuft die Pipeline Claude → Repo → Build? |
+| 1 Prototyp | 3 Wochen | M0 | Code **fertig**; offen sind Steam-Test (1.18) und Duo-Tests (1.19) | M1: spielbarer Online-Koop-Prototyp | Ist Fahren plus Schießen zu zweit lustig? |
+| 2 Clip-Test | 1 Woche | M1 und Eiswagen mit Textur (S-09) | offen | M2: 5 Clips veröffentlicht, ausgewertet | Reagieren Menschen auf den Hook? |
+| 3 Vertical Slice | 6 Wochen | M1; Steam-Seite zusätzlich App-ID (S-01) | alle reinen Code-Aufgaben vorgezogen und **fertig**; offen: Modelle, Texturen, Musik, Funk, Balancing, Steam-Seite | M3: ein Biom final, Steam-Seite online | Hält der finale Look, wachsen Wunschlisten? |
+| 4 Demo und Friend's Pass | 4 Wochen | M3 und öffentliche Store-Seite; Friend's Pass nach der Valve-Antwort (S-02) | offen | M4: Demo und Friend's Pass freigegeben | Spielzeit über 30 min, Wunschlisten-Sprung zum Demo-Start? |
+| 5 EA-Inhalt | 6 Wochen und mehr | Greybox-Teile ab M1, Modelle nach der Zeitmessung aus S-09, der Rest nach M3; **läuft parallel zu Phase 4** | offen | M5: EA-Reife erreicht (Liste in Abschnitt 8) | Ist der EA-Umfang fertig, stabil und gut? |
+| 6 EA-Start | laufend | M5 und Sebastians Entscheidung | – | M6: Early Access live | über 85 % positive Reviews in Woche 1? |
+| 7 Version 1.0 | Richtwert 4–6 Monate nach EA-Start | M6 | – | M7: 1.0 live | Inhalt komplett, Reviews stabil? |
 
 ```mermaid
-gantt
-    dateFormat  YYYY-MM-DD
-    title Zwei am Steuer – Vorschlag
-    section Entwicklung
-    Einrichtung          :p0, 2026-12-03, 7d
-    Prototyp             :p1, 2026-12-14, 33d
-    Clip-Test            :p2, 2027-01-18, 5d
-    Vertical Slice       :p3, 2027-01-25, 40d
-    Demo                 :p4, 2027-03-08, 26d
-    EA-Inhalt            :p5, 2027-04-05, 42d
-    section Steam
-    Steam-Seite online   :milestone, 2027-03-05, 0d
-    Next Fest (Juni)     :crit, 2027-06-14, 7d
-    EA-Start             :milestone, 2027-07-12, 0d
-    Version 1.0          :milestone, 2027-12-01, 0d
+flowchart LR
+    M0["M0 Einrichtung (erledigt)"] --> P1["Prototyp-Code (erledigt)"]
+    P1 --> T["Steam-Test S-03 und Duo-Tests S-05"] --> M1{"M1 Go/No-Go"}
+    M1 --> S09["Eiswagen mit Textur, Zeitmessung S-09"] --> M2["M2 Clip-Test"]
+    M1 --> VS["Vertical Slice"] --> M3{"M3"}
+    M1 --> GB["Greybox: Fahrzeug 2, Biom 2"]
+    S01["Partnerkonto S-01"] --> APP["App-ID"] --> STORE["Steam-Seite 'Demnächst'"]
+    S01 --> S02["Friend's Pass bei Valve S-02"]
+    M3 --> DEMO["M4 Demo und Friend's Pass"]
+    STORE --> DEMO
+    S02 --> DEMO
+    M3 --> EA["EA-Inhalt"]
+    GB --> EA
+    S09 --> EA
+    EA --> M5{"M5 EA-Reife"}
+    M5 --> START["Sebastian entscheidet: EA-Start M6"]
+    STORE --> START
+    START --> M7["M7 Version 1.0"]
 ```
+
+**Was früher kommen kann (geprüft 05.12.2026).** Neue Fahrzeuge und Biome standen bisher erst in Phase 5, nach der Demo. Das hing an der Fest-Frist: Die Demo musste zuerst fertig sein. Ohne Frist gilt:
+
+- **Phase 5 läuft parallel zu Phase 4** und beginnt direkt nach M3. Die Demo ist kein Tor mehr vor dem EA-Inhalt.
+- **Ab M1 (nach dem Go) als Greybox, ohne Handarbeit:** Fahrzeug 2 (Rasenmäher-Traktor, gehört zum Vertical Slice, Aufgabe 3.3) mit eigenem Schussfeld und eigener Schützen-Aufgabe, dazu Biom 2 (Campingplatz) als Greybox-Layout (Teil von 5.2). Beides prüft früh, ob Fahrzeug-Daten, Schussfeld, Schützen-Aufgabe und Biom-Wechsel ohne Sonderfälle funktionieren. Für Fahrzeug 2 braucht es dann die Entscheidung zu GDD 17.2 Punkt 8.
+- **Nicht vor M1:** Die Duo-Tests können Schützen-Aufgaben oder das Rammen ändern, und das wirkt auf jedes neue Fahrzeug. Das ist eine Empfehlung, keine Sperre; Sebastian entscheidet, wann gebaut wird.
+- **Weiter spät:** Modelle und Texturen der neuen Inhalte (Handarbeit ist der Engpass, erst nach der Zeitmessung aus S-09), Übersetzungen, Sprachaufnahmen.
+
+**Vorlauf bei Steam, der weiter gilt** (Steamworks, geprüft 04.12.2026): 21 Tage Wartezeit zwischen App-Gebühr und Veröffentlichung, Steuerprüfung bis zu 30 Tage, Store-Seite 7 Werktage vor dem Wunschtermin zur Prüfung einreichen, „Demnächst“-Seite mindestens 2 Wochen vor dem Start. Das betrifft jetzt nur noch Steam-Seite, Demo und EA-Start. Details in `docs/RECHERCHE-STEAM.md`; die Next-Fest-Termine stehen dort nur noch als Archiv.
 
 ---
 
@@ -110,7 +105,7 @@ gantt
 | 0.9 | FFmpeg installieren (lokal und im Container) | **C + E** | FFmpeg (kostenlos); Claude ergänzt es im Setup-Skript | bis Phase 3 |
 | 0.10 | Python 3 für SFX-Generator und Tools | **C** | im Container vorhanden; lokal bei Sebastian nur, wenn er Tools selbst ausführen will | sofort |
 | 0.11 | Konkurrenz anspielen: RIGMAROLE und Co-Drive Chaos, je eine Runde zu zweit, Notizen zum Abstand | **S + E** | beide Spiele kaufen (Steam), ein Mitspieler | vor Ende Phase 1 (offener Punkt 17.2/6) |
-| 0.12 | Zweiten Steam-Account bzw. zweiten PC für P2P-Tests klären | **S** | Ein Testpartner mit eigenem Steam-Account oder zweiter Rechner mit zweitem Account | bis Woche 3 des Prototyps |
+| 0.12 | Zweiten Steam-Account bzw. zweiten PC für P2P-Tests klären | **S** | Ein Testpartner mit eigenem Steam-Account oder zweiter Rechner mit zweitem Account | vor dem Steam-Test (1.18), offen als S-04 |
 
 **Abnahme M0**
 
@@ -132,35 +127,35 @@ gantt
 
 | # | Aufgabe | Wer | Was genau wird benötigt | Ab wann |
 | :--- | :--- | :--- | :--- | :--- |
-| 1.1 | Fahrzeug-Controller: Arcade-Drift, Drift-Turbo (1,5 s → 2 s Schub), Bremsen, Rammen | **C** | – | KW 51 |
-| 1.2 | `KoopCameraRig` nach GDD Anhang B, F1-Umschalter −52°/−70° | **C** | – | KW 51 |
-| 1.3 | 3-Stufen-Kollision mit Greybox-Props, Anker-Poller, Katapult-Rampen an der Arenagrenze | **C** | – | KW 51 |
-| 1.4 | Dachsprung-Dodge (lokal, zwei Eingabegeräte): Anfrage, Bestätigung, 0,8 s Sprung, Druckwelle, 12 s Abklingzeit | **C** | – | KW 51 |
-| 1.5 | Input-Schicht: zwei Gamepads oder Gamepad + M/T, neutrale `PlayerInputPacket`s schon lokal | **C** | – | KW 51 |
-| 1.6 | **Fahrgefühl anspielen und Werte nachjustieren** (Haftung, Drift-Winkel, Kamera-Abstand) | **S** | Gamepad, 30–60 min pro Iteration; Rückmeldung als Liste „zu träge / zu rutschig …“ | Ende KW 51 |
+| 1.1 | Fahrzeug-Controller: Arcade-Drift, Drift-Turbo (1,5 s → 2 s Schub), Bremsen, Rammen | **C** | – | erledigt 03.12.2026 |
+| 1.2 | `KoopCameraRig` nach GDD Anhang B, F1-Umschalter −52°/−70° | **C** | – | erledigt 03.12.2026 |
+| 1.3 | 3-Stufen-Kollision mit Greybox-Props, Anker-Poller, Katapult-Rampen an der Arenagrenze | **C** | – | erledigt 03.12.2026 |
+| 1.4 | Dachsprung-Dodge (lokal, zwei Eingabegeräte): Anfrage, Bestätigung, 0,8 s Sprung, Druckwelle, 12 s Abklingzeit | **C** | – | erledigt 03.12.2026 |
+| 1.5 | Input-Schicht: zwei Gamepads oder Gamepad + M/T, neutrale `PlayerInputPacket`s schon lokal | **C** | – | erledigt 03.12.2026 |
+| 1.6 | **Fahrgefühl anspielen und Werte nachjustieren** (Haftung, Drift-Winkel, Kamera-Abstand) | **S** | Gamepad, 30–60 min pro Iteration; Rückmeldung als Liste „zu träge / zu rutschig …“ | erledigt 03.12.2026 |
 
 ### Woche 2: Gegner, Waffen, Greifhaken
 
 | # | Aufgabe | Wer | Was genau wird benötigt | Ab wann |
 | :--- | :--- | :--- | :--- | :--- |
-| 1.7 | Gegner-Array (Structs), Spatial Hash Grid 4 × 4 m, `MultiMeshInstance3D`, 300 Kapsel-Gegner | **C** | – | KW 52 |
-| 1.8 | Softeis-Werfer (zielbar), Waffelrad, Streuselkanone; Projektil-Pool (600) | **C** | – | KW 52 |
-| 1.9 | Magnet-Greifhaken: Ziehen, Schleudern, Stoßstangen-Bombe, Anker-Schwung, XP-Staubsauger | **C** | – | KW 52 |
-| 1.10 | XP- und Treibstoff-Drops, Reserve-Stottern, Gummiband-Schutz | **C** | – | KW 52 |
-| 1.11 | Performance-Messung: 300 Gegner, 60 FPS, Profiler-Bericht im PR | **C** | Ein Messlauf auf Sebastians Rechner oder Steam Deck (**S**), falls vorhanden | KW 52 |
-| 1.12 | **Kampfgefühl anspielen** (Treffer-Feedback, Greifhaken-Soft-Lock) | **S** | wie 1.6 | Ende KW 52 |
+| 1.7 | Gegner-Array (Structs), Spatial Hash Grid 4 × 4 m, `MultiMeshInstance3D`, 300 Kapsel-Gegner | **C** | – | erledigt 03.12.2026 |
+| 1.8 | Softeis-Werfer (zielbar), Waffelrad, Streuselkanone; Projektil-Pool (600) | **C** | – | erledigt 03.12.2026 |
+| 1.9 | Magnet-Greifhaken: Ziehen, Schleudern, Stoßstangen-Bombe, Anker-Schwung, XP-Staubsauger | **C** | – | erledigt 03.12.2026 |
+| 1.10 | XP- und Treibstoff-Drops, Reserve-Stottern, Gummiband-Schutz | **C** | – | erledigt 03.12.2026 |
+| 1.11 | Performance-Messung: 300 Gegner, 60 FPS, Profiler-Bericht im PR | **C** | Ein Messlauf auf Sebastians Rechner oder Steam Deck (**S**), falls vorhanden | erledigt 03.12.2026 (60 FPS bei 300 Gegnern auf Sebastians Rechner) |
+| 1.12 | **Kampfgefühl anspielen** (Treffer-Feedback, Greifhaken-Soft-Lock) | **S** | wie 1.6 | erledigt 03.12.2026 |
 
 ### Woche 3: Netzwerk und Karten
 
 | # | Aufgabe | Wer | Was genau wird benötigt | Ab wann |
 | :--- | :--- | :--- | :--- | :--- |
-| 1.13 | Steamworks-Anbindung in C# (Steamworks.NET oder Facepunch.Steamworks), Lobby, Einladung, Networking Sockets über Relay | **C + E** | Steamworks SDK (Download nach Login auf partner.steamgames.com, **S** stellt es bereit oder Claude nutzt die NuGet-Pakete), Test-App-ID 480 | KW 1/2027 |
-| 1.14 | Host-autoritative Simulation, Peer-zu-Rolle-Zuordnung, Client-Side Prediction, 150 ms Rewind-Toleranz | **C** | – | KW 1 |
-| 1.15 | Netzwerk-Simulation mit künstlicher Latenz (50/100/200 ms) als automatischer Test | **C** | – | KW 1 |
-| 1.16 | Kartenwahl: 6 s Bullet-Time, Teamgeist-Bonus, Kapitäns-Token, Veto; 6 Kompromiss- und 2 Sonderkarten als `.tres` | **C** | – | KW 1 |
-| 1.17 | 15-Minuten-Timer, Lieferstopp-Zone (Platzhalter), Platzhalter-SFX, DE/EN-Texte | **C** | – | KW 1 |
-| 1.18 | **Echter Online-Test über zwei Steam-Accounts**, möglichst große Entfernung | **S + E** | Testpartner mit Steam-Account, beide im Steam-Client eingeloggt | KW 2 |
-| 1.19 | **Playtest mit 5 externen Duos** | **S + E** | 10 Personen (5 Duos), die nicht am Projekt beteiligt sind; Build per Steam-Testzugang oder Download-Link; Fragebogen (Entwurf **C**) | KW 2–3/2027 |
+| 1.13 | Steamworks-Anbindung in C# (Steamworks.NET oder Facepunch.Steamworks), Lobby, Einladung, Networking Sockets über Relay | **C + E** | Steamworks SDK (Download nach Login auf partner.steamgames.com, **S** stellt es bereit oder Claude nutzt die NuGet-Pakete), Test-App-ID 480 | erledigt 03.12.2026 |
+| 1.14 | Host-autoritative Simulation, Peer-zu-Rolle-Zuordnung, Client-Side Prediction, 150 ms Rewind-Toleranz | **C** | – | erledigt 03.12.2026 |
+| 1.15 | Netzwerk-Simulation mit künstlicher Latenz (50/100/200 ms) als automatischer Test | **C** | – | erledigt 03.12.2026 |
+| 1.16 | Kartenwahl: 6 s Bullet-Time, Teamgeist-Bonus, Kapitäns-Token, Veto; 6 Kompromiss- und 2 Sonderkarten als `.tres` | **C** | – | erledigt 03.12.2026 |
+| 1.17 | 15-Minuten-Timer, Lieferstopp-Zone (Platzhalter), Platzhalter-SFX, DE/EN-Texte | **C** | – | erledigt 03.12.2026 |
+| 1.18 | **Echter Online-Test über zwei Steam-Accounts**, möglichst große Entfernung | **S + E** | Testpartner mit Steam-Account, beide im Steam-Client eingeloggt | sobald ein Testpartner da ist (S-04); Netz-Messung steht (C-04) |
+| 1.19 | **Playtest mit 5 externen Duos** | **S + E** | 10 Personen (5 Duos), die nicht am Projekt beteiligt sind; Build per Steam-Testzugang oder Download-Link; Fragebogen (Entwurf **C**) | sobald zehn Testpersonen da sind (S-04); Fragebogen steht (C-03) |
 
 **Abnahme M1 (Go/No-Go)**
 
@@ -179,60 +174,22 @@ gantt
 
 ### Offene Pakete aus dem Review 12/2026
 
-Am 04.12.2026 in die nächste Phase übernommen (Entscheidung Sebastian). Details zu jedem Paket: [review/ARBEITSPAKETE-CLAUDE.md](review/ARBEITSPAKETE-CLAUDE.md) und [review/ARBEITSPAKETE-SEBASTIAN.md](review/ARBEITSPAKETE-SEBASTIAN.md), Hintergrund im [Review](review/REVIEW-2026-12.md). Empfehlung aus dem Review: neue Mechaniken eher nach den fünf Duo-Tests (S-05). Keine Sperre; Sebastian entscheidet, wann weitergebaut wird.
+Am 04.12.2026 in die nächste Phase übernommen (Entscheidung Sebastian), am 05.12.2026 ohne Festtermine nach Abhängigkeiten neu geordnet. Details zu jedem Paket: [review/ARBEITSPAKETE-CLAUDE.md](review/ARBEITSPAKETE-CLAUDE.md) und [review/ARBEITSPAKETE-SEBASTIAN.md](review/ARBEITSPAKETE-SEBASTIAN.md), Hintergrund im [Review](review/REVIEW-2026-12.md). Empfehlung aus dem Review: neue Mechaniken eher nach den fünf Duo-Tests (S-05). Keine Sperre; Sebastian entscheidet, wann weitergebaut wird.
 
-**Claude**
+**Reihenfolge der offenen Pakete**
 
-| Paket | Inhalt | Wartet auf | Bis |
+| Stufe | Sebastian | Claude | Ergebnis |
 | :--- | :--- | :--- | :--- |
-| C-06 (Rest) | Hauptmenü erledigt 05.12.2026 (`Main.Menu.cs`, Test `--menue-test` in der CI). Neustart ohne Szenen-Neuladen erledigt 05.12.2026 (`Game.tscn` bleibt, tauscht nur den Run `Main.tscn` aus). Offen: Testskripte auslagern (der EXE-Smoke-Test in der CI braucht sie weiter) | – | vor der Demo |
-| C-08 | Zwei bis drei neue Gegnertypen (Archetypen-Tabelle aus C-07 steht) | Duo-Tests S-05 | nach Go/No-Go |
-| C-16 | Snapshot verkleinern (heute ca. 2,7 KB bei 300 Gegnern, also fragmentiert) | Messwerte aus dem Steam-Test S-03 | 31.03.2027 |
-| C-19 | Asset-Kette: Eiswagen per Blockbench-MCP ins Spiel. Blockout, Export, gltfpack, Import und PS1-Material erledigt 05.12.2026; offen: Pixel-Textur (S-09) und die Stunden in den Plan übertragen | Textur und Zeitmessung aus S-09 | Clip-Test |
-| C-20 | ACE-Step eingerichtet (05.12.2026), drei Proben erzeugt, von Sebastian für gut befunden (S-11) | – | erledigt |
-| C-21, C-22 | Gekürzten Umfang und KI-Linie in GDD und Plan eintragen | Antworten auf die 13 Fragen (S-00) | – |
-| C-24 | Godot 4.8 und .NET 10 | vollständiges Release von Godot 4.8 | – |
-| C-25 | Steam-Upload-Skript, Absturzberichte | Partnerkonto S-01 | vor Tests mit Fremden |
-| C-26, C-31 | Sicherung der Spiele-Basis, alte Ordner aufräumen | Frage 12 | – |
-| C-27, C-28 | Auswertung Steam-Test und Duo-Tests, Rammen-Balance | S-03, S-05 | nach den Tests |
-| C-29 | Entscheidungsvorlage Next Fest Juni oder Oktober | – | ca. 15.04.2027 |
-| C-30 (Rest) | Benchmark-Schwelle in der CI, Forward Plus gegen Mobile | Steam-Deck-Messung S-15 | – |
+| **A Jetzt, ohne Wartezeit** | S-00 restliche Fragen, S-01 Partnerkonto und Formalien, S-04 Testpersonen, S-07 Konkurrenz, S-09 Eiswagen-Textur mit Stoppuhr | C-22 KI-Text für Steam (Musik-Offenlegung steht), bei Bedarf Greybox-Vorarbeit für Fahrzeug 2 | Formalien laufen, Tests sind vorbereitet |
+| **B Tests** | S-03 Steam-Test (nach S-04), S-05 fünf Duos (nach S-04), S-06 wöchentlich anspielen | C-27 Auswertung | **M1 Go/No-Go** |
+| **C Nach dem Go** | S-14 Clip-Test (nach S-09), S-10 Modelle (nach der Zeitmessung aus S-09), S-12 Funksprüche | C-28 Rammen-Balance, C-08 neue Gegner, C-16 Snapshot (nach S-03), C-21 Umfang eintragen (nach Fragen 5 und 8), Greybox Fahrzeug 2 und Biom 2 | M2, Vertical Slice |
+| **D Mit dem Partnerkonto** | S-02 Friend's Pass bei Valve, S-13 Steam-Seite, S-16 Erfolgsziel | C-25 Upload-Skript und Absturzberichte, eigene App-ID in die Konfiguration (C-14 hat das vorbereitet) | Steam-Seite „Demnächst“, **M3** |
+| **E Vor Demo und EA** | S-15 Steam-Deck-Messung | C-24 Godot 4.8 (sobald vollständig erschienen), C-30 Rest (Benchmark-Schwelle, Mobile-Renderer, nach S-15) | M4, EA-Reife |
+| **Ohne feste Stufe** | Frage 12 (Sicherung) | C-26 Sicherung der Spiele-Basis, C-31 alte Ordner (beide nach Frage 12) | Sicherung vor weiteren Modellen |
 
-**Aus dem Bot-Test 05.12.2026** ([Bericht](../tests/bot/bericht/BOT-TEST.md), Skripte unter `tests/bot/`)
+**Erledigt bis 05.12.2026:** C-01 bis C-07, C-09 bis C-15, C-17, C-18, C-20, C-23, C-32 bis C-37, Teile von C-19 (Eiswagen-Blockout im Spiel, gefällt Sebastian als Grafik) und C-30 (Testabdeckung in der CI). C-06 ist seit 05.12. vollständig: Hauptmenü, Neustart über `Game.tscn` ohne Szenen-Neuladen und ausgelagerte Testskripte (`game/src/Testing/`, `tools/spieltests.sh`). Bei Sebastian: S-08 (Palette mit 32 Farben bestätigt), S-11 (Musikrichtung mit ACE-Step gut), S-17 (Freigaben), Solo-Entscheidung ([SOLO-PRUEFUNG.md](SOLO-PRUEFUNG.md)). Herkunft: [Bot-Test-Bericht](../tests/bot/bericht/BOT-TEST.md) und [Codex-Prüfung](review/CODEX-REVIEW-PRUEFUNG.md).
 
-| Paket | Inhalt | Stand |
-| :--- | :--- | :--- |
-| C-32 | Endbildschirm verschwand nach Rundenende oder Wrack, das Spiel wirkte eingefroren. Ursache: spätere Banner (F7, Level, Bestellung, Final-Sprint) überschrieben den Endtext, nach ihrer Zeit war das Banner leer. Behoben (Endtext bleibt stehen, F7 nach dem Ende gesperrt), neuer Headless-Test `--ende-test` und `--ende-test --ende-wrack` in der CI | erledigt 05.12.2026 |
-| C-33 | gdUnit-Testlauf auf dem PC brach mit „Connection timeout“ ab. Ursache: `GODOT_BIN` zeigte systemweit auf die Godot-Fassung ohne C#. `tools\test.ps1` nimmt dann die .NET-Fassung laut `.godot-version` und räumt den Adapter-Ordner `gdunit4_testadapter_v5` nach dem Lauf weg | erledigt 05.12.2026 |
-| C-34 | Gamepad ohne Gerät prüfbar: virtuelle Gamepads (`VirtualPads`) hinter `LocalInputReader`, Headless-Test `--gamepad-test` (Gas, Schuss, Tausch, Pause, Abstecken und Anstecken) in der CI | erledigt 05.12.2026 |
-| C-06 (Rest) | Menüs und Optionen ließen sich nicht testen, weil es keine Menüszene gibt. Hauptmenü steht, Headless-Test `--menue-test` prüft Fokus, Online-Seite, Sprache, Einzelspieler und Neustart über `Game` | erledigt 05.12.2026 |
-
-**Aus der Codex-Prüfung 05.12.2026** ([Bericht](review/CODEX-REVIEW-PRUEFUNG.md))
-
-| Paket | Inhalt | Stand |
-| :--- | :--- | :--- |
-| C-35 | Solo-Sorte: Mausrad, E und Steuerkreuz wirken solo wieder (danach 4 s ohne Automatik), die Automatik sucht entlang der Schusslinie bis zur Wurfweite statt um einen festen Punkt | erledigt 05.12.2026 |
-| C-36 | Online startet Start nicht mehr beide Rechner neu, Select/Rücktaste fragt im Run nach, nur zugeordnete Pads zählen, An- und Abstecken pausiert mit Anzeige, F2 und F4 bleiben über den Neustart | erledigt 05.12.2026 |
-| C-37 | Seil mit Kollision, Eingabe-Reset, sparsame Greybox, CI-Prüfung auf Autoload-Fehler im Export, Doku (GDD, ASSETS.md, CLAUDE.md, Paketstatus) | erledigt 05.12.2026 |
-
-**Sebastian**
-
-| Paket | Inhalt | Bis |
-| :--- | :--- | :--- |
-| S-00 | Die 13 offenen Fragen aus dem Review beantworten | diese Woche (1, 3, 12, 13 zuerst) |
-| S-01 | Partnerkonto, Gewerbe, Steuer, Namensprüfung | Dezember 2026 |
-| S-02 | Friend's Pass bei Valve anfragen | nach S-01 |
-| S-03 | Echter Steam-Test zu zweit (Netz-Messung mit Taste N, CSV wird gespeichert) | 20.12.2026 |
-| S-04, S-05 | Testpersonen finden, fünf fremde Duos spielen lassen | 15.01.2027 (Go/No-Go) |
-| S-06 | Wöchentliche Anspiel-Sitzung | laufend |
-| S-07 | Konkurrenz anspielen | 20.12.2026 |
-| S-09 | Eiswagen komplett mit Stoppuhr (Blockout macht Claude, siehe C-19) | Clip-Test 18.–22.01.2027 |
-| S-10 bis S-13 | Modelle, Demo-Musik, Funksprüche, Store-Material | 05.03. bzw. 31.03.2027 |
-| S-14 | Clip-Test | 18.–22.01.2027 |
-| S-15, S-16 | Steam-Deck-Messung, Erfolgsziel | vor der Demo |
-| S-18 | Entscheidungstag Next Fest | 25.04.2027 |
-
-Schon erledigt am 04.12.2026: S-08 (Palette mit 32 Farben bestätigt, Art-Bible sonst Entwurf), S-17 (Freigaben C-12, C-18; C-24 später), Solo-Entscheidung (Eissorte solo automatisch, zusätzlich Mausrad; [SOLO-PRUEFUNG.md](SOLO-PRUEFUNG.md)).
+**Gestrichen am 05.12.2026** (kein Next Fest): C-29 Entscheidungsvorlage Juni oder Oktober, S-18 Entscheidungstag 25.04.2027.
 
 ---
 
@@ -261,22 +218,22 @@ Schon erledigt am 04.12.2026: S-08 (Palette mit 32 Farben bestätigt, Art-Bible 
 
 | # | Aufgabe | Wer | Was genau wird benötigt | Ab wann |
 | :--- | :--- | :--- | :--- | :--- |
-| 3.1 | PS1-Render-Pipeline: 960 × 540 intern, Nearest-Upscaling, Vertex-Snapping, Affine-Texturen, Dither-Transparenz | **C** | – | Woche 1 |
+| 3.1 | PS1-Render-Pipeline: 960 × 540 intern, Nearest-Upscaling, Vertex-Snapping, Affine-Texturen, Dither-Transparenz | **C** | – | erledigt 04.12.2026 |
 | 3.2 | **32-Farben-Master-Palette festlegen** | **S** | Aseprite | erledigt 04.12.2026 (`docs/art/two-palette-32.*`) |
 | 3.3 | Fahrzeug-Blockouts Eiswagen und Rasenmäher-Traktor in Blockbench, gruppiert (`chassis`, `wheel_fl`, `turret_mount`), Export `.glb` | **C + E** | Blockbench mit MCP-Plugin auf Sebastians Rechner, Remote-Control-Sitzung | Eiswagen erledigt 05.12.2026 (Gruppen `karosserie`, `raeder`, `tuete`; im Spiel, Ablauf in [WERKZEUGE.md](WERKZEUGE.md)); Rasenmäher-Traktor offen |
 | 3.4 | **Feinschliff jedes Modells von Hand** (Pflicht für Steam ohne KI-Hinweis) | **S** | Blockbench, ca. 0,5–1 Tag pro Fahrzeug, 0,5 Tag pro Gegner | Woche 2–5 |
 | 3.5 | Gegner-Blockouts: Möwe, Strandkrabbe, Gartenzwerg, Quallen-Pfütze, Sonnencreme-Spucker, Klammer-Kraken | **C + E** | wie 3.3 | Woche 2–3 |
 | 3.6 | **Texturen 64 × 64 / 128 × 128, Effekt-Loops, UI-Pixel-Art** | **S** (Pixel-Art) + **C** (Batch-Export, Atlas, Import) | Aseprite + CLI | Woche 2–5 |
-| 3.7 | Prozedurale Animation: Federphysik für Body Roll, Hoppel-Shader, Squash & Stretch | **C** | – | Woche 2 |
-| 3.8 | Strandpromenade: Arena 350 × 350 m, Sonnenschirme, Sonnencreme-Fässer, Sandburgen | **C** (Layout, Logik) + **S** (Abnahme Lesbarkeit) | – | Woche 2–4 |
-| 3.9 | Alle Kartentypen: Standard, Kompromiss, Duo-Synergie, Chaotische Sonderkarten; Evolutionen Flammenwaffel und Hirnfrost-Kanone | **C** | – | Woche 2–4 |
-| 3.10 | Boss Riesen-Strandkorb-Krabbe inkl. Evolutions-Kiste | **C** | – | Woche 3–4 |
-| 3.11 | Lieferstopp final, Ordnungsamt-Inspektor, Zusatzaufträge der Chefin, Blame-Tracker | **C** | – | Woche 3–4 |
-| 3.12 | Diegetisches Onboarding im Hof | **C** | – | Woche 4 |
-| 3.13 | Retro-SFX per Python-Skript, Funkfilter-Kette per FFmpeg | **C** | – | Woche 3 |
-| 3.14 | **Musik** (Surf-Rock, Schlager-Parodie) | **S** (Erzeugen, Auswahl, Schnitt) + **C** (Godot-Einbindung, Beat-Takt) | Plan mit Trackliste und Prompts: [MUSIKLISTE.md](MUSIKLISTE.md). Lokal mit ACE-Step 1.5 (MIT-Lizenz), final verwendet und im Steam-Formular offengelegt (entschieden 04.12.2026) | Demo-Paket (13 Tracks) bis Ende Phase 4. ACE-Step läuft seit 05.12.2026, drei Proben in [musik_log.csv](musik_log.csv) |
+| 3.7 | Prozedurale Animation: Federphysik für Body Roll, Hoppel-Shader, Squash & Stretch | **C** | – | erledigt 03./04.12.2026 |
+| 3.8 | Strandpromenade: Arena 350 × 350 m, Sonnenschirme, Sonnencreme-Fässer, Sandburgen | **C** (Layout, Logik) + **S** (Abnahme Lesbarkeit) | – | Layout und Logik erledigt 04.12.2026; Abnahme der Lesbarkeit offen |
+| 3.9 | Alle Kartentypen: Standard, Kompromiss, Duo-Synergie, Chaotische Sonderkarten; Evolutionen Flammenwaffel und Hirnfrost-Kanone | **C** | – | erledigt 03./04.12.2026 |
+| 3.10 | Boss Riesen-Strandkorb-Krabbe inkl. Evolutions-Kiste | **C** | – | erledigt 03./04.12.2026 |
+| 3.11 | Lieferstopp final, Ordnungsamt-Inspektor, Zusatzaufträge der Chefin, Blame-Tracker | **C** | – | erledigt 03./04.12.2026 |
+| 3.12 | Diegetisches Onboarding im Hof | **C** | – | erledigt 03./04.12.2026 |
+| 3.13 | Retro-SFX per Python-Skript, Funkfilter-Kette per FFmpeg | **C** | – | erledigt 03./04.12.2026 |
+| 3.14 | **Musik** (Surf-Rock, Schlager-Parodie) | **S** (Erzeugen, Auswahl, Schnitt) + **C** (Godot-Einbindung, Beat-Takt) | Plan mit Trackliste und Prompts: [MUSIKLISTE.md](MUSIKLISTE.md). Lokal mit ACE-Step 1.5 (MIT-Lizenz), final verwendet und im Steam-Formular offengelegt (entschieden 04.12.2026) | Demo-Paket (13 Tracks) bis zum Demo-Start. ACE-Step läuft seit 05.12.2026, drei Proben in [musik_log.csv](musik_log.csv) |
 | 3.15 | Chefin-Funksprüche: Texte entwerfen (**C**), finale Texte (**S**), Aufnahme (**S** oder Sprecherin, offener Punkt 17.2/4) | **C + S + E** | Für Vertical Slice reichen ca. 20 Sätze DE; Mikrofon oder Sprecherin über Casting-Plattform | Entscheidung Woche 1, Aufnahme Woche 4 |
-| 3.16 | Headless-Balancing-Simulation (`--simulate=5000`), Ramm- und Artillerie-Bot, Telemetrie-CSV, Bericht | **C** | – | Woche 4–5 |
+| 3.16 | Headless-Balancing-Simulation (`--simulate=5000`), Ramm- und Artillerie-Bot, Telemetrie-CSV, Bericht | **C** | – | erledigt 03./04.12.2026 |
 | 3.17 | **Balancing-Entscheidungen** anhand des Berichts | **S** | – | Woche 5 |
 | 3.18 | Zweites Prototyp-Playtest mit neuen Duos | **S + E** | 3–5 neue Duos | Woche 6 |
 
@@ -284,14 +241,14 @@ Schon erledigt am 04.12.2026: S-08 (Palette mit 32 Farben bestätigt, Art-Bible 
 
 | # | Aufgabe | Wer | Was genau wird benötigt | Ab wann |
 | :--- | :--- | :--- | :--- | :--- |
-| 3.19 | **App-ID anlegen** (Hauptspiel) | **S + E** | freigeschaltetes Partnerkonto (1.20), 100 $ App-Credit | Woche 1 |
+| 3.19 | **App-ID anlegen** (Hauptspiel) | **S + E** | freigeschaltetes Partnerkonto (1.20), 100 $ App-Credit | sobald das Partnerkonto freigeschaltet ist (1.20, S-01) |
 | 3.20 | **Steam-KI-Regeln prüfen** und Offenlegungs-Fragebogen ausfüllen (offener Punkt 17.2/3) | **S** (Entscheidung, Fragebogen) + **C** (Zusammenfassung der aktuellen Regeln aus der Steamworks-Doku) | Zugriff auf Steamworks-Dokumentation | Woche 1–2 |
 | 3.21 | Store-Texte DE/EN (Kurz- und Langbeschreibung, Tags inkl. „Bullet Heaven“, Koop-Kennzeichnung) | **C** (Entwurf) + **S** (final) | – | Woche 3 |
 | 3.22 | Capsule-Grafiken (Header, Small, Main, Vertical, Library Hero, Logo) in den von Steam verlangten Formaten | **S** oder **E** | Grafik-Programm oder Capsule-Künstler (bezahlt); Claude liefert Maßtabelle und Prüfskript für Formate (**C**) | Woche 3–5 |
 | 3.23 | Screenshots (mind. 5) und Trailer (30–60 s, Hook in den ersten Sekunden) | **S** (Aufnahme, Schnitt) + **C** (Kamerafahrten/Debug-Modus für schöne Aufnahmen, Drehbuch) | OBS, Schnittprogramm | Woche 4–6 |
 | 3.24 | Inhaltsfragebogen (Altersfreigabe-Angaben), Systemanforderungen, Sprachen | **S** (Ausfüllen) + **C** (Vorlage) | Steamworks | Woche 5 |
-| 3.25 | **Store-Seite zur Prüfung einreichen und als „Demnächst“ veröffentlichen** | **S + E** | Valve-Prüfung (mehrere Werktage einplanen) | Woche 5–6 |
-| 3.26 | **Next-Fest-Termin und Anmeldefrist prüfen und anmelden** | **S + E** | Steamworks → Veranstaltungen | sobald App-ID existiert |
+| 3.25 | **Store-Seite zur Prüfung einreichen und als „Demnächst“ veröffentlichen** | **S + E** | Valve-Prüfung (7 Werktage einplanen) | sobald App-ID, Capsules und Screenshots stehen; je früher, desto länger sammeln sich Wunschlisten |
+| 3.26 | ~~Next-Fest-Termin prüfen und anmelden~~ **gestrichen 05.12.2026** (kein Next Fest). Andere Steam-Aktionen (z. B. Themen-Festivals) bei Bedarf einzeln prüfen | – | – | – |
 | 3.27 | Discord-Server einrichten (Regeln, Kanäle, Bug-Report-Vorlage) | **S + E** (Server anlegen) + **C** (Struktur, Texte, Vorlagen) | Discord-Account | Woche 6 |
 | 3.28 | Presskit-Seite (Fakten, Screenshots, Logo, Kontakt) | **C** (statische Seite im Repo) + **S** (Hosting, Impressum) | z. B. GitHub Pages oder eigene Domain; deutsches Impressum nötig | Woche 6 |
 
@@ -301,18 +258,20 @@ Schon erledigt am 04.12.2026: S-08 (Palette mit 32 Farben bestätigt, Art-Bible 
 - Steam-Seite ist live („Demnächst“), Wunschlisten wachsen ohne bezahlte Werbung.
 - Bot-Simulation läuft automatisch in CI und meldet Ausreißer.
 
+**Ebenfalls ab M1 möglich (vorgezogen aus Phase 5, siehe Abschnitt 2):** Fahrzeug 2 und Biom 2 als Greybox.
+
 **Entscheidung zu Ende Phase 3 (S):** Eigenveröffentlichung oder Publisher (offener Punkt 17.2/5). Ein Publisher-Pitch ist mit Vertical Slice, Trailer und Wunschlistenzahl am stärksten. Claude kann Pitch-Deck und Kennzahlen-Übersicht vorbereiten (**C**), Gespräche und Vertrag sind **S** (bei Vertrag: Anwalt, **E**).
 
 ---
 
-## 7. Phase 4: Demo, Friend's Pass, Steam Next Fest (4 Wochen + Fest)
+## 7. Phase 4: Demo und Friend's Pass (4 Wochen)
 
-**Ziel:** Kostenlose Demo (ein Biom, ein Fahrzeug) und Friend's Pass, rechtzeitig zum Next Fest im Juni 2027.
+**Ziel:** Kostenlose Demo (ein Biom, ein Fahrzeug) und Friend's Pass. **Startet nach M3**, sobald die Store-Seite öffentlich ist; der Friend's Pass hängt an der Antwort von Valve (S-02). Ein Next Fest gibt es nicht (abgesagt 05.12.2026): Den Demo-Start legt Sebastian selbst fest, wenn die Demo hält, was der Early Access verspricht (Demo-Regel, GDD 14). Die Demo bringt Wunschlisten und Rückmeldungen und testet den Friend's Pass vor dem EA-Start. Phase 5 läuft parallel.
 
 | # | Aufgabe | Wer | Was genau wird benötigt | Ab wann |
 | :--- | :--- | :--- | :--- | :--- |
 | 4.1 | Build-Varianten: Vollversion, Demo, Friend's Pass aus einem Code-Stand (Feature-Flags, getrennte Export-Presets) | **C** | – | Woche 1 |
-| 4.2 | **Friend's-Pass-Konzept bei Valve klären:** ob als Demo-App mit Lobby-Beitritt zulässig ist und wie die Besitzprüfung des Hosts laufen soll | **S + E** | Anfrage über den Steamworks-Support; frühzeitig, da Freigabe nicht sicher ist | Anfang Phase 3, spätestens Woche 1 Phase 4 |
+| 4.2 | **Friend's-Pass-Konzept bei Valve klären:** ob als Demo-App mit Lobby-Beitritt zulässig ist und wie die Besitzprüfung des Hosts laufen soll | **S + E** | Anfrage über den Steamworks-Support; frühzeitig, da Freigabe nicht sicher ist | sobald das Partnerkonto steht (S-02), also deutlich vor Phase 4 |
 | 4.3 | Friend's-Pass-Logik: nur Lobby-Beitritt bei Host mit Vollversion, kein Hosten, kein eigener Meta-Fortschritt | **C** | Ergebnis aus 4.2 | Woche 1–2 |
 | 4.4 | **Demo-App-ID und ggf. Friend's-Pass-App-ID anlegen** | **S + E** | Steamworks (Demos haben keine eigene App-Credit-Gebühr) | Woche 1 |
 | 4.5 | Remote Play Together testen | **S + C** | Steam-Client, zwei Accounts; Claude prüft Eingabe-Zuordnung im Code | Woche 2 |
@@ -321,20 +280,22 @@ Schon erledigt am 04.12.2026: S-08 (Palette mit 32 Farben bestätigt, Art-Bible 
 | 4.8 | Absturzberichte und Telemetrie (nur anonym, Opt-in) | **C** | Entscheidung **S**, ob ein externer Dienst (z. B. Sentry) genutzt wird; Datenschutzerklärung | Woche 2 |
 | 4.9 | Datenschutzerklärung und Impressum (DSGVO), falls Telemetrie oder Website | **S + E** | Generator oder Anwalt | Woche 2 |
 | 4.10 | Demo-Feinschliff: Ende-Bildschirm mit Wunschlisten-Hinweis, Duo-Karte zum Teilen | **C** | – | Woche 3 |
-| 4.11 | **Demo-Builds zur Prüfung einreichen** | **S + E** | Valve-Prüfung (mehrere Werktage) | Woche 4 |
-| 4.12 | Streamer- und Presse-Liste (Koop- und Survivors-Kanäle), Anschreiben-Vorlagen DE/EN | **C** (Liste aus öffentlichen Quellen, Vorlagen) + **S** (Versand, Kontakt) | ggf. Keymailer oder Lurkit für Keys | ab Woche 3, Versand 2–3 Wochen vor dem Fest |
-| 4.13 | **Next Fest durchführen:** Livestream auf der Store-Seite, Discord betreuen, Feedback sammeln | **S** + **C** (Auswertung) | Streaming-Software; Zeit während der Fest-Woche | Juni 2027 |
+| 4.11 | **Demo-Builds zur Prüfung einreichen** | **S + E** | Valve-Prüfung (mehrere Werktage) | wenn Sebastian die Demo freigibt |
+| 4.12 | Streamer- und Presse-Liste (Koop- und Survivors-Kanäle), Anschreiben-Vorlagen DE/EN | **C** (Liste aus öffentlichen Quellen, Vorlagen) + **S** (Versand, Kontakt) | ggf. Keymailer oder Lurkit für Keys | ab Woche 3, Versand 2–3 Wochen vor Demo-Start bzw. EA-Start |
+| 4.13 | **Demo-Start begleiten** (ersetzt „Next Fest durchführen“, gestrichen 05.12.2026): Discord betreuen, Feedback sammeln, optional Livestream auf der Store-Seite | **S** + **C** (Auswertung) | Zeit in der ersten Woche nach dem Demo-Start | Demo-Start |
 
 **Abnahme M4**
 
 - Demo und Friend's Pass sind von Valve freigegeben und funktionieren zusammen mit der Vollversion.
-- Mittlere Spielzeit der Demo über 30 Minuten, deutlicher Wunschlisten-Sprung zum Fest.
+- Mittlere Spielzeit der Demo über 30 Minuten, deutlicher Wunschlisten-Sprung zum Demo-Start.
 
 ---
 
 ## 8. Phase 5: Early-Access-Inhalt (6 Wochen)
 
-**Ziel:** Biome 1–3, vier Fahrzeuge, Meta-Fortschritt, Solo-Doppelsteuerung, sieben Sprachen. Läuft zeitlich teils parallel zur Fest-Vorbereitung.
+**Ziel:** Biome 1–3, vier Fahrzeuge, Meta-Fortschritt, Solo-Doppelsteuerung, sieben Sprachen (Umfang laut GDD 14; die Review-Empfehlung für einen kleineren EA-Umfang ist Frage 5 bei Sebastian).
+
+**Reihenfolge (neu 05.12.2026):** Phase 5 wartet nicht mehr auf die Demo. Sie beginnt nach M3 und läuft parallel zu Phase 4. Greybox-Arbeit ohne Handarbeit (Layout von Biom 2 in 5.2, Fahrzeuge als Greybox in 5.4) darf schon nach M1 beginnen. Modelle und Texturen folgen erst, wenn die Zeitmessung aus S-09 zeigt, wie viel Handarbeit pro Modell nötig ist. „Woche“ zählt ab Beginn der jeweiligen Aufgabe.
 
 | # | Aufgabe | Wer | Was genau wird benötigt | Ab wann |
 | :--- | :--- | :--- | :--- | :--- |
@@ -354,11 +315,20 @@ Schon erledigt am 04.12.2026: S-08 (Palette mit 32 Farben bestätigt, Art-Bible 
 | 5.14 | Geschlossener EA-Test (Steam Playtest oder Beta-Branch) mit Discord-Community | **S + E** | Steam-Playtest-Funktion oder Beta-Branch mit Passwort; 20–50 Tester | Woche 5–6 |
 | 5.15 | Bugfix-Runde und Stabilität (Reconnect, Speicherstände, Latenz) | **C** | Bug-Berichte aus 5.14 | Woche 5–6 |
 
-**Abnahme M5:** EA-Umfang laut GDD vollständig, keine bekannten Absturzfehler, Sprachen geprüft, Steam Deck spielbar.
+**Abnahme M5: EA-Reife.** Weil es kein festes Datum gibt, ist M5 die Messlatte für den Start. Erst wenn alle Punkte erfüllt sind, entscheidet Sebastian über den Termin:
+
+- EA-Umfang laut GDD 14 vollständig (oder der gekürzte Umfang, falls Sebastian Frage 5 so entscheidet).
+- Keine bekannten Absturzfehler, Wiederverbinden und Speicherstände getestet.
+- Sprachen geprüft, Steam Deck spielbar.
+- Geschlossener EA-Test (5.14) ohne grundsätzliche Kritik am Spielgefühl; Duos wollen weiterspielen.
+- Die Demo (falls draußen) hält, was der EA-Start bietet.
+- Sebastian hält das Spiel für fertig, ausgereift und gut.
 
 ---
 
 ## 9. Phase 6: Early-Access-Start und Betrieb
+
+**Startet nach M5 auf Sebastians Entscheidung.** Sobald er einen Termin wählt, zählen die Vorläufe unten rückwärts von diesem Tag; die Store-Seite muss dann mindestens zwei Wochen „Demnächst“ sein (Abschnitt 2).
 
 | # | Aufgabe | Wer | Was genau wird benötigt | Ab wann |
 | :--- | :--- | :--- | :--- | :--- |
@@ -404,7 +374,7 @@ Sortiert nach dem Zeitpunkt, ab dem es gebraucht wird. Kosten sind Richtwerte (S
 | **Godot 4 .NET + .NET 8 SDK** | Engine | C (Container), S (lokal) | frei | Phase 0 |
 | **Steam-Client + zwei Steam-Accounts** | P2P-Tests mit App-ID 480, später eigene App | S + Testpartner | frei | Prototyp Woche 3 |
 | **Steamworks SDK** (bzw. Steamworks.NET / Facepunch.Steamworks) | Lobby, Networking, Cloud, Errungenschaften | C | frei | Prototyp Woche 3 |
-| **Steamworks-Partnerkonto** | App-IDs, Store-Seite, Builds, Next Fest | S | 100 $ pro App (rückerstattbar ab 1.000 $ Umsatz); Identitäts-, Bank- und Steuerprüfung | **jetzt beantragen** (Dezember 2026) |
+| **Steamworks-Partnerkonto** | App-IDs, Store-Seite, Builds | S | 100 $ pro App (rückerstattbar ab 1.000 $ Umsatz); Identitäts-, Bank- und Steuerprüfung | **jetzt beantragen** (Dezember 2026) |
 | **Gewerbeamt / Steuerberatung** | Einnahmen aus Steam korrekt versteuern | S | Gebühr Gewerbeanmeldung ca. 20–60 €; Beratung nach Aufwand | vor erster Steam-Einnahme |
 | **Playtester (externe Duos)** | Go/No-Go-Tests | S organisiert, C liefert Fragebogen und Auswertung | Zeit, ggf. kleine Dankeschöns | Prototyp Woche 3, danach jede Phase |
 | **RIGMAROLE, Co-Drive Chaos** | Konkurrenz-Abgleich | S | Kaufpreis beider Spiele | Phase 1 |
@@ -459,23 +429,24 @@ Kompakt, damit nichts zwischen den Phasen verloren geht.
 
 ---
 
-## 13. Offene Entscheidungen mit Frist
+## 13. Offene Entscheidungen und ihr spätester Zeitpunkt
 
-Aus GDD Kapitel 17.2, jeweils mit dem spätesten sinnvollen Zeitpunkt.
+Aus GDD Kapitel 17.2, jeweils mit dem spätesten sinnvollen Zeitpunkt. Seit 05.12.2026 hängen die Zeitpunkte an Phasen, nicht an Kalenderdaten.
 
 | # | Offener Punkt | Spätestens bis | Warum dann | Vorbereitung durch Claude |
 | :--- | :--- | :--- | :--- | :--- |
-| 1 | Konkurrenz anspielen (RIGMAROLE, Co-Drive Chaos) | Ende Phase 1 (Mitte Januar 2027) | Ergebnis fließt in den Clip-Test und die Store-Texte | Vergleichsraster als Notizvorlage |
+| 1 | Konkurrenz anspielen (RIGMAROLE, Co-Drive Chaos) | vor M1 (Go/No-Go) | Ergebnis fließt in den Clip-Test und die Store-Texte | Vergleichsraster als Notizvorlage |
 | 2 | Setting-Test mit Standbildern ja/nein | Anfang Phase 2 | Test läuft nur im Clip-Test | Greybox-Standbilder |
 | 3 | Steam-KI-Regeln: Reicht „KI-Blockout, Feinschliff von Hand“ ohne Hinweis? | Phase 3 Woche 2 | vor Einreichung der Store-Seite | Zusammenfassung der aktuellen Regeln |
 | 4 | Chefin: selbst einsprechen oder Sprecherin | Phase 3 Woche 1 | Aufnahmen für Vertical Slice in Woche 4 | Skript mit allen Funksprüchen, Länge in Minuten |
-| 5 | Eigenveröffentlichung oder Publisher | Ende Phase 3 | Pitch mit Vertical Slice am stärksten; Publisher müsste vor dem Next Fest an Bord sein | Pitch-Deck, Kennzahlen |
+| 5 | Eigenveröffentlichung oder Publisher | Ende Phase 3 | Pitch mit Vertical Slice am stärksten; ein Publisher müsste vor Demo und EA-Start an Bord sein | Pitch-Deck, Kennzahlen |
 | 6 | Abschlussboss im EA (eigener Boss pro Biom oder Varianten) | Phase 5 Woche 1 | bestimmt den Aufwand der EA-Inhaltsphase | Aufwandsschätzung beider Varianten |
 | 7 | Zeitpunkt Fahrschulwagen | Phase 5 | Freischalt-Bedingung und Balancing | Vorschlag mit Werten |
 | 8 | Preis der Erweiterungen | vor 1.0 | erst relevant nach 1.0 | Vergleich ähnlicher Indie-DLCs |
-| 9 | Schützen-Aufgaben der übrigen Fahrzeuge (GDD 17.2 Punkt 8) | beim Bau von Fahrzeug 2 | nur für Fahrzeug 2 entscheiden, Rest beim jeweiligen Bau | Vorschläge in GDD 4.2 |
+| 9 | Schützen-Aufgaben der übrigen Fahrzeuge (GDD 17.2 Punkt 8) | beim Bau von Fahrzeug 2 (Greybox ab M1 möglich) | nur für Fahrzeug 2 entscheiden, Rest beim jeweiligen Bau | Vorschläge in GDD 4.2 |
 | 10 | Zeitpunkt der Zusatzmodi Zombiemeister und Duell (GDD 17.2 Punkt 9) | vor Phase 5 | Review-Empfehlung: nach 1.0 | Aufwandsschätzung |
-| 11 | **Juni- oder Oktober-Fest** | **25.04.2027** | Anmeldeschluss, nur eine Teilnahme pro Spiel | Entscheidungsvorlage bis ca. 15.04. |
+| 11 | **Termin des EA-Starts** | nach M5 | Sebastian startet, wenn er das Spiel für fertig, ausgereift und gut hält (entschieden 05.12.2026); danach mindestens 2 Wochen „Demnächst“ | Stand der Reife-Liste (M5), Steam-Vorläufe rückwärts gerechnet |
+| ~~12~~ | ~~Juni- oder Oktober-Fest~~ | gestrichen 05.12.2026 | kein Next Fest | – |
 
 Neue Entscheidungen werden in GDD 17.1 eingetragen und dieser Plan angepasst.
 
@@ -516,7 +487,8 @@ Neue Entscheidungen werden in GDD 17.1 eingetragen und dieser Plan angepasst.
 | :--- | :--- | :--- |
 | Partnerkonto-Prüfung dauert lange | Steam-Seite verschiebt sich | jetzt beantragen; Prototyp nutzt App-ID 480 |
 | Valve lässt den Friend's Pass in der geplanten Form nicht zu | Hauptweg für Mitspieler fällt weg | früh beim Support klären (4.2); Rückfall: Remote Play Together + Duo-Paket |
-| Next-Fest-Frist verpasst | Demo-Effekt verpufft, EA verschiebt sich auf Oktober | Termin direkt nach App-ID prüfen (3.26), Demo-Umfang klein halten |
+| Ohne festen Termin wächst der Umfang immer weiter | Early Access rückt nach hinten, Kraft geht in Neues statt in Feinschliff | EA-Reife (M5) als feste Messlatte; neue Ideen erst in GDD 17.2 sammeln; einmal im Monat offene Pakete gegen die Reife-Liste prüfen |
+| Ohne Fest fehlt der Sichtbarkeits-Schub | weniger Wunschlisten vor dem Start | Steam-Seite früh live schalten, Demo-Start und Clips selbst bewerben (4.12, Phase 2), Steam-Themen-Festivals bei Bedarf einzeln prüfen |
 | Handarbeit an Modellen ist der Engpass (eine Person) | Vertical Slice und EA verzögern sich | Modellliste früh festlegen, Gegner-Varianten über Farbe und Skalierung, Feinschliff in festen Blöcken pro Woche |
 | Godot .NET im Container nicht lauffähig | Claude kann nicht selbst testen | Phase 0 klärt das zuerst; Rückfall: CI-Builds in GitHub Actions |
 | Steam-KI-Regeln ändern sich | KI-Hinweis nötig | Regeln vor jeder Store-Änderung neu prüfen; Herkunft der Assets im Repo dokumentieren |

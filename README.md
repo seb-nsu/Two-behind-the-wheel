@@ -3,7 +3,7 @@
 Koop-Survivors-like für genau zwei Spieler in einem Fahrzeug: einer fährt, einer schießt.
 
 - **Game Design Document (Gesamtstand):** [docs/GDD.md](docs/GDD.md)
-- **Umsetzungsplan:** [docs/UMSETZUNGSPLAN.md](docs/UMSETZUNGSPLAN.md) (Phasen, Meilensteine, wer macht was)
+- **Umsetzungsplan:** [docs/UMSETZUNGSPLAN.md](docs/UMSETZUNGSPLAN.md) (Phasen nach Abhängigkeiten, Meilensteine, wer macht was; keine Festtermine)
 - **Einrichtung (Godot, CI, Spiele-Basis, MCP):** [docs/SETUP.md](docs/SETUP.md)
 - **Projekt-Werkzeuge (gltfpack, Godot-Tests, godot-ai, Simulation):** [docs/WERKZEUGE.md](docs/WERKZEUGE.md)
 - **Prototyp (was gebaut ist, Tasten, Tests):** [docs/PROTOTYP.md](docs/PROTOTYP.md)
@@ -19,11 +19,14 @@ Spielbarer Prototyp (Phase 1) mit Online-Koop über Steam und LAN, Hof-Onboardin
 
 - **Hauptmenü** nach Spielart: Einzelspieler, zu zweit an einem Rechner, online zu zweit (Steam, LAN), dazu Sprache und Retro-Look.
 - **Neustart ohne Szenen-Neuladen:** Hauptszene `game/scenes/Game.tscn` bleibt bestehen und tauscht je Run `Main.tscn` aus.
-- **Eiswagen-Modell** aus Blockbench im Spiel (Blockout; Pixel-Textur folgt), Quelle in `art/blockbench/`.
-- **ACE-Step-Musik** eingerichtet, drei Probe-Tracks erzeugt.
+- **Eiswagen-Modell** aus Blockbench im Spiel (Blockout, gefällt als Grafik; Pixel-Textur folgt), Quelle in `art/blockbench/`.
+- **ACE-Step-Musik** eingerichtet, drei Probe-Tracks erzeugt, Musikrichtung passt.
+- **Testskripte ausgelagert:** alle Headless-Spieltests liegen in `game/src/Testing/` und laufen mit `tools/spieltests.sh`, auch gegen den exportierten Build.
 
-Nächste Schritte: Duo-Tests und Steam-Test (Sebastian), Eiswagen-Textur mit Zeitmessung, danach Auswertung, Rammen-Balance und neue Gegner.
+**Planung ohne Festtermine (05.12.2026):** Kein Steam Next Fest. Der Early Access startet, wenn das Spiel fertig, ausgereift und gut ist; der Umsetzungsplan ordnet die Arbeit nach Abhängigkeiten.
+
+Nächste Schritte: Partnerkonto beantragen, Duo-Tests und Steam-Test (Sebastian), Eiswagen-Textur mit Zeitmessung. Nach dem Go: Auswertung, Rammen-Balance, neue Gegner sowie Fahrzeug 2 und Biom 2 als Greybox.
 
 ## Starten und testen
 
-Godot 4.7.2 .NET öffnen, `game/project.godot` laden, einmal **Build**, dann **F5**. Tests und Headless-Läufe stehen in [CLAUDE.md](CLAUDE.md) und [docs/PROTOTYP.md](docs/PROTOTYP.md).
+Godot 4.7.2 .NET öffnen, `game/project.godot` laden, einmal **Build**, dann **F5**. Alle Headless-Spieltests: `bash tools/spieltests.sh` (Windows: `tools\spieltests.ps1`). Weitere Tests stehen in [CLAUDE.md](CLAUDE.md) und [docs/PROTOTYP.md](docs/PROTOTYP.md).

@@ -266,6 +266,8 @@ im Vergleich zum Schießen, und Karten kamen zu schnell. Geändert:
 
 ## Automatischer Test
 
+Alle Headless-Spieltests auf einmal: `bash tools/spieltests.sh` (Windows: `powershell -ExecutionPolicy Bypass -File tools\spieltests.ps1`), einzelne mit Namen (`smoke`, `hof`, `hof-ramme`, `ende`, `ende-wrack`, `menue`, `gamepad`, `netz`, `netz-abbruch`), gegen einen exportierten Build mit `--exe <Pfad>`. Logs landen in `spieltest-logs/`. Die Skripte liegen in `game/src/Testing/` (seit 05.12.2026 nicht mehr in `Main`) und werden nur mit dem Build-Schalter `Testskripte` mitgebaut (Standard an; `Testskripte=false` lässt sie weg).
+
 `godot --headless --path game -- --smoke-test` fährt ein Skript ab: Gas durch einen Zaun, Drift mit Turbo,
 Dachsprung mit Bestätigung durch Spieler 2 (Rollentausch), Katapult-Zone, Rückfahrt durch eine Puppengruppe,
 Kartenwahl mit Teamgeist, Handgranate, Lieferstopp mit Rollentausch und die DE/EN-Texte.

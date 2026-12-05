@@ -23,7 +23,7 @@ Dieses Dokument plant den kompletten Soundtrack: welche Tracks es braucht, wie l
 ## 1. Kurzfassung
 
 - **Reicht ACE-Step 1.5 lokal?** Ja, für Entwürfe und fertige Loops. Das Modell läuft laut Herstellerangabe mit unter 4 GB VRAM, erzeugt Stücke von 10 s bis 10 min und lässt BPM, Tonart, Taktart und Länge fest vorgeben. Für Stufen-Varianten (Cover), Nahtreparatur (Repaint) und Einzelspuren (Lego/Extract, nur Base-Modelle) sind die Werkzeuge eingebaut. Mit 8–16 GB VRAM läuft die empfohlene Kombination *turbo + 1.7B LM*; die XL-Modelle brauchen mindestens 12 GB.
-- **Umfang:** 43 Musik-Tracks für den vollen Stand 1.0 inklusive Zusatzmodi, davon **13 für die Demo** zum Next Fest (siehe [Kapitel 8](#8-reihenfolge-und-umfang)).
+- **Umfang:** 43 Musik-Tracks für den vollen Stand 1.0 inklusive Zusatzmodi, davon **13 für die Demo** (siehe [Kapitel 8](#8-reihenfolge-und-umfang)).
 - **Steam-Hinweis:** Musik aus ACE-Step ist nach den aktuellen Steam-Regeln **offenlegungspflichtig**. Entschieden am 04.12.2026: Die ACE-Step-Musik wird final verwendet und offengelegt (GDD 17.1).
 - **Fester Rahmen pro Biom:** gleiche BPM, Tonart und Instrumentierung für alle Tracks eines Bioms. Dadurch passen Intensitätsstufen, Lieferstopp-Version und Stinger zusammen, und die Lautsprecher-Waffe („Schockwelle im Takt der Musik“, GDD 7.1) kennt den Takt.
 
@@ -147,7 +147,7 @@ Grundton aus GDD 3: **Surf-Rock und Schlager-Parodien**, komisch, nie düster. A
 | `ergebnis_lieferung` | Rundenende Auslieferung, Duo-Statistik | 60 s / 16 Takte | Anfang 2 Takte als Stinger nutzbar, Rest loopt | `triumphant comedic victory theme, surf guitar fanfare, brass hits, accordion flourish, cheerful, celebratory, schlager ending` |
 | `ergebnis_wrack` | Rundenende Wrack, Duo-Statistik | 60 s / 16 Takte | wie oben | `sad comedic defeat theme, slow detuned accordion, sliding trombone, out-of-tune guitar, melancholic but funny, wobbly` |
 | `credits` | Abspann | 180 s / kein Loop | durchkomponiert, Ende ausklingen lassen | `full-length credits song, surf rock and schlager medley, all main themes in sequence, warm, nostalgic, big finish` · Tags: `[Intro] [Theme A - surf] [Theme B - accordion] [Theme C - brass] [Finale - full band] [Outro]` |
-| `trailer` | Steam-Trailer, Next-Fest-Clips | 95 s / kein Loop | Aufbau in 3 Stufen, harter Schluss auf Schlag | `trailer music for a chaotic co-op ice cream truck game, starts with lonely ice cream truck chime, builds into frantic surf rock with brass, stops for a comedic pause, explodes into finale, hard stop` · Tags: `[Intro - glockenspiel] [Build] [Drop - full band] [Break - silence] [Finale] [Hard Stop]` |
+| `trailer` | Steam-Trailer, Clips zum Demo- und EA-Start | 95 s / kein Loop | Aufbau in 3 Stufen, harter Schluss auf Schlag | `trailer music for a chaotic co-op ice cream truck game, starts with lonely ice cream truck chime, builds into frantic surf rock with brass, stops for a comedic pause, explodes into finale, hard stop` · Tags: `[Intro - glockenspiel] [Build] [Drop - full band] [Break - silence] [Finale] [Hard Stop]` |
 
 Pause und Kartenwahl (6 s Bullet-Time) bekommen **keinen eigenen Track**: Die laufende Musik wird per Tiefpass gefiltert und verlangsamt (siehe Kapitel 7).
 
@@ -301,10 +301,10 @@ Godot 4.3+ hat alles Nötige an Bord; Claude Code kann das im Repo umsetzen (geh
 | Paket | Wann | Tracks | Stinger/SFX |
 | :--- | :--- | :--- | :--- |
 | **Prototyp-Test** (optional, sofort) | Phase 1/2 | `b1_strand_stufe1`, `b1_strand_stufe2` | `bimmel_eiswagen`, `stinger_levelup` |
-| **Demo / Next Fest** | bis Ende Phase 4 | `menu_titel`, `menu_zentrale`, `menu_lobby`, `hof_onboarding`, B1 komplett (4), `boss_krabbe`, `boss_moewenkoenig`, `ergebnis_lieferung`, `ergebnis_wrack`, `trailer` = **13** | alle Kampagnen-Stinger |
-| **Early-Access-Start** | Juli 2027 | + B2 und B3 komplett (8), Abschlussbosse B1–B3 je nach Entscheidung 17.2/7 (0–3) = **21–24** | – |
+| **Demo** | bis zum Demo-Start (Phase 4) | `menu_titel`, `menu_zentrale`, `menu_lobby`, `hof_onboarding`, B1 komplett (4), `boss_krabbe`, `boss_moewenkoenig`, `ergebnis_lieferung`, `ergebnis_wrack`, `trailer` = **13** | alle Kampagnen-Stinger |
+| **Early-Access-Start** | wenn das Spiel fertig ist (kein festes Datum, 05.12.2026) | + B2 und B3 komplett (8), Abschlussbosse B1–B3 je nach Entscheidung 17.2/7 (0–3) = **21–24** | – |
 | **Während Early Access** | | + B4 komplett (4), `boss_abschluss_b4` (0–1) | – |
-| **Version 1.0** | ca. Dez. 2027 | + B5 komplett (4), `boss_kunde_jagd`, `boss_kunde_abwehr`, `credits` | – |
+| **Version 1.0** | Richtwert 4–6 Monate nach EA-Start | + B5 komplett (4), `boss_kunde_jagd`, `boss_kunde_abwehr`, `credits` | – |
 | **Zusatzmodi** (Zeitpunkt offen, GDD 17.2) | | Zombiemeister (3), Duell (4) | Zombiemeister- und Duell-Stinger |
 | **Gesamt** | | **43** inkl. vier Abschlussboss-Tracks | 23 Einträge |
 

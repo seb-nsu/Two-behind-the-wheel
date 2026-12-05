@@ -1,85 +1,162 @@
 # Arbeitspakete für Claude (aus dem Review vom 04.12.2026)
 
 **Quelle:** `docs/review/REVIEW-2026-12.md` · **Gegenstück:** `docs/review/ARBEITSPAKETE-SEBASTIAN.md` (Pakete `S-xx`)
-**Stand:** 4. Dezember 2026 · **Status:** im Repo seit 04.12.2026
+**Stand:** 5. Dezember 2026 · **Status:** im Repo seit 04.12.2026, am 05.12.2026 ohne Festtermine nach Abhängigkeiten neu geordnet
 
-**Stand 04.12.2026 abends (PR #11 gemergt):** Erledigt sind C-01, C-02, C-03, C-04, C-05, C-07, C-09, C-10, C-11, C-12, C-13, C-14, C-15, C-17, C-18, C-23, dazu Teile von C-06 (HUD-Presenter, Pause) und C-30 (Testabdeckung in der CI). Die offenen Pakete stehen im Umsetzungsplan, Abschnitt „Offene Pakete aus dem Review“.
-
-**Stand 05.12.2026 abends:** Dazu erledigt C-32 bis C-37 (Bot-Test und Codex-Prüfung), C-20 (ACE-Step eingerichtet, drei Proben), C-06 bis auf das Auslagern der Testskripte (Hauptmenü nach Spielart, Neustart über `Game.tscn` ohne Szenen-Neuladen), C-19 bis auf Textur und Zeitmessung (Eiswagen-Blockout im Spiel). PRs 15 bis 17.
+**Was sich am 05.12.2026 geändert hat:** Das Steam Next Fest ist abgesagt und mit allen Fristen gestrichen (C-29 entfällt). Der Early Access startet ohne festes Datum, wenn Sebastian das Spiel für fertig hält; Messlatte ist die EA-Reife-Liste im Umsetzungsplan (Abnahme M5). Die Pakete stehen deshalb in Stufen nach Abhängigkeiten statt nach Terminen. C-06 ist vollständig erledigt (Testskripte ausgelagert), C-20 erledigt, C-19 bis auf die Textur. Neu ist C-38 (Fahrzeug 2 und Biom 2 als Greybox, vorgezogen aus Phase 5).
 
 Hier steht alles, was Claude erledigen kann: Code, Tests, CI, Doku, Recherche, Auswertung. „Cloud“ heißt: geht in einer Cloud-Sitzung mit dem Repo. „PC“ heißt: braucht Sebastians Rechner (Spiele-Basis außerhalb des Repos, MCP-Werkzeuge, Godot-Fenster, ACE-Step).
 
-**Priorität** wie im Review: **hoch** = vor dem nächsten Meilenstein, **mittel** = vor der Demo, **niedrig** = bei Gelegenheit.
+**Priorität:** **hoch** = vor dem nächsten Meilenstein, **mittel** = vor Demo bzw. Early Access, **niedrig** = bei Gelegenheit.
 **Freigabe** heißt: Claude bereitet vor, Sebastian sagt Ja, erst dann wird es umgesetzt oder gemergt.
 
 ---
 
-## 1. Zeitachse und Meilensteine
+## 1. Reihenfolge nach Abhängigkeiten
 
-| Datum | Meilenstein | Was von Claude bis dahin fertig sein muss |
-| :--- | :--- | :--- |
-| **bis 20.12.2026** | Steam-Test und Duo-Tests können starten | C-01, C-03, C-04 (Vorbereitung für S-03 und S-05) |
-| **15.01.2027** | Go/No-Go Prototyp (Plan Phase 1) | C-05, C-06, C-07, C-27 (Auswertung der Tests) |
-| **18. bis 22.01.2027** | Clip-Test (Phase 2) | C-19 (Eiswagen im Spiel, sobald S-09 fertig ist) |
-| **bis 05.03.2027** | Vertical Slice fertig, Steam-Seite live (Plan) | C-08 bis C-12, C-14, C-18, C-24 |
-| **bis 31.03.2027** | Demo-Build stabil | C-15, C-16, C-17, C-25 |
-| **25.04.2027, 23:59 PT** | **Anmeldeschluss Next Fest Juni** (= 26.04. morgens in Deutschland). Entscheidungstag Juni oder Oktober | Entscheidungsvorlage C-29 |
-| **ca. 10.05.2027** | Demo und Store-Seite zur Prüfung für die Presse-Vorschau | Demo-Build mit allen mittleren Paketen |
-| 03.06.2027 | Presse-Vorschau | |
-| 14. bis 21.06.2027 | Steam Next Fest | |
+| Stufe | Startet, wenn | Claude-Pakete | Führt zu |
+| :--- | :--- | :--- | :--- |
+| **A Jetzt** | – | C-22 KI-Text für Steam | Store-Text und Offenlegung liegen bereit |
+| **B Tests** | Sebastian testet (S-03, S-05) | C-27 Auswertung | **M1 Go/No-Go** |
+| **C Nach dem Go** | M1 | C-28 Rammen-Balance, C-08 neue Gegner, C-38 Greybox Fahrzeug 2 und Biom 2, C-16 Snapshot (Messwerte aus S-03), C-21 Umfang (Fragen 5, 8), C-19 Rest (Textur aus S-09) | Clip-Test M2, Vertical Slice |
+| **D Partnerkonto** | S-01 | C-25 Upload-Skript und Absturzberichte, eigene App-ID eintragen | Steam-Seite, Tests mit Fremden über Steam, **M3** |
+| **E Vor Demo und EA** | Godot 4.8 erschienen, S-15 | C-24 Godot 4.8 und .NET 10, C-30 Rest | Demo M4, EA-Reife M5 |
+| **Sicherung** | Frage 12 | C-26, C-31 | Sicherung vor weiteren Modellen |
 
-Die Daten vor dem 25.04. sind aus dem Umsetzungsplan übernommen und vom Anmeldeschluss rückwärts gerechnet. Zwischen „Store-Seite live“ (05.03.) und Anmeldeschluss liegen sieben Wochen Puffer.
-
----
-
-## 2. Übersicht nach Reihenfolge
-
-| Reihenfolge | Paket | Priorität | Ort | Wartet auf | Status (05.12.2026) |
-| :--- | :--- | :--- | :--- | :--- | :--- |
-| 1 | C-01 Doku-Fehler im Repo berichtigen, Fest-Termine eintragen | hoch | Cloud | – | erledigt |
-| 2 | C-02 Zentrale Werkzeug-Dateien berichtigen | hoch | PC | – | erledigt laut zentralen Dateien (außerhalb des Repos) |
-| 3 | C-03 Playtest-Fragebogen und Berichtsvorlage | hoch | Cloud | – | erledigt |
-| 4 | C-04 Netz-Messung für den Steam-Test | hoch | Cloud | – | erledigt |
-| 5 | C-23 Recherche Steam-Fristen, Friend's-Pass-Anfrage, Konkurrenz | hoch | Cloud | – | erledigt |
-| 6 | C-05 Art-Bible-Entwurf | hoch | Cloud | – (S-08 bestätigt) | erledigt |
-| 7 | C-06 `Main` aufteilen, Spielablauf-Schicht | hoch | Cloud | – | teilweise (Hauptmenü und Neustart ohne Neuladen erledigt 05.12.; Testskripte auslagern offen) |
-| 8 | C-07 Gegner-Archetypen als Daten | hoch | Cloud | – | erledigt |
-| 9 | C-27 Auswertung Steam-Test und Duo-Tests | hoch | Cloud | S-03, S-05 | offen |
-| 10 | C-21 Gekürzten Umfang in GDD und Plan eintragen | hoch | Cloud | S-Fragen 4, 5, 8 | offen |
-| 11 | C-22 KI-Linie in GDD, Musikliste, Store-Text | hoch | Cloud | S-Frage 3 | offen |
-| 12 | C-20 ACE-Step einrichten | hoch | PC | S-11 (Rechte, Installation) | erledigt 05.12.2026 (ComfyUI + `werkzeuge/skripte/ace_step.py`, drei Proben in `docs/musik_log.csv`, von Sebastian für gut befunden) |
-| 13 | C-19 Asset-Kette: Eiswagen ins Spiel | hoch | PC + Cloud | S-08, S-09 | teilweise (Blockout im Spiel 05.12.; Pixel-Textur und Stunden aus S-09 offen) |
-| 14 | C-18 LFS-Regel einschränken | mittel | Cloud | Freigabe (S-17), vor C-19 | erledigt |
-| 15 | C-26 Sicherung der Spiele-Basis | hoch | PC | S-Frage 12 | offen |
-| 16 | C-08 Zwei bis drei neue Gegnertypen | hoch | Cloud | C-07, Go aus S-05 | offen |
-| 17 | C-28 Rammen-Balance | hoch | Cloud | C-27 | offen |
-| 18 | C-09 Simulation für Minute 7 bis 15, in CI | mittel | Cloud | C-07 | erledigt |
-| 19 | C-10 Eingabe-Aktionen (InputMap) | mittel | Cloud | C-06 | erledigt |
-| 20 | C-11 Darstellung interpolieren | mittel | Cloud | C-06 | erledigt |
-| 21 | C-12 Unbenutzte Bibliotheken und Addons entfernen | mittel | Cloud | Freigabe (S-17) | erledigt |
-| 22 | C-14 Steam-Härtung | mittel | Cloud | S-01 (eigene App-ID) | erledigt |
-| 23 | C-24 Godot 4.8 und .NET 10 | mittel | Cloud + PC | erste 4.8-Fehlerkorrektur, Freigabe (S-17) | offen |
-| 24 | C-15 Wiederverbinden | mittel | Cloud | C-06 | erledigt |
-| 25 | C-16 Snapshot verkleinern | mittel | Cloud | C-04, Messwerte aus S-03 | offen |
-| 26 | C-17 Windows-Lauf in CI | mittel | Cloud | – | erledigt |
-| 27 | C-25 Steam-Upload-Skript, Absturzberichte | mittel | Cloud | S-01 | offen |
-| 28 | C-29 Entscheidungsvorlage zum 25.04. | hoch | Cloud | bis ca. 15.04. | offen |
-| 29 | C-13 Kleinigkeiten | niedrig | Cloud | – | erledigt |
-| 30 | C-30 Messungen und Komfort | niedrig | Cloud / PC | teils S-15 | teilweise (Benchmark-Schwelle, Mobile-Renderer offen) |
-| 31 | C-31 Alte Ordner aufräumen | niedrig | PC | S-Frage 12 | offen |
-| 32 | C-35 Solo-Sorte von Hand und entlang der Schussrichtung | hoch | Cloud | – | erledigt |
-| 33 | C-36 Pause und Neustart absichern, Hotplug pausiert | hoch | Cloud | – | erledigt |
-| 34 | C-37 Kleinfunde aus der Codex-Prüfung | niedrig | Cloud | – | erledigt |
+Innerhalb einer Stufe gilt die Reihenfolge der Tabelle in Abschnitt 2.
 
 **Empfehlung aus dem Review (Abschnitt 4.5 und 8.3):** Neue Mechaniken lohnen sich eher nach den Duo-Tests (S-05), weil die Tests zeigen, was bleibt. Das ist eine Empfehlung, keine Sperre: Wenn Sebastian weiterbauen will, wird weitergebaut.
 
 ---
 
-## 3. Die Pakete
+## 2. Übersicht
 
-### Block A: Sofort, ohne Wartezeit
+### Offen
 
-#### C-01 Doku-Fehler im Repo berichtigen, Fest-Termine eintragen · hoch · Cloud
+| Reihenfolge | Paket | Priorität | Ort | Wartet auf | Stand (05.12.2026) |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| 1 | C-22 KI-Linie durchziehen | hoch | Cloud | – (Ton des Store-Texts bestätigt Sebastian) | offen, kann starten |
+| 2 | C-27 Auswertung Steam-Test und Duo-Tests | hoch | Cloud | S-03, S-05 | offen |
+| 3 | C-28 Rammen-Balance | hoch | Cloud | C-27 | offen |
+| 4 | C-08 Zwei bis drei neue Gegnertypen | hoch | Cloud | Go aus S-05 | offen |
+| 5 | C-38 Fahrzeug 2 und Biom 2 als Greybox | mittel | Cloud | M1, GDD 17.2 Punkt 8 | neu 05.12.2026 |
+| 6 | C-16 Snapshot verkleinern | mittel | Cloud | Messwerte aus S-03 | offen |
+| 7 | C-21 Gekürzten Umfang in GDD und Plan eintragen | hoch | Cloud | Fragen 5, 8 | offen |
+| 8 | C-19 Asset-Kette: Eiswagen ins Spiel | hoch | PC + Cloud | Textur und Stunden aus S-09 | teilweise (Blockout im Spiel, gefällt als Grafik) |
+| 9 | C-25 Steam-Upload-Skript, Absturzberichte | mittel | Cloud | S-01 | offen |
+| 10 | C-24 Godot 4.8 und .NET 10 | mittel | Cloud + PC | vollständiges Release von 4.8 | offen |
+| 11 | C-30 Messungen und Komfort | niedrig | Cloud / PC | S-15 | teilweise (Benchmark-Schwelle, Mobile-Renderer offen) |
+| 12 | C-26 Sicherung der Spiele-Basis | hoch | PC | Frage 12 | offen |
+| 13 | C-31 Alte Ordner aufräumen | niedrig | PC | Frage 12 | offen |
+
+### Erledigt und gestrichen
+
+| Paket | Erledigt |
+| :--- | :--- |
+| C-01 Doku-Fehler, C-02 zentrale Werkzeug-Dateien, C-03 Fragebogen, C-04 Netz-Messung, C-05 Art-Bible, C-07 Gegner-Archetypen, C-09 Simulation in CI, C-10 InputMap, C-11 Interpolation, C-12 Bibliotheken entfernt, C-13 Kleinigkeiten, C-14 Steam-Härtung, C-15 Wiederverbinden, C-17 Windows-Lauf, C-18 LFS-Regel, C-23 Recherche | 04.12.2026 (PR 11) |
+| C-06 `Main` aufteilen: Hauptmenü, Neustart ohne Szenen-Neuladen, Testskripte ausgelagert | 05.12.2026 (PR 16, 17 und dieser PR) |
+| C-20 ACE-Step eingerichtet, drei Proben, von Sebastian für gut befunden | 05.12.2026 |
+| C-32 bis C-34 (Bot-Test), C-35 bis C-37 (Codex-Prüfung) | 05.12.2026 (PR 13, 14) |
+| ~~C-29 Entscheidungsvorlage Next Fest~~ | gestrichen 05.12.2026 (kein Next Fest) |
+
+---
+
+## 3. Offene Pakete in Reihenfolge
+
+### Stufe A: Jetzt, ohne Wartezeit
+
+#### C-22 KI-Linie durchziehen · hoch · Cloud
+Review 7.3, 17.2 Punkt 3. Kann starten: Musik mit ACE-Step und ihre Offenlegung sind seit 04.12. entschieden, ein KI-Hinweis auf Steam ist damit ohnehin nötig. Den Ton des Store-Texts bestätigt Sebastian (Rest von Frage 3).
+- GDD 16.4 (Zeilen 601, 602) und Plan (Zeilen 194, 381) an die gewählte Linie anpassen.
+- `docs/MUSIKLISTE.md` Zeile 49: riskante Formulierung „Grafik, Code-Design und Texte sind von Menschen gemacht“ ersetzen.
+- Fertigen Text für das Steam-Offenlegungsformular und die Store-Seite (Deutsch und Englisch) entwerfen.
+
+### Stufe B: Mit den Tests (bis M1)
+
+Wartet auf S-03 und S-05.
+
+#### C-27 Auswertung Steam-Test und Duo-Tests · hoch · Cloud
+Wartet auf **S-03** und **S-05**.
+- Steam-Test: CSV aus C-04 auswerten, Empfehlung für C-16.
+- Duo-Tests: Fragebögen zusammenfassen, Go/No-Go-Vorlage nach `docs/UMSETZUNGSPLAN.md` Zeilen 149 bis 154, Liste „streichen, ändern, behalten“ für die Schützen-Aufgaben und das Rammen.
+- Ideen aus der Codex-Prüfung als Optionen mitbewerten (`docs/review/CODEX-REVIEW-PRUEFUNG.md`): früher Kunde abseits der sicheren Route (K6), Lieferziel mit eigener Solo- und Duo-Wertung im Final-Sprint (K7), bei Solo-Überlastung Schusshilfe oder mehr Lieferzeit (K4), Hof-Erklärung Schritt für Schritt für Solo (K3).
+
+### Stufe C: Nach dem Go (M1)
+
+#### C-28 Rammen-Balance · hoch · Cloud
+Review 4.3, 4.5. Wartet auf C-27.
+- Optionen vorbereiten und per Simulation vergleichen: Ramm-Schaden begrenzen oder voller Schaden nur bei vom Schützen eingefrorenem Ziel. Umsetzen erst nach Sebastians Wahl.
+- Ergänzung aus der Codex-Prüfung (K2): dem schwächeren Sitz eine früh erreichbare, sichtbare Erfolgshandlung geben; Auswertung getrennt nach Sitzverteilung erfahren/neu.
+
+#### C-08 Zwei bis drei neue Gegnertypen · hoch · Cloud
+Review 4.3, 4.5, Top 10 Nr. 9. Wartet auf C-07 und das Go aus S-05.
+- Ein Typ fordert den Fahrer (blockiert, weicht aus), einer den Schützen (fliegt, greift aus der Distanz an), optional einer für beide.
+- Greybox-Darstellung, bis Sebastian Modelle liefert (S-10).
+
+#### C-38 Fahrzeug 2 und Biom 2 als Greybox · mittel · Cloud
+Neu 05.12.2026 (Plan Abschnitt 2, „Was früher kommen kann“). Wartet auf M1 (Go) und für das Fahrzeug auf die Entscheidung zu GDD 17.2 Punkt 8.
+- Rasenmäher-Traktor (Plan 3.3) als Greybox mit eigenen Fahrwerten, eigenem Schussfeld und eigener Schützen-Aufgabe; prüft, ob Fahrzeug-Daten und Schützen-Aufgabe ohne Sonderfälle tauschbar sind.
+- Campingplatz (Plan 5.2) als Greybox-Layout mit Zonen und Gegnermix aus der Archetypen-Tabelle; prüft Biom-Daten und Biom-Wechsel.
+- Keine Modelle und Texturen; die kommen nach der Zeitmessung aus S-09.
+- **Fertig, wenn:** beides wählbar und mit Smoke-Test abgedeckt ist.
+
+#### C-16 Snapshot verkleinern · mittel · Cloud
+Review 6.2. Nach C-04 und den Messwerten aus S-03.
+- Delta gegen zuletzt bestätigten Stand, Quantisierung, Begrenzung auf eine Paketgröße unter ca. 1,2 KB oder Aufteilung in unabhängige Teile.
+
+#### C-21 Gekürzten Umfang in GDD und Plan eintragen · hoch · Cloud
+Review 5.4, 5.5, Top 10 Nr. 6. Wartet auf Sebastians Antworten (S-Fragen 5 und 8; Frage 4 hat sich mit dem Wegfall des Next Fest erledigt).
+- GDD 14 und 17.1, Plan Phase 5: Early Access mit 2 Biomen, 2 Fahrzeugen, Deutsch und Englisch; Replay-Export gestrichen; Streamer-Modus und Zusatzmodi nach 1.0; Musik Demo 5 bis 6, 1.0 ca. 20 Tracks; Meta zum Start nur Freischaltungen und Kartenpool; Abschlussbosse als stärkere Varianten.
+- `docs/MUSIKLISTE.md` an die gekürzte Zahl anpassen.
+- Schätzungen im Plan nachziehen, sobald die Stunden aus S-09 vorliegen (Termine gibt es seit 05.12. keine mehr).
+
+#### C-19 Asset-Kette: Eiswagen ins Spiel · hoch · PC + Cloud · teilweise
+Review 3.2, 5.5, 8.3, Top 10 Nr. 4. Wartet auf **S-08** (Palette) und begleitet **S-09**.
+- Blockout über Blockbench-MCP (nur bei offenem Blockbench), Export, gltfpack mit `-noq`, Godot-Import, PS1-Shader, Austausch der Greybox im Spiel.
+- Jeden Schritt in `docs/WERKZEUGE.md` als Anleitung festhalten.
+- Mit Sebastian die gemessenen Stunden in den Plan übertragen (kalibriert alles Weitere).
+- **Stand 05.12.2026:** Blockout per Blockbench-MCP, Export, gltfpack, Import und PS1-Material erledigt (PR 15); Sebastian gefällt der Eiswagen als Grafik. Offen: Pixel-Textur aus S-09 einbauen und die gemessenen Stunden in den Plan übertragen.
+
+### Stufe D: Mit dem Partnerkonto (S-01)
+
+#### C-25 Steam-Upload-Skript und Absturzberichte · mittel · Cloud
+Review 8.2. Nach **S-01**.
+- `steamcmd`-Skript für Testbuilds über Steam-Branches (Plan 4.6, vorgezogen).
+- Absturzberichte (z. B. Sentry, Plan 4.8), möglichst vor Tests mit Fremden.
+
+### Stufe E: Vor Demo und Early Access
+
+#### C-24 Godot 4.8 und .NET 10 · mittel · Cloud + PC
+Review 3.2, 6.2, 6.4, 8.1, Top 10 Nr. 10. Erst wenn Godot 4.8 vollständig erschienen ist (Sebastian, 04.12.), möglichst vor M3; freigegeben über S-17.
+- Vorab prüfen: gdUnit4Net, Steamworks.NET, beide Addons, Jolt-Verhalten.
+- `global.json` anlegen, `.csproj`, `ci.yml` (Zeilen 30, 44), `setup-cloud.sh`, `.godot-version`, `werkzeuge\godot\` anpassen. Installation auf dem PC mit Sebastian.
+- Wenn gdUnit4Net hakt: streichen, die Headless-Skripte reichen.
+
+#### C-30 Messungen und Komfort · niedrig · Cloud / PC · teilweise (Abdeckung in der CI erledigt)
+Review 3.2, 6.2, 8.2.
+- Testabdeckung messen (coverlet), Benchmark-Schwelle in CI.
+- Renderer Forward Plus gegen Mobile messen (Steam Deck, wartet auf S-15).
+
+### Ohne feste Stufe: Sicherung
+
+Wartet auf Frage 12. Sinnvoll vor weiteren Modellen (S-10).
+
+#### C-26 Sicherung der Spiele-Basis · hoch · PC
+Review 3.2, 3.5. Wartet auf **S-Frage 12** (gibt es schon ein Backup, wohin soll es gehen).
+- Variante A: `assets\` als eigenes privates Git-Repo mit LFS. Variante B: tägliches Backup-Skript (z. B. Robocopy auf zweites Laufwerk oder Cloud-Ordner) als geplante Aufgabe.
+- Vor dem ersten echten Modell (S-09) fertig.
+
+#### C-31 Alte Ordner aufräumen · niedrig · PC
+Review 3.3, 3.4. Wartet auf **S-Frage 12**.
+- `E:\Claude\Werkzeuge` löschen; leeren Alt-Eintrag des Pfads `E:/Claude/Two-behind-the-wheel` in `~/.claude.json` entfernen; gltfpack nur noch an einer Stelle.
+
+---
+
+## 4. Erledigte und gestrichene Pakete
+
+### Erledigt am 04.12.2026 (PR 11 und folgende)
+
+#### C-01 Doku-Fehler im Repo berichtigen, Fest-Termine eintragen · hoch · Cloud · erledigt 04.12.2026
 Review 3.4, 5.1, 5.5.
 - `docs/UMSETZUNGSPLAN.md` Zeile 58: feste Next-Fest-Termine eintragen (Anmeldeschluss 25.04.2027, Prüfung ca. 10.05., Presse-Vorschau 03.06., Fest 14. bis 21.06.; Februar-Fest 2027 gestrichen; nur eine Teilnahme pro Spiel). **25.04.2027 als Entscheidungstag** aufnehmen.
 - `docs/UMSETZUNGSPLAN.md`: Zeile 86 `sim/` → `tools/Simulation`; Zeile 343 „Komponist oder Lizenz“ → ACE-Step; Kapitel 13 um GDD 17.2 Punkte 8 und 9 ergänzen.
@@ -87,7 +164,7 @@ Review 3.4, 5.1, 5.5.
 - `docs/SETUP.md` Zeile 12: Simulation erwähnen.
 - **Fertig, wenn:** PR offen, keine bekannten Widersprüche zwischen GDD, Plan und Code mehr.
 
-#### C-02 Zentrale Werkzeug-Dateien berichtigen · hoch · PC
+#### C-02 Zentrale Werkzeug-Dateien berichtigen · hoch · PC · erledigt 04.12.2026
 Review 3.3, 3.4, 3.5.
 - `werkzeuge\engine.md`, `werkzeuge\programme.md`: `gltfpack -cc` entfernen, `-noq` und „nie `-c`/`-cc`“ eintragen. **Zuerst**, weil das sonst unbrauchbare Modelle erzeugt.
 - `werkzeuge\ton.md`: ACE-Step als Hauptwerkzeug, Lyria nur noch Notiz.
@@ -96,156 +173,60 @@ Review 3.3, 3.4, 3.5.
 - Eine Quelle festlegen: zentral = Installation, im Repo = nur Two-spezifisches. Die vier Werkzeug-Tabellen zusammenführen und auf die andere Stelle verlinken.
 - Hinweis: Die Spiele-Basis ist kein Git-Repo. Vorher Kopie der Dateien anlegen (oder nach C-26).
 
-#### C-03 Playtest-Fragebogen und Berichtsvorlage · hoch · Cloud
+#### C-03 Playtest-Fragebogen und Berichtsvorlage · hoch · Cloud · erledigt 04.12.2026
 Review 4.2, 8.2, Top 10 Nr. 2. Voraussetzung für **S-05**.
 - Fragebogen für fremde Duos: Rollen-Auslastung je Sitz, welche der drei Schützen-Aufgaben (Sorten, Kunden, Überhitzung) Spaß macht und welche nervt, Rammen gegen Schießen, Verständnis ohne Erklärung, „würdet ihr es kaufen, zu welchem Preis“.
 - Beobachtungsbogen für Sebastian (was er still notiert: wo stockt das Duo, wann reden sie).
 - Berichtsvorlage `docs/playtests/VORLAGE.md` plus kurze Ablaufkarte (Dauer, Reihenfolge, Gerät).
 - Protokollvorlage für den Steam-Test **S-03**.
 
-#### C-04 Netz-Messung für den Steam-Test · hoch · Cloud
+#### C-04 Netz-Messung für den Steam-Test · hoch · Cloud · erledigt 04.12.2026
 Review 6.2 (Steam-Pfad, Snapshot-Größe), 6.4, Top 10 Nr. 1. Voraussetzung für **S-03**.
 - Laufzeit-Protokoll: Snapshot-Größe in Bytes, Pakete pro Sekunde, Verlustquote, Anteil zerlegter Pakete (> ca. 1,2 KB), Ping, Vorhersage-Korrekturen.
 - Ausgabe als CSV neben dem Spiel plus kleine Debug-Anzeige.
 - Testablauf mit 300 Gegnern auf Knopfdruck (Debug-Taste oder Startparameter).
 - Kurze Anleitung für S-03 in `docs/PROTOTYP.md`.
 
-#### C-23 Recherche: Steam-Fristen, Friend's Pass, Konkurrenz · hoch · Cloud
+#### C-23 Recherche: Steam-Fristen, Friend's Pass, Konkurrenz · hoch · Cloud · erledigt 04.12.2026
 Review 7.5, 4.5, 2.
 - Steam-Fristen an der Primärquelle prüfen: Wartezeit nach App-Gebühr, Mindestdauer „Demnächst“, Prüfzeiten für Store-Seite und Demo. Daraus den spätesten Termin für **S-01** rückwärts rechnen.
 - Anfrage an Valve zum Friend's Pass vorformulieren (Deutsch und Englisch) für **S-02**, inklusive Rückfallplan (Remote Play Together plus Duo-Paket).
 - KI-Offenlegung: Primärseite im Steamworks-Partnerbereich lesen, sobald Zugang da ist (vorher nur Presseberichte).
 - GDD Kapitel 2 um Drive Together und TerraTech Legion erweitern; Driveloop: Survivors, Dungeons & Drivers, Co-Drive Chaos, Rogue Tanks einzeln nachprüfen. Liefert die Spielliste für **S-07**.
 
-#### C-05 Art-Bible-Entwurf · hoch · Cloud
+#### C-05 Art-Bible-Entwurf · hoch · Cloud · erledigt 04.12.2026
 Review 8.2, Top 10 Nr. 4. Gegenstück **S-08**.
 - Eine Seite: Palette (Vorschlag, Sebastian legt fest), Formensprache, Texturgröße (z. B. 64 × 64), Schattierung, PS1-Shader-Werte, Polygon-Budget je Objektklasse, Benennung und Ordner.
 - Ablage `docs/ART-BIBLE.md`.
 
-### Block B: Technik-Fundament vor dem Vertical Slice
-
-#### C-06 `Main` aufteilen, Spielablauf-Schicht · hoch · Cloud
-Review 6.2, 6.4, Top 10 Nr. 8.
-- `game/src/Boot/Main*.cs` (1.907 Zeilen) schneiden in: Spielablauf (Menü, Runde, Ergebnis, Pause), Sitzung und Netz, Anzeige, Debug.
-- Kleines Hauptmenü, Pause, Neustart ohne Szene neu zu laden; Grundlage für Einstellungen, Speicherstand, Demo- und Friend's-Pass-Variante.
-- Testskripte (`Main.Tests.cs`, `Main.Hof.cs`) hinter ein Debug-Symbol oder in eine eigene Assembly.
-- Smoke-, Hof- und Netz-Test müssen danach weiter grün sein.
-- Hinweis: Wenn LogicBlocks bleiben soll (C-12), wäre der Spielablauf der richtige Einsatzort.
-
-#### C-07 Gegner-Archetypen als Daten · hoch · Cloud
+#### C-07 Gegner-Archetypen als Daten · hoch · Cloud · erledigt 04.12.2026
 Review 4.3, 6.2, 6.4. Voraussetzung für C-08 und C-09.
 - Schalter `Elite`, `Inspector`, `Boss` in `core/Combat/EnemyField.cs` durch Archetyp-Index plus Datentabelle ersetzen (Tempo, Leben, Verhalten, Darstellung), wie in GDD 15.3 geplant.
 - Verhalten als schlichte `enum`-Zustandsmaschine im Kern.
 - Tests für jeden vorhandenen Typ unverändert grün.
 
-#### C-27 Auswertung Steam-Test und Duo-Tests · hoch · Cloud
-Wartet auf **S-03** und **S-05**.
-- Steam-Test: CSV aus C-04 auswerten, Empfehlung für C-16.
-- Duo-Tests: Fragebögen zusammenfassen, Go/No-Go-Vorlage nach `docs/UMSETZUNGSPLAN.md` Zeilen 149 bis 154, Liste „streichen, ändern, behalten“ für die Schützen-Aufgaben und das Rammen.
-- Ideen aus der Codex-Prüfung als Optionen mitbewerten (`docs/review/CODEX-REVIEW-PRUEFUNG.md`): früher Kunde abseits der sicheren Route (K6), Lieferziel mit eigener Solo- und Duo-Wertung im Final-Sprint (K7), bei Solo-Überlastung Schusshilfe oder mehr Lieferzeit (K4), Hof-Erklärung Schritt für Schritt für Solo (K3).
-
-#### C-21 Gekürzten Umfang in GDD und Plan eintragen · hoch · Cloud
-Review 5.4, 5.5, Top 10 Nr. 6. Wartet auf Sebastians Antworten (S-Fragen 4, 5, 8).
-- GDD 14 und 17.1, Plan Phase 5: Early Access mit 2 Biomen, 2 Fahrzeugen, Deutsch und Englisch; Replay-Export gestrichen; Streamer-Modus und Zusatzmodi nach 1.0; Musik Demo 5 bis 6, 1.0 ca. 20 Tracks; Meta zum Start nur Freischaltungen und Kartenpool; Abschlussbosse als stärkere Varianten.
-- `docs/MUSIKLISTE.md` an die gekürzte Zahl anpassen.
-- Kalender im Plan neu rechnen, sobald die Stunden aus S-09 vorliegen.
-
-#### C-22 KI-Linie durchziehen · hoch · Cloud
-Review 7.3, 17.2 Punkt 3. Wartet auf **S-Frage 3**.
-- GDD 16.4 (Zeilen 601, 602) und Plan (Zeilen 194, 381) an die gewählte Linie anpassen.
-- `docs/MUSIKLISTE.md` Zeile 49: riskante Formulierung „Grafik, Code-Design und Texte sind von Menschen gemacht“ ersetzen.
-- Fertigen Text für das Steam-Offenlegungsformular und die Store-Seite (Deutsch und Englisch) entwerfen.
-
-#### C-20 ACE-Step einrichten · hoch · PC
-Review 3.2, 7.3, 8.1, Top 10 Nr. 5. Zusammen mit **S-11**.
-- Weg für AMD RX 7900 XT klären: ROCm unter Windows mit Python 3.12 (laut AMD) oder WSL. Installationsschritte, die Adminrechte brauchen, macht Sebastian.
-- Drei Probe-Tracks erzeugen (Menü, Kampf, Boss), Laufzeit und Speicher notieren, Ergebnis in `werkzeuge\ki-lokal\ki-lokal.md`.
-- Lizenzlage der Gewichte (Hugging-Face-Diskussion) nachverfolgen und festhalten.
-
-#### C-19 Asset-Kette: Eiswagen ins Spiel · hoch · PC + Cloud
-Review 3.2, 5.5, 8.3, Top 10 Nr. 4. Wartet auf **S-08** (Palette) und begleitet **S-09**.
-- Blockout über Blockbench-MCP (nur bei offenem Blockbench), Export, gltfpack mit `-noq`, Godot-Import, PS1-Shader, Austausch der Greybox im Spiel.
-- Jeden Schritt in `docs/WERKZEUGE.md` als Anleitung festhalten.
-- Mit Sebastian die gemessenen Stunden in den Plan übertragen (kalibriert alles Weitere).
-
-#### C-18 LFS-Regel einschränken · mittel · Cloud
-Review 3.4, 3.5. **Vor C-19**, Freigabe über **S-17**.
-- `.gitattributes`: kleine PNG und `.glb` ohne LFS, LFS nur für Musik und Videos, damit Cloud-Sitzungen echte Dateien sehen.
-
-#### C-26 Sicherung der Spiele-Basis · hoch · PC
-Review 3.2, 3.5. Wartet auf **S-Frage 12** (gibt es schon ein Backup, wohin soll es gehen).
-- Variante A: `assets\` als eigenes privates Git-Repo mit LFS. Variante B: tägliches Backup-Skript (z. B. Robocopy auf zweites Laufwerk oder Cloud-Ordner) als geplante Aufgabe.
-- Vor dem ersten echten Modell (S-09) fertig.
-
-### Block C: Nach dem Go/No-Go, vor Vertical Slice und Demo
-
-#### C-08 Zwei bis drei neue Gegnertypen · hoch · Cloud
-Review 4.3, 4.5, Top 10 Nr. 9. Wartet auf C-07 und das Go aus S-05.
-- Ein Typ fordert den Fahrer (blockiert, weicht aus), einer den Schützen (fliegt, greift aus der Distanz an), optional einer für beide.
-- Greybox-Darstellung, bis Sebastian Modelle liefert (S-10).
-
-#### C-28 Rammen-Balance · hoch · Cloud
-Review 4.3, 4.5. Wartet auf C-27.
-- Optionen vorbereiten und per Simulation vergleichen: Ramm-Schaden begrenzen oder voller Schaden nur bei vom Schützen eingefrorenem Ziel. Umsetzen erst nach Sebastians Wahl.
-- Ergänzung aus der Codex-Prüfung (K2): dem schwächeren Sitz eine früh erreichbare, sichtbare Erfolgshandlung geben; Auswertung getrennt nach Sitzverteilung erfahren/neu.
-
-#### C-09 Simulation für Minute 7 bis 15, in CI · mittel · Cloud
+#### C-09 Simulation für Minute 7 bis 15, in CI · mittel · Cloud · erledigt 04.12.2026
 Review 4.5, 6.4, 3.2.
 - Lauf mit `--unverwundbar` oder stärkeren Bots, damit Bosse, Lieferstopps und Endphase gemessen werden.
 - Ausgabe als CI-Artefakt statt in versionierte Dateien unter `tools/Simulation/out/`.
 - Aufnahme in `ci.yml` (Meilenstein M3) und in `tools/test.ps1`/`test.sh`.
 
-#### C-10 Eingabe-Aktionen (InputMap) · mittel · Cloud
+#### C-10 Eingabe-Aktionen (InputMap) · mittel · Cloud · erledigt 04.12.2026
 Review 3.2, 6.4. Nach C-06.
 - Benannte Aktionen in `project.godot`, Debug-Tasten F2 bis F12 nur im Debug-Build. Grundlage für Tastenbelegung, Steam Deck, Remote Play Together.
 
-#### C-11 Darstellung interpolieren · mittel · Cloud
+#### C-11 Darstellung interpolieren · mittel · Cloud · erledigt 04.12.2026
 Review 6.2, 6.4. Nach C-06.
 - `_renderer.Render` und `UpdateHud` aus `_PhysicsProcess` nach `_Process`, Interpolation zwischen den letzten zwei Simulationsständen. Prüfen auf 144 Hz und (mit S-15) Steam Deck.
 
-#### C-12 Unbenutzte Bibliotheken und Addons entfernen · mittel · Cloud
+#### C-12 Unbenutzte Bibliotheken und Addons entfernen · mittel · Cloud · erledigt 04.12.2026
 Review 6.2, 8.1, 8.2. **Freigabe über S-17**, weil die Werkzeugwahl am 04.12. getroffen wurde.
 - GroveGames.BehaviourTree und Chickensoft LogicBlocks samt `core/Ai/` und `AiTests.cs` entfernen (oder LogicBlocks im Spielablauf aus C-06 einsetzen).
 - Phantom Camera samt Autoload entfernen.
 - `godot_ai` aus dem Export ausschließen (`export_presets.cfg`); nach vier Wochen ohne Nutzung entfernen.
 - `docs/WERKZEUGE.md` nachziehen.
 
-#### C-14 Steam-Härtung · mittel · Cloud
-Review 6.2, 6.4, 7.1. Eigene App-ID kommt aus **S-01**.
-- App-ID aus Konfiguration statt fest 480; `RestartAppIfNecessary`; Lobby nach Beitritt schließen; Besitzerwechsel der Lobby behandeln.
-- Native Steam-Bibliothek mit Prüfsumme laden oder einmalig ablegen; prüfen, ob `steam_api64.dll` im Windows-Export neben der EXE liegt.
-- Besitzprüfung für Vollversion, Demo und Friend's Pass vorbereiten (abhängig von **S-02**).
-
-#### C-24 Godot 4.8 und .NET 10 · mittel · Cloud + PC
-Review 3.2, 6.2, 6.4, 8.1, Top 10 Nr. 10. Nach der ersten 4.8-Fehlerkorrektur, **spätestens vor Ende Vertical Slice (05.03.)**, Freigabe über S-17.
-- Vorab prüfen: gdUnit4Net, Steamworks.NET, beide Addons, Jolt-Verhalten.
-- `global.json` anlegen, `.csproj`, `ci.yml` (Zeilen 30, 44), `setup-cloud.sh`, `.godot-version`, `werkzeuge\godot\` anpassen. Installation auf dem PC mit Sebastian.
-- Wenn gdUnit4Net hakt: streichen, die Headless-Skripte reichen.
-
-#### C-15 Wiederverbinden · mittel · Cloud
-Review 6.2, 6.4. Vor der Demo.
-- Gast kann innerhalb von ca. 60 Sekunden zurück in die laufende Runde; Host pausiert solange.
-
-#### C-16 Snapshot verkleinern · mittel · Cloud
-Review 6.2. Nach C-04 und den Messwerten aus S-03.
-- Delta gegen zuletzt bestätigten Stand, Quantisierung, Begrenzung auf eine Paketgröße unter ca. 1,2 KB oder Aufteilung in unabhängige Teile.
-
-#### C-17 Windows-Lauf in CI · mittel · Cloud
-Review 3.2, 8.3.
-- Wöchentlicher und manueller Lauf auf Windows, der die EXE mit `--smoke-test` startet.
-
-#### C-25 Steam-Upload-Skript und Absturzberichte · mittel · Cloud
-Review 8.2. Nach **S-01**.
-- `steamcmd`-Skript für Testbuilds über Steam-Branches (Plan 4.6, vorgezogen).
-- Absturzberichte (z. B. Sentry, Plan 4.8), möglichst vor Tests mit Fremden.
-
-#### C-29 Entscheidungsvorlage zum 25.04. · hoch · Cloud
-Review 5.5. Fertig bis ca. **15.04.2027**.
-- Stand von Wunschlisten, Demo-Qualität, Playtest-Ergebnissen, offenen Paketen; Empfehlung Juni oder Oktober mit Folgen für den Early-Access-Termin.
-
-### Block D: Bei Gelegenheit
-
-#### C-13 Kleinigkeiten · niedrig · Cloud
+#### C-13 Kleinigkeiten · niedrig · Cloud · erledigt 04.12.2026
 Review 3.3, 6.2, 6.4. Zusammen unter einem halben Tag.
 - Doppelzeile `_hofScript?.Check(_tick);` (`Main.cs` 454/455); Gitter nur einmal pro Tick aufbauen (`CombatWorld.cs` 136, `EnemyField.cs` 157).
 - Feste deutsche Texte in `texte.csv` (`Main.cs` 155, 157, 338, 402, 583; `Main.Run.cs` 326).
@@ -253,73 +234,97 @@ Review 3.3, 6.2, 6.4. Zusammen unter einem halben Tag.
 - Speicher-Anforderungen pro Tick abbauen (`Main.Net.cs` 65, 169; `SteamTransport.cs` 224; HUD-Texte; Kamera-Suche).
 - Gegner-Kennung `ushort` auf Überlauf absichern.
 
-#### C-30 Messungen und Komfort · niedrig · Cloud / PC
-Review 3.2, 6.2, 8.2.
-- Testabdeckung messen (coverlet), Benchmark-Schwelle in CI.
-- Renderer Forward Plus gegen Mobile messen (Steam Deck, wartet auf S-15).
+#### C-14 Steam-Härtung · mittel · Cloud · erledigt 04.12.2026
+Review 6.2, 6.4, 7.1. Eigene App-ID kommt aus **S-01**.
+- App-ID aus Konfiguration statt fest 480; `RestartAppIfNecessary`; Lobby nach Beitritt schließen; Besitzerwechsel der Lobby behandeln.
+- Native Steam-Bibliothek mit Prüfsumme laden oder einmalig ablegen; prüfen, ob `steam_api64.dll` im Windows-Export neben der EXE liegt.
+- Besitzprüfung für Vollversion, Demo und Friend's Pass vorbereiten (abhängig von **S-02**).
 
-#### C-31 Alte Ordner aufräumen · niedrig · PC
-Review 3.3, 3.4. Wartet auf **S-Frage 12**.
-- `E:\Claude\Werkzeuge` löschen; leeren Alt-Eintrag des Pfads `E:/Claude/Two-behind-the-wheel` in `~/.claude.json` entfernen; gltfpack nur noch an einer Stelle.
+#### C-15 Wiederverbinden · mittel · Cloud · erledigt 04.12.2026
+Review 6.2, 6.4. Vor der Demo.
+- Gast kann innerhalb von ca. 60 Sekunden zurück in die laufende Runde; Host pausiert solange.
 
----
+#### C-17 Windows-Lauf in CI · mittel · Cloud · erledigt 04.12.2026
+Review 3.2, 8.3.
+- Wöchentlicher und manueller Lauf auf Windows, der die EXE mit `--smoke-test` startet.
 
-### Block F: Aus dem Bot-Test 05.12.2026
+#### C-18 LFS-Regel einschränken · mittel · Cloud · erledigt 04.12.2026
+Review 3.4, 3.5. **Vor C-19**, Freigabe über **S-17**.
+- `.gitattributes`: kleine PNG und `.glb` ohne LFS, LFS nur für Musik und Videos, damit Cloud-Sitzungen echte Dateien sehen.
 
-Bericht: `tests/bot/bericht/BOT-TEST.md`. Alle drei Pakete am 05.12.2026 erledigt.
+### Erledigt am 05.12.2026
 
-#### C-32 Endbildschirm bleibt stehen · hoch · Cloud
+Bot-Test (`tests/bot/bericht/BOT-TEST.md`), Codex-Prüfung (`docs/review/CODEX-REVIEW-PRUEFUNG.md`), Hauptmenü, Neustart, Testskripte, ACE-Step.
+
+#### C-06 `Main` aufteilen, Spielablauf-Schicht · hoch · Cloud · erledigt 05.12.2026
+Review 6.2, 6.4, Top 10 Nr. 8.
+- `game/src/Boot/Main*.cs` (1.907 Zeilen) schneiden in: Spielablauf (Menü, Runde, Ergebnis, Pause), Sitzung und Netz, Anzeige, Debug.
+- Kleines Hauptmenü, Pause, Neustart ohne Szene neu zu laden; Grundlage für Einstellungen, Speicherstand, Demo- und Friend's-Pass-Variante.
+- Testskripte (`Main.Tests.cs`, `Main.Hof.cs`) hinter ein Debug-Symbol oder in eine eigene Assembly.
+- Smoke-, Hof- und Netz-Test müssen danach weiter grün sein.
+- Hinweis: Wenn LogicBlocks bleiben soll (C-12), wäre der Spielablauf der richtige Einsatzort.
+- **Erledigt:** HUD-Presenter und Pause (04.12.), Hauptmenü nach Spielart (`Main.Menu.cs`), Neustart über `Game.tscn` ohne Szenen-Neuladen (05.12.), Testskripte ausgelagert (05.12.): Smoke-, Hof-, Ende-, Gamepad-, Menü- und Netztests sowie der Benchmark liegen als `RunScript` in `game/src/Testing/`; `Main` kennt nur die Basisklasse (`Boot/RunScript.cs`) und gibt den Skripten über `Main.TestAccess.cs` Zugriff. Build-Schalter `Testskripte` (Standard an; `Testskripte=false` baut ohne Skripte, z. B. für Steam). `tools/spieltests.sh`/`.ps1` führt alle Spieltests aus, mit `--exe` gegen einen exportierten Build; die CI nutzt es für Editor, Linux-Export und Windows-EXE.
+
+#### C-20 ACE-Step einrichten · hoch · PC · erledigt 05.12.2026
+Review 3.2, 7.3, 8.1, Top 10 Nr. 5. Zusammen mit **S-11**.
+- Weg für AMD RX 7900 XT klären: ROCm unter Windows mit Python 3.12 (laut AMD) oder WSL. Installationsschritte, die Adminrechte brauchen, macht Sebastian.
+- Drei Probe-Tracks erzeugen (Menü, Kampf, Boss), Laufzeit und Speicher notieren, Ergebnis in `werkzeuge\ki-lokal\ki-lokal.md`.
+- Lizenzlage der Gewichte (Hugging-Face-Diskussion) nachverfolgen und festhalten.
+
+#### C-32 Endbildschirm bleibt stehen · hoch · Cloud · erledigt 05.12.2026
 - Befund: Nach HP 0 im Final-Sprint oder nach 15:00 stand die Simulation (gewollt), aber ohne Endbildschirm.
 - Ursache: Der Endtext war ein Banner mit 999 s. `WatchState` und F7 setzten danach weitere Banner, das letzte lief ab, das Banner blieb leer.
 - Lösung: `PrototypeHud.ShowEnd`, danach ändert `Flash` nichts mehr; F7 nach dem Ende gesperrt. Test `--ende-test` (Feierabend) und `--ende-test --ende-wrack`, gegen den alten Code rot.
 
-#### C-33 gdUnit-Testlauf auf dem PC · mittel · PC
+#### C-33 gdUnit-Testlauf auf dem PC · mittel · PC · erledigt 05.12.2026
 - Befund: `tools\test.ps1` → „Failed to connect: Connection timeout“.
 - Ursache: Benutzer-Umgebungsvariable `GODOT_BIN` zeigt auf `4.7.2-stable\Godot_v4.7.2-stable_win64_console.exe` (ohne C#).
 - Lösung: `test.ps1` übergeht ein `GODOT_BIN` ohne „mono“ mit Warnung und löscht `game/gdunit4_testadapter*` nach dem Lauf.
 
-#### C-34 Testhook für virtuelle Gamepads · mittel · Cloud
+#### C-34 Testhook für virtuelle Gamepads · mittel · Cloud · erledigt 05.12.2026
 - `game/src/Controls/PadSource.cs`: `Pads.Source` (echte Geräte oder `VirtualPads`), genutzt von `LocalInputReader` und der Gerätezuordnung.
 - Test `--gamepad-test` über den normalen Eingabeweg.
 
-### Block G: Aus der Codex-Prüfung 05.12.2026
-
-Bericht: `docs/review/CODEX-REVIEW-PRUEFUNG.md`. Alle drei Pakete am 05.12.2026 erledigt.
-
-#### C-35 Solo-Sorte · hoch · Cloud
+#### C-35 Solo-Sorte · hoch · Cloud · erledigt 05.12.2026
 - Befund (K8): Solo ignorierte Mausrad und E, obwohl GDD 12 „automatisch, zusätzlich von Hand“ zusagt. Am Pad suchte die Automatik nur 6 m um einen festen Punkt 10 m vor dem Wagen.
 - Lösung: Von Hand geht solo immer, danach ruht die Automatik 4 s (`CombatWorld.ManualFlavorHold`). Die Automatik sucht entlang der Schusslinie bis zur Wurfweite (Kunde bis 3 m seitlich, sonst erster Zwerg bis 1,5 m seitlich). Tests in `OrdersTests.cs`.
 
-#### C-36 Pause, Neustart, Geräte · hoch · Cloud
+#### C-36 Pause, Neustart, Geräte · hoch · Cloud · erledigt 05.12.2026
 - Befund (T2, T4, K3): Start startete online beide Rechner neu, Select startete ohne Rückfrage neu, jedes Pad löste das aus. Hotplug verteilte Sitze still um, F2/F4 gingen beim Neustart verloren.
 - Lösung: online keine Pause und kein Neustart über Start; Select/Rücktaste im laufenden Run erst beim zweiten Druck; nur zugeordnete Pads; An- und Abstecken pausiert mit Anzeige der neuen Zuordnung; F2 und F4 bleiben über den Neustart. `--gamepad-test` prüft das. Hauptmenü mit Modus- und Gerätewahl bleibt in C-06.
 
-#### C-37 Kleinfunde · niedrig · Cloud
+#### C-37 Kleinfunde · niedrig · Cloud · erledigt 05.12.2026
 - Greifhaken-Seil zieht über `MoveAndCollide` statt per Teleport, Drehung hängt an `dt` (T6).
 - `LocalInputReader.Reset()` beim Start und Gerätewechsel (T7).
 - Greybox mit wenigen Segmenten (T3): Zwerg-Kapsel 12 Segmente statt 64.
 - CI bricht ab, wenn der exportierte Build „Failed to instantiate an autoload“ meldet (T1).
 - Doku: GDD 2, 11.2, 11.3, 12; WERKZEUGE/SETUP zu Meshy; `docs/ASSETS.md`; `CLAUDE.md`; Paketstatus in dieser Datei.
 
-## 4. Abhängigkeiten zu Sebastians Paketen
+### Gestrichen
+
+#### C-29 Entscheidungsvorlage zum 25.04. · gestrichen 05.12.2026
+Review 5.5. Fertig bis ca. **15.04.2027**.
+- Stand von Wunschlisten, Demo-Qualität, Playtest-Ergebnissen, offenen Paketen; Empfehlung Juni oder Oktober mit Folgen für den Early-Access-Termin.
+- **Gestrichen:** Sebastian hat das Next Fest am 05.12.2026 abgesagt. Ersatz ist die EA-Reife-Liste (Plan, Abnahme M5), über die Sebastian den Start entscheidet.
+
+## 5. Abhängigkeiten zu Sebastians Paketen
 
 | Claude liefert | damit Sebastian kann |
 | :--- | :--- |
-| C-03 Fragebogen | S-05 fünf Duos testen |
-| C-04 Netz-Messung | S-03 Steam-Test |
-| C-05 Art-Bible | S-08 Palette festlegen |
+| C-03 Fragebogen (erledigt) | S-05 fünf Duos testen |
+| C-04 Netz-Messung (erledigt) | S-03 Steam-Test |
 | C-19 Asset-Kette | S-09 Eiswagen messen, S-14 Clip-Test |
-| C-20 ACE-Step | S-11 Musik |
-| C-23 Anfragetext, Fristen | S-01, S-02 |
-| C-29 Vorlage | S-18 Entscheidung am 25.04. |
+| C-22 KI-Text | S-13 Steam-Seite |
+| C-23 Anfragetext, Fristen (erledigt) | S-01, S-02 |
+| C-27 Auswertung | Go/No-Go (M1) |
 
 | Claude wartet auf | Sebastians Paket |
 | :--- | :--- |
-| C-08, C-27, C-28 | S-05 (Go/No-Go), S-03 |
-| C-14, C-25 | S-01 eigene App-ID |
-| C-12, C-18, C-24 | S-17 Freigaben |
-| C-21 | Fragen 4, 5, 8 |
-| C-22 | Frage 3 |
+| C-08, C-27, C-28, C-38 | S-05 (Go/No-Go), S-03 |
+| C-16 | S-03 Messwerte |
+| C-25, eigene App-ID | S-01 |
+| C-21 | Fragen 5, 8 |
 | C-26, C-31 | Frage 12 |
-| C-19 | S-08, S-09 |
+| C-19 (Rest) | S-09 |
 | C-30 (Teil) | S-15 Steam Deck |
+| C-38 (Fahrzeug) | GDD 17.2 Punkt 8 (Schützen-Aufgabe Fahrzeug 2) |

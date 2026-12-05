@@ -523,8 +523,8 @@ Einmalkauf, keine Mikrotransaktionen, keine laufenden Kosten (weder Server noch 
 - **Preis:** 7,99 $, Start mit 20 % Rabatt. Im Bereich von Megabonk und CloverPit, ein Impulskauf für zwei.
 - **Friend's Pass (Hauptweg):** kostenloser Client, mit dem der Partner ohne Kauf mitspielt. Regeln: Er kann nur einer Lobby beitreten, deren Host das Spiel besitzt, nutzt dort alle Inhalte und Freischaltungen des Hosts, kann aber selbst nicht hosten und hat keinen eigenen Meta-Fortschritt. Wer selbst hosten oder eigenen Fortschritt will, kauft.
 - **Duo-Paket (Zusatz):** zwei Kopien als Steam-Bundle mit Rabatt, vor allem zum Verschenken. Kostet nichts in der Pflege.
-- **Kostenlose Demo** mit einem Biom und einem Fahrzeug, rechtzeitig zum Steam Next Fest.
-- **Early Access:** Start mit drei Biomen (1–3) und vier Fahrzeugen. Während des Early Access kommen Seebrücke/Hafen sowie Pizza-Roller und Feuerwehr-Oldtimer als kostenlose Updates.
+- **Kostenlose Demo** mit einem Biom und einem Fahrzeug, sobald Vertical Slice und Store-Seite stehen. Ohne Next Fest (abgesagt 05.12.2026); den Demo-Start legt Sebastian fest.
+- **Early Access:** Start mit drei Biomen (1–3) und vier Fahrzeugen, ohne festes Datum: Sebastian startet, wenn er das Spiel für fertig, ausgereift und gut hält (05.12.2026). Während des Early Access kommen Seebrücke/Hafen sowie Pizza-Roller und Feuerwehr-Oldtimer als kostenlose Updates.
 - **Version 1.0:** nach rund vier bis sechs Monaten Early Access, mit Vulkan-Freizeitpark, Finalboss und Schwierigkeitsstufen. Fünf Biome, sechs Fahrzeuge.
 - **Demo-Regel:** Die Demo zeigt nichts, was der Early-Access-Start nicht hält (keine Sonderwerte oder Inhalte nur für die Demo). Bei TerraTech Legion kamen mehrere Verrisse von Demo-Spielern, denen die Vollversion schlechter gefiel.
 - **Unstable-Zweig:** Balance-Patches laufen vorher als öffentlicher Beta-Zweig auf Steam (wie bei TerraTech Legion).
@@ -605,12 +605,12 @@ Nach jeder Phase entscheidet ein Go/No-Go, ob es weitergeht.
 1. **Prototyp (3 Wochen):** siehe 16.1. Frage: Ist Fahren plus Schießen zu zweit lustig?
 2. **Clip-Test (1 Woche):** fünf kurze Clips auf TikTok, X und YouTube Shorts. Frage: Reagieren Menschen auf den Hook?
 3. **Vertical Slice (6 Wochen):** ein Biom fertig, zwei Fahrzeuge, alle Kartentypen, ein Boss, finaler Look. Steam-Seite geht online.
-4. **Demo (4 Wochen):** Demo und Friend's Pass für das nächste passende Steam Next Fest, Kontakt zu Streamern, Discord aufbauen.
-5. **Early-Access-Inhalt (6 Wochen):** Biome 1–3, vier Fahrzeuge, Meta-Fortschritt, Solo-Doppelsteuerung, Übersetzungen.
-6. **Early-Access-Start:** danach wöchentliche Fehlerbehebungen und alle zwei bis drei Wochen ein Inhalts-Update (Hafen, Pizza-Roller, Feuerwehr-Oldtimer).
+4. **Demo (4 Wochen):** Demo und Friend's Pass, Kontakt zu Streamern, Discord aufbauen. Kein Next Fest (abgesagt 05.12.2026).
+5. **Early-Access-Inhalt (6 Wochen und mehr):** Biome 1–3, vier Fahrzeuge, Meta-Fortschritt, Solo-Doppelsteuerung, Übersetzungen. Läuft parallel zur Demo; Fahrzeug 2 und Biom 2 dürfen schon nach dem Prototyp-Go als Greybox entstehen.
+6. **Early-Access-Start:** sobald die EA-Reife erreicht ist (Umsetzungsplan, Abnahme M5) und Sebastian das Spiel für fertig hält; danach wöchentliche Fehlerbehebungen und alle zwei bis drei Wochen ein Inhalts-Update (Hafen, Pizza-Roller, Feuerwehr-Oldtimer).
 7. **Version 1.0 (4–6 Monate nach EA-Start):** Vulkan-Freizeitpark mit Finalboss, Schwierigkeitsstufen. Fünf Biome, sechs Fahrzeuge.
 
-Bis zum Early-Access-Start sind es rund fünf Monate.
+Es gibt keine festen Termine (05.12.2026). Die Reihenfolge der Phasen und ihre Abhängigkeiten stehen im Umsetzungsplan.
 
 ### 16.3 Kennzahlen und Go/No-Go
 
@@ -621,7 +621,7 @@ Die Schwellen sind eigene Zielwerte, keine Branchenstandards.
 | Prototyp | Testrunden mit 5 fremden Duos | mind. 4 von 5 wollen sofort noch eine Runde, Gast-Steuerung lagfrei |
 | Clip-Test | Aufrufe, Teilen, Kommentare wie „wo kann ich das spielen?“ | mind. ein Clip läuft deutlich besser als der Kanal-Durchschnitt |
 | Steam-Seite | Wunschlisten pro Woche | stetiges Wachstum ohne bezahlte Werbung |
-| Demo | mittlere Spielzeit, Anteil Koop-Runden, Wunschlisten-Sprung zum Next Fest | mittlere Spielzeit über 30 Minuten |
+| Demo | mittlere Spielzeit, Anteil Koop-Runden, Wunschlisten-Sprung zum Demo-Start | mittlere Spielzeit über 30 Minuten |
 | Start | Reviews und Verkäufe der ersten Woche | über 85 % positive Reviews |
 
 ### 16.4 Risiken und Gegenmaßnahmen
@@ -666,6 +666,9 @@ Die Schwellen sind eigene Zielwerte, keine Branchenstandards.
 | Weitere Fahrzeuge (04.12.2026) | jedes Fahrzeug bekommt eine eigene Schützen-Nebenaufgabe (Vorschläge in 4.2) | 4.2 |
 | Zusätzliche Modi (04.12.2026) | Zombiemeister sowie Duell/Wettkampf 1:1 und 2:2 mit Sabotage werden aufgenommen; 1:1 mit Solo-Doppelsteuerung | 12.1 |
 | Musik (04.12.2026) | Musik wird lokal mit ACE-Step 1.5 erzeugt und final verwendet; die KI-Nutzung für Musik wird im Steam-Formular und auf der Store-Seite offengelegt | 3, 15.5, [MUSIKLISTE.md](MUSIKLISTE.md) |
+| Next Fest (05.12.2026) | keine Teilnahme am Steam Next Fest; alle Fest-Fristen (Anmeldeschluss, Presse-Vorschau, Demo-Prüfung) sind aus dem Plan gestrichen | 14, 16.2, [UMSETZUNGSPLAN.md](UMSETZUNGSPLAN.md) |
+| Early-Access-Termin (05.12.2026) | kein festes Datum; Sebastian startet den Early Access, wenn er das Spiel für fertig, ausgereift und gut hält. Messlatte ist die EA-Reife-Liste (Plan, M5) | 14, 16.2 |
+| Eiswagen-Grafik (05.12.2026) | der Blockout aus Blockbench gefällt Sebastian als Grafik; Pixel-Textur und Feinschliff folgen | 3, [ART-BIBLE.md](ART-BIBLE.md) |
 
 Die Mechanik-Punkte hat Claude empfohlen, Sebastian hat sie am selben Tag bestätigt.
 
