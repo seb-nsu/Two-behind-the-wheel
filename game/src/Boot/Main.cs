@@ -531,6 +531,7 @@ public partial class Main : Node3D
             if (_combat.VehiclePush != System.Numerics.Vector2.Zero) _vehicle.Shove(_combat.VehiclePush * dt * 6f);
             _vehicle.Bump(_combat.RamHitsThisTick);
         }
+        else _combat.PracticeTick(snap, gunner.AimWorldXZ, gunner.Fire && !_draft.Active, dt);
         _hookSystem.Tick(gunner.Hook && !_draft.Active, aim, dt);
         _special.Tick(dt, _combat.Stats, _combat, snap.Pos);
         DrainBlasts();

@@ -41,6 +41,8 @@ public partial class Main
                 p1.Primary = 1f;
                 if (t > 25) { p1.Buttons |= InputButtons.Drift; p1.StickLeft = new System.Numerics.Vector2(0.4f, 0f); }
             }
+            // Schütze: übt im Hof mit dem Softeis-Werfer (muss feuern, auch ohne Gegner).
+            if (t is >= 30 and < 90) p2.Primary = 1f;
             // Schütze: nächstes Fass packen, auf den Schalter zielen und loslassen.
             if (hof.Drifted && !hof.SwitchHit && t < 400)
             {
@@ -73,6 +75,7 @@ public partial class Main
             packets[1] = p2;
         }
 
+        private bool _shotOk;
         private int _holdTicks;
         private bool _pulling, _placed;
         private uint _gateTick;
@@ -99,13 +102,14 @@ public partial class Main
             if (_captureDir != null && t is 20 or 100 or 230)
                 _main.GetViewport().GetTexture().GetImage().SavePng($"{_captureDir}/hof_{t:000}.png");
             if (t == 20) _gateClosedOk = !hof.GateOpen && hof.Active && v.GlobalPosition.Z > Courtyard.GateZ;
+            if (hof.Active && _main._combat.Projectiles.Count > 0) _shotOk = true;
             if (hof.Active) _timeStoodOk = _main._director.Time == 0f && _main._combat.Enemies.Count == 0;
             if (!hof.Active && t > 1 && _leftTick == 0) { _leftTick = t; _leftOk = v.GlobalPosition.Length() < 30f; }
             bool done = _leftTick > 0 && t >= _leftTick + 90;
             if (!done && t < End) return;
             bool clockOk = _main._director.Time > 1f;
-            bool ok = _gateClosedOk && _timeStoodOk && hof.Drifted && hof.SwitchHit && hof.Honked && _leftOk && clockOk;
-            string report = $"tor-zu={_gateClosedOk} uhr-steht={_timeStoodOk} drift={hof.Drifted} schalter={hof.SwitchHit} hupe={hof.Honked} raus={_leftOk} uhr-laeuft={clockOk} ticks={t}";
+            bool ok = _gateClosedOk && _timeStoodOk && hof.Drifted && hof.SwitchHit && hof.Honked && _leftOk && clockOk && _shotOk;
+            string report = $"tor-zu={_gateClosedOk} uhr-steht={_timeStoodOk} drift={hof.Drifted} schalter={hof.SwitchHit} hupe={hof.Honked} raus={_leftOk} uhr-laeuft={clockOk} schuss={_shotOk} ticks={t}";
             if (ok) GD.Print($"HOF-TEST OK: {report}");
             else GD.PrintErr($"HOF-TEST FEHLER: {report}");
             _main.GetTree().Quit(ok ? 0 : 1);
