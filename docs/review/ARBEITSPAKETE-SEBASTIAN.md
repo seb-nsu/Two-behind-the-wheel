@@ -95,11 +95,11 @@ Review 4.3, 4.5, Top 10 Nr. 2; Plan-Aufgabe 1.19. Wartet auf **C-03** (Frageboge
 - Fünf Paare, die das Spiel nicht kennen, ohne Erklärung spielen lassen, beobachten, Fragebogen ausfüllen lassen.
 - Besonders achten auf: Hat der Schütze zu viel oder zu wenig zu tun? Welche der drei Schützen-Aufgaben (Sorten, Kunden, Überhitzung) macht Spaß, welche nervt? Fahren sie nur noch durch die Horde (Rammen)?
 - Danach mit Claude (C-27) **Go oder No-Go** entscheiden. Bereit sein, eine Schützen-Aufgabe zu streichen.
-- **Bis dahin keine neue Mechanik** (Review 4.5).
+- Empfehlung: größere neue Mechaniken eher danach (Review 4.5). Keine Sperre, du entscheidest.
 
 #### S-06 Wöchentliche Anspiel-Sitzung · hoch
 Review 8.3.
-- Ein fester Termin pro Woche, an dem du den aktuellen Stand spielst und abnimmst. Claude baut neue Mechaniken erst nach deiner Abnahme. Damit laufen die Prüfungen nicht mehr hinter dem Code her.
+- Ein fester Termin pro Woche, an dem du den aktuellen Stand spielst und abnimmst. Neue Mechaniken siehst du dort zuerst. Damit laufen die Prüfungen nicht hinter dem Code her.
 
 #### S-17 Freigaben für Claude · mittel
 Review 6.4, 8.1, 3.5. Einmal Ja oder Nein sagen, dann kann Claude loslegen:

@@ -23,12 +23,12 @@ public partial class DeliveryZoneView : Node3D
         _ringMat = Greybox.Mat(new Color(1f, 0.85f, 0.1f, 0.55f), unshaded: true);
         _ring = new MeshInstance3D
         {
-            Mesh = new CylinderMesh { TopRadius = RunDirector.ZoneRadius, BottomRadius = RunDirector.ZoneRadius, Height = 0.15f, Material = _ringMat },
+            Mesh = new CylinderMesh { TopRadius = RunDirector.ZoneRadius, BottomRadius = RunDirector.ZoneRadius, Height = 0.15f, RadialSegments = 32, Rings = 1, Material = _ringMat },
         };
         AddChild(_ring);
         _fill = new MeshInstance3D
         {
-            Mesh = new CylinderMesh { TopRadius = 1f, BottomRadius = 1f, Height = 0.2f, Material = Greybox.Mat(new Color(0.3f, 1f, 0.4f, 0.8f), unshaded: true) },
+            Mesh = new CylinderMesh { TopRadius = 1f, BottomRadius = 1f, Height = 0.2f, RadialSegments = 12, Rings = 1, Material = Greybox.Mat(new Color(0.3f, 1f, 0.4f, 0.8f), unshaded: true) },
         };
         AddChild(_fill);
         // Kunde als Platzhalter: hoher Pfosten mit Schild.

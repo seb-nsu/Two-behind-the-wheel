@@ -6,7 +6,7 @@ Alles hier läuft **gleich auf Sebastians Windows-Rechner und in der Cloud**. F�
 
 | Werkzeug | Wofür | Wo es liegt | Windows | Linux / Cloud | CI |
 | :--- | :--- | :--- | :--- | :--- | :--- |
-| **gltfpack 1.3** (meshoptimizer, MIT) | Meshy-/Blockbench-Exporte verkleinern | `tools/bin/` (nicht eingecheckt) | `tools\install-tools.ps1` | `tools/install-tools.sh`, ruft `setup-cloud.sh` automatisch auf | nicht nötig |
+| **gltfpack 1.3** (meshoptimizer, MIT) | Blockbench-Exporte verkleinern (Meshy nur für Referenzen) | `tools/bin/` (nicht eingecheckt) | `tools\install-tools.ps1` | `tools/install-tools.sh`, ruft `setup-cloud.sh` automatisch auf | nicht nötig |
 | **gdUnit4Net** (API 5.0.0, Adapter 3.0.0, MIT) | Godot-Tests in C# (`game/test/`) | NuGet, kommt beim Build | `tools\test.ps1` | `tools/test.sh` | Schritt „Godot-Tests“ |
 | **Bot-Simulation** (`tools/Simulation`) | Balancing, Rollen-Auslastung, Solo-Prüfung | im Repo | `dotnet run -c Release -- --runs=16` | dasselbe | Job „Bot-Simulation“, Bericht als Artefakt |
 
@@ -19,11 +19,11 @@ powershell -ExecutionPolicy Bypass -File tools\install-tools.ps1
 powershell -ExecutionPolicy Bypass -File tools\test.ps1
 ```
 
-Danach Godot öffnen. Phantom Camera und godot-ai sind schon aktiv (Projekt → Projekteinstellungen → Plugins). Beim ersten Öffnen einmal „Build“ drücken.
+Danach Godot öffnen. godot-ai ist schon aktiv (Projekt → Projekteinstellungen → Plugins). Beim ersten Öffnen einmal „Build“ drücken.
 
 **Cloud:** `tools/setup-cloud.sh` (Setup-Skript der Umgebung) installiert gltfpack mit. Von Hand: `bash tools/install-tools.sh`, Tests mit `bash tools/test.sh`.
 
-## gltfpack: Meshy-Export → Godot
+## gltfpack: Blockbench-Export → Godot
 
 ```bash
 bash tools/gltfpack.sh  <eingabe.glb|ordner> <ausgabe.glb|ordner> [gltfpack-Optionen]     # Linux/Cloud
@@ -41,7 +41,7 @@ Nützliche Optionen:
 
 **Wichtig, in Godot 4.7.2 geprüft (04.12.2026):** Standardmäßig quantisiert gltfpack die Vertex-Daten (`KHR_mesh_quantization`). Das **kann Godot nicht importieren**, die Datei wird abgelehnt. Die Skripte setzen deshalb immer `-noq` und verweigern `-c/-cc/-cz` (`EXT_meshopt_compression`, ebenfalls nicht unterstützt). Getestet und funktionierend: `-noq` allein, `-si`, `-tw`, `-tc`, `-tl`; Animationen (Fox-Beispiel) bleiben erhalten. Beispiel DamagedHelmet: 3,7 MB → 0,6 MB mit `-tw -tl 256`.
 
-Ablauf: Meshy-/Blockbench-Export unverändert nach `art/…` legen, mit gltfpack nach `game/assets/…` schreiben, nur die verkleinerte Fassung ins Spiel einbinden.
+Ablauf: Blockbench-Export unverändert nach `art/…` legen, mit gltfpack nach `game/assets/…` schreiben, nur die verkleinerte Fassung ins Spiel einbinden und eine Zeile in [ASSETS.md](ASSETS.md) eintragen. Meshy-Modelle sind laut [SETUP.md](SETUP.md) nur Referenz und Ideenfindung, kein Spiel-Asset (Codex-Prüfung T8). Die gltfpack-Optionen funktionieren für beide Quellen gleich.
 
 ## gdUnit4Net: Godot-Tests in C#
 

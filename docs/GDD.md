@@ -85,6 +85,8 @@ Das Genre ist voll, aber Koop-Survivors mit klar getrennten Rollen sind selten. 
 | Co-Drive Chaos | Mehrere Spieler steuern ein Auto durch Horror-Straßen, 2,99 $ | Reines Fahrchaos ohne Builds und Kampf |
 | Rogue Tanks | Panzer-Roguelike, 1–4 Spieler | Jeder hat seinen eigenen Panzer |
 | Vampire Survivors | Genre-Begründer, seit 2025 mit Koop für vier | Gleichartige Spieler, kein Fahrzeug |
+| Can't Drive This | Koop: einer fährt, der andere baut davor die Straße (store.steampowered.com/app/466980) | Asymmetrische Rollen an einem Fahrzeug wie bei uns, aber Party-Rennspiel ohne Builds und Horden |
+| Ship of Fools | Koop-Roguelite: zwei verteidigen ein Schiff, Kanonen bemannen, Upgrades pro Run (store.steampowered.com/app/1286580) | Gemeinsames Gefährt plus Run-Fortschritt; Rollen frei statt fest, kein Fahren |
 | TerraTech Legion | Fahrzeug-Survivors mit Bausystem (Blöcke an den Wagen bauen), Rammen, gerichtete Waffen; seit 30.04.2026, 9,99 $, Steam ca. 82–86 % positiv, höchstens 4.181 Spieler gleichzeitig | Nur Einzelspieler, kein Koop, kein Rollen-Split, ernstes Sci-Fi-Setting. Beim Fahrgefühl der nächste Verwandte |
 
 **Folgerung:** Ein gemeinsames Fahrzeug ist nicht neu (RIGMAROLE, Co-Drive Chaos). Neu ist die Kombination aus genau zwei festen Rollen, Rollentausch, Kompromiss-Karten und klassischem Bullet-Heaven-Fortschritt. Vor Produktionsstart sollten RIGMAROLE und Co-Drive Chaos angespielt werden, um den Abstand zu prüfen.
@@ -417,11 +419,13 @@ Jede Etappe endet an einem **Lieferstopp** beim Kunden (siehe 5.3): Rollentausch
 
 **(Vorschlag)** Die Zeitangaben der Etappen sind aus „3 × 4 Minuten + Final-Sprint“ und den Boss-Minuten des Konzepts abgeleitet und werden im Prototyp feinjustiert.
 
+**Stand Prototyp (05.12.2026):** Der Final-Sprint endet noch hart nach 15:00 ohne Fahrt zum Kunden (`core/Run/RunDirector.cs`, Platzhalter). Das Lieferziel am Ende gehört zu Plan 3.11 „Lieferstopp final“; Idee aus der Codex-Prüfung: eine eigene Wertung für die letzte Lieferung, getrennt für Solo und Duo.
+
 **Zusatzaufträge der Chefin:** Zweimal pro Runde meldet sich das Funkgerät, z. B. „Fahrt über 20 Gartenzwerge“ oder „Keine Bremse für 30 Sekunden“. Erfüllt gibt es Trinkgeld und seltene Karten. (Den früheren Auftrag „Tauscht jetzt die Plätze“ gibt es weiter, er bezieht sich jetzt auf den Dachsprung.)
 
 ### 11.3 Diegetisches Onboarding
 
-Jeder Run startet im Innenhof von Speedy Späti. Um das Ausfahrtstor zu öffnen, driftet der Fahrer durch eine Pappkarton-Barriere, der Schütze schleudert per Greifhaken ein Fass auf den Tor-Schalter, und beide drücken gemeinsam die Hupe. Kein Text-Tutorial.
+Jeder Run startet im Innenhof von Speedy Späti. Um das Ausfahrtstor zu öffnen, driftet der Fahrer durch eine Pappkarton-Barriere, der Schütze schleudert per Greifhaken ein Fass auf den Tor-Schalter, und beide drücken gemeinsam die Hupe. Kein Text-Tutorial im Sinne von Erklärtafeln: Unten im Bild steht nur die nächste offene Aufgabe mit ihrer Taste, und Enter überspringt den Hof (umgesetzt 05.12.2026, `docs/PROTOTYP.md`). **(Vorschlag)** Ab dem zweiten Run nur noch an offene Aufgaben erinnern, nicht jede einzeln ankündigen.
 
 ### 11.4 Meta-Fortschritt (Firmenzentrale)
 
@@ -458,7 +462,9 @@ Der Solo-Modus mit programmiertem Begleiter ist **gestrichen** (zu aufwendig fü
 | Greifhaken | rechte Schultertaste | rechte Maustaste |
 | Drift | linke Schultertaste | Leertaste |
 | Sonderwaffe / Sonderkarte | Y bzw. beide Schultertasten | Q bzw. E |
-| Eissorte | **automatisch** (Kunde am Zielpunkt, sonst Mütze unter dem Zielpunkt) | automatisch, zusätzlich von Hand per Mausrad |
+| Eissorte | **automatisch** (wartender Kunde nahe der Schusslinie in Wurfweite, sonst die Mütze des ersten Zwergs auf der Linie), von Hand per Steuerkreuz | automatisch, zusätzlich von Hand per Mausrad oder E |
+
+Wer die Sorte von Hand wählt, behält sie 4 Sekunden, danach übernimmt wieder die Automatik (umgesetzt 05.12.2026).
 
 Einen Rollentausch gibt es solo nicht; die Tausch-Taste löst nur den Dachsprung als Ausweichmanöver aus.
 

@@ -13,8 +13,8 @@ Ziel: Go/No-Go des Prototyps (Plan Abnahme M1): Wollen mindestens 4 von 5 Duos s
 
 1. Hof plus erste Runde ohne Hilfe. Nur eingreifen, wenn ein Duo länger als 60 Sekunden festhängt; das notieren.
 2. Nach der ersten Runde fragen: „Noch eine?“ Antwort wörtlich notieren, bevor du sonst etwas sagst.
-3. Zweite Runde mit getauschten Sitzen, falls sie nicht selbst getauscht haben.
-4. Optional: eine Person 5 Minuten solo spielen lassen (Solo-Prüfung, `docs/SOLO-PRUEFUNG.md`).
+3. Zweite Runde mit getauschten Sitzen, falls sie nicht selbst getauscht haben. Ist eine Person deutlich erfahrener (spielt viel, kennt Survivors-likes), notieren, wer in welcher Runde wo saß: Beide Verteilungen (erfahren fährt / erfahren schießt) zeigen, ob ein starker Fahrer den Schützen zum Zuschauer macht und umgekehrt (Codex-Prüfung K2).
+4. Optional: eine Person 5 Minuten solo spielen lassen (Solo-Prüfung, `docs/SOLO-PRUEFUNG.md`), möglichst einmal mit Gamepad und einmal mit Maus und Tastatur, bis zur ersten Lieferung. Notieren: Wird die Sorte von Hand gewechselt, und wo hakt es (Lenken, Zielen, Kunden)?
 
 ## Danach (10 Minuten)
 

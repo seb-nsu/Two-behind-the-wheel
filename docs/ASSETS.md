@@ -1,0 +1,30 @@
+# Herkunft der Assets
+
+Eine Zeile pro Asset, das ins Spiel oder auf die Steam-Seite kommt. Zweck: Belegen, woher etwas stammt, mit welchem Werkzeug und Tarif es entstanden ist, was von Hand daran gemacht wurde und unter welcher Lizenz es steht. Das braucht das Steam-Formular zur KI-Offenlegung (GDD 17.2 Punkt 3, Paket C-22) und jede spätere Rechtefrage. Angelegt am 05.12.2026 nach der Codex-Prüfung (T8); Musik führt ihr eigenes Protokoll in `musik_log.csv` ([MUSIKLISTE.md](MUSIKLISTE.md), Abschnitt 3.4).
+
+## Regeln
+
+- **Vor** dem Einbinden eintragen, nicht hinterher.
+- Spiel-Assets kommen aus Blockbench, Aseprite oder eigenen Skripten. Meshy und Gemini-Bild nur für Referenzen und Ideen ([SETUP.md](SETUP.md)); landet trotzdem etwas davon im Spiel, gehört es mit Tarif und Lizenz hier hinein.
+- Fremde Vorlagen (Fotos, Fahrzeugdesigns, Logos, Marken) nicht nachbauen. Der Eiswagen bleibt generisch, ohne Herstellerlogo und ohne erkennbares Vorbild.
+- Quelldateien (`.bbmodel`, `.aseprite`) liegen in `E:\Claude\Spiele-Basis\assets\two\quelle\`, Referenzen in `assets\two\referenzen\`.
+
+## Spalten
+
+| Spalte | Inhalt |
+| :--- | :--- |
+| Datei | Pfad im Repo, z. B. `game/assets/fahrzeuge/eiswagen.glb` |
+| Quelle | eigenes Modell, Skript, KI-Blockout (welcher Dienst), Fremd-Asset (URL) |
+| Werkzeug und Tarif | z. B. Blockbench 4.x + Blockbench-MCP; Meshy Free / Pro; ACE-Step 1.5 lokal |
+| Bearbeitung von Hand | was Sebastian geändert hat, mit grober Zeit |
+| Lizenz und Namensnennung | eigene Rechte, CC BY 4.0 (wen nennen), CC0, MIT … |
+| Referenzen | Bilder oder Vorbilder, an denen sich das Asset orientiert |
+| Datum | wann eingebunden |
+
+## Bestand
+
+| Datei | Quelle | Werkzeug und Tarif | Bearbeitung von Hand | Lizenz und Namensnennung | Referenzen | Datum |
+| :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| `game/assets/sfx/*.wav` (20 Töne) | synthetisch erzeugt | `tools/sfx/sfx.py` (Python, fester Seed) | keine | eigene Rechte | – | 04.12.2026 |
+| `docs/art/two-palette-32.*` | eigene Palette | Aseprite | von Sebastian bestätigt | eigene Rechte | Art-Bible | 04.12.2026 |
+| Fahrzeug, Gegner, Arena, Hof | Greybox aus Code (`game/src/World/Greybox.cs`, `ArenaBuilder.cs`, `VehicleController.cs`) | Godot-Primitive | – | eigene Rechte | – | laufend |

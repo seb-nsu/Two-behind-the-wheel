@@ -30,7 +30,7 @@ public static class Greybox
     {
         return new MeshInstance3D
         {
-            Mesh = new CylinderMesh { BottomRadius = radius, TopRadius = topRadius < 0 ? radius : topRadius, Height = height, Material = Mat(c) },
+            Mesh = new CylinderMesh { BottomRadius = radius, TopRadius = topRadius < 0 ? radius : topRadius, Height = height, RadialSegments = 16, Rings = 1, Material = Mat(c) },
             Position = pos,
         };
     }

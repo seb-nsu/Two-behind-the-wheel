@@ -185,6 +185,8 @@ jobs:
           cp game/native/linux-x64/libsteam_api.so build/linux/
           timeout 120 build/linux/ZweiAmSteuer.x86_64 --headless -- --smoke-test 2>&1 | tee export-smoke.log
           grep -q "SMOKE-TEST OK" export-smoke.log
+          # Das godot-ai-Addon streicht seinen Autoload beim Export selbst (Codex-Prüfung T1). Fehlt das, meldet der Build es hier.
+          if grep -q "Failed to instantiate an autoload" export-smoke.log; then echo "Autoload im Export kaputt"; exit 1; fi
 
       - name: Windows-Build hochladen
         if: github.event_name == 'push' || inputs.export
@@ -239,6 +241,7 @@ jobs:
         run: |
           timeout 300 build/windows/ZweiAmSteuer.console.exe --headless -- --smoke-test 2>&1 | tee smoke.log || timeout 300 build/windows/ZweiAmSteuer.exe --headless -- --smoke-test 2>&1 | tee smoke.log
           grep -q "SMOKE-TEST OK" smoke.log
+          if grep -q "Failed to instantiate an autoload" smoke.log; then echo "Autoload im Export kaputt"; exit 1; fi
       - uses: actions/upload-artifact@v4
         with:
           name: ZweiAmSteuer-windows-wochenlauf-${{ github.sha }}

@@ -10,7 +10,7 @@ namespace ZweiAmSteuer.Controls;
 /// <para>Gamepad: linker Stick, RT = Primär, LT = Sekundär, rechter Stick zielt, A/LB Drift, B Tausch,
 /// X Hupe, Y Sonderwaffe, RB Greifhaken.
 /// Maus + Tastatur: WASD, Maus zielt, linke/rechte Taste = Primär/Sekundär, Leertaste/Shift Drift,
-/// Tab Tausch, H Hupe, Q Sonderwaffe, E oder Mausrad Sorte (solo wechselt die Sorte von selbst).</para>
+/// Tab Tausch, H Hupe, Q Sonderwaffe, E oder Mausrad Sorte (solo wechselt die Sorte zusätzlich von selbst).</para>
 /// </summary>
 public static class LocalInputReader
 {
@@ -19,6 +19,17 @@ public static class LocalInputReader
     private static readonly System.Collections.Generic.Dictionary<int, Vector3> s_lastPadAim = new();
     private static int s_wheelFlavor;
     private static bool s_wheelHeld;
+
+    /// <summary>
+    /// Gemerkte Pad-Zielrichtung und Mausrad-Schritte vergessen. Beim Run-Start und bei Gerätewechsel, weil die
+    /// Werte statisch sind und sonst einen Szenen-Neustart überleben (Codex-Prüfung T7).
+    /// </summary>
+    public static void Reset()
+    {
+        s_lastPadAim.Clear();
+        s_wheelFlavor = 0;
+        s_wheelHeld = false;
+    }
 
     /// <summary>Mausrad wechselt die Sorte (Review-Solo-Prüfung). Ein Rad-Schritt = ein Druck, ein Tick lang gehalten.</summary>
     public static void WheelFlavor() => s_wheelFlavor++;

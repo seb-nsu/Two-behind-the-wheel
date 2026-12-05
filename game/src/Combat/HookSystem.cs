@@ -93,7 +93,7 @@ public partial class HookSystem : Node3D
         Execute(_hook.Update(dt), aim);
 
         UpdateHeld(dt);
-        UpdateSwing();
+        UpdateSwing(dt);
         UpdateFlying(dt);
         UpdateBumper();
         UpdateRope();
@@ -237,14 +237,14 @@ public partial class HookSystem : Node3D
         _heldVisual.GlobalPosition = _heldPos;
     }
 
-    private void UpdateSwing()
+    private void UpdateSwing(float dt)
     {
         if (_hook.State != HookState.Swinging || _anchor == null || !IsInstanceValid(_anchor))
         {
             _anchor = null;
             return;
         }
-        _vehicle.ApplyRope(_anchor.GlobalPosition, _ropeLength);
+        _vehicle.ApplyRope(_anchor.GlobalPosition, _ropeLength, dt);
     }
 
     private void UpdateFlying(float dt)
@@ -421,7 +421,7 @@ public partial class HookSystem : Node3D
         float s = elite ? 0.8f / 0.45f : 1f;
         return new MeshInstance3D
         {
-            Mesh = new CapsuleMesh { Radius = 0.45f * s, Height = 1.5f * s, Material = Greybox.Mat(elite ? new Color(0.55f, 0.2f, 0.8f) : new Color(0.25f, 0.45f, 0.85f)) },
+            Mesh = new CapsuleMesh { Radius = 0.45f * s, Height = 1.5f * s, RadialSegments = 12, Rings = 2, Material = Greybox.Mat(elite ? new Color(0.55f, 0.2f, 0.8f) : new Color(0.25f, 0.45f, 0.85f)) },
         };
     }
 }

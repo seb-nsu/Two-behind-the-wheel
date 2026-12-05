@@ -179,7 +179,7 @@ gantt
 
 ### Offene Pakete aus dem Review 12/2026
 
-Am 04.12.2026 in die nächste Phase übernommen (Entscheidung Sebastian). Details zu jedem Paket: [review/ARBEITSPAKETE-CLAUDE.md](review/ARBEITSPAKETE-CLAUDE.md) und [review/ARBEITSPAKETE-SEBASTIAN.md](review/ARBEITSPAKETE-SEBASTIAN.md), Hintergrund im [Review](review/REVIEW-2026-12.md). Regel aus dem Review: **keine neue Mechanik, bis die fünf Duos gespielt haben** (S-05).
+Am 04.12.2026 in die nächste Phase übernommen (Entscheidung Sebastian). Details zu jedem Paket: [review/ARBEITSPAKETE-CLAUDE.md](review/ARBEITSPAKETE-CLAUDE.md) und [review/ARBEITSPAKETE-SEBASTIAN.md](review/ARBEITSPAKETE-SEBASTIAN.md), Hintergrund im [Review](review/REVIEW-2026-12.md). Empfehlung aus dem Review: neue Mechaniken eher nach den fünf Duo-Tests (S-05). Keine Sperre; Sebastian entscheidet, wann weitergebaut wird.
 
 **Claude**
 
@@ -206,6 +206,14 @@ Am 04.12.2026 in die nächste Phase übernommen (Entscheidung Sebastian). Detail
 | C-33 | gdUnit-Testlauf auf dem PC brach mit „Connection timeout“ ab. Ursache: `GODOT_BIN` zeigte systemweit auf die Godot-Fassung ohne C#. `tools\test.ps1` nimmt dann die .NET-Fassung laut `.godot-version` und räumt den Adapter-Ordner `gdunit4_testadapter_v5` nach dem Lauf weg | erledigt 05.12.2026 |
 | C-34 | Gamepad ohne Gerät prüfbar: virtuelle Gamepads (`VirtualPads`) hinter `LocalInputReader`, Headless-Test `--gamepad-test` (Gas, Schuss, Tausch, Pause, Abstecken und Anstecken) in der CI | erledigt 05.12.2026 |
 | C-06 (Rest) | Menüs und Optionen ließen sich nicht testen, weil es keine Menüszene gibt. Bleibt Teil von C-06 (oben); sobald das Hauptmenü steht, bekommt es einen eigenen Headless-Test | vor der Demo |
+
+**Aus der Codex-Prüfung 05.12.2026** ([Bericht](review/CODEX-REVIEW-PRUEFUNG.md))
+
+| Paket | Inhalt | Stand |
+| :--- | :--- | :--- |
+| C-35 | Solo-Sorte: Mausrad, E und Steuerkreuz wirken solo wieder (danach 4 s ohne Automatik), die Automatik sucht entlang der Schusslinie bis zur Wurfweite statt um einen festen Punkt | erledigt 05.12.2026 |
+| C-36 | Online startet Start nicht mehr beide Rechner neu, Select/Rücktaste fragt im Run nach, nur zugeordnete Pads zählen, An- und Abstecken pausiert mit Anzeige, F2 und F4 bleiben über den Neustart | erledigt 05.12.2026 |
+| C-37 | Seil mit Kollision, Eingabe-Reset, sparsame Greybox, CI-Prüfung auf Autoload-Fehler im Export, Doku (GDD, ASSETS.md, CLAUDE.md, Paketstatus) | erledigt 05.12.2026 |
 
 **Sebastian**
 
