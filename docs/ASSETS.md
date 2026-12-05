@@ -27,4 +27,5 @@ Eine Zeile pro Asset, das ins Spiel oder auf die Steam-Seite kommt. Zweck: Beleg
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
 | `game/assets/sfx/*.wav` (20 Töne) | synthetisch erzeugt | `tools/sfx/sfx.py` (Python, fester Seed) | keine | eigene Rechte | – | 04.12.2026 |
 | `docs/art/two-palette-32.*` | eigene Palette | Aseprite | von Sebastian bestätigt | eigene Rechte | Art-Bible | 04.12.2026 |
-| Fahrzeug, Gegner, Arena, Hof | Greybox aus Code (`game/src/World/Greybox.cs`, `ArenaBuilder.cs`, `VehicleController.cs`) | Godot-Primitive | – | eigene Rechte | – | laufend |
+| `game/assets/modelle/fahrzeug_eiswagen.glb`, `fahrzeug_eiswagen_tuete.glb` (+ extrahierte Farb-PNGs) | eigenes Modell, Blockout von Claude per Blockbench-MCP; Quelle `art/blockbench/fahrzeug_eiswagen.bbmodel` (Kopie in `Spiele-Basis\assets\two\quelle\`) | Blockbench 5.2.4 + Blockbench-MCP 1.10.1, gltfpack 1.3 | noch keine (Textur folgt in S-09) | eigene Rechte | generischer Eiswagen, kein Vorbild; Art-Bible Kapitel 3 | 05.12.2026 |
+| Fahrzeug (Rückfall ohne Modell), Gegner, Arena, Hof | Greybox aus Code (`game/src/World/Greybox.cs`, `ArenaBuilder.cs`, `VehicleController.cs`) | Godot-Primitive | – | eigene Rechte | – | laufend |

@@ -35,6 +35,12 @@ public partial class VehicleController : CharacterBody3D
     private MeshInstance3D _turboGlow = null!;
     private ShaderMaterial _sparkMat = null!;
     private readonly System.Collections.Generic.List<MeshInstance3D> _sparks = new();
+    /// <summary>Drehpunkt der Tüte im Modell (Blockbench 0, 45, 6 bei 16 Einheiten je Meter).</summary>
+    private static readonly Vector3 ModelTurretPivot = new(0, 2.8125f, 0.375f);
+    /// <summary>Oberkante des Modells samt Kirsche über dem Boden.</summary>
+    private const float ModelTop = 5.15f;
+
+    private float _modelTop = 3.7f;
     private float _verticalVelocity;
     private float _lastSteer;
     private float _hornCooldown;
@@ -91,23 +97,10 @@ public partial class VehicleController : CharacterBody3D
     {
         _visual = new Node3D { Name = "Visual", Position = new Vector3(0, BodySize.Y / 2f, 0) };
         AddChild(_visual);
-        // Eiswagen-Greybox: Kasten, Fahrerkabine vorne, Eistüte als Turm auf dem Dach.
-        _visual.AddChild(Greybox.Box(new Vector3(2.2f, 1.3f, 3f), new Color(1f, 0.85f, 0.9f), new Vector3(0, 0.05f, 0.5f)));
-        _visual.AddChild(Greybox.Box(new Vector3(2.1f, 1.0f, 1.3f), new Color(0.55f, 0.8f, 0.95f), new Vector3(0, -0.1f, -1.45f)));
-        _visual.AddChild(Greybox.Box(new Vector3(2.3f, 0.25f, 4.3f), new Color(0.3f, 0.3f, 0.35f), new Vector3(0, -0.6f, 0)));
-        foreach (var (x, z) in new[] { (-1.1f, -1.4f), (1.1f, -1.4f), (-1.1f, 1.4f), (1.1f, 1.4f) })
-        {
-            var wheel = Greybox.Cylinder(0.45f, 0.35f, new Color(0.1f, 0.1f, 0.1f), new Vector3(x, -0.55f, z));
-            wheel.RotationDegrees = new Vector3(0, 0, 90);
-            _visual.AddChild(wheel);
-        }
-        _turret = new Node3D { Name = "Turret", Position = new Vector3(0, 0.7f, 0.6f) };
+        _turret = new Node3D { Name = "Turret" };
         _visual.AddChild(_turret);
-        var cone = Greybox.Cylinder(0.05f, 1.0f, new Color(0.85f, 0.6f, 0.3f), new Vector3(0, 0.5f, 0), topRadius: 0.4f);
-        _turret.AddChild(cone);
-        _turret.AddChild(new MeshInstance3D { Mesh = new SphereMesh { Radius = 0.45f, Height = 0.8f, RadialSegments = 12, Rings = 6, Material = Greybox.Mat(new Color(1f, 0.95f, 0.85f)) }, Position = new Vector3(0, 1.1f, 0) });
-        // Rohr zeigt in Zielrichtung des Schützen (−Z des Turms).
-        _turret.AddChild(Greybox.Box(new Vector3(0.25f, 0.25f, 1.2f), new Color(0.9f, 0.4f, 0.6f), new Vector3(0, 1.1f, -0.8f)));
+        if (!BuildModel())
+            BuildGreybox();
 
         // Turbo-Flamme hinten (flackert), Drift-Funken an den Hinterrädern: orange beim Driften,
         // blau sobald der Turbo geladen ist (Loslassen lohnt sich).
@@ -136,10 +129,57 @@ public partial class VehicleController : CharacterBody3D
             NoDepthTest = true,
             Modulate = new Color(1f, 0.9f, 0.2f),
             OutlineSize = 16,
-            Position = new Vector3(0, 4.2f, 0),
+            Position = new Vector3(0, _modelTop + 0.5f, 0),
             Visible = false,
         };
         AddChild(_swapIcon);
+    }
+
+    /// <summary>
+    /// Blockbench-Modell (C-19/S-09): Karosserie und Räder in <c>fahrzeug_eiswagen.glb</c>, die drehbare Tüte in
+    /// <c>fahrzeug_eiswagen_tuete.glb</c>. Beide haben den Ursprung am Boden unter der Wagenmitte, die Front zeigt
+    /// nach −Z, die Ausgabe-Klappe nach +X (rechts). Fehlt eine Datei, bleibt die Greybox.
+    /// </summary>
+    private bool BuildModel()
+    {
+        Node3D? body = Ps1Model.Load("res://assets/modelle/fahrzeug_eiswagen.glb");
+        Node3D? cone = Ps1Model.Load("res://assets/modelle/fahrzeug_eiswagen_tuete.glb");
+        if (body == null || cone == null)
+        {
+            body?.Free();
+            cone?.Free();
+            return false;
+        }
+        var ground = new Vector3(0, -BodySize.Y / 2f, 0);
+        body.Position = ground;
+        _visual.AddChild(body);
+        _turret.Position = ground + ModelTurretPivot;
+        cone.Position = -ModelTurretPivot;
+        _turret.AddChild(cone);
+        // Rohr zeigt in Zielrichtung des Schützen (−Z des Turms), aus der Tüte heraus.
+        _turret.AddChild(Greybox.Box(new Vector3(0.2f, 0.2f, 1.0f), new Color(0.88f, 0.26f, 0.42f), new Vector3(0, 0.9f, -0.6f)));
+        _modelTop = ModelTop;
+        return true;
+    }
+
+    /// <summary>Greybox-Eiswagen: Kasten, Fahrerkabine vorne, Eistüte als Turm auf dem Dach.</summary>
+    private void BuildGreybox()
+    {
+        _visual.AddChild(Greybox.Box(new Vector3(2.2f, 1.3f, 3f), new Color(1f, 0.85f, 0.9f), new Vector3(0, 0.05f, 0.5f)));
+        _visual.AddChild(Greybox.Box(new Vector3(2.1f, 1.0f, 1.3f), new Color(0.55f, 0.8f, 0.95f), new Vector3(0, -0.1f, -1.45f)));
+        _visual.AddChild(Greybox.Box(new Vector3(2.3f, 0.25f, 4.3f), new Color(0.3f, 0.3f, 0.35f), new Vector3(0, -0.6f, 0)));
+        foreach (var (x, z) in new[] { (-1.1f, -1.4f), (1.1f, -1.4f), (-1.1f, 1.4f), (1.1f, 1.4f) })
+        {
+            var wheel = Greybox.Cylinder(0.45f, 0.35f, new Color(0.1f, 0.1f, 0.1f), new Vector3(x, -0.55f, z));
+            wheel.RotationDegrees = new Vector3(0, 0, 90);
+            _visual.AddChild(wheel);
+        }
+        _turret.Position = new Vector3(0, 0.7f, 0.6f);
+        var cone = Greybox.Cylinder(0.05f, 1.0f, new Color(0.85f, 0.6f, 0.3f), new Vector3(0, 0.5f, 0), topRadius: 0.4f);
+        _turret.AddChild(cone);
+        _turret.AddChild(new MeshInstance3D { Mesh = new SphereMesh { Radius = 0.45f, Height = 0.8f, RadialSegments = 12, Rings = 6, Material = Greybox.Mat(new Color(1f, 0.95f, 0.85f)) }, Position = new Vector3(0, 1.1f, 0) });
+        // Rohr zeigt in Zielrichtung des Schützen (−Z des Turms).
+        _turret.AddChild(Greybox.Box(new Vector3(0.25f, 0.25f, 1.2f), new Color(0.9f, 0.4f, 0.6f), new Vector3(0, 1.1f, -0.8f)));
     }
 
     /// <summary>

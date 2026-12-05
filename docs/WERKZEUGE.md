@@ -41,6 +41,19 @@ Nützliche Optionen:
 
 **Wichtig, in Godot 4.7.2 geprüft (04.12.2026):** Standardmäßig quantisiert gltfpack die Vertex-Daten (`KHR_mesh_quantization`). Das **kann Godot nicht importieren**, die Datei wird abgelehnt. Die Skripte setzen deshalb immer `-noq` und verweigern `-c/-cc/-cz` (`EXT_meshopt_compression`, ebenfalls nicht unterstützt). Getestet und funktionierend: `-noq` allein, `-si`, `-tw`, `-tc`, `-tl`; Animationen (Fox-Beispiel) bleiben erhalten. Beispiel DamagedHelmet: 3,7 MB → 0,6 MB mit `-tw -tl 256`.
 
+### Beispiel Eiswagen (C-19, 05.12.2026)
+
+1. **Blockout in Blockbench** (Format „Generic Model“, 16 Einheiten = 1 Meter, Boden bei y = 0, Front nach −Z, Ausgabe-Klappe nach +X). Je Material eine 16-px-Textur in einer Palettenfarbe (`docs/art/two-palette-32.hex`). Gruppen: `karosserie`, `raeder`, `tuete` (Drehpunkt 0, 45, 6).
+2. **Zwei Exporte**, weil sich die Tüte als Turm dreht: einmal ohne Gruppe `tuete` → `fahrzeug_eiswagen_roh.glb`, einmal nur `tuete` → `fahrzeug_eiswagen_tuete_roh.glb` (glTF binär, Texturen eingebettet, Maßstab 16). Per MCP: Gruppe entfernen, `export_model` mit `codec_id: gltf`, rückgängig machen.
+3. Quelle und Roh-Exporte nach `art/blockbench/` (klein, im Repo gesichert), Kopie der `.bbmodel` in `Spiele-Basis\assets\two\quelle\`.
+4. **gltfpack** ohne `-kn`, damit die Würfel je Material zu wenigen Meshes verschmelzen (Karosserie: 30 Draw-Calls → 13, 440 → 272 Dreiecke durch entfernte verdeckte Duplikate; die Räder bleiben eigene Nodes):
+   ```powershell
+   powershell -ExecutionPolicy Bypass -File tools\gltfpack.ps1 art\blockbench\fahrzeug_eiswagen_roh.glb game\assets\modelle\fahrzeug_eiswagen.glb -v
+   ```
+5. `godot --headless --path game --import`. Godot legt die Farbtexturen als `fahrzeug_eiswagen_N.png` daneben; die gehören mit ins Repo.
+6. Im Spiel lädt `Ps1Model.Load` (`game/src/World/Ps1Model.cs`) die Datei und ersetzt jedes Material durch das PS1-Material mit der Textur des Modells. `VehicleController.BuildModel` setzt Karosserie und Tüte ein; fehlt eine Datei, bleibt die Greybox.
+7. Sichtprüfung ohne Fenster-Klickerei: `godot --path game --write-movie <ordner>\f.png --fixed-fps 30 --quit-after 150 -- --ohne-hof` schreibt Einzelbilder.
+
 Ablauf: Blockbench-Export unverändert nach `art/…` legen, mit gltfpack nach `game/assets/…` schreiben, nur die verkleinerte Fassung ins Spiel einbinden und eine Zeile in [ASSETS.md](ASSETS.md) eintragen. Meshy-Modelle sind laut [SETUP.md](SETUP.md) nur Referenz und Ideenfindung, kein Spiel-Asset (Codex-Prüfung T8). Die gltfpack-Optionen funktionieren für beide Quellen gleich.
 
 ## gdUnit4Net: Godot-Tests in C#
