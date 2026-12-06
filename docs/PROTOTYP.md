@@ -31,7 +31,7 @@ Die Ramm-Puppen aus Woche 1 sind ersetzt: Blaue Kapseln sind der Gartenzwerg-Mob
 Gold-XP und einen Kanister). Rote Zylinder sind explosive Fässer. Seit Woche 3 öffnet jedes Level-up die Kartenwahl.
 
 **Greifhaken (Schütze, LT bzw. rechte Maustaste):** Der gelbe Ring zeigt das Ziel, das der Haken gerade erfasst (Soft-Lock 5 m um den Zielpunkt, Reichweite 18 m).
-- Fass oder Gegner: drücken = heranziehen, das Stück bleibt auf einem eigenen Platz am Dach (bis zu drei Stück, links, rechts, oben). Seit 06.12.2026 wirft das Loslassen nicht mehr sofort, man hat beliebig Zeit zum Zielen.
+- Fass oder Gegner: drücken = heranziehen, das Stück hängt danach links, rechts oder hinten am Wagen und explodiert, sobald ein Gegner dagegenläuft. Seit 06.12.2026 wirft das Loslassen nicht mehr sofort, man hat beliebig Zeit zum Zielen. Werfen hat Vorrang: Hängt etwas am Wagen, wirft der nächste Druck, auch wenn ein neues Ziel im Visier ist (Sebastian 06.12.2026).
 - Werfen: mit Ladung erneut drücken und loslassen. Das älteste Stück fliegt im Bogen genau auf den Zielpunkt (roter Landering, 4–32 m, 10 m ≈ 0,65 s Flugzeit). Mit dem Gamepad gibt der Stick nur die Richtung vor: Die Zielhilfe sucht in einem 25°-Kegel die dichteste Gegnergruppe, sonst landet der Wurf 18 m weit (im Hof der Schalter).
 - Stoßstangen-Bombe: beim Packen durchgehend gedrückt halten (1,5 s) oder mit Ladung lange halten (0,7 s). Das Fass klebt vorne und explodiert beim nächsten Ramm-Treffer.
 - Wurfteile am Strand (06.12.2026): rotes Fass (Explosion), Sonnencreme (Rutschspur in Wurfrichtung), blaue Kühlbox (friert 3 s ein, Rammen zersplittert), Wasserball (großer Rückstoß, 1,2 s betäubt). Am Campingplatz zündet eine geworfene Gasflasche die Flaschen in der Nähe.

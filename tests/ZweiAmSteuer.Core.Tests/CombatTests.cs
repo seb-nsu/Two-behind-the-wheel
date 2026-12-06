@@ -278,22 +278,21 @@ public class CombatTests
     }
 
     [Fact]
-    public void Greifhaken_traegt_bis_zu_drei_Stueck()
+    public void Greifhaken_mit_Ladung_wirft_statt_neu_zu_greifen()
     {
+        // Sebastian 06.12.2026: Hängt etwas am Wagen, wirft der nächste Druck, auch mit neuem Fass oder Gegner im Visier.
         var h = new HookController();
-        for (int k = 0; k < HookController.MaxSlots; k++)
-        {
-            Assert.True(h.WouldGrab(HookTargetKind.Throwable));
-            Assert.Equal(HookAction.Grabbed, Grab(h, k == 1 ? HookTargetKind.Enemy : HookTargetKind.Throwable));
-            h.Release();
-        }
-        Assert.Equal(3, h.Carried);
+        Assert.True(h.WouldGrab(HookTargetKind.Throwable));
+        Assert.Equal(HookAction.Grabbed, Grab(h));
+        h.Release();
+        Assert.Equal(1, h.Carried);
         Assert.False(h.WouldGrab(HookTargetKind.Throwable));
-        // Voll: ein Druck auf ein weiteres Fass wirft.
-        h.Press(HookTargetKind.Throwable);
+        Assert.False(h.WouldGrab(HookTargetKind.Enemy));
+        h.Press(HookTargetKind.Enemy);
         Assert.Equal(HookState.Charging, h.State);
         Assert.Equal(HookAction.Throw, h.Release());
-        Assert.Equal(2, h.Carried);
+        Assert.Equal(0, h.Carried);
+        Assert.True(h.WouldGrab(HookTargetKind.Throwable));
     }
 
     [Fact]

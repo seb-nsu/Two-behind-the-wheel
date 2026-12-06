@@ -11,7 +11,7 @@ namespace ZweiAmSteuer.Combat;
 /// <summary>
 /// Magnet-Greifhaken in der Szene (GDD 6, Aufgabe 1.9). Den Zeitablauf entscheidet <see cref="HookController"/>,
 /// dieser Node sucht Ziele (großzügiger Soft-Lock um den Zielpunkt), zeigt Seil, Ladung und Landepunkt und führt aus:
-/// packen (bis zu drei Stück, jedes auf eigenem Platz am Dach), im Bogen auf den Zielpunkt werfen, Stoßstangen-Bombe,
+/// packen (bis zu drei Stück, jedes auf eigenem Platz rund um den Wagen), im Bogen auf den Zielpunkt werfen, Stoßstangen-Bombe,
 /// Anker-Schwung, XP-Staubsauger und Tank anzapfen. Überarbeitet 06.12.2026 nach Sebastians Testlauf.
 /// </summary>
 public partial class HookSystem : Node3D
@@ -19,8 +19,16 @@ public partial class HookSystem : Node3D
     public const float SoftLockRadius = 5f;
     public const float Gravity = 20f;
 
-    /// <summary>Plätze am Dach relativ zum Magneten (links, rechts, oben), in Fahrzeug-Koordinaten.</summary>
-    private static readonly Vector3[] SlotOffsets = { new(-1.15f, 0f, 0.2f), new(1.15f, 0f, 0.2f), new(0f, 1.2f, -0.3f) };
+    /// <summary>
+    /// Plätze rund um den Wagen (links, rechts, hinten; vorn sitzt die Stoßstangen-Bombe), in Fahrzeug-Koordinaten ab
+    /// Wagenmitte. Sebastian 06.12.2026: nicht mehr auf dem Dach, sondern außen am Wagen, und bei Feindkontakt explodieren.
+    /// </summary>
+    private static readonly Vector3[] SlotOffsets = { new(-1.75f, 0.8f, 0.3f), new(1.75f, 0.8f, 0.3f), new(0f, 0.8f, 2.8f) };
+    /// <summary>So nah muss ein Gegner an ein angehängtes Stück kommen, damit es explodiert.</summary>
+    private const float ContactRadius = 1.4f;
+
+    /// <summary>Angehängte Stücke, die bei Feindkontakt explodiert sind (Smoke-Test).</summary>
+    public int ContactBlasts { get; private set; }
 
     /// <summary>Duo-Karte Greifhaken-Katapult: herangezogene/geschleuderte Objekte explodieren größer.</summary>
     private float BlastScale => _combat.Stats[ZweiAmSteuer.Core.Stats.StatId.HookBlastRadius];
@@ -83,7 +91,7 @@ public partial class HookSystem : Node3D
     public HookController Controller => _hook;
     public int Vacuums { get; private set; }
     public int Throws { get; private set; }
-    /// <summary>Stück am Dach (inklusive eines, das gerade herangezogen wird).</summary>
+    /// <summary>Stück am Wagen (inklusive eines, das gerade herangezogen wird).</summary>
     public int CarriedCount => _carried.Count;
     /// <summary>Größte Zahl gleichzeitig getragener Stücke in diesem Run (Tests).</summary>
     public int MaxCarried { get; private set; }
@@ -105,7 +113,7 @@ public partial class HookSystem : Node3D
             Visible = false,
         };
         AddChild(_lockMarker);
-        // Landepunkt des nächsten Wurfs: roter Ring, solange etwas am Dach hängt.
+        // Landepunkt des nächsten Wurfs: roter Ring, solange etwas am Wagen hängt.
         _landMarker = new MeshInstance3D
         {
             Mesh = new TorusMesh { InnerRadius = 1.6f, OuterRadius = 1.9f, Material = Greybox.Mat(new Color(1f, 0.3f, 0.2f), unshaded: true) },
@@ -185,6 +193,15 @@ public partial class HookSystem : Node3D
             if (!used) return s;
         }
         return 0;
+    }
+
+    /// <summary>Smoke-Test: ein Fass packen wie per Tastendruck, Taste sofort loslassen (bleibt am Wagen).</summary>
+    internal bool GrabForTest(BreakableProp prop)
+    {
+        if (_held || _carried.Count > 0) return false;
+        OnPress(HookTargetKind.Throwable, prop, -1);
+        _hook.Release();
+        return _carried.Count > 0;
     }
 
     private void OnPress(HookTargetKind kind, Node3D? node, int enemyIndex)
@@ -327,18 +344,34 @@ public partial class HookSystem : Node3D
     {
         var b = _vehicle.GlobalTransform.Basis;
         var o = SlotOffsets[Math.Clamp(slot, 0, SlotOffsets.Length - 1)];
-        return _vehicle.MagnetPosition + b.X * o.X + Vector3.Up * o.Y + b.Z * o.Z;
+        return _vehicle.GlobalPosition + b.X * o.X + Vector3.Up * o.Y + b.Z * o.Z;
     }
 
     private void UpdateCarried(float dt)
     {
-        foreach (var c in _carried)
+        for (int i = _carried.Count - 1; i >= 0; i--)
         {
-            // Heranziehen, dann fest auf dem eigenen Platz am Dach.
+            var c = _carried[i];
+            // Heranziehen, dann fest auf dem eigenen Platz am Wagen.
             Vector3 target = SlotPosition(c.Slot);
             float k = c.Pulling ? 12f : 30f;
             c.Pos = c.Pos.Lerp(target, Mathf.Min(1f, k * dt));
             c.Visual.GlobalPosition = c.Pos;
+            // Angehängte Gegenstände sind Kontaktminen: Läuft ein Gegner dagegen, gehen sie hoch.
+            // Gepackte Gegner bleiben hängen, bis sie geworfen werden.
+            if (c.Pulling || c.Kind == ThrowableKind.Enemy) continue;
+            var p2 = new CVec2(c.Pos.X, c.Pos.Z);
+            if (_combat.NearestEnemy(p2, ContactRadius) < 0) continue;
+            _carried.RemoveAt(i);
+            _hook.Dropped();
+            var away = new Vector2(c.Pos.X - _vehicle.GlobalPosition.X, c.Pos.Z - _vehicle.GlobalPosition.Z);
+            float r = _combat.ThrowImpact(c.Kind, p2, away.LengthSquared() > 0.01f ? new CVec2(away.Normalized().X, away.Normalized().Y) : CVec2.Zero, BlastScale);
+            _combat.FlushDeaths();
+            Exploded?.Invoke(c.Pos, r);
+            if (c.Kind is ThrowableKind.Barrel or ThrowableKind.Propane) BarrelLanded?.Invoke(c.Pos);
+            if (c.Kind == ThrowableKind.Propane) PropaneLanded?.Invoke(c.Pos);
+            c.Visual.QueueFree();
+            ContactBlasts++;
         }
     }
 
