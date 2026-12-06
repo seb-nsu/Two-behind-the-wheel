@@ -23,6 +23,7 @@ internal sealed class BilderScript : RunScript
         ("volleyball", new Vector3(-10f, 0.3f, 112f), 0f),
         ("strandbar", new Vector3(55f, 0.3f, 118f), 0f),
         ("rettungsstation", new Vector3(92f, 0.3f, 20f), 0f),
+        ("rettungsturm", new Vector3(96f, 0.3f, 56f), 0f),
         ("wasserkante", new Vector3(112f, 0.3f, 60f), 0f),
         ("seebruecke", new Vector3(125f, 0.3f, -90f), 0f),
     };

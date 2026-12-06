@@ -179,8 +179,8 @@ public partial class ArenaBuilder
         float x = BeachLayout.PromenadeX, w = BeachLayout.PromenadeHalfWidth;
         for (float z = -inner + 4f; z < inner - 4f; z += 20f)
         {
-            Place(Palm(rng), new Vector3(x - w + 1f, 0, z));
-            Place(Palm(rng), new Vector3(x + w - 1f, 0, z + 10f));
+            Place(WithModel(Palm(rng), "strand_palme", rng.RandfRange(0f, 360f), rng.RandfRange(0.85f, 1.1f)), new Vector3(x - w + 1f, 0, z));
+            Place(WithModel(Palm(rng), "strand_palme", rng.RandfRange(0f, 360f), rng.RandfRange(0.85f, 1.1f)), new Vector3(x + w - 1f, 0, z + 10f));
         }
         for (float z = -inner + 10f; z < inner - 6f; z += 16f)
         {
@@ -263,7 +263,7 @@ public partial class ArenaBuilder
                 if (rng.Randf() > 0.72f) continue;
                 var p = new Vector3(x + rng.RandfRange(-2f, 2f), 0, z + rng.RandfRange(-2f, 2f));
                 if (!BeachLayout.FreeBeach(new CVec2(p.X, p.Z))) continue;
-                Place(BeachBasket(StripeColors[rng.RandiRange(0, StripeColors.Length - 1)]), p);
+                Place(WithModel(BeachBasket(StripeColors[rng.RandiRange(0, StripeColors.Length - 1)]), "strand_strandkorb", 180f), p);
                 if (rng.Randf() < 0.35f) AddChild(Towel(rng, p + new Vector3(2.2f, 0, rng.RandfRange(-1f, 1f))));
             }
         for (int i = 0; i < 12; i++)
@@ -336,7 +336,7 @@ public partial class ArenaBuilder
             bar.AddChild(Greybox.Cylinder(0.15f, 3.4f, PalmTrunk, new Vector3(k % 2 == 0 ? -3.8f : 3.8f, 1.7f, k < 2 ? -2.5f : 2.5f)));
         bar.AddChild(Greybox.Cylinder(6.2f, 1.6f, Thatch, new Vector3(0, 4.1f, 0), topRadius: 0.3f));
         bar.AddChild(new Label3D { Text = "STRANDBAR", FontSize = 72, PixelSize = 0.03f, OutlineSize = 12, Modulate = new Color(1f, 0.5f, 0.6f), Position = new Vector3(0, 5.6f, 0), Billboard = BaseMaterial3D.BillboardModeEnum.Enabled });
-        Place(bar, new Vector3(c.X, 0, c.Y));
+        Place(WithModel(bar, "strand_strandbar", 0f), new Vector3(c.X, 0, c.Y));
         for (int k = 0; k < 5; k++)
             Place(BreakableProp.Create(CollisionTier.Light, new Vector3(0.6f, 0.9f, 0.6f), new Color(0.95f, 0.4f, 0.5f), cylinder: true), new Vector3(c.X - 3.2f + k * 1.6f, 0, c.Y + 3f));
         // Liegestühle mit Blick aufs Wasser.
@@ -346,7 +346,7 @@ public partial class ArenaBuilder
     /// <summary>Schwimmmeister-Türme an der Wasserkante und die große Rettungsstation (schwer, Greifhaken-Anker).</summary>
     private void BuildLifeguards()
     {
-        foreach (float z in BeachLayout.LifeguardTowerZ) Place(LifeguardTower(), new Vector3(BeachLayout.LifeguardTowerX, 0, z));
+        foreach (float z in BeachLayout.LifeguardTowerZ) Place(WithModel(LifeguardTower(), "strand_rettungsturm", -90f), new Vector3(BeachLayout.LifeguardTowerX, 0, z));
         var s = BeachLayout.LifeguardStation;
         var station = BreakableProp.Create(CollisionTier.Heavy, new Vector3(7f, 1.5f, 9f), FenceWhite, kind: PropKind.LifeguardHut);
         station.GetChild<MeshInstance3D>(0).Visible = false;
@@ -447,6 +447,23 @@ public partial class ArenaBuilder
     }
 
     // ---------- Bausteine ----------
+
+    /// <summary>
+    /// Blockbench-Modell statt Greybox zeigen, wenn die Datei da ist (<c>tools/blockbench/strand_modelle.py</c>).
+    /// Die Kollision bleibt, alle Greybox-Meshes werden ausgeblendet. <paramref name="yaw"/> dreht die Modell-Vorderseite (−Z).
+    /// </summary>
+    private static BreakableProp WithModel(BreakableProp prop, string name, float yaw = 0f, float scale = 1f)
+    {
+        var m = Ps1Model.Load($"res://assets/modelle/{name}.glb");
+        if (m == null) return prop;
+        foreach (var child in prop.GetChildren())
+            if (child is MeshInstance3D mi) mi.Visible = false;
+            else if (child is Label3D) { } // Schilder bleiben
+        m.RotationDegrees = new Vector3(0, yaw, 0);
+        m.Scale = Vector3.One * scale;
+        prop.AddChild(m);
+        return prop;
+    }
 
     private static BreakableProp Palm(RandomNumberGenerator rng)
     {
