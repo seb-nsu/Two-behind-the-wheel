@@ -1,5 +1,6 @@
 using System.Linq;
 using Godot;
+using ZweiAmSteuer.Core.Combat;
 using ZweiAmSteuer.Boot;
 using ZweiAmSteuer.Controls;
 using ZweiAmSteuer.Core.Cards;
@@ -56,14 +57,23 @@ internal sealed class HofScript : RunScript
                 _placed = true;
                 v.Teleport(new Vector3(Local(8f, -12f).X, 0.3f, Local(8f, -12f).Y), 0f, 0f);
             }
+            var hooks = Main.Hooks;
             if (_ram)
             {
-                // Variante --hof-ramme: Fass an die Stoßstange (Haken halten), dann auf den Schalter fahren.
-                var hook = Main.Hooks.Controller;
-                if (!hook.HasBumperBomb && !_bumperPlaced)
+                // Variante --hof-ramme: Fass packen, mit Ladung lange halten (Stoßstange), dann auf den Schalter fahren.
+                if (!hooks.Controller.HasBumperBomb && !_bumperPlaced)
                 {
-                    p2.Secondary = 1f;
-                    p2.AimWorldXZ = NearestBarrel(v.GlobalPosition);
+                    _holdTicks++;
+                    if (hooks.CarriedCount == 0)
+                    {
+                        if (_holdTicks % 40 < 12) p2.Secondary = 1f;
+                        p2.AimWorldXZ = NearestBarrel(v.GlobalPosition);
+                    }
+                    else if (hooks.Controller.State != HookState.Pulling)
+                    {
+                        p2.Secondary = 1f; // halten, bis das Fass an der Stoßstange sitzt
+                        p2.AimWorldXZ = new System.Numerics.Vector2(v.GlobalPosition.X, v.GlobalPosition.Z - 12f);
+                    }
                 }
                 else
                 {
@@ -77,10 +87,11 @@ internal sealed class HofScript : RunScript
             }
             else
             {
+                // Erst packen (Fass kommt aufs Dach), dann auf den Schalter zielen und kurz drücken: der Wurf landet dort.
                 _holdTicks++;
-                if (_holdTicks < 14) p2.Secondary = 1f; else _pulling = true;
-                if (_holdTicks > 60) { _holdTicks = 0; _pulling = false; }
-                p2.AimWorldXZ = _pulling ? sw : NearestBarrel(v.GlobalPosition);
+                bool carrying = hooks.CarriedCount > 0 && hooks.Controller.State != HookState.Pulling;
+                p2.AimWorldXZ = carrying ? sw : NearestBarrel(v.GlobalPosition);
+                if (_holdTicks % 30 < 8) p2.Secondary = 1f;
             }
         }
         if (hof.ReadyToHonk && !hof.Honked && t % 30 == 0)
@@ -102,7 +113,7 @@ internal sealed class HofScript : RunScript
     private bool _shotOk, _bumperPlaced;
     private readonly bool _ram = OS.GetCmdlineUserArgs().Contains("--hof-ramme");
     private int _holdTicks;
-    private bool _pulling, _placed;
+    private bool _placed;
     private uint _gateTick;
 
     private System.Numerics.Vector2 NearestBarrel(Vector3 from)

@@ -40,6 +40,13 @@ public sealed partial class CombatWorld
     public const float RamDamageOffset = 6f;
     public const float RamCooldown = 0.5f;
     public const int MaxEnemiesTarget = 300;
+    /// <summary>Gegner-Ziel = Basis + Sekunden × Anstieg. 06.12.2026: von 25 + 1,2/s gesenkt (Balancing nach Testlauf).</summary>
+    public const int SpawnBase = 20;
+    /// <summary>Höchstens so viele Gegner im normalen Spiel (der Stresstest nutzt <see cref="MaxEnemiesTarget"/>).</summary>
+    public const int NormalEnemyCap = 240;
+    public const float SpawnPerSecond = 0.6f;
+    /// <summary>Anteil des Kontaktschadens, den ein gerammter Gegner zurückgibt, wenn er den Stoß überlebt (06.12.2026: 50 %).</summary>
+    public const float RamRetaliation = 0.5f;
 
     private readonly List<int> _query = new(128);
     private readonly List<EnemyDeath> _deaths = new(64);
@@ -93,7 +100,7 @@ public sealed partial class CombatWorld
 
     public int TargetEnemyCount => StressTest
         ? MaxEnemiesTarget
-        : Math.Min(EnemyField.Capacity - 10, (int)(Math.Min(MaxEnemiesTarget, 25 + (int)(Time * 1.2f)) * Stats[StatId.EnemySpawnRate]));
+        : Math.Min(EnemyField.Capacity - 10, (int)(Math.Min(NormalEnemyCap, SpawnBase + (int)(Time * SpawnPerSecond)) * Stats[StatId.EnemySpawnRate]));
 
     public int WheelCount => Math.Clamp((int)MathF.Round(Stats[StatId.WheelCount]), 0, 6);
     public bool SprinkleMounted => Stats[StatId.SprinkleMounted] >= 0.5f;
@@ -294,7 +301,7 @@ public sealed partial class CombatWorld
             if (e.Hp > 0f && e.ContactCooldown <= 0f && !v.Invulnerable && !GodMode && InvulnerableTime <= 0f)
             {
                 e.ContactCooldown = 1f;
-                TakeHit(ContactDamage(e) * Stats[StatId.CollisionDamageTaken]);
+                TakeHit(ContactDamage(e) * RamRetaliation * Stats[StatId.CollisionDamageTaken]);
             }
             float side = l >= 0f ? 1f : -1f;
             if (!e.Immune(EnemyImmunity.Knockback)) e.Knock = (fwd * 0.7f + right * side * (v.Drifting ? 1.3f : 0.5f)) * speed * 0.9f;

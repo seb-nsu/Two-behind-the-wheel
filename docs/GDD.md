@@ -201,7 +201,7 @@ Boxenstopp-Zone und Drive-Thru-Zone der Ausarbeitung sind **eine** Zone beim Kun
 
 - Eine blinkende Zone erscheint auf der Karte, ein Pfeil am Bildschirmrand zeigt dorthin.
 - **Einfahren:** Die Rollen werden sofort automatisch getauscht (mit Dachsprung-Animation, ohne Abklingzeit zu verbrauchen).
-- **20 s in der Zone halten:** Lieferung erfüllt. Trinkgeld, +25 % Reparatur, Tank auf 100 % und eine Gratis-Upgrade-Kiste.
+- **15 s in der Zone halten** (bis 06.12.2026: 20 s, gesenkt nach Bot-Simulation): Lieferung erfüllt. Trinkgeld, +25 % Reparatur, Tank auf 100 % und eine Gratis-Upgrade-Kiste.
 - **Ignorieren:** Rollen bleiben, die Lieferung fällt aus (kein Trinkgeld, kein Tank), und ein Elite-Gegner (*Ordnungsamt-Inspektor*) erscheint.
 
 ### 5.4 Umgebung und Arenagrenzen
@@ -226,8 +226,8 @@ Boxenstopp-Zone und Drive-Thru-Zone der Ausarbeitung sind **eine** Zone beim Kun
 
 Aktive Sekundärfunktion des Schützen. Rechte Maustaste bzw. linker Gamepad-Trigger, Reichweite 18 m, großzügiger Soft-Lock auf interagierbare Objekte. XP-Drops sammelt das Fahrzeug selbst ein, der Schütze muss nicht „aufsammeln“.
 
-- **Objekt-Schleuder:** greift explosive Fässer, Treibstoffkanister oder Requisiten. Sofortiges Loslassen schleudert das Objekt wie eine Abrissbirne in Gegnerhorden.
-- **Stoßstangen-Bombe:** Gedrückthalten heftet das Objekt vorne an die Stoßstange. Beim nächsten Ramm-Treffer detoniert es mit doppeltem Flächenschaden, ohne Selbstschaden.
+- **Objekt-Schleuder:** greift explosive Fässer, Kanister, Kühlboxen, Wasserbälle, Sonnencreme oder Gegner. Seit 06.12.2026 (Sebastians Testlauf) sind Packen und Werfen zwei Drücke: Das gepackte Stück bleibt auf einem eigenen Platz am Dach (bis zu drei Stück), der nächste Druck wirft das älteste im Bogen genau auf den Zielpunkt (4–32 m). Gamepad: Zielhilfe in Stickrichtung.
+- **Stoßstangen-Bombe:** Beim Packen 1,5 s gedrückt halten (oder mit Ladung 0,7 s halten) heftet das Fass vorne an die Stoßstange. Beim nächsten Ramm-Treffer detoniert es mit doppeltem Flächenschaden, ohne Selbstschaden.
 - **Panzerbrecher und Abschüttler:** reißt gepanzerten Gegnern (z. B. Strandkrabben) den Panzer ab oder dreht sie um 180° für Ramm-Treffer. Reißt Klammer-Kraken vom Fahrzeug und schleudert sie weg.
 - **Anker-Schwung (Koop-Physik):** Greift der Schütze einen unbeweglichen Anker (Laterne, Fels, Poller), während der Fahrer einlenkt, schwingt das Auto in einer engen 180°-Kurve herum und fegt mit dem Heck durch Gegnermassen.
 - **XP-Staubsauger:** kurzes Antippen ohne Ziel saugt alle XP-Drops in einem 12-m-Kegel an.

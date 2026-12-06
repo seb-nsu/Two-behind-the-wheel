@@ -35,7 +35,7 @@ public class RunReportTests
         w.Enemies.Spawn(new Vector2(1.5f, 0f));
         w.Enemies[0].Hp = 1000f;
         w.Tick(new VehicleSnapshot(Vector2.Zero, 0f, Vector2.Zero, 2.2f, false, false, false, 0f), Vector2.Zero, false, Dt);
-        Assert.Equal(3f, w.Report.DamageTaken, 3);
+        Assert.Equal(EnemyArchetypes.Get(EnemyArchetype.Gnome).ContactDamage, w.Report.DamageTaken, 3);
     }
 
     [Fact]

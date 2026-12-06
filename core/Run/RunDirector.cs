@@ -26,7 +26,7 @@ public sealed class RunDirector
     public const float StageLength = 4f * 60f;
     public const int DeliveryStops = 3;
     public const float StopWindow = 75f;
-    public const float HoldTime = 20f;
+    public const float HoldTime = 15f;
     public const float ZoneRadius = 9f;
     public const float RepairOnDelivery = 0.25f;
     /// <summary>Bosse in Minute 7 und 14 (GDD 10.3).</summary>

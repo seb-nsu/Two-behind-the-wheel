@@ -23,7 +23,11 @@ public sealed class RunResources
     public bool IsReserve => Fuel <= 0f;
     /// <summary>Gummiband-Schutz aktiv (unter 15 %).</summary>
     public bool IsLowFuel => Fuel < LowFuelThreshold;
-    public int XpToNext => 15 + (Level - 1) * 12 + (Level - 1) * (Level - 1);
+    /// <summary>
+    /// XP bis zum nächsten Level. 06.12.2026 nach Sebastians Testlauf („Karten wieder einfacher/früher erreichbar“):
+    /// 10 + 8(L−1) + 0,75(L−1)² statt 15 + 12(L−1) + (L−1)². Level 2 nach 10 XP, Level 10 nach 531 statt 771 XP.
+    /// </summary>
+    public int XpToNext => 10 + (Level - 1) * 8 + (int)(0.75f * (Level - 1) * (Level - 1));
 
     public event Action<int>? LevelUp;
 

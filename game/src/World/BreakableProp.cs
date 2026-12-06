@@ -17,6 +17,12 @@ public enum PropKind
     Propane,
     /// <summary>Dixi-Klo (Campingplatz): umgefahren bleibt eine Stinkwolke, die Gegner betäubt.</summary>
     Toilet,
+    /// <summary>Kühlbox (Strand): mit dem Haken geworfen friert sie Gegner ein.</summary>
+    Cooler,
+    /// <summary>Wasserball (Strand): mit dem Haken geworfen stößt er Gegner weg und betäubt kurz.</summary>
+    BeachBall,
+    /// <summary>Schwimmmeister-Hütte (Strand): schwer, Greifhaken-Anker, Deko-Landmarke.</summary>
+    LifeguardHut,
 }
 
 /// <summary>
@@ -81,8 +87,21 @@ public partial class BreakableProp : StaticBody3D
     {
         AddToGroup(Group);
         if (Tier == CollisionTier.Heavy) AddToGroup(AnchorGroup);
-        if (Explosive) AddToGroup(HookableGroup);
+        if (Throwable) AddToGroup(HookableGroup);
     }
+
+    /// <summary>Kann vom Greifhaken gepackt und geworfen werden (Fässer, Gasflaschen, Sonnencreme, Kühlbox, Wasserball).</summary>
+    public bool Throwable => Tier == CollisionTier.Light && (Explosive || Kind is PropKind.Sunscreen or PropKind.Cooler or PropKind.BeachBall or PropKind.Propane);
+
+    /// <summary>Was beim Aufprall eines Wurfs passiert.</summary>
+    public ZweiAmSteuer.Core.Combat.ThrowableKind ThrowKind => Kind switch
+    {
+        PropKind.Propane => ZweiAmSteuer.Core.Combat.ThrowableKind.Propane,
+        PropKind.Sunscreen => ZweiAmSteuer.Core.Combat.ThrowableKind.Sunscreen,
+        PropKind.Cooler => ZweiAmSteuer.Core.Combat.ThrowableKind.Cooler,
+        PropKind.BeachBall => ZweiAmSteuer.Core.Combat.ThrowableKind.BeachBall,
+        _ => ZweiAmSteuer.Core.Combat.ThrowableKind.Barrel,
+    };
 
     /// <summary>Zerlegt das Prop. <paramref name="push"/> ist die Geschwindigkeit des Verursachers.</summary>
     public void Break(Vector3 push)

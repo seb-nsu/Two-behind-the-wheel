@@ -21,7 +21,7 @@ public sealed partial class CombatWorld
     // Böller-Zwerg
     public const float KamikazeBlastRadius = 3.5f;
     public const float KamikazeBlastDamage = 30f;
-    public const float KamikazeVehicleDamage = 6f;
+    public const float KamikazeVehicleDamage = 4f;
     // Rettungsschwimmer
     public const float LifeguardChargeDamage = 14f;
     public const float LifeguardPushSpeed = 12f;
@@ -36,7 +36,7 @@ public sealed partial class CombatWorld
     {
         (EnemyArchetype.Bucket, 60f, 9, 1, 16, 1f),
         (EnemyArchetype.Gull, 90f, 31, 3, 6, 12f),
-        (EnemyArchetype.Kamikaze, 120f, 41, 2, 4, 15f),
+        (EnemyArchetype.Kamikaze, 150f, 41, 2, 4, 15f),
         (EnemyArchetype.Crab, 150f, 27, 1, 4, 8f),
         (EnemyArchetype.Mole, 180f, 37, 1, 3, 12f),
         (EnemyArchetype.Spitter, 210f, 33, 1, 3, 10f),

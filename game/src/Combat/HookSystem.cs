@@ -10,49 +10,71 @@ namespace ZweiAmSteuer.Combat;
 
 /// <summary>
 /// Magnet-Greifhaken in der Szene (GDD 6, Aufgabe 1.9). Den Zeitablauf entscheidet <see cref="HookController"/>,
-/// dieser Node sucht Ziele (großzügiger Soft-Lock um den Zielpunkt), zeigt Seil und Objekt und führt aus:
-/// Fass/Gegner schleudern, Stoßstangen-Bombe, Anker-Schwung, XP-Staubsauger und Tank anzapfen.
+/// dieser Node sucht Ziele (großzügiger Soft-Lock um den Zielpunkt), zeigt Seil, Ladung und Landepunkt und führt aus:
+/// packen (bis zu drei Stück, jedes auf eigenem Platz am Dach), im Bogen auf den Zielpunkt werfen, Stoßstangen-Bombe,
+/// Anker-Schwung, XP-Staubsauger und Tank anzapfen. Überarbeitet 06.12.2026 nach Sebastians Testlauf.
 /// </summary>
 public partial class HookSystem : Node3D
 {
     public const float SoftLockRadius = 5f;
-    /// <summary>Wurftempo beim Schleudern. 03.12.: von 30 auf 20 gesenkt, der Wurf ging zu weit (ca. 24 m → 14 m).</summary>
-    public const float ThrowSpeed = 20f;
+    public const float Gravity = 20f;
 
-    private enum HeldKind { None, Barrel, Enemy }
+    /// <summary>Plätze am Dach relativ zum Magneten (links, rechts, oben), in Fahrzeug-Koordinaten.</summary>
+    private static readonly Vector3[] SlotOffsets = { new(-1.15f, 0f, 0.2f), new(1.15f, 0f, 0.2f), new(0f, 1.2f, -0.3f) };
 
     /// <summary>Duo-Karte Greifhaken-Katapult: herangezogene/geschleuderte Objekte explodieren größer.</summary>
     private float BlastScale => _combat.Stats[ZweiAmSteuer.Core.Stats.StatId.HookBlastRadius];
+
+    private sealed class Carried
+    {
+        public ThrowableKind Kind;
+        public bool Elite;
+        public EnemyArchetype Type;
+        public Node3D Visual = null!;
+        public Vector3 Pos;
+        public int Slot;
+        public bool Pulling = true;
+    }
+
+    private sealed class Flying
+    {
+        public ThrowableKind Kind;
+        public bool Elite;
+        public EnemyArchetype Type;
+        public Node3D Visual = null!;
+        public Vector3 Vel;
+        public float Time;
+        public float FlightTime;
+        public Vector2 Dir;
+    }
 
     private readonly HookController _hook = new();
     private VehicleController _vehicle = null!;
     private CombatWorld _combat = null!;
 
     private bool _held;
-    private HeldKind _heldKind;
-    private bool _heldElite;
-    private EnemyArchetype _heldType;
-    private Vector3 _heldPos;
-    private Node3D? _heldVisual;
+    private bool _bumperFromGrab;
+    private bool _padAim;
+
+    /// <summary>Optional: Wurfziel, das die Pad-Zielhilfe bevorzugt (z. B. der Hof-Schalter), wenn es in Wurfrichtung liegt.</summary>
+    public Func<Vector3?>? ThrowHint { get; set; }
+    private readonly System.Collections.Generic.List<Carried> _carried = new();
+    private readonly System.Collections.Generic.List<Flying> _flying = new();
     private Node3D? _anchor;
     private float _ropeLength;
     private Node3D? _bumperVisual;
 
-    private Node3D? _flying;
-    private HeldKind _flyingKind;
-    private bool _flyingElite;
-    private EnemyArchetype _flyingType;
-    private Vector3 _flyVel;
-    private float _flyTime;
-
     private MeshInstance3D _rope = null!;
     private MeshInstance3D _lockMarker = null!;
+    private MeshInstance3D _landMarker = null!;
 
     /// <summary>Explosion zum Anzeigen: Mitte und Radius.</summary>
     public event Action<Vector3, float>? Exploded;
     public event Action<string>? Message;
-    /// <summary>Ein geschleudertes Fass ist gelandet und explodiert (Hof-Schalter, Aufgabe 3.12).</summary>
+    /// <summary>Ein geworfenes Fass ist gelandet und explodiert (Hof-Schalter, Aufgabe 3.12).</summary>
     public event Action<Vector3>? BarrelLanded;
+    /// <summary>Eine geworfene Gasflasche ist gelandet: Flaschen in der Nähe zünden (Campingplatz).</summary>
+    public event Action<Vector3>? PropaneLanded;
     /// <summary>Optional: Flugobjekt trifft hier etwas und landet sofort (z. B. der Hof-Schalter).</summary>
     public Func<Vector3, bool>? FlyingHit { get; set; }
     /// <summary>Optional: Stoßstangen-Bombe zündet hier auch ohne Ramm-Treffer (Hof-Schalter anfahren, 05.12.2026).</summary>
@@ -61,6 +83,10 @@ public partial class HookSystem : Node3D
     public HookController Controller => _hook;
     public int Vacuums { get; private set; }
     public int Throws { get; private set; }
+    /// <summary>Stück am Dach (inklusive eines, das gerade herangezogen wird).</summary>
+    public int CarriedCount => _carried.Count;
+    /// <summary>Größte Zahl gleichzeitig getragener Stücke in diesem Run (Tests).</summary>
+    public int MaxCarried { get; private set; }
 
     public void Init(VehicleController vehicle, CombatWorld combat)
     {
@@ -79,22 +105,35 @@ public partial class HookSystem : Node3D
             Visible = false,
         };
         AddChild(_lockMarker);
+        // Landepunkt des nächsten Wurfs: roter Ring, solange etwas am Dach hängt.
+        _landMarker = new MeshInstance3D
+        {
+            Mesh = new TorusMesh { InnerRadius = 1.6f, OuterRadius = 1.9f, Material = Greybox.Mat(new Color(1f, 0.3f, 0.2f), unshaded: true) },
+            Scale = new Vector3(1f, 0.3f, 1f),
+            Visible = false,
+        };
+        AddChild(_landMarker);
     }
 
     /// <summary>Ein Tick: Hakentaste, Zielpunkt des Schützen.</summary>
-    public void Tick(bool hookHeld, Vector3 aim, float dt)
+    /// <param name="padAim">Schütze zielt mit dem Stick: der gibt nur die Richtung, die Weite sucht die Zielhilfe.</param>
+    public void Tick(bool hookHeld, Vector3 aim, float dt, bool padAim = false)
     {
+        _padAim = padAim;
         var (kind, node, enemyIndex) = FindTarget(aim);
-        _lockMarker.Visible = !_held && _hook.State == HookState.Idle && kind != HookTargetKind.None;
+        bool grabbable = _hook.WouldGrab(kind) || kind == HookTargetKind.Anchor && _carried.Count == 0;
+        _lockMarker.Visible = !_held && _hook.State == HookState.Idle && kind != HookTargetKind.None && grabbable;
         if (_lockMarker.Visible) _lockMarker.GlobalPosition = TargetPosition(kind, node, enemyIndex) with { Y = 0.15f };
 
         bool wasHeld = _held;
         _held = hookHeld;
         if (hookHeld && !wasHeld) OnPress(kind, node, enemyIndex);
         if (!hookHeld && wasHeld) Execute(_hook.Release(), aim);
+        _bumperFromGrab = _hook.State == HookState.HoldingGrab;
         Execute(_hook.Update(dt), aim);
 
-        UpdateHeld(dt);
+        UpdateCarried(dt);
+        UpdateLandMarker(aim);
         UpdateSwing(dt);
         UpdateFlying(dt);
         UpdateBumper();
@@ -137,48 +176,67 @@ public partial class HookSystem : Node3D
         ? new Vector3(_combat.Enemies[enemy].Pos.X, 0.8f, _combat.Enemies[enemy].Pos.Y)
         : node?.GlobalPosition ?? Vector3.Zero;
 
+    private int FreeSlot()
+    {
+        for (int s = 0; s < HookController.MaxSlots; s++)
+        {
+            bool used = false;
+            foreach (var c in _carried) if (c.Slot == s) used = true;
+            if (!used) return s;
+        }
+        return 0;
+    }
+
     private void OnPress(HookTargetKind kind, Node3D? node, int enemyIndex)
     {
         if (_hook.State != HookState.Idle) return;
+        // Krabben und Boss sind zu schwer: der Haken dreht sie um (GDD 10.3), statt sie zu packen.
+        if (kind == HookTargetKind.Enemy && _hook.WouldGrab(kind)
+            && (_combat.Enemies[enemyIndex].Boss || _combat.Enemies[enemyIndex].Has(EnemyTraits.FrontArmor)))
+        {
+            if (_combat.FlipBoss(enemyIndex)) Message?.Invoke(Loc.T("BOSS_FLIPPED"));
+            return;
+        }
+        _hook.OldestIsThrowable = _carried.Count == 0 || _carried[0].Kind != ThrowableKind.Enemy;
         _hook.Press(kind);
-        if (_hook.State == HookState.Idle) return;
+        if (_hook.State != HookState.Pulling) 
+        {
+            if (_hook.State == HookState.Swinging && node != null)
+            {
+                _anchor = node;
+                _ropeLength = Mathf.Clamp((node.GlobalPosition - _vehicle.GlobalPosition).Length(), 4f, HookController.Range);
+            }
+            return;
+        }
+
+        Carried? c = null;
         switch (kind)
         {
-            case HookTargetKind.Throwable when node is BreakableProp barrel:
-                _heldPos = barrel.GlobalPosition + Vector3.Up * 0.65f;
-                barrel.TakeByHook();
-                _heldKind = HeldKind.Barrel;
-                _heldVisual = MakeBarrelVisual();
-                break;
-            case HookTargetKind.Enemy when _combat.Enemies[enemyIndex].Boss || _combat.Enemies[enemyIndex].Has(EnemyTraits.FrontArmor):
-                // Boss ist zu schwer: der Haken dreht die Krabbe auf den Rücken (GDD 10.3).
-                if (_combat.FlipBoss(enemyIndex)) Message?.Invoke(Loc.T("BOSS_FLIPPED"));
-                _hook.Cancel();
+            case HookTargetKind.Throwable when node is BreakableProp prop:
+                c = new Carried { Kind = prop.ThrowKind, Pos = prop.GlobalPosition + Vector3.Up * 0.65f, Visual = CopyVisual(prop) };
+                prop.TakeByHook();
                 break;
             case HookTargetKind.Enemy:
                 var e = _combat.Enemies.Take(enemyIndex);
-                _heldPos = new Vector3(e.Pos.X, 0.8f, e.Pos.Y);
-                _heldKind = HeldKind.Enemy;
-                _heldElite = e.Elite;
-                _heldType = e.Type;
-                _heldVisual = MakeEnemyVisual(e.Elite);
+                c = new Carried { Kind = ThrowableKind.Enemy, Elite = e.Elite, Type = e.Type, Pos = new Vector3(e.Pos.X, 0.8f, e.Pos.Y), Visual = MakeEnemyVisual(e.Elite) };
                 // Tank anzapfen (GDD 6/8.1): unter 15 % gibt ein gepackter Elite-Gegner +15 %.
                 if (e.Elite && _combat.Resources.IsLowFuel)
                 {
                     _combat.Resources.AddFuel(0.15f);
-                    Message?.Invoke("Tank angezapft! +15 %");
+                    Message?.Invoke(Loc.T("HOOK_FUEL_TAP"));
                 }
                 break;
-            case HookTargetKind.Anchor when node != null:
-                _anchor = node;
-                _ropeLength = Mathf.Clamp((node.GlobalPosition - _vehicle.GlobalPosition).Length(), 4f, HookController.Range);
-                break;
         }
-        if (_heldVisual != null)
+        if (c == null)
         {
-            AddChild(_heldVisual);
-            _heldVisual.GlobalPosition = _heldPos;
+            _hook.Cancel();
+            return;
         }
+        c.Slot = FreeSlot();
+        AddChild(c.Visual);
+        c.Visual.GlobalPosition = c.Pos;
+        _carried.Add(c);
+        MaxCarried = Math.Max(MaxCarried, _carried.Count);
     }
 
     private void Execute(HookAction action, Vector3 aim)
@@ -193,52 +251,102 @@ public partial class HookSystem : Node3D
                 dir = dir.Normalized();
                 int n = _combat.Drops.Vacuum(new CVec2(vp.X, vp.Z), new CVec2(dir.X, dir.Z), HookController.VacuumRange, 0.6f);
                 Vacuums++;
-                if (n > 0) Message?.Invoke($"Staubsauger: {n} XP");
+                if (n > 0) Message?.Invoke(Loc.F("HOOK_VACUUM", n));
                 break;
             }
+            case HookAction.Grabbed:
+                foreach (var c in _carried) c.Pulling = false;
+                break;
             case HookAction.Throw:
                 Throw(aim);
                 break;
             case HookAction.AttachBumper:
-                if (_heldVisual != null)
-                {
-                    _bumperVisual = _heldVisual;
-                    _heldVisual = null;
-                    _heldKind = HeldKind.None;
-                    Message?.Invoke("Stoßstangen-Bombe scharf!");
-                }
+            {
+                // Beim Packen gehalten: das gerade gepackte Stück; sonst das älteste Wurfobjekt.
+                int i = _bumperFromGrab ? _carried.FindLastIndex(c => c.Kind != ThrowableKind.Enemy) : _carried.FindIndex(c => c.Kind != ThrowableKind.Enemy);
+                if (i < 0) { _hook.BumperDetonated(); break; }
+                _bumperVisual?.QueueFree();
+                _bumperVisual = _carried[i].Visual;
+                _carried.RemoveAt(i);
+                Message?.Invoke(Loc.T("HOOK_BUMPER"));
                 break;
+            }
             case HookAction.EndSwing:
                 _anchor = null;
                 break;
         }
     }
 
+    /// <summary>Zielpunkt eines Wurfs: Maus genau dort, Gamepad mit Zielhilfe in Stick-Richtung.</summary>
+    private Vector3 ThrowAim(Vector3 aim)
+    {
+        if (!_padAim) return aim;
+        var vp = _vehicle.GlobalPosition;
+        var dir = new CVec2(aim.X - vp.X, aim.Z - vp.Z);
+        if (ThrowHint?.Invoke() is { } hint)
+        {
+            var toHint = new CVec2(hint.X - vp.X, hint.Z - vp.Z);
+            float len = toHint.Length();
+            if (len > 1f && len <= HookController.MaxThrowRange && dir.LengthSquared() > 1e-4f
+                && System.Numerics.Vector2.Dot(toHint / len, System.Numerics.Vector2.Normalize(dir)) > Mathf.Cos(Mathf.DegToRad(CombatWorld.PadThrowConeDeg)))
+                return hint;
+        }
+        var t = _combat.PadThrowTarget(new CVec2(vp.X, vp.Z), dir);
+        return new Vector3(t.X, aim.Y, t.Y);
+    }
+
+    /// <summary>Landepunkt des nächsten Wurfs (auf Wurfweite begrenzt).</summary>
+    private Vector3 Landing(Vector3 aim, Vector3 from)
+    {
+        aim = ThrowAim(aim);
+        var vp = _vehicle.GlobalPosition;
+        var lob = HookController.Lob(new CVec2(vp.X, vp.Z), new System.Numerics.Vector3(from.X, from.Y, from.Z), new CVec2(aim.X, aim.Z), Gravity);
+        return new Vector3(lob.Landing.X, 0.1f, lob.Landing.Y);
+    }
+
     private void Throw(Vector3 aim)
     {
-        if (_heldVisual == null) return;
-        Vector3 dir = (aim - _heldPos) with { Y = 0 };
-        if (dir.LengthSquared() < 0.01f) dir = -_vehicle.GlobalTransform.Basis.Z;
-        _flying?.QueueFree();
-        _flying = _heldVisual;
-        _flyingKind = _heldKind;
-        _flyingElite = _heldElite;
-        _flyingType = _heldType; // ein geschleuderter Böller-Zwerg explodiert am Ziel
-        _flyVel = dir.Normalized() * ThrowSpeed + Vector3.Up * 4f + (_vehicle.Velocity with { Y = 0 }) * 0.5f;
-        _flyTime = 0f;
-        _heldVisual = null;
-        _heldKind = HeldKind.None;
+        if (_carried.Count == 0) return;
+        var c = _carried[0];
+        _carried.RemoveAt(0);
+        aim = ThrowAim(aim);
+        var vp = _vehicle.GlobalPosition;
+        var lob = HookController.Lob(new CVec2(vp.X, vp.Z), new System.Numerics.Vector3(c.Pos.X, c.Pos.Y, c.Pos.Z), new CVec2(aim.X, aim.Z), Gravity);
+        var flat = new Vector2(lob.Velocity.X, lob.Velocity.Z);
+        _flying.Add(new Flying
+        {
+            Kind = c.Kind, Elite = c.Elite, Type = c.Type, Visual = c.Visual,
+            Vel = new Vector3(lob.Velocity.X, lob.Velocity.Y, lob.Velocity.Z),
+            FlightTime = lob.FlightTime,
+            Dir = flat.LengthSquared() > 0.01f ? flat.Normalized() : Vector2.Zero,
+        });
         Throws++;
     }
 
-    private void UpdateHeld(float dt)
+    private Vector3 SlotPosition(int slot)
     {
-        if (_heldVisual == null) return;
-        // Heranziehen, dann am Magneten über dem Fahrzeug halten.
-        Vector3 target = _vehicle.MagnetPosition;
-        float k = _hook.State == HookState.Pulling ? 12f : 25f;
-        _heldPos = _heldPos.Lerp(target, Mathf.Min(1f, k * dt));
-        _heldVisual.GlobalPosition = _heldPos;
+        var b = _vehicle.GlobalTransform.Basis;
+        var o = SlotOffsets[Math.Clamp(slot, 0, SlotOffsets.Length - 1)];
+        return _vehicle.MagnetPosition + b.X * o.X + Vector3.Up * o.Y + b.Z * o.Z;
+    }
+
+    private void UpdateCarried(float dt)
+    {
+        foreach (var c in _carried)
+        {
+            // Heranziehen, dann fest auf dem eigenen Platz am Dach.
+            Vector3 target = SlotPosition(c.Slot);
+            float k = c.Pulling ? 12f : 30f;
+            c.Pos = c.Pos.Lerp(target, Mathf.Min(1f, k * dt));
+            c.Visual.GlobalPosition = c.Pos;
+        }
+    }
+
+    private void UpdateLandMarker(Vector3 aim)
+    {
+        bool show = _carried.Count > 0 && _hook.State != HookState.Pulling && !_lockMarker.Visible;
+        _landMarker.Visible = show;
+        if (show) _landMarker.GlobalPosition = Landing(aim, _carried[0].Pos);
     }
 
     private void UpdateSwing(float dt)
@@ -253,34 +361,34 @@ public partial class HookSystem : Node3D
 
     private void UpdateFlying(float dt)
     {
-        if (_flying == null) return;
-        _flyTime += dt;
-        _flyVel += Vector3.Down * 20f * dt;
-        _flying.GlobalPosition += _flyVel * dt;
-        _flying.Rotation += new Vector3(8f, 3f, 0f) * dt;
-        Vector3 p = _flying.GlobalPosition;
-        bool hitEnemy = _combat.NearestEnemy(new CVec2(p.X, p.Z), 1.2f) >= 0 && p.Y < 2.5f;
-        bool hitThing = FlyingHit?.Invoke(p) ?? false;
-        if (!hitEnemy && !hitThing && p.Y > 0.4f && _flyTime < 2f) return;
+        for (int i = _flying.Count - 1; i >= 0; i--)
+        {
+            var f = _flying[i];
+            f.Time += dt;
+            f.Vel += Vector3.Down * Gravity * dt;
+            f.Visual.GlobalPosition += f.Vel * dt;
+            f.Visual.Rotation += new Vector3(6f, 2.5f, 0f) * dt;
+            Vector3 p = f.Visual.GlobalPosition;
+            bool hitEnemy = p.Y < 2.2f && _combat.NearestEnemy(new CVec2(p.X, p.Z), 1.2f) >= 0;
+            bool hitThing = FlyingHit?.Invoke(p) ?? false;
+            bool landed = f.Time >= f.FlightTime || p.Y <= 0.4f && f.Vel.Y < 0f;
+            if (!hitEnemy && !hitThing && !landed && f.Time < 3f) continue;
+            Land(f, p);
+            _flying.RemoveAt(i);
+        }
+    }
 
-        if (_flyingKind == HeldKind.Barrel)
-        {
-            float br = 4.5f * BlastScale;
-            _combat.Explode(new CVec2(p.X, p.Z), br, 40f, 16f);
-            Exploded?.Invoke(p, br);
-            BarrelLanded?.Invoke(p);
-        }
-        else
-        {
-            // Abrissbirne: der geschleuderte Gegner schadet seiner Umgebung und stirbt selbst.
-            float er = 2.8f * BlastScale;
-            _combat.Explode(new CVec2(p.X, p.Z), er, 25f, 12f, DamageSource.Hook);
-            _combat.OnEnemyDied(new EnemyDeath(new CVec2(p.X, p.Z), _flyingElite, DamageSource.Hook, Type: _flyingType));
-            Exploded?.Invoke(p, er);
-        }
+    private void Land(Flying f, Vector3 p)
+    {
+        var pos = new CVec2(p.X, p.Z);
+        float r = _combat.ThrowImpact(f.Kind, pos, new CVec2(f.Dir.X, f.Dir.Y), BlastScale);
+        if (f.Kind == ThrowableKind.Enemy)
+            _combat.OnEnemyDied(new EnemyDeath(pos, f.Elite, DamageSource.Hook, Type: f.Type)); // ein geworfener Böller-Zwerg explodiert am Ziel
         _combat.FlushDeaths();
-        _flying.QueueFree();
-        _flying = null;
+        Exploded?.Invoke(p, r);
+        if (f.Kind is ThrowableKind.Barrel or ThrowableKind.Propane) BarrelLanded?.Invoke(p);
+        if (f.Kind == ThrowableKind.Propane) PropaneLanded?.Invoke(p);
+        f.Visual.QueueFree();
     }
 
     private void UpdateBumper()
@@ -301,50 +409,79 @@ public partial class HookSystem : Node3D
         _bumperVisual = null;
     }
 
+    private Carried? Pulling()
+    {
+        foreach (var c in _carried) if (c.Pulling) return c;
+        return null;
+    }
+
     private void UpdateRope()
     {
         Vector3? end = _hook.State switch
         {
-            HookState.Swinging when _anchor != null => _anchor.GlobalPosition + Vector3.Up * 0.8f,
-            HookState.Pulling or HookState.Holding when _heldVisual != null => _heldPos,
+            HookState.Swinging when _anchor != null && IsInstanceValid(_anchor) => _anchor.GlobalPosition + Vector3.Up * 0.8f,
+            HookState.Pulling when Pulling() is { } c => c.Pos,
             _ => null,
         };
         _rope.Visible = end.HasValue;
         if (!end.HasValue) return;
-        Vector3 start = _vehicle.MagnetPosition;
-        Vector3 d = end.Value - start;
+        PlaceRope(_vehicle.MagnetPosition, end.Value);
+    }
+
+    private void PlaceRope(Vector3 start, Vector3 end)
+    {
+        Vector3 d = end - start;
         float len = d.Length();
         if (len < 0.1f) { _rope.Visible = false; return; }
         _rope.GlobalPosition = start + d / 2f;
-        _rope.LookAt(end.Value, Mathf.Abs(d.Normalized().Dot(Vector3.Up)) > 0.95f ? Vector3.Right : Vector3.Up);
+        _rope.LookAt(end, Mathf.Abs(d.Normalized().Dot(Vector3.Up)) > 0.95f ? Vector3.Right : Vector3.Up);
         _rope.Scale = new Vector3(1f, 1f, len);
     }
 
     // ---------- Netz: Anzeige für den Gast ----------
 
-    /// <summary>Was der Gast vom Greifhaken sehen soll (der Host rechnet ihn).</summary>
-    public readonly record struct View(byte Flags, Vector3 RopeEnd, Vector3 Held, Vector3 Flying, Vector3 Lock)
+    /// <summary>Was der Gast vom Greifhaken sehen soll (der Host rechnet ihn). Seit Protokoll 13 mehrere Stück am Dach und in der Luft.</summary>
+    public readonly struct View
     {
-        public const byte Rope = 1, HeldObj = 2, FlyingObj = 4, Bumper = 8, LockOn = 16;
+        public const byte Rope = 1, Bumper = 8, LockOn = 16, Land = 32;
+        public const int MaxHeld = HookController.MaxSlots, MaxFlying = 6;
+
+        public readonly byte Flags;
+        public readonly Vector3 RopeEnd, BumperPos, Lock, LandPos;
+        public readonly Vector3[] Held, InAir;
+
+        public View(byte flags, Vector3 rope, Vector3 bumper, Vector3 lockPos, Vector3 land, Vector3[] held, Vector3[] inAir)
+        {
+            Flags = flags; RopeEnd = rope; BumperPos = bumper; Lock = lockPos; LandPos = land; Held = held; InAir = inAir;
+        }
 
         public void Write(ZweiAmSteuer.Core.Net.ByteWriter w)
         {
             w.Byte(Flags);
             if ((Flags & Rope) != 0) WriteV(w, RopeEnd);
-            if ((Flags & (HeldObj | Bumper)) != 0) WriteV(w, Held);
-            if ((Flags & FlyingObj) != 0) WriteV(w, Flying);
+            if ((Flags & Bumper) != 0) WriteV(w, BumperPos);
             if ((Flags & LockOn) != 0) WriteV(w, Lock);
+            if ((Flags & Land) != 0) WriteV(w, LandPos);
+            int nh = Math.Min(Held?.Length ?? 0, MaxHeld), nf = Math.Min(InAir?.Length ?? 0, MaxFlying);
+            w.Byte((byte)(nh | nf << 4));
+            for (int i = 0; i < nh; i++) WriteV(w, Held![i]);
+            for (int i = 0; i < nf; i++) WriteV(w, InAir![i]);
         }
 
         public static View Read(ref ZweiAmSteuer.Core.Net.ByteReader r)
         {
             byte f = r.Byte();
-            Vector3 rope = default, held = default, fly = default, lockPos = default;
+            Vector3 rope = default, bumper = default, lockPos = default, land = default;
             if ((f & Rope) != 0) rope = ReadV(ref r);
-            if ((f & (HeldObj | Bumper)) != 0) held = ReadV(ref r);
-            if ((f & FlyingObj) != 0) fly = ReadV(ref r);
+            if ((f & Bumper) != 0) bumper = ReadV(ref r);
             if ((f & LockOn) != 0) lockPos = ReadV(ref r);
-            return new View(f, rope, held, fly, lockPos);
+            if ((f & Land) != 0) land = ReadV(ref r);
+            byte n = r.Byte();
+            var held = new Vector3[Math.Min(n & 15, MaxHeld)];
+            var air = new Vector3[Math.Min(n >> 4, MaxFlying)];
+            for (int i = 0; i < held.Length; i++) held[i] = ReadV(ref r);
+            for (int i = 0; i < air.Length; i++) air[i] = ReadV(ref r);
+            return new View(f, rope, bumper, lockPos, land, held, air);
         }
 
         private static void WriteV(ZweiAmSteuer.Core.Net.ByteWriter w, Vector3 v)
@@ -363,43 +500,48 @@ public partial class HookSystem : Node3D
     public View CaptureView()
     {
         byte f = 0;
-        Vector3 rope = default, held = default, fly = default, lockPos = default;
+        Vector3 rope = default, bumper = default, lockPos = default, land = default;
         if (_rope.Visible) { f |= View.Rope; rope = RopeEndPosition(); }
-        if (_heldVisual != null) { f |= View.HeldObj; held = _heldPos; }
-        else if (_bumperVisual != null) { f |= View.Bumper; held = _bumperVisual.GlobalPosition; }
-        if (_flying != null) { f |= View.FlyingObj; fly = _flying.GlobalPosition; }
+        if (_bumperVisual != null) { f |= View.Bumper; bumper = _bumperVisual.GlobalPosition; }
         if (_lockMarker.Visible) { f |= View.LockOn; lockPos = _lockMarker.GlobalPosition; }
-        return new View(f, rope, held, fly, lockPos);
+        if (_landMarker.Visible) { f |= View.Land; land = _landMarker.GlobalPosition; }
+        var held = new Vector3[Math.Min(_carried.Count, View.MaxHeld)];
+        for (int i = 0; i < held.Length; i++) held[i] = _carried[i].Pos;
+        var air = new Vector3[Math.Min(_flying.Count, View.MaxFlying)];
+        for (int i = 0; i < air.Length; i++) air[i] = _flying[i].Visual.GlobalPosition;
+        return new View(f, rope, bumper, lockPos, land, held, air);
     }
 
     private Vector3 RopeEndPosition() => _hook.State switch
     {
         HookState.Swinging when _anchor != null && IsInstanceValid(_anchor) => _anchor.GlobalPosition + Vector3.Up * 0.8f,
-        _ => _heldPos,
+        _ => Pulling()?.Pos ?? _vehicle.MagnetPosition,
     };
 
-    private MeshInstance3D? _ghostHeld, _ghostFlying;
+    private readonly System.Collections.Generic.List<MeshInstance3D> _ghosts = new();
 
-    /// <summary>Gast: Greifhaken nur anzeigen (Seil, gepacktes und fliegendes Objekt, Soft-Lock-Ring).</summary>
+    /// <summary>Gast: Greifhaken nur anzeigen (Seil, Ladung am Dach, Flugobjekte, Soft-Lock- und Landering).</summary>
     public void ShowView(in View v)
     {
-        _ghostHeld ??= MakeGhost();
-        _ghostFlying ??= MakeGhost();
-        _ghostHeld.Visible = (v.Flags & (View.HeldObj | View.Bumper)) != 0;
-        if (_ghostHeld.Visible) _ghostHeld.GlobalPosition = (v.Flags & View.Bumper) != 0 ? _vehicle.BumperPosition : v.Held;
-        _ghostFlying.Visible = (v.Flags & View.FlyingObj) != 0;
-        if (_ghostFlying.Visible) _ghostFlying.GlobalPosition = v.Flying;
+        int need = (v.Held?.Length ?? 0) + (v.InAir?.Length ?? 0) + 1;
+        while (_ghosts.Count < need) _ghosts.Add(MakeGhost());
+        int g = 0;
+        if (v.Held != null) foreach (var p in v.Held) Ghost(g++, p);
+        if (v.InAir != null) foreach (var p in v.InAir) Ghost(g++, p);
+        if ((v.Flags & View.Bumper) != 0) Ghost(g++, _vehicle.BumperPosition);
+        for (; g < _ghosts.Count; g++) _ghosts[g].Visible = false;
         _lockMarker.Visible = (v.Flags & View.LockOn) != 0;
         if (_lockMarker.Visible) _lockMarker.GlobalPosition = v.Lock;
+        _landMarker.Visible = (v.Flags & View.Land) != 0;
+        if (_landMarker.Visible) _landMarker.GlobalPosition = v.LandPos;
         _rope.Visible = (v.Flags & View.Rope) != 0;
-        if (!_rope.Visible) return;
-        Vector3 start = _vehicle.MagnetPosition;
-        Vector3 d = v.RopeEnd - start;
-        float len = d.Length();
-        if (len < 0.1f) { _rope.Visible = false; return; }
-        _rope.GlobalPosition = start + d / 2f;
-        _rope.LookAt(v.RopeEnd, Mathf.Abs(d.Normalized().Dot(Vector3.Up)) > 0.95f ? Vector3.Right : Vector3.Up);
-        _rope.Scale = new Vector3(1f, 1f, len);
+        if (_rope.Visible) PlaceRope(_vehicle.MagnetPosition, v.RopeEnd);
+    }
+
+    private void Ghost(int i, Vector3 p)
+    {
+        _ghosts[i].Visible = true;
+        _ghosts[i].GlobalPosition = p;
     }
 
     private MeshInstance3D MakeGhost()
@@ -413,12 +555,26 @@ public partial class HookSystem : Node3D
     /// <summary>Fass vom Rammen oder einer Druckwelle gezündet.</summary>
     public void OnBarrelExploded(Vector3 pos)
     {
-        _combat.Explode(new CVec2(pos.X, pos.Z), 4.5f, 40f, 16f);
+        _combat.Explode(new CVec2(pos.X, pos.Z), CombatWorld.BarrelBlastRadius, 40f, 16f);
         _combat.FlushDeaths();
-        Exploded?.Invoke(pos, 4.5f);
+        Exploded?.Invoke(pos, CombatWorld.BarrelBlastRadius);
     }
 
-    private static Node3D MakeBarrelVisual() => Greybox.Cylinder(0.5f, 1.3f, new Color(0.85f, 0.15f, 0.1f));
+    /// <summary>Aussehen des gepackten Props übernehmen (Fass, Kühlbox, Wasserball …), Mitte auf Höhe null.</summary>
+    private static Node3D CopyVisual(BreakableProp prop)
+    {
+        var root = new Node3D();
+        float mid = prop.Size.Y / 2f;
+        foreach (var child in prop.GetChildren())
+        {
+            if (child is not MeshInstance3D { Visible: true } m) continue;
+            var copy = (MeshInstance3D)m.Duplicate();
+            copy.Position = m.Position - new Vector3(0, mid, 0);
+            root.AddChild(copy);
+        }
+        if (root.GetChildCount() == 0) root.AddChild(Greybox.Cylinder(0.5f, 1.3f, new Color(0.85f, 0.15f, 0.1f)));
+        return root;
+    }
 
     private static Node3D MakeEnemyVisual(bool elite)
     {
