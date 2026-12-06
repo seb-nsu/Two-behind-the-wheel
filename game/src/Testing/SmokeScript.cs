@@ -54,7 +54,8 @@ internal sealed class SmokeScript : RunScript
         else if (t < 400) p1.Primary = 1f;
         else if (t == 420) Main.Vehicle.Teleport(new Vector3(0f, 0.1f, -150f), 0f, 18f);
         if (t >= 400) p2.Primary = 1f; // Spieler 2 fährt jetzt
-        if (t is >= 120 and < 130) p2.Secondary = 1f; // Schütze packt ein Fass (Soft-Lock) und schleudert es
+        if (t is >= 120 and < 130) p2.Secondary = 1f; // Schütze packt ein Fass (Soft-Lock) aufs Dach …
+        if (t is >= 150 and < 156) p2.Secondary = 1f; // … und wirft es mit dem nächsten Druck
         if (t == 465) { p1.Buttons |= InputButtons.Drift; p2.Buttons |= InputButtons.Drift; } // beide wählen Karte 1
         if (t == 490) p1.Buttons |= InputButtons.Horn;
         if (t == 492) p2.Buttons |= InputButtons.Horn; // Doppel-Hupe zündet die Sonderkarte

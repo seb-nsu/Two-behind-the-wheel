@@ -31,7 +31,10 @@ Die Ramm-Puppen aus Woche 1 sind ersetzt: Blaue Kapseln sind der Gartenzwerg-Mob
 Gold-XP und einen Kanister). Rote Zylinder sind explosive Fässer. Seit Woche 3 öffnet jedes Level-up die Kartenwahl.
 
 **Greifhaken (Schütze, LT bzw. rechte Maustaste):** Der gelbe Ring zeigt das Ziel, das der Haken gerade erfasst (Soft-Lock 5 m um den Zielpunkt, Reichweite 18 m).
-- Fass oder Gegner: kurz drücken = heranziehen und in Zielrichtung schleudern. Gedrückt halten (0,6 s) = Fass klebt als Stoßstangen-Bombe vorne und explodiert beim nächsten Ramm-Treffer.
+- Fass oder Gegner: drücken = heranziehen, das Stück bleibt auf einem eigenen Platz am Dach (bis zu drei Stück, links, rechts, oben). Seit 06.12.2026 wirft das Loslassen nicht mehr sofort, man hat beliebig Zeit zum Zielen.
+- Werfen: mit Ladung erneut drücken und loslassen. Das älteste Stück fliegt im Bogen genau auf den Zielpunkt (roter Landering, 4–32 m, 10 m ≈ 0,65 s Flugzeit). Mit dem Gamepad gibt der Stick nur die Richtung vor: Die Zielhilfe sucht in einem 25°-Kegel die dichteste Gegnergruppe, sonst landet der Wurf 18 m weit (im Hof der Schalter).
+- Stoßstangen-Bombe: beim Packen durchgehend gedrückt halten (1,5 s) oder mit Ladung lange halten (0,7 s). Das Fass klebt vorne und explodiert beim nächsten Ramm-Treffer.
+- Wurfteile am Strand (06.12.2026): rotes Fass (Explosion), Sonnencreme (Rutschspur in Wurfrichtung), blaue Kühlbox (friert 3 s ein, Rammen zersplittert), Wasserball (großer Rückstoß, 1,2 s betäubt). Am Campingplatz zündet eine geworfene Gasflasche die Flaschen in der Nähe.
 - Gelber Poller oder grauer Fels: gedrückt halten = Anker-Schwung (bis 1,6 s), dabei lenkt der Fahrer ein.
 - Ohne Ziel kurz antippen = XP-Staubsauger im 12-m-Kegel.
 - Unter 15 % Tank gibt ein gepackter Elite-Gegner +15 % Treibstoff.
@@ -86,7 +89,7 @@ Der Kondensator hängt im Prototyp an der Streuselkanone (1 % Tank pro Salve), w
 
 **Lauf und Lieferstopp.** Der Timer oben zählt 15 Minuten herunter, aufgeteilt in drei Etappen zu 4 Minuten plus Final-Sprint.
 75 s vor Etappenende öffnet ein Lieferstopp 60–110 m entfernt; ein Pfeil am Bildrand zeigt hin. Beim Einfahren tauscht ihr sofort
-die Rollen mit Dachsprung (ohne Abklingzeit). 20 s in der Zone bleiben = geliefert: voller Tank, +25 % Reparatur und eine Gratis-Kartenwahl.
+die Rollen mit Dachsprung (ohne Abklingzeit). 15 s in der Zone bleiben (bis 06.12.2026: 20 s) = geliefert: voller Tank, +25 % Reparatur und eine Gratis-Kartenwahl.
 Verpasst ihr den Stopp, kommt der Ordnungsamt-Inspektor (große orange Kapsel, 900 HP). `F7` spult eine Minute vor.
 
 **Texte** stehen in `game/locale/texte.csv` (Spalten Schlüssel, Deutsch, Englisch). `F8` schaltet die Sprache um.
@@ -194,6 +197,10 @@ Die Arena ist jetzt in Zonen gebaut statt zufällig gestreut (`game/src/World/Ar
 - **Riesen-Sandburgen** (mittel) sind Trinkgeld-Truhen: +5 Trinkgeld, ein goldener und vier grüne Eiswürfel.
 - Das Tempo von außen darf jetzt auch über 100 % gehen (bis 150 %), Turbo bleibt davon unberührt.
 
+**Überarbeitung 06.12.2026 (Sebastians Testlauf: „nur bedingt als Strand erkennbar“).** Aufbau jetzt in `game/src/World/ArenaBuilder.Beach.cs`, von West nach Ost: Häuserzeile (Hotel, Eisdiele, Kiosk, Surfshop) · Promenade mit Palmen, Buden, Bänken, Laternen · Dünen mit Strandhafer · vier Bohlenwege bis ans Wasser mit Duschen · Strandkörbe und Windschutz im Westteil · Schirme mit Liegen und Handtüchern, Beachflags, Sonnensegel, Kioske, Sandspielzeug · Volleyballfeld und Strandbar im Norden · vier Schwimmmeister-Türme und die große Rettungsstation an der Wasserkante (schwer, Greifhaken-Anker) · Boote, Surfbretter · nasser Sand, Brandung (bewegt), flaches und tiefes Wasser, Bojenkette, Seebrücke. Rasterlinien sind durch Sandflecken ersetzt. Bilder aller Orte: `godot --path game -- --bilder=<ordner>` (braucht ein Fenster, in der Cloud mit `xvfb-run` und `--rendering-driver opengl3`).
+
+**Minikarte (06.12.2026)** unten rechts: ganze Arena mit Zonen, der Wagen als Pfeil, Gegner rot (Sondergegner größer, Boss und Inspektor als Ring), wartende Kunden in ihrer Eissorte, die offene Lieferzone grün. Im Hof ausgeblendet (`game/src/UI/MiniMap.cs`).
+
 ### Biom 2 Campingplatz als Greybox (C-38, 05.12.2026)
 
 - **Wählbar** im Hauptmenü („Biom: Strandpromenade / Campingplatz“; der Run baut dann die andere Arena, das Menü bleibt offen) oder mit `--biom=camping`. Online übernimmt der Gast das Biom des Hosts (Welcome trägt es, Protokoll Version 12).
@@ -282,6 +289,11 @@ im Vergleich zum Schießen, und Karten kamen zu schnell. Geändert:
 - Softeis 7 → 10 Schaden (zwei Treffer pro Kleingegner).
 - XP pro Level 10 + 8 × (L − 1) → 15 + 12 × (L − 1) + (L − 1)²: 15, 28, 43, 60, 79 … Gold-XP 25 → 12.
 - Gerammte Gegner, die sterben, fliegen im Bogen weg und drehen sich (nur Optik, `CombatRenderer`).
+
+**06.12.2026, Testlauf mit den neuen Gegnern (Sebastian):** Umgebung zu wenig strandig, Wurf zu kurz und zu schnell (beim Tor kaum ein Fass auf den Schalter), Fass blieb zu schnell an der Stoßstange, Karten zu spät, Minikarte gewünscht. Geändert:
+- Greifhaken neu (siehe oben): Packen und Werfen getrennt, bis zu drei Stück am Dach, Wurf landet auf dem Zielpunkt, Kleben erst nach 1,5 s Halten. Neue Wurfteile Kühlbox und Wasserball, Sonnencreme ist werfbar.
+- Strand neu aufgebaut, Minikarte.
+- Balancing (Bot-Simulation, `tools/Simulation/out/bericht.md`): XP pro Level 10 + 8 × (L − 1) + 0,75 × (L − 1)²: 10, 18, 27, 37, 48 … (vorher 15, 28, 43, 60, 79). Gegner-Ziel 20 + 0,6 pro Sekunde, höchstens 240 (vorher 25 + 1,2/s bis 300; der Stresstest bleibt bei 300). Gerammte Gegner, die überleben, geben nur noch halben Kontaktschaden zurück. Kontaktschaden Zwerg 3 → 2,5, Elite 10 → 8, Strandkrabbe 5 → 4, Möwe 4 → 3, Boss-Krabbe 15 → 10. Böller-Zwerge ab 2:30 statt 2:00, Schaden am Wagen 6 → 4. Lieferstopp 15 statt 20 s halten. Ergebnis der Bots (ohne Greifhaken, Dachsprung, Rampen): Duo 7,2 statt 4,2 min, Solo mit automatischer Sorte 6,2 statt 3,5 min. Die Bots starben vorher vor allem an Böller-Zwergen, Rammen gegen Elite und Krabben und am Lieferstopp, später an der Boss-Krabbe.
 
 ## Automatischer Test
 

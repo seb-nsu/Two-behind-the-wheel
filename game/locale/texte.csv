@@ -191,7 +191,7 @@ HOF_SIGN_DRIFT,"DRIFTEN!\nA/LB · Leertaste","DRIFT!\nA/LB · Space"
 HOF_SIGN_SWITCH,"FASS DRAUF!\nRB · rechte Maustaste","BARREL ON IT!\nRB · right mouse"
 HOF_SIGN_HORN,"ZUSAMMEN HUPEN!\nX · H","HONK TOGETHER!\nX · H"
 HOF_HINT_DRIFT,"Hof 1/3: Mit Drift (Leertaste · A/LB) durch die Pappkarton-Wand fahren","Yard 1/3: Drift (Space · A/LB) through the cardboard wall"
-HOF_HINT_SWITCH,"Hof 2/3: Auf ein Fass zielen, rechte Maustaste (RB) kurz drücken, dann auf den roten Schalter am Tor zielen","Yard 2/3: Aim at a barrel, tap right mouse (RB), then aim at the red switch by the gate"
+HOF_HINT_SWITCH,"Hof 2/3: Auf ein Fass zielen, rechte Maustaste (RB) drücken: es kommt aufs Dach. Dann auf den roten Schalter zielen und nochmal drücken","Yard 2/3: Aim at a barrel, press right mouse (RB): it goes onto the roof. Then aim at the red switch and press again"
 HOF_HINT_HORN,"Hof 3/3: Hupen (H · X), zu zweit gleichzeitig","Yard 3/3: Honk (H · X), together when playing as two"
 HOF_HINT_GO,"Tor offen: durchfahren!","Gate open: drive through!"
 HOF_HINT_SKIP,Enter: Hof überspringen,Enter: skip the yard
@@ -249,3 +249,6 @@ ENEMY_LIFEGUARD,Rettungsschwimmer,Lifeguard
 ENEMY_LIFEGUARD_HINT,"Rettungsschwimmer! Wenn er zittert, kommt der Sprint. Ausweichen, dann ist er benommen.","Lifeguard! When he shakes, he's about to sprint. Dodge and he's dazed."
 ENEMY_MOLE,Maulwurf,Mole
 ENEMY_MOLE_HINT,"Maulwurf! Der Erdhügel kommt unter den Wagen. Weiterfahren, oben trifft ihn der Schütze.","Mole! The dirt mound tunnels under the truck. Keep moving, the gunner hits it once it's up."
+HOOK_VACUUM,Staubsauger: {0} XP,Vacuum: {0} XP
+HOOK_BUMPER,Stoßstangen-Bombe scharf!,Bumper bomb armed!
+HOOK_FUEL_TAP,Tank angezapft! +15 %,Tank tapped! +15%

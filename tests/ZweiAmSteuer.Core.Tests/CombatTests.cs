@@ -222,27 +222,91 @@ public class CombatTests
         Assert.Equal(HookAction.Vacuum, h.Release());
     }
 
-    [Fact]
-    public void Greifhaken_schnell_loslassen_schleudert()
+    private static HookAction Grab(HookController h, HookTargetKind kind = HookTargetKind.Throwable)
     {
-        var h = new HookController();
-        h.Press(HookTargetKind.Throwable);
+        h.Press(kind);
         Assert.Equal(HookState.Pulling, h.State);
-        Assert.Equal(HookAction.None, h.Release()); // noch im Ziehen
         HookAction a = HookAction.None;
-        for (int i = 0; i < 20 && a == HookAction.None; i++) a = h.Update(Dt);
-        Assert.Equal(HookAction.Throw, a);
+        for (int i = 0; i < 60 && a == HookAction.None; i++) a = h.Update(Dt);
+        h.Release(); // Taste nach dem Packen loslassen: das Stück bleibt am Dach
+        return a;
     }
 
     [Fact]
-    public void Greifhaken_halten_macht_Stossstangen_Bombe()
+    public void Greifhaken_packt_aufs_Dach_und_wirft_erst_beim_naechsten_Druck()
     {
         var h = new HookController();
         h.Press(HookTargetKind.Throwable);
+        Assert.Equal(HookAction.None, h.Release()); // Loslassen beim Ziehen wirft nicht mehr
+        HookAction a = HookAction.None;
+        for (int i = 0; i < 60 && a == HookAction.None; i++) a = h.Update(Dt);
+        Assert.Equal(HookAction.Grabbed, a);
+        Assert.Equal(1, h.Carried);
+        h.Press(HookTargetKind.None);
+        Assert.Equal(HookState.Charging, h.State);
+        h.Update(0.1f);
+        Assert.Equal(HookAction.Throw, h.Release());
+        Assert.Equal(0, h.Carried);
+    }
+
+    [Fact]
+    public void Greifhaken_beim_Packen_kurz_halten_laesst_das_Fass_am_Dach()
+    {
+        // Sebastian 06.12.2026: Kleben bleibt, aber mit mehr Zeit. Bis kurz vor 1,5 s halten klebt noch nichts.
+        var h = new HookController();
+        h.Press(HookTargetKind.Throwable);
+        float held = 0f;
+        HookAction a = HookAction.None;
+        while (held < HookController.GrabToBumperTime - 0.1f) { var x = h.Update(Dt); if (x != HookAction.None) a = x; held += Dt; }
+        Assert.Equal(HookAction.Grabbed, a);
+        Assert.False(h.HasBumperBomb);
+        Assert.Equal(HookAction.None, h.Release());
+        Assert.Equal(1, h.Carried);
+        for (int i = 0; i < 300; i++) Assert.Equal(HookAction.None, h.Update(Dt)); // bleibt am Dach, beliebig lange
+    }
+
+    [Fact]
+    public void Greifhaken_beim_Packen_lange_halten_klebt_an_die_Stossstange()
+    {
+        var h = new HookController();
+        h.Press(HookTargetKind.Throwable);
+        HookAction a = HookAction.None;
+        for (int i = 0; i < 200 && a != HookAction.AttachBumper; i++) a = h.Update(Dt);
+        Assert.Equal(HookAction.AttachBumper, a);
+        Assert.True(h.HasBumperBomb);
+        Assert.Equal(0, h.Carried);
+    }
+
+    [Fact]
+    public void Greifhaken_traegt_bis_zu_drei_Stueck()
+    {
+        var h = new HookController();
+        for (int k = 0; k < HookController.MaxSlots; k++)
+        {
+            Assert.True(h.WouldGrab(HookTargetKind.Throwable));
+            Assert.Equal(HookAction.Grabbed, Grab(h, k == 1 ? HookTargetKind.Enemy : HookTargetKind.Throwable));
+            h.Release();
+        }
+        Assert.Equal(3, h.Carried);
+        Assert.False(h.WouldGrab(HookTargetKind.Throwable));
+        // Voll: ein Druck auf ein weiteres Fass wirft.
+        h.Press(HookTargetKind.Throwable);
+        Assert.Equal(HookState.Charging, h.State);
+        Assert.Equal(HookAction.Throw, h.Release());
+        Assert.Equal(2, h.Carried);
+    }
+
+    [Fact]
+    public void Greifhaken_lange_halten_mit_Ladung_macht_Stossstangen_Bombe()
+    {
+        var h = new HookController();
+        Grab(h);
+        h.Press(HookTargetKind.None);
         HookAction a = HookAction.None;
         for (int i = 0; i < 120 && a != HookAction.AttachBumper; i++) a = h.Update(Dt);
         Assert.Equal(HookAction.AttachBumper, a);
         Assert.True(h.HasBumperBomb);
+        Assert.Equal(0, h.Carried);
         Assert.Equal(HookAction.None, h.Release());
         h.BumperDetonated();
         Assert.False(h.HasBumperBomb);
@@ -252,10 +316,77 @@ public class CombatTests
     public void Gegner_halten_wird_keine_Stossstangen_Bombe()
     {
         var h = new HookController();
-        h.Press(HookTargetKind.Enemy);
+        Grab(h, HookTargetKind.Enemy);
+        h.OldestIsThrowable = false;
+        h.Press(HookTargetKind.None);
         for (int i = 0; i < 120; i++) h.Update(Dt);
-        Assert.Equal(HookState.Holding, h.State);
+        Assert.Equal(HookState.Charging, h.State);
         Assert.Equal(HookAction.Throw, h.Release());
+    }
+
+    [Fact]
+    public void Wurf_landet_genau_auf_dem_Zielpunkt()
+    {
+        var car = new Vector2(10f, 5f);
+        var start = new System.Numerics.Vector3(10f, 3f, 5f);
+        var aim = new Vector2(10f, -15f); // 20 m vor dem Wagen
+        var (landing, vel, t) = HookController.Lob(car, start, aim, 20f);
+        Assert.Equal(aim.X, landing.X, 3);
+        Assert.Equal(aim.Y, landing.Y, 3);
+        Assert.InRange(t, 0.7f, 0.9f); // sichtbarer Bogen statt Strich
+        // Nachrechnen: nach t ist der Wurf auf Landehöhe und am Ziel.
+        float x = start.X + vel.X * t, z = start.Z + vel.Z * t, y = start.Y + vel.Y * t - 10f * t * t;
+        Assert.Equal(aim.X, x, 2);
+        Assert.Equal(aim.Y, z, 2);
+        Assert.Equal(0.4f, y, 2);
+    }
+
+    [Fact]
+    public void Wurf_ist_auf_Wurfweite_begrenzt()
+    {
+        var (far, _, _) = HookController.Lob(Vector2.Zero, new System.Numerics.Vector3(0f, 3f, 0f), new Vector2(0f, -200f), 20f);
+        Assert.Equal(HookController.MaxThrowRange, far.Length(), 2);
+        var (near, _, _) = HookController.Lob(Vector2.Zero, new System.Numerics.Vector3(0f, 3f, 0f), new Vector2(1f, 0f), 20f);
+        Assert.Equal(HookController.MinThrowRange, near.Length(), 2);
+    }
+
+    [Fact]
+    public void Kuehlbox_friert_ein_und_Wasserball_betaeubt()
+    {
+        var w = new CombatWorld(3) { SpawningEnabled = false };
+        w.Enemies.Spawn(new Vector2(1f, 0f), EnemyArchetype.Gnome);
+        w.Enemies.Spawn(new Vector2(20f, 0f), EnemyArchetype.Gnome);
+        w.Enemies.RebuildGrid();
+        w.ThrowImpact(ThrowableKind.Cooler, Vector2.Zero, Vector2.UnitX);
+        Assert.True(w.Enemies[0].FrozenTimer > 0f);
+        Assert.Equal(0f, w.Enemies[1].FrozenTimer);
+        w.Enemies.Spawn(new Vector2(19f, 1f), EnemyArchetype.Elite);
+        w.Enemies.RebuildGrid();
+        w.ThrowImpact(ThrowableKind.BeachBall, new Vector2(20f, 0f), Vector2.UnitX);
+        Assert.True(w.Enemies[2].StunTimer > 0f);
+    }
+
+    [Fact]
+    public void Pad_Wurf_sucht_die_dichteste_Gruppe_in_Stickrichtung()
+    {
+        var w = new CombatWorld(3) { SpawningEnabled = false };
+        w.Enemies.Spawn(new Vector2(0f, -10f), EnemyArchetype.Gnome); // einzeln, nah
+        for (int k = 0; k < 5; k++) w.Enemies.Spawn(new Vector2(k * 0.8f, -25f), EnemyArchetype.Gnome); // Gruppe, weit
+        for (int k = 0; k < 8; k++) w.Enemies.Spawn(new Vector2(25f + k * 0.5f, 0f), EnemyArchetype.Gnome); // größer, aber seitlich
+        w.Enemies.RebuildGrid();
+        var t = w.PadThrowTarget(Vector2.Zero, new Vector2(0f, -1f));
+        Assert.InRange(t.Y, -26f, -24f);
+        // Ohne Gegner in Richtung: feste Weite.
+        var empty = w.PadThrowTarget(Vector2.Zero, new Vector2(-1f, 0f));
+        Assert.Equal(-CombatWorld.PadThrowDefault, empty.X, 3);
+    }
+
+    [Fact]
+    public void Sonnencreme_Wurf_hinterlaesst_Rutschspur()
+    {
+        var w = new CombatWorld(3) { SpawningEnabled = false };
+        w.ThrowImpact(ThrowableKind.Sunscreen, new Vector2(5f, 5f), Vector2.UnitY);
+        Assert.True(w.Hazards.Contains(new Vector2(5f, 5f), HazardKind.Sunscreen));
     }
 
     [Fact]

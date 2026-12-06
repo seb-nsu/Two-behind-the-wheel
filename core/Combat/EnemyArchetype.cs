@@ -116,17 +116,17 @@ public static class EnemyArchetypes
 {
     public static readonly EnemyArchetypeDef[] All =
     {
-        new(EnemyArchetype.Gnome, "ENEMY_GNOME", Hp: 20f, Radius: 0.45f, Speed: 3.6f, ContactDamage: 3f, Tough: false, EnemyMovement.Chase, EnemyImmunity.None, EnemyTraits.Cap),
-        new(EnemyArchetype.Elite, "ENEMY_ELITE", Hp: 120f, Radius: 0.8f, Speed: 2.6f, ContactDamage: 10f, Tough: true, EnemyMovement.Chase, EnemyImmunity.Shatter, EnemyTraits.Cap),
+        new(EnemyArchetype.Gnome, "ENEMY_GNOME", Hp: 20f, Radius: 0.45f, Speed: 3.6f, ContactDamage: 2.5f, Tough: false, EnemyMovement.Chase, EnemyImmunity.None, EnemyTraits.Cap),
+        new(EnemyArchetype.Elite, "ENEMY_ELITE", Hp: 120f, Radius: 0.8f, Speed: 2.6f, ContactDamage: 8f, Tough: true, EnemyMovement.Chase, EnemyImmunity.Shatter, EnemyTraits.Cap),
         new(EnemyArchetype.Inspector, "ENEMY_INSPECTOR", Hp: 900f, Radius: 1.3f, Speed: 3.2f, ContactDamage: 18f, Tough: true, EnemyMovement.Chase,
             EnemyImmunity.Freeze | EnemyImmunity.Stun | EnemyImmunity.Convert | EnemyImmunity.Shatter),
-        new(EnemyArchetype.CrabBoss, "ENEMY_CRAB_BOSS", Hp: 3000f, Radius: 2.6f, Speed: 3.4f, ContactDamage: 15f, Tough: true, EnemyMovement.SlowTurn,
+        new(EnemyArchetype.CrabBoss, "ENEMY_CRAB_BOSS", Hp: 3000f, Radius: 2.6f, Speed: 3.4f, ContactDamage: 10f, Tough: true, EnemyMovement.SlowTurn,
             EnemyImmunity.Knockback | EnemyImmunity.Freeze | EnemyImmunity.Slow | EnemyImmunity.Shatter),
         // C-08 (05.12.2026): Gegner-Vielfalt nach dem Muster „jeder Typ hat eine Antwort“ (Plants vs. Zombies)
         // und „jeder Typ ist an Form und Bewegung sofort erkennbar“ (Serious Sam). Übersicht in GDD 10.1.
-        new(EnemyArchetype.Gull, "ENEMY_GULL", Hp: 14f, Radius: 0.4f, Speed: 7f, ContactDamage: 4f, Tough: false, EnemyMovement.Swoop,
+        new(EnemyArchetype.Gull, "ENEMY_GULL", Hp: 14f, Radius: 0.4f, Speed: 7f, ContactDamage: 3f, Tough: false, EnemyMovement.Swoop,
             EnemyImmunity.Slow, EnemyTraits.Flying),
-        new(EnemyArchetype.Crab, "ENEMY_CRAB", Hp: 60f, Radius: 0.75f, Speed: 2.6f, ContactDamage: 5f, Tough: false, EnemyMovement.SlowTurn,
+        new(EnemyArchetype.Crab, "ENEMY_CRAB", Hp: 60f, Radius: 0.75f, Speed: 2.6f, ContactDamage: 4f, Tough: false, EnemyMovement.SlowTurn,
             EnemyImmunity.Knockback, EnemyTraits.FrontArmor),
         new(EnemyArchetype.Spitter, "ENEMY_SPITTER", Hp: 30f, Radius: 0.5f, Speed: 3.2f, ContactDamage: 3f, Tough: false, EnemyMovement.Ranged,
             EnemyImmunity.None),

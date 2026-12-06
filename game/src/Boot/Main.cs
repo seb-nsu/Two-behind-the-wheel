@@ -73,6 +73,7 @@ public partial class Main : Node3D
     private CardDraftView _draftView = null!;
     private DeliveryZoneView _zoneView = null!;
     private HudPresenter _hudPresenter = null!;
+    private MiniMap _miniMap = null!;
     private Sfx _sfx = null!;
     private SessionParts _parts = null!;
     private DriveTuning _baseTuning = null!;
@@ -147,6 +148,7 @@ public partial class Main : Node3D
         AddChild(_hookSystem);
         _hookSystem.Exploded += OnExplosion;
         _hookSystem.Message += m => _hud.Flash(m, 1.0);
+        _hookSystem.PropaneLanded += p => GetTree().CreateTimer(PropaneChainDelay).Timeout += () => IgniteAround(p, PropaneChainRadius);
         BreakableProp.Exploded += OnBarrelExploded;
         BreakableProp.Broke += OnBeachPropBroke;
         BreakableProp.Removed += OnPropRemoved;
@@ -168,6 +170,10 @@ public partial class Main : Node3D
             Hud = _hud, Vehicle = _vehicle, Combat = _combat, Director = _director, Special = _special, Pool = _pool,
             Draft = _draft, Rig = _rig, DraftView = _draftView, ZoneView = _zoneView,
         };
+        // Minikarte unten rechts (06.12.2026).
+        _miniMap = new MiniMap { Name = "Minikarte", Position = new Vector2(960f - MiniMap.MapSize - 10f, 540f - MiniMap.MapSize - 10f) };
+        _miniMap.Init(_combat, _director, () => (_vehicle.GlobalPosition, _vehicle.Model.Heading), NetSession.Biome);
+        _hud.AddChild(_miniMap);
         _sfx = new Sfx { Name = "Sfx" };
         AddChild(_sfx);
         if (_mode != SessionMode.Guest) HookRunEvents();
@@ -255,6 +261,8 @@ public partial class Main : Node3D
         // Ein Fass, das am Schalter vorbeifliegt, prallt dort ab und zündet (Mauern bremsen Flugobjekte sonst nicht).
         _hookSystem.FlyingHit = p => hof.Active && !hof.SwitchHit && p.Y < 4f
             && new Vector2(p.X - Courtyard.SwitchPos.X, p.Z - Courtyard.SwitchPos.Y).Length() < 2.5f;
+        // Gamepad-Wurf: zeigt der Stick ungefähr zum Schalter, landet das Fass dort.
+        _hookSystem.ThrowHint = () => hof.Active && !hof.SwitchHit ? new Vector3(Courtyard.SwitchPos.X, 1f, Courtyard.SwitchPos.Y) : null;
         // Mit dem Fass an der Stoßstange auf den Schalter fahren zählt auch (Sebastian, 05.12.2026).
         _hookSystem.BumperHit = p => hof.Active && !hof.SwitchHit
             && new Vector2(p.X - Courtyard.SwitchPos.X, p.Z - Courtyard.SwitchPos.Y).Length() < Courtyard.SwitchRadius;
@@ -639,7 +647,7 @@ public partial class Main : Node3D
             _vehicle.Bump(_combat.RamHitsThisTick);
         }
         else _combat.PracticeTick(snap, gunner.AimWorldXZ, gunner.Fire && !_draft.Active, dt);
-        _hookSystem.Tick(gunner.Hook && !_draft.Active, aim, dt);
+        _hookSystem.Tick(gunner.Hook && !_draft.Active, aim, dt, padAim: !gunnerPacket.Has(InputButtons.KeyboardMouse) && _script == null);
         _special.Tick(dt, _combat.Stats, _combat, snap.Pos);
         DrainBlasts();
         _director.Tick(dt, snap.Pos, _runRng, _combat.ArenaHalfExtent);
