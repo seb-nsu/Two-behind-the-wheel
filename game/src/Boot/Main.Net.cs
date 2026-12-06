@@ -272,6 +272,13 @@ public partial class Main
         _eventCount++;
     }
 
+    private void QueueIceBallEvent(System.Numerics.Vector2 target)
+    {
+        _events.Byte((byte)NetEvent.IceBallLaunch);
+        _events.Pos(target);
+        _eventCount++;
+    }
+
     // ---------- Gast ----------
 
     private void InitGuest()
@@ -466,6 +473,9 @@ public partial class Main
                     break;
                 case NetEvent.DepotRefill:
                     GuestDepotRefill(r.Byte());
+                    break;
+                case NetEvent.IceBallLaunch:
+                    SpawnIceBallFlight(r.Pos());
                     break;
                 default:
                     return;

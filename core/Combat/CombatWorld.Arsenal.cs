@@ -6,7 +6,7 @@ using ZweiAmSteuer.Core.Stats;
 namespace ZweiAmSteuer.Core.Combat;
 
 /// <summary>Was die Optik zeigen soll: eine Explosion, eine Schockwelle, ein Zersplittern.</summary>
-public enum BlastKind : byte { Explosion, GreaseFire, Mortar, Speaker, Shatter }
+public enum BlastKind : byte { Explosion, GreaseFire, Mortar, Speaker, Shatter, IceBall }
 
 public readonly record struct BlastEvent(Vector2 Pos, float Radius, BlastKind Kind);
 
@@ -60,6 +60,9 @@ public sealed partial class CombatWorld
         // Sahne-Mörser: lädt, schießt auf Tastendruck (Kante) an die Zielstelle, landet nach kurzer Flugzeit.
         bool edge = _specialPressed && !_specialWasDown;
         _specialWasDown = _specialPressed;
+        // Eingebaute Sonderwaffe zuerst; ist sie nicht geladen, schießt derselbe Druck den Sahne-Mörser.
+        if (edge && TryFireIceBall(v, aim)) edge = false;
+        TickIceBalls(dt);
         if (MortarMounted)
         {
             MortarCharge = MathF.Min(1f, MortarCharge + dt / MortarChargeSeconds * Stats[StatId.MortarChargeRate]);
@@ -183,9 +186,10 @@ public sealed partial class CombatWorld
 
     private void OnRamKill()
     {
-        if (Stats[StatId.RamReload] < 0.5f || !MortarMounted) return;
+        if (Stats[StatId.RamReload] < 0.5f) return;
         if (++_ramKillsSinceReload < RamReloadKills) return;
         _ramKillsSinceReload = 0;
-        MortarCharge = 1f;
+        if (MortarMounted) MortarCharge = 1f;
+        if (VehicleSpecial == VehicleSpecialWeapon.IceBall) IceBallCharge = 1f;
     }
 }

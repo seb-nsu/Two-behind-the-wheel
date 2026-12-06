@@ -14,6 +14,11 @@ public partial class PrototypeHud : CanvasLayer
     private Label _net = null!;
     private Label _radio = null!;
     private Label _order = null!;
+    private Label _charge = null!;
+    private Panel _chargeBack = null!;
+    private ColorRect _chargeFill = null!;
+    private bool _chargeReady;
+    private double _pulse;
     private double _radioTime;
     private double _bannerTime;
 
@@ -68,8 +73,37 @@ public partial class PrototypeHud : CanvasLayer
         _order.HorizontalAlignment = HorizontalAlignment.Center;
         _order.Size = new Vector2(960, 20);
         _order.Modulate = new Color(1f, 0.75f, 0.45f);
+        // Ladeanzeige der Sonderwaffe (Eiskugel): oben rechts, für beide sichtbar. Der Fahrer soll den Moment mit absprechen.
+        _charge = MakeLabel(new Vector2(700, 46), 12);
+        _charge.HorizontalAlignment = HorizontalAlignment.Right;
+        _charge.Size = new Vector2(252, 18);
+        var back = new StyleBoxFlat { BgColor = new Color(0f, 0f, 0f, 0.55f), BorderColor = new Color(0.75f, 0.95f, 1f) };
+        back.SetBorderWidthAll(1);
+        _chargeBack = new Panel { Position = new Vector2(752, 66), Size = new Vector2(200, 10), MouseFilter = Control.MouseFilterEnum.Ignore };
+        _chargeBack.AddThemeStyleboxOverride("panel", back);
+        AddChild(_chargeBack);
+        _chargeFill = new ColorRect { Position = new Vector2(1, 1), Size = new Vector2(0, 8), Color = new Color(0.55f, 0.85f, 1f), MouseFilter = Control.MouseFilterEnum.Ignore };
+        _chargeBack.AddChild(_chargeFill);
+        SetSpecialCharge(false, 0f, "");
         RefreshHelp();
     }
+
+    /// <summary>Ladebalken der eingebauten Sonderwaffe. Voll: Balken und Text pulsieren.</summary>
+    public void SetSpecialCharge(bool visible, float charge, string text)
+    {
+        _charge.Visible = _chargeBack.Visible = visible;
+        if (!visible) return;
+        _charge.Text = text;
+        _chargeReady = charge >= 1f;
+        _chargeFill.Size = new Vector2(198f * Mathf.Clamp(charge, 0f, 1f), 8f);
+        if (!_chargeReady)
+        {
+            _chargeFill.Color = new Color(0.55f, 0.85f, 1f);
+            _charge.Modulate = new Color(0.8f, 0.95f, 1f);
+        }
+    }
+
+    public string SpecialChargeText => _charge.Visible ? _charge.Text : "";
 
     /// <summary>Funkspruch der Chefin, ein paar Sekunden sichtbar.</summary>
     public void Radio(string text, double seconds)
@@ -144,6 +178,13 @@ public partial class PrototypeHud : CanvasLayer
 
     public override void _Process(double delta)
     {
+        if (_chargeReady && _charge.Visible)
+        {
+            _pulse += delta;
+            float a = 0.6f + 0.4f * Mathf.Sin((float)_pulse * 8f);
+            _chargeFill.Color = new Color(0.85f + 0.15f * a, 1f, 1f);
+            _charge.Modulate = new Color(1f, 1f, 0.5f + 0.5f * a);
+        }
         if (_radioTime > 0) { _radioTime -= delta; if (_radioTime <= 0) _radio.Text = ""; }
         if (_bannerTime > 0)
         {

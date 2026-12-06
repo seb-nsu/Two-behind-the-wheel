@@ -34,12 +34,14 @@ public enum NetEvent : byte
     SupplyDrop = 4,
     /// <summary>Ein Teil kommt an Lagerplatz (Index) zurück (seit Version 14).</summary>
     DepotRefill = 5,
+    /// <summary>Eiskugel abgefeuert: Zielstelle, für die Flug-Optik beim Gast (seit Version 15).</summary>
+    IceBallLaunch = 6,
 }
 
 public static class Protocol
 {
     /// <summary>Bei jeder inkompatiblen Änderung erhöhen; Host lehnt fremde Versionen ab.</summary>
-    public const ushort Version = 14;
+    public const ushort Version = 15;
     /// <summary>GDD 15.2: Snapshots mit 30 Hz (jeder zweite 60-Hz-Tick).</summary>
     public const int SnapshotEveryTicks = 2;
     /// <summary>So viele der letzten Eingaben schickt der Gast in jedem Paket mit.</summary>

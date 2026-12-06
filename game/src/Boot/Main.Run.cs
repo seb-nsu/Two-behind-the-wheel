@@ -37,6 +37,7 @@ public partial class Main
             _combat.Resources.Refuel();
             _combat.Resources.Repair(RunDirector.RepairOnDelivery);
             _combat.Report.Delivered++;
+            _combat.AddIceBallCharge(CombatWorld.IceBallChargePerDelivery);
             _chef.OnDelivered();
             _pendingLevelUps++; // Gratis-Upgrade-Kiste: eine zusätzliche Kartenwahl
             _bus.RaiseDeliveryCompleted(stop);

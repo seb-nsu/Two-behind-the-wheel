@@ -420,6 +420,7 @@ public sealed partial class CombatWorld
         Resources.Kills++;
         Report.AddKill(d.Source);
         if (d.Source == DamageSource.Ram) OnRamKill();
+        ChargeIceBallFromKill(d);
         if (d.Boss) { OnBossDied(d); return; }
         if (EnemyArchetypes.Has(d.Type, EnemyTraits.Explodes)) KamikazeBlast(d.Pos);
         if (d.Elite)

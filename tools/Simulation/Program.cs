@@ -92,7 +92,7 @@ public sealed class RunResult
     public uint Seed { get; init; }
     public float Seconds;
     public bool Wrecked;
-    public int Kills, Level, Delivered, Missed, Bosses, Specials, MortarShots, Overheats, PerfectReloads, Served, Lost, FlavorSwitches;
+    public int Kills, Level, Delivered, Missed, Bosses, Specials, MortarShots, IceBallShots, Overheats, PerfectReloads, Served, Lost, FlavorSwitches;
     public float DamageTaken;
     public readonly int[] KillsBy = new int[RunReport.SourceCount];
     /// <summary>Eingabe-Wechsel pro Rolle (Lenkstufe, Gas/Bremse, Drift; Zielwechsel, Feuer, Mörser, Hupe).</summary>
@@ -105,7 +105,7 @@ public sealed class RunResult
     public float LossRam, LossZone, LossSlow, LossOther;
 
     public int DriverKills => KillsBy[(int)DamageSource.Ram];
-    public int GunnerKills => KillsBy[(int)DamageSource.SoftServe] + KillsBy[(int)DamageSource.Mortar];
+    public int GunnerKills => KillsBy[(int)DamageSource.SoftServe] + KillsBy[(int)DamageSource.Mortar] + KillsBy[(int)DamageSource.IceBall];
     public int AutoKills => Kills - DriverKills - GunnerKills;
 }
 
@@ -154,6 +154,7 @@ public sealed class Run
             _combat.Resources.Refuel();
             _combat.Resources.Repair(RunDirector.RepairOnDelivery);
             _combat.Report.Delivered++;
+            _combat.AddIceBallCharge(CombatWorld.IceBallChargePerDelivery);
             _pendingDrafts++;
         };
         _director.StopMissed += _ =>
@@ -546,7 +547,16 @@ public sealed class Run
         bool flavor = useFlavors && want != IceFlavor.None && want != _combat.Flavor && !_lastFlavorBtn;
 
         bool mortar = false;
-        if (_combat.MortarMounted && _combat.MortarCharge >= 1f)
+        if (_combat.IceBallReady)
+        {
+            Vector2 cluster = DensestPoint(CombatWorld.IceBallRange, CombatWorld.IceBallRadius, out int count);
+            if (count >= 10)
+            {
+                mortar = true;
+                aim = cluster;
+            }
+        }
+        else if (_combat.MortarMounted && _combat.MortarCharge >= 1f)
         {
             Vector2 cluster = DensestPoint(CombatWorld.MortarRange, CombatWorld.MortarRadius, out int count);
             if (count >= 8)
@@ -622,6 +632,7 @@ public sealed class Run
         _r.Bosses = _combat.BossesDefeated;
         _r.DamageTaken = rep.DamageTaken;
         _r.MortarShots = _combat.MortarShots;
+        _r.IceBallShots = _combat.IceBallShots;
         _r.Overheats = _combat.Overheats;
         _r.PerfectReloads = _combat.PerfectReloads;
         _r.Served = rep.OrdersServed;
@@ -715,13 +726,13 @@ public static class Report
     public static string Csv(List<RunResult> all)
     {
         var sb = new StringBuilder();
-        sb.Append("scenario,seed,seconds,wrecked,kills,level,delivered,missed,bosses,specials,mortar_shots,overheats,perfect_reloads,served,lost,flavor_switches,damage_taken,driver_actions,gunner_actions,aim_travel_rad,target_time,fire_time");
+        sb.Append("scenario,seed,seconds,wrecked,kills,level,delivered,missed,bosses,specials,mortar_shots,ice_ball_shots,overheats,perfect_reloads,served,lost,flavor_switches,damage_taken,driver_actions,gunner_actions,aim_travel_rad,target_time,fire_time");
         foreach (var s in Enum.GetValues<DamageSource>()) sb.Append(",kills_").Append(s.ToString().ToLowerInvariant());
         sb.AppendLine();
         foreach (var r in all)
         {
             sb.Append(FormattableString.Invariant(
-                $"{r.Scenario.Name},{r.Seed},{r.Seconds:0.0},{r.Wrecked},{r.Kills},{r.Level},{r.Delivered},{r.Missed},{r.Bosses},{r.Specials},{r.MortarShots},{r.Overheats},{r.PerfectReloads},{r.Served},{r.Lost},{r.FlavorSwitches},{r.DamageTaken:0},{r.DriverActions},{r.GunnerActions},{r.AimTravel:0.0},{r.TargetTime:0.0},{r.FireTime:0.0}"));
+                $"{r.Scenario.Name},{r.Seed},{r.Seconds:0.0},{r.Wrecked},{r.Kills},{r.Level},{r.Delivered},{r.Missed},{r.Bosses},{r.Specials},{r.MortarShots},{r.IceBallShots},{r.Overheats},{r.PerfectReloads},{r.Served},{r.Lost},{r.FlavorSwitches},{r.DamageTaken:0},{r.DriverActions},{r.GunnerActions},{r.AimTravel:0.0},{r.TargetTime:0.0},{r.FireTime:0.0}"));
             foreach (int k in r.KillsBy) sb.Append(',').Append(k);
             sb.AppendLine();
         }

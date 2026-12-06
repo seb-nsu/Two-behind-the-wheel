@@ -138,7 +138,7 @@ Der Fahrer entscheidet, wo das Fahrzeug ist, der Schütze, was es trifft. Beide 
 | **Steuert** | Gas, Bremse, Lenkung, Drift, Hupe | Zielen und Feuern mit Hauptwaffe, Sonderwaffe auslösen, Magnet-Greifhaken |
 | **Sieht besonders** | Gefahrenpfeile am Bildschirmrand, Straßenzustand | Gegner-Lebensbalken, Schwachstellen von Bossen |
 | **Eigene Aktion** | Rammen, Driften (schleudert Gegner weg), Drift-Turbo | Greifhaken (ziehen, werfen, verankern, XP ansaugen), Nachladen, Waffe wechseln |
-| **Ressource** | Treibstoff (geteilt mit dem Fahrzeug, siehe 8) | Ladung der Sonderwaffe (lädt über Zeit, keine Munition) |
+| **Ressource** | Treibstoff (geteilt mit dem Fahrzeug, siehe 8) | Ladung der Sonderwaffe (lädt über Zusammenspiel, keine Munition, siehe 4.3) |
 | **Gamepad** | linker Stick lenken, Trigger Gas/Bremse | rechter Stick zielen, rechter Trigger feuern, linker Trigger Greifhaken |
 | **Maus + Tastatur** | WASD | Maus zielen, linke Taste feuern, rechte Taste Greifhaken |
 
@@ -173,6 +173,22 @@ Jedes Fahrzeug bekommt eine eigene, zum Thema passende Nebenaufgabe für den Sch
 | Müllwagen | Mülltrennung: Gegnerreste landen in drei Tonnen (gelb, blau, grau). Der Schütze sortiert per Taste; richtig sortiert lädt die Sonderwaffe schneller. |
 | Feuerwehr-Oldtimer | Wasserdruck pumpen (Rhythmus-Taste) und brennende Gartenlauben löschen, die sonst Feuer-Zwerge ausspucken. |
 | Fahrschulwagen | Der Schütze ist der Fahrlehrer: Er hält Schilder hoch (Stopp, Links, Rechts), die der Fahrer befolgen muss, und hat die zweite Bremse. Befolgte Ansagen geben Prüfungspunkte (XP und Trinkgeld). |
+
+### 4.3 Sonderwaffe je Fahrzeug (entschieden 06.12.2026)
+
+Jedes Fahrzeug hat eine eingebaute Sonderwaffe mit Ladung. Sie lädt **nicht über Zeit und nicht über Aufsammeln**, sondern über Zusammenspiel: Abschüsse, erfüllte Schützen-Aufgaben und vor allem abgeschlossene Lieferstopps. Die Abwürfe in der Arena bleiben so für Fässer und Co. **Der Schütze feuert** (Y bzw. Q), **beide sehen die Ladeanzeige**. So sprechen Fahrer und Schütze den Moment ab, etwa wenn eine Gruppe am Lieferstopp hängt. Die Waffe passt jeweils zur Schützen-Aufgabe des Wagens (4.2).
+
+| Fahrzeug | Sonderwaffe | Lädt besonders über | Stand |
+| :--- | :--- | :--- | :--- |
+| Eiswagen | **Eiskugel:** riesige Kugel im Bogen auf die Zielstelle (bis 32 m), Explosion mit Flächenschaden (90 Schaden, 7 m Radius, Rückstoß). Überlebende frieren 2 s ein und zersplittern, wenn der Fahrer sie rammt. | Lieferstopp 50 %, bedienter Kunde 8 %, Abschuss 0,4 % (Elite 3 %, Boss 25 %); eigene Kills laden nicht. Bot-Test: etwa ein Schuss alle 45 s, knapp 20 % der Kills | gebaut (06.12.2026) |
+| Müllwagen | **Pressladung:** der Wagen presst die gesammelten Gegnerreste zu einem Block und schießt ihn nach vorn (passend zum Schussfeld). Der Block rollt durch die Reihe und schadet allem auf seiner Bahn. | richtig sortierte Gegnerreste (Mülltrennung) | entschieden, Werte offen |
+| Rasenmäher-Traktor | **Heuballen-Walze:** aus dem Grasfangkorb gepresster Heuballen, der vor dem Traktor her rollt, Gegner plattwalzt und am Ende zerplatzt (Schnittgut-Wolke blendet). | geleerter Grasfangkorb | entschieden, Werte offen |
+| Pizza-Roller | **Familienpizza-Frisbee** (Vorschlag): eine riesige Pizza seitlich, die zwischen Gegnern hin- und herprallt. | pünktliche Lieferungen | Vorschlag |
+| Hochzeitslimousine | **Brautstrauß** (Vorschlag): fliegt nach hinten aus dem Schiebedach; Gegner in der Nähe balgen sich darum, bleiben stehen und lassen sich überfahren. | bediente Hochzeitsgäste | Vorschlag |
+| Feuerwehr-Oldtimer | **Löschschaum-Flut** (Vorschlag): breiter Schaumkegel, schiebt Gegner weg und lässt sie ausrutschen. | gelöschte Gartenlauben | Vorschlag |
+| Fahrschulwagen | **Pylonen-Parcours** (Vorschlag): eine Reihe Leitkegel, die Gegner aufhält; gerammte Kegel fliegen als Geschosse weiter. | befolgte Fahrlehrer-Ansagen | Vorschlag |
+
+**Mit Karten:** Der Überladene Kondensator verdoppelt auch die Ladung der Eiskugel, der Rammbock-Nachlader füllt sie nach 12 Ramm-Kills. Ist der Sahne-Mörser (7.1) zusätzlich montiert, feuert ein Druck zuerst die geladene Eiskugel, sonst den Mörser.
 
 **Kommunikation:** Pings per Knopfdruck („Hier lang“, „Achtung hinten“, „Tanken!“) für Spieler ohne Sprachchat. Der eigentliche Spaß entsteht im Sprachchat oder auf der Couch.
 
@@ -246,7 +262,7 @@ Bis zu **sechs Waffen** gleichzeitig, montiert an Dach, Seiten, Front und Heck. 
 | Softeis-Werfer (Start) | Dach, zielbar (Hauptwaffe) | Verlangsamt und schadet |
 | Waffelrad | Seiten, automatisch | Kreisende Sägeblätter aus Waffeln |
 | Streuselkanone | Heck, automatisch | Flächenschaden hinter dem Fahrzeug |
-| Sahne-Mörser | Dach, Sonderwaffe | Große Explosion an der Zielstelle |
+| Sahne-Mörser | Dach, Sonderwaffe (zusätzlich zur eingebauten, 4.3) | Große Explosion an der Zielstelle |
 | Lautsprecher | Dach, automatisch | Schockwelle im Takt der Musik, betäubt |
 | Frontschild | Front, passiv | Mehr Rammschaden, weniger Schaden beim Aufprall |
 
@@ -275,7 +291,7 @@ Bis zu **sechs Waffen** gleichzeitig, montiert an Dach, Seiten, Front und Heck. 
 | :--- | :--- | :--- |
 | **Standard-Module** (Weiß/Blau) | Klassischer Ausbau: neue Waffen, Waffenstufen, Passiv-Module. Kein Nachteil, dafür schwächer. | Waffen und Stufen aus 7.1, Passiv-Module wie Turbo oder Kühlbox |
 | **Kompromiss-Karten** (Gelb/Schwarz) | Hohe Machtspitze mit taktischem Risiko. Gewählt wie jede Karte (Einigkeit oder Kapitäns-Token, siehe 7.2). | siehe Tabelle unten |
-| **Duo-Synergie-Karten** (Grün) | Belohnen direktes Zusammenspiel von Fahrer und Schütze. | **Drift-Scharfschütze:** +100 % Krit-Schaden für den Schützen, solange der Fahrer driftet.<br>**Rammbock-Nachlader:** Alle 12 überfahrenen Gegner setzen die Sonderwaffe zurück.<br>**Greifhaken-Katapult:** Herangezogene Objekte explodieren mit doppeltem Radius. |
+| **Duo-Synergie-Karten** (Grün) | Belohnen direktes Zusammenspiel von Fahrer und Schütze. | **Drift-Scharfschütze:** +100 % Krit-Schaden für den Schützen, solange der Fahrer driftet.<br>**Rammbock-Nachlader:** Alle 12 überfahrenen Gegner laden die Sonderwaffen (Eiskugel und Sahne-Mörser) sofort nach.<br>**Greifhaken-Katapult:** Herangezogene Objekte explodieren mit doppeltem Radius. |
 | **Chaotische Sonderkarten** (Gold/Lila, ca. 10 % Chance) | Einmalige Notfall-Trumpfkarte im Spezial-Slot. Zündet, wenn **beide gleichzeitig** Hupe/Ultimate drücken. | **Die Heilige Handgranate von Speedy Späti:** 3 s Engelschor, Unverwundbarkeit, alle sichtbaren Gegner werden zu XP-Eis am Stiel.<br>**Finanzamt-Luftschlag:** Riesiger Kassenbon-Stempel trifft den stärksten Boss und lässt Trinkgeld regnen.<br>**Zuckerschock-Overdrive:** 10 s unendlich Treibstoff, +80 % Feuerrate, doppeltes Tempo, danach 3 s „Fresskoma“ (langsames Rollen, heilende Donuts).<br>**Geister-Abschleppwagen:** verhindert einmalig 0 HP, zieht das Wrack 5 s mit Mach 2 durch die Horde und repariert 40 % HP. |
 
 **Kompromiss-Karten (aktueller Pool)**
@@ -284,7 +300,7 @@ Bis zu **sechs Waffen** gleichzeitig, montiert an Dach, Seiten, Front und Heck. 
 | :--- | :--- | :--- |
 | Frittenfett-Einspritzung | Fahrer: +35 % Tempo und Drift-Boost; Schütze: +50 % Feuerschaden | zieht eine brennbare Ölspur, längerer Bremsweg |
 | Offenes Verdeck | Schütze: +50 % Krit-Chance und 360°-Sicht | Fahrzeug nimmt +25 % Kollisionsschaden |
-| Überladener Kondensator | Sonderwaffe lädt doppelt so schnell | 4 % Treibstoff pro Schuss |
+| Überladener Kondensator | Sahne-Mörser und eingebaute Sonderwaffe laden doppelt so schnell | 4 % Treibstoff pro Mörser-Schuss |
 | Zweiter Tank (aus dem Konzept, bleibt) | doppelte Reichweite (Tankgröße) | eine Waffen-Halterung weniger |
 | Schwerer Unterboden (aus dem Konzept, neuer Nachteil) | Rammen schadet doppelt | +30 % Treibstoffverbrauch (ersetzt „Sicht nach hinten blockiert“) |
 
@@ -331,7 +347,7 @@ Ein Fahrzeug zum Start, weitere werden mit Trinkgeld freigeschaltet. Zum **Early
 | Rasenmäher-Traktor | langsam, sehr wendig | Mäht Kleingegner beim Überfahren | rundum, kurze Reichweite |
 | Pizza-Roller mit Beiwagen | schnell, kippt leicht | Schütze sitzt seitlich | nur zur Seite |
 | Hochzeitslimousine | lang, schwer zu lenken | Dosenkette am Heck schadet allem, was folgt | nur nach hinten (Schiebedach) |
-| Müllwagen | panzerhaft, sehr langsam | Sammelt Gegnerreste, die die Sonderwaffe aufladen | nur nach vorn (Beifahrersitz) |
+| Müllwagen | panzerhaft, sehr langsam | Sammelt Gegnerreste, die die Sonderwaffe (Pressladung, 4.3) aufladen | nur nach vorn (Beifahrersitz) |
 | Feuerwehr-Oldtimer | mittel, starke Bremse | Wasserkanone schiebt Gegner weg statt sie zu treffen | offen |
 | Fahrschulwagen (freischaltbar, Zeitpunkt offen) | brav, präzise | Doppelpedal: Beide können bremsen; der Rollentausch („Der Lehrer greift ein“) hat eine kürzere Abklingzeit. Spielt auf den Titel „Zwei am Steuer“ an. **(Vorschlag für die Werte)** | offen |
 
@@ -667,7 +683,7 @@ Die Schwellen sind eigene Zielwerte, keine Branchenstandards.
 | Setting | Eiswagen/Speedy Späti bleibt; Fahrschulwagen kommt als freischaltbares Fahrzeug dazu | 3, 9 |
 | Boxenstopp und Drive-Thru | eine Zone: Lieferstopp | 5.3, 11.2 |
 | Kapitäns-Token und Kompromiss-Karten | Token darf auch Kompromiss-Karten durchdrücken, Veto ist die Bremse | 7.2, 7.3 |
-| Sonderwaffe | Ladung über Zeit, keine Munition | 4, 9 |
+| Sonderwaffe | Ladung, keine Munition. Seit 06.12.2026: jedes Fahrzeug hat eine eigene Sonderwaffe (Eiswagen: Eiskugel), sie lädt über Abschüsse, Schützen-Aufgaben und Lieferstopps statt über Zeit; der Schütze feuert, beide sehen die Ladung | 4, 4.3, 9 |
 | Belohnung 1. Boss | Evolutions-Kiste, Bedingung bleibt | 7.1, 10.3 |
 | Schwerer Unterboden | Nachteil +30 % Treibstoffverbrauch | 7.3 |
 | Dritte Prototyp-Waffe | Streuselkanone | 16.1 |
@@ -718,7 +734,7 @@ Die Mechanik-Punkte hat Claude empfohlen, Sebastian hat sie am selben Tag bestä
 | Engine | Godot 4 oder Unity | Godot 4.3+ mit C# (.NET 8) |
 | Umfang | EA: 3 Biome, 4 Fahrzeuge; 1.0: 5 Biome, 6 Fahrzeuge | bleibt so (Entscheidung 02.12.); die Angabe „1.0 = 3 Biome, 4 Fahrzeuge“ der Ausarbeitung gilt für den EA-Start |
 | Boxenstopp und Lieferung | Pause-Zone alle 4 Minuten | eine gemeinsame Zone: Lieferstopp |
-| Sonderwaffe | Munition | Ladung über Zeit |
+| Sonderwaffe | Munition | Ladung über Zusammenspiel (06.12.2026, vorher über Zeit) |
 
 ## Anhang B: Kamera-Rig (Referenz-Code)
 
