@@ -278,6 +278,20 @@ public class CombatTests
     }
 
     [Fact]
+    public void Drueberfahren_laedt_bis_alle_Plaetze_voll_sind()
+    {
+        // Sebastian 06.12.2026: Der Fahrer belädt den Wagen, der Schütze wirft.
+        var h = new HookController();
+        for (int k = 0; k < HookController.MaxSlots; k++) Assert.True(h.LoadByDriving());
+        Assert.False(h.LoadByDriving());
+        Assert.Equal(HookController.MaxSlots, h.Carried);
+        h.Press(HookTargetKind.Throwable);
+        Assert.Equal(HookAction.Throw, h.Release());
+        Assert.Equal(HookController.MaxSlots - 1, h.Carried);
+        Assert.True(h.LoadByDriving());
+    }
+
+    [Fact]
     public void Greifhaken_mit_Ladung_wirft_statt_neu_zu_greifen()
     {
         // Sebastian 06.12.2026: Hängt etwas am Wagen, wirft der nächste Druck, auch mit neuem Fass oder Gegner im Visier.

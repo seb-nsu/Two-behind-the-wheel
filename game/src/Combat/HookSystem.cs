@@ -26,6 +26,8 @@ public partial class HookSystem : Node3D
     private static readonly Vector3[] SlotOffsets = { new(-1.75f, 0.8f, 0.3f), new(1.75f, 0.8f, 0.3f), new(0f, 0.8f, 2.8f) };
     /// <summary>So nah muss ein Gegner an ein angehängtes Stück kommen, damit es explodiert.</summary>
     private const float ContactRadius = 1.4f;
+    /// <summary>Schonfrist nach dem Anhängen: so lange explodiert nichts, damit man im dichten Mob noch werfen kann.</summary>
+    public const float ArmDelay = 1.0f;
 
     /// <summary>Angehängte Stücke, die bei Feindkontakt explodiert sind (Smoke-Test).</summary>
     public int ContactBlasts { get; private set; }
@@ -42,6 +44,8 @@ public partial class HookSystem : Node3D
         public Vector3 Pos;
         public int Slot;
         public bool Pulling = true;
+        /// <summary>Sekunden seit dem Anhängen; ab <see cref="ArmDelay"/> scharf (blinkt).</summary>
+        public float Attached;
     }
 
     private sealed class Flying
@@ -195,10 +199,38 @@ public partial class HookSystem : Node3D
         return 0;
     }
 
+    /// <summary>Angehängte Stücke, die der Fahrer durch Drüberfahren geladen hat.</summary>
+    public int LoadedByDriving { get; private set; }
+
+    /// <summary>
+    /// Fahrer überfährt ein Wurfobjekt (Sebastian 06.12.2026): Ist ein Platz frei, wandert es an den Wagen,
+    /// sonst zerbricht es wie bisher. Nicht während ein Stück herangezogen wird, damit die Plätze stimmen.
+    /// </summary>
+    public bool LoadByDriving(BreakableProp prop)
+    {
+        if (prop.IsBroken || _hook.State == HookState.Pulling || !_hook.LoadByDriving()) return false;
+        var c = new Carried { Kind = prop.ThrowKind, Pos = prop.GlobalPosition + Vector3.Up * 0.65f, Visual = CopyVisual(prop), Pulling = false };
+        prop.TakeByHook();
+        c.Slot = FreeSlot();
+        AddChild(c.Visual);
+        c.Visual.GlobalPosition = c.Pos;
+        _carried.Add(c);
+        MaxCarried = Math.Max(MaxCarried, _carried.Count);
+        LoadedByDriving++;
+        return true;
+    }
+
+    /// <summary>Smoke-Test: Schonfrist überspringen (im Test läuft dort gerade eine Kartenwahl mit Zeitlupe).</summary>
+    internal void ArmForTest()
+    {
+        foreach (var c in _carried) if (!c.Pulling) c.Attached = ArmDelay;
+    }
+
     /// <summary>Smoke-Test: ein Fass packen wie per Tastendruck, Taste sofort loslassen (bleibt am Wagen).</summary>
     internal bool GrabForTest(BreakableProp prop)
     {
-        if (_held || _carried.Count > 0) return false;
+        if (_held) return false;
+        if (_carried.Count > 0) return _carried.Exists(c => c.Kind != ThrowableKind.Enemy); // schon geladen (z. B. überfahren)
         OnPress(HookTargetKind.Throwable, prop, -1);
         _hook.Release();
         return _carried.Count > 0;
@@ -360,6 +392,12 @@ public partial class HookSystem : Node3D
             // Angehängte Gegenstände sind Kontaktminen: Läuft ein Gegner dagegen, gehen sie hoch.
             // Gepackte Gegner bleiben hängen, bis sie geworfen werden.
             if (c.Pulling || c.Kind == ThrowableKind.Enemy) continue;
+            c.Attached += dt;
+            bool armed = c.Attached >= ArmDelay;
+            // Scharf: pulsiert im Takt einer Zündschnur, damit Fahrer und Schütze es sehen.
+            float pulse = armed ? 1f + 0.12f * Mathf.Max(0f, Mathf.Sin(c.Attached * 14f)) : 1f;
+            c.Visual.Scale = Vector3.One * pulse;
+            if (!armed) continue;
             var p2 = new CVec2(c.Pos.X, c.Pos.Z);
             if (_combat.NearestEnemy(p2, ContactRadius) < 0) continue;
             _carried.RemoveAt(i);

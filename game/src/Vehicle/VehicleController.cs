@@ -56,6 +56,8 @@ public partial class VehicleController : CharacterBody3D
     public int Launches { get; private set; }
 
     public event Action<Vector3>? Shockwave;
+    /// <summary>Überfahrenes Wurfobjekt aufladen (Greifhaken-System); true = geladen, nicht zerbrechen.</summary>
+    public Func<BreakableProp, bool>? TryLoad { get; set; }
 
     private bool _initialized;
 
@@ -313,6 +315,8 @@ public partial class VehicleController : CharacterBody3D
             switch (hit["collider"].AsGodotObject())
             {
                 case BreakableProp prop when !prop.IsBroken:
+                    // Wurfobjekte überfahren lädt sie auf einen freien Platz am Wagen, statt sie zu zerlegen.
+                    if (prop.Throwable && TryLoad?.Invoke(prop) == true) break;
                     if (ImpactRules.PassesThrough(prop.Tier, _model.IsDrifting, _model.IsTurbo, RoofJump.IsJumping))
                     {
                         prop.Break(vel);

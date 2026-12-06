@@ -145,6 +145,7 @@ public partial class Main : Node3D
         AddChild(_renderer);
         _hookSystem = new HookSystem { Name = "HookSystem" };
         _hookSystem.Init(_vehicle, _combat);
+        if (_mode != SessionMode.Guest) _vehicle.TryLoad = _hookSystem.LoadByDriving; // Sebastian 06.12.2026: Drüberfahren lädt
         AddChild(_hookSystem);
         _hookSystem.Exploded += OnExplosion;
         _hookSystem.Message += m => _hud.Flash(m, 1.0);

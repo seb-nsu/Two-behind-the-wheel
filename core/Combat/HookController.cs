@@ -171,6 +171,17 @@ public sealed class HookController
         return HookAction.None;
     }
 
+    /// <summary>
+    /// Der Fahrer hat ein Wurfobjekt überfahren und damit auf einen freien Platz geladen (Sebastian 06.12.2026).
+    /// Gibt false zurück, wenn alle Plätze belegt sind; dann zerbricht das Objekt wie bisher.
+    /// </summary>
+    public bool LoadByDriving()
+    {
+        if (!HasFreeSlot) return false;
+        Carried++;
+        return true;
+    }
+
     /// <summary>Stoßstangen-Bombe ist beim Rammen detoniert.</summary>
     public void BumperDetonated()
     {
