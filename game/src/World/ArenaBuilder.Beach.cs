@@ -449,23 +449,86 @@ public partial class ArenaBuilder
     /// </summary>
     private void BuildDepots(RandomNumberGenerator rng)
     {
-        foreach (var d in BeachLayout.Depots)
+        _depotProps = new System.Collections.Generic.List<BreakableProp>[BeachLayout.Depots.Length];
+        for (int i = 0; i < BeachLayout.Depots.Length; i++)
         {
+            var d = BeachLayout.Depots[i];
             var center = new Vector3(d.Pos.X, 0, d.Pos.Y);
+            _depotProps[i] = new();
             for (int k = 0; k < d.Count; k++)
             {
-                // Haufen: zwei Reihen dicht an dicht.
-                var p = center + new Vector3((k % 2) * 1.3f - 0.65f + rng.RandfRange(-0.15f, 0.15f), 0, (k / 2) * 1.3f - 0.65f);
-                Place(d.Kind switch
-                {
-                    DepotKind.Barrels => BreakableProp.Create(CollisionTier.Light, new Vector3(1.0f, 1.3f, 1.0f), BarrelRed, cylinder: true, explosive: true),
-                    DepotKind.Sunscreen => BreakableProp.Create(CollisionTier.Light, new Vector3(1.0f, 1.3f, 1.0f), SunscreenWhite, cylinder: true, kind: PropKind.Sunscreen)
-                        .With(Greybox.Cylinder(0.52f, 0.25f, SunscreenOrange, new Vector3(0, 1.0f, 0))),
-                    DepotKind.Coolers => Cooler(),
-                    _ => BeachBall(),
-                }, p);
+                var prop = ThrowableProp(d.Kind);
+                Place(prop, DepotSlot(d, k));
+                _depotProps[i].Add(prop);
             }
             if (d.Kind == DepotKind.Barrels) Place(BeachFlag(LifeguardRed), center + new Vector3(-2.2f, 0, -1.8f));
+        }
+    }
+
+    private System.Collections.Generic.List<BreakableProp>[] _depotProps = System.Array.Empty<System.Collections.Generic.List<BreakableProp>>();
+
+    /// <summary>Haufen: zwei Reihen dicht an dicht.</summary>
+    private static Vector3 DepotSlot(Depot d, int k) => new(d.Pos.X + (k % 2) * 1.3f - 0.65f, 0, d.Pos.Y + (k / 2) * 1.3f - 0.65f);
+
+    /// <summary>Wie viele Teile an Lagerplatz <paramref name="i"/> noch liegen (gepackt oder zerlegt zählt nicht).</summary>
+    public int DepotPresent(int i)
+    {
+        if (i < 0 || i >= _depotProps.Length) return int.MaxValue;
+        _depotProps[i].RemoveAll(p => !IsInstanceValid(p) || p.IsBroken);
+        return _depotProps[i].Count;
+    }
+
+    /// <summary>Ein Teil fällt auf einen freien Platz des Lagerplatzes (Host und Gast in gleicher Reihenfolge).</summary>
+    public void RefillDepot(int i)
+    {
+        if (i < 0 || i >= _depotProps.Length) return;
+        DepotPresent(i);
+        var d = BeachLayout.Depots[i];
+        int slot = 0;
+        for (int k = 0; k < d.Count; k++)
+        {
+            var at = DepotSlot(d, k);
+            if (_depotProps[i].TrueForAll(p => (p.Position - at).Length() > 0.6f)) { slot = k; break; }
+        }
+        var prop = Register(ThrowableProp(d.Kind));
+        AddChild(prop);
+        FallIn(prop, DepotSlot(d, slot), 0f);
+        _depotProps[i].Add(prop);
+    }
+
+    private static void FallIn(BreakableProp prop, Vector3 target, float extraTime)
+    {
+        prop.Position = target + new Vector3(0, 16f + extraTime * 16f, 0);
+        var tween = prop.CreateTween();
+        tween.TweenProperty(prop, "position", target, 0.7f + extraTime).SetTrans(Tween.TransitionType.Quad).SetEase(Tween.EaseType.In);
+        tween.TweenProperty(prop, "scale", new Vector3(1.25f, 0.75f, 1.25f), 0.06f);
+        tween.TweenProperty(prop, "scale", Vector3.One, 0.12f);
+    }
+
+    /// <summary>Ein Wurfgegenstand der Sorte <paramref name="kind"/> (Lagerplätze und Nachschub-Abwürfe).</summary>
+    public static BreakableProp ThrowableProp(DepotKind kind) => kind switch
+    {
+        DepotKind.Barrels => BreakableProp.Create(CollisionTier.Light, new Vector3(1.0f, 1.3f, 1.0f), BarrelRed, cylinder: true, explosive: true),
+        DepotKind.Sunscreen => BreakableProp.Create(CollisionTier.Light, new Vector3(1.0f, 1.3f, 1.0f), SunscreenWhite, cylinder: true, kind: PropKind.Sunscreen)
+            .With(Greybox.Cylinder(0.52f, 0.25f, SunscreenOrange, new Vector3(0, 1.0f, 0))),
+        DepotKind.Coolers => Cooler(),
+        DepotKind.Propane => Propane(),
+        _ => BeachBall(),
+    };
+
+    /// <summary>
+    /// Nachschub-Abwurf (<see cref="SupplyDrops"/>): Die Teile fallen nacheinander vom Himmel und bekommen feste
+    /// Netz-Nummern. Host und Gast rufen das in derselben Reihenfolge auf (Netz-Ereignis), damit die Nummern passen.
+    /// </summary>
+    public void DropSupply(SupplyDrop d)
+    {
+        var center = new Vector3(d.Pos.X, 0, d.Pos.Y);
+        for (int k = 0; k < d.Count; k++)
+        {
+            var prop = Register(ThrowableProp(d.Kind));
+            var target = center + new Vector3((k % 2) * 1.4f - 0.7f, 0, (k / 2) * 1.4f - 0.7f);
+            AddChild(prop);
+            FallIn(prop, target, k * 0.12f);
         }
     }
 

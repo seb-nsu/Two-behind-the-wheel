@@ -11,7 +11,7 @@ namespace ZweiAmSteuer.Core.World;
 /// Bohlenwege führen von der Promenade durch die Dünen bis ans Wasser. Start und Testparcours (−Z) bleiben frei.
 /// Die Minikarte zeichnet dieselben Zonen.
 /// </summary>
-public enum DepotKind { Barrels, Sunscreen, Coolers, BeachBalls }
+public enum DepotKind : byte { Barrels, Sunscreen, Coolers, BeachBalls, Propane }
 
 /// <summary>Fester Lagerplatz mit <paramref name="Count"/> Wurfgegenständen einer Sorte.</summary>
 public readonly record struct Depot(Vector2 Pos, DepotKind Kind, int Count);
@@ -118,6 +118,17 @@ public static class BeachLayout
         foreach (var k in Kiosks) if (Vector2.Distance(c, k) < CampRadius + 5f) return false;
         foreach (var p in Pavilions) if (Vector2.Distance(c, p) < CampRadius + 5f) return false;
         foreach (var d in Depots) if (Vector2.Distance(c, d.Pos) < CampRadius + 4f) return false;
+        return true;
+    }
+
+    /// <summary>Platz für einen Nachschub-Abwurf: freier Strand, nicht in einem Lager oder an einem Lagerplatz.</summary>
+    public static bool FreeForDrop(Vector2 p)
+    {
+        if (!FreeBeach(p)) return false;
+        foreach (var c in CampCenters()) if (Vector2.Distance(p, c) < CampRadius + 1.5f) return false;
+        foreach (var d in Depots) if (Vector2.Distance(p, d.Pos) < 4f) return false;
+        foreach (var k in Kiosks) if (Vector2.Distance(p, k) < 5f) return false;
+        foreach (var v in Pavilions) if (Vector2.Distance(p, v) < 4f) return false;
         return true;
     }
 

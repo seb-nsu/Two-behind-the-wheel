@@ -30,12 +30,16 @@ public enum NetEvent : byte
     Explosion = 2,
     /// <summary>Mörser, Fettbrand, Lautsprecher, Zersplittern: Position, Radius, Art.</summary>
     Blast = 3,
+    /// <summary>Nachschub-Abwurf: Position, Sorte, Anzahl (seit Version 14).</summary>
+    SupplyDrop = 4,
+    /// <summary>Ein Teil kommt an Lagerplatz (Index) zurück (seit Version 14).</summary>
+    DepotRefill = 5,
 }
 
 public static class Protocol
 {
     /// <summary>Bei jeder inkompatiblen Änderung erhöhen; Host lehnt fremde Versionen ab.</summary>
-    public const ushort Version = 13;
+    public const ushort Version = 14;
     /// <summary>GDD 15.2: Snapshots mit 30 Hz (jeder zweite 60-Hz-Tick).</summary>
     public const int SnapshotEveryTicks = 2;
     /// <summary>So viele der letzten Eingaben schickt der Gast in jedem Paket mit.</summary>

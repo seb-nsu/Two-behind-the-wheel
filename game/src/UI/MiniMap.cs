@@ -34,6 +34,9 @@ public partial class MiniMap : Control
     private Func<(Vector3 Pos, float Heading)>? _vehicle;
     private BiomeId _biome;
 
+    /// <summary>Nachschub-Abwürfe: der letzte blinkt eine Weile gelb.</summary>
+    public ZweiAmSteuer.Core.World.SupplyDrops? Supply { get; set; }
+
     public void Init(CombatWorld combat, RunDirector director, Func<(Vector3, float)> vehicle, BiomeId biome)
     {
         _combat = combat;
@@ -78,6 +81,15 @@ public partial class MiniMap : Control
             var z = _director.ZonePos;
             DrawCircle(M(z.X, z.Y), Mathf.Max(3f, RunDirector.ZoneRadius * S), new Color(0.3f, 1f, 0.4f, 0.5f));
             DrawArc(M(z.X, z.Y), Mathf.Max(4f, RunDirector.ZoneRadius * S) + 1f, 0, Mathf.Tau, 16, new Color(0.3f, 1f, 0.4f), 1.5f);
+        }
+
+        // Letzter Nachschub-Abwurf: gelber, pulsierender Ring.
+        if (Supply is { MarkerVisible: true, Last: { } drop })
+        {
+            float pulse = 3.5f + 1.5f * Mathf.Sin((float)Time.GetTicksMsec() * 0.008f);
+            var q = M(drop.Pos.X, drop.Pos.Y);
+            DrawCircle(q, 2.5f, new Color(1f, 0.9f, 0.2f));
+            DrawArc(q, pulse + 1.5f, 0, Mathf.Tau, 16, new Color(1f, 0.9f, 0.2f), 1.5f);
         }
 
         // Gegner.

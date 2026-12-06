@@ -160,6 +160,7 @@ public partial class Main : Node3D
         _director = new RunDirector();
         _chef = new ChefRadio();
         _runRng = new DeterministicRandom(NetSession.Seed ^ 0x5EED);
+        InitSupply();
         _parts = new SessionParts { Seats = _seats, Combat = _combat, Director = _director, Draft = _draft, Special = _special, Pool = _pool, Chef = _chef };
         _draftView = new CardDraftView { Name = "CardDraftView" };
         AddChild(_draftView);
@@ -173,6 +174,7 @@ public partial class Main : Node3D
         // Minikarte unten rechts (06.12.2026).
         _miniMap = new MiniMap { Name = "Minikarte", Position = new Vector2(960f - MiniMap.MapSize - 10f, 540f - MiniMap.MapSize - 10f) };
         _miniMap.Init(_combat, _director, () => (_vehicle.GlobalPosition, _vehicle.Model.Heading), NetSession.Biome);
+        _miniMap.Supply = _supply;
         _hud.AddChild(_miniMap);
         _sfx = new Sfx { Name = "Sfx" };
         AddChild(_sfx);
@@ -655,6 +657,7 @@ public partial class Main : Node3D
         {
             _combat.Report.Seconds += dt;
             TickChef(dt, driver);
+            TickSupply(dt, snap.Pos);
         }
         _combatWatch.Stop();
         double ms = _combatWatch.Elapsed.TotalMilliseconds;
