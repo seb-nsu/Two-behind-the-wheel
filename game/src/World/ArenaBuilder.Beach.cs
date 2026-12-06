@@ -107,38 +107,45 @@ public partial class ArenaBuilder
         BuildPromenade(rng, inner);
         BuildDunes(rng, inner);
         BuildPathDetails();
-        BuildBasketRows(rng, inner);
-        BuildUmbrellaRows(rng, inner);
+        BuildCamps(rng);
         BuildVolleyball();
         BuildBeachBar();
         BuildLifeguards();
         BuildShore(rng, inner);
         BuildWaterProps(rng, inner);
-        BuildBeachExtras(rng, inner);
-        BuildThrowables(rng, inner);
+        BuildLandmarks(rng);
+        BuildDepots(rng);
     }
 
-    /// <summary>Hohe, farbige Dinge, die man von oben sofort als Strand liest: Beachflags, Sonnensegel, Kioske, Sandspielzeug.</summary>
-    private void BuildBeachExtras(RandomNumberGenerator rng, float inner)
+    /// <summary>
+    /// Feste Orientierungspunkte statt Streugut: Kioske an den Kreuzungen, Sonnensegel, Beachflags an den Enden der
+    /// Fahrbahnen (man sieht von weitem, wo es frei durchgeht).
+    /// </summary>
+    private void BuildLandmarks(RandomNumberGenerator rng)
     {
-        for (int i = 0; i < 30; i++) Place(BeachFlag(StripeColors[i % StripeColors.Length]), RandomBeach(rng, inner));
-        for (int i = 0; i < 8; i++) Place(Pavilion(StripeColors[(i + 1) % StripeColors.Length]), RandomBeach(rng, inner));
         string[] kioskSigns = { "EIS", "POMMES", "LIEGESTÜHLE", "TRETBOOTE" };
-        for (int i = 0; i < 6; i++)
+        for (int i = 0; i < BeachLayout.Kiosks.Length; i++)
         {
+            var k = BeachLayout.Kiosks[i];
             var kiosk = Booth(rng);
             kiosk.AddChild(new Label3D { Text = kioskSigns[i % kioskSigns.Length], FontSize = 64, PixelSize = 0.025f, OutlineSize = 10, Modulate = Paint, Position = new Vector3(0, 3.6f, 0), Billboard = BaseMaterial3D.BillboardModeEnum.Enabled });
-            Place(kiosk, RandomBeach(rng, inner));
+            Place(kiosk, new Vector3(k.X, 0, k.Y));
+            for (int s = -1; s <= 1; s += 2) Place(Bench(), new Vector3(k.X + s * 3f, 0, k.Y + 3.5f));
         }
-        for (int i = 0; i < 40; i++)
+        for (int i = 0; i < BeachLayout.Pavilions.Length; i++)
         {
-            var p = RandomBeach(rng, inner);
-            var c = TowelColors[rng.RandiRange(0, TowelColors.Length - 1)];
-            AddChild(Greybox.Cylinder(0.25f, 0.4f, c, p + new Vector3(0, 0.2f, 0), topRadius: 0.32f)); // Sandeimer
-            var spade = Greybox.Box(new Vector3(0.12f, 0.7f, 0.25f), TowelColors[(i + 2) % TowelColors.Length], p + new Vector3(0.5f, 0.3f, 0.2f));
-            spade.RotationDegrees = new Vector3(0, 0, 25f);
-            AddChild(spade);
+            var p = BeachLayout.Pavilions[i];
+            Place(Pavilion(StripeColors[(i + 1) % StripeColors.Length]), new Vector3(p.X, 0, p.Y));
         }
+        // Beachflags paarweise an beiden Enden jeder Längs-Fahrbahn und an der Querfahrbahn.
+        int n = 0;
+        foreach (float x in BeachLayout.DriveLaneX)
+            foreach (float z in new[] { -150f, 150f })
+                for (int s = -1; s <= 1; s += 2)
+                    Place(BeachFlag(StripeColors[n++ % StripeColors.Length]), new Vector3(x + s * (BeachLayout.DriveLaneHalfWidth + 0.8f), 0, z));
+        foreach (float z in BeachLayout.CrossLaneZ)
+            for (int s = -1; s <= 1; s += 2)
+                Place(BeachFlag(StripeColors[n++ % StripeColors.Length]), new Vector3(BeachLayout.DuneMaxX + 6f, 0, z + s * (BeachLayout.DriveLaneHalfWidth + 0.8f)));
     }
 
     // ---------- Häuserzeile und Promenade ----------
@@ -217,7 +224,7 @@ public partial class ArenaBuilder
             Place(dune, p);
         }
         // Strandhafer verstreut am Dünenrand (nur Deko).
-        for (int i = 0; i < 120; i++)
+        for (int i = 0; i < 70; i++)
         {
             var p = new Vector3(rng.RandfRange(BeachLayout.DuneMinX - 2f, BeachLayout.DuneMaxX + 6f), 0.4f, rng.RandfRange(-inner, inner));
             if (OnPathMargin(p.Z, 2f)) continue;
@@ -254,62 +261,71 @@ public partial class ArenaBuilder
 
     // ---------- Strand ----------
 
-    /// <summary>Strandkörbe in lockeren Reihen im Westteil, dazu Windschutz in Streifen.</summary>
-    private void BuildBasketRows(RandomNumberGenerator rng, float inner)
+    /// <summary>
+    /// Strandlager statt Streugut (06.12.2026): Jedes Lager ist eine kleine Gruppe, im Westen Strandkörbe hinter Windschutz,
+    /// sonst Schirme mit Liegen. Kleinkram (Handtücher, Eimer, Muscheln) liegt nur noch in den Lagern, ab und zu eine
+    /// Kühlbox oder ein Wasserball zum Werfen. Dazwischen bleiben die Fahrbahnen frei.
+    /// </summary>
+    private void BuildCamps(RandomNumberGenerator rng)
     {
-        for (float z = -inner + 6f; z < inner - 6f; z += 10f)
-            for (float x = BeachLayout.DuneMaxX + 8f; x < BeachLayout.BasketZoneMaxX; x += 7f)
-            {
-                if (rng.Randf() > 0.72f) continue;
-                var p = new Vector3(x + rng.RandfRange(-2f, 2f), 0, z + rng.RandfRange(-2f, 2f));
-                if (!BeachLayout.FreeBeach(new CVec2(p.X, p.Z))) continue;
-                Place(WithModel(BeachBasket(StripeColors[rng.RandiRange(0, StripeColors.Length - 1)]), "strand_strandkorb", 180f), p);
-                if (rng.Randf() < 0.35f) AddChild(Towel(rng, p + new Vector3(2.2f, 0, rng.RandfRange(-1f, 1f))));
-            }
-        for (int i = 0; i < 12; i++)
+        foreach (var c in BeachLayout.CampCenters())
         {
-            var start = new Vector3(rng.RandfRange(BeachLayout.DuneMaxX + 6f, 60f), 0, rng.RandfRange(-inner, inner));
-            var c = StripeColors[rng.RandiRange(0, StripeColors.Length - 1)];
-            bool alongX = rng.Randf() < 0.5f;
-            for (int k = 0; k < 4; k++)
+            var center = new Vector3(c.X, 0, c.Y);
+            if (c.X < BeachLayout.BasketZoneMaxX) BasketCamp(rng, center);
+            else UmbrellaCamp(rng, center);
+            // Sandspielzeug und Muscheln, nur hier.
+            if (rng.Randf() < 0.5f) AddBucket(rng, center + new Vector3(rng.RandfRange(-2f, 2f), 0, rng.RandfRange(2.5f, 4f)));
+            for (int k = 0; k < 3; k++)
             {
-                var p = start + (alongX ? new Vector3(k * 2.1f, 0, 0) : new Vector3(0, 0, k * 2.1f));
-                if (!BeachLayout.FreeBeach(new CVec2(p.X, p.Z))) continue;
-                var size = alongX ? new Vector3(2f, 1.1f, 0.15f) : new Vector3(0.15f, 1.1f, 2f);
-                Place(BreakableProp.Create(CollisionTier.Light, size, k % 2 == 0 ? c : FenceWhite), p);
+                var p = center + new Vector3(rng.RandfRange(-5f, 5f), 0.04f, rng.RandfRange(-5f, 5f));
+                AddChild(Greybox.Cylinder(0.25f, 0.08f, k == 0 ? new Color(1f, 0.5f, 0.4f) : new Color(1f, 0.93f, 0.85f), p, topRadius: 0.05f));
             }
+            float roll = rng.Randf();
+            if (roll < 0.3f) Place(Cooler(), center + new Vector3(rng.RandfRange(-1.5f, 1.5f), 0, -3.5f));
+            else if (roll < 0.5f) Place(BeachBall(), center + new Vector3(3.5f, 0, rng.RandfRange(-2f, 2f)));
+            else if (roll < 0.62f) Place(Sandcastle(), center + new Vector3(0, 0, rng.Randf() < 0.5f ? -4.5f : 4.5f));
         }
     }
 
-    /// <summary>Schirme mit Liegen und Handtüchern, Sandburgen, Muscheln und Seesterne als Deko.</summary>
-    private void BuildUmbrellaRows(RandomNumberGenerator rng, float inner)
+    /// <summary>Drei bis vier Strandkörbe im Bogen mit Blick aufs Meer, Windschutz an der Landseite.</summary>
+    private void BasketCamp(RandomNumberGenerator rng, Vector3 center)
     {
-        int row = 0;
-        for (float z = -inner + 10f; z < inner - 6f; z += 13f, row++)
+        var stripe = StripeColors[rng.RandiRange(0, StripeColors.Length - 1)];
+        int count = rng.RandiRange(3, 4);
+        for (int k = 0; k < count; k++)
         {
-            float shift = row % 2 == 0 ? 0f : 4.5f;
-            for (float x = BeachLayout.BasketZoneMaxX + 4f + shift; x < BeachLayout.LifeguardTowerX - 10f; x += 9f)
-            {
-                if (rng.Randf() > 0.7f) continue;
-                var p = new Vector3(x + rng.RandfRange(-1.5f, 1.5f), 0, z + rng.RandfRange(-2f, 2f));
-                if (!BeachLayout.FreeBeach(new CVec2(p.X, p.Z))) continue;
-                Place(Umbrella(UmbrellaColors[rng.RandiRange(0, UmbrellaColors.Length - 1)]), p);
-                if (rng.Randf() < 0.65f)
-                    Place(Lounger(LoungerColors[rng.RandiRange(0, LoungerColors.Length - 1)]), p + new Vector3(1.8f, 0, 0.6f));
-                if (rng.Randf() < 0.6f) AddChild(Towel(rng, p + new Vector3(-1.8f, 0, rng.RandfRange(-1f, 1f))));
-            }
+            float a = Mathf.DegToRad(-50f + k * (100f / (count - 1)));
+            var p = center + new Vector3(Mathf.Cos(a) * 1.5f - 1f, 0, Mathf.Sin(a) * 4f);
+            Place(WithModel(BeachBasket(k % 2 == 0 ? stripe : FenceWhite.Lerp(stripe, 0.5f)), "strand_strandkorb", 180f), p);
         }
-        for (int i = 0; i < 16; i++)
+        for (int k = 0; k < 3; k++)
+            Place(BreakableProp.Create(CollisionTier.Light, new Vector3(0.15f, 1.1f, 2f), k % 2 == 0 ? stripe : FenceWhite), center + new Vector3(-4.5f, 0, -2.1f + k * 2.1f));
+        AddChild(Towel(rng, center + new Vector3(2.8f, 0, rng.RandfRange(-1.5f, 1.5f))));
+    }
+
+    /// <summary>Zwei bis drei Schirme dicht beieinander, Liegen daneben, Handtücher davor.</summary>
+    private void UmbrellaCamp(RandomNumberGenerator rng, Vector3 center)
+    {
+        int count = rng.RandiRange(2, 3);
+        float turn = rng.RandfRange(0f, Mathf.Tau);
+        for (int k = 0; k < count; k++)
         {
-            var p = RandomBeach(rng, inner);
-            Place(Sandcastle(), p);
+            float a = turn + k * Mathf.Tau / count;
+            var p = center + new Vector3(Mathf.Cos(a) * 2.6f, 0, Mathf.Sin(a) * 2.6f);
+            Place(Umbrella(UmbrellaColors[rng.RandiRange(0, UmbrellaColors.Length - 1)]), p);
+            if (rng.Randf() < 0.7f) Place(Lounger(LoungerColors[rng.RandiRange(0, LoungerColors.Length - 1)]), p + new Vector3(1.6f, 0, 0.4f));
+            if (rng.Randf() < 0.6f) AddChild(Towel(rng, p + new Vector3(-1.6f, 0, rng.RandfRange(-0.6f, 0.6f))));
         }
-        for (int i = 0; i < 90; i++)
-        {
-            var p = RandomBeach(rng, inner) with { Y = 0.04f };
-            var shell = Greybox.Cylinder(0.25f, 0.08f, i % 3 == 0 ? new Color(1f, 0.5f, 0.4f) : new Color(1f, 0.93f, 0.85f), p, topRadius: 0.05f);
-            AddChild(shell);
-        }
+        if (rng.Randf() < 0.25f) Place(BeachFlag(StripeColors[rng.RandiRange(0, StripeColors.Length - 1)]), center + new Vector3(-5f, 0, 0));
+    }
+
+    private void AddBucket(RandomNumberGenerator rng, Vector3 p)
+    {
+        var c = TowelColors[rng.RandiRange(0, TowelColors.Length - 1)];
+        AddChild(Greybox.Cylinder(0.25f, 0.4f, c, p + new Vector3(0, 0.2f, 0), topRadius: 0.32f));
+        var spade = Greybox.Box(new Vector3(0.12f, 0.7f, 0.25f), TowelColors[rng.RandiRange(0, TowelColors.Length - 1)], p + new Vector3(0.5f, 0.3f, 0.2f));
+        spade.RotationDegrees = new Vector3(0, 0, 25f);
+        AddChild(spade);
     }
 
     private void BuildVolleyball()
@@ -378,20 +394,26 @@ public partial class ArenaBuilder
             if (!FarFromFixed(p)) continue;
             Place(Boat(BoatColors[rng.RandiRange(0, BoatColors.Length - 1)], rng.RandfRange(-30f, 30f)), p);
         }
-        for (int i = 0; i < 14; i++)
-        {
-            var p = new Vector3(rng.RandfRange(80f, BeachLayout.WetSandX - 3f), 0, rng.RandfRange(-inner, inner));
-            if (!BeachLayout.FreeBeach(new CVec2(p.X, p.Z))) continue;
-            var board = BreakableProp.Create(CollisionTier.Light, new Vector3(0.6f, 2.4f, 0.15f), StripeColors[i % StripeColors.Length]);
-            board.RotationDegrees = new Vector3(0, rng.RandfRange(0f, 180f), rng.RandfRange(-12f, 12f));
-            Place(board, p);
-        }
+        // Surfbretter als Ständer: vor der Rettungsstation und neben jedem Turm.
+        var st = BeachLayout.LifeguardStation;
+        SurfRack(new Vector3(st.X - 6f, 0, st.Y - 7f), 4);
+        foreach (float z in BeachLayout.LifeguardTowerZ) SurfRack(new Vector3(BeachLayout.LifeguardTowerX - 1f, 0, z + 5f), 2);
         for (int i = 0; i < 10; i++)
         {
             float s = rng.RandfRange(2.5f, 4.5f);
             var p = new Vector3(rng.RandfRange(BeachLayout.WaterStartX + 4f, Half - 25f), 0, rng.RandfRange(-inner, inner));
             if (Mathf.Abs(p.Z - BeachLayout.PierZ) < 10f) continue;
             Place(BreakableProp.Create(CollisionTier.Heavy, new Vector3(s, s * 0.7f, s), Rock), p);
+        }
+    }
+
+    private void SurfRack(Vector3 at, int count)
+    {
+        for (int i = 0; i < count; i++)
+        {
+            var board = BreakableProp.Create(CollisionTier.Light, new Vector3(0.6f, 2.4f, 0.15f), StripeColors[i % StripeColors.Length]);
+            board.RotationDegrees = new Vector3(0, 90f, -8f);
+            Place(board, at + new Vector3(0, 0, i * 0.8f));
         }
     }
 
@@ -421,29 +443,93 @@ public partial class ArenaBuilder
         }
     }
 
-    /// <summary>Wurfgegenstände für den Greifhaken: Fässer, Sonnencreme, Kühlboxen, Wasserbälle.</summary>
-    private void BuildThrowables(RandomNumberGenerator rng, float inner)
+    /// <summary>
+    /// Wurfgegenstände für den Greifhaken an festen Lagerplätzen (<see cref="BeachLayout.Depots"/>), jeweils ein kleiner
+    /// Haufen mit einer Beachflag daneben, damit man ihn von weitem findet. Dazu kommen Kühlboxen und Wasserbälle aus den Lagern.
+    /// </summary>
+    private void BuildDepots(RandomNumberGenerator rng)
     {
-        for (int i = 0; i < 40; i++)
-            Place(BreakableProp.Create(CollisionTier.Light, new Vector3(1.0f, 1.3f, 1.0f), BarrelRed, cylinder: true, explosive: true), RandomPos(rng, inner));
-        for (int i = 0; i < 28; i++)
-            Place(BreakableProp.Create(CollisionTier.Light, new Vector3(1.0f, 1.3f, 1.0f), SunscreenWhite, cylinder: true, kind: PropKind.Sunscreen)
-                .With(Greybox.Cylinder(0.52f, 0.25f, SunscreenOrange, new Vector3(0, 1.0f, 0))), RandomBeach(rng, inner));
-        for (int i = 0; i < 30; i++) Place(Cooler(), RandomBeach(rng, inner));
-        for (int i = 0; i < 30; i++) Place(BeachBall(), RandomBeach(rng, inner));
-        // Ein paar Wasserbälle rund ums Volleyballfeld.
-        var c = BeachLayout.VolleyballCourt;
-        for (int k = 0; k < 3; k++) Place(BeachBall(), new Vector3(c.X - 10f - k * 1.5f, 0, c.Y + 6f));
+        _depotProps = new System.Collections.Generic.List<BreakableProp>[BeachLayout.Depots.Length];
+        for (int i = 0; i < BeachLayout.Depots.Length; i++)
+        {
+            var d = BeachLayout.Depots[i];
+            var center = new Vector3(d.Pos.X, 0, d.Pos.Y);
+            _depotProps[i] = new();
+            for (int k = 0; k < d.Count; k++)
+            {
+                var prop = ThrowableProp(d.Kind);
+                Place(prop, DepotSlot(d, k));
+                _depotProps[i].Add(prop);
+            }
+            if (d.Kind == DepotKind.Barrels) Place(BeachFlag(LifeguardRed), center + new Vector3(-2.2f, 0, -1.8f));
+        }
     }
 
-    private static Vector3 RandomBeach(RandomNumberGenerator rng, float inner)
+    private System.Collections.Generic.List<BreakableProp>[] _depotProps = System.Array.Empty<System.Collections.Generic.List<BreakableProp>>();
+
+    /// <summary>Haufen: zwei Reihen dicht an dicht.</summary>
+    private static Vector3 DepotSlot(Depot d, int k) => new(d.Pos.X + (k % 2) * 1.3f - 0.65f, 0, d.Pos.Y + (k / 2) * 1.3f - 0.65f);
+
+    /// <summary>Wie viele Teile an Lagerplatz <paramref name="i"/> noch liegen (gepackt oder zerlegt zählt nicht).</summary>
+    public int DepotPresent(int i)
     {
-        for (int tries = 0; tries < 200; tries++)
+        if (i < 0 || i >= _depotProps.Length) return int.MaxValue;
+        _depotProps[i].RemoveAll(p => !IsInstanceValid(p) || p.IsBroken);
+        return _depotProps[i].Count;
+    }
+
+    /// <summary>Ein Teil fällt auf einen freien Platz des Lagerplatzes (Host und Gast in gleicher Reihenfolge).</summary>
+    public void RefillDepot(int i)
+    {
+        if (i < 0 || i >= _depotProps.Length) return;
+        DepotPresent(i);
+        var d = BeachLayout.Depots[i];
+        int slot = 0;
+        for (int k = 0; k < d.Count; k++)
         {
-            var p = new Vector3(rng.RandfRange(BeachLayout.DuneMaxX + 3f, BeachLayout.WetSandX - 3f), 0, rng.RandfRange(-inner, inner));
-            if (BeachLayout.FreeBeach(new CVec2(p.X, p.Z))) return p;
+            var at = DepotSlot(d, k);
+            if (_depotProps[i].TrueForAll(p => (p.Position - at).Length() > 0.6f)) { slot = k; break; }
         }
-        return new Vector3(60f, 0, 60f);
+        var prop = Register(ThrowableProp(d.Kind));
+        AddChild(prop);
+        FallIn(prop, DepotSlot(d, slot), 0f);
+        _depotProps[i].Add(prop);
+    }
+
+    private static void FallIn(BreakableProp prop, Vector3 target, float extraTime)
+    {
+        prop.Position = target + new Vector3(0, 16f + extraTime * 16f, 0);
+        var tween = prop.CreateTween();
+        tween.TweenProperty(prop, "position", target, 0.7f + extraTime).SetTrans(Tween.TransitionType.Quad).SetEase(Tween.EaseType.In);
+        tween.TweenProperty(prop, "scale", new Vector3(1.25f, 0.75f, 1.25f), 0.06f);
+        tween.TweenProperty(prop, "scale", Vector3.One, 0.12f);
+    }
+
+    /// <summary>Ein Wurfgegenstand der Sorte <paramref name="kind"/> (Lagerplätze und Nachschub-Abwürfe).</summary>
+    public static BreakableProp ThrowableProp(DepotKind kind) => kind switch
+    {
+        DepotKind.Barrels => BreakableProp.Create(CollisionTier.Light, new Vector3(1.0f, 1.3f, 1.0f), BarrelRed, cylinder: true, explosive: true),
+        DepotKind.Sunscreen => BreakableProp.Create(CollisionTier.Light, new Vector3(1.0f, 1.3f, 1.0f), SunscreenWhite, cylinder: true, kind: PropKind.Sunscreen)
+            .With(Greybox.Cylinder(0.52f, 0.25f, SunscreenOrange, new Vector3(0, 1.0f, 0))),
+        DepotKind.Coolers => Cooler(),
+        DepotKind.Propane => Propane(),
+        _ => BeachBall(),
+    };
+
+    /// <summary>
+    /// Nachschub-Abwurf (<see cref="SupplyDrops"/>): Die Teile fallen nacheinander vom Himmel und bekommen feste
+    /// Netz-Nummern. Host und Gast rufen das in derselben Reihenfolge auf (Netz-Ereignis), damit die Nummern passen.
+    /// </summary>
+    public void DropSupply(SupplyDrop d)
+    {
+        var center = new Vector3(d.Pos.X, 0, d.Pos.Y);
+        for (int k = 0; k < d.Count; k++)
+        {
+            var prop = Register(ThrowableProp(d.Kind));
+            var target = center + new Vector3((k % 2) * 1.4f - 0.7f, 0, (k / 2) * 1.4f - 0.7f);
+            AddChild(prop);
+            FallIn(prop, target, k * 0.12f);
+        }
     }
 
     // ---------- Bausteine ----------

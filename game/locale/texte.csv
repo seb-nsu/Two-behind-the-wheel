@@ -252,3 +252,4 @@ ENEMY_MOLE_HINT,"Maulwurf! Der Erdhügel kommt unter den Wagen. Weiterfahren, ob
 HOOK_VACUUM,Staubsauger: {0} XP,Vacuum: {0} XP
 HOOK_BUMPER,Stoßstangen-Bombe scharf!,Bumper bomb armed!
 HOOK_FUEL_TAP,Tank angezapft! +15 %,Tank tapped! +15%
+SUPPLY_DROP,Nachschub abgeworfen! (Minikarte),Supply drop! (see minimap)

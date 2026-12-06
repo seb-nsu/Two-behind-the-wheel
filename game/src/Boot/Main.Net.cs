@@ -459,6 +459,14 @@ public partial class Main
                     float br = r.Half();
                     SpawnBlast(bp, br, (BlastKind)r.Byte());
                     break;
+                case NetEvent.SupplyDrop:
+                    var sp = r.Pos();
+                    var sk = (ZweiAmSteuer.Core.World.DepotKind)r.Byte();
+                    GuestSupplyDrop(sp, sk, r.Byte());
+                    break;
+                case NetEvent.DepotRefill:
+                    GuestDepotRefill(r.Byte());
+                    break;
                 default:
                     return;
             }

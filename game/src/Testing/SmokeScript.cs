@@ -23,7 +23,8 @@ internal sealed class SmokeScript : RunScript
     private const uint End = 760;
     private Vector3 _start;
     private bool _turboOk, _jumpOk, _swapOk, _launchOk, _movedOk;
-    private bool _draftOpened, _teamSpiritOk, _grenadeOk, _stopSwapOk, _bossOk, _flameOk, _ordersOk, _beachOk, _varietyOk;
+    private bool _draftOpened, _teamSpiritOk, _grenadeOk, _stopSwapOk, _bossOk, _flameOk, _ordersOk, _beachOk, _varietyOk, _supplyOk;
+    private int _propsBeforeSupply, _depotBefore;
     private int _tipsBefore;
     private int _driverBeforeStop;
     private float _maxDistance;
@@ -116,6 +117,27 @@ internal sealed class SmokeScript : RunScript
         if (t == 522)
             _beachOk &= m.Combat.Hazards.Items.ToArray().Any(h => h.Kind == ZweiAmSteuer.Core.Combat.HazardKind.Sunscreen)
                         && m.Director.Tips >= _tipsBefore + ZweiAmSteuer.Core.Combat.CombatWorld.SandcastleTips;
+        if (t == 540)
+        {
+            // Nachschub: Abwurf neben dem Wagen, ein Teil am Lagerplatz 0 weg und wieder aufgefüllt.
+            var arena = m.GetChildren().OfType<ZweiAmSteuer.World.ArenaBuilder>().First();
+            _propsBeforeSupply = ZweiAmSteuer.World.ArenaBuilder.Props.Count;
+            var here = new System.Numerics.Vector2(v.GlobalPosition.X, v.GlobalPosition.Z);
+            m.ForceSupplyDrop(here + new System.Numerics.Vector2(15f, 0f), ZweiAmSteuer.Core.World.DepotKind.Barrels);
+            var d0 = ZweiAmSteuer.Core.World.BeachLayout.Depots[0];
+            ZweiAmSteuer.World.ArenaBuilder.Props.First(p => GodotObject.IsInstanceValid(p) && !p.IsBroken
+                && new Vector2(p.GlobalPosition.X - d0.Pos.X, p.GlobalPosition.Z - d0.Pos.Y).Length() < 2f).Break(Vector3.Zero);
+            _depotBefore = arena.DepotPresent(0);
+            arena.RefillDepot(0);
+        }
+        if (t == 600)
+        {
+            var arena = m.GetChildren().OfType<ZweiAmSteuer.World.ArenaBuilder>().First();
+            var added = ZweiAmSteuer.World.ArenaBuilder.Props.Skip(_propsBeforeSupply).ToList();
+            _supplyOk = added.Count == 4 && added.All(p => GodotObject.IsInstanceValid(p) && p.Position.Y < 0.05f)
+                        && _depotBefore == ZweiAmSteuer.Core.World.BeachLayout.Depots[0].Count - 1
+                        && arena.DepotPresent(0) == ZweiAmSteuer.Core.World.BeachLayout.Depots[0].Count && m.Supply.MarkerVisible;
+        }
         if (t == 495) _grenadeOk = m.Special.Running == SpecialEffect.HolyGrenade && m.Combat.InvulnerableTime > 0f;
         if (t == 600)
         {
@@ -190,14 +212,14 @@ internal sealed class SmokeScript : RunScript
                         && end.Contains(combat.Report.TotalKills.ToString()) && !end.Contains('{');
         bool chefOk = Main.Chef.LineSeq > 0 && Main.ChefTextForTest().Length > 0 && !Main.ChefTextForTest().Contains('{');
         bool sfxOk = Main.Sounds.LoadedFiles == System.Enum.GetValues<ZweiAmSteuer.Run.SfxId>().Length;
-        bool phase3 = _bossOk && _flameOk && _ordersOk && sfxOk && _beachOk && _varietyOk;
+        bool phase3 = _bossOk && _flameOk && _ordersOk && sfxOk && _beachOk && _varietyOk && _supplyOk;
         bool week3 = phase3 && cardsOk && _draftOpened && _teamSpiritOk && _grenadeOk && _stopSwapOk && textOk && timerOk && reportOk && chefOk;
         bool ok = coreOk && tickOk && _turboOk && _jumpOk && _swapOk && _launchOk && _movedOk && smashOk && ramOk && killOk && hookOk && week3;
         string report = $"core={coreOk} takt60={tickOk} turbo={_turboOk} dachsprung={_jumpOk} tausch={_swapOk} " +
                         $"katapult={_launchOk} gefahren={_movedOk} zerlegt={v.PropsBroken} gerammt={combat.TotalRamHits} " +
                         $"haken-wurf={hookOk} erledigt={combat.Resources.Kills} level={combat.Resources.Level} hp={combat.Resources.Hp:0} gegner={combat.Enemies.Count} " +
                         $"karten={cardsOk} kartenwahl={_draftOpened} teamgeist={_teamSpiritOk} handgranate={_grenadeOk} lieferstopp-tausch={_stopSwapOk} " +
-                        $"texte-de-en={textOk} timer={timerOk} endstatistik={reportOk} chefin={chefOk} boss={_bossOk} flammenwaffel={_flameOk} kunden={_ordersOk} sfx={sfxOk} strand={_beachOk} gegnertypen={_varietyOk} rammanteil={combat.Report.RamShare:P0}";
+                        $"texte-de-en={textOk} timer={timerOk} endstatistik={reportOk} chefin={chefOk} boss={_bossOk} flammenwaffel={_flameOk} kunden={_ordersOk} sfx={sfxOk} strand={_beachOk} gegnertypen={_varietyOk} nachschub={_supplyOk} rammanteil={combat.Report.RamShare:P0}";
         if (ok) GD.Print($"SMOKE-TEST OK: {t} Physik-Frames. {report}");
         else GD.PrintErr($"SMOKE-TEST FEHLER: {report}");
         Main.GetTree().Quit(ok ? 0 : 1);

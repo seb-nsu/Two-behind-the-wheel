@@ -34,6 +34,9 @@ public partial class MiniMap : Control
     private Func<(Vector3 Pos, float Heading)>? _vehicle;
     private BiomeId _biome;
 
+    /// <summary>Nachschub-Abwürfe: der letzte blinkt eine Weile gelb.</summary>
+    public ZweiAmSteuer.Core.World.SupplyDrops? Supply { get; set; }
+
     public void Init(CombatWorld combat, RunDirector director, Func<(Vector3, float)> vehicle, BiomeId biome)
     {
         _combat = combat;
@@ -78,6 +81,15 @@ public partial class MiniMap : Control
             var z = _director.ZonePos;
             DrawCircle(M(z.X, z.Y), Mathf.Max(3f, RunDirector.ZoneRadius * S), new Color(0.3f, 1f, 0.4f, 0.5f));
             DrawArc(M(z.X, z.Y), Mathf.Max(4f, RunDirector.ZoneRadius * S) + 1f, 0, Mathf.Tau, 16, new Color(0.3f, 1f, 0.4f), 1.5f);
+        }
+
+        // Letzter Nachschub-Abwurf: gelber, pulsierender Ring.
+        if (Supply is { MarkerVisible: true, Last: { } drop })
+        {
+            float pulse = 3.5f + 1.5f * Mathf.Sin((float)Time.GetTicksMsec() * 0.008f);
+            var q = M(drop.Pos.X, drop.Pos.Y);
+            DrawCircle(q, 2.5f, new Color(1f, 0.9f, 0.2f));
+            DrawArc(q, pulse + 1.5f, 0, Mathf.Tau, 16, new Color(1f, 0.9f, 0.2f), 1.5f);
         }
 
         // Gegner.
@@ -127,6 +139,18 @@ public partial class MiniMap : Control
         Band(BeachLayout.WaterStartX, BeachLayout.DeepWaterX, ShallowC);
         Band(BeachLayout.DeepWaterX, WorldHalf, DeepC);
         Band(BeachLayout.WetSandX, WorldHalf - 12f, PromC, BeachLayout.PierZ - BeachLayout.PierHalfWidth, BeachLayout.PierZ + BeachLayout.PierHalfWidth);
+        // Strandlager als dunklere Flecken: dazwischen sieht man die freien Fahrbahnen.
+        var campC = new Color(0.72f, 0.56f, 0.34f);
+        foreach (var c in BeachLayout.CampCenters())
+            DrawCircle(M(c.X, c.Y), Mathf.Max(2f, BeachLayout.CampRadius * S), campC);
+        // Fass-Lager als kleine Rauten, damit man weiß, wo es Nachschub zum Werfen gibt.
+        var barrelC = new Color(1f, 0.35f, 0.1f);
+        foreach (var d in BeachLayout.Depots)
+        {
+            if (d.Kind != DepotKind.Barrels) continue;
+            var q = M(d.Pos.X, d.Pos.Y);
+            DrawColoredPolygon(new[] { q + new Vector2(0, -2.5f), q + new Vector2(2.5f, 0), q + new Vector2(0, 2.5f), q + new Vector2(-2.5f, 0) }, barrelC);
+        }
         var red = new Color(0.9f, 0.15f, 0.12f);
         foreach (float z in BeachLayout.LifeguardTowerZ)
             DrawRect(new Rect2(M(BeachLayout.LifeguardTowerX, z) - new Vector2(1.5f, 1.5f), new Vector2(3f, 3f)), red);
