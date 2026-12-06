@@ -127,6 +127,18 @@ public partial class MiniMap : Control
         Band(BeachLayout.WaterStartX, BeachLayout.DeepWaterX, ShallowC);
         Band(BeachLayout.DeepWaterX, WorldHalf, DeepC);
         Band(BeachLayout.WetSandX, WorldHalf - 12f, PromC, BeachLayout.PierZ - BeachLayout.PierHalfWidth, BeachLayout.PierZ + BeachLayout.PierHalfWidth);
+        // Strandlager als dunklere Flecken: dazwischen sieht man die freien Fahrbahnen.
+        var campC = new Color(0.72f, 0.56f, 0.34f);
+        foreach (var c in BeachLayout.CampCenters())
+            DrawCircle(M(c.X, c.Y), Mathf.Max(2f, BeachLayout.CampRadius * S), campC);
+        // Fass-Lager als kleine Rauten, damit man weiß, wo es Nachschub zum Werfen gibt.
+        var barrelC = new Color(1f, 0.35f, 0.1f);
+        foreach (var d in BeachLayout.Depots)
+        {
+            if (d.Kind != DepotKind.Barrels) continue;
+            var q = M(d.Pos.X, d.Pos.Y);
+            DrawColoredPolygon(new[] { q + new Vector2(0, -2.5f), q + new Vector2(2.5f, 0), q + new Vector2(0, 2.5f), q + new Vector2(-2.5f, 0) }, barrelC);
+        }
         var red = new Color(0.9f, 0.15f, 0.12f);
         foreach (float z in BeachLayout.LifeguardTowerZ)
             DrawRect(new Rect2(M(BeachLayout.LifeguardTowerX, z) - new Vector2(1.5f, 1.5f), new Vector2(3f, 3f)), red);

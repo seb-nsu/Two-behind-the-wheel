@@ -11,6 +11,11 @@ namespace ZweiAmSteuer.Core.World;
 /// Bohlenwege führen von der Promenade durch die Dünen bis ans Wasser. Start und Testparcours (−Z) bleiben frei.
 /// Die Minikarte zeichnet dieselben Zonen.
 /// </summary>
+public enum DepotKind { Barrels, Sunscreen, Coolers, BeachBalls }
+
+/// <summary>Fester Lagerplatz mit <paramref name="Count"/> Wurfgegenständen einer Sorte.</summary>
+public readonly record struct Depot(Vector2 Pos, DepotKind Kind, int Count);
+
 public static class BeachLayout
 {
     /// <summary>Ab hier (X) beginnt flaches Wasser bis zur Katapult-Kante.</summary>
@@ -43,6 +48,96 @@ public static class BeachLayout
     /// <summary>Volleyballfeld und Strandbar.</summary>
     public static readonly Vector2 VolleyballCourt = new(-10f, 100f);
     public static readonly Vector2 BeachBar = new(55f, 105f);
+
+    // ---------- Ordnung auf dem Sand (Ausdünnung 06.12.2026) ----------
+    // Statt gleichmäßig verstreutem Kleinkram: Strandlager (Gruppen um Körbe bzw. Schirme), freie Fahrbahnen dazwischen
+    // und Werfbares an festen Lagerplätzen, die man sich merken kann.
+
+    /// <summary>Freie Fahrbahnen längs des Strands (X der Mittellinie) und quer (Z), dazu die Bohlenwege mit Rand.</summary>
+    public static readonly float[] DriveLaneX = { -70f, 20f, 76f };
+    public static readonly float[] CrossLaneZ = { 10f };
+    public const float DriveLaneHalfWidth = 5f;
+    /// <summary>Freier Rand neben den Bohlenwegen, damit sie als Querfahrbahn taugen.</summary>
+    public const float PathFreeMargin = 4f;
+    /// <summary>Halbmesser eines Strandlagers; das ganze Lager bleibt von Fahrbahnen frei.</summary>
+    public const float CampRadius = 6.5f;
+
+    /// <summary>Kioske an den Kreuzungen von Fahrbahnen und Bohlenwegen.</summary>
+    public static readonly Vector2[] Kiosks = { new(-60f, -66f), new(34f, -66f), new(-60f, 84f), new(34f, 84f) };
+    /// <summary>Sonnensegel, unter denen Sonnencreme lagert.</summary>
+    public static readonly Vector2[] Pavilions = { new(-40f, -128f), new(56f, -128f), new(-40f, 128f), new(56f, 128f) };
+
+    /// <summary>Feste Lagerplätze für Wurfgegenstände.</summary>
+    public static readonly Depot[] Depots =
+    {
+        // Fässer: an den Dünen-Enden der Bohlenwege, bei den Schwimmmeister-Türmen und zwei mitten auf dem Strand.
+        new(new Vector2(-88f, -131f), DepotKind.Barrels, 4), new(new Vector2(-88f, -66f), DepotKind.Barrels, 4),
+        new(new Vector2(-88f, 84f), DepotKind.Barrels, 4), new(new Vector2(-88f, 149f), DepotKind.Barrels, 4),
+        new(new Vector2(94f, -120f), DepotKind.Barrels, 4), new(new Vector2(94f, -35f), DepotKind.Barrels, 4),
+        new(new Vector2(94f, 60f), DepotKind.Barrels, 4), new(new Vector2(94f, 120f), DepotKind.Barrels, 4),
+        new(new Vector2(48f, -40f), DepotKind.Barrels, 4), new(new Vector2(-34f, 40f), DepotKind.Barrels, 4),
+        // Kühlboxen an Strandbar und Kiosken.
+        new(new Vector2(50f, 96f), DepotKind.Coolers, 4),
+        new(new Vector2(-54f, -66f), DepotKind.Coolers, 3), new(new Vector2(40f, -66f), DepotKind.Coolers, 3),
+        new(new Vector2(-54f, 84f), DepotKind.Coolers, 3), new(new Vector2(40f, 84f), DepotKind.Coolers, 3),
+        // Sonnencreme unter den Sonnensegeln und an der Rettungsstation.
+        new(new Vector2(-36f, -128f), DepotKind.Sunscreen, 3), new(new Vector2(60f, -128f), DepotKind.Sunscreen, 3),
+        new(new Vector2(-36f, 128f), DepotKind.Sunscreen, 3), new(new Vector2(60f, 128f), DepotKind.Sunscreen, 3),
+        new(new Vector2(88f, 19f), DepotKind.Sunscreen, 3),
+        // Wasserbälle am Volleyballfeld.
+        new(new Vector2(-22f, 107f), DepotKind.BeachBalls, 5),
+    };
+
+    /// <summary>Auf einer freien Fahrbahn (oder ihrem Rand <paramref name="margin"/>)?</summary>
+    public static bool OnDriveLane(Vector2 pos, float margin = 0f)
+    {
+        if (pos.X < DuneMaxX || pos.X > WetSandX) return false;
+        foreach (float x in DriveLaneX)
+            if (System.MathF.Abs(pos.X - x) <= DriveLaneHalfWidth + margin) return true;
+        foreach (float z in CrossLaneZ)
+            if (System.MathF.Abs(pos.Y - z) <= DriveLaneHalfWidth + margin) return true;
+        foreach (float z in PathZ)
+            if (System.MathF.Abs(pos.Y - z) <= PathHalfWidth + PathFreeMargin + margin) return true;
+        return false;
+    }
+
+    /// <summary>Darf hier ein ganzes Strandlager stehen (frei von Fahrbahnen, Bauten, Lagerplätzen, Start)?</summary>
+    public static bool FreeForCamp(Vector2 c)
+    {
+        if (!FreeBeach(c) || OnDriveLane(c, CampRadius)) return false;
+        if (c.X - CampRadius <= DuneMaxX + 4f || c.X + CampRadius >= WetSandX - 6f) return false;
+        for (int k = 0; k < 8; k++)
+        {
+            float a = k * System.MathF.PI / 4f;
+            if (IsReserved(c + new Vector2(System.MathF.Cos(a), System.MathF.Sin(a)) * CampRadius)) return false;
+        }
+        if (Vector2.Distance(c, LifeguardStation) < 12f + CampRadius || Vector2.Distance(c, VolleyballCourt) < 14f + CampRadius
+            || Vector2.Distance(c, BeachBar) < 12f + CampRadius) return false;
+        foreach (float z in LifeguardTowerZ)
+            if (Vector2.Distance(c, new Vector2(LifeguardTowerX, z)) < 6f + CampRadius) return false;
+        foreach (var k in Kiosks) if (Vector2.Distance(c, k) < CampRadius + 5f) return false;
+        foreach (var p in Pavilions) if (Vector2.Distance(c, p) < CampRadius + 5f) return false;
+        foreach (var d in Depots) if (Vector2.Distance(c, d.Pos) < CampRadius + 4f) return false;
+        return true;
+    }
+
+    private static Vector2[]? _camps;
+
+    /// <summary>Mittelpunkte der Strandlager: Raster mit leichtem Versatz, nur wo <see cref="FreeForCamp"/> passt (fester Seed).</summary>
+    public static System.Collections.Generic.IReadOnlyList<Vector2> CampCenters()
+    {
+        if (_camps != null) return _camps;
+        var rng = new System.Random(612);
+        var list = new System.Collections.Generic.List<Vector2>();
+        for (float z = -150f; z <= 150f; z += 21f)
+            for (float x = DuneMaxX + 12f; x <= WetSandX - 12f; x += 19f)
+            {
+                var c = new Vector2(x + (float)(rng.NextDouble() * 6 - 3), z + (float)(rng.NextDouble() * 6 - 3));
+                if (FreeForCamp(c)) list.Add(c);
+            }
+        _camps = list.ToArray();
+        return _camps;
+    }
 
     public static bool IsInWater(Vector2 pos) => pos.X >= WaterStartX && !OnPier(pos);
 
