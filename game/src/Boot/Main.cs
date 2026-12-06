@@ -796,6 +796,7 @@ public partial class Main : Node3D
 
     private void SpawnExplosion(Vector3 center, float r, Color color)
     {
+        FeelExplosion(center, r);
         var ring = new MeshInstance3D
         {
             Mesh = new TorusMesh { InnerRadius = 0.85f, OuterRadius = 1f, Material = Greybox.Mat(color, unshaded: true) },

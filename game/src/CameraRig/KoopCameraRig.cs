@@ -40,6 +40,24 @@ public partial class KoopCameraRig : Node3D
 
     public bool UseSteepAngle => _useSteepAngle;
 
+    /// <summary>Stärke des Kamerawackelns (0 = aus, 1 = normal). Für eine spätere Einstellung „Kamerawackeln“.</summary>
+    public static float ShakeScale { get; set; } = 1f;
+    [ExportGroup("Shake")]
+    [Export] public float ShakeMaxOffset = 0.55f;
+    [Export] public float ShakeMaxRollDeg = 1.6f;
+    [Export] public float ShakeDecay = 1.8f;
+    private float _trauma;
+    private float _shakeTime;
+
+    /// <summary>Aktuelles Trauma 0..1 (für Tests).</summary>
+    public float Trauma => _trauma;
+
+    /// <summary>
+    /// Kamerawackeln anstoßen (Trauma-Modell: Ausschlag wächst mit Trauma², klingt von selbst ab).
+    /// Kleine Werte (0,05) für Treffer, große (0,5+) für Explosionen in der Nähe und Bosse.
+    /// </summary>
+    public void AddTrauma(float amount) => _trauma = Mathf.Clamp(_trauma + amount, 0f, 1f);
+
     public void Attach(Node3D vehicle, Camera3D camera)
     {
         VehicleTarget = vehicle;
@@ -106,7 +124,15 @@ public partial class KoopCameraRig : Node3D
 
         GlobalPosition = GlobalPosition.Lerp(desiredFocus, dt * FollowLerpSpeed);
         RotationDegrees = new Vector3(_currentPitchDeg, 0.0f, 0.0f);
-        Camera.Position = new Vector3(0.0f, 0.0f, _currentDistance);
+        _trauma = Mathf.Max(0f, _trauma - ShakeDecay * dt);
+        _shakeTime += dt;
+        float shake = _trauma * _trauma * ShakeScale;
+        // Glattes Rauschen aus drei Sinus je Achse statt Zufall: wackelt, ohne zu flimmern.
+        float nx = Mathf.Sin(_shakeTime * 37f) * 0.6f + Mathf.Sin(_shakeTime * 61f + 1.3f) * 0.4f;
+        float ny = Mathf.Sin(_shakeTime * 43f + 2.1f) * 0.6f + Mathf.Sin(_shakeTime * 71f + 0.4f) * 0.4f;
+        float nr = Mathf.Sin(_shakeTime * 29f + 4.2f);
+        Camera.Position = new Vector3(nx * shake * ShakeMaxOffset, ny * shake * ShakeMaxOffset, _currentDistance);
+        Camera.Rotation = new Vector3(0f, 0f, Mathf.DegToRad(nr * shake * ShakeMaxRollDeg));
     }
 
     /// <summary>

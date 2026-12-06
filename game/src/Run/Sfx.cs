@@ -27,6 +27,8 @@ public enum SfxId
     Jam,
     RamHit,
     SoftServe,
+    /// <summary>Gegner platzt (Schuss, Explosion, Haken).</summary>
+    Pop,
 }
 
 /// <summary>
@@ -67,6 +69,7 @@ public partial class Sfx : Node
         _streams[SfxId.Jam] = Tones((160, 0.08f), (0, 0.03f), (160, 0.1f));
         _streams[SfxId.RamHit] = Tones((120, 0.06f));
         _streams[SfxId.SoftServe] = Tones((700, 0.03f));
+        _streams[SfxId.Pop] = Tones((1300, 0.018f), (1900, 0.03f));
 
         foreach (SfxId id in Enum.GetValues<SfxId>())
         {
@@ -76,11 +79,17 @@ public partial class Sfx : Node
         // Häufige Töne bekommen eigene Spieler, damit sie die Melodien nicht abschneiden.
         _shotPlayer = new AudioStreamPlayer { VolumeDb = -24f, Bus = AudioSettings.SfxBus, Stream = _streams[SfxId.SoftServe] };
         _ramPlayer = new AudioStreamPlayer { VolumeDb = -14f, Bus = AudioSettings.SfxBus, Stream = _streams[SfxId.RamHit] };
+        _popPlayer = new AudioStreamPlayer { VolumeDb = -20f, Bus = AudioSettings.SfxBus, Stream = _streams[SfxId.Pop] };
+        AddChild(_popPlayer);
         AddChild(_shotPlayer);
         AddChild(_ramPlayer);
     }
 
-    private AudioStreamPlayer _shotPlayer = null!, _ramPlayer = null!;
+    private AudioStreamPlayer _shotPlayer = null!, _ramPlayer = null!, _popPlayer = null!;
+    private readonly RandomNumberGenerator _rng = new() { Seed = 11 };
+
+    /// <summary>Tonhöhe des Ramm-Tons; steigt während einer Ramm-Kette (Main.Feel).</summary>
+    public float RamPitch { get; set; } = 1f;
 
     /// <summary>Wie viele Töne aus WAV-Dateien kommen (Rest: Platzhalter).</summary>
     public int LoadedFiles { get; private set; }
@@ -139,7 +148,8 @@ public partial class Sfx : Node
     private void PlayNow(SfxId id)
     {
         if (id == SfxId.SoftServe) { _shotPlayer.Play(); return; }
-        if (id == SfxId.RamHit) { if (!_ramPlayer.Playing || _ramPlayer.GetPlaybackPosition() > 0.06f) _ramPlayer.Play(); return; }
+        if (id == SfxId.RamHit) { if (!_ramPlayer.Playing || _ramPlayer.GetPlaybackPosition() > 0.06f) { _ramPlayer.PitchScale = RamPitch; _ramPlayer.Play(); } return; }
+        if (id == SfxId.Pop) { _popPlayer.PitchScale = 0.85f + _rng.Randf() * 0.4f; _popPlayer.Play(); return; }
         if (!_streams.TryGetValue(id, out var s)) return;
         var p = _players[_next];
         _next = (_next + 1) % _players.Length;

@@ -65,7 +65,23 @@ public partial class CombatRenderer : Node3D
     private struct Flyer { public Vector3 Pos, Vel, Axis; public float Angle, Spin, Life, Scale; public Color Color; }
     private readonly List<Flyer> _flyers = new(MaxFlyers);
     private MultiMesh _flying = null!;
-    private Dictionary<ushort, (Vector3 Pos, float Scale, Color Color)> _seen = new(), _seenNext = new();
+    private Dictionary<ushort, (Vector3 Pos, float Scale, Color Color, Color Accent)> _seen = new(), _seenNext = new();
+
+    // Treffer-Gefühl: Abschüsse platzen in Splitter in Körper- und Mützenfarbe, statt einfach zu verschwinden.
+    private const int MaxShards = 480;
+    private const float PopRange = 45f;       // weiter weg verschwindet ein Gegner (z. B. Neuverteilung), ohne zu platzen
+    private struct Shard { public Vector3 Pos, Vel, Axis; public float Life, MaxLife, Scale, Spin; public Color Color; }
+    private readonly List<Shard> _shards = new(MaxShards);
+    private MultiMesh _shardMesh = null!;
+
+    /// <summary>Gegner, die in diesem Bild geplatzt sind (Schuss, Explosion, Haken). Für Ton, Rütteln und Kamera.</summary>
+    public int PopsThisFrame { get; private set; }
+    /// <summary>Gegner, die in diesem Bild weggerammt wurden.</summary>
+    public int RamFlyersThisFrame { get; private set; }
+    /// <summary>Bosse, die in diesem Bild besiegt wurden.</summary>
+    public int BossPopsThisFrame { get; private set; }
+    /// <summary>Gesamtzahl geplatzter Gegner (Smoke-Test).</summary>
+    public int TotalPops { get; private set; }
     private Vector3 _lastVehiclePos;
     private bool _hasLastVehicle;
     private readonly RandomNumberGenerator _rng = new() { Seed = 7 };
@@ -102,6 +118,7 @@ public partial class CombatRenderer : Node3D
         _projectiles = AddMulti("Projektile", new SphereMesh { Radius = 0.3f, Height = 0.6f, RadialSegments = 8, Rings = 4 }, ProjectilePool.Capacity);
         _flying = AddMulti("Weggeflogen", new CapsuleMesh { Radius = 0.45f, Height = 1.5f, RadialSegments = 12, Rings = 2 }, MaxFlyers);
         _hazards = AddMulti("Bodenflaechen", new CylinderMesh { TopRadius = 1f, BottomRadius = 1f, Height = 0.04f, RadialSegments = 12, Rings = 1 }, HazardField.Capacity);
+        _shardMesh = AddMulti("Splitter", new BoxMesh { Size = new Vector3(0.28f, 0.28f, 0.28f) }, MaxShards);
         _drops = AddMulti("Drops", new BoxMesh { Size = new Vector3(0.5f, 0.5f, 0.5f) }, DropField.Capacity);
         for (int k = 0; k < _wheels.Length; k++)
         {
@@ -319,6 +336,51 @@ public partial class CombatRenderer : Node3D
         _flying.VisibleInstanceCount = n;
     }
 
+    /// <summary>Splitter-Wolke: kurz nach oben und außen, fällt, hüpft einmal und schrumpft weg.</summary>
+    private void Burst(Vector3 pos, float scale, Color body, Color accent, int count)
+    {
+        for (int k = 0; k < count; k++)
+        {
+            if (_shards.Count >= MaxShards) _shards.RemoveAt(0);
+            float a = _rng.Randf() * Mathf.Tau;
+            float outward = (3f + _rng.Randf() * 4f) * Mathf.Sqrt(scale);
+            _shards.Add(new Shard
+            {
+                Pos = pos + new Vector3(0f, 0.3f * scale, 0f),
+                Vel = new Vector3(Mathf.Cos(a) * outward, 5f + _rng.Randf() * 5f, Mathf.Sin(a) * outward),
+                Axis = new Vector3(_rng.Randf() - 0.5f, _rng.Randf() - 0.5f, _rng.Randf() - 0.5f).Normalized(),
+                Spin = 8f + _rng.Randf() * 12f,
+                MaxLife = 0.45f + _rng.Randf() * 0.35f,
+                Scale = (0.7f + _rng.Randf() * 0.8f) * Mathf.Sqrt(scale),
+                Color = k % 2 == 0 ? body.Lerp(Colors.White, 0.15f) : accent,
+            });
+        }
+    }
+
+    private void UpdateShards(float dt)
+    {
+        int n = 0;
+        for (int k = 0; k < _shards.Count; k++)
+        {
+            var f = _shards[k];
+            f.Life += dt;
+            if (f.Life > f.MaxLife) continue;
+            f.Vel.Y -= 26f * dt;
+            f.Pos += f.Vel * dt;
+            if (f.Pos.Y < 0.1f && f.Vel.Y < 0f) { f.Pos.Y = 0.1f; f.Vel *= 0.4f; f.Vel.Y = -f.Vel.Y; }
+            _shards[n++] = f;
+            float left = f.MaxLife - f.Life;
+            float shrink = left < 0.2f ? left / 0.2f : 1f;
+            // Erstes Bild groß und weiß: das „Plopp“ liest sich auch in dichten Mobs.
+            bool first = f.Life < 0.05f;
+            var basis = new Basis(f.Axis, f.Life * f.Spin).Scaled(Vector3.One * f.Scale * Mathf.Max(0.05f, shrink) * (first ? 1.6f : 1f));
+            _shardMesh.SetInstanceTransform(n - 1, new Transform3D(basis, f.Pos));
+            _shardMesh.SetInstanceColor(n - 1, first ? Colors.White : f.Color);
+        }
+        _shards.RemoveRange(n, _shards.Count - n);
+        _shardMesh.VisibleInstanceCount = n;
+    }
+
     /// <summary>Kunden am Wegesrand: Waffel in der gewünschten Sorte, Balken = Geduld. Grün = bedient, grau = gegangen.</summary>
     private void RenderCustomers(CombatWorld w)
     {
@@ -367,6 +429,9 @@ public partial class CombatRenderer : Node3D
 
     public void Render(CombatWorld w, Vector3 vehiclePos, double delta)
     {
+        PopsThisFrame = 0;
+        RamFlyersThisFrame = 0;
+        BossPopsThisFrame = 0;
         _time += (float)delta;
         float dt = (float)delta;
 
@@ -429,7 +494,8 @@ public partial class CombatRenderer : Node3D
                 _caps.SetInstanceTransform(caps, new Transform3D(basis, pos + basis * capOffset));
                 _caps.SetInstanceColor(caps++, e.Cap == IceFlavor.None ? CapGrey : FlavorColor(e.Cap));
             }
-            _seenNext[e.Id] = (pos + new Vector3(0f, model != null ? 0.75f * s : 0f, 0f), s, baseColor);
+            Color accent = e.Armor > 0f ? BucketBlue : e.Has(EnemyTraits.Cap) && e.Cap != IceFlavor.None ? FlavorColor(e.Cap) : Colors.White;
+            _seenNext[e.Id] = (pos + new Vector3(0f, model != null ? 0.75f * s : 0f, 0f), s, baseColor, accent);
         }
         _enemies.VisibleInstanceCount = capsules;
         _caps.VisibleInstanceCount = caps;
@@ -438,6 +504,8 @@ public partial class CombatRenderer : Node3D
         foreach (var id in new List<ushort>(_bosses.Keys))
         {
             if (_bossSeen.Contains(id)) continue;
+            Burst(_bosses[id].GlobalPosition + new Vector3(0f, 1.5f, 0f), 2.2f, Wicker, CrabRed, 36);
+            BossPopsThisFrame++;
             _bosses[id].QueueFree();
             _bosses.Remove(id);
         }
@@ -449,19 +517,28 @@ public partial class CombatRenderer : Node3D
         if (vehVel.Length() > 60f) vehVel = Vector3.Zero; // Teleport (Neustart, Korrektur)
         _lastVehiclePos = vehiclePos;
         _hasLastVehicle = true;
-        if (vehVel.Length() >= FlyMinSpeed)
+        bool ramming = vehVel.Length() >= FlyMinSpeed;
+        foreach (var (id, old) in _seen)
         {
-            foreach (var (id, old) in _seen)
+            if (_seenNext.ContainsKey(id)) continue;
+            var away = old.Pos - vehiclePos;
+            away.Y = 0f;
+            float dist = away.Length();
+            if (ramming && dist <= FlyRange)
             {
-                if (_seenNext.ContainsKey(id)) continue;
-                var away = old.Pos - vehiclePos;
-                away.Y = 0f;
-                if (away.Length() > FlyRange) continue;
                 LaunchFlyer(old.Pos, old.Scale, old.Color, away, vehVel);
+                RamFlyersThisFrame++;
+            }
+            else if (dist <= PopRange)
+            {
+                Burst(old.Pos, old.Scale, old.Color, old.Accent, 7);
+                PopsThisFrame++;
+                TotalPops++;
             }
         }
         (_seen, _seenNext) = (_seenNext, _seen);
         UpdateFlyers(dt);
+        UpdateShards(dt);
 
         var shots = w.Projectiles.Items;
         for (int i = 0; i < shots.Length; i++)
