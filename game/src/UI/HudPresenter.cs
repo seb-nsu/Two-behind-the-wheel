@@ -46,6 +46,7 @@ public sealed class HudPresenter
             string stage = Director.FinalSprint ? Loc.T("FINAL_SPRINT") : Loc.F("STAGE", Director.Stage);
             Hud.SetTimer(time, stage, left <= 30f);
             Hud.SetSpecial(SpecialText());
+            UpdateIceBall();
             Hud.SetNet(net());
         }
         Hud.SetCreamSplat(Combat.CreamSplat / CombatWorld.CreamSplatSeconds);
@@ -121,6 +122,22 @@ public sealed class HudPresenter
         if (Combat.MortarMounted)
             special = Join(special, Loc.F("HUD_MORTAR", Combat.MortarCharge >= 1f ? Loc.T("MORTAR_READY") : $"{Combat.MortarCharge * 100f:0} %"));
         return special;
+    }
+
+    private bool _iceBallWasReady;
+
+    /// <summary>
+    /// Ladebalken der Eiskugel für beide (Fahrer und Schütze), dazu ein Banner, sobald sie voll ist.
+    /// Liest nur den Kampfzustand, läuft deshalb auf Host und Gast gleich.
+    /// </summary>
+    private void UpdateIceBall()
+    {
+        bool mounted = Combat.VehicleSpecial == VehicleSpecialWeapon.IceBall;
+        bool ready = mounted && Combat.IceBallReady;
+        string text = !mounted ? "" : ready ? Loc.T("ICEBALL_READY") : Loc.F("HUD_ICEBALL", $"{Combat.IceBallCharge * 100f:0} %");
+        Hud.SetSpecialCharge(mounted, Combat.IceBallCharge, text);
+        if (ready && !_iceBallWasReady) Hud.Flash(Loc.T("ICEBALL_READY_FLASH"), 2.0);
+        _iceBallWasReady = ready;
     }
 
     private static string Join(string a, string b) => b.Length == 0 ? a : a.Length == 0 ? b : a + "\n" + b;

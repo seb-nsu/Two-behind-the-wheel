@@ -18,7 +18,7 @@ CARD_FRITTENFETT_TEXT,"Fahrer: +35 % Tempo, längerer Turbo. Schütze: +50 % Sch
 CARD_OFFENES_VERDECK_NAME,Offenes Verdeck,Open Roof
 CARD_OFFENES_VERDECK_TEXT,Schütze: +50 % Krit-Chance. RISIKO: +25 % Kollisionsschaden,Gunner: +50% crit chance. RISK: +25% collision damage
 CARD_KONDENSATOR_NAME,Überladener Kondensator,Overcharged Capacitor
-CARD_KONDENSATOR_TEXT,Sahne-Mörser lädt doppelt so schnell. RISIKO: 4 % Treibstoff pro Schuss,Cream mortar recharges twice as fast. RISK: 4% fuel per shot
+CARD_KONDENSATOR_TEXT,Sahne-Mörser und Eiskugel laden doppelt so schnell. RISIKO: 4 % Treibstoff pro Mörser-Schuss,Cream mortar and ice ball charge twice as fast. RISK: 4% fuel per mortar shot
 CARD_ZWEITER_TANK_NAME,Zweiter Tank,Second Tank
 CARD_ZWEITER_TANK_TEXT,Doppelte Reichweite. RISIKO: Streuselkanone muss für den Tank weichen,Double range. RISK: the sprinkle cannon makes room for the tank
 CARD_SCHWERER_UNTERBODEN_NAME,Schwerer Unterboden,Heavy Underbody
@@ -80,8 +80,8 @@ HUD_TECH,Gegner {0} · Projektile {1} · FPS {2} · Kampf {3} ms,Enemies {0} · 
 HUD_CARDS,Karten: {0},Cards: {0}
 HUD_NET_HOST,Online-Host · {0},Online host · {0}
 HUD_NET_GUEST,Online-Gast · Eingabe bestätigt nach {0} ms · Korrektur {1} m,Online guest · input confirmed after {0} ms · correction {1} m
-HELP_1,Gamepad: L-Stick lenken · RT Gas · LT Bremse · A/LB Drift · B Tauschen · R-Stick zielen · X Hupe · Y Mörser/Veto · Steuerkreuz Eissorte,Gamepad: L-stick steer · RT gas · LT brake · A/LB drift · B swap · R-stick aim · X horn · Y mortar/veto · D-pad flavor
-HELP_2,Maus+Tastatur: WASD · Leertaste Drift · Tab Tauschen · Maus zielen · H Hupe · Q Mörser/Veto · E Eissorte,Mouse+keyboard: WASD · Space drift · Tab swap · mouse aim · H horn · Q mortar/veto · E flavor
+HELP_1,Gamepad: L-Stick lenken · RT Gas · LT Bremse · A/LB Drift · B Tauschen · R-Stick zielen · X Hupe · Y Eiskugel/Mörser/Veto · Steuerkreuz Eissorte,Gamepad: L-stick steer · RT gas · LT brake · A/LB drift · B swap · R-stick aim · X horn · Y ice ball/mortar/veto · D-pad flavor
+HELP_2,Maus+Tastatur: WASD · Leertaste Drift · Tab Tauschen · Maus zielen · H Hupe · Q Eiskugel/Mörser/Veto · E Eissorte,Mouse+keyboard: WASD · Space drift · Tab swap · mouse aim · H horn · Q ice ball/mortar/veto · E flavor
 HELP_3,F1 Kamera · F2 Solo · F3 Fahrwerte · F4 Geräte · F5 Retro-Look · F7 +1 Minute · F8 Sprache · F9 Steam-Lobby · F10/F11 LAN hosten/beitreten · F12 Verbindung trennen,F1 camera · F2 solo · F3 tuning · F4 devices · F5 retro look · F7 +1 minute · F8 language · F9 Steam lobby · F10/F11 LAN host/join · F12 disconnect
 NET_WAITING,Warte auf Mitspieler: {0},Waiting for partner: {0}
 NET_CONNECTING,Verbinde: {0},Connecting: {0}
@@ -114,7 +114,7 @@ CARD_LAUTSPRECHER_STUFE_TEXT,+40 % Schockwellen-Schaden (bis Stufe 5),+40% shock
 CARD_FRONTSCHILD_NAME,Frontschild,Front Shield
 CARD_FRONTSCHILD_TEXT,"Passiv: +50 % Rammschaden, 30 % weniger Schaden beim Aufprall","Passive: +50% ram damage, 30% less impact damage"
 CARD_RAMMBOCK_NACHLADER_NAME,Rammbock-Nachlader,Battering Ram Reloader
-CARD_RAMMBOCK_NACHLADER_TEXT,"Duo: Alle 12 überfahrenen Gegner laden den Sahne-Mörser sofort nach","Duo: every 12 enemies run over instantly reload the cream mortar"
+CARD_RAMMBOCK_NACHLADER_TEXT,"Duo: Alle 12 überfahrenen Gegner laden Sahne-Mörser und Eiskugel sofort nach","Duo: every 12 enemies run over instantly reload the cream mortar and the ice ball"
 CARD_GREIFHAKEN_KATAPULT_NAME,Greifhaken-Katapult,Grappling Catapult
 CARD_GREIFHAKEN_KATAPULT_TEXT,"Duo: Geschleuderte Objekte und Gegner explodieren mit doppeltem Radius","Duo: hurled objects and enemies explode with double radius"
 CARD_GEISTER_ABSCHLEPPER_NAME,Geister-Abschleppwagen,Ghost Tow Truck
@@ -253,3 +253,6 @@ HOOK_VACUUM,Staubsauger: {0} XP,Vacuum: {0} XP
 HOOK_BUMPER,Stoßstangen-Bombe scharf!,Bumper bomb armed!
 HOOK_FUEL_TAP,Tank angezapft! +15 %,Tank tapped! +15%
 SUPPLY_DROP,Nachschub abgeworfen! (Minikarte),Supply drop! (see minimap)
+HUD_ICEBALL,"Eiskugel: {0}","Ice ball: {0}"
+ICEBALL_READY,"EISKUGEL BEREIT (Schütze: Y/Q)","ICE BALL READY (gunner: Y/Q)"
+ICEBALL_READY_FLASH,"Eiskugel geladen! Schütze, ab in die Menge damit!","Ice ball charged! Gunner, lob it into the crowd!"

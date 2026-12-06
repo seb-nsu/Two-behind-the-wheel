@@ -23,7 +23,7 @@ internal sealed class SmokeScript : RunScript
     private const uint End = 760;
     private Vector3 _start;
     private bool _turboOk, _jumpOk, _swapOk, _launchOk, _movedOk;
-    private bool _draftOpened, _teamSpiritOk, _grenadeOk, _stopSwapOk, _bossOk, _flameOk, _ordersOk, _beachOk, _varietyOk, _supplyOk;
+    private bool _draftOpened, _teamSpiritOk, _grenadeOk, _stopSwapOk, _bossOk, _flameOk, _ordersOk, _beachOk, _varietyOk, _supplyOk, _iceBallOk;
     private int _propsBeforeSupply, _depotBefore;
     private int _tipsBefore;
     private int _driverBeforeStop;
@@ -60,6 +60,7 @@ internal sealed class SmokeScript : RunScript
         if (t == 465) { p1.Buttons |= InputButtons.Drift; p2.Buttons |= InputButtons.Drift; } // beide wählen Karte 1
         if (t == 490) p1.Buttons |= InputButtons.Horn;
         if (t == 492) p2.Buttons |= InputButtons.Horn; // Doppel-Hupe zündet die Sonderkarte
+        if (t == 565) { p1.Buttons |= InputButtons.Special; p2.Buttons |= InputButtons.Special; } // Schütze feuert die Eiskugel
 
         packets[0] = p1;
         packets[1] = p2;
@@ -138,6 +139,20 @@ internal sealed class SmokeScript : RunScript
                         && _depotBefore == ZweiAmSteuer.Core.World.BeachLayout.Depots[0].Count - 1
                         && arena.DepotPresent(0) == ZweiAmSteuer.Core.World.BeachLayout.Depots[0].Count && m.Supply.MarkerVisible;
         }
+        if (t == 550) m.Combat.AddIceBallCharge(1f); // Eiskugel (Sonderwaffe des Eiswagens) voll laden, der Schütze feuert bei 565
+        if (t == 564) _iceBallOk = m.Combat.IceBallReady && m.Hud.SpecialChargeText.Contains("BEREIT");
+        if (t == 566)
+        {
+            // Die Kugel fliegt noch: eine Gruppe an die Zielstelle stellen.
+            _iceBallOk &= m.Combat.IceBallShots == 1;
+            var target = m.Combat.LastIceBallTarget;
+            for (int k = 0; k < 6; k++) m.Combat.Enemies.Spawn(target + new System.Numerics.Vector2(-1.5f + k * 0.6f, 0.5f));
+        }
+        if (t == 620)
+        {
+            GD.Print($"eiskugel: schuesse={m.Combat.IceBallShots} kills={m.Combat.Report.KillsBy(ZweiAmSteuer.Core.Combat.DamageSource.IceBall)} anzeige='{m.Hud.SpecialChargeText}'");
+            _iceBallOk &= m.Combat.Report.KillsBy(ZweiAmSteuer.Core.Combat.DamageSource.IceBall) > 0 && !m.Hud.SpecialChargeText.Contains("BEREIT");
+        }
         if (t == 495) _grenadeOk = m.Special.Running == SpecialEffect.HolyGrenade && m.Combat.InvulnerableTime > 0f;
         if (t == 600)
         {
@@ -212,14 +227,14 @@ internal sealed class SmokeScript : RunScript
                         && end.Contains(combat.Report.TotalKills.ToString()) && !end.Contains('{');
         bool chefOk = Main.Chef.LineSeq > 0 && Main.ChefTextForTest().Length > 0 && !Main.ChefTextForTest().Contains('{');
         bool sfxOk = Main.Sounds.LoadedFiles == System.Enum.GetValues<ZweiAmSteuer.Run.SfxId>().Length;
-        bool phase3 = _bossOk && _flameOk && _ordersOk && sfxOk && _beachOk && _varietyOk && _supplyOk;
+        bool phase3 = _bossOk && _flameOk && _ordersOk && sfxOk && _beachOk && _varietyOk && _supplyOk && _iceBallOk;
         bool week3 = phase3 && cardsOk && _draftOpened && _teamSpiritOk && _grenadeOk && _stopSwapOk && textOk && timerOk && reportOk && chefOk;
         bool ok = coreOk && tickOk && _turboOk && _jumpOk && _swapOk && _launchOk && _movedOk && smashOk && ramOk && killOk && hookOk && week3;
         string report = $"core={coreOk} takt60={tickOk} turbo={_turboOk} dachsprung={_jumpOk} tausch={_swapOk} " +
                         $"katapult={_launchOk} gefahren={_movedOk} zerlegt={v.PropsBroken} gerammt={combat.TotalRamHits} " +
                         $"haken-wurf={hookOk} erledigt={combat.Resources.Kills} level={combat.Resources.Level} hp={combat.Resources.Hp:0} gegner={combat.Enemies.Count} " +
                         $"karten={cardsOk} kartenwahl={_draftOpened} teamgeist={_teamSpiritOk} handgranate={_grenadeOk} lieferstopp-tausch={_stopSwapOk} " +
-                        $"texte-de-en={textOk} timer={timerOk} endstatistik={reportOk} chefin={chefOk} boss={_bossOk} flammenwaffel={_flameOk} kunden={_ordersOk} sfx={sfxOk} strand={_beachOk} gegnertypen={_varietyOk} nachschub={_supplyOk} rammanteil={combat.Report.RamShare:P0}";
+                        $"texte-de-en={textOk} timer={timerOk} endstatistik={reportOk} chefin={chefOk} boss={_bossOk} flammenwaffel={_flameOk} kunden={_ordersOk} sfx={sfxOk} strand={_beachOk} gegnertypen={_varietyOk} nachschub={_supplyOk} eiskugel={_iceBallOk} rammanteil={combat.Report.RamShare:P0}";
         if (ok) GD.Print($"SMOKE-TEST OK: {t} Physik-Frames. {report}");
         else GD.PrintErr($"SMOKE-TEST FEHLER: {report}");
         Main.GetTree().Quit(ok ? 0 : 1);

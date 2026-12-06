@@ -66,7 +66,7 @@ public readonly record struct EnemyDeath(Vector2 Pos, bool Elite, DamageSource S
     EnemyArchetype Type = EnemyArchetype.Gnome);
 
 /// <summary>Woher der tödliche Treffer kam (Endstatistik, Balance Rammen gegen Schießen).</summary>
-public enum DamageSource : byte { Other, Ram, SoftServe, Wheel, Sprinkle, Explosion, Hook, Special, Fire, Mortar, Speaker, Prop }
+public enum DamageSource : byte { Other, Ram, SoftServe, Wheel, Sprinkle, Explosion, Hook, Special, Fire, Mortar, Speaker, Prop, IceBall }
 
 /// <summary>
 /// Gegner-Array für den Gartenzwerg-Mob (Platzhalter-Kapseln, Aufgabe 1.7). Max. 400 aktiv (GDD 15.1).

@@ -66,6 +66,7 @@ public static class SessionSnapshot
     {
         w.Half(c.WheelAngle);
         w.Byte((byte)(c.MortarCharge * 255f));
+        w.Byte((byte)(c.IceBallCharge * 255f));
         w.Byte((byte)(c.Heat * 255f));
         w.Byte((byte)((c.Overheated ? 1 : 0) | (c.Jammed ? 2 : 0) | (c.HotStreak > 0f ? 4 : 0) | (c.CreamSplat > 0f ? 8 : 0)));
         w.Byte((byte)c.Flavor);
@@ -199,6 +200,7 @@ public sealed class CombatReplica
     {
         w.SetReplicaWheelAngle(r.Half());
         w.SetReplicaMortar(r.Byte() / 255f);
+        w.SetReplicaIceBall(r.Byte() / 255f);
         float heat = r.Byte() / 255f;
         byte hf = r.Byte();
         w.SetReplicaHeat(heat, (hf & 1) != 0, (hf & 2) != 0, (hf & 4) != 0);
