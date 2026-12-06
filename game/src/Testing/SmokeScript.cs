@@ -230,12 +230,15 @@ internal sealed class SmokeScript : RunScript
         bool phase3 = _bossOk && _flameOk && _ordersOk && sfxOk && _beachOk && _varietyOk && _supplyOk && _iceBallOk;
         bool week3 = phase3 && cardsOk && _draftOpened && _teamSpiritOk && _grenadeOk && _stopSwapOk && textOk && timerOk && reportOk && chefOk;
         bool feelOk = Main.Renderer.TotalPops > 0;
-        bool ok = feelOk && coreOk && tickOk && _turboOk && _jumpOk && _swapOk && _launchOk && _movedOk && smashOk && ramOk && killOk && hookOk && week3;
+        // Richtung A: drei Tagesaufträge, Kette und Punkte, Texte ohne offene Platzhalter, Rang im Endtext.
+        bool shiftOk = Main.Shift.Goals[0] != ZweiAmSteuer.Core.Run.DailyGoal.None && Main.Shift.Score > 0
+                       && Main.Hud.GoalsText.Length > 0 && !Main.Hud.GoalsText.Contains('{') && !Main.Hud.GoalsText.Contains("GOAL_");
+        bool ok = feelOk && shiftOk && coreOk && tickOk && _turboOk && _jumpOk && _swapOk && _launchOk && _movedOk && smashOk && ramOk && killOk && hookOk && week3;
         string report = $"core={coreOk} takt60={tickOk} turbo={_turboOk} dachsprung={_jumpOk} tausch={_swapOk} " +
                         $"katapult={_launchOk} gefahren={_movedOk} zerlegt={v.PropsBroken} gerammt={combat.TotalRamHits} " +
                         $"haken-wurf={hookOk} erledigt={combat.Resources.Kills} level={combat.Resources.Level} hp={combat.Resources.Hp:0} gegner={combat.Enemies.Count} " +
                         $"karten={cardsOk} kartenwahl={_draftOpened} teamgeist={_teamSpiritOk} handgranate={_grenadeOk} lieferstopp-tausch={_stopSwapOk} " +
-                        $"texte-de-en={textOk} timer={timerOk} endstatistik={reportOk} chefin={chefOk} boss={_bossOk} flammenwaffel={_flameOk} kunden={_ordersOk} sfx={sfxOk} strand={_beachOk} gegnertypen={_varietyOk} nachschub={_supplyOk} eiskugel={_iceBallOk} platzen={Main.Renderer.TotalPops} rammanteil={combat.Report.RamShare:P0}";
+                        $"texte-de-en={textOk} timer={timerOk} endstatistik={reportOk} chefin={chefOk} boss={_bossOk} flammenwaffel={_flameOk} kunden={_ordersOk} sfx={sfxOk} strand={_beachOk} gegnertypen={_varietyOk} nachschub={_supplyOk} eiskugel={_iceBallOk} platzen={Main.Renderer.TotalPops} wertung={Main.Shift.Score} kette={Main.Shift.BestChain} rammanteil={combat.Report.RamShare:P0}";
         if (ok) GD.Print($"SMOKE-TEST OK: {t} Physik-Frames. {report}");
         else GD.PrintErr($"SMOKE-TEST FEHLER: {report}");
         Main.GetTree().Quit(ok ? 0 : 1);

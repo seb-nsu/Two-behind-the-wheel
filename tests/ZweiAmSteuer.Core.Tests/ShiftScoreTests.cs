@@ -1,0 +1,175 @@
+using System.Linq;
+using Xunit;
+using ZweiAmSteuer.Core.Combat;
+using ZweiAmSteuer.Core.Net;
+using ZweiAmSteuer.Core.Run;
+
+namespace ZweiAmSteuer.Core.Tests;
+
+/// <summary>Richtung A (06.12.2026): Trinkgeld-Kette, Tagesaufträge, Rang.</summary>
+public class ShiftScoreTests
+{
+    private const float Dt = 1f / 60f;
+
+    [Fact]
+    public void Kunde_startet_Kette_und_gibt_Punkte()
+    {
+        var s = new ShiftScore();
+        s.Tick(Dt, new ShiftSignals());
+        s.Tick(Dt, new ShiftSignals { Served = 1 });
+        Assert.Equal(1, s.Chain);
+        Assert.Equal(ShiftScore.PointsCustomer, s.Score);
+        Assert.True(s.Cooling > ShiftScore.BaseWindow - 1f);
+    }
+
+    [Fact]
+    public void Kette_schmilzt_ohne_neues_Glied()
+    {
+        var s = new ShiftScore();
+        var sig = new ShiftSignals();
+        s.Tick(Dt, sig);
+        sig.DriftTurbos = 1;
+        s.Tick(Dt, sig);
+        for (int i = 0; i < (int)(ShiftScore.BaseWindow / Dt) + 5; i++) s.Tick(Dt, sig);
+        Assert.Equal(0, s.Chain);
+        Assert.Equal(1, s.BestChain);
+    }
+
+    [Fact]
+    public void Schaden_laesst_schneller_schmelzen()
+    {
+        var a = new ShiftScore();
+        var b = new ShiftScore();
+        var sig = new ShiftSignals();
+        a.Tick(Dt, sig); b.Tick(Dt, sig);
+        sig.DriftTurbos = 1;
+        a.Tick(Dt, sig); b.Tick(Dt, sig);
+        a.Tick(Dt, sig);
+        b.Tick(Dt, sig with { DamageTaken = 10f });
+        Assert.True(b.Cooling < a.Cooling - 2.5f);
+    }
+
+    [Fact]
+    public void Multiplikator_steigt_und_Fenster_schrumpft()
+    {
+        var s = new ShiftScore();
+        var sig = new ShiftSignals();
+        s.Tick(Dt, sig);
+        for (int i = 1; i <= 20; i++) { sig.DriftTurbos = i; s.Tick(Dt, sig); }
+        Assert.Equal(20, s.Chain);
+        Assert.Equal(3f, s.Multiplier, 3);
+        Assert.True(s.CoolingMax < ShiftScore.BaseWindow);
+        for (int i = 21; i <= 200; i++) { sig.DriftTurbos = i; s.Tick(Dt, sig); }
+        Assert.Equal(ShiftScore.MaxMultiplier, s.Multiplier, 3);
+        Assert.Equal(ShiftScore.MinWindow, s.CoolingMax, 3);
+    }
+
+    [Fact]
+    public void Rammen_gibt_Punkte_aber_kein_Glied()
+    {
+        var s = new ShiftScore();
+        s.Tick(Dt, new ShiftSignals());
+        s.Tick(Dt, new ShiftSignals { RamKills = 10 });
+        Assert.Equal(0, s.Chain);
+        Assert.Equal(10 * ShiftScore.PointsRamKill, s.Score);
+    }
+
+    [Fact]
+    public void Rammen_kuehlt_laufende_Kette_nach()
+    {
+        var s = new ShiftScore();
+        var sig = new ShiftSignals();
+        s.Tick(Dt, sig);
+        sig.DriftTurbos = 1;
+        s.Tick(Dt, sig);
+        for (int i = 0; i < 120; i++) s.Tick(Dt, sig); // 2 s geschmolzen
+        float before = s.Cooling;
+        sig.RamKills = 4;
+        s.Tick(Dt, sig);
+        Assert.Equal(before - Dt + 4 * ShiftScore.CoolingPerRamKill, s.Cooling, 3);
+    }
+
+    [Fact]
+    public void Kunden_in_der_Kette_geben_Extra_Trinkgeld()
+    {
+        var s = new ShiftScore();
+        var sig = new ShiftSignals();
+        s.Tick(Dt, sig);
+        sig.DriftTurbos = 15;
+        s.Tick(Dt, sig); // Kette 15, ×2,5
+        sig.Served = 1;
+        s.Tick(Dt, sig);
+        Assert.True(s.BonusTips >= CombatWorld.CustomerTips);
+    }
+
+    [Fact]
+    public void Tagesauftraege_sind_drei_verschiedene_und_geben_Sterne()
+    {
+        var s = new ShiftScore();
+        s.PickGoals(new DeterministicRandom(5));
+        Assert.Equal(3, s.Goals.Distinct().Count());
+        Assert.DoesNotContain(DailyGoal.None, s.Goals);
+        var sig = new ShiftSignals();
+        s.Tick(Dt, sig);
+        sig = new ShiftSignals
+        {
+            Served = 50, RamKills = 500, DriftTurbos = 50, Delivered = 3, HookThrows = 50, Bosses = 1,
+        };
+        DailyGoal? done = null;
+        s.GoalCompleted += g => done = g;
+        s.Tick(Dt, sig);
+        Assert.Equal(3, s.Stars);
+        Assert.NotNull(done);
+        Assert.All(s.GoalDone, Assert.True);
+    }
+
+    [Fact]
+    public void Verschiedene_Seeds_geben_verschiedene_Auftraege()
+    {
+        var seen = new System.Collections.Generic.HashSet<string>();
+        for (uint seed = 1; seed < 20; seed++)
+        {
+            var s = new ShiftScore();
+            s.PickGoals(new DeterministicRandom(seed));
+            seen.Add(string.Join(",", s.Goals));
+        }
+        Assert.True(seen.Count > 5);
+    }
+
+    [Theory]
+    [InlineData(0, 'D')]
+    [InlineData(3499, 'D')]
+    [InlineData(3500, 'C')]
+    [InlineData(8000, 'B')]
+    [InlineData(15000, 'A')]
+    [InlineData(25000, 'S')]
+    public void Rang_aus_Punkten(int points, char rank) => Assert.Equal(rank, ShiftScore.Rank(points));
+
+    [Fact]
+    public void Endpunkte_zaehlen_Sterne_und_Lieferungen()
+    {
+        var s = new ShiftScore();
+        Assert.Equal(2 * ShiftScore.PointsPerDelivery, s.FinalPoints(2));
+    }
+
+    [Fact]
+    public void Netz_ueberträgt_Stand()
+    {
+        var s = new ShiftScore();
+        s.PickGoals(new DeterministicRandom(9));
+        s.Tick(Dt, new ShiftSignals());
+        s.Tick(Dt, new ShiftSignals { Served = 3, Bosses = 1 });
+        var w = new ByteWriter();
+        s.Write(w);
+        var copy = new ShiftScore();
+        var r = new ByteReader(w.Written);
+        copy.Read(ref r);
+        Assert.Equal(s.Chain, copy.Chain);
+        Assert.Equal(s.BestChain, copy.BestChain);
+        Assert.Equal(s.Score, copy.Score);
+        Assert.Equal(s.Stars, copy.Stars);
+        Assert.Equal(s.Goals, copy.Goals);
+        Assert.Equal(s.GoalSeq, copy.GoalSeq);
+        Assert.Equal(s.Cooling, copy.Cooling, 1);
+    }
+}

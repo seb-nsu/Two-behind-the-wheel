@@ -92,6 +92,8 @@ public sealed class RunResult
     public uint Seed { get; init; }
     public float Seconds;
     public bool Wrecked;
+    public int ShiftScore, BestChain, Stars, FinalPoints;
+    public char Rank = 'D';
     public int Kills, Level, Delivered, Missed, Bosses, Specials, MortarShots, IceBallShots, Overheats, PerfectReloads, Served, Lost, FlavorSwitches;
     public float DamageTaken;
     public readonly int[] KillsBy = new int[RunReport.SourceCount];
@@ -119,6 +121,9 @@ public sealed class Run
     private readonly Scenario _sc;
     private readonly CombatWorld _combat;
     private readonly RunDirector _director = new();
+    private readonly ShiftScore _shift = new();
+    private int _turbos;
+    private bool _wasTurbo;
     private readonly CardPool _pool;
     private readonly SpecialSlot _special = new();
     private readonly ArcadeDriveModel _model = new(DriveTuning.IceCreamTruck);
@@ -163,6 +168,7 @@ public sealed class Run
             _combat.SpawnInspector(Snap(0f));
         };
         _special.Fired += _ => _r.Specials++;
+        _shift.PickGoals(new DeterministicRandom(seed ^ 0xA11CEu));
     }
 
     private VehicleSnapshot Snap(float throttle) =>
@@ -200,6 +206,13 @@ public sealed class Run
             _special.Tick(Dt, _combat.Stats, _combat, _pos);
             _combat.Blasts.Clear();
             _director.Tick(Dt, _pos, _rng, _combat.ArenaHalfExtent);
+            if (_model.IsTurbo && !_wasTurbo) _turbos++;
+            _wasTurbo = _model.IsTurbo;
+            _shift.Tick(Dt, new ShiftSignals
+            {
+                Served = _combat.Report.OrdersServed, RamKills = _combat.Report.KillsBy(DamageSource.Ram), DriftTurbos = _turbos,
+                Delivered = _combat.Report.Delivered, Bosses = _combat.BossesDefeated, DamageTaken = _combat.Report.DamageTaken,
+            });
             _combat.Report.Seconds += Dt;
             if (fire) _r.FireTime += Dt;
             if (_combat.Resources.IsWrecked) { _r.Wrecked = true; break; }
@@ -638,6 +651,11 @@ public sealed class Run
         _r.Served = rep.OrdersServed;
         _r.Lost = rep.OrdersMissed;
         _r.FlavorSwitches = _combat.FlavorSwitches;
+        _r.ShiftScore = _shift.Score;
+        _r.BestChain = _shift.BestChain;
+        _r.Stars = _shift.Stars;
+        _r.FinalPoints = _shift.FinalPoints(rep.Delivered);
+        _r.Rank = ShiftScore.Rank(_r.FinalPoints);
     }
 }
 
@@ -685,6 +703,16 @@ public static class Report
             var rs = all.Where(r => r.Scenario == sc).ToList();
             if (rs.Count == 0) continue;
             sb.AppendLine($"- {sc.Label}: {rs.Average(r => r.LossRam):0} / {rs.Average(r => r.LossZone):0} / {rs.Average(r => r.LossSlow):0} / {rs.Average(r => r.LossOther):0}");
+        }
+        sb.AppendLine();
+        sb.AppendLine("Schicht-Wertung (Richtung A): Punkte / beste Kette / Tagesaufträge / Endpunkte, Ränge:");
+        sb.AppendLine();
+        foreach (var sc in scenarios)
+        {
+            var rs = all.Where(r => r.Scenario == sc).ToList();
+            if (rs.Count == 0) continue;
+            string ranks = string.Join(" ", "SABCD".Select(c => $"{c}:{rs.Count(r => r.Rank == c)}"));
+            sb.AppendLine($"- {sc.Label}: {rs.Average(r => r.ShiftScore):0} / {rs.Average(r => r.BestChain):0.0} / {rs.Average(r => r.Stars):0.0} / {rs.Average(r => r.FinalPoints):0}, {ranks}");
         }
         sb.AppendLine();
         sb.AppendLine("Kunden bedient / verpasst (Mittel je Runde), Sortenwechsel pro Minute:");

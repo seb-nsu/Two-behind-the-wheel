@@ -1,66 +1,79 @@
-# Bot-Simulation: Fahrer gegen Schütze (8 Runden je Szenario)
+# Bot-Simulation: Fahrer gegen Schütze (16 Runden je Szenario)
 
 | Szenario | überlebt | Zeit | Kills | Level | Lieferungen | Bosse | Schaden genommen | Kills Fahrer | Kills Schütze | Kills automatisch | Aktionen/min Fahrer | Aktionen/min Schütze | Zielbewegung °/s | Feuer an |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| Beide spielen gut | 0/8 | 6,9 min | 1995 | 21,6 | 1,0 | 0,1 | 170 | 39 % | 49 % | 11 % | 314 | 209 | 220 | 52 % |
-| Schütze zielt gut, ignoriert Sorten und Kunden | 0/8 | 4,3 min | 1343 | 17,5 | 0,4 | 0,0 | 148 | 43 % | 44 % | 13 % | 296 | 182 | 265 | 62 % |
-| Schütze hält Dauerfeuer nach vorn | 0/8 | 6,5 min | 1376 | 19,3 | 0,8 | 0,0 | 212 | 67 % | 11 % | 22 % | 283 | 0 | 50 | 100 % |
-| Schütze zielt zufällig | 0/8 | 3,3 min | 579 | 12,3 | 0,1 | 0,0 | 120 | 70 % | 13 % | 17 % | 318 | 0 | 60 | 100 % |
-| Schütze tut nichts | 0/8 | 2,4 min | 382 | 11,0 | 0,0 | 0,0 | 122 | 79 % | 0 % | 21 % | 340 | 0 | 71 | 0 % |
-| Fahrer fährt nur Kreise | 0/8 | 1,3 min | 401 | 10,6 | 0,0 | 0,0 | 122 | 21 % | 74 % | 5 % | 2 | 342 | 516 | 84 % |
-| Fahrer tut nichts | 0/8 | 0,4 min | 59 | 3,8 | 0,0 | 0,0 | 109 | 0 % | 93 % | 7 % | 0 | 164 | 208 | 80 % |
-| Solo-Doppelsteuerung (heutige Belegung) | 0/8 | 3,7 min | 521 | 12,5 | 0,0 | 0,0 | 128 | 43 % | 39 % | 18 % | 279 | 167 | 127 | 56 % |
-| Solo, ignoriert Sorten und Kunden | 0/8 | 5,9 min | 2116 | 22,8 | 0,8 | 0,0 | 211 | 59 % | 26 % | 15 % | 291 | 194 | 149 | 63 % |
-| Solo mit automatischer Sorte | 0/8 | 6,9 min | 2039 | 21,1 | 1,0 | 0,1 | 184 | 54 % | 27 % | 19 % | 281 | 139 | 118 | 48 % |
+| Beide spielen gut | 1/16 | 7,2 min | 2343 | 21,9 | 1,0 | 0,1 | 181 | 35 % | 49 % | 16 % | 304 | 207 | 212 | 50 % |
+| Schütze zielt gut, ignoriert Sorten und Kunden | 0/16 | 4,4 min | 1441 | 17,6 | 0,4 | 0,0 | 156 | 43 % | 44 % | 13 % | 306 | 194 | 290 | 63 % |
+| Schütze hält Dauerfeuer nach vorn | 0/16 | 6,0 min | 1081 | 16,8 | 0,7 | 0,0 | 181 | 65 % | 11 % | 23 % | 280 | 0 | 48 | 100 % |
+| Schütze zielt zufällig | 0/16 | 3,5 min | 507 | 11,8 | 0,2 | 0,0 | 129 | 70 % | 13 % | 17 % | 305 | 0 | 59 | 100 % |
+| Schütze tut nichts | 0/16 | 2,5 min | 402 | 10,9 | 0,0 | 0,0 | 126 | 77 % | 0 % | 23 % | 351 | 0 | 72 | 0 % |
+| Fahrer fährt nur Kreise | 0/16 | 1,3 min | 406 | 10,6 | 0,0 | 0,0 | 129 | 19 % | 75 % | 6 % | 2 | 346 | 510 | 84 % |
+| Fahrer tut nichts | 0/16 | 0,4 min | 60 | 3,7 | 0,0 | 0,0 | 106 | 0 % | 96 % | 4 % | 0 | 166 | 225 | 80 % |
+| Solo-Doppelsteuerung (heutige Belegung) | 0/16 | 3,9 min | 537 | 12,1 | 0,1 | 0,0 | 131 | 40 % | 43 % | 17 % | 282 | 158 | 119 | 52 % |
+| Solo, ignoriert Sorten und Kunden | 0/16 | 5,2 min | 1521 | 18,9 | 0,6 | 0,0 | 183 | 56 % | 28 % | 16 % | 295 | 170 | 142 | 61 % |
+| Solo mit automatischer Sorte | 0/16 | 6,5 min | 1620 | 19,1 | 0,9 | 0,1 | 182 | 52 % | 29 % | 19 % | 289 | 134 | 116 | 48 % |
 
 Schaden genommen nach Lage (Mittel je Runde): Rammen / Lieferzone / langsam / sonst
 
-- Beide spielen gut: 67 / 28 / 0 / 76
-- Schütze zielt gut, ignoriert Sorten und Kunden: 79 / 13 / 0 / 56
-- Schütze hält Dauerfeuer nach vorn: 113 / 32 / 0 / 68
-- Schütze zielt zufällig: 57 / 5 / 0 / 58
-- Schütze tut nichts: 58 / 0 / 0 / 63
-- Fahrer fährt nur Kreise: 28 / 0 / 0 / 94
-- Fahrer tut nichts: 0 / 0 / 109 / 0
-- Solo-Doppelsteuerung (heutige Belegung): 42 / 22 / 8 / 57
-- Solo, ignoriert Sorten und Kunden: 100 / 26 / 0 / 85
-- Solo mit automatischer Sorte: 79 / 26 / 0 / 78
+- Beide spielen gut: 74 / 32 / 0 / 75
+- Schütze zielt gut, ignoriert Sorten und Kunden: 80 / 14 / 0 / 62
+- Schütze hält Dauerfeuer nach vorn: 87 / 32 / 0 / 62
+- Schütze zielt zufällig: 65 / 12 / 0 / 52
+- Schütze tut nichts: 60 / 1 / 0 / 64
+- Fahrer fährt nur Kreise: 34 / 0 / 0 / 95
+- Fahrer tut nichts: 0 / 0 / 106 / 0
+- Solo-Doppelsteuerung (heutige Belegung): 47 / 22 / 6 / 56
+- Solo, ignoriert Sorten und Kunden: 89 / 20 / 0 / 75
+- Solo mit automatischer Sorte: 81 / 33 / 0 / 67
+
+Schicht-Wertung (Richtung A): Punkte / beste Kette / Tagesaufträge / Endpunkte, Ränge:
+
+- Beide spielen gut: 6392 / 14.8 / 1.6 / 7473, S:0 A:1 B:6 C:9 D:0
+- Schütze zielt gut, ignoriert Sorten und Kunden: 2891 / 10.9 / 0.9 / 3441, S:0 A:0 B:0 C:9 D:7
+- Schütze hält Dauerfeuer nach vorn: 3681 / 12.0 / 1.1 / 4450, S:0 A:0 B:0 C:12 D:4
+- Schütze zielt zufällig: 1610 / 7.3 / 0.4 / 1885, S:0 A:0 B:0 C:1 D:15
+- Schütze tut nichts: 752 / 2.4 / 0.4 / 971, S:0 A:0 B:0 C:0 D:16
+- Fahrer fährt nur Kreise: 272 / 0.7 / 0.0 / 272, S:0 A:0 B:0 C:0 D:16
+- Fahrer tut nichts: 0 / 0.0 / 0.0 / 0, S:0 A:0 B:0 C:0 D:16
+- Solo-Doppelsteuerung (heutige Belegung): 2161 / 8.8 / 0.6 / 2493, S:0 A:0 B:0 C:2 D:14
+- Solo, ignoriert Sorten und Kunden: 3786 / 11.7 / 0.9 / 4411, S:0 A:0 B:1 C:6 D:9
+- Solo mit automatischer Sorte: 6220 / 13.8 / 1.5 / 7251, S:0 A:1 B:5 C:7 D:3
 
 Kunden bedient / verpasst (Mittel je Runde), Sortenwechsel pro Minute:
 
-- Beide spielen gut: 19.8 / 1.0, 49.3
-- Schütze zielt gut, ignoriert Sorten und Kunden: 3.4 / 8.0, 0.0
-- Schütze hält Dauerfeuer nach vorn: 6.0 / 13.1, 0.0
-- Schütze zielt zufällig: 2.4 / 5.5, 0.0
-- Schütze tut nichts: 0.0 / 5.0, 0.0
-- Fahrer fährt nur Kreise: 0.9 / 0.8, 58.4
+- Beide spielen gut: 20.4 / 1.4, 48.1
+- Schütze zielt gut, ignoriert Sorten und Kunden: 3.1 / 8.8, 0.0
+- Schütze hält Dauerfeuer nach vorn: 4.8 / 12.5, 0.0
+- Schütze zielt zufällig: 2.4 / 6.3, 0.0
+- Schütze tut nichts: 0.0 / 5.2, 0.0
+- Fahrer fährt nur Kreise: 1.2 / 0.6, 62.2
 - Fahrer tut nichts: 0.0 / 0.0, 0.0
-- Solo-Doppelsteuerung (heutige Belegung): 9.6 / 0.5, 36.6
-- Solo, ignoriert Sorten und Kunden: 4.3 / 12.9, 0.0
-- Solo mit automatischer Sorte: 18.9 / 2.1, 75.1
+- Solo-Doppelsteuerung (heutige Belegung): 10.1 / 0.6, 35.3
+- Solo, ignoriert Sorten und Kunden: 4.0 / 10.9, 0.0
+- Solo mit automatischer Sorte: 17.6 / 1.7, 69.2
 
 Überhitzungen / perfekt nachgeladen pro Minute:
 
-- Beide spielen gut: 3.6 / 3.6
-- Schütze zielt gut, ignoriert Sorten und Kunden: 5.7 / 5.7
-- Schütze hält Dauerfeuer nach vorn: 9.6 / 0.0
-- Schütze zielt zufällig: 8.8 / 0.0
+- Beide spielen gut: 4.0 / 3.9
+- Schütze zielt gut, ignoriert Sorten und Kunden: 6.4 / 6.4
+- Schütze hält Dauerfeuer nach vorn: 9.2 / 0.0
+- Schütze zielt zufällig: 9.0 / 0.0
 - Schütze tut nichts: 0.0 / 0.0
-- Fahrer fährt nur Kreise: 11.3 / 10.7
-- Fahrer tut nichts: 9.3 / 9.3
-- Solo-Doppelsteuerung (heutige Belegung): 3.9 / 3.8
-- Solo, ignoriert Sorten und Kunden: 7.2 / 7.2
-- Solo mit automatischer Sorte: 4.0 / 3.9
+- Fahrer fährt nur Kreise: 11.6 / 11.0
+- Fahrer tut nichts: 9.4 / 9.3
+- Solo-Doppelsteuerung (heutige Belegung): 3.9 / 3.6
+- Solo, ignoriert Sorten und Kunden: 6.6 / 6.6
+- Solo mit automatischer Sorte: 4.0 / 3.8
 
 Kills nach Quelle (Summe aller Runden):
 
-- Beide spielen gut: Ram 6292, SoftServe 4016, IceBall 2810, Mortar 1070, Wheel 843, Sprinkle 310, Special 234, Speaker 203, Explosion 185
-- Schütze zielt gut, ignoriert Sorten und Kunden: Ram 4572, SoftServe 2643, IceBall 1144, Mortar 943, Wheel 689, Special 230, Speaker 230, Sprinkle 177, Explosion 114, Other 1
-- Schütze hält Dauerfeuer nach vorn: Ram 7388, Wheel 1460, SoftServe 1185, Speaker 421, Special 218, Sprinkle 174, Explosion 156, Other 2
-- Schütze zielt zufällig: Ram 3253, SoftServe 584, Wheel 395, Sprinkle 161, Speaker 129, Explosion 64, Special 45
-- Schütze tut nichts: Ram 2414, Wheel 375, Sprinkle 178, Special 55, Speaker 23, Explosion 9
-- Fahrer fährt nur Kreise: SoftServe 2054, Ram 670, IceBall 232, Wheel 131, Mortar 78, Special 42
-- Fahrer tut nichts: SoftServe 436, Special 31, Wheel 3
-- Solo-Doppelsteuerung (heutige Belegung): Ram 1789, SoftServe 1510, Wheel 315, Special 236, Speaker 87, IceBall 79, Explosion 74, Sprinkle 55, Mortar 24
-- Solo, ignoriert Sorten und Kunden: Ram 10051, SoftServe 3207, Wheel 1540, IceBall 702, Mortar 489, Speaker 391, Special 240, Sprinkle 157, Explosion 154
-- Solo mit automatischer Sorte: Ram 8794, SoftServe 2812, Wheel 1235, IceBall 1123, Fire 836, Speaker 487, Mortar 425, Special 283, Explosion 170, Sprinkle 143
+- Beide spielen gut: Ram 13221, SoftServe 8742, IceBall 6377, Mortar 3157, Wheel 2418, Fire 1684, Speaker 709, Special 440, Explosion 369, Sprinkle 364
+- Schütze zielt gut, ignoriert Sorten und Kunden: Ram 9946, SoftServe 5848, IceBall 2317, Mortar 1958, Wheel 1553, Speaker 523, Special 396, Sprinkle 283, Explosion 232, Other 1
+- Schütze hält Dauerfeuer nach vorn: Ram 11330, Wheel 2393, SoftServe 1940, Speaker 829, Explosion 298, Sprinkle 287, Special 220, Other 3
+- Schütze zielt zufällig: Ram 5702, SoftServe 1054, Wheel 723, Sprinkle 269, Speaker 210, Explosion 113, Special 45
+- Schütze tut nichts: Ram 4935, Wheel 847, Sprinkle 374, Special 218, Speaker 35, Explosion 21
+- Fahrer fährt nur Kreise: SoftServe 4302, Ram 1214, IceBall 432, Wheel 307, Mortar 160, Special 82
+- Fahrer tut nichts: SoftServe 914, Special 32, Wheel 7
+- Solo-Doppelsteuerung (heutige Belegung): Ram 3455, SoftServe 3037, Wheel 625, Special 462, IceBall 315, Mortar 313, Speaker 166, Explosion 137, Sprinkle 79, Other 2
+- Solo, ignoriert Sorten und Kunden: Ram 13698, SoftServe 4998, Wheel 2235, IceBall 1081, Mortar 694, Special 571, Speaker 562, Sprinkle 263, Explosion 234
+- Solo mit automatischer Sorte: Ram 13375, SoftServe 5282, Wheel 2172, IceBall 1563, Speaker 879, Fire 836, Mortar 790, Special 550, Explosion 281, Sprinkle 196, Other 1

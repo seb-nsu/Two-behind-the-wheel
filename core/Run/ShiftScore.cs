@@ -1,0 +1,270 @@
+using System;
+using ZweiAmSteuer.Core.Combat;
+using ZweiAmSteuer.Core.Net;
+
+namespace ZweiAmSteuer.Core.Run;
+
+/// <summary>Tagesaufträge der Chefin (Richtung A, entschieden 06.12.2026): drei pro Runde, gelten die ganze Schicht.</summary>
+public enum DailyGoal : byte
+{
+    None,
+    /// <summary>Eine Kette von mindestens N Gliedern schaffen.</summary>
+    ChainLength,
+    /// <summary>N Kunden bedienen.</summary>
+    ServeCustomers,
+    /// <summary>N Gegner überfahren.</summary>
+    RamKills,
+    /// <summary>N Drift-Turbos zünden.</summary>
+    DriftTurbos,
+    /// <summary>N Lieferstopps schaffen.</summary>
+    Deliveries,
+    /// <summary>N Sachen mit dem Greifhaken werfen.</summary>
+    HookThrows,
+    /// <summary>Einen Boss besiegen.</summary>
+    Boss,
+    /// <summary>N Punkte Schicht-Wertung.</summary>
+    Score,
+}
+
+/// <summary>Zählerstände seit Rundenbeginn. Die Wertung bildet die Differenzen selbst.</summary>
+public struct ShiftSignals
+{
+    public int Served;
+    public int RamKills;
+    public int DriftTurbos;
+    public int Delivered;
+    public int HookThrows;
+    public int Bosses;
+    public float DamageTaken;
+}
+
+/// <summary>
+/// Schicht-Wertung (Richtung A „Lieferdienst mit Ketten“, docs/review/SPIELGEFUEHL-2026-12.md):
+/// <list type="bullet">
+/// <item><b>Trinkgeld-Kette:</b> Kunden, Drift-Turbos, Würfe, Lieferstopps und Bosse sind Glieder; Ramm-Kills geben Punkte und kühlen nach.
+/// Jedes Glied füllt die Kühlung wieder auf; danach schmilzt sie. Schaden am Wagen lässt sie schneller schmelzen.
+/// Ist sie leer, reißt die Kette. Je länger die Kette, desto höher der Multiplikator (bis ×5) und desto kürzer das Fenster.</item>
+/// <item><b>Tagesaufträge:</b> drei feste Ziele pro Runde, jedes gibt einen Stern und Trinkgeld.</item>
+/// <item><b>Rang:</b> S bis D aus Punkten, Sternen und Lieferungen.</item>
+/// </list>
+/// Rechnet nur auf dem Host; der Gast bekommt den Stand über den Snapshot.
+/// </summary>
+public sealed class ShiftScore
+{
+    public const int GoalCount = 3;
+    /// <summary>Kühlung nach einem Glied bei Kette 0; sinkt pro Glied, nie unter <see cref="MinWindow"/>.</summary>
+    public const float BaseWindow = 10f;
+    public const float MinWindow = 4f;
+    public const float WindowPerLink = 0.2f;
+    /// <summary>Sekunden Kühlung, die ein Schadenspunkt kostet.</summary>
+    public const float MeltPerDamage = 0.3f;
+    /// <summary>Sekunden Kühlung pro Ramm-Kill während einer Kette (höchstens bis zum vollen Fenster).</summary>
+    public const float CoolingPerRamKill = 0.15f;
+    public const float MaxMultiplier = 5f;
+    public const int TipsPerStar = 20;
+
+    // Punkte pro Ereignis, vor Multiplikator.
+    public const int PointsCustomer = 100;
+    public const int PointsDriftTurbo = 30;
+    public const int PointsRamKill = 2;
+    public const int PointsHookThrow = 40;
+    public const int PointsDelivery = 300;
+    public const int PointsBoss = 500;
+    public const int PointsPerStar = 500;
+    public const int PointsPerDelivery = 300;
+
+    private static readonly DailyGoal[] Pool =
+    {
+        DailyGoal.ChainLength, DailyGoal.ServeCustomers, DailyGoal.RamKills, DailyGoal.DriftTurbos,
+        DailyGoal.Deliveries, DailyGoal.HookThrows, DailyGoal.Boss, DailyGoal.Score,
+    };
+
+    private ShiftSignals _last;
+    private bool _hasLast;
+
+    public int Chain { get; private set; }
+    public int BestChain { get; private set; }
+    /// <summary>Restliche Kühlung in Sekunden; 0 = keine Kette.</summary>
+    public float Cooling { get; private set; }
+    /// <summary>Kühlung, auf die das letzte Glied aufgefüllt hat (für die Anzeige als Anteil).</summary>
+    public float CoolingMax { get; private set; } = BaseWindow;
+    public int Score { get; private set; }
+    /// <summary>Zusätzliches Trinkgeld aus Kunden, die während einer Kette bedient wurden; der Aufrufer bucht es.</summary>
+    public int BonusTips { get; private set; }
+    public int ChainsBroken { get; private set; }
+
+    public DailyGoal[] Goals { get; } = new DailyGoal[GoalCount];
+    public bool[] GoalDone { get; } = new bool[GoalCount];
+    public int Stars { get; private set; }
+    /// <summary>Zählt hoch, wenn ein Auftrag erfüllt wurde (Banner und Ton auf beiden Seiten).</summary>
+    public byte GoalSeq { get; private set; }
+    public DailyGoal LastGoalDone { get; private set; }
+
+    public event Action<DailyGoal>? GoalCompleted;
+
+    public float Multiplier => 1f + MathF.Min(Chain, 40) / 10f;
+
+    public static int Target(DailyGoal g) => g switch
+    {
+        DailyGoal.ChainLength => 12,
+        DailyGoal.ServeCustomers => 8,
+        DailyGoal.RamKills => 120,
+        DailyGoal.DriftTurbos => 12,
+        DailyGoal.Deliveries => 2,
+        DailyGoal.HookThrows => 6,
+        DailyGoal.Boss => 1,
+        DailyGoal.Score => 6000,
+        _ => 0,
+    };
+
+    /// <summary>Drei verschiedene Aufträge aus dem Pool ziehen (zu Rundenbeginn, gleich auf Host und lokal).</summary>
+    public void PickGoals(DeterministicRandom rng)
+    {
+        Span<int> idx = stackalloc int[Pool.Length];
+        for (int i = 0; i < idx.Length; i++) idx[i] = i;
+        for (int i = idx.Length - 1; i > 0; i--)
+        {
+            int j = (int)(rng.NextFloat() * (i + 1)) % (i + 1);
+            (idx[i], idx[j]) = (idx[j], idx[i]);
+        }
+        for (int k = 0; k < GoalCount; k++)
+        {
+            Goals[k] = Pool[idx[k]];
+            GoalDone[k] = false;
+        }
+    }
+
+    /// <summary>Fortschritt eines Auftrags (für die Anzeige).</summary>
+    public int Progress(DailyGoal g, in ShiftSignals s) => g switch
+    {
+        DailyGoal.ChainLength => BestChain,
+        DailyGoal.ServeCustomers => s.Served,
+        DailyGoal.RamKills => s.RamKills,
+        DailyGoal.DriftTurbos => s.DriftTurbos,
+        DailyGoal.Deliveries => s.Delivered,
+        DailyGoal.HookThrows => s.HookThrows,
+        DailyGoal.Boss => s.Bosses,
+        DailyGoal.Score => Score,
+        _ => 0,
+    };
+
+    public void Tick(float dt, in ShiftSignals s)
+    {
+        if (!_hasLast) { _last = s; _hasLast = true; }
+
+        float damage = s.DamageTaken - _last.DamageTaken;
+        if (Chain > 0)
+        {
+            Cooling -= dt + MathF.Max(0f, damage) * MeltPerDamage;
+            if (Cooling <= 0f) Break();
+        }
+
+        int served = s.Served - _last.Served;
+        for (int i = 0; i < served; i++)
+        {
+            Link(1, PointsCustomer);
+            // Kunden in der Kette zahlen mehr: ab ×2 ein Schein extra pro vollem Multiplikator.
+            BonusTips += (int)(CombatWorld.CustomerTips * (Multiplier - 1f));
+        }
+        for (int i = 0; i < s.DriftTurbos - _last.DriftTurbos; i++) Link(1, PointsDriftTurbo);
+        for (int i = 0; i < s.HookThrows - _last.HookThrows; i++) Link(1, PointsHookThrow);
+        for (int i = 0; i < s.Delivered - _last.Delivered; i++) Link(2, PointsDelivery);
+        for (int i = 0; i < s.Bosses - _last.Bosses; i++) Link(3, PointsBoss);
+
+        // Rammen zählt nicht als Glied (sonst hält Dauerrammen jede Kette, Bot-Test 06.12.2026), kühlt aber etwas nach.
+        int rams = s.RamKills - _last.RamKills;
+        if (rams > 0)
+        {
+            Score += (int)(rams * PointsRamKill * Multiplier);
+            if (Chain > 0) Cooling = MathF.Min(CoolingMax, Cooling + rams * CoolingPerRamKill);
+        }
+
+        for (int k = 0; k < GoalCount; k++)
+        {
+            if (GoalDone[k] || Goals[k] == DailyGoal.None) continue;
+            if (Progress(Goals[k], s) < Target(Goals[k])) continue;
+            GoalDone[k] = true;
+            Stars++;
+            LastGoalDone = Goals[k];
+            GoalSeq++;
+            GoalCompleted?.Invoke(Goals[k]);
+        }
+
+        _last = s;
+    }
+
+    private void Link(int links, int points)
+    {
+        // Punkte mit dem Multiplikator vor dem Glied: das erste Glied zählt einfach.
+        Score += (int)(points * Multiplier);
+        Chain += links;
+        BestChain = Math.Max(BestChain, Chain);
+        CoolingMax = MathF.Max(MinWindow, BaseWindow - Chain * WindowPerLink);
+        Cooling = CoolingMax;
+    }
+
+    private void Break()
+    {
+        if (Chain >= 3) ChainsBroken++;
+        Chain = 0;
+        Cooling = 0f;
+    }
+
+    /// <summary>Gesamtpunkte für den Rang: Wertung plus Sterne plus Lieferungen.</summary>
+    public int FinalPoints(int delivered) => Score + Stars * PointsPerStar + delivered * PointsPerDelivery;
+
+    /// <summary>
+    /// Rang S bis D. Bot-Test 06.12.2026: gute Bots sterben nach etwa 7 Minuten und landen bei B/C; S braucht eine
+    /// volle Schicht mit langen Ketten. Nach Playtests mit Menschen justieren.
+    /// </summary>
+    public static char Rank(int finalPoints) => finalPoints switch
+    {
+        >= 25000 => 'S',
+        >= 15000 => 'A',
+        >= 8000 => 'B',
+        >= 3500 => 'C',
+        _ => 'D',
+    };
+
+    // ---------- Netz ----------
+
+    public void Write(ByteWriter w)
+    {
+        w.UShort((ushort)Math.Min(Chain, ushort.MaxValue));
+        w.UShort((ushort)Math.Min(BestChain, ushort.MaxValue));
+        w.Half(Cooling);
+        w.Half(CoolingMax);
+        w.UInt((uint)Score);
+        w.UShort((ushort)Math.Min(BonusTips, ushort.MaxValue));
+        int done = 0;
+        for (int k = 0; k < GoalCount; k++)
+        {
+            w.Byte((byte)Goals[k]);
+            if (GoalDone[k]) done |= 1 << k;
+        }
+        w.Byte((byte)done);
+        w.Byte(GoalSeq);
+        w.Byte((byte)LastGoalDone);
+    }
+
+    public void Read(ref ByteReader r)
+    {
+        Chain = r.UShort();
+        BestChain = r.UShort();
+        Cooling = r.Half();
+        CoolingMax = r.Half();
+        Score = (int)r.UInt();
+        BonusTips = r.UShort();
+        int stars = 0;
+        for (int k = 0; k < GoalCount; k++) Goals[k] = (DailyGoal)r.Byte();
+        int done = r.Byte();
+        for (int k = 0; k < GoalCount; k++)
+        {
+            GoalDone[k] = (done & (1 << k)) != 0;
+            if (GoalDone[k]) stars++;
+        }
+        Stars = stars;
+        GoalSeq = r.Byte();
+        LastGoalDone = (DailyGoal)r.Byte();
+    }
+}

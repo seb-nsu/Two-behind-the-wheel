@@ -451,6 +451,17 @@ Jede Etappe endet an einem **Lieferstopp** beim Kunden (siehe 5.3): Rollentausch
 
 **Stand Prototyp (05.12.2026):** Der Final-Sprint endet noch hart nach 15:00 ohne Fahrt zum Kunden (`core/Run/RunDirector.cs`, Platzhalter). Das Lieferziel am Ende gehört zu Plan 3.11 „Lieferstopp final“; Idee aus der Codex-Prüfung: eine eigene Wertung für die letzte Lieferung, getrennt für Solo und Duo.
 
+### 11.2.1 Lieferdienst mit Ketten (Signatur, entschieden 06.12.2026)
+
+Sebastian fand das Spiel solo und im Duo „ideenlos“ (Diagnose: `docs/review/SPIELGEFUEHL-2026-12.md`). Entschieden ist Richtung A: Die Runde dreht sich um die **Trinkgeld-Kette** des Eiswagens.
+
+- **Kette:** Bediente Kunden, Drift-Turbos, Würfe mit dem Greifhaken, Lieferstopps (2 Glieder) und Bosse (3 Glieder) sind Glieder. Jedes Glied füllt die Kühlung auf, danach schmilzt das Eis. Schaden am Wagen lässt es schneller schmelzen (0,3 s pro Schadenspunkt), Ramm-Kills kühlen etwas nach (0,15 s), zählen aber nicht als Glied. Ist die Kühlung leer, reißt die Kette.
+- **Multiplikator:** ×1 bis ×5 (+0,1 pro Glied); das Fenster schrumpft von 10 s auf 4 s. Kunden zahlen in der Kette mehr Trinkgeld.
+- **Tagesaufträge der Chefin:** drei pro Runde aus acht (Kette von 12, 8 Kunden, 120 Zwerge überfahren, 12 Drift-Turbos, 2 Lieferstopps, 6 Würfe, ein Boss, 6.000 Punkte). Jeder gibt einen Stern und 20 Trinkgeld.
+- **Rang S bis D** aus Punkten, Sternen (je 500) und Lieferungen (je 300); lokale Bestenliste getrennt nach Solo und Duo.
+- Umgesetzt im Prototyp: `core/Run/ShiftScore.cs`, `game/src/Boot/Main.Shift.cs`. Werte sind aus der Bot-Simulation geschätzt und werden in Playtests justiert.
+- **(Vorschlag, Richtung C als zweite Schicht):** Lange Ketten und erfüllte Tagesaufträge hängen sichtbare Trophäen an den Wagen (Zwerg als Kühlerfigur, Riesenwaffel aufs Dach), damit jeder Wagen zum Unikat wird.
+
 **Zusatzaufträge der Chefin:** Zweimal pro Runde meldet sich das Funkgerät, z. B. „Fahrt über 20 Gartenzwerge“ oder „Keine Bremse für 30 Sekunden“. Erfüllt gibt es Trinkgeld und seltene Karten. (Den früheren Auftrag „Tauscht jetzt die Plätze“ gibt es weiter, er bezieht sich jetzt auf den Dachsprung.)
 
 ### 11.3 Diegetisches Onboarding
@@ -698,6 +709,7 @@ Die Schwellen sind eigene Zielwerte, keine Branchenstandards.
 | Musik (04.12.2026) | Musik wird lokal mit ACE-Step 1.5 erzeugt und final verwendet; die KI-Nutzung für Musik wird im Steam-Formular und auf der Store-Seite offengelegt | 3, 15.5, [MUSIKLISTE.md](MUSIKLISTE.md) |
 | Next Fest (05.12.2026) | keine Teilnahme am Steam Next Fest; alle Fest-Fristen (Anmeldeschluss, Presse-Vorschau, Demo-Prüfung) sind aus dem Plan gestrichen | 14, 16.2, [UMSETZUNGSPLAN.md](UMSETZUNGSPLAN.md) |
 | Early-Access-Termin (05.12.2026) | kein festes Datum; Sebastian startet den Early Access, wenn er das Spiel für fertig, ausgereift und gut hält. Messlatte ist die EA-Reife-Liste (Plan, M5) | 14, 16.2 |
+| Signatur „Lieferdienst mit Ketten“ (06.12.2026) | Trinkgeld-Kette, die wie Eis schmilzt, drei Tagesaufträge der Chefin pro Runde, Rang S bis D und Bestenliste getrennt nach Solo und Duo. Der Wagen als Unikat (Trophäen) folgt als zweite Schicht | 11.2.1, [SPIELGEFUEHL-2026-12.md](review/SPIELGEFUEHL-2026-12.md) |
 | Eiswagen-Grafik (05.12.2026) | der Blockout aus Blockbench gefällt Sebastian als Grafik; Pixel-Textur und Feinschliff folgen | 3, [ART-BIBLE.md](ART-BIBLE.md) |
 
 Die Mechanik-Punkte hat Claude empfohlen, Sebastian hat sie am selben Tag bestätigt.

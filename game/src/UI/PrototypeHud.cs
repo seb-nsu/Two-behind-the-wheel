@@ -15,6 +15,14 @@ public partial class PrototypeHud : CanvasLayer
     private Label _radio = null!;
     private Label _order = null!;
     private Label _charge = null!;
+    // Trinkgeld-Kette (Richtung A): große Zahl, Schmelzbalken, Punkte, darunter die Tagesaufträge.
+    private Label _chain = null!;
+    private Label _score = null!;
+    private Label _goals = null!;
+    private Panel _meltBack = null!;
+    private ColorRect _meltFill = null!;
+    private int _shownChain;
+    private float _chainPunch;
     private Panel _chargeBack = null!;
     private ColorRect _chargeFill = null!;
     private bool _chargeReady;
@@ -85,6 +93,27 @@ public partial class PrototypeHud : CanvasLayer
         _chargeFill = new ColorRect { Position = new Vector2(1, 1), Size = new Vector2(0, 8), Color = new Color(0.55f, 0.85f, 1f), MouseFilter = Control.MouseFilterEnum.Ignore };
         _chargeBack.AddChild(_chargeFill);
         SetSpecialCharge(false, 0f, "");
+
+        _chain = MakeLabel(new Vector2(700, 80), 24);
+        _chain.HorizontalAlignment = HorizontalAlignment.Right;
+        _chain.Size = new Vector2(252, 30);
+        _chain.PivotOffset = new Vector2(220, 15);
+        _chain.Modulate = new Color(1f, 0.55f, 0.75f);
+        var meltBack = new StyleBoxFlat { BgColor = new Color(0f, 0f, 0f, 0.55f), BorderColor = new Color(1f, 0.75f, 0.85f) };
+        meltBack.SetBorderWidthAll(1);
+        _meltBack = new Panel { Position = new Vector2(752, 112), Size = new Vector2(200, 8), MouseFilter = Control.MouseFilterEnum.Ignore };
+        _meltBack.AddThemeStyleboxOverride("panel", meltBack);
+        AddChild(_meltBack);
+        _meltFill = new ColorRect { Position = new Vector2(1, 1), Size = new Vector2(0, 6), Color = new Color(1f, 0.6f, 0.75f), MouseFilter = Control.MouseFilterEnum.Ignore };
+        _meltBack.AddChild(_meltFill);
+        _score = MakeLabel(new Vector2(700, 122), 12);
+        _score.HorizontalAlignment = HorizontalAlignment.Right;
+        _score.Size = new Vector2(252, 18);
+        _goals = MakeLabel(new Vector2(612, 142), 11);
+        _goals.HorizontalAlignment = HorizontalAlignment.Right;
+        _goals.Size = new Vector2(340, 60);
+        _goals.Modulate = new Color(1f, 0.85f, 0.6f);
+        SetChain(0, 1f, 0f, 0, "");
         RefreshHelp();
     }
 
@@ -104,6 +133,24 @@ public partial class PrototypeHud : CanvasLayer
     }
 
     public string SpecialChargeText => _charge.Visible ? _charge.Text : "";
+
+    /// <summary>Trinkgeld-Kette: Zahl springt bei jedem Glied, der Balken schmilzt von Rosa nach Grau.</summary>
+    public void SetChain(int chain, float multiplier, float cooling01, int score, string goals)
+    {
+        if (chain > _shownChain) _chainPunch = 1f;
+        _shownChain = chain;
+        bool on = chain > 0;
+        _chain.Text = on ? Loc.F("HUD_CHAIN", chain, multiplier.ToString("0.0")) : "";
+        _meltBack.Visible = on;
+        float f = Mathf.Clamp(cooling01, 0f, 1f);
+        _meltFill.Size = new Vector2(198f * f, 6f);
+        _meltFill.Color = new Color(0.55f, 0.55f, 0.6f).Lerp(new Color(1f, 0.6f, 0.75f), f);
+        _score.Text = Loc.F("HUD_SCORE", score.ToString("N0"));
+        _goals.Text = goals;
+    }
+
+    public string ChainText => _chain.Text;
+    public string GoalsText => _goals.Text;
 
     /// <summary>Funkspruch der Chefin, ein paar Sekunden sichtbar.</summary>
     public void Radio(string text, double seconds)
@@ -184,6 +231,11 @@ public partial class PrototypeHud : CanvasLayer
             float a = 0.6f + 0.4f * Mathf.Sin((float)_pulse * 8f);
             _chargeFill.Color = new Color(0.85f + 0.15f * a, 1f, 1f);
             _charge.Modulate = new Color(1f, 1f, 0.5f + 0.5f * a);
+        }
+        if (_chainPunch > 0f)
+        {
+            _chainPunch = Mathf.Max(0f, _chainPunch - (float)delta * 5f);
+            _chain.Scale = Vector2.One * (1f + 0.35f * _chainPunch);
         }
         if (_radioTime > 0) { _radioTime -= delta; if (_radioTime <= 0) _radio.Text = ""; }
         if (_bannerTime > 0)

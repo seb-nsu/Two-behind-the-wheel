@@ -161,7 +161,8 @@ public partial class Main : Node3D
         _chef = new ChefRadio();
         _runRng = new DeterministicRandom(NetSession.Seed ^ 0x5EED);
         InitSupply();
-        _parts = new SessionParts { Seats = _seats, Combat = _combat, Director = _director, Draft = _draft, Special = _special, Pool = _pool, Chef = _chef };
+        InitShift();
+        _parts = new SessionParts { Seats = _seats, Combat = _combat, Director = _director, Draft = _draft, Special = _special, Pool = _pool, Chef = _chef, Shift = _shift };
         _draftView = new CardDraftView { Name = "CardDraftView" };
         AddChild(_draftView);
         _zoneView = new DeliveryZoneView { Name = "Lieferstopp" };
@@ -657,6 +658,7 @@ public partial class Main : Node3D
         {
             _combat.Report.Seconds += dt;
             TickChef(dt, driver);
+            TickShift(dt);
             TickSupply(dt, snap.Pos);
         }
         _combatWatch.Stop();

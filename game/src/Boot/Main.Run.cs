@@ -17,6 +17,7 @@ public partial class Main
     private void HookRunEvents()
     {
         _combat.Resources.LevelUp += _ => _pendingLevelUps++;
+        HookShiftEvents();
         _chef.OrderCompleted += _ =>
         {
             // Belohnung (GDD 11.2): Trinkgeld und eine Bonus-Kartenwahl.
@@ -197,6 +198,7 @@ public partial class Main
         int sec = (int)rep.Seconds;
         return string.Join("\n",
             head,
+            ShiftEndText(),
             Loc.F("REPORT_KILLS", rep.TotalKills, rep.KillsBy(DamageSource.Ram), rep.KillsBy(DamageSource.SoftServe),
                 rep.KillsBy(DamageSource.Wheel), rep.KillsBy(DamageSource.Sprinkle), rep.KillsBy(DamageSource.Explosion) + rep.KillsBy(DamageSource.Hook) + rep.KillsBy(DamageSource.Prop),
                 rep.KillsBy(DamageSource.Special)),
@@ -346,6 +348,7 @@ public partial class Main
         }
         _wBossesDefeated = _combat.Report.BossesDefeated;
         TickFeel(Dt);
+        WatchShift();
         _armorFlashCooldown -= Dt;
         if (_combat.Enemies.ArmorHits > _wArmorHits + 4 && _armorFlashCooldown <= 0)
         {

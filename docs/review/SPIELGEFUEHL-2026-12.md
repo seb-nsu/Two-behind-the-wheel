@@ -30,4 +30,4 @@ Anlass: Sebastian hat solo angespielt: „nicht schlecht, aber es fehlt das Beso
 - **B: Bimmel-Rausch.** Die Eiswagen-Melodie ist Kern-Mechanik: Ketten aus Rammen, Drift und Treffern bauen die Musik auf, im Takt gezündete Aktionen wirken stärker, bei voller Kette kommt ein „Bimmel-Finale“. Nutzt den vorhandenen Takt-Sync. Hoher Wiedererkennungswert, aber riskanter.
 - **C: Der Wagen als Baustelle.** Alles Gegriffene landet sichtbar auf dem Wagen: Dachstapel, angeschweißte Teile, Gartenzwerge als Kühlerfigur. Der Wagen wird im Lauf der Runde zum absurden Unikat, das man als Bild teilt. Stärkt Builds und Clips, aber viel Grafikarbeit.
 
-Empfehlung: **A**, weil es die vorhandenen Teile (Kunden, Lieferstopp, Chefin, Trinkgeld) zu einem Kern bündelt, Solo und Duo gleich gut trägt und alle drei fehlenden Gefühle direkt adressiert.
+**Entschieden 06.12.2026: A**, C als zweite Schicht (Trophäen am Wagen). Empfehlung war A, weil es die vorhandenen Teile (Kunden, Lieferstopp, Chefin, Trinkgeld) zu einem Kern bündelt, Solo und Duo gleich gut trägt und alle drei fehlenden Gefühle direkt adressiert.
