@@ -43,9 +43,9 @@ public enum HookAction
 /// Zeitablauf des Magnet-Greifhakens (GDD 6, Aufgabe 1.9) ohne Physik. Überarbeitet am 06.12.2026 nach Sebastians
 /// Testlauf: Greifen und Werfen sind zwei getrennte Drücke, damit nichts mehr ungewollt an der Stoßstange klebt.
 /// <list type="bullet">
-/// <item>Drücken auf ein Objekt oder einen Gegner mit freiem Platz: heranziehen, er bleibt auf seinem Platz am Dach
-/// (bis zu <see cref="MaxSlots"/> Stück, jedes auf einem eigenen Platz).</item>
-/// <item>Drücken, während etwas am Dach hängt (und kein weiteres Ziel greifbar ist): kurz loslassen wirft das älteste
+/// <item>Drücken auf ein Objekt oder einen Gegner, solange nichts am Wagen hängt: heranziehen, es hängt danach seitlich
+/// oder hinten am Wagen (Plätze rundum, seit 06.12.2026 nicht mehr auf dem Dach) und explodiert bei Feindkontakt.</item>
+/// <item>Drücken, während etwas am Wagen hängt (Werfen hat Vorrang, auch mit neuem Ziel im Visier): kurz loslassen wirft das älteste
 /// Stück im Bogen genau auf den Zielpunkt; gedrückt halten (<see cref="BumperHoldTime"/>) heftet ein Fass an die Stoßstange.</item>
 /// <item>Beim Packen durchgehend halten (<see cref="GrabToBumperTime"/>): das Fass klebt an der Stoßstange. Früher loslassen: es bleibt am Dach.</item>
 /// <item>Antippen ohne Ziel und ohne Ladung: XP-Staubsauger. Anker: Schwung, solange gedrückt (max. <see cref="MaxSwingTime"/>).</item>
@@ -86,9 +86,12 @@ public sealed class HookController
 
     public bool HasFreeSlot => Carried < MaxSlots;
 
-    /// <summary>Würde ein Druck auf dieses Ziel greifen (statt zu werfen)?</summary>
+    /// <summary>
+    /// Würde ein Druck auf dieses Ziel greifen (statt zu werfen)? Sebastian 06.12.2026: Werfen hat Vorrang. Hängt etwas
+    /// am Wagen, wirft der nächste Druck immer, auch wenn ein neues Ziel im Visier ist.
+    /// </summary>
     public bool WouldGrab(HookTargetKind target) =>
-        target is HookTargetKind.Throwable or HookTargetKind.Enemy && HasFreeSlot;
+        target is HookTargetKind.Throwable or HookTargetKind.Enemy && Carried == 0;
 
     public void Press(HookTargetKind target)
     {
@@ -166,6 +169,17 @@ public sealed class HookController
                 return HookAction.EndSwing;
         }
         return HookAction.None;
+    }
+
+    /// <summary>
+    /// Der Fahrer hat ein Wurfobjekt überfahren und damit auf einen freien Platz geladen (Sebastian 06.12.2026).
+    /// Gibt false zurück, wenn alle Plätze belegt sind; dann zerbricht das Objekt wie bisher.
+    /// </summary>
+    public bool LoadByDriving()
+    {
+        if (!HasFreeSlot) return false;
+        Carried++;
+        return true;
     }
 
     /// <summary>Stoßstangen-Bombe ist beim Rammen detoniert.</summary>

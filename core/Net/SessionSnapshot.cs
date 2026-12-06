@@ -19,6 +19,8 @@ public sealed class SessionParts
     public required CardPool Pool { get; init; }
     /// <summary>Chefin und Blame-Tracker (optional, damit ältere Tests ohne auskommen).</summary>
     public ChefRadio Chef { get; init; } = new();
+    /// <summary>Trinkgeld-Kette und Tagesaufträge (seit Version 16, optional wie die Chefin).</summary>
+    public ShiftScore Shift { get; init; } = new();
 }
 
 /// <summary>
@@ -59,6 +61,7 @@ public static class SessionSnapshot
 
         s.Combat.Report.Write(w);
         s.Chef.Write(w);
+        s.Shift.Write(w);
         WriteCombat(w, s.Combat, new Vector2(vehicle.Position.X, vehicle.Position.Z));
     }
 
@@ -170,6 +173,7 @@ public static class SessionSnapshot
 
         s.Combat.Report.Read(ref r);
         s.Chef.Read(ref r);
+        s.Shift.Read(ref r);
         replica.Apply(ref r, s.Combat, header.HostTick);
         extraOffset = message.Length - r.Remaining;
         return header;

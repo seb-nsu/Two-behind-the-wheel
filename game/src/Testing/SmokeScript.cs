@@ -23,7 +23,8 @@ internal sealed class SmokeScript : RunScript
     private const uint End = 760;
     private Vector3 _start;
     private bool _turboOk, _jumpOk, _swapOk, _launchOk, _movedOk;
-    private bool _draftOpened, _teamSpiritOk, _grenadeOk, _stopSwapOk, _bossOk, _flameOk, _ordersOk, _beachOk, _varietyOk, _supplyOk, _iceBallOk;
+    private bool _draftOpened, _teamSpiritOk, _grenadeOk, _stopSwapOk, _bossOk, _flameOk, _ordersOk, _beachOk, _varietyOk, _supplyOk, _iceBallOk, _contactGrabbed, _contactGraceOk, _contactOk, _driveLoadOk;
+    private int _loadedBefore;
     private int _propsBeforeSupply, _depotBefore;
     private int _tipsBefore;
     private int _driverBeforeStop;
@@ -164,6 +165,41 @@ internal sealed class SmokeScript : RunScript
             _driverBeforeStop = m.Seats.DriverPeer;
             v.Teleport(new Vector3(m.Director.ZonePos.X, 0.3f, m.Director.ZonePos.Y), 0f, 0f);
         }
+        if (t == 606)
+        {
+            // Sebastian 06.12.2026: Überfahrene Wurfobjekte wandern auf einen freien Platz am Wagen.
+            var fwd = -v.GlobalTransform.Basis.Z;
+            var barrel = ZweiAmSteuer.World.BreakableProp.Create(ZweiAmSteuer.Core.World.CollisionTier.Light, new Vector3(0.8f, 1.1f, 0.8f), new Color(0.8f, 0.2f, 0.1f), cylinder: true, explosive: true);
+            m.AddChild(barrel);
+            barrel.GlobalPosition = (v.GlobalPosition + fwd * (v.Model.Speed * 0.15f + 2f)) with { Y = 0f };
+            _loadedBefore = m.Hooks.LoadedByDriving;
+        }
+        if (t == 628) _driveLoadOk = m.Hooks.LoadedByDriving > _loadedBefore;
+        if (t == 630)
+        {
+            // Sebastian 06.12.2026: Angehängtes hängt außen am Wagen und explodiert bei Feindkontakt.
+            var barrel = ZweiAmSteuer.World.ArenaBuilder.Props
+                .Where(p => GodotObject.IsInstanceValid(p) && !p.IsBroken && p.IsInGroup(ZweiAmSteuer.World.BreakableProp.HookableGroup))
+                .OrderBy(p => (p.GlobalPosition - v.GlobalPosition).LengthSquared()).FirstOrDefault();
+            _contactGrabbed = barrel != null && m.Hooks.GrabForTest(barrel);
+        }
+        if (t == 711) m.Hooks.ArmForTest();
+        if ((t == 650 || t is >= 712 and <= 720) && _contactGrabbed)
+        {
+            var b = v.GlobalTransform.Basis;
+            for (int k = 0; k < 3; k++)
+            {
+                var side = v.GlobalPosition + b.X * (k - 1) * 1.8f + b.Z * 2.8f;
+                m.Combat.Enemies.Spawn(new System.Numerics.Vector2(side.X, side.Z));
+                var left = v.GlobalPosition - b.X * 1.8f + b.Z * (k - 1) * 0.6f;
+                m.Combat.Enemies.Spawn(new System.Numerics.Vector2(left.X, left.Z));
+                var right = v.GlobalPosition + b.X * 1.8f + b.Z * (k - 1) * 0.6f;
+                m.Combat.Enemies.Spawn(new System.Numerics.Vector2(right.X, right.Z));
+            }
+        }
+        if (t == 670) _contactGraceOk = m.Hooks.ContactBlasts == 0; // Schonfrist: noch nicht scharf
+        if (t == 740) GD.Print($"kontaktmine: am-wagen={m.Hooks.CarriedCount} gegner={m.Combat.Enemies.Count} gepackt={_contactGrabbed} schonfrist={_contactGraceOk} explosionen={m.Hooks.ContactBlasts}");
+        if (t == 740) _contactOk = _contactGrabbed && _contactGraceOk && m.Hooks.ContactBlasts > 0;
         if (t == 700) _stopSwapOk = m.Director.Phase == StopPhase.Open && m.Director.SwappedThisStop && m.Seats.DriverPeer != _driverBeforeStop;
         if (t == 680)
         {
@@ -229,12 +265,16 @@ internal sealed class SmokeScript : RunScript
         bool sfxOk = Main.Sounds.LoadedFiles == System.Enum.GetValues<ZweiAmSteuer.Run.SfxId>().Length;
         bool phase3 = _bossOk && _flameOk && _ordersOk && sfxOk && _beachOk && _varietyOk && _supplyOk && _iceBallOk;
         bool week3 = phase3 && cardsOk && _draftOpened && _teamSpiritOk && _grenadeOk && _stopSwapOk && textOk && timerOk && reportOk && chefOk;
-        bool ok = coreOk && tickOk && _turboOk && _jumpOk && _swapOk && _launchOk && _movedOk && smashOk && ramOk && killOk && hookOk && week3;
+        bool feelOk = Main.Renderer.TotalPops > 0;
+        // Richtung A: drei Tagesaufträge, Kette und Punkte, Texte ohne offene Platzhalter, Rang im Endtext.
+        bool shiftOk = Main.Shift.Goals[0] != ZweiAmSteuer.Core.Run.DailyGoal.None && Main.Shift.Score > 0
+                       && Main.Hud.GoalsText.Length > 0 && !Main.Hud.GoalsText.Contains('{') && !Main.Hud.GoalsText.Contains("GOAL_");
+        bool ok = _driveLoadOk && _contactOk && feelOk && shiftOk && coreOk && tickOk && _turboOk && _jumpOk && _swapOk && _launchOk && _movedOk && smashOk && ramOk && killOk && hookOk && week3;
         string report = $"core={coreOk} takt60={tickOk} turbo={_turboOk} dachsprung={_jumpOk} tausch={_swapOk} " +
                         $"katapult={_launchOk} gefahren={_movedOk} zerlegt={v.PropsBroken} gerammt={combat.TotalRamHits} " +
                         $"haken-wurf={hookOk} erledigt={combat.Resources.Kills} level={combat.Resources.Level} hp={combat.Resources.Hp:0} gegner={combat.Enemies.Count} " +
                         $"karten={cardsOk} kartenwahl={_draftOpened} teamgeist={_teamSpiritOk} handgranate={_grenadeOk} lieferstopp-tausch={_stopSwapOk} " +
-                        $"texte-de-en={textOk} timer={timerOk} endstatistik={reportOk} chefin={chefOk} boss={_bossOk} flammenwaffel={_flameOk} kunden={_ordersOk} sfx={sfxOk} strand={_beachOk} gegnertypen={_varietyOk} nachschub={_supplyOk} eiskugel={_iceBallOk} rammanteil={combat.Report.RamShare:P0}";
+                        $"texte-de-en={textOk} timer={timerOk} endstatistik={reportOk} chefin={chefOk} boss={_bossOk} flammenwaffel={_flameOk} kunden={_ordersOk} sfx={sfxOk} strand={_beachOk} gegnertypen={_varietyOk} nachschub={_supplyOk} eiskugel={_iceBallOk} platzen={Main.Renderer.TotalPops} kontaktmine={_contactOk} drueberfahren={_driveLoadOk} wertung={Main.Shift.Score} kette={Main.Shift.BestChain} rammanteil={combat.Report.RamShare:P0}";
         if (ok) GD.Print($"SMOKE-TEST OK: {t} Physik-Frames. {report}");
         else GD.PrintErr($"SMOKE-TEST FEHLER: {report}");
         Main.GetTree().Quit(ok ? 0 : 1);

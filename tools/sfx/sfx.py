@@ -209,6 +209,13 @@ def s_soft_serve():
     return env(osc("sine", sweep(900, 300, 0.07, 0.5), 0.07), release=0.03) * 0.7
 
 
+def s_pop():
+    # Gegner platzt: kurzer heller Knall mit Zucker-Knistern, Tonhöhe variiert im Spiel.
+    blip = exp_decay(osc("square", sweep(1400, 2200, 0.04), 0.04, duty=0.25), 0.015)
+    fizz = exp_decay(noise(0.04, 2), 0.012) * 0.35
+    return crush(blip * 0.6 + fizz, bits=5)
+
+
 RECIPES = {
     "level_up": s_level_up,
     "card_lock": s_card_lock,
@@ -230,6 +237,7 @@ RECIPES = {
     "jam": s_jam,
     "ram_hit": s_ram_hit,
     "soft_serve": s_soft_serve,
+    "pop": s_pop,
 }
 
 

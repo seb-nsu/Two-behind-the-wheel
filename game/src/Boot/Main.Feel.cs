@@ -1,0 +1,96 @@
+using Godot;
+using ZweiAmSteuer.Controls;
+using ZweiAmSteuer.Net;
+using ZweiAmSteuer.Run;
+
+namespace ZweiAmSteuer.Boot;
+
+/// <summary>
+/// Treffer-Gefühl: Kamerawackeln, Gamepad-Rütteln und Töne aus dem, was der Renderer pro Bild sieht
+/// (geplatzte und weggerammte Gegner, besiegte Bosse) plus Schaden und Explosionen.
+/// Nur Optik und Gefühl, ändert keinen Spielzustand; läuft auf Host und Gast gleich.
+/// </summary>
+public partial class Main
+{
+    private float _feelHp = -1f;
+    private float _ramChain;      // Sekunden, in denen eine Ramm-Kette noch weiterläuft
+    private int _ramChainCount;
+    private float _popSoundCooldown;
+
+    /// <summary>Ramm-Kette (für Tests und spätere Anzeige): Abschüsse durch Rammen ohne Pause über 0,6 s.</summary>
+    internal int RamChain => _ramChainCount;
+
+    private void TickFeel(float dt)
+    {
+        int rams = _renderer.RamFlyersThisFrame;
+        int pops = _renderer.PopsThisFrame;
+        int bosses = _renderer.BossPopsThisFrame;
+
+        _ramChain -= dt;
+        if (rams > 0)
+        {
+            _ramChainCount = _ramChain > 0f ? _ramChainCount + rams : rams;
+            _ramChain = 0.6f;
+            // Je länger die Kette, desto höher der Ramm-Ton: Durchpflügen klingt nach Fortschritt.
+            _sfx.RamPitch = 1f + 0.05f * Mathf.Min(_ramChainCount, 14);
+            _rig.AddTrauma(Mathf.Min(0.06f * rams, 0.22f));
+            Rumble(0.25f, 0.5f, 0.09f);
+        }
+        else if (_ramChain <= 0f)
+        {
+            _ramChainCount = 0;
+            _sfx.RamPitch = 1f;
+        }
+
+        _popSoundCooldown -= dt;
+        if (pops > 0)
+        {
+            _rig.AddTrauma(Mathf.Min(0.012f * pops, 0.06f));
+            if (_popSoundCooldown <= 0f)
+            {
+                _sfx.Play(SfxId.Pop);
+                _popSoundCooldown = 0.05f;
+            }
+        }
+
+        if (bosses > 0)
+        {
+            _rig.AddTrauma(0.85f);
+            Rumble(0.9f, 1f, 0.6f);
+            _sfx.Play(SfxId.Explosion);
+        }
+
+        float hp = _combat.Resources.Hp;
+        if (_feelHp >= 0f && hp < _feelHp - 0.5f)
+        {
+            float hit = _feelHp - hp;
+            _rig.AddTrauma(Mathf.Clamp(0.12f + hit * 0.012f, 0.12f, 0.5f));
+            Rumble(0.6f, 0.3f, 0.15f + Mathf.Min(hit * 0.01f, 0.2f));
+        }
+        _feelHp = hp;
+    }
+
+    /// <summary>Explosionen wackeln umso stärker, je näher und größer sie sind.</summary>
+    private void FeelExplosion(Vector3 center, float radius)
+    {
+        if (_vehicle == null) return;
+        float dist = (center - _vehicle.GlobalPosition).Length();
+        float near = 1f - Mathf.Clamp(dist / 40f, 0f, 1f);
+        if (near <= 0f) return;
+        float t = near * Mathf.Clamp(radius / 8f, 0.25f, 1f) * 0.55f;
+        _rig.AddTrauma(t);
+        if (t > 0.15f) Rumble(0.5f * near, 0.8f * near, 0.2f);
+    }
+
+    /// <summary>Rüttelt alle Gamepads an diesem Rechner (solo und lokal beide, online nur das eigene).</summary>
+    private void Rumble(float weak, float strong, float seconds)
+    {
+        int devices = _mode == SessionMode.Local ? _devices.Length : 1;
+        for (int i = 0; i < devices; i++)
+        {
+            if (_devices[i].Kind != InputDeviceKind.Gamepad) continue;
+            if (i > 0 && _devices[i] == _devices[0]) continue;
+            Input.StartJoyVibration(_devices[i].JoyId, Mathf.Clamp(weak, 0f, 1f), Mathf.Clamp(strong, 0f, 1f), seconds);
+        }
+    }
+}

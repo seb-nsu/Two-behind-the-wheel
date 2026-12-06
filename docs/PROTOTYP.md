@@ -31,7 +31,7 @@ Die Ramm-Puppen aus Woche 1 sind ersetzt: Blaue Kapseln sind der Gartenzwerg-Mob
 Gold-XP und einen Kanister). Rote Zylinder sind explosive Fässer. Seit Woche 3 öffnet jedes Level-up die Kartenwahl.
 
 **Greifhaken (Schütze, LT bzw. rechte Maustaste):** Der gelbe Ring zeigt das Ziel, das der Haken gerade erfasst (Soft-Lock 5 m um den Zielpunkt, Reichweite 18 m).
-- Fass oder Gegner: drücken = heranziehen, das Stück bleibt auf einem eigenen Platz am Dach (bis zu drei Stück, links, rechts, oben). Seit 06.12.2026 wirft das Loslassen nicht mehr sofort, man hat beliebig Zeit zum Zielen.
+- Fass oder Gegner: drücken = heranziehen, das Stück hängt danach links, rechts oder hinten am Wagen und explodiert, sobald ein Gegner dagegenläuft. Seit 06.12.2026 wirft das Loslassen nicht mehr sofort, man hat beliebig Zeit zum Zielen. Werfen hat Vorrang: Hängt etwas am Wagen, wirft der nächste Druck, auch wenn ein neues Ziel im Visier ist (Sebastian 06.12.2026). Angehängtes wird erst nach 1 s scharf und pulsiert dann. Überfahrene Wurfobjekte (Fässer, Kanister, Kühlboxen, Wasserbälle, Sonnencreme) wandern auf einen freien der drei Plätze; sind alle belegt, zerbrechen sie wie früher.
 - Werfen: mit Ladung erneut drücken und loslassen. Das älteste Stück fliegt im Bogen genau auf den Zielpunkt (roter Landering, 4–32 m, 10 m ≈ 0,65 s Flugzeit). Mit dem Gamepad gibt der Stick nur die Richtung vor: Die Zielhilfe sucht in einem 25°-Kegel die dichteste Gegnergruppe, sonst landet der Wurf 18 m weit (im Hof der Schalter).
 - Stoßstangen-Bombe: beim Packen durchgehend gedrückt halten (1,5 s) oder mit Ladung lange halten (0,7 s). Das Fass klebt vorne und explodiert beim nächsten Ramm-Treffer.
 - Wurfteile am Strand (06.12.2026): rotes Fass (Explosion), Sonnencreme (Rutschspur in Wurfrichtung), blaue Kühlbox (friert 3 s ein, Rammen zersplittert), Wasserball (großer Rückstoß, 1,2 s betäubt). Am Campingplatz zündet eine geworfene Gasflasche die Flaschen in der Nähe.
@@ -226,6 +226,13 @@ Jede Runde beginnt im Innenhof von Speedy Späti (GDD 11.3), ohne Text-Tutorial.
 3. **Beide:** wenn zwei Lampen über dem Tor grün sind, erscheint „Zusammen hupen!“. Beide drücken die Hupe innerhalb von 0,6 s (solo reicht eine).
 
 Das Tor fährt hoch, wer hindurchfährt, steht am Start der Strandpromenade und die 15 Minuten laufen. Der Hof liegt außerhalb der Arena (`game/src/World/CourtyardBuilder.cs`), die Regeln stehen in `core/Run/Courtyard.cs` und laufen online mit (Protokoll Version 9). `--ohne-hof` startet direkt in der Arena.
+
+### Trinkgeld-Kette und Treffer-Gefühl (06.12.2026)
+
+- **Kette** oben rechts unter der Eiskugel: Zahl mit Multiplikator, darunter der rosa Schmelzbalken. Kunden, Drift-Turbos, Greifhaken-Würfe, Lieferstopps und Bosse verlängern sie; Treffer am Wagen lassen sie schneller schmelzen. Ab Kette 5 gibt es beim Reißen ein Banner.
+- **Tagesaufträge der Chefin:** drei pro Runde, sagt die Chefin nach dem Hof an; Liste mit Fortschritt rechts unter der Wertung.
+- **Endbildschirm:** Rang S bis D, Punkte, Sterne, beste Kette und die Bestenliste (Solo und Duo getrennt, `user://bestenliste.cfg`).
+- **Treffer-Gefühl:** Gegner platzen in Splitter, Kamerawackeln und Gamepad-Rütteln bei Ramm-Serien, Schaden, Explosionen und Bossen. Stärke in `Main.Feel.cs` und `KoopCameraRig` (Shake-Gruppe).
 
 ## Starten
 

@@ -191,7 +191,7 @@ HOF_SIGN_DRIFT,"DRIFTEN!\nA/LB · Leertaste","DRIFT!\nA/LB · Space"
 HOF_SIGN_SWITCH,"FASS DRAUF!\nRB · rechte Maustaste","BARREL ON IT!\nRB · right mouse"
 HOF_SIGN_HORN,"ZUSAMMEN HUPEN!\nX · H","HONK TOGETHER!\nX · H"
 HOF_HINT_DRIFT,"Hof 1/3: Mit Drift (Leertaste · A/LB) durch die Pappkarton-Wand fahren","Yard 1/3: Drift (Space · A/LB) through the cardboard wall"
-HOF_HINT_SWITCH,"Hof 2/3: Auf ein Fass zielen, rechte Maustaste (RB) drücken: es kommt aufs Dach. Dann auf den roten Schalter zielen und nochmal drücken","Yard 2/3: Aim at a barrel, press right mouse (RB): it goes onto the roof. Then aim at the red switch and press again"
+HOF_HINT_SWITCH,"Hof 2/3: Auf ein Fass zielen, rechte Maustaste (RB) drücken: es hängt sich an den Wagen. Dann auf den roten Schalter zielen und nochmal drücken","Yard 2/3: Aim at a barrel, press right mouse (RB): it hangs on the truck. Then aim at the red switch and press again"
 HOF_HINT_HORN,"Hof 3/3: Hupen (H · X), zu zweit gleichzeitig","Yard 3/3: Honk (H · X), together when playing as two"
 HOF_HINT_GO,"Tor offen: durchfahren!","Gate open: drive through!"
 HOF_HINT_SKIP,Enter: Hof überspringen,Enter: skip the yard
@@ -256,3 +256,23 @@ SUPPLY_DROP,Nachschub abgeworfen! (Minikarte),Supply drop! (see minimap)
 HUD_ICEBALL,"Eiskugel: {0}","Ice ball: {0}"
 ICEBALL_READY,"EISKUGEL BEREIT (Schütze: Y/Q)","ICE BALL READY (gunner: Y/Q)"
 ICEBALL_READY_FLASH,"Eiskugel geladen! Schütze, ab in die Menge damit!","Ice ball charged! Gunner, lob it into the crowd!"
+HUD_CHAIN,Kette {0}  ×{1},Chain {0}  ×{1}
+HUD_SCORE,Schicht-Wertung {0},Shift score {0}
+HUD_GOALS_HEAD,Tagesaufträge der Chefin,The boss's daily orders
+GOAL_1,Kette von {0} schaffen,Reach a chain of {0}
+GOAL_2,{0} Kunden bedienen,Serve {0} customers
+GOAL_3,{0} Zwerge überfahren,Run over {0} gnomes
+GOAL_4,{0} Drift-Turbos zünden,Fire {0} drift turbos
+GOAL_5,{0} Lieferstopps schaffen,Complete {0} delivery stops
+GOAL_6,{0} Würfe mit dem Greifhaken,{0} grappling hook throws
+GOAL_7,Einen Boss besiegen,Defeat a boss
+GOAL_8,{0} Punkte Schicht-Wertung,{0} shift score points
+GOAL_DONE_FLASH,"Tagesauftrag erfüllt: {0}! +{1} Trinkgeld","Daily order done: {0}! +{1} tips"
+CHAIN_BROKEN,Kette gerissen bei {0}! Das Eis ist geschmolzen.,Chain broken at {0}! The ice melted.
+CHAIN_MILESTONE,Kette {0}! Weiter so!,Chain {0}! Keep it going!
+CHEF_GOALS,"Chefin: Heute auf dem Zettel: {0}; {1}; {2}. Und lasst das Eis nicht schmelzen!","Boss: Today's list: {0}; {1}; {2}. And don't let the ice melt!"
+REPORT_SHIFT,"Rang {0} · {1} Punkte · Tagesaufträge {2}/3 · beste Kette {3}","Rank {0} · {1} points · daily orders {2}/3 · best chain {3}"
+REPORT_BEST,"Bestenliste {0}: {1}","High scores {0}: {1}"
+REPORT_NEW_BEST,Neuer Rekord!,New record!
+MODE_SOLO,Solo,Solo
+MODE_DUO,Duo,Duo

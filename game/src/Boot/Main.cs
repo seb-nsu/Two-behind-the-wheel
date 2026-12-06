@@ -145,6 +145,7 @@ public partial class Main : Node3D
         AddChild(_renderer);
         _hookSystem = new HookSystem { Name = "HookSystem" };
         _hookSystem.Init(_vehicle, _combat);
+        if (_mode != SessionMode.Guest) _vehicle.TryLoad = _hookSystem.LoadByDriving; // Sebastian 06.12.2026: Drüberfahren lädt
         AddChild(_hookSystem);
         _hookSystem.Exploded += OnExplosion;
         _hookSystem.Message += m => _hud.Flash(m, 1.0);
@@ -161,7 +162,8 @@ public partial class Main : Node3D
         _chef = new ChefRadio();
         _runRng = new DeterministicRandom(NetSession.Seed ^ 0x5EED);
         InitSupply();
-        _parts = new SessionParts { Seats = _seats, Combat = _combat, Director = _director, Draft = _draft, Special = _special, Pool = _pool, Chef = _chef };
+        InitShift();
+        _parts = new SessionParts { Seats = _seats, Combat = _combat, Director = _director, Draft = _draft, Special = _special, Pool = _pool, Chef = _chef, Shift = _shift };
         _draftView = new CardDraftView { Name = "CardDraftView" };
         AddChild(_draftView);
         _zoneView = new DeliveryZoneView { Name = "Lieferstopp" };
@@ -657,6 +659,7 @@ public partial class Main : Node3D
         {
             _combat.Report.Seconds += dt;
             TickChef(dt, driver);
+            TickShift(dt);
             TickSupply(dt, snap.Pos);
         }
         _combatWatch.Stop();
@@ -796,6 +799,7 @@ public partial class Main : Node3D
 
     private void SpawnExplosion(Vector3 center, float r, Color color)
     {
+        FeelExplosion(center, r);
         var ring = new MeshInstance3D
         {
             Mesh = new TorusMesh { InnerRadius = 0.85f, OuterRadius = 1f, Material = Greybox.Mat(color, unshaded: true) },
