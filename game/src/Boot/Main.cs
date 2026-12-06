@@ -741,12 +741,40 @@ public partial class Main : Node3D
 
     private void DrainBlasts()
     {
+        foreach (var target in _combat.IceBallLaunches)
+        {
+            SpawnIceBallFlight(target);
+            if (_mode == SessionMode.Host) QueueIceBallEvent(target);
+        }
+        _combat.IceBallLaunches.Clear();
         foreach (var b in _combat.Blasts)
         {
             SpawnBlast(b.Pos, b.Radius, b.Kind);
             if (_mode == SessionMode.Host) QueueBlastEvent(b);
         }
         _combat.Blasts.Clear();
+    }
+
+    /// <summary>Eiskugel fliegt im Bogen vom Dach zur Zielstelle (nur Optik; der Treffer kommt als Blast).</summary>
+    private void SpawnIceBallFlight(System.Numerics.Vector2 target)
+    {
+        var ball = new MeshInstance3D
+        {
+            Mesh = new SphereMesh { Radius = 0.9f, Height = 1.8f, RadialSegments = 12, Rings = 6, Material = Greybox.Mat(new Color(0.75f, 0.95f, 1f)) },
+        };
+        AddChild(ball);
+        Vector3 from = _vehicle.GlobalPosition + new Vector3(0f, 2.6f, 0f);
+        var to = new Vector3(target.X, 0.5f, target.Y);
+        ball.GlobalPosition = from;
+        float height = 4f + from.DistanceTo(to) * 0.25f;
+        var tween = ball.CreateTween();
+        tween.TweenMethod(Callable.From<float>(t =>
+        {
+            if (!IsInstanceValid(ball)) return;
+            ball.GlobalPosition = from.Lerp(to, t) + new Vector3(0f, 4f * height * t * (1f - t), 0f);
+        }), 0f, 1f, CombatWorld.IceBallFlightSeconds);
+        tween.TweenCallback(Callable.From(ball.QueueFree));
+        _sfx.Play(SfxId.Special);
     }
 
     private void SpawnBlast(System.Numerics.Vector2 p, float r, BlastKind kind)
@@ -757,10 +785,11 @@ public partial class Main : Node3D
             BlastKind.GreaseFire => new Color(1f, 0.45f, 0.05f, 0.85f),
             BlastKind.Speaker => new Color(1f, 0.9f, 0.2f, 0.6f),
             BlastKind.Shatter => new Color(0.6f, 0.95f, 1f, 0.85f),
+            BlastKind.IceBall => new Color(0.7f, 0.95f, 1f, 0.9f),
             _ => new Color(1f, 1f, 1f, 0.7f),
         };
         SpawnExplosion(new Vector3(p.X, 0.3f, p.Y), r, c);
-        if (kind is BlastKind.Mortar or BlastKind.GreaseFire) _sfx.Play(SfxId.Explosion);
+        if (kind is BlastKind.Mortar or BlastKind.GreaseFire or BlastKind.IceBall) _sfx.Play(SfxId.Explosion);
     }
 
     private void SpawnExplosion(Vector3 center, float r) => SpawnExplosion(center, r, new Color(1f, 1f, 1f, 0.7f));

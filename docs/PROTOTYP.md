@@ -87,6 +87,8 @@ Der Kondensator hängt im Prototyp an der Streuselkanone (1 % Tank pro Salve), w
 - **Heilige Handgranate:** 3 s unverwundbar, alle Gegner im Umkreis von 32 m werden zu XP.
 - **Zuckerschock:** 10 s kein Spritverbrauch, +80 % Feuerrate, doppeltes Tempo. Danach 3 s Fresskoma: langsam, aber man heilt.
 
+**Eiskugel (Sonderwaffe des Eiswagens, 06.12.2026).** Der Balken oben rechts zeigt die Ladung, beide sehen ihn. Sie lädt nur über Zusammenspiel: Lieferstopp +50 %, bedienter Kunde +8 %, Abschuss +0,4 % (Elite +3 %, Boss +25 %); Kills der Eiskugel selbst laden nicht. Voll: Balken pulsiert, Banner „Eiskugel geladen!“. Der Schütze feuert mit Y (Q) auf seine Zielstelle (bis 32 m). Nach 0,6 s Flug: 90 Schaden im Radius 7 m mit Rückstoß, Überlebende frieren 2 s ein und zersplittern beim Rammen. Ist zusätzlich der Sahne-Mörser montiert, schießt ein Druck zuerst die geladene Eiskugel. Solo feuert der eine Spieler mit derselben Taste. Online rechnet der Host, der Gast bekommt Ladung (Snapshot) und Flug (Ereignis).
+
 **Lauf und Lieferstopp.** Der Timer oben zählt 15 Minuten herunter, aufgeteilt in drei Etappen zu 4 Minuten plus Final-Sprint.
 75 s vor Etappenende öffnet ein Lieferstopp 60–110 m entfernt; ein Pfeil am Bildrand zeigt hin. Beim Einfahren tauscht ihr sofort
 die Rollen mit Dachsprung (ohne Abklingzeit). 15 s in der Zone bleiben (bis 06.12.2026: 20 s) = geliefert: voller Tank, +25 % Reparatur und eine Gratis-Kartenwahl.
@@ -253,6 +255,7 @@ Spieler 1 fährt zuerst. `F4` tauscht, welches Gerät Spieler 1 ist. `F2` schalt
 | Feuern (Softeis) / Greifhaken (Schütze) | RT / LT | linke / rechte Maustaste |
 | Tausch anfragen / bestätigen | B | Tab |
 | Hupe (Sonderkarte zu zweit zünden) | X | H |
+| Eiskugel bzw. Sahne-Mörser (Schütze) | Y | Q |
 | Kartenwahl: Karte / wählen / Veto | Stick links-rechts / A / Y | A, D / Leertaste / Q |
 
 Solo mit Gamepad: Auto-Gas, LT bremst, LB driftet, rechter Stick zielt, RB Greifhaken, die Eissorte wechselt von selbst (Steuerkreuz wählt von Hand).

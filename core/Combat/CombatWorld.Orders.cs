@@ -176,6 +176,7 @@ public sealed partial class CombatWorld
         c.State = CustomerState.Happy;
         c.StateTimer = CustomerField.ShowSeconds;
         Report.OrdersServed++;
+        AddIceBallCharge(IceBallChargePerOrder);
         Resources.AddFuel(CustomerFuel);
         _xpRemainder += CustomerXp * Stats[StatId.XpGain];
         int whole = (int)_xpRemainder;
