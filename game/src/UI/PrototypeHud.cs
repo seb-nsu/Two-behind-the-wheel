@@ -274,6 +274,8 @@ public partial class PrototypeHud : CanvasLayer
     }
 
     public void SetSpecial(string text) => _special.Text = text;
+    /// <summary>Für Tests: Sondertext mit Sorte, Korb oder Gabe und dem nächsten Kunden.</summary>
+    public string SpecialText => _special.Text;
 
     public void SetNet(string text) => _net.Text = text;
 

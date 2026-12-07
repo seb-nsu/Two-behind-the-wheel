@@ -64,6 +64,8 @@ public partial class VehicleController : CharacterBody3D
     private bool _initialized;
 
     public const string GarbageTuningPath = "res://data/vehicles/muellwagen_tuning.tres";
+    public const string TractorTuningPath = "res://data/vehicles/traktor_tuning.tres";
+    public const string LimoTuningPath = "res://data/vehicles/limousine_tuning.tres";
     /// <summary>Welcher Wagen gebaut wird: steht in <see cref="ZweiAmSteuer.Net.NetSession.Vehicle"/> (Menü, <c>--wagen=</c>, online vom Host).</summary>
     public static VehicleKind Kind => ZweiAmSteuer.Net.NetSession.Vehicle;
 
@@ -71,8 +73,15 @@ public partial class VehicleController : CharacterBody3D
     {
         _initialized = true;
         Bus = bus;
-        // Müllwagen (07.12.2026): eigene Fahrwerte; die Szene trägt die des Eiswagens.
-        if (Kind == VehicleKind.GarbageTruck && ResourceLoader.Load<VehicleTuning>(GarbageTuningPath) is { } garbage) Tuning = garbage;
+        // Müllwagen, Traktor, Limousine (07.12.2026): eigene Fahrwerte; die Szene trägt die des Eiswagens.
+        string? tuningPath = Kind switch
+        {
+            VehicleKind.GarbageTruck => GarbageTuningPath,
+            VehicleKind.LawnTractor => TractorTuningPath,
+            VehicleKind.WeddingLimo => LimoTuningPath,
+            _ => null,
+        };
+        if (tuningPath != null && ResourceLoader.Load<VehicleTuning>(tuningPath) is { } own) Tuning = own;
         _model = new ArcadeDriveModel((Tuning ?? new VehicleTuning()).ToCore(), bus);
         RoofJump = new RoofJumpController(bus);
         RoofJump.JumpStarted += OnRoofJumpStarted;
@@ -109,9 +118,15 @@ public partial class VehicleController : CharacterBody3D
         AddChild(_visual);
         _turret = new Node3D { Name = "Turret" };
         _visual.AddChild(_turret);
-        if (Kind == VehicleKind.GarbageTruck) BuildGarbageTruck();
-        else if (!BuildModel())
-            BuildGreybox();
+        if (Kind == VehicleKind.IceCreamTruck)
+        {
+            if (!BuildModel()) BuildGreybox();
+        }
+        else if (!BuildVehicleModel(Kind))
+        {
+            if (Kind == VehicleKind.GarbageTruck) BuildGarbageTruck();
+            else BuildGreyboxFor(Kind);
+        }
         Dressing = new TruckDressing { Position = new Vector3(0, -BodySize.Y / 2f, 0) };
         _visual.AddChild(Dressing);
 
@@ -173,6 +188,62 @@ public partial class VehicleController : CharacterBody3D
         _turret.AddChild(Greybox.Box(new Vector3(0.2f, 0.2f, 1.0f), new Color(0.88f, 0.26f, 0.42f), new Vector3(0, 0.9f, -0.6f)));
         _modelTop = ModelTop;
         return true;
+    }
+
+    /// <summary>
+    /// Blockbench-Modelle der übrigen Wagen (07.12.2026, <c>tools/blockbench/fahrzeug_modelle.py</c>):
+    /// Karosserie <c>fahrzeug_NAME.glb</c> und Aufsatz des Schützen <c>fahrzeug_NAME_turm.glb</c> mit Ursprung im Drehpunkt.
+    /// Fehlt eine Datei, bleibt die Greybox.
+    /// </summary>
+    private bool BuildVehicleModel(VehicleKind kind)
+    {
+        var (name, pivot, top) = kind switch
+        {
+            VehicleKind.GarbageTruck => ("muellwagen", new Vector3(0.75f, 2.5f, -1.9f), 3.3f),
+            VehicleKind.LawnTractor => ("traktor", new Vector3(0f, 2.1f, 1.55f), 2.8f),
+            VehicleKind.WeddingLimo => ("limousine", new Vector3(0f, 1.9f, 0.9f), 2.6f),
+            _ => ("", Vector3.Zero, 0f),
+        };
+        if (name.Length == 0) return false;
+        Node3D? body = Ps1Model.Load($"res://assets/modelle/fahrzeug_{name}.glb");
+        Node3D? turret = Ps1Model.Load($"res://assets/modelle/fahrzeug_{name}_turm.glb");
+        if (body == null || turret == null)
+        {
+            body?.Free();
+            turret?.Free();
+            return false;
+        }
+        var ground = new Vector3(0, -BodySize.Y / 2f, 0);
+        body.Position = ground;
+        _visual.AddChild(body);
+        _turret.Position = ground + pivot;
+        _turret.AddChild(turret);
+        _modelTop = top;
+        return true;
+    }
+
+    /// <summary>Greybox für Traktor und Limousine, falls die Modelle fehlen.</summary>
+    private void BuildGreyboxFor(VehicleKind kind)
+    {
+        if (kind == VehicleKind.LawnTractor)
+        {
+            var green = new Color(0.43f, 0.68f, 0.23f);
+            _visual.AddChild(Greybox.Box(new Vector3(2.6f, 0.3f, 1.1f), new Color(0.42f, 0.39f, 0.47f), new Vector3(0, -0.55f, -1.95f)));
+            _visual.AddChild(Greybox.Box(new Vector3(1.5f, 0.9f, 1.5f), green, new Vector3(0, -0.05f, -1.25f)));
+            _visual.AddChild(Greybox.Box(new Vector3(1.4f, 0.8f, 1.1f), new Color(0.1f, 0.1f, 0.14f), new Vector3(0, 0.1f, 0.3f)));
+            _visual.AddChild(Greybox.Box(new Vector3(1.8f, 1.3f, 1.2f), new Color(0.72f, 0.88f, 0.48f), new Vector3(0, 0.45f, 1.6f)));
+            _turret.Position = new Vector3(0, 1.3f, 1.55f);
+            _turret.AddChild(Greybox.Box(new Vector3(0.3f, 0.3f, 1.0f), new Color(1f, 0.48f, 0.18f), new Vector3(0, 0.2f, -0.5f)));
+            _modelTop = 2.8f;
+            return;
+        }
+        var white = new Color(1f, 0.98f, 0.94f);
+        _visual.AddChild(Greybox.Box(new Vector3(2.25f, 0.75f, 6.2f), white, new Vector3(0, -0.4f, 0)));
+        _visual.AddChild(Greybox.Box(new Vector3(2.0f, 0.85f, 3.7f), white, new Vector3(0, 0.4f, 0.4f)));
+        _visual.AddChild(Greybox.Box(new Vector3(2.05f, 0.55f, 3.2f), new Color(0.1f, 0.08f, 0.14f), new Vector3(0, 0.45f, 0.4f)));
+        _turret.Position = new Vector3(0, 1.1f, 0.9f);
+        _turret.AddChild(Greybox.Box(new Vector3(0.25f, 0.25f, 0.9f), new Color(1f, 0.62f, 0.72f), new Vector3(0, 0.2f, -0.45f)));
+        _modelTop = 2.6f;
     }
 
     /// <summary>

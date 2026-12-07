@@ -103,15 +103,17 @@ public static class Vehicles
     public const float GarbageShotDamage = 1.0f;
 
     /// <summary>Traktor: kurze Reichweite (60 %), dafür kräftiger Schuss; sparsamer Motor, etwas weniger Blech.</summary>
-    public const float TractorShotRange = 0.6f;
-    public const float TractorShotDamage = 1.2f;
+    public const float TractorShotRange = 0.75f;
+    public const float TractorShotDamage = 1.3f;
     public const float TractorFuel = 0.85f;
     public const float TractorHpBonus = -10f;
+    /// <summary>Das Mähwerk vorn schirmt ab: weniger Kontaktschaden (Bot-Abgleich 07.12.2026: ohne lag er bei 2,6 statt 6,5 min).</summary>
+    public const float TractorCollisionTaken = 0.8f;
 
-    /// <summary>Limousine: schnell und lang, dünnes Blech, schluckt Sprit.</summary>
-    public const float LimoHpBonus = -15f;
+    /// <summary>Limousine: schnell und lang, schwere Karosse (Bot-Abgleich 07.12.2026: vorn ohne Schütze nimmt sie mehr Treffer), schluckt Sprit.</summary>
+    public const float LimoHpBonus = 20f;
     public const float LimoFuel = 1.05f;
-    public const float LimoCollisionTaken = 1.1f;
+    public const float LimoCollisionTaken = 1.0f;
 
     /// <summary>Grundwerte des Wagens auf die Werte der Runde legen (einmal zu Rundenbeginn, vor Werkstatt und Karten).</summary>
     public static void Apply(VehicleKind k, RunStats stats)
@@ -128,6 +130,7 @@ public static class Vehicles
                 break;
             case VehicleKind.LawnTractor:
                 Flat(stats, StatId.MaxHp, TractorHpBonus);
+                Mul(stats, StatId.CollisionDamageTaken, TractorCollisionTaken);
                 Mul(stats, StatId.FuelConsumption, TractorFuel);
                 Mul(stats, StatId.SoftServeDamage, TractorShotDamage);
                 break;

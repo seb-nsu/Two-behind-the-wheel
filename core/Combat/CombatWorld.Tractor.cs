@@ -27,11 +27,11 @@ public sealed partial class CombatWorld
     public const float MowMaxEnemyRadius = 0.75f;
     public const float MowReach = 3.2f;
     public const float MowHalfWidth = 1.4f;
-    public const float MowDamagePerSecond = 70f;
+    public const float MowDamagePerSecond = 240f;
     public const float MowMinSpeed = 2f;
 
     /// <summary>Füllung je gemähtem oder gerammtem Kleingegner (Elite und Boss mehr).</summary>
-    public const float BasketPerKill = 0.045f;
+    public const float BasketPerKill = 0.03f;
     public const float BasketPerElite = 0.15f;
     /// <summary>Unter dieser Füllung lässt sich der Korb nicht leeren (sonst Dauerfeuer ohne Absprache).</summary>
     public const float BasketMinEmpty = 0.2f;
@@ -39,8 +39,8 @@ public sealed partial class CombatWorld
     public const float ClippingRange = 16f;
     public const float ClippingRadiusMin = 3f;
     public const float ClippingRadiusFull = 7f;
-    public const float ClippingSlowSeconds = 3.5f;
-    public const float ClippingBlindSeconds = 1.0f;
+    public const float ClippingSlowSeconds = 2.5f;
+    public const float ClippingBlindSeconds = 0.6f;
     /// <summary>Ladung der Walze bei vollem Korb (anteilig bei weniger).</summary>
     public const float HayChargePerFullBasket = 0.3f;
 
@@ -141,6 +141,7 @@ public sealed partial class CombatWorld
             if (!e.Immune(EnemyImmunity.Stun)) e.StunTimer = MathF.Max(e.StunTimer, ClippingBlindSeconds);
         }
         ClippingClouds.Add(new ClippingCloud(at, r));
+        Blasts.Add(new BlastEvent(at, r, BlastKind.Clippings));
     }
 
     /// <summary>Solo-Automatik beim Traktor: Kleingärtner in Wurfweite zuerst, sonst bei fast vollem Korb in den dichtesten Pulk.</summary>

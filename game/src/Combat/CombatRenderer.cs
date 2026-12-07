@@ -22,6 +22,8 @@ public partial class CombatRenderer : Node3D
     public static Color FlavorColor(IceFlavor f) => f switch
     {
         IceFlavor.Strawberry when ZweiAmSteuer.Net.NetSession.Vehicle == ZweiAmSteuer.Core.Vehicle.VehicleKind.GarbageTruck => new Color(1f, 0.85f, 0.15f),
+        // Limousine: Reis ist weiß, Rosen rot, Konfetti bleibt blau.
+        IceFlavor.Pistachio when ZweiAmSteuer.Net.NetSession.Vehicle == ZweiAmSteuer.Core.Vehicle.VehicleKind.WeddingLimo => new Color(1f, 0.98f, 0.9f),
         IceFlavor.Strawberry => new Color(1f, 0.3f, 0.45f),
         IceFlavor.Pistachio => new Color(0.45f, 0.85f, 0.3f),
         IceFlavor.Blueberry => new Color(0.3f, 0.45f, 1f),
@@ -461,7 +463,7 @@ public partial class CombatRenderer : Node3D
             notes.Position = new Vector3(MathF.Sin(_time * 3f + k) * 0.3f, 5.1f + MathF.Sin(_time * 4f + k) * 0.15f, 0f);
             node.Position = new Vector3(c.Pos.X, bob, c.Pos.Y);
             var scoop = node.GetNode<MeshInstance3D>("Kugel");
-            Color want = c.State == CustomerState.Gone ? CapGrey : FlavorColor(c.Wants);
+            Color want = c.State == CustomerState.Gone ? CapGrey : w.IsTractor ? new Color(0.72f, 0.88f, 0.48f) : FlavorColor(c.Wants);
             bool blink = c.State == CustomerState.Waiting && c.Patience < 6f && MathF.Sin(_time * 14f) > 0f;
             scoop.MaterialOverride = CachedMat(blink ? Colors.White : want);
             var bar = node.GetNode<MeshInstance3D>("Geduld");

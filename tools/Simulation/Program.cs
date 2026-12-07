@@ -45,7 +45,7 @@ public static class Program
         bool startPool = args.Contains("--startpool");
         // --biom=camping: Gegnermix des Campingplatzes (Hindernisse simuliert der Bot nicht).
         var biome = ZweiAmSteuer.Core.World.Biomes.Parse(args.FirstOrDefault(a => a.StartsWith("--biom="))?[7..]);
-        // --wagen=muell: Müllwagen statt Eiswagen (Fahrwerte, Schussfeld vorn, Förderband, Pressladung).
+        // --wagen=muell|traktor|limo: anderer Wagen statt Eiswagen (Fahrwerte, Schussfeld, Schützen-Aufgabe, Sonderwaffe).
         var vehicle = Vehicles.Parse(args.FirstOrDefault(a => a.StartsWith("--wagen="))?[8..]);
         var results = new List<RunResult>();
         foreach (var sc in scenarios)
@@ -61,7 +61,7 @@ public static class Program
         // --out=ORDNER: z. B. für CI-Artefakte. Ohne Angabe der eingecheckte Referenzbericht unter tools/Simulation/out.
         string outDir = args.FirstOrDefault(a => a.StartsWith("--out="))?[6..] ?? Path.Combine(root, "tools/Simulation/out");
         Directory.CreateDirectory(outDir);
-        string suffix = (vehicle == VehicleKind.GarbageTruck ? "-muell" : "") + (god ? "-unverwundbar" : "") + (workshop > 0 ? $"-werkstatt{workshop}" : "") + (Run.ChimeEnabled ? "" : "-ohne-bimmel") + (startPool ? "-startpool" : "");
+        string suffix = (vehicle == VehicleKind.IceCreamTruck ? "" : "-" + Vehicles.Slug(vehicle)) + (god ? "-unverwundbar" : "") + (workshop > 0 ? $"-werkstatt{workshop}" : "") + (Run.ChimeEnabled ? "" : "-ohne-bimmel") + (startPool ? "-startpool" : "");
         File.WriteAllText(Path.Combine(outDir, $"bericht{suffix}.md"), report);
         File.WriteAllText(Path.Combine(outDir, $"runs{suffix}.csv"), Report.Csv(results));
         return 0;
@@ -129,6 +129,8 @@ public sealed class RunResult
     public int Chimes, ChimeServes, ChimesWasted;
     /// <summary>Müllwagen: Pressladungen, richtig / falsch sortiert, Überlauf, Ordnungsamt wegen Fehlwürfen.</summary>
     public int PressShots, Sorted, WrongSorts, Overflow, SortInspectors;
+    /// <summary>Traktor: Heuballen, gemäht, Körbe geleert, Sekunden verstopft. Limousine: Sträuße, Dosenketten-Kills, bediente Gäste.</summary>
+    public int HayBaleShots, MowKills, BasketsEmptied, ClogSeconds, BouquetShots, CansKills, GuestsServed;
     public float DamageTaken;
     public readonly int[] KillsBy = new int[RunReport.SourceCount];
     /// <summary>Eingabe-Wechsel pro Rolle (Lenkstufe, Gas/Bremse, Drift; Zielwechsel, Feuer, Mörser, Hupe).</summary>
@@ -143,8 +145,9 @@ public sealed class RunResult
     public int JellyBursts, OctopusShakes;
     public float SlipTime, ClingTime;
 
-    public int DriverKills => KillsBy[(int)DamageSource.Ram];
-    public int GunnerKills => KillsBy[(int)DamageSource.SoftServe] + KillsBy[(int)DamageSource.Mortar] + KillsBy[(int)DamageSource.IceBall] + KillsBy[(int)DamageSource.Press];
+    public int DriverKills => KillsBy[(int)DamageSource.Ram] + KillsBy[(int)DamageSource.Mower] + KillsBy[(int)DamageSource.Cans];
+    public int GunnerKills => KillsBy[(int)DamageSource.SoftServe] + KillsBy[(int)DamageSource.Mortar] + KillsBy[(int)DamageSource.IceBall] + KillsBy[(int)DamageSource.Press]
+        + KillsBy[(int)DamageSource.HayBale] + KillsBy[(int)DamageSource.Bouquet];
     public int AutoKills => Kills - DriverKills - GunnerKills;
 }
 
@@ -166,7 +169,7 @@ public sealed class Run
     private readonly SpecialSlot _special = new();
     private readonly ArcadeDriveModel _model;
     private readonly DriveTuning _base;
-    private readonly bool _garbage;
+    private readonly bool _garbage, _tractor, _limo;
     private readonly DeterministicRandom _rng;
     private readonly DeterministicRandom _botRng;
     private readonly RunResult _r;
@@ -188,6 +191,8 @@ public sealed class Run
         Vehicles.Apply(vehicle, _combat.Stats);
         _combat.Resources.SetMaxHp(_combat.Stats[StatId.MaxHp]);
         _garbage = vehicle == VehicleKind.GarbageTruck;
+        _tractor = vehicle == VehicleKind.LawnTractor;
+        _limo = vehicle == VehicleKind.WeddingLimo;
         _base = Vehicles.Tuning(vehicle);
         _model = new ArcadeDriveModel(_base);
         _pool = new CardPool(cards);
@@ -454,7 +459,8 @@ public sealed class Run
                 if (d < bestC) { bestC = d; customer = c.Pos; }
             }
             // Müllwagen: Schussfeld nur vorn, also mit der Nase auf den Anwohner zu.
-            if (customer is { } cp && bestC > (_garbage ? 6f : 14f)) return cp;
+            // Limousine: wirft nur nach hinten, also dicht vorbei und weiter.
+            if (customer is { } cp && bestC > (_garbage ? 6f : _limo ? 4f : 14f)) return cp;
         }
         if (res.Fuel < 0.25f)
         {
@@ -475,6 +481,7 @@ public sealed class Run
         }
 
         // Müllwagen: rammt Kleingegner mit einem Stoß und füttert so das Band; er sucht Pulks.
+        // Traktor: mäht Kleingegner und füllt so den Korb; sucht ebenfalls Pulks.
         return Steer(rammingAllowed: _model.IsTurbo || _garbage);
     }
 
@@ -610,7 +617,7 @@ public sealed class Run
         {
             var e = enemies[i];
             float d = Vector2.Distance(e.Pos, _pos) - e.Radius;
-            if (d > GunRange) continue;
+            if (d > GunRange * _combat.ShotRangeFactor) continue;
             if (e.Hidden || EnemyField.HitsArmor(e, _pos)) continue; // auf Panzer oder Erde schießen lohnt nicht
             if (!InArc(e.Pos)) continue; // Müllwagen: nur was vorn liegt
             // Gegner, die nur der Schütze gut erledigt, zuerst (C-08): Böller-Zwerg, Möwe, Spucker.
@@ -649,6 +656,7 @@ public sealed class Run
         {
             foreach (var c in _combat.Customers.Items)
             {
+                if (_tractor) break; // Kleingärtner bekommen Mulch aus dem Korb, nicht Softeis
                 if (c.State != CustomerState.Waiting || Vector2.Distance(c.Pos, _pos) > GunRange - 1f || !InArc(c.Pos)) continue;
                 want = c.Wants;
                 _customerAimed = true;
@@ -660,10 +668,50 @@ public sealed class Run
         }
         // Müllwagen: Mützen zählen nicht, die Klappe folgt dem vordersten Teil auf dem Band (Kunden gehen vor).
         if (_garbage && useFlavors && !_customerAimed) want = _combat.BandCount > 0 ? _combat.Band[0] : IceFlavor.None;
-        bool flavor = useFlavors && want != IceFlavor.None && want != _combat.Flavor && !_lastFlavorBtn;
+        // Limousine: ohne Gast Reis (lässt ausrutschen).
+        if (_limo && useFlavors && !_customerAimed) want = CombatWorld.RiceGift;
+        bool flavor = !_tractor && useFlavors && want != IceFlavor.None && want != _combat.Flavor && !_lastFlavorBtn;
+        // Traktor: Korb leeren, wenn ein Kleingärtner in Wurfweite wartet oder der Korb fast voll ist (in den Pulk).
+        if (_tractor && useFlavors && !_lastFlavorBtn && _combat.Basket >= CombatWorld.BasketMinEmpty)
+        {
+            foreach (var c in _combat.Customers.Items)
+            {
+                if (c.State != CustomerState.Waiting || Vector2.Distance(c.Pos, _pos) > CombatWorld.ClippingRange) continue;
+                aim = c.Pos;
+                flavor = true;
+                break;
+            }
+            if (!flavor && _combat.Basket >= 0.8f)
+            {
+                Vector2 cluster = DensestPoint(CombatWorld.ClippingRange, CombatWorld.ClippingRadiusFull * 0.7f, out int n);
+                if (n >= 4 || _combat.MowerClogged)
+                {
+                    aim = n > 0 ? cluster : aim;
+                    flavor = true;
+                }
+            }
+        }
 
         bool mortar = false;
-        if (_combat.PressReady)
+        if (_combat.HayBaleReady)
+        {
+            Vector2 cluster = DensestPoint(CombatWorld.HayBaleRange * 0.7f, 4f, out int count);
+            if (count >= 8)
+            {
+                mortar = true;
+                aim = cluster;
+            }
+        }
+        else if (_combat.BouquetReady)
+        {
+            Vector2 cluster = DensestPoint(CombatWorld.BouquetRange, CombatWorld.BouquetRadius * 0.7f, out int count);
+            if (count >= 8 && InArc(cluster))
+            {
+                mortar = true;
+                aim = cluster;
+            }
+        }
+        else if (_combat.PressReady)
         {
             // Pressladung, sobald genug in der Gasse vor dem Wagen stehen.
             if (CountInLane(CombatWorld.PressRange, CombatWorld.PressHalfWidth + 0.5f) >= 8) mortar = true;
@@ -788,6 +836,13 @@ public sealed class Run
         _r.WrongSorts = _combat.WrongSorts;
         _r.Overflow = _combat.BandOverflow;
         _r.SortInspectors = _combat.PressInspectors;
+        _r.HayBaleShots = _combat.HayBaleShots;
+        _r.MowKills = _combat.MowKills;
+        _r.BasketsEmptied = _combat.BasketsEmptied;
+        _r.ClogSeconds = _combat.ClogSeconds;
+        _r.BouquetShots = _combat.BouquetShots;
+        _r.CansKills = _combat.CansKills;
+        _r.GuestsServed = _combat.GuestsServed;
         _r.ShiftScore = _shift.Score;
         _r.BestChain = _shift.BestChain;
         _r.Stars = _shift.Stars;
@@ -811,7 +866,13 @@ public static class Report
     {
         var sb = new StringBuilder();
         var ci = new NumberFormatInfo { NumberDecimalSeparator = ",", NumberGroupSeparator = "." };
-        string wagen = vehicle == VehicleKind.GarbageTruck ? ", Müllwagen" : "";
+        string wagen = vehicle switch
+        {
+            VehicleKind.GarbageTruck => ", Müllwagen",
+            VehicleKind.LawnTractor => ", Rasenmäher-Traktor",
+            VehicleKind.WeddingLimo => ", Hochzeitslimousine",
+            _ => "",
+        };
         sb.AppendLine($"# Bot-Simulation: Fahrer gegen Schütze ({runs} Runden je Szenario{wagen}{(god ? ", Fahrzeug unverwundbar" : "")}{(workshop > 0 ? $", Werkstatt Stufe {workshop}" : "")})");
         sb.AppendLine();
         sb.AppendLine("| Szenario | überlebt | Zeit | Kills | Level | Lieferungen | Bosse | Schaden genommen | Kills Fahrer | Kills Schütze | Kills automatisch | Aktionen/min Fahrer | Aktionen/min Schütze | Zielbewegung °/s | Feuer an |");
@@ -931,6 +992,34 @@ public static class Report
                 float shots = rs.Sum(r => (float)r.PressShots);
                 string every = shots == 0 ? "–" : (rs.Sum(r => r.Seconds) / shots).ToString("0", ci);
                 sb.AppendLine($"- {sc.Label}: {rs.Average(r => r.PressShots):0.0} / {rs.Average(r => r.Sorted):0} / {rs.Average(r => r.WrongSorts):0} / {rs.Average(r => r.Overflow):0} / {rs.Average(r => r.SortInspectors):0.0}, alle {every} s");
+            }
+            sb.AppendLine();
+        }
+        if (vehicle == VehicleKind.LawnTractor)
+        {
+            sb.AppendLine("Traktor: Heuballen / gemäht / Körbe geleert / Sekunden verstopft (Mittel je Runde), Sonderwaffe alle … s:");
+            sb.AppendLine();
+            foreach (var sc in scenarios)
+            {
+                var rs = all.Where(r => r.Scenario == sc).ToList();
+                if (rs.Count == 0) continue;
+                float shots = rs.Sum(r => (float)r.HayBaleShots);
+                string every = shots == 0 ? "–" : (rs.Sum(r => r.Seconds) / shots).ToString("0", ci);
+                sb.AppendLine($"- {sc.Label}: {rs.Average(r => r.HayBaleShots):0.0} / {rs.Average(r => r.MowKills):0} / {rs.Average(r => r.BasketsEmptied):0.0} / {rs.Average(r => r.ClogSeconds):0}, alle {every} s");
+            }
+            sb.AppendLine();
+        }
+        if (vehicle == VehicleKind.WeddingLimo)
+        {
+            sb.AppendLine("Limousine: Brautsträuße / Dosenketten-Kills / bediente Gäste (Mittel je Runde), Sonderwaffe alle … s:");
+            sb.AppendLine();
+            foreach (var sc in scenarios)
+            {
+                var rs = all.Where(r => r.Scenario == sc).ToList();
+                if (rs.Count == 0) continue;
+                float shots = rs.Sum(r => (float)r.BouquetShots);
+                string every = shots == 0 ? "–" : (rs.Sum(r => r.Seconds) / shots).ToString("0", ci);
+                sb.AppendLine($"- {sc.Label}: {rs.Average(r => r.BouquetShots):0.0} / {rs.Average(r => r.CansKills):0} / {rs.Average(r => r.GuestsServed):0.0}, alle {every} s");
             }
             sb.AppendLine();
         }

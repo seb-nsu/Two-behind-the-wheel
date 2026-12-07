@@ -27,13 +27,13 @@ public sealed partial class CombatWorld
     public const float CansFrom = 2.4f;
     public const float CansTo = 7f;
     public const float CansHalfWidth = 1.4f;
-    public const float CansDamage = 11f;
+    public const float CansDamage = 16f;
     public const float CansCooldown = 0.35f;
     public const float CansMinSpeed = 5f;
     /// <summary>Ladung des Straußes je Dosenketten-Abschuss.</summary>
-    public const float BouquetChargePerCansKill = 0.005f;
+    public const float BouquetChargePerCansKill = 0.006f;
     /// <summary>Zusätzliche Ladung je bedientem Hochzeitsgast (zur allgemeinen <see cref="SpecialChargePerOrder"/>).</summary>
-    public const float BouquetChargePerGuest = 0.06f;
+    public const float BouquetChargePerGuest = 0.1f;
 
     public const float BouquetRange = 24f;
     public const float BouquetFlightSeconds = 0.7f;
@@ -61,7 +61,8 @@ public sealed partial class CombatWorld
         if (speed < CansMinSpeed) return;
         Vector2 back = -v.Forward, right = v.Right;
         Enemies.QueryRadius(v.Pos + back * ((CansFrom + CansTo) * 0.5f), (CansTo - CansFrom) * 0.5f + CansHalfWidth + 1f, _query);
-        float dmg = CansDamage * MathF.Min(1.3f, speed / 14f);
+        // Bei vollem Tempo (ab etwa 15 m/s) reicht ein Scheppern für einen Kleingegner.
+        float dmg = CansDamage * MathF.Min(1.3f, speed / 12f);
         foreach (int i in _query)
         {
             ref var e = ref Enemies[i];

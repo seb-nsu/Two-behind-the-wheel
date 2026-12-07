@@ -12,6 +12,8 @@ namespace ZweiAmSteuer.Core.Tests;
 public class TractorTests
 {
     private const float Dt = 1f / 60f;
+    /// <summary>So viele Kleingegner füllen den Korb.</summary>
+    private static readonly int Full = (int)MathF.Ceiling(1f / CombatWorld.BasketPerKill) + 1;
 
     private static VehicleSnapshot Still(Vector2 pos = default) => new(pos, 0f, Vector2.Zero, 2.4f, false, false, false, 0f);
     private static VehicleSnapshot Rolling(float speed = 6f) => new(Vector2.Zero, 0f, new Vector2(0f, -speed), 2.4f, false, false, false, 1f);
@@ -94,7 +96,7 @@ public class TractorTests
     public void Voller_Korb_verstopft_das_Maehwerk()
     {
         var w = World();
-        for (int i = 0; i < 30; i++) w.OnEnemyDied(new EnemyDeath(Vector2.Zero, false, DamageSource.Ram));
+        for (int i = 0; i < Full; i++) w.OnEnemyDied(new EnemyDeath(Vector2.Zero, false, DamageSource.Ram));
         Assert.Equal(1f, w.Basket);
         Assert.True(w.MowerClogged);
         Assert.True(w.ClogStarted);
@@ -113,15 +115,15 @@ public class TractorTests
     public void Korb_leeren_blendet_bremst_bedient_und_laedt_die_Walze()
     {
         var w = World();
-        for (int i = 0; i < 30; i++) w.OnEnemyDied(new EnemyDeath(Vector2.Zero, false, DamageSource.Ram));
+        for (int i = 0; i < Full; i++) w.OnEnemyDied(new EnemyDeath(Vector2.Zero, false, DamageSource.Ram));
         w.Enemies.Spawn(new Vector2(0f, -10f));
         w.Customers.Spawn(new Vector2(2f, -10f), IceFlavor.Blueberry);
         w.Enemies.RebuildGrid();
         Assert.True(w.EmptyBasket(Vector2.Zero, new Vector2(0f, -10f)));
         Assert.Equal(0f, w.Basket);
         Assert.Equal(1, w.BasketsEmptied);
-        Assert.True(w.Enemies[0].SlowTimer > 3f);
-        Assert.True(w.Enemies[0].StunTimer > 0.5f);
+        Assert.True(w.Enemies[0].SlowTimer > 2f);
+        Assert.True(w.Enemies[0].StunTimer > 0.4f);
         Assert.Equal(CustomerState.Happy, w.Customers[0].State);
         Assert.Equal(CombatWorld.HayChargePerFullBasket + CombatWorld.SpecialChargePerOrder, w.SpecialCharge, 3);
         Assert.Single(w.ClippingClouds);
@@ -145,7 +147,7 @@ public class TractorTests
     {
         var w = World();
         w.CustomersEnabled = false;
-        for (int i = 0; i < 10; i++) w.OnEnemyDied(new EnemyDeath(Vector2.Zero, false, DamageSource.Ram));
+        for (int i = 0; i < Full / 2; i++) w.OnEnemyDied(new EnemyDeath(Vector2.Zero, false, DamageSource.Ram));
         var flavor = w.Flavor;
         w.Tick(Still(), new Vector2(0f, -8f), false, Dt, flavor: true);
         Assert.Equal(0f, w.Basket);
@@ -160,15 +162,15 @@ public class TractorTests
     {
         var w = World();
         w.AutoFlavor = true;
-        for (int i = 0; i < 6; i++) w.OnEnemyDied(new EnemyDeath(Vector2.Zero, false, DamageSource.Ram));
+        for (int i = 0; i < Full / 3; i++) w.OnEnemyDied(new EnemyDeath(Vector2.Zero, false, DamageSource.Ram));
         w.Tick(Still(), new Vector2(0f, -8f), false, Dt);
-        Assert.True(w.Basket > 0.2f); // halb voll, kein Gärtner: bleibt
+        Assert.True(w.Basket >= CombatWorld.BasketMinEmpty); // halb voll, kein Gärtner: bleibt
         w.Customers.Spawn(new Vector2(8f, 0f), IceFlavor.Pistachio);
         w.Tick(Still(), new Vector2(0f, -8f), false, Dt);
         Assert.Equal(0f, w.Basket);
         Assert.Equal(CustomerState.Happy, w.Customers[0].State);
 
-        for (int i = 0; i < 20; i++) w.OnEnemyDied(new EnemyDeath(Vector2.Zero, false, DamageSource.Ram));
+        for (int i = 0; i < Full * 9 / 10; i++) w.OnEnemyDied(new EnemyDeath(Vector2.Zero, false, DamageSource.Ram));
         for (int i = 0; i < 6; i++) w.Enemies.Spawn(new Vector2(6f + i * 0.3f, 6f));
         w.Tick(Still(), new Vector2(0f, -8f), false, Dt);
         Assert.Equal(0f, w.Basket);
@@ -205,7 +207,7 @@ public class TractorTests
     public void Korb_kommt_beim_Gast_an()
     {
         var host = World();
-        for (int i = 0; i < 11; i++) host.OnEnemyDied(new EnemyDeath(Vector2.Zero, false, DamageSource.Ram));
+        for (int i = 0; i < Full / 2; i++) host.OnEnemyDied(new EnemyDeath(Vector2.Zero, false, DamageSource.Ram));
         var guest = new CombatWorld { Vehicle = VehicleKind.LawnTractor };
         var w = new ByteWriter();
         SessionSnapshot.Write(w, 10, 9, 0, new VehicleNetState(), Parts(host));

@@ -156,8 +156,8 @@ public sealed partial class CombatWorld
             Stats[StatId.BrainFreeze] >= 0.5f ? BrainFreezeSeconds : 0f, ShotsServe ? Customers : null, _serve ??= Serve, CapsMatter, SlipGift);
         TickArsenal(v, aimWorldXZ, dt);
         TickEnemyAttacks(v, dt);
+        TickMower(v, dt); // vor dem Rammen: Gemähtes fliegt nicht erst weg
         Ram(v);
-        TickMower(v, dt);
         TickCans(v);
         BodyContact(v);
 
@@ -300,6 +300,7 @@ public sealed partial class CombatWorld
         foreach (int i in _query)
         {
             ref var e = ref Enemies[i];
+            if (e.Hp <= 0f) continue; // schon gemäht
             if (e.Has(EnemyTraits.Flying)) continue; // Möwen sind nicht rammbar (GDD 10.1)
             if (e.Has(EnemyTraits.Flat) || e.Clinging) continue; // Qualle: der Wagen rollt drüber (BodyContact); Krake sitzt schon am Wagen
             Vector2 d = e.Pos - v.Pos;

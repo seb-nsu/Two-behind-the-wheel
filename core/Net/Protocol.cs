@@ -40,10 +40,8 @@ public enum NetEvent : byte
     PressLaunch = 7,
     /// <summary>Heuballen-Walze abgefeuert: Start und Richtung wie <see cref="PressLaunch"/> (seit Version 20, Traktor).</summary>
     HayBaleLaunch = 8,
-    /// <summary>Schnittgut-Wolke: Ort und Radius (seit Version 20, Traktor).</summary>
-    ClippingCloud = 9,
-    /// <summary>Brautstrauß geworfen: Zielstelle (seit Version 20, Limousine).</summary>
-    BouquetLaunch = 10,
+    /// <summary>Brautstrauß geworfen: Zielstelle (seit Version 20, Limousine). Die Schnittgut-Wolke des Traktors kommt als Blast.</summary>
+    BouquetLaunch = 9,
 }
 
 public static class Protocol

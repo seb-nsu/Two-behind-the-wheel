@@ -483,7 +483,7 @@ HUD_CHIME_WAIT,Bimmel wieder bereit in {0} s,Chime ready again in {0} s
 REPORT_CHIME,Bimmel: {0}× geläutet · {1} Bimmel-Kunden,Chime: rung {0}× · {1} chime customers
 MENU_VEHICLE,Wagen: {0},Truck: {0}
 VEHICLE_ICECREAM,Eiswagen,Ice cream truck
-VEHICLE_GARBAGE,Müllwagen (Greybox),Garbage truck (greybox)
+VEHICLE_GARBAGE,Müllwagen,Garbage truck
 HUD_BIN,Klappe offen: {0} (E / Mausrad / Steuerkreuz; solo automatisch),Open bin: {0} (E / mouse wheel / D-pad; automatic in solo)
 HUD_RESIDENT,"Anwohner: {0}, {1} m","Resident: {0}, {1} m"
 BIN_YELLOW,Gelbe Tonne,Yellow bin
@@ -494,3 +494,20 @@ HUD_PRESS,Pressladung: {0},Compactor shot: {0}
 PRESS_READY,PRESSLADUNG BEREIT (Schütze: Y/Q),COMPACTOR SHOT READY (gunner: Y/Q)
 PRESS_READY_FLASH,"Pressladung voll! Fahrer, Nase in die Menge!","Compactor charged! Driver, point the nose at the crowd!"
 SORT_INSPECTOR,Fehlwürfe! Das Ordnungsamt kontrolliert die Mülltrennung.,Misthrows! The council is checking your recycling.
+VEHICLE_TRACTOR,Rasenmäher-Traktor,Lawn tractor
+VEHICLE_LIMO,Hochzeitslimousine,Wedding limo
+HUD_BASKET,Grasfangkorb: {0} (E / Mausrad / Steuerkreuz: auf den Zielpunkt leeren),Grass catcher: {0} (E / mouse wheel / D-pad: empty at the aim point)
+HUD_BASKET_CLOGGED,"KORB VOLL, MÄHWERK VERSTOPFT! Schütze: E leert ihn","CATCHER FULL, MOWER CLOGGED! Gunner: E empties it"
+HUD_GARDENER,"Kleingärtner will Mulch, {0} m","Allotment gardener wants mulch, {0} m"
+MOWER_CLOGGED_FLASH,"Grasfangkorb voll! Schütze, Schnittgut in die Menge!","Grass catcher full! Gunner, dump the clippings on the crowd!"
+HUD_HAYBALE,Heuballen-Walze: {0},Hay bale roller: {0}
+HAYBALE_READY,HEUBALLEN BEREIT (Schütze: Y/Q),HAY BALE READY (gunner: Y/Q)
+HAYBALE_READY_FLASH,"Heuballen gepresst! Schütze, roll ihn in die Reihe!","Hay bale pressed! Gunner, roll it into the line!"
+HUD_GIFT,Gabe: {0} (E / Mausrad / Steuerkreuz; solo automatisch),Gift: {0} (E / mouse wheel / D-pad; automatic in solo)
+HUD_GUEST,"Hochzeitsgast will {0}, {1} m","Wedding guest wants {0}, {1} m"
+GIFT_ROSES,Rosen,Roses
+GIFT_RICE,Reis (rutschig),Rice (slippery)
+GIFT_CONFETTI,Konfetti,Confetti
+HUD_BOUQUET,Brautstrauß: {0},Bridal bouquet: {0}
+BOUQUET_READY,BRAUTSTRAUSS BEREIT (Schütze: Y/Q),BOUQUET READY (gunner: Y/Q)
+BOUQUET_READY_FLASH,"Brautstrauß bereit! Nach hinten werfen, dann wenden und abräumen!","Bouquet ready! Toss it back, then turn and clear them out!"
