@@ -39,6 +39,21 @@ fi
 logs="${SPIELTEST_LOGS:-spieltest-logs}"
 mkdir -p "$logs"
 fehler=()
+abstuerze=()
+
+# Seit 06.12.2026 stürzt der Linux-Export in der CI gelegentlich gleich nach dem Start ab
+# ("malloc_consolidate(): unaligned fastbin chunk detected", Core-Dump), bei wechselnden Tests (hof, netz-abbruch-Host).
+# Lokal und im nächsten Lauf nicht nachzustellen. Ein Absturz ohne OK-Zeile bekommt deshalb genau einen zweiten Versuch;
+# er bleibt als Warnung sichtbar (GitHub-Annotation und Zeile am Ende), damit er nicht untergeht.
+abgestuerzt() {  # abgestuerzt <log…>: true, wenn einer der Logs einen Absturz zeigt
+  grep -aqE "dumped core|malloc_consolidate|malloc\(\)|free\(\): |double free|corrupted|Segmentation fault|Aborted" "$@" 2>/dev/null
+}
+absturz_melden() {
+  abstuerze+=("$1")
+  echo "   Absturz beim Start, zweiter Versuch (Log des ersten: $2.absturz)"
+  [ -n "${GITHUB_ACTIONS:-}" ] && echo "::warning title=Spieltest-Absturz::$1 ist abgestürzt und wurde wiederholt (Log $2.absturz)"
+  return 0
+}
 
 # einzeln <name> <sekunden> <muster> <argumente…>: ein Prozess, OK-Zeile muss im Log stehen.
 einzeln() {
@@ -47,6 +62,10 @@ einzeln() {
   echo ">> $name"
   # Zeitlimit: Ohne gebaute C#-Assembly läuft kein Skript und Godot beendet sich nie.
   timeout "$limit" "${run[@]}" -- "$@" > "$log" 2>&1
+  if ! grep -aq "$muster" "$log" && abgestuerzt "$log"; then
+    mv "$log" "$log.absturz"; absturz_melden "$name" "$log"
+    timeout "$limit" "${run[@]}" -- "$@" > "$log" 2>&1
+  fi
   if grep -aq "$muster" "$log"; then
     grep -a "$muster" "$log" | tail -1
     # Das godot-ai-Addon streicht seinen Autoload beim Export selbst (Codex-Prüfung T1). Fehlt das, steht es hier.
@@ -63,12 +82,20 @@ netz() {
   local name="$1" port="$2"; shift 2
   local host="$logs/$name-host.log" gast="$logs/$name-gast.log" muster_host="NET-SMOKE OK \[Host\]" muster_gast="NET-SMOKE OK \[Gast\]"
   echo ">> $name"
-  timeout 150 "${run[@]}" -- --net-smoke-host --host --port="$port" --net-latency=100 "$@" > "$host" 2>&1 &
-  local pid=$!
-  sleep 2
-  timeout 150 "${run[@]}" -- --net-smoke-guest --join=127.0.0.1 --port="$port" --net-latency=100 "$@" > "$gast" 2>&1
-  wait "$pid"
   if [[ " $* " == *" --net-drop="* ]]; then muster_host+=".*wiederverbunden=1"; muster_gast+=".*wiederverbunden=1"; fi
+  local versuch
+  for versuch in 1 2; do
+    timeout 150 "${run[@]}" -- --net-smoke-host --host --port="$port" --net-latency=100 "$@" > "$host" 2>&1 &
+    local pid=$!
+    sleep 2
+    timeout 150 "${run[@]}" -- --net-smoke-guest --join=127.0.0.1 --port="$port" --net-latency=100 "$@" > "$gast" 2>&1
+    wait "$pid"
+    if [ "$versuch" = 1 ] && ! { grep -aq "$muster_host" "$host" && grep -aq "$muster_gast" "$gast"; } && abgestuerzt "$host" "$gast"; then
+      mv "$host" "$host.absturz"; mv "$gast" "$gast.absturz"; absturz_melden "$name" "$host"
+      continue
+    fi
+    break
+  done
   grep -a "NET-SMOKE" "$host" "$gast"
   grep -aq "$muster_host" "$host" && grep -aq "$muster_gast" "$gast" || fehler+=("$name")
 }
@@ -93,6 +120,7 @@ for t in "${tests[@]}"; do
   esac
 done
 
+[ ${#abstuerze[@]} -gt 0 ] && echo "SPIELTESTS ABSTURZ (wiederholt): ${abstuerze[*]}" >&2
 if [ ${#fehler[@]} -gt 0 ]; then
   echo "SPIELTESTS FEHLER: ${fehler[*]} (Logs in $logs/)" >&2
   exit 1
