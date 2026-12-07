@@ -145,6 +145,7 @@ public sealed partial class CombatWorld
         Resources.SetMaxHp(Stats[StatId.MaxHp]);
         if (SpawningEnabled) SpawnToTarget(v.Pos);
 
+        TickChime(v, dt);
         Enemies.Move(v.Pos, dt, v.Velocity);
         TickSeaCreatures(v, dt);
         Enemies.RebuildGrid();

@@ -27,6 +27,10 @@ public sealed class RunReport
     public int OrdersServed { get; set; }
     public int OrdersMissed { get; set; }
     public int WrongOrders { get; set; }
+    /// <summary>Bimmel angestimmt / Bimmel-Kunden bedient / Bimmel ohne Bimmel-Kunden.</summary>
+    public int Chimes { get; set; }
+    public int ChimeServes { get; set; }
+    public int ChimesWasted { get; set; }
     public float DamageTaken { get; set; }
     public float Seconds { get; set; }
 
@@ -52,6 +56,9 @@ public sealed class RunReport
         w.Byte((byte)Math.Min(OrdersServed, 255));
         w.Byte((byte)Math.Min(OrdersMissed, 255));
         w.Byte((byte)Math.Min(WrongOrders, 255));
+        w.Byte((byte)Math.Min(Chimes, 255));
+        w.Byte((byte)Math.Min(ChimeServes, 255));
+        w.Byte((byte)Math.Min(ChimesWasted, 255));
         w.UShort((ushort)Math.Min(DamageTaken, ushort.MaxValue));
         w.UShort((ushort)Math.Min(Seconds, ushort.MaxValue));
     }
@@ -70,6 +77,9 @@ public sealed class RunReport
         OrdersServed = r.Byte();
         OrdersMissed = r.Byte();
         WrongOrders = r.Byte();
+        Chimes = r.Byte();
+        ChimeServes = r.Byte();
+        ChimesWasted = r.Byte();
         DamageTaken = r.UShort();
         Seconds = r.UShort();
     }

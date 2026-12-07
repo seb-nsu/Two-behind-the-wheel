@@ -43,6 +43,7 @@ public partial class Main
         HookThrows = _hookSystem.Throws,
         Bosses = _combat.Report.BossesDefeated,
         DamageTaken = _combat.Report.DamageTaken,
+        ChimeServes = _combat.Report.ChimeServes,
     };
 
     private void TickShift(float dt)
