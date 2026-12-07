@@ -6,7 +6,7 @@
 #   powershell -ExecutionPolicy Bypass -File tools\spieltests.ps1 smoke menue         # nur einzelne Tests
 #   powershell -ExecutionPolicy Bypass -File tools\spieltests.ps1 -Exe build\windows\ZweiAmSteuer.console.exe
 #
-# Tests: smoke, hof, hof-ramme, ende, ende-wrack, ende-kunde, menue, musik, camping, garten, hafen, muell, gamepad, renn, netz, netz-abbruch.
+# Tests: smoke, hof, hof-ramme, ende, ende-wrack, ende-kunde, menue, musik, camping, garten, hafen, muell, gamepad, renn, zombiemeister, duell, duell-2v2, netz, netz-abbruch.
 # Godot findet tools\godot-finden.ps1: GODOT_MONO_BIN oder GODOT_BIN (nur .NET-Fassung) oder die Fassung laut .godot-version in der Spiele-Basis.
 # Logs landen in $env:SPIELTEST_LOGS (Standard spieltest-logs\).
 # Voraussetzung mit Editor: einmal "--import" und "dotnet build game\ZweiAmSteuer.sln".
@@ -22,7 +22,7 @@ $ErrorActionPreference = 'Stop'
 try { [Console]::OutputEncoding = [System.Text.Encoding]::UTF8 } catch { }
 $root = Split-Path -Parent $PSScriptRoot
 if (-not $Tests -or $Tests.Count -eq 0) {
-    $Tests = @('smoke', 'hof', 'hof-ramme', 'ende', 'ende-wrack', 'ende-kunde', 'menue', 'musik', 'camping', 'garten', 'hafen', 'muell', 'gamepad', 'renn', 'netz', 'netz-abbruch')
+    $Tests = @('smoke', 'hof', 'hof-ramme', 'ende', 'ende-wrack', 'ende-kunde', 'menue', 'musik', 'camping', 'garten', 'hafen', 'muell', 'gamepad', 'renn', 'zombiemeister', 'duell', 'duell-2v2', 'netz', 'netz-abbruch')
 }
 
 if ($Exe) {
@@ -106,6 +106,9 @@ foreach ($t in $Tests) {
         'muell'        { Einzeln 'muell' 120 'MUELL-TEST OK' @('--muell-test', '--wagen=muell') }
         'gamepad'      { Einzeln 'gamepad' 120 'GAMEPAD-TEST OK' @('--gamepad-test') }
         'renn'         { Einzeln 'renn' 180 'RENN-TEST OK' @('--renn-test') }
+        'zombiemeister' { Einzeln 'zombiemeister' 120 'ZOMBIEMEISTER-TEST OK' @('--zombiemeister-test') }
+        'duell'        { Einzeln 'duell' 180 'DUELL-TEST OK' @('--duell-test') }
+        'duell-2v2'    { Einzeln 'duell-2v2' 180 'DUELL-TEST OK' @('--duell-test', '--zwei-gegen-zwei') }
         'netz'         { Netz 'netz' 24690 @() }
         'netz-abbruch' { Netz 'netz-abbruch' 24691 @('--net-drop=300') }
         default        { Write-Host "Unbekannter Test: $t"; $fehler.Add($t) }

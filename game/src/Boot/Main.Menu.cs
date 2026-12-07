@@ -74,6 +74,16 @@ public partial class Main
                 Game.RaceMode = true;
                 ReloadRun();
                 return;
+            case MainMenu.ZombieMaster:
+                // Zombiemeister (GDD 12.1): neuer Run, Gerät 1 fährt solo, Gerät 2 ist der Meister.
+                StartZombieMaster();
+                return;
+            case MainMenu.Duel:
+                // Duell (GDD 12.1): Game tauscht den Run gegen die Duell-Arena; das Menü kommt danach wieder.
+                if (Game.Current == null) { _hud.Flash(Loc.T("MENU_RACE_NEEDS_GAME"), 3.0); return; }
+                Game.DuelMode = true;
+                ReloadRun();
+                return;
             case MainMenu.Workshop:
                 _menu?.ShowWorkshop();
                 return;
@@ -167,6 +177,8 @@ public partial class Main
     private void BackToMenu()
     {
         s_menuDone = false;
+        s_zombieMaster = false;
+        s_zmRound = 1;
         if (NetSession.Transport != null) NetSession.Close(silent: false);
         ReloadRun();
     }

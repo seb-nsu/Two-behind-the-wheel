@@ -209,6 +209,7 @@ public partial class Main : Node3D
             Input.JoyConnectionChanged += OnJoyConnectionChanged;
             _joyHooked = true;
         }
+        InitZombieMaster(args.Any(a => a.StartsWith("--zombiemeister")));
         _script?.Prepare();
         if (_mode != SessionMode.Local) { _solo = false; _seats.Set(PeerOne, PeerTwo); }
         if (_mode == SessionMode.Guest) InitGuest();
@@ -217,7 +218,8 @@ public partial class Main : Node3D
         _hofView = new CourtyardBuilder { Name = "Hof" };
         _hofView.Init(_director.Hof);
         AddChild(_hofView);
-        bool skipHof = _script is { SkipsHof: true } || args.Contains("--ohne-hof");
+        // Zombiemeister startet direkt in der Arena: der Hof ist ein Koop-Tutorial.
+        bool skipHof = _script is { SkipsHof: true } || args.Contains("--ohne-hof") || _zm != null;
         bool showMenu = _mode == SessionMode.Local && !skipHof && !s_menuDone && NetSession.Transport == null;
         if (showMenu) OpenMenu();
         else if (_mode != SessionMode.Guest && !skipHof) StartHof();
@@ -364,7 +366,9 @@ public partial class Main : Node3D
     {
         var m = _vehicle.Model;
         m.ExternalSpeedMultiplier = (reserve ? 0.5f : SurfaceSpeed()) * _combat.ClingSpeedFactor;
-        m.ExternalGripMultiplier = _combat.VehicleGripFactor(new System.Numerics.Vector2(_vehicle.GlobalPosition.X, _vehicle.GlobalPosition.Z));
+        var here = new System.Numerics.Vector2(_vehicle.GlobalPosition.X, _vehicle.GlobalPosition.Z);
+        m.ExternalSpeedMultiplier *= _combat.TrapSpeedFactor(here);
+        m.ExternalGripMultiplier = _combat.VehicleGripFactor(here) * _combat.TrapGripFactor(here);
         m.DriftTurboEnabled = !reserve;
     }
 
@@ -433,12 +437,14 @@ public partial class Main : Node3D
         else if (pads.Length == 1) { _devices[0] = InputDevice.Pad(pads[0]); _devices[1] = InputDevice.KeyboardMouse; }
         else { _devices[0] = InputDevice.KeyboardMouse; _devices[1] = InputDevice.KeyboardMouse; }
         if (s_devicesSwapped) (_devices[0], _devices[1]) = (_devices[1], _devices[0]);
+        if (ZombieMasterSwapsDevices) (_devices[0], _devices[1]) = (_devices[1], _devices[0]);
         UpdateSolo();
     }
 
     private void UpdateSolo()
     {
         if (_mode != SessionMode.Local) return;
+        if (_zm != null) { UpdateZombieMasterSeats(); return; }
         bool solo = s_soloForced || _devices[0] == _devices[1];
         if (solo == _solo && _seats.IsSolo == solo) return;
         _solo = solo;
@@ -639,7 +645,7 @@ public partial class Main : Node3D
         {
             if (!_endAnnounced)
             {
-                _hud.ShowEnd(EndText());
+                _hud.ShowEnd(_zm != null ? ZombieMasterEnd() + "\n\n" + EndText() : EndText());
                 if (_director.Finished) _sfx.Play(SfxId.RunDone);
             }
             _endAnnounced = true;
@@ -692,6 +698,7 @@ public partial class Main : Node3D
         var snap = VehicleSnap(driver.Throttle);
         if (!inHof)
         {
+            TickZombieMaster(dt, snap);
             _combat.Tick(snap, gunner.AimWorldXZ, gunner.Fire && !_draft.Active, dt, gunner.Special && !_draft.Active, gunner.Flavor && !_draft.Active);
             if (_combat.VehiclePush != System.Numerics.Vector2.Zero) _vehicle.Shove(_combat.VehiclePush * dt * 6f);
             _vehicle.Bump(_combat.RamHitsThisTick);
@@ -756,6 +763,7 @@ public partial class Main : Node3D
             if (_mode == SessionMode.Local)
                 _packets[1] = _solo ? _packets[0] : LocalInputReader.Read(_devices[1], false, _rig, viewport, _tick);
         }
+        ReadMasterPacket(scripted);
         if (_mode == SessionMode.Host) _packets[1] = _remote.Next();
     }
 
