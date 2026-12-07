@@ -35,8 +35,13 @@ public sealed partial class CombatWorld
         (EnemyArchetype.Spitter, 240f, 47, 1, 2, 14f),
     };
 
-    public static (EnemyArchetype Type, float From, int Every, int Group, int Max, float Gap)[] SpawnPlanFor(BiomeId biome) =>
-        biome == BiomeId.Camping ? CampingSpawnPlan : SpawnPlan;
+    public static (EnemyArchetype Type, float From, int Every, int Group, int Max, float Gap)[] SpawnPlanFor(BiomeId biome) => biome switch
+    {
+        BiomeId.Camping => CampingSpawnPlan,
+        BiomeId.Garden => GardenSpawnPlan,
+        BiomeId.Harbour => HarbourSpawnPlan,
+        _ => SpawnPlan,
+    };
 
     /// <summary>Wie <see cref="PlannedType(int, float, out int)"/>, aber mit dem Plan eines Bioms.</summary>
     public static EnemyArchetype PlannedType(int spawnNumber, float time, BiomeId biome, out int group) =>

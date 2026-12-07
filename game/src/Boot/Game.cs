@@ -34,6 +34,9 @@ public partial class Game : Node
     /// </summary>
     public static bool RaceMode { get; set; }
 
+    /// <summary>Duell 1:1 oder 2:2 (GDD 12.1) statt Kampagne: Der nächste Run ist <see cref="Duel.DuelMain"/>.</summary>
+    public static bool DuelMode { get; set; }
+
     /// <summary>Wie oft der Run seit dem Programmstart getauscht wurde (für Tests).</summary>
     public static int RunsStarted { get; private set; }
 
@@ -53,6 +56,7 @@ public partial class Game : Node
         AddChild(Music);
         _runScene = GD.Load<PackedScene>(RunScene);
         if (System.Linq.Enumerable.Any(OS.GetCmdlineUserArgs(), a => a == "--renn-test" || a.StartsWith("--renn-bilder"))) RaceMode = true;
+        if (System.Linq.Enumerable.Any(OS.GetCmdlineUserArgs(), a => a == "--duell-test" || a.StartsWith("--duell-bilder"))) DuelMode = true;
         StartRun();
     }
 
@@ -75,7 +79,9 @@ public partial class Game : Node
             RemoveChild(_run);
             _run.QueueFree();
         }
-        _run = RaceMode ? new Race.RaceMain { Name = "Rennen" } : _runScene.Instantiate();
+        _run = RaceMode ? new Race.RaceMain { Name = "Rennen" }
+            : DuelMode ? new Duel.DuelMain { Name = "Duell" }
+            : _runScene.Instantiate();
         AddChild(_run);
         RunsStarted++;
     }

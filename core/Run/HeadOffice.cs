@@ -38,6 +38,8 @@ public sealed partial class MetaProfile
     public static int StopsToUnlock(BiomeId b) => b switch
     {
         BiomeId.Camping => 3,
+        BiomeId.Garden => 8,
+        BiomeId.Harbour => 15,
         _ => 0,
     };
 

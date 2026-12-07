@@ -209,6 +209,7 @@ public partial class Main : Node3D
             Input.JoyConnectionChanged += OnJoyConnectionChanged;
             _joyHooked = true;
         }
+        InitZombieMaster(args.Any(a => a.StartsWith("--zombiemeister")));
         _script?.Prepare();
         if (_mode != SessionMode.Local) { _solo = false; _seats.Set(PeerOne, PeerTwo); }
         if (_mode == SessionMode.Guest) InitGuest();
@@ -217,7 +218,8 @@ public partial class Main : Node3D
         _hofView = new CourtyardBuilder { Name = "Hof" };
         _hofView.Init(_director.Hof);
         AddChild(_hofView);
-        bool skipHof = _script is { SkipsHof: true } || args.Contains("--ohne-hof");
+        // Zombiemeister startet direkt in der Arena: der Hof ist ein Koop-Tutorial.
+        bool skipHof = _script is { SkipsHof: true } || args.Contains("--ohne-hof") || _zm != null;
         bool showMenu = _mode == SessionMode.Local && !skipHof && !s_menuDone && NetSession.Transport == null;
         if (showMenu) OpenMenu();
         else if (_mode != SessionMode.Guest && !skipHof) StartHof();
@@ -287,7 +289,7 @@ public partial class Main : Node3D
         _sfx.Play(SfxId.StopOpen);
     }
 
-    /// <summary>Strandpromenade (Aufgabe 3.8): Schirm-Speer, Sonnencreme-Spur, Sandburg-Trinkgeld. Campingplatz (C-38): Stinkwolke, Gas-Kettenreaktion. Nur der Host rechnet.</summary>
+    /// <summary>Strandpromenade (Aufgabe 3.8): Schirm-Speer, Sonnencreme-Spur, Sandburg-Trinkgeld. Campingplatz (C-38): Stinkwolke, Gas-Kettenreaktion. Kleingarten: Zwergen-Splitter, Dünger-Wolke, Fontäne. Nur der Host rechnet.</summary>
     private void OnBeachPropBroke(PropKind kind, Vector3 pos, Vector3 push)
     {
         if (_mode == SessionMode.Guest) return;
@@ -311,12 +313,32 @@ public partial class Main : Node3D
                 _combat.StinkCloud(p);
                 _hud.Flash(Loc.T("STINK_CLOUD"), 1.2);
                 break;
+            case PropKind.GnomeStatue:
+                _combat.GnomeShrapnel(p);
+                GnomeStatuesBroken++;
+                break;
+            case PropKind.Fertilizer:
+                _combat.AcidCloud(p);
+                _hud.Flash(Loc.T("ACID_CLOUD"), 1.2);
+                break;
+            case PropKind.Sprinkler:
+            case PropKind.Hydrant:
+                _combat.Spray(p, kind == PropKind.Hydrant);
+                if (kind == PropKind.Hydrant) _hud.Flash(Loc.T("HYDRANT_SPRAY"), 1.2);
+                break;
+            case PropKind.FishBarrel:
+                _combat.FishBait(p);
+                _hud.Flash(Loc.T("FISH_BAIT"), 1.2);
+                break;
             case PropKind.Propane:
                 // Kettenreaktion (GDD 10.2): Flaschen und Fässer in der Nähe gehen kurz danach hoch.
                 GetTree().CreateTimer(PropaneChainDelay).Timeout += () => IgniteAround(pos, PropaneChainRadius);
                 break;
         }
     }
+
+    /// <summary>Zersprungene Gartenzwerg-Statuen (für Tests).</summary>
+    internal int GnomeStatuesBroken { get; private set; }
 
     private const float PropaneChainRadius = 6f;
     private const double PropaneChainDelay = 0.18;
@@ -344,11 +366,13 @@ public partial class Main : Node3D
     {
         var m = _vehicle.Model;
         m.ExternalSpeedMultiplier = (reserve ? 0.5f : SurfaceSpeed()) * _combat.ClingSpeedFactor;
-        m.ExternalGripMultiplier = _combat.VehicleGripFactor(new System.Numerics.Vector2(_vehicle.GlobalPosition.X, _vehicle.GlobalPosition.Z));
+        var here = new System.Numerics.Vector2(_vehicle.GlobalPosition.X, _vehicle.GlobalPosition.Z);
+        m.ExternalSpeedMultiplier *= _combat.TrapSpeedFactor(here);
+        m.ExternalGripMultiplier = _combat.VehicleGripFactor(here) * _combat.TrapGripFactor(here);
         m.DriftTurboEnabled = !reserve;
     }
 
-    /// <summary>Untergrund-Tempo: Sonnencreme schneller, flaches Wasser langsamer, Rasen am Campingplatz etwas langsamer als Kies, im Badesee wie im Meer.</summary>
+    /// <summary>Untergrund-Tempo: Sonnencreme schneller, flaches Wasser langsamer, Rasen am Campingplatz etwas langsamer als Kies, im Badesee wie im Meer; im Kleingarten bremsen Rasen leicht und Beete deutlich.</summary>
     private float SurfaceSpeed()
     {
         var p = new System.Numerics.Vector2(_vehicle.GlobalPosition.X, _vehicle.GlobalPosition.Z);
@@ -357,6 +381,12 @@ public partial class Main : Node3D
             bool lake = ZweiAmSteuer.Core.World.CampingLayout.InLake(p);
             bool firm = lake || ZweiAmSteuer.Core.World.CampingLayout.OnLane(p) || ZweiAmSteuer.Core.World.CampingLayout.OnJetty(p);
             return _combat.SurfaceSpeedFactor(p, lake) * (firm ? 1f : ZweiAmSteuer.Core.World.CampingLayout.GrassSpeedFactor);
+        }
+        if (NetSession.Biome == ZweiAmSteuer.Core.World.BiomeId.Harbour) return _combat.SurfaceSpeedFactor(p, false);
+        if (NetSession.Biome == ZweiAmSteuer.Core.World.BiomeId.Garden)
+        {
+            bool pond = ZweiAmSteuer.Core.World.GardenLayout.InPond(p);
+            return _combat.SurfaceSpeedFactor(p, pond) * ZweiAmSteuer.Core.World.GardenLayout.GroundSpeed(p);
         }
         return _combat.SurfaceSpeedFactor(p, ZweiAmSteuer.Core.World.BeachLayout.IsInWater(p));
     }
@@ -407,12 +437,14 @@ public partial class Main : Node3D
         else if (pads.Length == 1) { _devices[0] = InputDevice.Pad(pads[0]); _devices[1] = InputDevice.KeyboardMouse; }
         else { _devices[0] = InputDevice.KeyboardMouse; _devices[1] = InputDevice.KeyboardMouse; }
         if (s_devicesSwapped) (_devices[0], _devices[1]) = (_devices[1], _devices[0]);
+        if (ZombieMasterSwapsDevices) (_devices[0], _devices[1]) = (_devices[1], _devices[0]);
         UpdateSolo();
     }
 
     private void UpdateSolo()
     {
         if (_mode != SessionMode.Local) return;
+        if (_zm != null) { UpdateZombieMasterSeats(); return; }
         bool solo = s_soloForced || _devices[0] == _devices[1];
         if (solo == _solo && _seats.IsSolo == solo) return;
         _solo = solo;
@@ -613,7 +645,7 @@ public partial class Main : Node3D
         {
             if (!_endAnnounced)
             {
-                _hud.ShowEnd(EndText());
+                _hud.ShowEnd(_zm != null ? ZombieMasterEnd() + "\n\n" + EndText() : EndText());
                 if (_director.Finished) _sfx.Play(SfxId.RunDone);
             }
             _endAnnounced = true;
@@ -655,6 +687,7 @@ public partial class Main : Node3D
         ApplyCombatToDriving(reserve);
 
         _vehicle.Simulate(driver, aim, dt, _timeScale);
+        if (!_director.Hof.Active) TickWaterRescue(dt);
 
         // Im Hof steht die Runde: kein Kampf, keine Chefin, nur die drei Hof-Aufgaben.
         bool inHof = _director.Hof.Active;
@@ -665,6 +698,7 @@ public partial class Main : Node3D
         var snap = VehicleSnap(driver.Throttle);
         if (!inHof)
         {
+            TickZombieMaster(dt, snap);
             _combat.Tick(snap, gunner.AimWorldXZ, gunner.Fire && !_draft.Active, dt, gunner.Special && !_draft.Active, gunner.Flavor && !_draft.Active);
             if (_combat.VehiclePush != System.Numerics.Vector2.Zero) _vehicle.Shove(_combat.VehiclePush * dt * 6f);
             _vehicle.Bump(_combat.RamHitsThisTick);
@@ -729,6 +763,7 @@ public partial class Main : Node3D
             if (_mode == SessionMode.Local)
                 _packets[1] = _solo ? _packets[0] : LocalInputReader.Read(_devices[1], false, _rig, viewport, _tick);
         }
+        ReadMasterPacket(scripted);
         if (_mode == SessionMode.Host) _packets[1] = _remote.Next();
     }
 

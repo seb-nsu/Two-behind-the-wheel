@@ -10,8 +10,8 @@ namespace ZweiAmSteuer.UI;
 /// in 10er-Schritten) und Beenden. „Online“ öffnet eine zweite Seite (Steam hosten,
 /// LAN hosten, LAN beitreten, zurück). Bedienbar mit Maus, Tastatur (Pfeile, Enter, Esc) und Gamepad
 /// (Steuerkreuz oder linker Stick, A, B). Das Menü entscheidet nichts selbst, es meldet die Wahl über
-/// <see cref="Chosen"/>; <c>Main</c> führt sie aus. Der Rennmodus (GDD 12.2) hat einen eigenen Eintrag; weitere Spielarten
-/// (Zombiemeister, Duell) kommen ebenso auf die erste Seite. „Firmenzentrale“ öffnet die Werkstatt-Seite
+/// <see cref="Chosen"/>; <c>Main</c> führt sie aus. Der Rennmodus (GDD 12.2), der Zombiemeister und das Duell
+/// (GDD 12.1) haben je einen eigenen Eintrag. „Firmenzentrale“ öffnet die Werkstatt-Seite
 /// (Plan 5.5, 07.12.2026): vier Verbesserungen kaufen, darüber Konto und Duo-Statistik; von dort geht es zum Kartenpool
 /// (Karten freischalten, Sperrliste) und zum Duo-Bild.
 /// </summary>
@@ -21,6 +21,8 @@ public partial class MainMenu : CanvasLayer
     public const string Couch = "couch";
     public const string Online = "online";
     public const string Race = "race";
+    public const string ZombieMaster = "zombiemaster";
+    public const string Duel = "duel";
     public const string HostSteam = "host_steam";
     public const string HostLan = "host_lan";
     public const string JoinLan = "join_lan";
@@ -47,7 +49,7 @@ public partial class MainMenu : CanvasLayer
     public const string CardsHeader = "cards_header";
     private const int MaxListHeight = 430;
 
-    private static readonly string[] MainPage = { Single, Couch, Online, Race, Workshop, Vehicle, Biome, Language, Retro, Music, Sfx, Quit };
+    private static readonly string[] MainPage = { Single, Couch, Online, Race, ZombieMaster, Duel, Workshop, Vehicle, Biome, Language, Retro, Music, Sfx, Quit };
     private static readonly string[] OnlinePage = { HostSteam, HostLan, JoinLan, Back };
     private static readonly string[] WorkshopPage = BuildWorkshopPage();
 

@@ -79,7 +79,12 @@ internal sealed class MenuScript : RunScript
                     break;
                 case 21:
                     if (m.Menu?.Focused != MainMenu.Race) Fail($"Fokus {m.Menu?.Focused} statt Rennen");
-                    Ui("ui_down"); // Rennen → Firmenzentrale (das Rennen selbst prüft --renn-test)
+                    // Zombiemeister und Duell (GDD 12.1) stehen dazwischen; beide prüfen eigene Tests.
+                    if (m.Menu?.ButtonText(MainMenu.ZombieMaster) is not { Length: > 0 } || m.Menu?.ButtonText(MainMenu.Duel) is not { Length: > 0 })
+                        Fail("Zombiemeister oder Duell fehlt im Menü");
+                    Ui("ui_down"); // Rennen → Zombiemeister → Duell → Firmenzentrale (das Rennen selbst prüft --renn-test)
+                    Ui("ui_down");
+                    Ui("ui_down");
                     break;
                 case 22:
                     if (m.Menu?.Focused != MainMenu.Workshop) Fail($"Fokus {m.Menu?.Focused} statt Firmenzentrale");
@@ -170,7 +175,7 @@ internal sealed class MenuScript : RunScript
                     s_langAfterToggle = TranslationServer.GetLocale();
                     if (s_langAfterToggle == _langBefore) Fail("Sprache nicht umgeschaltet");
                     if (m.Tick != 0) Fail($"Simulation lief im Menü ({m.Tick} Ticks)");
-                    for (int i = 0; i < 7; i++) Ui("ui_up");
+                    for (int i = 0; i < 9; i++) Ui("ui_up"); // Sprache → … → Zombiemeister, Duell → Einzelspieler
                     break;
                 case 61:
                     if (m.Menu?.Focused != MainMenu.Single) Fail($"Fokus {m.Menu?.Focused} statt Einzelspieler (zurück)");
