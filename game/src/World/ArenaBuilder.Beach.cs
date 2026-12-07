@@ -463,12 +463,12 @@ public partial class ArenaBuilder
                 _depotProps[i].Add(prop);
             }
             // Fahne neben Fass- und Gas-Lagern, damit man sie von weitem findet.
-            if (d.Kind is DepotKind.Barrels or DepotKind.Propane)
-                Place(BeachFlag(d.Kind == DepotKind.Barrels ? LifeguardRed : PropaneGrey), center + new Vector3(-2.2f, 0, -1.8f));
+            if (d.Kind is DepotKind.Barrels or DepotKind.Propane or DepotKind.Fertilizer)
+                Place(BeachFlag(d.Kind switch { DepotKind.Barrels => LifeguardRed, DepotKind.Fertilizer => FertilizerBag, _ => PropaneGrey }), center + new Vector3(-2.2f, 0, -1.8f));
         }
     }
 
-    /// <summary>Lagerplätze des gebauten Bioms (Strand oder Campingplatz), Index wie bei <see cref="DepotRefill"/>.</summary>
+    /// <summary>Lagerplätze des gebauten Bioms (Strand, Campingplatz oder Kleingarten), Index wie bei <see cref="DepotRefill"/>.</summary>
     public Depot[] DepotDefs => _depotDefs;
     private Depot[] _depotDefs = System.Array.Empty<Depot>();
 
@@ -520,6 +520,7 @@ public partial class ArenaBuilder
             .With(Greybox.Cylinder(0.52f, 0.25f, SunscreenOrange, new Vector3(0, 1.0f, 0))),
         DepotKind.Coolers => Cooler(),
         DepotKind.Propane => Propane(),
+        DepotKind.Fertilizer => FertilizerSack(),
         _ => BeachBall(),
     };
 

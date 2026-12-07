@@ -9,7 +9,7 @@ namespace ZweiAmSteuer.World;
 /// Strand und flachem Wasser, Katapult-Zonen an allen vier Kanten, Props aller drei Kollisionsstufen,
 /// Schirmreihen, Sandburgen, Sonnencreme- und explosive Fässer. Fester Seed, damit jede
 /// Runde gleich aussieht und der Smoke-Test reproduzierbar bleibt. Rund um den Start bleibt Platz frei.
-/// Welches Biom gebaut wird, steht in <see cref="NetSession.Biome"/> (Campingplatz: <c>ArenaBuilder.Camping.cs</c>).
+/// Welches Biom gebaut wird, steht in <see cref="NetSession.Biome"/> (Campingplatz: <c>ArenaBuilder.Camping.cs</c>, Kleingarten: <c>ArenaBuilder.Garden.cs</c>).
 /// </summary>
 public partial class ArenaBuilder : Node3D
 {
@@ -50,6 +50,12 @@ public partial class ArenaBuilder : Node3D
             BuildCampingGround();
             BuildEdges();
             BuildCampingProps(rng);
+        }
+        else if (Biome == BiomeId.Garden)
+        {
+            BuildGardenGround();
+            BuildEdges();
+            BuildGardenProps(rng);
         }
         else
         {

@@ -230,8 +230,11 @@ MENU_RETRO_OFF,Retro-Look: aus,Retro look: off
 MENU_QUIT,Beenden,Quit
 MENU_BIOME,Biom: {0},Biome: {0}
 BIOME_BEACH,Strandpromenade,Beach Promenade
-BIOME_CAMPING,Campingplatz (Greybox),Campsite (greybox)
+BIOME_CAMPING,Campingplatz,Campsite
 STINK_CLOUD,Stinkwolke!,Stink cloud!
+BIOME_GARDEN,Kleingartenkolonie,Allotment Gardens
+ACID_CLOUD,Dünger-Wolke: Panzer schmilzt!,Fertilizer cloud: armour melts!
+HYDRANT_SPRAY,Hydrant: Fontäne!,Hydrant: fountain!
 MENU_MUSIC,Musik: {0} %,Music: {0}%
 MENU_SFX,Effekte: {0} %,Sound effects: {0}%
 MENU_DEVICES,Spieler 1: {0} · Spieler 2: {1},Player 1: {0} · Player 2: {1}

@@ -16,7 +16,8 @@ public class CampingTests
     public void Biome_wechseln_im_Kreis_und_lesen_sich_robust()
     {
         Assert.Equal(BiomeId.Camping, Biomes.Next(BiomeId.Beach));
-        Assert.Equal(BiomeId.Beach, Biomes.Next(BiomeId.Camping));
+        Assert.Equal(BiomeId.Garden, Biomes.Next(BiomeId.Camping));
+        Assert.Equal(BiomeId.Beach, Biomes.Next(BiomeId.Garden));
         Assert.Equal(BiomeId.Camping, Biomes.Parse("Campingplatz"));
         Assert.Equal(BiomeId.Camping, Biomes.Parse("camping"));
         Assert.Equal(BiomeId.Beach, Biomes.Parse("strand"));

@@ -44,6 +44,8 @@ public partial class CombatRenderer : Node3D
     private static readonly Color StinkGreen = new(0.55f, 0.7f, 0.15f, 0.45f);
     private static readonly Color SunscreenCream = new(1f, 0.97f, 0.85f);
     private static readonly Color JellyBlue = new(0.45f, 0.78f, 0.95f, 0.7f);
+    private static readonly Color AcidYellow = new(0.8f, 0.9f, 0.1f, 0.5f);
+    private static readonly Color SprayBlue = new(0.7f, 0.9f, 1f, 0.45f);
     private static readonly Color OctopusViolet = new(0.45f, 0.2f, 0.62f);
     private static readonly Color UmbrellaRed = new(0.95f, 0.35f, 0.35f);
     private static readonly Color FireOrange = new(1f, 0.45f, 0.05f);
@@ -631,9 +633,14 @@ public partial class CombatRenderer : Node3D
             bool stink = h.Kind == HazardKind.Stink;
             float flicker = fire ? 1f + 0.15f * Mathf.Sin(_time * 20f + i) : 1f;
             float fade = Mathf.Clamp(h.Life / 0.5f, 0.2f, 1f);
-            var basis = Basis.Identity.Scaled(new Vector3(h.Radius * flicker, fire ? 6f : stink ? 40f + 5f * Mathf.Sin(_time * 3f + i) : 1f, h.Radius * flicker));
-            _hazards.SetInstanceTransform(i, new Transform3D(basis, new Vector3(h.Pos.X, fire ? 0.12f : stink ? 0.8f : 0.03f, h.Pos.Y)));
-            var hc = h.Kind switch { HazardKind.Fire => FireOrange, HazardKind.Sunscreen => SunscreenCream, HazardKind.Stink => StinkGreen, HazardKind.Jelly => JellyBlue, _ => OilBrown };
+            bool acid = h.Kind == HazardKind.Acid, spray = h.Kind == HazardKind.Spray;
+            // Dünger-Wolke wabert flach, die Fontäne steht hoch und pulsiert (gut von der Möwen-Höhe aus zu sehen).
+            float height = fire ? 6f : stink ? 40f + 5f * Mathf.Sin(_time * 3f + i) : acid ? 18f + 3f * Mathf.Sin(_time * 4f + i)
+                : spray ? 100f + 15f * Mathf.Sin(_time * 9f + i) : 1f;
+            float radius = h.Radius * (spray ? 0.85f + 0.15f * Mathf.Sin(_time * 7f + i) : flicker);
+            var basis = Basis.Identity.Scaled(new Vector3(radius, height, radius));
+            _hazards.SetInstanceTransform(i, new Transform3D(basis, new Vector3(h.Pos.X, fire ? 0.12f : stink ? 0.8f : acid ? 0.4f : spray ? 2f : 0.03f, h.Pos.Y)));
+            var hc = h.Kind switch { HazardKind.Fire => FireOrange, HazardKind.Sunscreen => SunscreenCream, HazardKind.Stink => StinkGreen, HazardKind.Jelly => JellyBlue, HazardKind.Acid => AcidYellow, HazardKind.Spray => SprayBlue, _ => OilBrown };
             _hazards.SetInstanceColor(i, hc * new Color(1f, 1f, 1f, fade));
         }
         _hazards.VisibleInstanceCount = hz.Length;

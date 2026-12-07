@@ -8,7 +8,7 @@ namespace ZweiAmSteuer.UI;
 
 /// <summary>
 /// Minikarte unten rechts (Sebastians Wunsch, 06.12.2026): die ganze Arena mit ihren Zonen (Strand: Häuser, Promenade,
-/// Dünen, Wege, Wasser, Seebrücke, Rettungsstation; Campingplatz: Wald, Badesee, Gassen, Stellplatz-Gruppen, Gebäude, Gas- und Fass-Lager), dazu der Wagen als Pfeil, Gegner als rote
+/// Dünen, Wege, Wasser, Seebrücke, Rettungsstation; Campingplatz: Wald, Badesee, Gassen, Stellplatz-Gruppen, Gebäude, Gas- und Fass-Lager; Kleingarten: Wege, Parzellen, Beete, Teich, Lager), dazu der Wagen als Pfeil, Gegner als rote
 /// Punkte (Sondergegner größer, Boss und Inspektor als Ring), wartende Kunden in ihrer Eissorte und die offene Lieferzone.
 /// Norden (−Z) ist oben, wie im Spielbild. Im Hof ausgeblendet.
 /// </summary>
@@ -73,6 +73,7 @@ public partial class MiniMap : Control
         if (_combat == null || _director == null || _vehicle == null) return;
         DrawRect(new Rect2(-3, -3, MapSize + 6, MapSize + 6), Frame);
         if (_biome == BiomeId.Camping) DrawCamping();
+        else if (_biome == BiomeId.Garden) DrawGarden();
         else DrawBeach();
 
         // Lieferzone.
@@ -204,6 +205,47 @@ public partial class MiniMap : Control
             if (d.Kind is not (DepotKind.Barrels or DepotKind.Propane)) continue;
             var q = M(d.Pos.X, d.Pos.Y);
             DrawColoredPolygon(new[] { q + new Vector2(0, -2.5f), q + new Vector2(2.5f, 0), q + new Vector2(0, 2.5f), q + new Vector2(-2.5f, 0) }, d.Kind == DepotKind.Barrels ? barrelC : gasC);
+        }
+    }
+
+    /// <summary>Kleingarten: Obstwiese außen, Wege, Parzellen (Alte Kolonie dunkel = Hecken), Beete, Teich, Bauten, Lager.</summary>
+    private void DrawGarden()
+    {
+        Band(-WorldHalf, WorldHalf, new Color(0.36f, 0.55f, 0.27f));
+        float r = GardenLayout.Ring + GardenLayout.RingWidth / 2f;
+        Band(-r, r, GrassC, -r, r);
+        var hedgeC = new Color(0.2f, 0.4f, 0.18f);
+        var plotC = new Color(0.5f, 0.68f, 0.36f);
+        foreach (var pc in GardenLayout.Parcels())
+        {
+            var a = M(pc.Area.Min.X, pc.Area.Min.Y);
+            var b = M(pc.Area.Max.X, pc.Area.Max.Y);
+            DrawRect(new Rect2(a, b - a), pc.Quarter == GardenLayout.Quarter.OldColony ? hedgeC : plotC);
+        }
+        var soilC = new Color(0.45f, 0.32f, 0.2f);
+        foreach (var bed in GardenLayout.Beds())
+        {
+            var a = M(bed.Min.X, bed.Min.Y);
+            var b = M(bed.Max.X, bed.Max.Y);
+            DrawRect(new Rect2(a, b - a), soilC);
+        }
+        foreach (var l in GardenLayout.Paths)
+        {
+            var a = l.AlongZ ? M(l.Center - l.HalfWidth, l.From) : M(l.From, l.Center - l.HalfWidth);
+            var b = l.AlongZ ? M(l.Center + l.HalfWidth, l.To) : M(l.To, l.Center + l.HalfWidth);
+            DrawRect(new Rect2(a, b - a), GravelC);
+        }
+        Ellipse(GardenLayout.PondCenter, GardenLayout.PondRadius, ShallowC);
+        var houseC = new Color(0.95f, 0.92f, 0.85f);
+        foreach (var h in new[] { GardenLayout.Clubhouse, GardenLayout.FestTent })
+            DrawRect(new Rect2(M(h.X, h.Y) - new Vector2(3f, 2f), new Vector2(6f, 4f)), houseC);
+        var barrelC = new Color(1f, 0.35f, 0.1f);
+        var fertC = new Color(0.9f, 0.9f, 0.3f);
+        foreach (var d in GardenLayout.Depots)
+        {
+            if (d.Kind is not (DepotKind.Barrels or DepotKind.Fertilizer)) continue;
+            var q = M(d.Pos.X, d.Pos.Y);
+            DrawColoredPolygon(new[] { q + new Vector2(0, -2.5f), q + new Vector2(2.5f, 0), q + new Vector2(0, 2.5f), q + new Vector2(-2.5f, 0) }, d.Kind == DepotKind.Barrels ? barrelC : fertC);
         }
     }
 

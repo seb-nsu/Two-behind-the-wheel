@@ -6,7 +6,7 @@
 #   powershell -ExecutionPolicy Bypass -File tools\spieltests.ps1 smoke menue         # nur einzelne Tests
 #   powershell -ExecutionPolicy Bypass -File tools\spieltests.ps1 -Exe build\windows\ZweiAmSteuer.console.exe
 #
-# Tests: smoke, hof, hof-ramme, ende, ende-wrack, ende-kunde, menue, musik, camping, muell, gamepad, renn, netz, netz-abbruch.
+# Tests: smoke, hof, hof-ramme, ende, ende-wrack, ende-kunde, menue, musik, camping, garten, muell, gamepad, renn, netz, netz-abbruch.
 # Godot findet tools\godot-finden.ps1: GODOT_MONO_BIN oder GODOT_BIN (nur .NET-Fassung) oder die Fassung laut .godot-version in der Spiele-Basis.
 # Logs landen in $env:SPIELTEST_LOGS (Standard spieltest-logs\).
 # Voraussetzung mit Editor: einmal "--import" und "dotnet build game\ZweiAmSteuer.sln".
@@ -22,7 +22,7 @@ $ErrorActionPreference = 'Stop'
 try { [Console]::OutputEncoding = [System.Text.Encoding]::UTF8 } catch { }
 $root = Split-Path -Parent $PSScriptRoot
 if (-not $Tests -or $Tests.Count -eq 0) {
-    $Tests = @('smoke', 'hof', 'hof-ramme', 'ende', 'ende-wrack', 'ende-kunde', 'menue', 'musik', 'camping', 'muell', 'gamepad', 'renn', 'netz', 'netz-abbruch')
+    $Tests = @('smoke', 'hof', 'hof-ramme', 'ende', 'ende-wrack', 'ende-kunde', 'menue', 'musik', 'camping', 'garten', 'muell', 'gamepad', 'renn', 'netz', 'netz-abbruch')
 }
 
 if ($Exe) {
@@ -101,6 +101,7 @@ foreach ($t in $Tests) {
         'menue'        { Einzeln 'menue' 120 'MENUE-TEST OK' @('--menue-test') }
         'musik'        { Einzeln 'musik' 120 'MUSIK-TEST OK' @('--musik-test') }
         'camping'      { Einzeln 'camping' 120 'CAMPING-TEST OK' @('--camping-test', '--biom=camping') }
+        'garten'       { Einzeln 'garten' 120 'GARTEN-TEST OK' @('--garten-test', '--biom=garten') }
         'muell'        { Einzeln 'muell' 120 'MUELL-TEST OK' @('--muell-test', '--wagen=muell') }
         'gamepad'      { Einzeln 'gamepad' 120 'GAMEPAD-TEST OK' @('--gamepad-test') }
         'renn'         { Einzeln 'renn' 180 'RENN-TEST OK' @('--renn-test') }

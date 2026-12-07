@@ -42,6 +42,8 @@ public struct Enemy
     public float Heading;
     /// <summary>Boss vom Greifhaken umgedreht: liegt auf dem Rücken, überall verwundbar.</summary>
     public float FlipTimer;
+    /// <summary>Dünger-Wolke (Kleingarten): solange &gt; 0 schützt kein Panzer (Krabbe, Boss).</summary>
+    public float CorrodeTimer;
     /// <summary>Mützenfarbe: die gleiche Eissorte trifft doppelt.</summary>
     public IceFlavor Cap;
     /// <summary>Angriffsablauf (Möwe, Rettungsschwimmer).</summary>
@@ -193,7 +195,7 @@ public sealed class EnemyField
     /// </summary>
     public static bool HitsArmor(in Enemy e, Vector2 from)
     {
-        if (e.FlipTimer > 0f) return false;
+        if (e.FlipTimer > 0f || e.CorrodeTimer > 0f) return false;
         bool front = e.Has(EnemyTraits.FrontArmor);
         if (!e.Boss && !front) return false;
         Vector2 d = from - e.Pos;
@@ -307,6 +309,7 @@ public sealed class EnemyField
             if (e.RamCooldown > 0f) e.RamCooldown -= dt;
             if (e.FrozenTimer > 0f) e.FrozenTimer -= dt;
             if (e.StunTimer > 0f) e.StunTimer -= dt;
+            if (e.CorrodeTimer > 0f) e.CorrodeTimer -= dt;
             if (e.HitFlash > 0f) e.HitFlash -= dt;
         }
     }

@@ -18,6 +18,8 @@ public enum ThrowableKind : byte
     BeachBall,
     /// <summary>Gepackter Gegner als Abrissbirne.</summary>
     Enemy,
+    /// <summary>Düngersack (Kleingarten): platzt zur ätzenden Wolke, die Panzer schmilzt.</summary>
+    Fertilizer,
 }
 
 /// <summary>Aufprall geworfener Gegenstände. Die Szene meldet nur Art, Ort und Wurfrichtung.</summary>
@@ -60,6 +62,11 @@ public sealed partial class CombatWorld
                 r = BeachBallRadius * blastScale;
                 Explode(pos, r, 12f, 26f, DamageSource.Prop);
                 Stun(pos, r, BeachBallStunSeconds);
+                break;
+            case ThrowableKind.Fertilizer:
+                r = AcidRadius * blastScale;
+                Explode(pos, 2.5f * blastScale, 12f, 6f, DamageSource.Prop);
+                AcidCloud(pos, r);
                 break;
             default:
                 r = 2.8f * blastScale;
