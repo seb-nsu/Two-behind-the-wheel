@@ -193,10 +193,13 @@ public sealed class Run
     private float _lastAimAngle, _randomAimTimer;
     private Vector2 _randomAim;
 
+    private readonly ZweiAmSteuer.Core.World.BiomeId _biome;
+
     public Run(Scenario sc, List<CardDefinition> cards, uint seed, bool god = false, ZweiAmSteuer.Core.World.BiomeId biome = ZweiAmSteuer.Core.World.BiomeId.Beach, int workshop = 0,
         VehicleKind vehicle = VehicleKind.IceCreamTruck, bool startPool = false)
     {
         _sc = sc;
+        _biome = biome;
         _combat = new CombatWorld(seed) { GodMode = god, AutoFlavor = sc.Solo == SoloMode.AutoFlavor, Biome = biome, Vehicle = vehicle };
         Vehicles.Apply(vehicle, _combat.Stats);
         _combat.Resources.SetMaxHp(_combat.Stats[StatId.MaxHp]);
@@ -421,7 +424,7 @@ public sealed class Run
 
     private DriverControls SmartDriver()
     {
-        Vector2 target = DriverTarget(out bool careful);
+        Vector2 target = AroundLava(DriverTarget(out bool careful));
         Vector2 to = target - _pos;
         float want = ArcadeDriveModel.AngleOf(to.LengthSquared() > 1e-4f ? to : _model.Forward);
         float diff = FiringArc.Wrap(want - _model.Heading);
@@ -496,6 +499,36 @@ public sealed class Run
     }
 
     /// <summary>
+    /// Vulkan-Freizeitpark: Ein Mensch fährt nicht in die Lava, sondern drumherum oder über Brücke und Damm. Führt der
+    /// Weg zum Ziel in den nächsten 14 m durch Lava, nimmt der Bot die freie Richtung, die dem Ziel am nächsten liegt.
+    /// </summary>
+    private Vector2 AroundLava(Vector2 target)
+    {
+        if (_biome != ZweiAmSteuer.Core.World.BiomeId.Volcano) return target;
+        Vector2 to = target - _pos;
+        if (to.LengthSquared() < 1e-4f) return target;
+        Vector2 dir = Vector2.Normalize(to);
+        if (LavaFree(dir)) return target;
+        float bestScore = float.MinValue;
+        Vector2 best = dir;
+        for (int k = 0; k < 24; k++)
+        {
+            Vector2 d = ArcadeDriveModel.DirectionOf(k * MathF.Tau / 24f);
+            if (!LavaFree(d)) continue;
+            float score = Vector2.Dot(d, dir) - 0.3f * MathF.Abs(FiringArc.Wrap(ArcadeDriveModel.AngleOf(d) - _model.Heading));
+            if (score > bestScore) { bestScore = score; best = d; }
+        }
+        return _pos + best * 20f;
+    }
+
+    private bool LavaFree(Vector2 dir)
+    {
+        for (float t = 3f; t <= 14f; t += 2.75f)
+            if (ZweiAmSteuer.Core.World.VolcanoLayout.InLava(_pos + dir * t)) return false;
+        return true;
+    }
+
+    /// <summary>
     /// Wie ein Mensch: 16 Richtungen prüfen, wie viele Zwerge im Fahrschlauch (6 m breit, 22 m lang) stehen.
     /// Normal fährt der Fahrer durch Lücken (ein Zwerg überlebt einen Stoß bei 16 m/s und schlägt zurück),
     /// mit Turbo oder im Drift sucht er dagegen kleine Pulks zum Abräumen.
@@ -530,6 +563,7 @@ public sealed class Run
             Vector2 ahead = _pos + dir * 30f;
             float edge = MathF.Max(MathF.Abs(ahead.X), MathF.Abs(ahead.Y)) - (Arena - 30f);
             if (edge > 0f) score -= edge * 1.5f;
+            if (_biome == ZweiAmSteuer.Core.World.BiomeId.Volcano && !LavaFree(dir)) score -= 60f;
             if (score > bestScore) { bestScore = score; bestDir = dir; }
         }
         return _pos + bestDir * 20f;

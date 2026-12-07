@@ -156,6 +156,7 @@ public sealed partial class CombatWorld
             Stats[StatId.BrainFreeze] >= 0.5f ? BrainFreezeSeconds : 0f, ShotsServe ? Customers : null, _serve ??= Serve, CapsMatter, SlipGift);
         TickArsenal(v, aimWorldXZ, dt);
         TickEnemyAttacks(v, dt);
+        TickVolcano(v, dt);
         TickMower(v, dt); // vor dem Rammen: Gemähtes fliegt nicht erst weg
         Ram(v);
         TickCans(v);
@@ -311,6 +312,7 @@ public sealed partial class CombatWorld
             e.RamCooldown = RamCooldown;
             Enemies.KnockOffArmor(i); // der Sandeimer fliegt beim ersten Stoß
             float dmg = MathF.Max(0f, speed * RamDamagePerSpeed - RamDamageOffset) * (v.Drifting ? 1.25f : 1f) * Stats[StatId.RamDamage];
+            if (FireRamTimer > 0f) dmg = FireRam(i, dmg);
             if (e.FrozenTimer > 0f) dmg = Shatter(i, dmg);
             Enemies.DamageFrom(i, dmg, DamageSource.Ram, v.Pos);
             // Wer den Stoß überlebt, wehrt sich: Rammen ist nicht gratis.

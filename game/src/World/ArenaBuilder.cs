@@ -63,6 +63,12 @@ public partial class ArenaBuilder : Node3D
             BuildEdges();
             BuildHarbourProps(rng);
         }
+        else if (Biome == BiomeId.Volcano)
+        {
+            BuildVolcanoGround();
+            BuildEdges();
+            BuildVolcanoProps(rng);
+        }
         else
         {
             BuildGround();

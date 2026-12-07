@@ -40,6 +40,7 @@ public sealed partial class MetaProfile
         BiomeId.Camping => 3,
         BiomeId.Garden => 8,
         BiomeId.Harbour => 15,
+        BiomeId.Volcano => 25,
         _ => 0,
     };
 

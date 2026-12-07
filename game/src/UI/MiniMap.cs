@@ -75,6 +75,7 @@ public partial class MiniMap : Control
         if (_biome == BiomeId.Camping) DrawCamping();
         else if (_biome == BiomeId.Garden) DrawGarden();
         else if (_biome == BiomeId.Harbour) DrawHarbour();
+        else if (_biome == BiomeId.Volcano) DrawVolcano();
         else DrawBeach();
 
         // Lieferzone.
@@ -279,6 +280,33 @@ public partial class MiniMap : Control
             var q = M(d.Pos.X, d.Pos.Y);
             DrawColoredPolygon(new[] { q + new Vector2(0, -2.5f), q + new Vector2(2.5f, 0), q + new Vector2(0, 2.5f), q + new Vector2(-2.5f, 0) },
                 d.Kind == DepotKind.Barrels ? barrelC : d.Kind == DepotKind.Container ? boxC : fishC);
+        }
+    }
+
+    /// <summary>Vulkan-Freizeitpark: Basalt, Wege, Lava (orange), Dämme (rot), Vulkan, Lavasee, Piñatas, Magma-Lager.</summary>
+    private void DrawVolcano()
+    {
+        Band(-WorldHalf, WorldHalf, new Color(0.3f, 0.27f, 0.27f));
+        foreach (var l in VolcanoLayout.Paths) Lane(l, new Color(0.62f, 0.52f, 0.45f));
+        var lavaC = new Color(1f, 0.45f, 0.08f);
+        foreach (var l in VolcanoLayout.Lava) Lane(l, lavaC);
+        Ellipse(VolcanoLayout.LavaLake, new System.Numerics.Vector2(VolcanoLayout.LavaLakeRadius), lavaC);
+        var railC = new Color(0.85f, 0.2f, 0.25f);
+        foreach (var r in VolcanoLayout.Rails)
+        {
+            float hl = VolcanoLayout.Rail.HalfLength, hw = VolcanoLayout.RailHalfWidth;
+            var half = r.AlongX ? new Vector2(hl, hw) : new Vector2(hw, hl);
+            DrawRect(new Rect2(M(r.Center.X - half.X, r.Center.Y - half.Y), half * 2f * S), railC);
+        }
+        DrawCircle(M(VolcanoLayout.Volcano.X, VolcanoLayout.Volcano.Y), VolcanoLayout.VolcanoRadius * S, new Color(0.32f, 0.22f, 0.2f));
+        DrawCircle(M(VolcanoLayout.Volcano.X, VolcanoLayout.Volcano.Y), VolcanoLayout.VolcanoRadius * 0.3f * S, lavaC);
+        foreach (var p in VolcanoLayout.Pinatas) DrawCircle(M(p.X, p.Y), 2.2f, new Color(1f, 0.45f, 0.7f));
+        var magmaC = new Color(1f, 0.8f, 0.2f);
+        foreach (var d in VolcanoLayout.Depots)
+        {
+            if (d.Kind != DepotKind.Magma) continue;
+            var q = M(d.Pos.X, d.Pos.Y);
+            DrawColoredPolygon(new[] { q + new Vector2(0, -2.5f), q + new Vector2(2.5f, 0), q + new Vector2(0, 2.5f), q + new Vector2(-2.5f, 0) }, magmaC);
         }
     }
 

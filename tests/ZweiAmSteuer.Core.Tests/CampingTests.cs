@@ -18,7 +18,8 @@ public class CampingTests
         Assert.Equal(BiomeId.Camping, Biomes.Next(BiomeId.Beach));
         Assert.Equal(BiomeId.Garden, Biomes.Next(BiomeId.Camping));
         Assert.Equal(BiomeId.Harbour, Biomes.Next(BiomeId.Garden));
-        Assert.Equal(BiomeId.Beach, Biomes.Next(BiomeId.Harbour));
+        Assert.Equal(BiomeId.Volcano, Biomes.Next(BiomeId.Harbour));
+        Assert.Equal(BiomeId.Beach, Biomes.Next(BiomeId.Volcano));
         Assert.Equal(BiomeId.Camping, Biomes.Parse("Campingplatz"));
         Assert.Equal(BiomeId.Camping, Biomes.Parse("camping"));
         Assert.Equal(BiomeId.Beach, Biomes.Parse("strand"));
