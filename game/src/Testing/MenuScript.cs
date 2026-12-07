@@ -26,6 +26,8 @@ internal sealed class MenuScript : RunScript
     private string _error = "";
     private string _langBefore = "";
 
+    private const string WsBumper = MainMenu.WorkshopPrefix + "bumper";
+
     public MenuScript(Main main) : base(main) { }
 
     /// <summary>Prüft das Hauptmenü mit der normalen Gerätezuordnung, deshalb weder feste Pads noch Abkürzung.</summary>
@@ -68,28 +70,52 @@ internal sealed class MenuScript : RunScript
                     break;
                 case 21:
                     if (m.Menu?.Focused != MainMenu.Race) Fail($"Fokus {m.Menu?.Focused} statt Rennen");
-                    Ui("ui_down"); // Rennen → Biom (das Rennen selbst prüft --renn-test)
+                    Ui("ui_down"); // Rennen → Firmenzentrale (das Rennen selbst prüft --renn-test)
                     break;
                 case 22:
+                    if (m.Menu?.Focused != MainMenu.Workshop) Fail($"Fokus {m.Menu?.Focused} statt Firmenzentrale");
+                    Ui("ui_accept");
+                    break;
+                case 24:
+                    // Werkstatt (Plan 5.5): ohne Trinkgeld kein Kauf.
+                    if (m.Menu is not { WorkshopOpen: true } || m.Menu.Focused != WsBumper) Fail($"Werkstatt nicht offen (Fokus {m.Menu?.Focused})");
+                    Ui("ui_accept");
+                    break;
+                case 26:
+                    if (m.Profile.Level(WorkshopUpgrade.Bumper) != 0) Fail("Kauf ohne Trinkgeld");
+                    m.Profile.Tips = MetaProfile.Costs[0] + 7;
+                    Ui("ui_accept");
+                    break;
+                case 28:
+                    if (m.Profile.Level(WorkshopUpgrade.Bumper) != 1 || m.Profile.Tips != 7) Fail($"Kauf klappt nicht (Stufe {m.Profile.Level(WorkshopUpgrade.Bumper)}, Konto {m.Profile.Tips})");
+                    string text = m.Menu?.ButtonText(WsBumper) ?? "";
+                    if (!text.Contains("1/3") || text.Contains('{') || text.Contains("WS_")) Fail($"Werkstatt-Text falsch: {text}");
+                    Ui("ui_cancel"); // Esc/B: zurück
+                    break;
+                case 30:
+                    if (m.Menu is not { WorkshopOpen: false } || m.Menu.Focused != MainMenu.Workshop) Fail("Zurück aus der Werkstatt klappt nicht");
+                    Ui("ui_down"); // Firmenzentrale → Biom
+                    break;
+                case 31:
                     if (m.Menu?.Focused != MainMenu.Biome) Fail($"Fokus {m.Menu?.Focused} statt Biom");
                     Ui("ui_down"); // Biom → Sprache (Biom selbst baut den Run neu, das prüft der Camping-Test nicht hier)
                     break;
-                case 25:
+                case 35:
                     if (m.Menu?.Focused != MainMenu.Language) Fail($"Fokus {m.Menu?.Focused} statt Sprache");
                     _langBefore = TranslationServer.GetLocale();
                     Ui("ui_accept");
                     break;
-                case 30:
+                case 40:
                     s_langAfterToggle = TranslationServer.GetLocale();
                     if (s_langAfterToggle == _langBefore) Fail("Sprache nicht umgeschaltet");
                     if (m.Tick != 0) Fail($"Simulation lief im Menü ({m.Tick} Ticks)");
-                    for (int i = 0; i < 5; i++) Ui("ui_up");
+                    for (int i = 0; i < 6; i++) Ui("ui_up");
                     break;
-                case 35:
+                case 45:
                     if (m.Menu?.Focused != MainMenu.Single) Fail($"Fokus {m.Menu?.Focused} statt Einzelspieler (zurück)");
                     Ui("ui_accept");
                     break;
-                case 45:
+                case 55:
                     if (m.Menu != null) Fail("Menü nach Einzelspieler noch offen");
                     if (!m.Solo) Fail("Einzelspieler startet nicht solo");
                     if (!m.Director.Hof.Active) Fail("Hof nicht gestartet");
@@ -121,7 +147,7 @@ internal sealed class MenuScript : RunScript
     private void Finish()
     {
         bool ok = _error.Length == 0;
-        if (ok) GD.Print($"MENUE-TEST OK: Menü, Fokus, Online-Seite und zurück, Sprache ({s_langAfterToggle}), Einzelspieler, Neustart ohne Menü und ohne Szenen-Neuladen");
+        if (ok) GD.Print($"MENUE-TEST OK: Menü, Fokus, Online-Seite und zurück, Werkstatt (Kauf), Sprache ({s_langAfterToggle}), Einzelspieler, Neustart ohne Menü und ohne Szenen-Neuladen");
         else GD.PrintErr($"MENUE-TEST FEHLER: {_error}");
         Main.GetTree().Quit(ok ? 0 : 1);
     }

@@ -245,6 +245,12 @@ Das Tor fährt hoch, wer hindurchfährt, steht am Start der Strandpromenade und 
 - Der Endbildschirm zeigt die Zeile „Am Wagen: …“. Code: `ShiftScore.Trophies` (Kern, läuft online mit), `game/src/Vehicle/TruckDressing.cs` (Anzeige).
 - Bilder: `xvfb-run godot --path game --rendering-driver opengl3 -- --wagen-bilder=ordner --ohne-hof` (Wagen neu, geschmückt, beschädigt, Schlusskunde).
 
+### Firmenzentrale, erste Stufe (07.12.2026, Plan 5.5)
+
+- Am Rundenende zeigt der Endbildschirm „Trinkgeld der Runde +X · Konto Y“; das Trinkgeld bleibt über Runden erhalten (`user://profil.cfg`, Abschnitt `firmenzentrale`). Testläufe (`--smoke-test` usw.) schreiben nichts.
+- Hauptmenü → „Firmenzentrale“: Kopfzeile mit Konto, Runden zu zweit/solo, Lieferstopps, Schlussbestellungen, Trophäen-Vitrine. Darunter die Werkstatt: Stoßstange (+10 HP), Motor (−10 % Sprit), Kühltruhe (Kette +1 s), Magnet (+20 % Sammelradius), je 3 Stufen für 50/120/250 Trinkgeld. Enter/A kauft, Esc/B zurück.
+- Code: `core/Run/Workshop.cs` (`MetaProfile`, Tests `WorkshopTests`), `game/src/Boot/Main.Meta.cs`, `game/src/Run/ProfileStore.cs`. Bot-Simulation: `--werkstatt=N` setzt alle Verbesserungen auf Stufe N, der Bericht zeigt Trinkgeld je Runde.
+
 ### Rennmodus „Großer Preis“ (07.12.2026, GDD 12.2)
 
 Hauptmenü → „Rennen“. Wagenwahl mit Links/Rechts, Enter/A startet, Esc/B zurück ins Hauptmenü. Strecke ist die Promenade (3 Runden, 6 Wagen, fünf davon Computer). Zu zweit: Spieler 1 fährt (Stick, Trigger, Drift A, Hupe X), Spieler 2 wirft Sonderkarten (RT bzw. Linksklick, Stick oder Maus zielt, nach hinten gezielt = Falle hinter euch) und feuert die Sonderwaffe (Y/Q). Allein: W/S/A/D, Drift Leertaste, Karte E oder Linksklick (Rechtsklick wirft nach hinten), Sonderwaffe Q, Hupe H; am Gamepad Karte RB. F2 in der Wagenwahl schaltet zwischen allein und zu zweit. Esc/Start pausiert. Gas genau beim „LOS!“ gibt den Kaltstart-Turbo.

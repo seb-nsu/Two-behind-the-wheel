@@ -478,6 +478,8 @@ Jeder Run startet im Innenhof von Speedy Späti. Um das Ausfahrtstor zu öffnen,
 - **Schwierigkeitsstufen („Schichten“):** wie die Hitze-Stufen in Hades, jede mit einer neuen Regel, z. B. „Nachtschicht: halbe Sicht“.
 - **Duo-Statistik:** wie oft ihr gemeinsam geliefert habt, wer wie oft gefahren ist, wer wie oft gecrasht hat. Teilbar als Bild.
 
+**Stand 07.12.2026 (erste Stufe gebaut):** Trinkgeld aus Kunden, Tagesaufträgen und Boni landet am Rundenende auf einem Konto (`user://profil.cfg`, gilt für alle Fahrzeuge). Hauptmenü → „Firmenzentrale“ zeigt Konto, Runden zu zweit/solo, Lieferstopps, Schlussbestellungen und die Trophäen-Vitrine (Trophäen, die je am Wagen hingen). Werkstatt mit vier spürbaren Verbesserungen zu je 3 Stufen (50/120/250 Trinkgeld): Verstärkte Stoßstange +10 HP, Sparsamer Motor −10 % Sprit, Bessere Kühltruhe Kette +1 s, Stärkerer Magnet +20 % Sammelradius (je Stufe). Online gilt die Werkstatt des Gastgebers. Werte geschätzt: Bots zu zweit verdienen ~110 Trinkgeld je Runde (solo ~70), voll ausgebaut (1.680) also nach etwa 15 guten Runden; Wirkung bei Stufe 3: +0,5 min Überleben, +28 % Punkte. Offen: Kartenpool, Biom-Freischaltung, Duo-Statistik je Spieler und als Bild.
+
 ---
 
 ## 12. Spielmodi

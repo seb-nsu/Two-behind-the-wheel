@@ -132,6 +132,9 @@ public sealed class ShiftScore
 
     public event Action<DailyGoal>? GoalCompleted;
 
+    /// <summary>Zusätzliche Sekunden Kühlung pro Glied aus der Werkstatt (Kühltruhe, <see cref="MetaProfile"/>).</summary>
+    public float WindowBonus { get; set; }
+
     /// <summary>Trophäen, die schon am Wagen hängen.</summary>
     public TruckTrophy Trophies { get; private set; }
     /// <summary>Zählt hoch, wenn eine Trophäe dazukommt (Banner und Ton auf beiden Seiten).</summary>
@@ -288,7 +291,7 @@ public sealed class ShiftScore
         Score += (int)(points * Multiplier);
         Chain += links;
         BestChain = Math.Max(BestChain, Chain);
-        CoolingMax = MathF.Max(MinWindow, BaseWindow - Chain * WindowPerLink);
+        CoolingMax = MathF.Max(MinWindow, BaseWindow - Chain * WindowPerLink) + WindowBonus;
         Cooling = CoolingMax;
     }
 

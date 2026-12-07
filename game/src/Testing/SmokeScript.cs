@@ -280,12 +280,15 @@ internal sealed class SmokeScript : RunScript
         bool dressCleanOk = !dressing.SmokeOn && !dressing.DentsOn && !dressing.BumperLoose && dressing.StarsShown == 0;
         bool trophyText = !Loc.T("TROPHY_32").StartsWith("TROPHY_");
         bool dressOk = dressSyncOk && dressAllOk && dressCleanOk && trophyText;
-        bool ok = dressOk && _driveLoadOk && _contactOk && feelOk && shiftOk && coreOk && tickOk && _turboOk && _jumpOk && _swapOk && _launchOk && _movedOk && smashOk && ramOk && killOk && hookOk && week3;
+        // Firmenzentrale (Plan 5.5): Runde ist einmal gebucht, Endtext nennt das Trinkgeld; Testprofil wird nicht gespeichert.
+        Main.EndTextForTest();
+        bool metaOk = Main.Profile.Runs == 1 && Main.Profile.Tips == Main.Director.Tips && end.Contains(Loc.T("REPORT_TIPS").Split('+')[0].Trim());
+        bool ok = metaOk && dressOk && _driveLoadOk && _contactOk && feelOk && shiftOk && coreOk && tickOk && _turboOk && _jumpOk && _swapOk && _launchOk && _movedOk && smashOk && ramOk && killOk && hookOk && week3;
         string report = $"core={coreOk} takt60={tickOk} turbo={_turboOk} dachsprung={_jumpOk} tausch={_swapOk} " +
                         $"katapult={_launchOk} gefahren={_movedOk} zerlegt={v.PropsBroken} gerammt={combat.TotalRamHits} " +
                         $"haken-wurf={hookOk} erledigt={combat.Resources.Kills} level={combat.Resources.Level} hp={combat.Resources.Hp:0} gegner={combat.Enemies.Count} " +
                         $"karten={cardsOk} kartenwahl={_draftOpened} teamgeist={_teamSpiritOk} handgranate={_grenadeOk} lieferstopp-tausch={_stopSwapOk} " +
-                        $"texte-de-en={textOk} timer={timerOk} endstatistik={reportOk} chefin={chefOk} boss={_bossOk} flammenwaffel={_flameOk} kunden={_ordersOk} sfx={sfxOk} strand={_beachOk} gegnertypen={_varietyOk} nachschub={_supplyOk} eiskugel={_iceBallOk} platzen={Main.Renderer.TotalPops} kontaktmine={_contactOk} drueberfahren={_driveLoadOk} wertung={Main.Shift.Score} kette={Main.Shift.BestChain} rammanteil={combat.Report.RamShare:P0} wagen-unikat={dressOk}({dressSyncOk},{dressAllOk},{dressCleanOk},{trophyText}) trophaeen={Main.Shift.TrophyCount}";
+                        $"texte-de-en={textOk} timer={timerOk} endstatistik={reportOk} chefin={chefOk} boss={_bossOk} flammenwaffel={_flameOk} kunden={_ordersOk} sfx={sfxOk} strand={_beachOk} gegnertypen={_varietyOk} nachschub={_supplyOk} eiskugel={_iceBallOk} platzen={Main.Renderer.TotalPops} kontaktmine={_contactOk} drueberfahren={_driveLoadOk} wertung={Main.Shift.Score} kette={Main.Shift.BestChain} rammanteil={combat.Report.RamShare:P0} wagen-unikat={dressOk}({dressSyncOk},{dressAllOk},{dressCleanOk},{trophyText}) trophaeen={Main.Shift.TrophyCount} firmenzentrale={metaOk}";
         if (ok) GD.Print($"SMOKE-TEST OK: {t} Physik-Frames. {report}");
         else GD.PrintErr($"SMOKE-TEST FEHLER: {report}");
         Main.GetTree().Quit(ok ? 0 : 1);
