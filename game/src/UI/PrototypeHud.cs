@@ -134,6 +134,61 @@ public partial class PrototypeHud : CanvasLayer
 
     public string SpecialChargeText => _charge.Visible ? _charge.Text : "";
 
+    // Förderband des Müllwagens (07.12.2026): oben mittig unter dem Auftrag, Teile laufen nach links in die Klappe.
+    private Control? _band;
+    private readonly ColorRect[] _bandItems = new ColorRect[6];
+    private ColorRect _bandBin = null!;
+    private ColorRect _bandTick = null!;
+    private Label _bandText = null!;
+
+    /// <summary>Teile auf dem Band (vorderstes zuerst), Farbe der offenen Tonne, Takt bis zum nächsten Fall.</summary>
+    public void SetBand(bool visible, System.ReadOnlySpan<Color> items, Color bin, float progress, string text)
+    {
+        if (_band == null)
+        {
+            if (!visible) return;
+            BuildBand();
+        }
+        _band!.Visible = visible;
+        if (!visible) return;
+        for (int i = 0; i < _bandItems.Length; i++)
+        {
+            _bandItems[i].Visible = i < items.Length;
+            if (i < items.Length) _bandItems[i].Color = items[i];
+        }
+        _bandBin.Color = bin;
+        _bandTick.Size = new Vector2(34f * Mathf.Clamp(progress, 0f, 1f), 3f);
+        _bandText.Text = text;
+    }
+
+    /// <summary>Für Tests: sichtbar, Zahl der Teile.</summary>
+    public (bool Visible, int Items) BandShown => _band == null || !_band.Visible ? (false, 0) : (true, System.Array.FindAll(_bandItems, r => r.Visible).Length);
+
+    private void BuildBand()
+    {
+        _band = new Control { Position = new Vector2(330, 78), Size = new Vector2(300, 46), MouseFilter = Control.MouseFilterEnum.Ignore };
+        AddChild(_band);
+        var back = new StyleBoxFlat { BgColor = new Color(0f, 0f, 0f, 0.55f), BorderColor = new Color(0.6f, 0.6f, 0.55f) };
+        back.SetBorderWidthAll(1);
+        var belt = new Panel { Position = new Vector2(48, 6), Size = new Vector2(250, 26), MouseFilter = Control.MouseFilterEnum.Ignore };
+        belt.AddThemeStyleboxOverride("panel", back);
+        _band.AddChild(belt);
+        for (int i = 0; i < _bandItems.Length; i++)
+        {
+            _bandItems[i] = new ColorRect { Position = new Vector2(4 + i * 41, 4), Size = new Vector2(34, 18), MouseFilter = Control.MouseFilterEnum.Ignore };
+            belt.AddChild(_bandItems[i]);
+        }
+        // Offene Tonne links: hier fällt das vorderste Teil hinein.
+        _bandBin = new ColorRect { Position = new Vector2(4, 0), Size = new Vector2(38, 38), MouseFilter = Control.MouseFilterEnum.Ignore };
+        _band.AddChild(_bandBin);
+        _bandTick = new ColorRect { Position = new Vector2(52, 34), Size = new Vector2(0, 3), Color = new Color(1f, 1f, 1f, 0.8f), MouseFilter = Control.MouseFilterEnum.Ignore };
+        _band.AddChild(_bandTick);
+        _bandText = MakeLabel(new Vector2(48, 36), 11);
+        RemoveChild(_bandText);
+        _bandText.Size = new Vector2(250, 14);
+        _band.AddChild(_bandText);
+    }
+
     /// <summary>Trinkgeld-Kette: Zahl springt bei jedem Glied, der Balken schmilzt von Rosa nach Grau.</summary>
     public void SetChain(int chain, float multiplier, float cooling01, int score, string goals)
     {

@@ -25,6 +25,7 @@ public partial class MainMenu : CanvasLayer
     public const string JoinLan = "join_lan";
     public const string Back = "back";
     public const string Biome = "biome";
+    public const string Vehicle = "vehicle";
     public const string Language = "language";
     public const string Retro = "retro";
     public const string Music = "music";
@@ -36,7 +37,7 @@ public partial class MainMenu : CanvasLayer
     /// <summary>Kopfzeile der Werkstatt-Seite (Konto, Statistik) über <see cref="StateText"/>.</summary>
     public const string WorkshopHeader = "ws_header";
 
-    private static readonly string[] MainPage = { Single, Couch, Online, Race, Workshop, Biome, Language, Retro, Music, Sfx, Quit };
+    private static readonly string[] MainPage = { Single, Couch, Online, Race, Workshop, Vehicle, Biome, Language, Retro, Music, Sfx, Quit };
     private static readonly string[] OnlinePage = { HostSteam, HostLan, JoinLan, Back };
     private static readonly string[] WorkshopPage = BuildWorkshopPage();
 

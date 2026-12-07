@@ -11,6 +11,8 @@ public enum VehicleSpecialWeapon : byte
     None,
     /// <summary>Eiswagen: Eiskugel mit Explosion, Flächenschaden und kurzem Einfrieren.</summary>
     IceBall,
+    /// <summary>Müllwagen: Pressladung, ein Müllblock rollt nach vorn durch die Reihe (CombatWorld.Garbage.cs).</summary>
+    Press,
 }
 
 /// <summary>
@@ -35,19 +37,21 @@ public sealed partial class CombatWorld
     public const float IceBallChargePerKill = 0.004f;
     public const float IceBallChargePerElite = 0.03f;
     public const float IceBallChargePerBoss = 0.25f;
-    /// <summary>Ladung je richtig bedientem Kunden (Bestellung durch die Klappe).</summary>
-    public const float IceBallChargePerOrder = 0.08f;
-    /// <summary>Ladung je abgeschlossenem Lieferstopp: das Hauptziel lädt am meisten.</summary>
-    public const float IceBallChargePerDelivery = 0.5f;
+    /// <summary>Ladung je richtig bedientem Kunden (Bestellung durch die Klappe, beim Müllwagen geleerte Tonne). Gilt für jede Sonderwaffe.</summary>
+    public const float SpecialChargePerOrder = 0.08f;
+    /// <summary>Ladung je abgeschlossenem Lieferstopp: das Hauptziel lädt am meisten. Gilt für jede Sonderwaffe.</summary>
+    public const float SpecialChargePerDelivery = 0.5f;
 
     private readonly List<(Vector2 Target, float Time)> _iceBalls = new(4);
 
     /// <summary>Welche Sonderwaffe der Wagen eingebaut hat. Der Eiswagen hat die Eiskugel.</summary>
     public VehicleSpecialWeapon VehicleSpecial { get; set; } = VehicleSpecialWeapon.IceBall;
 
-    /// <summary>Ladung der Eiskugel, 0..1. Bei 1 schießt die Sondertaste des Schützen.</summary>
-    public float IceBallCharge { get; private set; }
-    public bool IceBallReady => VehicleSpecial == VehicleSpecialWeapon.IceBall && IceBallCharge >= 1f;
+    /// <summary>Ladung der eingebauten Sonderwaffe (Eiskugel, Pressladung), 0..1. Bei 1 schießt die Sondertaste des Schützen.</summary>
+    public float SpecialCharge { get; private set; }
+    /// <summary>Sonderwaffe des Wagens ist geladen (egal welche).</summary>
+    public bool SpecialReady => VehicleSpecial != VehicleSpecialWeapon.None && SpecialCharge >= 1f;
+    public bool IceBallReady => VehicleSpecial == VehicleSpecialWeapon.IceBall && SpecialCharge >= 1f;
     public int IceBallShots { get; private set; }
     /// <summary>Zielstelle des letzten Schusses (Testskripte, Bot).</summary>
     public Vector2 LastIceBallTarget { get; private set; }
@@ -56,16 +60,16 @@ public sealed partial class CombatWorld
     public List<Vector2> IceBallLaunches { get; } = new(2);
 
     /// <summary>Gast: Ladung vom Host.</summary>
-    public void SetReplicaIceBall(float charge) => IceBallCharge = charge;
+    public void SetReplicaSpecial(float charge) => SpecialCharge = charge;
 
     /// <summary>
     /// Ladung gutschreiben. Der Überladene Kondensator (Ladetempo der Sonderwaffe) wirkt auch hier.
-    /// Aufrufer außerhalb des Kampfs: abgeschlossener Lieferstopp (<see cref="IceBallChargePerDelivery"/>).
+    /// Aufrufer außerhalb des Kampfs: abgeschlossener Lieferstopp (<see cref="SpecialChargePerDelivery"/>).
     /// </summary>
-    public void AddIceBallCharge(float amount)
+    public void AddSpecialCharge(float amount)
     {
-        if (VehicleSpecial != VehicleSpecialWeapon.IceBall || amount <= 0f) return;
-        IceBallCharge = MathF.Min(1f, IceBallCharge + amount * Stats[StatId.MortarChargeRate]);
+        if (VehicleSpecial == VehicleSpecialWeapon.None || amount <= 0f) return;
+        SpecialCharge = MathF.Min(1f, SpecialCharge + amount * Stats[StatId.MortarChargeRate]);
     }
 
     /// <summary>Sondertaste (Kante): Eiskugel abfeuern, wenn sie geladen ist. True, wenn sie geflogen ist.</summary>
@@ -79,7 +83,7 @@ public sealed partial class CombatWorld
         _iceBalls.Add((target, IceBallFlightSeconds));
         IceBallLaunches.Add(target);
         LastIceBallTarget = target;
-        IceBallCharge = 0f;
+        SpecialCharge = 0f;
         IceBallShots++;
         return true;
     }
@@ -101,7 +105,7 @@ public sealed partial class CombatWorld
     /// <summary>Abschüsse laden die Eiskugel, nur ihre eigenen nicht (sonst lädt sie sich selbst nach).</summary>
     private void ChargeIceBallFromKill(in EnemyDeath d)
     {
-        if (d.Source == DamageSource.IceBall) return;
-        AddIceBallCharge(d.Boss ? IceBallChargePerBoss : d.Elite ? IceBallChargePerElite : IceBallChargePerKill);
+        if (VehicleSpecial != VehicleSpecialWeapon.IceBall || d.Source == DamageSource.IceBall) return;
+        AddSpecialCharge(d.Boss ? IceBallChargePerBoss : d.Elite ? IceBallChargePerElite : IceBallChargePerKill);
     }
 }
