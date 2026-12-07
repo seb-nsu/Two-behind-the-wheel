@@ -36,8 +36,8 @@ public partial class Main
     private void TickSupply(float dt, CVec2 vehiclePos)
     {
         if (_arena == null || _script != null) return;
-        bool camping = NetSession.Biome == BiomeId.Camping;
-        if (_supply.Tick(dt, vehiclePos, _combat.ArenaHalfExtent, _supplyRng, camping ? CampingLayout.FreeForDrop : BeachLayout.FreeForDrop, camping) is { } drop)
+        var biome = NetSession.Biome;
+        if (_supply.Tick(dt, vehiclePos, _combat.ArenaHalfExtent, _supplyRng, p => Biomes.FreeForDrop(biome, p), biome) is { } drop)
             ApplySupplyDrop(drop);
         int i = _depotRefill.Tick(dt, _arena.DepotPresent);
         if (i >= 0) ApplyDepotRefill(i);

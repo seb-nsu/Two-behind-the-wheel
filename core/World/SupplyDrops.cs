@@ -36,14 +36,18 @@ public sealed class SupplyDrops
     /// Läuft die Uhr ab, wird ein Abwurf gewürfelt. <paramref name="isFree"/> sagt, ob dort Platz ist (Strand bzw.
     /// Campingplatz); <paramref name="camping"/> tauscht Fässer gegen Gasflaschen und lässt Strandsachen weg.
     /// </summary>
-    public SupplyDrop? Tick(float dt, Vector2 vehicle, float halfExtent, DeterministicRandom rng, Func<Vector2, bool> isFree, bool camping = false)
+    public SupplyDrop? Tick(float dt, Vector2 vehicle, float halfExtent, DeterministicRandom rng, Func<Vector2, bool> isFree, bool camping = false) =>
+        Tick(dt, vehicle, halfExtent, rng, isFree, camping ? BiomeId.Camping : BiomeId.Beach);
+
+    /// <summary>Wie oben, Sorten nach Biom: Kleingarten wirft Düngersäcke, Benzinfässer und Kühlboxen ab.</summary>
+    public SupplyDrop? Tick(float dt, Vector2 vehicle, float halfExtent, DeterministicRandom rng, Func<Vector2, bool> isFree, BiomeId biome)
     {
         LastAge += dt;
         _timer -= dt;
         if (_timer > 0f) return null;
         _timer = rng.Range(MinInterval, MaxInterval);
         if (!TryPick(vehicle, halfExtent, rng, isFree, out var pos)) return null;
-        var drop = new SupplyDrop(pos, PickKind(rng, camping), 0);
+        var drop = new SupplyDrop(pos, PickKind(rng, biome), 0);
         drop = drop with { Count = drop.Kind == DepotKind.BeachBalls ? 2 : 3 };
         Dropped++;
         Last = drop;
@@ -61,10 +65,12 @@ public sealed class SupplyDrops
 
     public bool MarkerVisible => Last != null && LastAge < MarkerTime;
 
-    private static DepotKind PickKind(DeterministicRandom rng, bool camping)
+    private static DepotKind PickKind(DeterministicRandom rng, BiomeId biome)
     {
         float r = rng.NextFloat();
-        if (camping) return r < 0.6f ? DepotKind.Propane : DepotKind.Coolers;
+        if (biome == BiomeId.Camping) return r < 0.6f ? DepotKind.Propane : DepotKind.Coolers;
+        if (biome == BiomeId.Harbour) return r < 0.45f ? DepotKind.FishBarrels : r < 0.8f ? DepotKind.Barrels : DepotKind.Coolers;
+        if (biome == BiomeId.Garden) return r < 0.5f ? DepotKind.Fertilizer : r < 0.8f ? DepotKind.Barrels : DepotKind.Coolers;
         if (r < 0.45f) return DepotKind.Barrels;
         if (r < 0.65f) return DepotKind.Coolers;
         if (r < 0.82f) return DepotKind.Sunscreen;
