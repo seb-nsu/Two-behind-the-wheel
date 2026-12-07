@@ -41,6 +41,8 @@ public sealed class ArcadeDriveModel
 
     /// <summary>Tempo von außen (Schleim, Wasser, Sonnencreme …), 1 = neutral, bis 1,5 schneller. Turbo ist immun (GDD 5.1).</summary>
     public float ExternalSpeedMultiplier { get; set; } = 1f;
+    /// <summary>Haftung von außen (Glibber einer Quallen-Pfütze): unter 1 rutscht der Wagen quer weiter.</summary>
+    public float ExternalGripMultiplier { get; set; } = 1f;
 
     public Vector2 Forward => DirectionOf(Heading);
     public Vector2 Right => new(MathF.Cos(Heading), -MathF.Sin(Heading));
@@ -137,7 +139,7 @@ public sealed class ArcadeDriveModel
 
         // Normale Fahrt: hohe Haftung baut Quergeschwindigkeit schnell ab.
         // Das Tempo bleibt dabei erhalten, Lenken bremst also nicht (Arcade).
-        float keepLat = MathF.Exp(-Tuning.Grip * dt);
+        float keepLat = MathF.Exp(-Tuning.Grip * Math.Clamp(ExternalGripMultiplier, 0.05f, 1f) * dt);
         float oldFwd = Vector2.Dot(Velocity, Forward);
         float newLat = Vector2.Dot(Velocity, Right) * keepLat;
         float speedSq = Velocity.LengthSquared();
@@ -156,7 +158,7 @@ public sealed class ArcadeDriveModel
         float speed = Velocity.Length();
         float velAngle = speed > 0.01f ? AngleOf(Velocity) : Heading;
         float slip = WrapAngle(Heading - velAngle);
-        slip *= MathF.Exp(-Tuning.DriftGrip * dt);
+        slip *= MathF.Exp(-Tuning.DriftGrip * Math.Clamp(ExternalGripMultiplier, 0.05f, 1f) * dt);
         slip = Math.Clamp(slip, -Tuning.MaxDriftAngle, Tuning.MaxDriftAngle);
         velAngle = Heading - slip;
 

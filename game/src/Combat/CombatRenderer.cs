@@ -39,6 +39,8 @@ public partial class CombatRenderer : Node3D
     private static readonly Color OilBrown = new(0.22f, 0.16f, 0.05f);
     private static readonly Color StinkGreen = new(0.55f, 0.7f, 0.15f, 0.45f);
     private static readonly Color SunscreenCream = new(1f, 0.97f, 0.85f);
+    private static readonly Color JellyBlue = new(0.45f, 0.78f, 0.95f, 0.7f);
+    private static readonly Color OctopusViolet = new(0.45f, 0.2f, 0.62f);
     private static readonly Color UmbrellaRed = new(0.95f, 0.35f, 0.35f);
     private static readonly Color FireOrange = new(1f, 0.45f, 0.05f);
     private static readonly Color[] SprinkleColors =
@@ -202,6 +204,17 @@ public partial class CombatRenderer : Node3D
                 else if (e.State == EnemyState.Attack) basis = face * new Basis(Vector3.Right, -0.6f) * Basis.Identity.Scaled(Vector3.One * s / 1.4f);
                 else if (e.State == EnemyState.Dazed) basis = face * new Basis(Vector3.Forward, Mathf.Sin(_time * 6f) * 0.4f) * Basis.Identity.Scaled(Vector3.One * s / 1.4f);
                 break;
+            case EnemyArchetype.Jelly:
+            {
+                // Liegt flach und hoppelt nicht; der Schirm pulsiert langsam wie eine Qualle im Wasser.
+                float pulse = held ? 1f : 1f + 0.08f * Mathf.Sin(_time * 3f + e.Id);
+                basis = face * Basis.Identity.Scaled(new Vector3(s / 2f * pulse, s / 2f * (2f - pulse), s / 2f * pulse));
+                pos = new Vector3(e.Pos.X, 0.02f, e.Pos.Y);
+                break;
+            }
+            case EnemyArchetype.Octopus:
+                OctopusPose(e, s, ref basis, ref pos, ref tint);
+                break;
             case EnemyArchetype.Mole when e.Hidden:
             {
                 bool rising = e.State == EnemyState.WindUp;
@@ -209,6 +222,30 @@ public partial class CombatRenderer : Node3D
                 pos = new Vector3(e.Pos.X + (rising ? Mathf.Sin(_time * 50f) * 0.06f : 0f), 0f, e.Pos.Y);
                 break;
             }
+        }
+    }
+
+    /// <summary>
+    /// Klammer-Krake: am Wagen sitzt sie auf der Karosserie (Höhe des Aufbaus) und schaut nach außen, wackelt beim
+    /// Saugen; abgeschüttelt dreht sie sich benommen.
+    /// </summary>
+    private void OctopusPose(in Enemy e, float s, ref Basis basis, ref Vector3 pos, ref Color tint)
+    {
+        var scale = Basis.Identity.Scaled(Vector3.One * s);
+        if (e.Clinging)
+        {
+            Vector3 out3 = new Vector3(e.Pos.X, 0f, e.Pos.Y) - (_lastVehiclePos with { Y = 0f });
+            float outward = out3.LengthSquared() > 1e-4f ? Mathf.Atan2(-out3.X, -out3.Z) : 0f;
+            float squeeze = 1f + 0.12f * Mathf.Sin(_time * 9f + e.Id);
+            // Kopf nach außen gekippt, als klebe sie seitlich am Wagen.
+            basis = new Basis(Vector3.Up, outward + Mathf.Pi) * new Basis(Vector3.Right, -1.1f)
+                * Basis.Identity.Scaled(new Vector3(s * squeeze, s / squeeze, s * squeeze));
+            pos = new Vector3(e.Pos.X, 1.3f, e.Pos.Y);
+            tint = tint.Lerp(new Color(1f, 0.7f, 1f), 0.3f);
+        }
+        else if (e.State == EnemyState.Dazed)
+        {
+            basis = new Basis(Vector3.Up, _time * 8f + e.Id) * scale;
         }
     }
 
@@ -272,6 +309,21 @@ public partial class CombatRenderer : Node3D
                         color = LifeguardRed;
                         break;
                 }
+                break;
+            }
+            case EnemyArchetype.Jelly:
+            {
+                float pulse = held ? 1f : 1f + 0.08f * Mathf.Sin(_time * 3f + e.Id);
+                basis = Basis.Identity.Scaled(new Vector3(1.9f * pulse * s, 0.25f * s, 1.9f * pulse * s));
+                pos = new Vector3(e.Pos.X, 0.1f, e.Pos.Y);
+                color = JellyBlue;
+                break;
+            }
+            case EnemyArchetype.Octopus:
+            {
+                var tint = Colors.White;
+                OctopusPose(e, s, ref basis, ref pos, ref tint);
+                color = OctopusViolet * tint;
                 break;
             }
             case EnemyArchetype.Mole:
@@ -566,7 +618,7 @@ public partial class CombatRenderer : Node3D
             float fade = Mathf.Clamp(h.Life / 0.5f, 0.2f, 1f);
             var basis = Basis.Identity.Scaled(new Vector3(h.Radius * flicker, fire ? 6f : stink ? 40f + 5f * Mathf.Sin(_time * 3f + i) : 1f, h.Radius * flicker));
             _hazards.SetInstanceTransform(i, new Transform3D(basis, new Vector3(h.Pos.X, fire ? 0.12f : stink ? 0.8f : 0.03f, h.Pos.Y)));
-            var hc = h.Kind switch { HazardKind.Fire => FireOrange, HazardKind.Sunscreen => SunscreenCream, HazardKind.Stink => StinkGreen, _ => OilBrown };
+            var hc = h.Kind switch { HazardKind.Fire => FireOrange, HazardKind.Sunscreen => SunscreenCream, HazardKind.Stink => StinkGreen, HazardKind.Jelly => JellyBlue, _ => OilBrown };
             _hazards.SetInstanceColor(i, hc * new Color(1f, 1f, 1f, fade));
         }
         _hazards.VisibleInstanceCount = hz.Length;

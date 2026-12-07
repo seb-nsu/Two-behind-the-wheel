@@ -27,6 +27,8 @@ public sealed class EnemyModels
         EnemyArchetype.Spitter => "gegner_spucker",
         EnemyArchetype.Lifeguard => "gegner_rettungsschwimmer",
         EnemyArchetype.Mole => e.Hidden ? "gegner_maulwurf_huegel" : "gegner_maulwurf",
+        EnemyArchetype.Jelly => "gegner_qualle",
+        EnemyArchetype.Octopus => "gegner_krake",
         _ => null,
     };
 
@@ -36,7 +38,7 @@ public sealed class EnemyModels
     public void Load(Node parent, int capacity)
     {
         foreach (string file in new[] { "gegner_zwerg", "gegner_boeller", "gegner_moewe", "gegner_krabbe", "gegner_spucker",
-                     "gegner_rettungsschwimmer", "gegner_maulwurf", "gegner_maulwurf_huegel" })
+                     "gegner_rettungsschwimmer", "gegner_maulwurf", "gegner_maulwurf_huegel", "gegner_qualle", "gegner_krake" })
         {
             var mesh = LoadMerged($"{Folder}{file}.glb");
             if (mesh == null) continue;

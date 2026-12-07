@@ -20,14 +20,18 @@ public sealed partial class CombatWorld
     /// <summary>
     /// Gegnermix am Campingplatz: Böller-Zwerge (Silvester-Reste, passt zu den Gasflaschen) früher und öfter,
     /// Maulwürfe im Rasen und Eimer-Zwerge als Grillkohle-Träger häufiger, Möwen seltener. Strandkrabben und
-    /// Rettungsschwimmer gibt es hier nicht; der Spucker bleibt als seltener Fernkämpfer.
+    /// Rettungsschwimmer gibt es hier nicht; der Spucker bleibt als seltener Fernkämpfer. Klammer-Kraken kommen aus dem
+    /// Badesee und öfter als am Strand (in den engen Stellplatz-Gassen fehlt der Platz zum Abdriften), Quallen-Pfützen
+    /// dagegen selten: sie sind das Strand-Merkmal.
     /// </summary>
     public static readonly (EnemyArchetype Type, float From, int Every, int Group, int Max, float Gap)[] CampingSpawnPlan =
     {
         (EnemyArchetype.Bucket, 45f, 7, 1, 20, 1f),
         (EnemyArchetype.Kamikaze, 75f, 29, 3, 6, 10f),
         (EnemyArchetype.Mole, 105f, 19, 1, 5, 7f),
+        (EnemyArchetype.Octopus, 150f, 31, 1, 3, 10f),
         (EnemyArchetype.Gull, 180f, 61, 2, 4, 20f),
+        (EnemyArchetype.Jelly, 210f, 53, 2, 4, 15f),
         (EnemyArchetype.Spitter, 240f, 47, 1, 2, 14f),
     };
 
