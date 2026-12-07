@@ -27,11 +27,13 @@ public static class Program
         if (only != null) scenarios = scenarios.Where(s => only.Split(',').Contains(s.Name)).ToArray();
 
         bool god = args.Contains("--unverwundbar");
+        // --biom=camping: Gegnermix des Campingplatzes (Hindernisse simuliert der Bot nicht).
+        var biome = ZweiAmSteuer.Core.World.Biomes.Parse(args.FirstOrDefault(a => a.StartsWith("--biom="))?[7..]);
         var results = new List<RunResult>();
         foreach (var sc in scenarios)
         {
             var batch = new RunResult[runs];
-            Parallel.For(0, runs, i => batch[i] = new Run(sc, cards, (uint)(1000 + i * 7919), god).Play());
+            Parallel.For(0, runs, i => batch[i] = new Run(sc, cards, (uint)(1000 + i * 7919), god, biome).Play());
             results.AddRange(batch);
             Console.Error.WriteLine($"{sc.Name}: fertig");
         }
@@ -140,10 +142,10 @@ public sealed class Run
     private float _lastAimAngle, _randomAimTimer;
     private Vector2 _randomAim;
 
-    public Run(Scenario sc, List<CardDefinition> cards, uint seed, bool god = false)
+    public Run(Scenario sc, List<CardDefinition> cards, uint seed, bool god = false, ZweiAmSteuer.Core.World.BiomeId biome = ZweiAmSteuer.Core.World.BiomeId.Beach)
     {
         _sc = sc;
-        _combat = new CombatWorld(seed) { GodMode = god, AutoFlavor = sc.Solo == SoloMode.AutoFlavor };
+        _combat = new CombatWorld(seed) { GodMode = god, AutoFlavor = sc.Solo == SoloMode.AutoFlavor, Biome = biome };
         _pool = new CardPool(cards);
         _rng = new DeterministicRandom(seed ^ 0xA5A5u);
         _botRng = new DeterministicRandom(seed ^ 0x5A5Au);

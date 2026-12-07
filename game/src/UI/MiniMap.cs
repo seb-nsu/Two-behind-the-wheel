@@ -8,7 +8,7 @@ namespace ZweiAmSteuer.UI;
 
 /// <summary>
 /// Minikarte unten rechts (Sebastians Wunsch, 06.12.2026): die ganze Arena mit ihren Zonen (Strand: Häuser, Promenade,
-/// Dünen, Wege, Wasser, Seebrücke, Rettungsstation; Campingplatz: Gassen), dazu der Wagen als Pfeil, Gegner als rote
+/// Dünen, Wege, Wasser, Seebrücke, Rettungsstation; Campingplatz: Wald, Badesee, Gassen, Stellplatz-Gruppen, Gebäude, Gas- und Fass-Lager), dazu der Wagen als Pfeil, Gegner als rote
 /// Punkte (Sondergegner größer, Boss und Inspektor als Ring), wartende Kunden in ihrer Eissorte und die offene Lieferzone.
 /// Norden (−Z) ist oben, wie im Spielbild. Im Hof ausgeblendet.
 /// </summary>
@@ -163,13 +163,51 @@ public partial class MiniMap : Control
     private void DrawCamping()
     {
         Band(-WorldHalf, WorldHalf, GrassC);
-        foreach (float c in CampingLayout.LaneCenters)
+        Band(-WorldHalf, CampingLayout.ForestX, new Color(0.22f, 0.4f, 0.2f));
+        // Badesee mit Liegewiese und Steg.
+        Ellipse(CampingLayout.LakeCenter, CampingLayout.LakeRadius + new System.Numerics.Vector2(CampingLayout.LakeBeach, CampingLayout.LakeBeach), new Color(0.88f, 0.78f, 0.55f));
+        Ellipse(CampingLayout.LakeCenter, CampingLayout.LakeRadius, ShallowC);
+        float jx = CampingLayout.JettyStartX;
+        var j0 = M(jx, CampingLayout.JettyZ - CampingLayout.JettyHalfWidth);
+        DrawRect(new Rect2(j0, new Vector2(26f * S, Mathf.Max(1.5f, CampingLayout.JettyHalfWidth * 2f * S))), PromC);
+        foreach (var l in CampingLayout.Lanes)
         {
-            float w = Mathf.Abs(c) < 0.1f ? CampingLayout.MainRoadWidth : CampingLayout.LaneWidth;
-            Band(c - w / 2f, c + w / 2f, GravelC, -CampingLayout.Inner, CampingLayout.Inner);
-            var a = M(-CampingLayout.Inner, c - w / 2f);
-            var b = M(CampingLayout.Inner, c + w / 2f);
+            var a = l.AlongZ ? M(l.Center - l.HalfWidth, l.From) : M(l.From, l.Center - l.HalfWidth);
+            var b = l.AlongZ ? M(l.Center + l.HalfWidth, l.To) : M(l.To, l.Center + l.HalfWidth);
             DrawRect(new Rect2(a, b - a), GravelC);
         }
+        // Stellplatz-Gruppen als dunklere Flecken: dazwischen sieht man den freien Rasen.
+        var groupC = new Color(0.3f, 0.47f, 0.22f);
+        foreach (var c in CampingLayout.GroupCenters())
+            DrawCircle(M(c.X, c.Y), Mathf.Max(2f, CampingLayout.GroupRadius * S), groupC);
+        // Gebäude als helle Kästchen.
+        var houseC = new Color(0.95f, 0.92f, 0.85f);
+        foreach (var h in new[] { CampingLayout.Reception, CampingLayout.Shop, CampingLayout.WashHouses[0], CampingLayout.WashHouses[1] })
+            DrawRect(new Rect2(M(h.X, h.Y) - new Vector2(2.5f, 2f), new Vector2(5f, 4f)), houseC);
+        var toiletC = new Color(0.2f, 0.45f, 0.95f);
+        foreach (var t in CampingLayout.ToiletRows)
+            DrawRect(new Rect2(M(t.X, t.Y) - new Vector2(2f, 1f), new Vector2(4f, 2f)), toiletC);
+        // Gas- und Fass-Lager als Rauten, damit man weiß, wo es Nachschub zum Werfen gibt.
+        var barrelC = new Color(1f, 0.35f, 0.1f);
+        var gasC = new Color(0.85f, 0.88f, 0.92f);
+        foreach (var d in CampingLayout.Depots)
+        {
+            if (d.Kind is not (DepotKind.Barrels or DepotKind.Propane)) continue;
+            var q = M(d.Pos.X, d.Pos.Y);
+            DrawColoredPolygon(new[] { q + new Vector2(0, -2.5f), q + new Vector2(2.5f, 0), q + new Vector2(0, 2.5f), q + new Vector2(-2.5f, 0) }, d.Kind == DepotKind.Barrels ? barrelC : gasC);
+        }
+    }
+
+    private void Ellipse(System.Numerics.Vector2 center, System.Numerics.Vector2 radius, Color c)
+    {
+        var pts = new Vector2[32];
+        for (int i = 0; i < pts.Length; i++)
+        {
+            float a = i * Mathf.Tau / pts.Length;
+            float x = Mathf.Clamp(center.X + Mathf.Cos(a) * radius.X, -WorldHalf, WorldHalf);
+            float z = Mathf.Clamp(center.Y + Mathf.Sin(a) * radius.Y, -WorldHalf, WorldHalf);
+            pts[i] = M(x, z);
+        }
+        DrawColoredPolygon(pts, c);
     }
 }

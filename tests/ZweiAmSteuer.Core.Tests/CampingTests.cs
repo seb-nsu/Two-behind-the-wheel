@@ -28,21 +28,107 @@ public class CampingTests
     }
 
     [Fact]
-    public void Gassen_raster_laesst_den_Start_frei()
+    public void Gassen_lassen_den_Start_frei_und_enden_am_See()
     {
         var lanes = CampingLayout.LaneCenters;
         Assert.Contains(0f, lanes);
         Assert.Equal(lanes.Count, lanes.Distinct().Count());
         Assert.All(lanes, c => Assert.True(System.MathF.Abs(c) <= CampingLayout.Inner));
         Assert.True(CampingLayout.OnLane(Vector2.Zero));
-        Assert.True(CampingLayout.OnLane(new Vector2(CampingLayout.LaneSpacing + 3f, 77f)));
-        Assert.True(CampingLayout.OnLane(new Vector2(50f, 7f))); // Hauptstraße 16 m breit
-        Assert.False(CampingLayout.OnLane(new Vector2(16f, 16f)));
-        var plots = CampingLayout.PlotCenters().ToList();
-        Assert.True(plots.Count > 40);
-        Assert.All(plots, p => Assert.False(CampingLayout.IsReserved(p)));
-        Assert.All(plots, p => Assert.False(CampingLayout.OnLane(p)));
-        Assert.Equal(12f, CampingLayout.PlotHalf);
+        Assert.True(CampingLayout.OnLane(new Vector2(50f + 3f, 77f)));
+        Assert.True(CampingLayout.OnLane(new Vector2(-120f, 7f))); // Hauptstraße 16 m breit
+        Assert.False(CampingLayout.OnLane(new Vector2(25f, 25f)));
+        // Die südlichen Quergassen enden am Uferweg, die nördlichen laufen bis an die Ostkante.
+        Assert.False(CampingLayout.OnLane(new Vector2(130f, 50f)));
+        Assert.True(CampingLayout.OnLane(new Vector2(130f, -50f)));
+        // Keine Gasse führt durch den See.
+        for (float x = -150f; x <= 150f; x += 2f)
+            for (float z = -150f; z <= 150f; z += 2f)
+            {
+                var p = new Vector2(x, z);
+                if (CampingLayout.OnLane(p)) Assert.False(CampingLayout.InLake(p), p.ToString());
+            }
+    }
+
+    [Fact]
+    public void Badesee_Steg_und_Wald_liegen_wo_sie_sollen()
+    {
+        Assert.True(CampingLayout.InLake(CampingLayout.LakeCenter));
+        Assert.False(CampingLayout.InLake(Vector2.Zero));
+        Assert.True(CampingLayout.AtLake(CampingLayout.LakeCenter - new Vector2(CampingLayout.LakeRadius.X + 4f, 0f)));
+        var jetty = new Vector2(CampingLayout.JettyStartX + 10f, CampingLayout.JettyZ);
+        Assert.True(CampingLayout.OnJetty(jetty));
+        Assert.False(CampingLayout.InLake(jetty));
+        Assert.True(CampingLayout.InForest(new Vector2(-140f, 0f)));
+        Assert.False(CampingLayout.InForest(Vector2.Zero));
+        Assert.Equal(CampingLayout.Quarter.Seasonal, CampingLayout.QuarterOf(new Vector2(-60f, -60f)));
+        Assert.Equal(CampingLayout.Quarter.TentMeadow, CampingLayout.QuarterOf(new Vector2(60f, -60f)));
+        Assert.Equal(CampingLayout.Quarter.BurntCorner, CampingLayout.QuarterOf(new Vector2(-60f, 60f)));
+        Assert.Equal(CampingLayout.Quarter.Family, CampingLayout.QuarterOf(new Vector2(60f, 60f)));
+    }
+
+    [Fact]
+    public void Stellplatz_gruppen_lassen_Rasen_und_Gassen_frei()
+    {
+        var groups = CampingLayout.GroupCenters();
+        Assert.InRange(groups.Count, 30, 90);
+        Assert.All(groups, c =>
+        {
+            Assert.False(CampingLayout.OnLane(c, CampingLayout.GroupRadius));
+            Assert.False(CampingLayout.IsReserved(c));
+            Assert.False(CampingLayout.AtLake(c));
+            Assert.False(CampingLayout.InForest(c));
+        });
+        for (int i = 0; i < groups.Count; i++)
+            for (int j = i + 1; j < groups.Count; j++)
+                Assert.True(Vector2.Distance(groups[i], groups[j]) > 2f * CampingLayout.GroupRadius, $"{groups[i]} / {groups[j]}");
+        // Jedes Viertel hat seine Gruppen.
+        foreach (CampingLayout.Quarter q in System.Enum.GetValues<CampingLayout.Quarter>())
+            Assert.True(groups.Count(g => CampingLayout.QuarterOf(g) == q) >= 5, q.ToString());
+    }
+
+    [Fact]
+    public void Lagerplaetze_am_Campingplatz_liegen_frei()
+    {
+        foreach (var d in CampingLayout.Depots)
+        {
+            Assert.False(CampingLayout.IsReserved(d.Pos), d.ToString());
+            Assert.False(CampingLayout.InLake(d.Pos), d.ToString());
+            Assert.False(CampingLayout.OnLane(d.Pos), d.ToString());
+            Assert.False(CampingLayout.InForest(d.Pos), d.ToString());
+        }
+        Assert.True(CampingLayout.Depots.Where(d => d.Kind is DepotKind.Propane or DepotKind.Barrels).Sum(d => d.Count) >= 30);
+        Assert.DoesNotContain(CampingLayout.Depots, d => d.Kind == DepotKind.Sunscreen);
+        foreach (var (pos, _) in CampingLayout.Landmarks())
+        {
+            Assert.False(CampingLayout.OnLane(pos), pos.ToString());
+            Assert.False(CampingLayout.IsReserved(pos), pos.ToString());
+        }
+        // Abwürfe: nie im See, im Wald oder in einer Gruppe.
+        Assert.False(CampingLayout.FreeForDrop(CampingLayout.LakeCenter));
+        Assert.False(CampingLayout.FreeForDrop(new Vector2(-145f, 10f)));
+        Assert.False(CampingLayout.FreeForDrop(CampingLayout.GroupCenters()[0]));
+        Assert.True(CampingLayout.FreeForDrop(new Vector2(-50f, 75f)));
+    }
+
+    [Fact]
+    public void Nachschub_am_Campingplatz_faellt_auf_freien_Rasen()
+    {
+        var supply = new SupplyDrops();
+        var rng = new DeterministicRandom(9);
+        var drops = new System.Collections.Generic.List<SupplyDrop>();
+        for (int i = 0; i < 60 * 600; i++)
+            if (supply.Tick(1f / 60f, new Vector2(20f, 60f), 175f, rng, CampingLayout.FreeForDrop, camping: true) is { } d) drops.Add(d);
+        Assert.True(drops.Count >= 10);
+        Assert.All(drops, d =>
+        {
+            Assert.True(CampingLayout.FreeForDrop(d.Pos));
+            Assert.Contains(d.Kind, new[] { DepotKind.Propane, DepotKind.Coolers });
+        });
+        var refill = new DepotRefill(CampingLayout.Depots);
+        int got = -1;
+        for (int i = 0; i < 60 * 50 && got < 0; i++) got = refill.Tick(1f / 60f, k => k == 3 ? 0 : CampingLayout.Depots[k].Count);
+        Assert.Equal(3, got);
     }
 
     [Fact]

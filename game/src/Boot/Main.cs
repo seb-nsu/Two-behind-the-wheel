@@ -332,12 +332,16 @@ public partial class Main : Node3D
         }
     }
 
-    /// <summary>Untergrund-Tempo: Sonnencreme schneller, flaches Wasser langsamer, Rasen am Campingplatz etwas langsamer als Kies.</summary>
+    /// <summary>Untergrund-Tempo: Sonnencreme schneller, flaches Wasser langsamer, Rasen am Campingplatz etwas langsamer als Kies, im Badesee wie im Meer.</summary>
     private float SurfaceSpeed()
     {
         var p = new System.Numerics.Vector2(_vehicle.GlobalPosition.X, _vehicle.GlobalPosition.Z);
         if (NetSession.Biome == ZweiAmSteuer.Core.World.BiomeId.Camping)
-            return _combat.SurfaceSpeedFactor(p, false) * (ZweiAmSteuer.Core.World.CampingLayout.OnLane(p) ? 1f : ZweiAmSteuer.Core.World.CampingLayout.GrassSpeedFactor);
+        {
+            bool lake = ZweiAmSteuer.Core.World.CampingLayout.InLake(p);
+            bool firm = lake || ZweiAmSteuer.Core.World.CampingLayout.OnLane(p) || ZweiAmSteuer.Core.World.CampingLayout.OnJetty(p);
+            return _combat.SurfaceSpeedFactor(p, lake) * (firm ? 1f : ZweiAmSteuer.Core.World.CampingLayout.GrassSpeedFactor);
+        }
         return _combat.SurfaceSpeedFactor(p, ZweiAmSteuer.Core.World.BeachLayout.IsInWater(p));
     }
 
