@@ -23,7 +23,7 @@ public static class Program
         if (args.Contains("--modus=rennen"))
         {
             // Bot-Rennen statt Kampagnen-Runden (siehe RaceBatch).
-            var text = RaceBatch.Vergleich(runs, Arg(args, "--runden", 3));
+            var text = RaceBatch.Vergleich(runs, Arg(args, "--runden", 3), args.FirstOrDefault(a => a.StartsWith("--strecke="))?[10..]);
             Console.WriteLine(text);
             var dir = args.FirstOrDefault(a => a.StartsWith("--out="))?[6..] ?? Path.Combine(FindRepoRoot(), "tools/Simulation/out");
             Directory.CreateDirectory(dir);

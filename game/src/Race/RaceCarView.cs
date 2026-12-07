@@ -16,6 +16,7 @@ public partial class RaceCarView : Node3D
     private MeshInstance3D _ice = null!;
     private MeshInstance3D _turbo = null!;
     private Label3D _tag = null!;
+    private CpuParticles3D _dust = null!;
 
     public RaceVehicleSpec Spec { get; private set; } = null!;
 
@@ -116,6 +117,23 @@ public partial class RaceCarView : Node3D
             Visible = false,
         };
         _body.AddChild(_turbo);
+        // Sandfontäne hinter den Hinterrädern: auf Sand immer etwas, beim Driften kräftig.
+        _dust = new CpuParticles3D
+        {
+            Amount = 24,
+            Lifetime = 0.7f,
+            Emitting = false,
+            Position = new Vector3(0, 0.3f, Spec.Radius + 0.4f),
+            Direction = new Vector3(0, 0.6f, 1f),
+            Spread = 35f,
+            InitialVelocityMin = 2f,
+            InitialVelocityMax = 4.5f,
+            Gravity = new Vector3(0, -7f, 0),
+            ScaleAmountMin = 0.6f,
+            ScaleAmountMax = 1.4f,
+            Mesh = new BoxMesh { Size = new Vector3(0.35f, 0.35f, 0.35f), Material = Greybox.Mat(new Color(0.9f, 0.8f, 0.58f)) },
+        };
+        _body.AddChild(_dust);
         _tag = new Label3D
         {
             Text = tag,
@@ -139,6 +157,12 @@ public partial class RaceCarView : Node3D
         _shield.Visible = r.ShieldTime > 0f;
         _ice.Visible = r.FreezeTime > 0f;
         _turbo.Visible = r.Model.IsTurbo && (int)(time * 30f) % 2 == 0;
+        bool sand = RaceSimulation.IsSand(r.Surface) && r.Model.Speed > 6f;
+        _dust.Emitting = sand;
+        _dust.SpeedScale = r.Model.IsDrifting ? 1.6f : 1f;
+        // Amount nur bei Wechsel setzen: jede Änderung startet die Partikel neu.
+        int amount = r.Model.IsDrifting || r.Surface == TrackSurface.Sand ? 40 : 18;
+        if (_dust.Amount != amount) _dust.Amount = amount;
     }
 
     public void SetTag(string text) => _tag.Text = text;

@@ -30,9 +30,10 @@ public static class RaceBatch
         public float[] TopSpeedKmh = Array.Empty<float>();
     }
 
-    public static string Run(int runs, string trackName, bool rubber, int laps, float skill)
+    public static string Run(int runs, string trackName, bool rubber, int laps, float skill) => Run(runs, trackName, () => RaceTracks.Create(RaceTrackId.Promenade), rubber, laps, skill);
+
+    public static string Run(int runs, string trackName, Func<RaceTrack> track, bool rubber, int laps, float skill)
     {
-        var track = RaceTrackId.Promenade;
         var all = RaceVehicles.All.Select(v => v.Id).ToArray();
         var results = new Result[runs];
         Parallel.For(0, runs, i =>
@@ -43,24 +44,48 @@ public static class RaceBatch
             results[i] = One(track, cars, (uint)(500 + i * 31), rubber, laps, skill, humans: 0);
         });
         var sb = new StringBuilder();
-        sb.AppendLine($"# Bot-Rennen: Promenade, {runs} Rennen, {laps} Runden, Gummiband {(rubber ? "an" : "aus")}, Bot-Können {skill.ToString("0.0", CultureInfo.InvariantCulture)}");
+        sb.AppendLine($"# Bot-Rennen: {trackName}, {runs} Rennen, {laps} Runden, Gummiband {(rubber ? "an" : "aus")}, Bot-Können {skill.ToString("0.0", CultureInfo.InvariantCulture)}");
         sb.AppendLine();
         Summary(sb, results, all);
         return sb.ToString();
     }
 
-    public static string Vergleich(int runs, int laps)
+    public static string Vergleich(int runs, int laps, string? only = null)
     {
         var sb = new StringBuilder();
-        var tr = RaceTracks.Promenade();
-        float mx = 0; int over = 0, tot = 0;
-        for (float q = 0; q < tr.Length; q += 2f) { float tt = MathF.Abs(tr.TurnAhead(q + 4f, 26f)); mx = MathF.Max(mx, tt); tot++; if (tt > 0.55f) over++; }
-        sb.AppendLine($"Strecke: Länge {tr.Length:0} m, größte Kurve im 26-m-Fenster {mx:0.00} rad, Anteil > 0,55 rad: {100f * over / tot:0} %");
+        if (only != null)
+        {
+            // --strecke=NAME: eine bestimmte Strecke, z. B. die Heimstrecke von Mäher oder Müllwagen, sobald sie gebaut ist.
+            // --strecke=neutral: nur die reinen Fahrwerte (Promenade-Linie, überall Asphalt, keine Karten).
+            if (only.Equals("neutral", StringComparison.OrdinalIgnoreCase))
+                return Run(runs, "Neutral", Neutral, true, laps, 1f);
+            if (!Enum.TryParse<RaceTrackId>(only, true, out var id) || !RaceTracks.IsPlayable(id))
+                return $"Strecke „{only}“ ist noch nicht fahrbar. Fahrbar: {string.Join(", ", RaceTracks.Playable)}\n";
+            return Kurven(RaceTracks.Create(id), sb).AppendLine(Run(runs, id.ToString(), () => RaceTracks.Create(id), true, laps, 1f)).ToString();
+        }
+        Kurven(RaceTracks.Promenade(), sb);
         // Gummiband wirkt nur gegen Menschen (RaceSimulation.RubberBandFactor), in reinen Bot-Rennen ist es egal.
         sb.AppendLine(Run(runs, "Promenade", true, laps, 1f));
+        sb.AppendLine(Run(runs, "Neutral (Promenade nur Asphalt, ohne Hindernisse und Karten): reine Fahrwerte", Neutral, true, laps, 1f));
         sb.AppendLine(Gleiche(runs, laps));
         sb.AppendLine(MenschGegenBots(runs, laps));
         return sb.ToString();
+    }
+
+    /// <summary>Gleiche Linie wie die Promenade, aber überall Asphalt und ohne Kühlboxen, Burgen, Krabben: zeigt die reinen Fahrwerte.</summary>
+    private static RaceTrack Neutral()
+    {
+        var p = RaceTracks.Promenade();
+        var pts = Enumerable.Range(0, p.SampleCount / 5).Select(i => p.Sample(i * 5)).ToArray();
+        return new RaceTrack(RaceTrackId.Promenade, pts, p.HalfWidth);
+    }
+
+    private static StringBuilder Kurven(RaceTrack tr, StringBuilder sb)
+    {
+        float mx = 0; int over = 0, tot = 0;
+        for (float q = 0; q < tr.Length; q += 2f) { float tt = MathF.Abs(tr.TurnAhead(q + 4f, 26f)); mx = MathF.Max(mx, tt); tot++; if (tt > 0.55f) over++; }
+        sb.AppendLine($"Strecke: Länge {tr.Length:0} m, größte Kurve im 26-m-Fenster {mx:0.00} rad, Anteil > 0,55 rad: {100f * over / tot:0} %");
+        return sb;
     }
 
     /// <summary>Alle Fahrer im gleichen Wagen: zeigt, wie stark Startplatz, Karten und Gummiband allein wirken.</summary>
@@ -69,7 +94,7 @@ public static class RaceBatch
         var sb = new StringBuilder();
         sb.AppendLine("## Alle im gleichen Wagen (Eiswagen), Startplatz als einziger Unterschied");
         var res = new Result[runs];
-        Parallel.For(0, runs, i => res[i] = One(RaceTrackId.Promenade, Enumerable.Repeat(RaceVehicleId.IceCream, 6).ToArray(), (uint)(900 + i * 17), true, laps, 1f, 0));
+        Parallel.For(0, runs, i => res[i] = One(() => RaceTracks.Create(RaceTrackId.Promenade), Enumerable.Repeat(RaceVehicleId.IceCream, 6).ToArray(), (uint)(900 + i * 17), true, laps, 1f, 0));
         sb.AppendLine("Mittlere Endplatzierung je Startplatz (1 = vorn): " + string.Join(" / ", Enumerable.Range(0, 6).Select(s => res.Average(r => r.Place[s]).ToString("0.00", CultureInfo.InvariantCulture))));
         sb.AppendLine($"Sieger je Startplatz: " + string.Join(" / ", Enumerable.Range(0, 6).Select(s => res.Count(r => r.Place[s] == 1))));
         return sb.ToString();
@@ -88,7 +113,7 @@ public static class RaceBatch
         Parallel.For(0, runs, i =>
         {
             var cars = all.Skip(i % 6).Concat(all.Take(i % 6)).ToArray();
-            objs[i] = One(RaceTrackId.Promenade, cars, (uint)(1300 + i * 13), true, laps, 1f, humans: 1, humanSkill: 0.6f);
+            objs[i] = One(() => RaceTracks.Create(RaceTrackId.Promenade), cars, (uint)(1300 + i * 13), true, laps, 1f, humans: 1, humanSkill: 0.6f);
         });
         // Der Mensch bekommt den Index 0 (Wagen cars[0]); IsHuman setzt in der Simulation die Aufstellung hinten.
         foreach (var r in objs) { places.Add(r.Place[0]); times.Add(r.FinishTime[0]); }
@@ -118,9 +143,9 @@ public static class RaceBatch
         sb.AppendLine("Trefferarten (Ø je Rennen): " + string.Join(", ", Enum.GetValues<RaceHit>().Select(h => $"{h} {rs.Average(r => r.HitKinds.GetValueOrDefault(h)).ToString("0.0", inv)}")));
     }
 
-    private static Result One(RaceTrackId trackId, RaceVehicleId[] cars, uint seed, bool rubber, int laps, float skill, int humans, float humanSkill = 1f)
+    private static Result One(Func<RaceTrack> makeTrack, RaceVehicleId[] cars, uint seed, bool rubber, int laps, float skill, int humans, float humanSkill = 1f)
     {
-        var sim = new RaceSimulation(RaceTracks.Create(trackId), cars, humans, laps, seed) { RubberBand = rubber };
+        var sim = new RaceSimulation(makeTrack(), cars, humans, laps, seed) { RubberBand = rubber };
         int n = cars.Length;
         var bots = Enumerable.Range(0, n).Select(i => new RaceBot((uint)(seed * 7 + i), i < humans ? humanSkill : skill)).ToArray();
         var r = new Result
