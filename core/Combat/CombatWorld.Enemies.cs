@@ -6,7 +6,8 @@ using ZweiAmSteuer.Core.Stats;
 namespace ZweiAmSteuer.Core.Combat;
 
 /// <summary>
-/// Paket C-08: neue Gegnertypen (Möwe, Strandkrabbe, Sonnencreme-Spucker, Böller-Zwerg, Eimer-Zwerg, Rettungsschwimmer, Maulwurf).
+/// Paket C-08: neue Gegnertypen (Möwe, Strandkrabbe, Sonnencreme-Spucker, Böller-Zwerg, Eimer-Zwerg, Rettungsschwimmer, Maulwurf;
+/// seit 07.12.2026 Quallen-Pfütze und Klammer-Krake, siehe CombatWorld.SeaCreatures.cs).
 /// Hier stehen der Spawn-Plan, die Fernangriffe und die Explosionen; die Bewegung steht in <see cref="EnemyField"/>.
 /// </summary>
 public sealed partial class CombatWorld
@@ -36,10 +37,12 @@ public sealed partial class CombatWorld
     {
         (EnemyArchetype.Bucket, 60f, 9, 1, 16, 1f),
         (EnemyArchetype.Gull, 90f, 31, 3, 6, 12f),
+        (EnemyArchetype.Jelly, 120f, 23, 2, 6, 8f),
         (EnemyArchetype.Kamikaze, 150f, 41, 2, 4, 15f),
         (EnemyArchetype.Crab, 150f, 27, 1, 4, 8f),
         (EnemyArchetype.Mole, 180f, 37, 1, 3, 12f),
         (EnemyArchetype.Spitter, 210f, 33, 1, 3, 10f),
+        (EnemyArchetype.Octopus, 240f, 39, 1, 3, 12f),
         (EnemyArchetype.Lifeguard, 270f, 53, 1, 2, 20f),
     };
 

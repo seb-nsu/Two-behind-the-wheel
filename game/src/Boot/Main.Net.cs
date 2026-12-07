@@ -340,8 +340,7 @@ public partial class Main
             // Client-Side Prediction: eigene Eingabe wirkt sofort.
             var controls = _draft.Active ? default : ControlInterpreter.AsDriver(packet);
             _prediction.Record(_tick, controls);
-            _vehicle.Model.ExternalSpeedMultiplier = _combat.Resources.IsReserve ? 0.5f : SurfaceSpeed();
-            _vehicle.Model.DriftTurboEnabled = !_combat.Resources.IsReserve;
+            ApplyCombatToDriving(_combat.Resources.IsReserve);
             _vehicle.PredictStep(controls, dt, _timeScale);
             smoothing = ToGodot(_prediction.StepSmoothing());
         }

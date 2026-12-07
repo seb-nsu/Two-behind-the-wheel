@@ -55,6 +55,8 @@ public struct Enemy
     public readonly bool Aloft => Has(EnemyTraits.Flying) && State != EnemyState.WindUp;
     /// <summary>Maulwurf unter der Erde (gräbt oder wühlt sich hoch): nicht zu treffen, nicht zu berühren.</summary>
     public readonly bool Hidden => Has(EnemyTraits.Burrowing) && State is EnemyState.Idle or EnemyState.WindUp;
+    /// <summary>Klammer-Krake hängt gerade am Wagen: die Lage bestimmt das Fahrzeug, nicht die eigene Bewegung.</summary>
+    public readonly bool Clinging => Has(EnemyTraits.Clings) && State == EnemyState.Attack;
     /// <summary>Braucht die Blickrichtung im Snapshot (Boss, Strandkrabbe, Rettungsschwimmer).</summary>
     public readonly bool HasHeading => Def.Movement is EnemyMovement.SlowTurn or EnemyMovement.Charge or EnemyMovement.Swoop;
 
@@ -163,6 +165,17 @@ public sealed class EnemyField
     public const float MoleWindUpSeconds = 0.7f;
     public const float MoleUpSeconds = 3.5f;
     public const float MoleSurfacedSpeedFactor = 0.4f;
+    // Quallen-Pfütze: so viele Sekunden Fahrt voraus legt sie sich in die Spur, höchstens so weit vor den Wagen.
+    public const float JellyLeadSeconds = 1.3f;
+    public const float JellyMaxLead = 14f;
+    // Klammer-Krake: benommen nach dem Abschütteln, danach eine Pause, bevor sie wieder zupacken darf.
+    public const float OctopusDazedSeconds = 1.8f;
+    public const float OctopusRegripSeconds = 2.5f;
+    // Klammer-Krake: aus kurzer Entfernung ein Satz auf den Wagen zu (sonst holt sie ihn nie ein).
+    public const float OctopusLungeRange = 8f;
+    public const float OctopusLungeSeconds = 0.6f;
+    public const float OctopusLungeSpeed = 24f;
+    public const float OctopusLungeRest = 1.5f;
 
     /// <summary>Riesen-Strandkorb-Krabbe. Der zweite Boss (Minute 14) ist zäher.</summary>
     public bool SpawnBoss(Vector2 pos, float hp, float heading)
@@ -210,8 +223,8 @@ public sealed class EnemyField
         for (int i = 0; i < Count; i++) Grid.Insert(i, _items[i].Pos);
     }
 
-    /// <summary>Bewegt alle Gegner auf das Ziel zu, mit Abstoßung untereinander.</summary>
-    public void Move(Vector2 target, float dt)
+    /// <summary>Bewegt alle Gegner auf das Ziel zu, mit Abstoßung untereinander. Die Ziel-Geschwindigkeit nutzt die Quallen-Pfütze.</summary>
+    public void Move(Vector2 target, float dt, Vector2 targetVelocity = default)
     {
         RebuildGrid();
         float knockDecay = MathF.Exp(-4f * dt);
@@ -257,6 +270,12 @@ public sealed class EnemyField
                 case EnemyMovement.Burrow:
                     move = Burrow(ref e, to, dist, speed, held);
                     break;
+                case EnemyMovement.Lurk:
+                    move = held ? Vector2.Zero : Lurk(e, target, targetVelocity, speed);
+                    break;
+                case EnemyMovement.Cling:
+                    move = Cling(ref e, to, dist, move, held);
+                    break;
             }
             if (e.AttackTimer > 0f) e.AttackTimer -= dt;
 
@@ -266,6 +285,7 @@ public sealed class EnemyField
             foreach (int j in _neighbors)
             {
                 if (j == i || e.Hidden || _items[j].Hidden) continue; // unter der Erde schiebt niemand
+                if (e.Clinging || e.Has(EnemyTraits.Flat) != _items[j].Has(EnemyTraits.Flat)) continue; // am Wagen bzw. flach am Boden: kein Gedränge
                 Vector2 d = e.Pos - _items[j].Pos;
                 float min = e.Radius + _items[j].Radius;
                 float l2 = d.LengthSquared();
@@ -361,6 +381,44 @@ public sealed class EnemyField
                     return Vector2.Zero;
                 }
                 return dist > 0.5f ? to / dist * speed : Vector2.Zero;
+        }
+    }
+
+    /// <summary>Quallen-Pfütze: kriecht zu der Stelle, an der der Wagen gleich vorbeikommt, und bleibt dort liegen.</summary>
+    private static Vector2 Lurk(in Enemy e, Vector2 target, Vector2 targetVelocity, float speed)
+    {
+        Vector2 lead = targetVelocity * JellyLeadSeconds;
+        float len = lead.Length();
+        if (len > JellyMaxLead) lead *= JellyMaxLead / len;
+        Vector2 to = target + lead - e.Pos;
+        float dist = to.Length();
+        return dist > 0.4f ? to / dist * MathF.Min(speed, dist * 4f) : Vector2.Zero;
+    }
+
+    /// <summary>
+    /// Klammer-Krake: läuft heran (wie ein Zwerg) und springt aus der Nähe auf den Wagen zu, hängt am Wagen (Lage setzt
+    /// der Kampf) oder ist nach dem Abschütteln benommen. Ein verfehlter Satz kostet sie eine Pause.
+    /// </summary>
+    private static Vector2 Cling(ref Enemy e, Vector2 to, float dist, Vector2 chase, bool held)
+    {
+        switch (e.State)
+        {
+            case EnemyState.WindUp:
+                if (held) return Vector2.Zero;
+                if (e.AttackTimer <= 0f) { e.State = EnemyState.Idle; e.AttackTimer = OctopusLungeRest; return chase; }
+                return dist > 0.3f ? to / dist * OctopusLungeSpeed : Vector2.Zero;
+            case EnemyState.Attack:
+                return Vector2.Zero;
+            case EnemyState.Dazed:
+                if (!held && e.AttackTimer <= 0f) { e.State = EnemyState.Idle; e.AttackTimer = OctopusRegripSeconds; }
+                return Vector2.Zero;
+            default:
+                if (!held && e.AttackTimer <= 0f && dist < OctopusLungeRange)
+                {
+                    e.State = EnemyState.WindUp;
+                    e.AttackTimer = OctopusLungeSeconds;
+                }
+                return chase;
         }
     }
 

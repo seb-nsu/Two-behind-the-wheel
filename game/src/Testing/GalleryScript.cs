@@ -49,6 +49,12 @@ internal sealed class GalleryScript : RunScript
                 c.Enemies.Spawn(here + new System.Numerics.Vector2(-11.7f + k * 2.6f, -5.5f), row[k], k == 0 ? IceFlavor.Strawberry : IceFlavor.Pistachio);
             c.Enemies[8].State = EnemyState.Attack; // ein Maulwurf aufgetaucht, einer als Erdhügel
             c.Enemies[8].AttackTimer = 10f;
+            // Zweite Reihe neben dem Wagen: Quallen-Pfütze, Klammer-Krake frei und eine am Wagen (rechte Seite).
+            c.Enemies.Spawn(here + new System.Numerics.Vector2(-6f, -1f), EnemyArchetype.Jelly);
+            c.Enemies.Spawn(here + new System.Numerics.Vector2(-9f, 1.5f), EnemyArchetype.Octopus);
+            c.Enemies.Spawn(here + new System.Numerics.Vector2(2f, 0f), EnemyArchetype.Octopus);
+            c.Enemies[c.Enemies.Count - 1].State = EnemyState.Attack;
+            c.Enemies[c.Enemies.Count - 1].Heading = System.MathF.PI / 2f;
             for (int k = 0; k < c.Enemies.Count; k++) c.Enemies[k].StunTimer = 0.4f; // stehen still fürs Bild
         }
         if (t == 18)

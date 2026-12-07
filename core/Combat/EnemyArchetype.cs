@@ -27,6 +27,10 @@ public enum EnemyArchetype : byte
     Lifeguard,
     /// <summary>Maulwurf: gräbt sich unverwundbar mit Erdspur heran und taucht unter dem Wagen auf (C-08, beide).</summary>
     Mole,
+    /// <summary>Quallen-Pfütze: legt sich flach in die Fahrspur, Überfahren macht die Lenkung glitschig (Fahrer weicht aus).</summary>
+    Jelly,
+    /// <summary>Klammer-Krake: saugt sich am Wagen fest und bremst; Drift oder Dachsprung schüttelt ab, der Haken reißt ab (beide).</summary>
+    Octopus,
 }
 
 /// <summary>Wie sich ein Typ bewegt. Eine schlichte Zustandsmaschine pro Verhalten statt eines Baums je Gegner.</summary>
@@ -44,6 +48,10 @@ public enum EnemyMovement : byte
     Charge,
     /// <summary>Gräbt sich unter der Erde heran, taucht auf, bleibt kurz oben und gräbt sich wieder ein (Maulwurf).</summary>
     Burrow,
+    /// <summary>Schiebt sich langsam vor das Fahrzeug in dessen Fahrspur (Quallen-Pfütze).</summary>
+    Lurk,
+    /// <summary>Läuft heran und hält sich am Fahrzeug fest, bis es abgeschüttelt wird (Klammer-Krake).</summary>
+    Cling,
 }
 
 /// <summary>Zustand eines Gegners mit Angriffsablauf (Möwe, Rettungsschwimmer). Zwei Bit im Netz-Snapshot.</summary>
@@ -74,6 +82,10 @@ public enum EnemyTraits : byte
     Cap = 8,
     /// <summary>Gräbt sich ein: unter der Erde unverwundbar und unberührbar (Maulwurf).</summary>
     Burrowing = 16,
+    /// <summary>Liegt flach am Boden (Quallen-Pfütze): Rammen geht drüber, Überfahren zerplatzt sie und macht den Wagen glitschig.</summary>
+    Flat = 32,
+    /// <summary>Hält sich am Fahrzeug fest (Klammer-Krake).</summary>
+    Clings = 64,
 }
 
 /// <summary>Was ein Typ nicht mitmacht.</summary>
@@ -138,6 +150,11 @@ public static class EnemyArchetypes
             EnemyImmunity.Shatter),
         new(EnemyArchetype.Mole, "ENEMY_MOLE", Hp: 35f, Radius: 0.5f, Speed: 6f, ContactDamage: 8f, Tough: false, EnemyMovement.Burrow,
             EnemyImmunity.Knockback, EnemyTraits.Burrowing),
+        // 07.12.2026: die letzten zwei Gegner aus der Liste in GDD 10.1.
+        new(EnemyArchetype.Jelly, "ENEMY_JELLY", Hp: 25f, Radius: 0.9f, Speed: 2.6f, ContactDamage: 3f, Tough: false, EnemyMovement.Lurk,
+            EnemyImmunity.Knockback, EnemyTraits.Flat),
+        new(EnemyArchetype.Octopus, "ENEMY_OCTOPUS", Hp: 45f, Radius: 0.6f, Speed: 7f, ContactDamage: 2f, Tough: false, EnemyMovement.Cling,
+            EnemyImmunity.None, EnemyTraits.Clings),
     };
 
     public static EnemyArchetypeDef Get(EnemyArchetype t) => All[(int)t];
