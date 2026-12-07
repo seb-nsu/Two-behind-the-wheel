@@ -54,6 +54,10 @@ public sealed class Racer
     public float Lateral { get; internal set; }
     internal int Hint { get; set; } = -1;
 
+    /// <summary>Index der Abkürzung, auf der der Wagen gerade fährt, sonst −1.</summary>
+    public int Shortcut { get; internal set; } = -1;
+    public bool OnShortcut => Shortcut >= 0;
+
     /// <summary>Aktuelle Runde ab 1; 0 vor der Startlinie.</summary>
     public int Lap { get; internal set; }
     internal bool PassedFirstThird { get; set; } = true;

@@ -17,6 +17,9 @@ public sealed class RaceBot
     private float _laneTimer;
     private float _itemDelay;
     private float _driftHold;
+    // Abkürzungen: je Abzweig einmal pro Anfahrt entscheiden, ob er genommen wird.
+    private bool[] _decided = System.Array.Empty<bool>();
+    private bool[] _take = System.Array.Empty<bool>();
 
     public RaceBot(uint seed, float skill = 1f)
     {
@@ -50,7 +53,7 @@ public sealed class RaceBot
         float look = 7f + speed * 0.45f;
         float targetS = r.S + look;
         float lateral = PreferredLateral(sim, r, targetS);
-        var target = track.ToWorld(targetS, lateral);
+        var target = ShortcutTarget(sim, r, look) ?? track.ToWorld(targetS, lateral);
 
         var toTarget = target - r.Position;
         float desired = RaceSimulation.ArcadeAngle(toTarget);
@@ -118,7 +121,7 @@ public sealed class RaceBot
             avoid += Dodge(track, r, t.Position, t.Radius + r.Radius + 0.8f, lat);
         foreach (var o in sim.Objects)
         {
-            if (!o.Active) continue;
+            if (!o.Active || o.Shortcut >= 0) continue;
             if (o.Kind == TrackFeatureKind.SandCastle && r.Spec.Perk != HomePerk.ScrapCrusher)
                 avoid += Dodge(track, r, o.Position, o.Radius + r.Radius + 0.8f, lat);
             else if (o.Kind == TrackFeatureKind.Crab && r.Spec.Perk != HomePerk.ScrapCrusher)
@@ -132,6 +135,67 @@ public sealed class RaceBot
             }
         }
         return Math.Clamp(lat + avoid, -half, half);
+    }
+
+    /// <summary>
+    /// Ziel auf oder vor einer Abkürzung. Bots nehmen sie, wenn sie für ihren Wagen schneller ist (fremder Boden zählt mit)
+    /// und meistens, aber nicht immer, damit Rennen verschieden ausgehen.
+    /// </summary>
+    private Vector2? ShortcutTarget(RaceSimulation sim, Racer r, float look)
+    {
+        var track = sim.Track;
+        int n = track.Shortcuts.Count;
+        if (n == 0) return null;
+        if (_decided.Length != n) { _decided = new bool[n]; _take = new bool[n]; }
+        if (r.OnShortcut)
+        {
+            var sc = track.Shortcuts[r.Shortcut];
+            float along = sc.Project(r.Position).Along;
+            float a = along + look;
+            if (a > sc.Length) return track.ToWorld(sc.ToS + (a - sc.Length), 0f);
+            // Kistenstapel auf der Abkürzung umfahren (der Müllwagen walzt sie platt).
+            float lat = 0f, half = sc.HalfWidth - r.Radius - 0.3f;
+            if (r.Spec.Perk != HomePerk.ScrapCrusher)
+                foreach (var o in sim.Objects)
+                {
+                    if (o.Shortcut != r.Shortcut || !o.Active) continue;
+                    float ahead = o.Along - along;
+                    float clear = o.Radius + r.Radius + 0.8f;
+                    if (ahead < -2f || ahead > 26f || MathF.Abs(o.Lateral - lat) >= clear) continue;
+                    float side = o.Lateral > 0f ? -1f : 1f;
+                    if (MathF.Abs(o.Lateral + side * clear) > half) side = -side;
+                    lat = o.Lateral + side * clear;
+                }
+            return sc.ToWorld(MathF.Min(a, sc.Length), Math.Clamp(lat, -half, half));
+        }
+        for (int k = 0; k < n; k++)
+        {
+            var sc = track.Shortcuts[k];
+            float d = track.Delta(r.S, sc.FromS);
+            if (d < -6f || d > look + 40f) { _decided[k] = false; continue; }
+            if (!_decided[k])
+            {
+                _decided[k] = true;
+                _take[k] = sc.Fits(r.Radius) && Saves(track, r, sc) && _rng.Range(0f, 1f) < 0.8f + 0.15f * (Skill - 0.8f);
+            }
+            if (!_take[k]) continue;
+            if (d > look) return track.ToWorld(r.S + look, sc.Side * (track.HalfWidth - r.Radius - 0.5f));
+            return sc.PointAt(MathF.Max(8f, look + 4f - MathF.Max(0f, d)));
+        }
+        return null;
+    }
+
+    /// <summary>Spart die Abkürzung für diesen Wagen Zeit? Vergleicht Weg geteilt durch Bodentempo auf beiden Linien.</summary>
+    public static bool Saves(RaceTrack track, Racer r, TrackShortcut sc)
+    {
+        float main = 0f;
+        for (float s = 0f; s < sc.MainSpan; s += 5f)
+        {
+            var surf = track.SurfaceAt(sc.FromS + s, 0f);
+            main += 5f / (r.Spec.IsHomeSurface(surf) ? 1f : RaceSimulation.SurfaceFactor(surf));
+        }
+        float cut = sc.Length / (r.Spec.IsHomeSurface(sc.Surface) ? 1f : RaceSimulation.SurfaceFactor(sc.Surface));
+        return cut < main * 0.995f;
     }
 
     private static float Dodge(RaceTrack track, Racer r, Vector2 pos, float clearance, float lat)

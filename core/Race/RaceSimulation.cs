@@ -176,7 +176,7 @@ public sealed partial class RaceSimulation
         var drive = c.Drive;
         if (r.Disabled) drive = new DriverControls(0f, 0f, r.StopTime > 0f ? 1f : 0f, false, false);
 
-        r.Surface = Track.SurfaceAt(r.S, r.Lateral);
+        r.Surface = r.OnShortcut ? Track.Shortcuts[r.Shortcut].Surface : Track.SurfaceAt(r.S, r.Lateral);
         bool home = r.OnHomeSurface;
         r.Model.Tuning = home ? r.HomeTuning : IsSand(r.Surface) ? r.SandTuning : r.NormalTuning;
         r.SpeedFactor = SpeedFactorFor(r, home);
@@ -229,10 +229,13 @@ public sealed partial class RaceSimulation
     }
 
     /// <summary>Sand (tief oder fest): Reifen rutschen, wer vom Gas geht, wird schneller langsam (siehe <see cref="Racer.SandTuning"/>).</summary>
-    public static bool IsSand(TrackSurface s) => s is TrackSurface.Sand or TrackSurface.PackedSand;
+    public static bool IsSand(TrackSurface s) => s is TrackSurface.Sand or TrackSurface.PackedSand or TrackSurface.Gravel;
 
     /// <summary>Tempo auf festem Strandsand (gilt für alle Wagen).</summary>
     public const float PackedSandFactor = 0.96f;
+
+    /// <summary>Tempo auf Kies- und Schotterwegen (Campingplatz, Kleingarten); rutschig wie fester Sand, für alle gleich.</summary>
+    public const float GravelFactor = 0.97f;
 
     /// <summary>Bodenfaktoren für fremde Wagen. Der Heimboden bremst nicht (GDD 12.2).</summary>
     public static float SurfaceFactor(TrackSurface s) => s switch
@@ -243,6 +246,7 @@ public sealed partial class RaceSimulation
         TrackSurface.Boards => 0.78f,
         TrackSurface.Lava => 0.55f,
         TrackSurface.PackedSand => PackedSandFactor,
+        TrackSurface.Gravel => GravelFactor,
         _ => 1f,
     };
 
@@ -262,7 +266,7 @@ public sealed partial class RaceSimulation
     {
         foreach (var o in _racers)
         {
-            if (o == r) continue;
+            if (o == r || o.Shortcut != r.Shortcut) continue;
             float ahead = Track.Delta(r.S, o.S);
             if (ahead < 3f || ahead > 14f || MathF.Abs(o.Lateral - r.Lateral) > 2.6f) continue;
             return o.Spec.Perk == HomePerk.Boulevard ? 0.9f : 1.06f;
@@ -280,13 +284,22 @@ public sealed partial class RaceSimulation
         return Math.Clamp(0.985f - diff / 1000f, 0.9f, 1.06f);
     }
 
-    /// <summary>Bande: Wer über den Rand will, wird zurückgeschoben und verliert etwas Tempo.</summary>
+    /// <summary>Bande: Wer über den Rand will, wird zurückgeschoben und verliert etwas Tempo. An Abzweigen geht es auf die Abkürzung.</summary>
     private void KeepOnTrack(Racer r)
+    {
+        float oldS = r.S;
+        if (r.OnShortcut) StayOnShortcut(r);
+        else StayOnMain(r);
+        CountLapLine(r, oldS);
+    }
+
+    private void StayOnMain(Racer r)
     {
         var proj = Track.Project(r.Position, r.Hint);
         float limit = Track.HalfWidth - r.Radius;
         if (MathF.Abs(proj.Lateral) > limit)
         {
+            if (TryEnterShortcut(r, proj)) return;
             var right = Track.RightAt(proj.S);
             float over = MathF.Abs(proj.Lateral) - limit;
             float sign = MathF.Sign(proj.Lateral);
@@ -299,8 +312,64 @@ public sealed partial class RaceSimulation
         }
         r.Hint = proj.Index;
         r.Lateral = proj.Lateral;
-        float oldS = r.S;
         r.S = proj.S;
+    }
+
+    /// <summary>Wagen drückt gegen die Bande genau an einem Abzweig, in den er passt: Er ist jetzt auf der Abkürzung.</summary>
+    private bool TryEnterShortcut(Racer r, RaceTrack.Projection proj)
+    {
+        for (int k = 0; k < Track.Shortcuts.Count; k++)
+        {
+            var sc = Track.Shortcuts[k];
+            if (!sc.Fits(r.Radius) || MathF.Sign(proj.Lateral) != sc.Side) continue;
+            float d = Track.Delta(sc.FromS, proj.S);
+            if (d < -4f || d > 30f) continue;
+            var sp = sc.Project(r.Position);
+            if (sp.Along > 30f || sp.Distance > sc.HalfWidth - r.Radius + 0.5f) continue;
+            r.Shortcut = k;
+            r.S = Track.Wrap(sc.MainS(sp.Along));
+            r.Lateral = sp.Lateral;
+            Raise(RaceEventKind.Shortcut, r.Index, pos: r.Position);
+            return true;
+        }
+        return false;
+    }
+
+    private void StayOnShortcut(Racer r)
+    {
+        var sc = Track.Shortcuts[r.Shortcut];
+        var sp = sc.Project(r.Position);
+        // Am Anfang oder Ende zurück auf die Strecke, sobald der Wagen wieder innerhalb ihrer Banden steht.
+        if (sp.Along < 8f || sp.Along > sc.Length - 14f)
+        {
+            var proj = Track.Project(r.Position, sp.Along < sc.Length / 2f ? sc.EntryHint : sc.ExitHint);
+            if (MathF.Abs(proj.Lateral) <= Track.HalfWidth - r.Radius)
+            {
+                r.Shortcut = -1;
+                r.Hint = proj.Index;
+                r.Lateral = proj.Lateral;
+                r.S = proj.S;
+                return;
+            }
+        }
+        float limit = sc.HalfWidth - r.Radius;
+        if (MathF.Abs(sp.Lateral) > limit)
+        {
+            var right = sc.RightAt(sp.Along);
+            float sign = MathF.Sign(sp.Lateral);
+            r.Position -= right * ((MathF.Abs(sp.Lateral) - limit) * sign);
+            var v = r.Model.Velocity;
+            float outward = Vector2.Dot(v, right) * sign;
+            if (outward > 0f) v -= right * (outward * sign * 1.3f);
+            r.Model.Velocity = v * 0.985f;
+            sp = sp with { Lateral = sign * limit };
+        }
+        r.Lateral = sp.Lateral;
+        r.S = Track.Wrap(sc.MainS(sp.Along));
+    }
+
+    private void CountLapLine(Racer r, float oldS)
+    {
         // Rundenwechsel über die Linie (vorwärts oder rückwärts).
         float L = Track.Length;
         if (oldS > L * 0.8f && r.S < L * 0.2f)
@@ -522,6 +591,7 @@ public sealed partial class RaceSimulation
         var r = _racers[racer];
         r.Position = Track.ToWorld(s, lateral);
         r.Model.Heading = ArcadeAngle(Track.DirectionAt(s));
+        r.Shortcut = -1;
         if (countCrossing) return;
         var proj = Track.Project(r.Position);
         r.S = proj.S;

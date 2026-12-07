@@ -18,7 +18,7 @@ public static class RaceBatch
         public RaceVehicleId[] Cars = Array.Empty<RaceVehicleId>();
         public float[] FinishTime = Array.Empty<float>();
         public int[] Place = Array.Empty<int>();
-        public int[] Turbos = Array.Empty<int>(), Ready = Array.Empty<int>(), PerkUse = Array.Empty<int>(), Hits = Array.Empty<int>(), Used = Array.Empty<int>(), Got = Array.Empty<int>(), Stalls = Array.Empty<int>(), Specials = Array.Empty<int>(), Overtakes = Array.Empty<int>();
+        public int[] Turbos = Array.Empty<int>(), Ready = Array.Empty<int>(), PerkUse = Array.Empty<int>(), Hits = Array.Empty<int>(), Used = Array.Empty<int>(), Got = Array.Empty<int>(), Stalls = Array.Empty<int>(), Specials = Array.Empty<int>(), Overtakes = Array.Empty<int>(), Shortcuts = Array.Empty<int>();
         public Dictionary<RaceItem, int> ItemUsed = new(), ItemGot = new();
         public Dictionary<RaceHit, int> HitKinds = new();
         public float MaxStuck;
@@ -129,12 +129,12 @@ public static class RaceBatch
         sb.AppendLine($"Rennen fertig: {rs.Count(r => r.Finished)}/{n}; Rennzeit Sieger Ø {rs.Average(r => r.FinishTime.Min()).ToString("0.0", inv)} s (min {rs.Min(r => r.FinishTime.Min()).ToString("0.0", inv)}, max {rs.Max(r => r.FinishTime.Min()).ToString("0.0", inv)}); Rennende Ø {rs.Average(r => r.RaceTime).ToString("0.0", inv)} s");
         sb.AppendLine($"Abstand 1.→2. Ø {rs.Average(r => r.Gap1To2).ToString("0.0", inv)} s; 1.→Letzter Ø {rs.Average(r => r.GapFirstToLast).ToString("0.0", inv)} s; Führungswechsel Ø {rs.Average(r => r.FirstPlaceChanges).ToString("0.0", inv)}; längster Stillstand eines Wagens {rs.Max(r => r.MaxStuck).ToString("0.0", inv)} s");
         sb.AppendLine();
-        sb.AppendLine("| Wagen | Siege | Ø Platz | Ø Zeit s | Treffer kassiert | Karten benutzt | Sonderwaffe | Drift-Turbos | Waffe bereit | Perk genutzt | Startschäden |");
-        sb.AppendLine("|---|---|---|---|---|---|---|---|---|---|---|");
+        sb.AppendLine("| Wagen | Siege | Ø Platz | Ø Zeit s | Treffer kassiert | Karten benutzt | Sonderwaffe | Drift-Turbos | Waffe bereit | Perk genutzt | Startschäden | Abkürzungen |");
+        sb.AppendLine("|---|---|---|---|---|---|---|---|---|---|---|---|");
         foreach (var id in all)
         {
             var rows = rs.SelectMany(r => Enumerable.Range(0, 6).Where(s => r.Cars[s] == id).Select(s => (r, s))).ToList();
-            sb.AppendLine($"| {id} | {rows.Count(x => x.r.Place[x.s] == 1)} ({100f * rows.Count(x => x.r.Place[x.s] == 1) / n:0}%) | {rows.Average(x => x.r.Place[x.s]).ToString("0.00", inv)} | {rows.Average(x => x.r.FinishTime[x.s]).ToString("0.0", inv)} | {rows.Average(x => x.r.Hits[x.s]).ToString("0.0", inv)} | {rows.Average(x => x.r.Used[x.s]).ToString("0.0", inv)} | {rows.Average(x => x.r.Specials[x.s]).ToString("0.0", inv)} | {rows.Average(x => x.r.Turbos[x.s]).ToString("0.0", inv)} | {rows.Average(x => x.r.Ready[x.s]).ToString("0.0", inv)} | {rows.Average(x => x.r.PerkUse[x.s]).ToString("0.0", inv)} | {rows.Average(x => x.r.Stalls[x.s]).ToString("0.00", inv)} |");
+            sb.AppendLine($"| {id} | {rows.Count(x => x.r.Place[x.s] == 1)} ({100f * rows.Count(x => x.r.Place[x.s] == 1) / n:0}%) | {rows.Average(x => x.r.Place[x.s]).ToString("0.00", inv)} | {rows.Average(x => x.r.FinishTime[x.s]).ToString("0.0", inv)} | {rows.Average(x => x.r.Hits[x.s]).ToString("0.0", inv)} | {rows.Average(x => x.r.Used[x.s]).ToString("0.0", inv)} | {rows.Average(x => x.r.Specials[x.s]).ToString("0.0", inv)} | {rows.Average(x => x.r.Turbos[x.s]).ToString("0.0", inv)} | {rows.Average(x => x.r.Ready[x.s]).ToString("0.0", inv)} | {rows.Average(x => x.r.PerkUse[x.s]).ToString("0.0", inv)} | {rows.Average(x => x.r.Stalls[x.s]).ToString("0.00", inv)} | {rows.Average(x => x.r.Shortcuts[x.s]).ToString("0.0", inv)} |");
         }
         sb.AppendLine();
         sb.AppendLine("Ø Endplatz je Startplatz (Slot 0 = vorn): " + string.Join(" / ", Enumerable.Range(0, 6).Select(s => rs.Average(r => r.Place[s]).ToString("0.00", inv))));
@@ -151,7 +151,7 @@ public static class RaceBatch
         var r = new Result
         {
             Cars = cars,
-            FinishTime = new float[n], Place = new int[n], Turbos = new int[n], Ready = new int[n], PerkUse = new int[n], Hits = new int[n], Used = new int[n], Got = new int[n], Stalls = new int[n], Specials = new int[n], Overtakes = new int[n],
+            FinishTime = new float[n], Place = new int[n], Turbos = new int[n], Ready = new int[n], PerkUse = new int[n], Hits = new int[n], Used = new int[n], Got = new int[n], Stalls = new int[n], Specials = new int[n], Overtakes = new int[n], Shortcuts = new int[n],
             TopSpeedKmh = new float[n],
         };
         sim.Event += e =>
@@ -167,6 +167,7 @@ public static class RaceBatch
                 case RaceEventKind.SpecialReady: r.Ready[e.Racer]++; break;
                 case RaceEventKind.PerkUsed: r.PerkUse[e.Racer]++; break;
                 case RaceEventKind.Overtake: r.Overtakes[e.Racer]++; break;
+                case RaceEventKind.Shortcut: r.Shortcuts[e.Racer]++; break;
             }
         };
         var c = new RaceControls[n];

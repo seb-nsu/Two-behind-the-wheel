@@ -192,6 +192,7 @@ public partial class RaceMiniMap : Control
 {
     private RaceSimulation? _sim;
     private Vector2[] _line = System.Array.Empty<Vector2>();
+    private readonly List<Vector2[]> _cuts = new();
     private Rect2 _bounds;
 
     public void Init(RaceSimulation sim)
@@ -211,6 +212,13 @@ public partial class RaceMiniMap : Control
         _bounds = new Rect2(minX, minY, maxX - minX, maxY - minY);
         _line = pts.ToArray();
         for (int i = 0; i < _line.Length; i++) _line[i] = Map(_line[i]);
+        _cuts.Clear();
+        foreach (var sc in sim.Track.Shortcuts)
+        {
+            var cut = new Vector2[sc.SampleCount];
+            for (int i = 0; i < cut.Length; i++) cut[i] = Map(new Vector2(sc.Sample(i).X, sc.Sample(i).Y));
+            _cuts.Add(cut);
+        }
     }
 
     private Vector2 Map(Vector2 world)
@@ -224,6 +232,7 @@ public partial class RaceMiniMap : Control
         if (_sim == null) return;
         DrawRect(new Rect2(Vector2.Zero, Size), new Color(0, 0, 0, 0.35f));
         DrawPolyline(_line, new Color(1f, 1f, 1f, 0.8f), 3f);
+        foreach (var cut in _cuts) DrawPolyline(cut, new Color(1f, 0.6f, 0.2f, 0.8f), 2f);
         foreach (var r in _sim.Racers)
         {
             var p = Map(new Vector2(r.Position.X, r.Position.Y));

@@ -3,19 +3,36 @@ using System.Numerics;
 namespace ZweiAmSteuer.Core.Race;
 
 /// <summary>
-/// Strecken des Rennmodus (GDD 12.2). Gebaut ist die Strandpromenade; die übrigen Biome folgen mit eigenem Layout.
+/// Strecken des Rennmodus (GDD 12.2): je eine pro Biom und die Standesamt-Allee. Jede ist Heimstrecke eines Wagens
+/// und hat dessen Heimboden reichlich, dazu Abkürzungen (siehe <see cref="TrackShortcut"/>).
 /// </summary>
-public static class RaceTracks
+public static partial class RaceTracks
 {
-    /// <summary>Strecken, die heute fahrbar sind.</summary>
-    public static readonly RaceTrackId[] Playable = { RaceTrackId.Promenade };
+    /// <summary>Strecken, die heute fahrbar sind, in der Reihenfolge der Streckenwahl.</summary>
+    public static readonly RaceTrackId[] Playable =
+    {
+        RaceTrackId.Promenade, RaceTrackId.Camping, RaceTrackId.Allotment, RaceTrackId.Harbour, RaceTrackId.ThemePark, RaceTrackId.WeddingAvenue,
+    };
 
     public static bool IsPlayable(RaceTrackId id) => System.Array.IndexOf(Playable, id) >= 0;
 
     public static RaceTrack Create(RaceTrackId id) => id switch
     {
+        RaceTrackId.Camping => Camping(),
+        RaceTrackId.Allotment => Allotment(),
+        RaceTrackId.Harbour => Harbour(),
+        RaceTrackId.ThemePark => ThemePark(),
+        RaceTrackId.WeddingAvenue => WeddingAvenue(),
         _ => Promenade(),
     };
+
+    /// <summary>Nächste fahrbare Strecke in der Streckenwahl.</summary>
+    public static RaceTrackId Next(RaceTrackId id, int dir)
+    {
+        int i = System.Array.IndexOf(Playable, id);
+        int n = Playable.Length;
+        return Playable[((i < 0 ? 0 : i) + dir % n + n) % n];
+    }
 
     public static string NameKey(RaceTrackId id) => "RACE_TRACK_" + id.ToString().ToUpperInvariant();
 

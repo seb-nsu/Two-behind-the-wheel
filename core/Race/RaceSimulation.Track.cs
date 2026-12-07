@@ -18,6 +18,9 @@ public sealed class TrackObject
     internal float Phase { get; init; }
     /// <summary>Länge der Sonnencreme-Spur in Fahrtrichtung.</summary>
     internal float Length { get; init; }
+    /// <summary>Steht auf dieser Abkürzung (−1 = Hauptstrecke); <see cref="Along"/> ist dann der Weg darauf.</summary>
+    public int Shortcut { get; internal init; } = -1;
+    internal float Along { get; init; }
 }
 
 public sealed partial class RaceSimulation
@@ -66,6 +69,19 @@ public sealed partial class RaceSimulation
                         Radius = f.Size > 0f ? f.Size : 1.6f,
                     });
                     break;
+            }
+        }
+        for (int k = 0; k < Track.Shortcuts.Count; k++)
+        {
+            var sc = Track.Shortcuts[k];
+            foreach (var (at, lat, size) in sc.Blocks)
+            {
+                float along = at * sc.Length;
+                _objects.Add(new TrackObject
+                {
+                    Kind = TrackFeatureKind.SandCastle, S = sc.MainS(along), Lateral = lat, Position = sc.ToWorld(along, lat),
+                    Radius = size, Shortcut = k, Along = along,
+                });
             }
         }
     }

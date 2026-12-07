@@ -34,6 +34,7 @@ public sealed class RaceTrack
     private readonly float[] _dist;
     private readonly List<SurfaceZone> _zones = new();
     private readonly List<TrackFeature> _features = new();
+    private readonly List<TrackShortcut> _shortcuts = new();
 
     public RaceTrack(RaceTrackId id, IReadOnlyList<Vector2> controlPoints, float halfWidth, float sampleSpacing = 2f)
     {
@@ -62,6 +63,27 @@ public sealed class RaceTrack
     public int SampleCount => _points.Length;
     public IReadOnlyList<SurfaceZone> Zones => _zones;
     public IReadOnlyList<TrackFeature> Features => _features;
+    public IReadOnlyList<TrackShortcut> Shortcuts => _shortcuts;
+
+    /// <summary>
+    /// Seite des Innenfelds (+1 rechts, −1 links). Bei einer geschlossenen Strecke ohne Kreuzung liegt das Innenfeld
+    /// überall auf derselben Seite der Fahrtrichtung, auch in Gegenkurven.
+    /// </summary>
+    public int InnerSide
+    {
+        get
+        {
+            float area = 0f;
+            for (int i = 0; i < _points.Length; i++)
+            {
+                var a = _points[i];
+                var b = _points[(i + 1) % _points.Length];
+                area += a.X * b.Y - b.X * a.Y;
+            }
+            // Rechts von (dx, dz) ist (-dz, dx); bei positiver Fläche (gegen den Uhrzeigersinn in X/Z) liegt das Innere rechts.
+            return area > 0f ? 1 : -1;
+        }
+    }
 
     /// <summary>Grundboden außerhalb aller Zonen.</summary>
     public TrackSurface BaseSurface { get; init; } = TrackSurface.Asphalt;
@@ -70,6 +92,30 @@ public sealed class RaceTrack
 
     public RaceTrack AddZone(SurfaceZone z) { _zones.Add(z); return this; }
     public RaceTrack AddFeature(TrackFeature f) { _features.Add(f); return this; }
+
+    /// <summary>
+    /// Abkürzung durchs Innenfeld von <paramref name="from"/> bis <paramref name="to"/> (Anteil der Runde). Der Weg wird so
+    /// gebogen, dass er <paramref name="ratio"/> mal so lang ist wie das Stück Strecke, das er ersetzt (soweit die Sehne das
+    /// zulässt): So lässt sich einstellen, für welchen Boden sich die Abkürzung lohnt. <paramref name="maxRadius"/> begrenzt,
+    /// welche Wagen hindurchpassen (Gasse).
+    /// </summary>
+    public TrackShortcut AddShortcut(string key, float from, float to, float halfWidth, TrackSurface surface, float ratio, float maxRadius = float.MaxValue)
+    {
+        float lo = 0f, hi = 0.95f;
+        TrackShortcut Make(float bend) => new(this, from, to, InnerSide, Array.Empty<Vector2>(), bend, halfWidth, surface, maxRadius, key);
+        var sc = Make(0f);
+        if (sc.Length < sc.MainSpan * ratio)
+        {
+            for (int i = 0; i < 18; i++)
+            {
+                float mid = (lo + hi) / 2f;
+                if (Make(mid).Length < sc.MainSpan * ratio) lo = mid; else hi = mid;
+            }
+            sc = Make(hi);
+        }
+        _shortcuts.Add(sc);
+        return sc;
+    }
 
     /// <summary>Punkt auf der Mittellinie bei <paramref name="s"/> Metern (läuft im Kreis).</summary>
     public Vector2 PointAt(float s)

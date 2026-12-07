@@ -37,6 +37,7 @@ public partial class RaceMain : Node3D
     private RaceHud _hud = null!;
     private Sfx _sfx = null!;
     private Camera3D _camera = null!;
+    private ProceduralSkyMaterial _sky = null!;
     private Node3D? _world;
     private RaceSimulation? _sim;
     private RaceTrackView? _trackView;
@@ -53,10 +54,12 @@ public partial class RaceMain : Node3D
     private int _testHits;
     private int _testItems;
     private int _testSpecials;
+    private int _testShortcuts;
     // Bilder (--renn-bilder=ordner): Wagenwahl und Szenen aus dem Rennen speichern (braucht ein Fenster).
     private string? _shotDir;
     private int _shotFrame;
     private int _shotIndex;
+    private int _overviewFrames;
     private static readonly float[] ShotTimes = { 0.5f, 9f, 24f, 41f, 63f };
 
     public static RaceVehicleId SelectedVehicle => s_vehicle;
@@ -74,11 +77,15 @@ public partial class RaceMain : Node3D
             if (args.FirstOrDefault(a => a.StartsWith("--wagen=")) is { } w && int.TryParse(w["--wagen=".Length..], out int id) && id is >= 0 and < 6)
                 s_vehicle = (RaceVehicleId)id;
         }
+        // --strecke=NAME (z. B. Harbour, WeddingAvenue) für Spieltest und Bilder.
+        if (args.FirstOrDefault(a => a.StartsWith("--strecke=")) is { } tr && System.Enum.TryParse<RaceTrackId>(tr["--strecke=".Length..], true, out var tid) && RaceTracks.IsPlayable(tid))
+            s_track = tid;
 
+        _sky = new ProceduralSkyMaterial { SkyTopColor = new Color(0.35f, 0.65f, 0.95f), SkyHorizonColor = new Color(0.75f, 0.88f, 0.98f), GroundHorizonColor = new Color(0.75f, 0.88f, 0.98f) };
         var env = new Godot.Environment
         {
             BackgroundMode = Godot.Environment.BGMode.Sky,
-            Sky = new Sky { SkyMaterial = new ProceduralSkyMaterial { SkyTopColor = new Color(0.35f, 0.65f, 0.95f), SkyHorizonColor = new Color(0.75f, 0.88f, 0.98f), GroundHorizonColor = new Color(0.75f, 0.88f, 0.98f) } },
+            Sky = new Sky { SkyMaterial = _sky },
             AmbientLightSource = Godot.Environment.AmbientSource.Color,
             AmbientLightColor = new Color(0.7f, 0.75f, 0.85f),
             AmbientLightEnergy = 0.6f,
@@ -109,6 +116,7 @@ public partial class RaceMain : Node3D
             _test = false;
             _stepsPerFrame = 2;
         }
+        UpdateTrackMood();
         if (_test) StartRace();
         else ShowSelect();
     }
@@ -155,7 +163,8 @@ public partial class RaceMain : Node3D
     {
         var sb = new System.Text.StringBuilder();
         sb.Append(Loc.T("RACE_SELECT_TITLE")).Append("\n");
-        sb.Append(Loc.F("RACE_SELECT_TRACK", Loc.T(RaceTracks.NameKey(s_track)))).Append("\n\n");
+        sb.Append(Loc.F("RACE_SELECT_TRACK", Loc.T(RaceTracks.NameKey(s_track)))).Append('\n');
+        sb.Append(Loc.T(RaceTracks.NameKey(s_track) + "_TEXT")).Append("\n\n");
         foreach (var v in RaceVehicles.All)
         {
             bool sel = v.Id == s_vehicle;
@@ -180,6 +189,8 @@ public partial class RaceMain : Node3D
         _screen = Screen.Race;
         _resultShown = false;
         _paused = false;
+        _testShortcuts = 0;
+        UpdateTrackMood();
         var ids = new List<RaceVehicleId> { s_vehicle };
         ids.AddRange(RaceVehicles.All.Select(v => v.Id).Where(id => id != s_vehicle));
         uint seed = (uint)(Time.GetTicksUsec() & 0xFFFFFF) | 1u;
@@ -262,8 +273,10 @@ public partial class RaceMain : Node3D
         switch (_screen)
         {
             case Screen.Select:
-                if (e.IsActionPressed("ui_left") || e.IsActionPressed("ui_up")) { Cycle(-1); Handled(); }
-                else if (e.IsActionPressed("ui_right") || e.IsActionPressed("ui_down")) { Cycle(1); Handled(); }
+                if (e.IsActionPressed("ui_left")) { Cycle(-1); Handled(); }
+                else if (e.IsActionPressed("ui_right")) { Cycle(1); Handled(); }
+                else if (e.IsActionPressed("ui_up")) { CycleTrack(-1); Handled(); }
+                else if (e.IsActionPressed("ui_down")) { CycleTrack(1); Handled(); }
                 else if (e.IsActionPressed("ui_accept")) { Handled(); StartRace(); }
                 else if (e.IsActionPressed("ui_cancel")) { Handled(); BackToMenu(); }
                 break;
@@ -294,6 +307,24 @@ public partial class RaceMain : Node3D
         s_vehicle = (RaceVehicleId)(((int)s_vehicle + dir + n) % n);
         _sfx.Play(SfxId.CardLock);
         _hud.ShowScreen(SelectText());
+    }
+
+    private void CycleTrack(int dir)
+    {
+        s_track = RaceTracks.Next(s_track, dir);
+        _sfx.Play(SfxId.CardLock);
+        _hud.ShowScreen(SelectText());
+        UpdateTrackMood();
+    }
+
+    /// <summary>Himmel und Musik zur gewählten Strecke.</summary>
+    private void UpdateTrackMood()
+    {
+        var theme = RaceTheme.For(s_track);
+        _sky.SkyTopColor = theme.SkyTop;
+        _sky.SkyHorizonColor = theme.SkyHorizon;
+        _sky.GroundHorizonColor = theme.SkyHorizon;
+        if (Game.Current?.Music is { } music) music.Biome = MusicCatalog.ForBiome(theme.MusicBiome);
     }
 
     // ---------- Rennen ----------
@@ -328,6 +359,7 @@ public partial class RaceMain : Node3D
     private void SyncViews(float delta, bool snap)
     {
         if (_sim == null || _trackView == null) return;
+        if (_overviewFrames > 0) { _trackView.Sync(_sim.Time); return; }
         float t = _sim.Time;
         for (int i = 0; i < _cars.Count; i++) _cars[i].Sync(_sim.Racers[i], t);
         _trackView.Sync(t);
@@ -457,6 +489,10 @@ public partial class RaceMain : Node3D
             case RaceEventKind.BoostPad when me: _sfx.Play(SfxId.Swap); break;
             case RaceEventKind.CastleBroken when me: _sfx.Play(SfxId.Pop); _shake = Mathf.Max(_shake, 0.4f); break;
             case RaceEventKind.DriftTurbo when me: _hud.Flash(Loc.T("DRIFT_TURBO"), 0.8); break;
+            case RaceEventKind.Shortcut:
+                _testShortcuts++;
+                if (me) { _hud.Flash(Loc.T("RACE_SHORTCUT_" + sim.Track.Shortcuts[sim.Racers[0].Shortcut].Key), 1.2); _sfx.Play(SfxId.Swap); }
+                break;
         }
     }
 
@@ -472,8 +508,9 @@ public partial class RaceMain : Node3D
         if (!sim.Racers.All(r => r.Finished)) errors.Add("nicht alle im Ziel");
         if (_testItems == 0) errors.Add("keine Sonderkarte benutzt");
         if (_testHits == 0) errors.Add("keine Treffer");
+        if (sim.Track.Shortcuts.Count > 0 && _testShortcuts == 0) errors.Add("niemand hat eine Abkürzung genommen");
         string summary = $"Wagen {Loc.T(sim.Racers[0].Spec.NameKey)}, Platz {sim.Racers[0].Place}, Zeit {RaceHud.FormatTime(sim.Racers[0].FinishTime)}, " +
-                         $"Karten {_testItems}, Treffer {_testHits}, Sonderwaffen {_testSpecials}";
+                         $"Karten {_testItems}, Treffer {_testHits}, Sonderwaffen {_testSpecials}, Abkürzungen {_testShortcuts}, Strecke {sim.Track.Id}";
         if (errors.Count == 0) GD.Print("RENN-TEST OK: " + summary);
         else GD.PrintErr("RENN-TEST FEHLER: " + string.Join("; ", errors) + " (" + summary + ")");
         GetTree().Quit(errors.Count == 0 ? 0 : 1);
@@ -495,7 +532,29 @@ public partial class RaceMain : Node3D
         // Bilder vom Autopiloten: Rennen fährt der Bot, damit es reproduzierbar bleibt.
         if (_shotIndex - 1 < ShotTimes.Length && _sim.Time >= ShotTimes[_shotIndex - 1] && _screen == Screen.Race)
             Save($"rennen_{_sim.Time:00}s");
-        if (_shotIndex - 1 >= ShotTimes.Length) { Save("ergebnis_oder_ende"); GetTree().Quit(); _shotDir = null; }
+        if (_shotIndex - 1 < ShotTimes.Length) return;
+        // Zum Schluss die ganze Strecke von schräg oben.
+        if (_overviewFrames == 0)
+        {
+            var t = _sim.Track;
+            float minX = float.MaxValue, maxX = float.MinValue, minZ = float.MaxValue, maxZ = float.MinValue;
+            for (int i = 0; i < t.SampleCount; i++)
+            {
+                var p = t.Sample(i);
+                minX = Mathf.Min(minX, p.X); maxX = Mathf.Max(maxX, p.X); minZ = Mathf.Min(minZ, p.Y); maxZ = Mathf.Max(maxZ, p.Y);
+            }
+            var c = new Vector3((minX + maxX) / 2f, 0f, (minZ + maxZ) / 2f);
+            float size = Mathf.Max(maxX - minX, maxZ - minZ);
+            _camera.Fov = 60f;
+            _camera.Position = c + new Vector3(0f, size * 0.6f, size * 0.55f);
+            _camera.LookAt(c, Vector3.Up);
+            _paused = true;
+            _hud.Visible = false;
+        }
+        if (++_overviewFrames < 20) return;
+        Save("uebersicht");
+        GetTree().Quit();
+        _shotDir = null;
     }
 
     /// <summary>Alle Textschlüssel des Rennmodus (für den Test und <c>TextTests</c>).</summary>
@@ -513,6 +572,11 @@ public partial class RaceMain : Node3D
         foreach (var it in System.Enum.GetValues<RaceItem>())
             if (it != RaceItem.None) yield return ItemRoulette.NameKey(it);
         foreach (var t in System.Enum.GetValues<RaceTrackId>()) yield return RaceTracks.NameKey(t);
+        foreach (var t in RaceTracks.Playable)
+        {
+            yield return RaceTracks.NameKey(t) + "_TEXT";
+            foreach (var sc in RaceTracks.Create(t).Shortcuts) yield return "RACE_SHORTCUT_" + sc.Key;
+        }
         foreach (var h in System.Enum.GetValues<RaceHit>()) yield return "RACE_HIT_" + h.ToString().ToUpperInvariant();
         foreach (var k in new[]
                  {

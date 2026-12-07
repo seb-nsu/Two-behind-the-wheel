@@ -557,6 +557,21 @@ Ein Kart-Rennen im Stil der Fun-Racer, aber mit eigenen Ideen aus dem Setting st
 
 **Strecken:** fünf aus den Biomen der Kampagne und dazu die **Standesamt-Allee** (entschieden 07.12.2026), eine eigene kleine Rennstrecke ohne Kampagnen-Biom: lange Prachtallee mit Asphalt (Heimvorteil Limousine), Hochzeitsgesellschaft am Rand, Reis- und Konfetti-Wolken als Hindernisse. Damit hat jeder der sechs Wagen eine Heimstrecke.
 
+**Alle sechs Strecken gebaut (07.12.2026, Sebastian: „Rennen ausbauen“).** In der Wagenwahl wählt Hoch/Runter die Strecke. Jede ist rund 1 bis 1,2 km lang, Heimstrecke eines Wagens und hat eigene Böden, Hindernisse und Querläufer (gleiches Verhalten, Aussehen je Biom):
+
+| Strecke | Heimwagen | Grundboden und Zonen | Hindernisse / Querläufer | Abkürzung |
+|---|---|---|---|---|
+| Großer Preis der Promenade | Eiswagen | fester Strandsand, Tiefsand-Bogen, Furt, Liegewiese, Bohlensteg | Sandburgen / Krabben | keine |
+| Standesamt-Allee | Limousine | Asphalt, lange Prachtallee, Kopfsteinpflaster am Marktplatz, Rasen am Stadtpark, Brunnen-Pfütze | Geschenkestapel / Tauben | Stadtpark (Kiesweg mit Blumenkübeln, für alle) |
+| Campingplatz-Rallye | Pizza-Roller | Schotter, Zeltwiese, Holzstege, Badestrand, Furt | Holzstapel / Entenfamilie | Wohnwagen-Gasse (Bohlen, nur Roller und Mäher) und quer durch den Badesee (Wasser) |
+| Kleingarten-Pokal | Rasenmäher | Kieswege mit vielen engen Ecken, Rasenstücke, Gehwegplatten, Gartenteich | Kürbisse / Maulwürfe | quer durch den Gartenteich (Wasser) |
+| Hafenrunde | Müllwagen | Kaipflaster, Pier-Bohlen, Slipanlage | viele Fischkisten / Gabelstapler | Lagerhalle mit Kistenstapeln (für alle) |
+| Vulkan-Freizeitpark-Ring | Feuerwehr | Asphalt, Gischt der Wildwasserbahn, Geisterbahn-Holz, Lavafeld, Wasserspielplatz | Popcornberge / Maskottchen | Lavahöhle (Lava) |
+
+**Abkürzungen** zweigen an einer offenen Stelle der Bande ins Innenfeld ab und münden später wieder ein. Sie haben einen eigenen Boden: Durch Wasser und Lava lohnt es sich nur für die Feuerwehr, die Gasse nur für den Roller (der Mäher passt hinein, ist auf Bohlen aber zu langsam), Stadtpark, Gartenteich und Lagerhalle lohnen sich für alle. Computer-Fahrer rechnen nach, ob die Abkürzung für ihren Wagen schneller ist, und nehmen sie dann meistens. Gassen auf fremden Strecken waren im Test zu stark (der Roller gewann damit über die Hälfte der Rennen) und gibt es deshalb nur auf seiner Heimstrecke.
+
+**Bot-Rennen je Strecke (07.12.2026, 60 Rennen, Siegquote):** Auf jeder Strecke gewinnt der Heimwagen am häufigsten: Promenade Eiswagen 35 %, Standesamt-Allee Limousine 38 %, Campingplatz Roller 35 %, Kleingarten Mäher 32 %, Hafen Müllwagen 37 %, Freizeitpark Feuerwehr 38 %. Ein Rennen dauert 1:50 bis 2:15. Schwach bleiben Eiswagen und Feuerwehr außerhalb ihrer Heimstrecke (im Hafen gewinnt die Feuerwehr nie); das ist gewollt, sollte aber mit Menschen geprüft werden. Aufruf: `tools/Simulation`, `dotnet run -c Release -- --modus=rennen --strecke=Harbour --runs=60` (Spalte „Abkürzungen“ zeigt, wie oft jeder Wagen abkürzt). Die Kulisse ist Greybox; Modelle aus den Biom-Threads (`camping_*`, `garten_*`, `hafen_*`) werden genutzt, sobald sie im Projekt liegen.
+
 **Die Wagen und ihr Heimvorteil.** Jeder Wagen hat einen Heimboden, auf dem er nicht gebremst wird und eine Stärke ausspielt; auf seiner Heimstrecke liegt davon am meisten. So lohnt es sich, je Strecke den Wagen zu wechseln.
 
 | Wagen | Fahrgefühl | Heimvorteil | Heimstrecke (Vorschlag) | Sonderwaffe im Rennen |
@@ -590,7 +605,7 @@ Fremde Böden bremsen: Sand auf 82 %, Rasen 80 %, Bohlen 78 %, Wasser 70 %, Lava
 
 **Ziel (Sebastian 07.12.2026):** Wie im Hauptmodus gibt es das Rennen allein und im Koop mit zwei Leuten je Wagen. Zu zweit kommen wieder Waffen und Schüsse dazu, außerdem Abkürzungen und insgesamt mehr Aktion. Der Ausbau startet erst, wenn Koop und Einzelspieler im Hauptmodus weiter fortgeschritten sind; bis dahin bleibt das Rennen beim heutigen Stand.
 
-**Nächste Schritte (Vorschlag):** Strecken 2 bis 5 aus den übrigen Biomen (Campingplatz zuerst, die Greybox steht schon), Modelle der fünf Wagen, eigene Töne für die Sonderkarten, Grand Prix über alle Strecken mit Punkten, Rennen 1:1 und 2:2 mit zwei Wagen (passt zum Duell aus 12.1, braucht wie dort den Netz-Snapshot für mehrere Wagen), Online-Rennen.
+**Nächste Schritte (Vorschlag):** Modelle der fünf Wagen, eigene Töne für die Sonderkarten, Grand Prix über alle Strecken mit Punkten, Rennen 1:1 und 2:2 mit zwei Wagen (passt zum Duell aus 12.1, braucht wie dort den Netz-Snapshot für mehrere Wagen), Online-Rennen.
 
 ---
 
@@ -767,7 +782,7 @@ Die Schwellen sind eigene Zielwerte, keine Branchenstandards.
 | Next Fest (05.12.2026) | keine Teilnahme am Steam Next Fest; alle Fest-Fristen (Anmeldeschluss, Presse-Vorschau, Demo-Prüfung) sind aus dem Plan gestrichen | 14, 16.2, [UMSETZUNGSPLAN.md](UMSETZUNGSPLAN.md) |
 | Early-Access-Termin (05.12.2026) | kein festes Datum; Sebastian startet den Early Access, wenn er das Spiel für fertig, ausgereift und gut hält. Messlatte ist die EA-Reife-Liste (Plan, M5) | 14, 16.2 |
 | Signatur „Lieferdienst mit Ketten“ (06.12.2026) | Trinkgeld-Kette, die wie Eis schmilzt, drei Tagesaufträge der Chefin pro Runde, Rang S bis D und Bestenliste getrennt nach Solo und Duo. Der Wagen als Unikat (Trophäen, sichtbare Schäden) ist die zweite Schicht, gebaut 07.12.2026 | 11.2.1, [SPIELGEFUEHL-2026-12.md](review/SPIELGEFUEHL-2026-12.md) |
-| Rennmodus (07.12.2026) | Zusätzlicher Spielmodus „Großer Preis“: Kart-Rennen mit den sechs Wagen auf Strecken aus den Biomen, Heimvorteil des Originalwagens, Sonderwaffen bleiben, eigene Sonderkarten und Hindernisse aus dem Setting. Erste Strecke (Promenade) gebaut. Heimstrecke der Limousine ist die eigene Strecke „Standesamt-Allee“ (07.12.2026). Ziel: allein und zu zweit je Wagen, zu zweit mit Waffen, Schüssen, Abkürzungen und mehr Aktion; Ausbau erst, wenn Koop und Einzelspieler im Hauptmodus weiter sind (07.12.2026) | 12.2 |
+| Rennmodus (07.12.2026) | Zusätzlicher Spielmodus „Großer Preis“: Kart-Rennen mit den sechs Wagen auf Strecken aus den Biomen, Heimvorteil des Originalwagens, Sonderwaffen bleiben, eigene Sonderkarten und Hindernisse aus dem Setting. Alle sechs Strecken gebaut, je eine pro Biom plus die „Standesamt-Allee“ als Heimstrecke der Limousine, mit Abkürzungen (07.12.2026). Ziel: allein und zu zweit je Wagen, zu zweit mit Waffen, Schüssen, Abkürzungen und mehr Aktion; Ausbau erst, wenn Koop und Einzelspieler im Hauptmodus weiter sind (07.12.2026) | 12.2 |
 | Eiswagen-Grafik (05.12.2026) | der Blockout aus Blockbench gefällt Sebastian als Grafik; Pixel-Textur und Feinschliff folgen | 3, [ART-BIBLE.md](ART-BIBLE.md) |
 
 Die Mechanik-Punkte hat Claude empfohlen, Sebastian hat sie am selben Tag bestätigt.
@@ -783,7 +798,7 @@ Die Mechanik-Punkte hat Claude empfohlen, Sebastian hat sie am selben Tag bestä
 7. **Abschlussboss im Early Access:** Pro Biom einen eigenen Boss für Minute 14 bauen oder eine stärkere Variante der vorhandenen Bosse nutzen (siehe 10.3).
 8. **Schützen-Aufgaben der anderen Fahrzeuge:** Vorschläge in 4.2 bestätigen oder ändern. Der Müllwagen ist seit 07.12.2026 als Greybox mit Förderband und Anwohnern spielbar und wartet auf den Menschen-Test.
 9. **Zeitpunkt der Zusatzmodi:** Zombiemeister und Duell/Wettkampf vor oder nach 1.0.
-10. **Rennmodus (12.2):** Heimstrecken bestätigen (Vorschlag: Eiswagen Strand, Pizza-Roller Campingplatz, Mäher Kleingarten, Müllwagen Hafen, Feuerwehr Vulkan-Freizeitpark). Die Limousine bekommt die eigene Strecke „Standesamt-Allee“ (entschieden 07.12.2026). Offen ist noch, ob der Rennmodus zum EA-Start gehört und ob zu zweit auch in zwei getrennten Wagen gefahren wird (Splitscreen).
+10. **Rennmodus (12.2):** Heimstrecken bestätigen (so gebaut am 07.12.2026: Eiswagen Strand, Pizza-Roller Campingplatz, Mäher Kleingarten, Müllwagen Hafen, Feuerwehr Vulkan-Freizeitpark). Die Limousine bekommt die eigene Strecke „Standesamt-Allee“ (entschieden 07.12.2026). Offen ist noch, ob der Rennmodus zum EA-Start gehört und ob zu zweit auch in zwei getrennten Wagen gefahren wird (Splitscreen).
 
 ---
 
