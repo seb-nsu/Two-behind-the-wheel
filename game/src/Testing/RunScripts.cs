@@ -9,7 +9,7 @@ namespace ZweiAmSteuer.Testing;
 /// <item><c>--smoke-test</c>: Fahren, Kampf, Karten, Lieferstopp, Boss, Texte (CI und EXE-Smoke-Test)</item>
 /// <item><c>--benchmark</c>: 300 Gegner, Rechenzeit und Bildrate (Aufgabe 1.11)</item>
 /// <item><c>--hof-test</c> (mit <c>--hof-ramme</c>): Onboarding im Hof (Aufgabe 3.12)</item>
-/// <item><c>--ende-test</c> (mit <c>--ende-wrack</c>): Endbildschirm bleibt stehen</item>
+/// <item><c>--ende-test</c> (mit <c>--ende-wrack</c> oder <c>--ende-kunde</c>): Endbildschirm bleibt stehen, Schlusslieferung</item>
 /// <item><c>--gamepad-test</c>: zwei virtuelle Gamepads, Abstecken und Anstecken</item>
 /// <item><c>--menue-test</c>: Hauptmenü und Neustart über <c>Game</c></item>
 /// <item><c>--camping-test --biom=camping</c>: Campingplatz-Greybox, Gas-Kette, Stinkwolke (C-38)</item>
@@ -26,7 +26,7 @@ public static class RunScripts
         if (args.Contains("--benchmark")) return new Benchmark(main);
         if (args.Contains("--smoke-test")) return new SmokeScript(main);
         if (args.Contains("--hof-test")) return new HofScript(main);
-        if (args.Contains("--ende-test")) return new EndScript(main, args.Contains("--ende-wrack"));
+        if (args.Contains("--ende-test")) return new EndScript(main, args.Contains("--ende-wrack"), args.Contains("--ende-kunde"));
         if (args.Contains("--gamepad-test")) return new GamepadScript(main);
         if (args.Contains("--menue-test")) return new MenuScript(main);
         if (args.Contains("--musik-test")) return new MusicScript(main);

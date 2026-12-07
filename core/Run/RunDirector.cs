@@ -14,11 +14,30 @@ public enum StopPhase : byte
     Missed,
 }
 
+/// <summary>Schlusslieferung im Final-Sprint (GDD 11.2): die letzte Fahrt zum Kunden.</summary>
+public enum FinalPhase : byte
+{
+    /// <summary>Noch nicht dran (vor Minute 14).</summary>
+    None,
+    /// <summary>Der Kunde wartet, Pfeil zeigt hin.</summary>
+    Open,
+    /// <summary>Ausgeliefert: Die Runde endet mit der Schlusswertung.</summary>
+    Delivered,
+    /// <summary>Nachspielzeit abgelaufen: Der Kunde ist weg.</summary>
+    Missed,
+}
+
 /// <summary>
 /// Ablauf einer Runde (GDD 11.2, Aufgabe 1.17): 15-Minuten-Timer, drei Lieferetappen à 4 Minuten mit je einem
-/// Lieferstopp (GDD 5.3), danach Final-Sprint. Platzhalter-Fassung für den Prototyp: Die Zone öffnet 75 s vor
+/// Lieferstopp (GDD 5.3), danach Final-Sprint. Die Zone öffnet 75 s vor
 /// Etappenende an einer zufälligen Stelle 60–110 m vom Fahrzeug. Einfahren tauscht sofort die Rollen,
-/// 20 s darin halten erfüllt die Lieferung. Läuft die Etappe ab, gilt der Stopp als ignoriert (Ordnungsamt-Inspektor).
+/// 15 s darin halten erfüllt die Lieferung. Läuft die Etappe ab, gilt der Stopp als ignoriert (Ordnungsamt-Inspektor).
+/// <para>
+/// Final-Sprint (Spielgefühl Maßnahme 4, 07.12.2026): Mit dem zweiten Boss in Minute 14 ruft der Kunde. Sein Ziel liegt
+/// 120–180 m entfernt. Wer dort <see cref="FinalHoldTime"/> Sekunden hält, liefert aus, und die Runde endet sofort mit der
+/// Schlusswertung. Ab 15:00 läuft eine Nachspielzeit von <see cref="OvertimeLength"/> s, in der die Wertung schmilzt;
+/// danach ist der Kunde weg. Die Runde endet also mit der Auslieferung, dem Wrack oder dem verpassten Kunden.
+/// </para>
 /// </summary>
 public sealed class RunDirector
 {
@@ -31,6 +50,15 @@ public sealed class RunDirector
     public const float RepairOnDelivery = 0.25f;
     /// <summary>Bosse in Minute 7 und 14 (GDD 10.3).</summary>
     public static readonly float[] BossTimes = { 7f * 60f, 14f * 60f };
+    /// <summary>Der Kunde ruft zusammen mit dem zweiten Boss.</summary>
+    public const float FinalOpensAt = 14f * 60f;
+    public const float FinalHoldTime = 10f;
+    public const float FinalZoneRadius = 12f;
+    public const float FinalMinDistance = 120f;
+    public const float FinalMaxDistance = 180f;
+    /// <summary>So lange wartet der Kunde nach 15:00 noch.</summary>
+    public const float OvertimeLength = 60f;
+    public const int TipsFinalDelivery = 30;
 
     public float Time { get; private set; }
     /// <summary>Nummer des aktuellen oder letzten Lieferstopps (1–3), 0 = noch keiner.</summary>
@@ -48,7 +76,17 @@ public sealed class RunDirector
     /// <summary>Onboarding im Hof vor der Runde (Aufgabe 3.12). Solange es läuft, steht die Uhr.</summary>
     public Courtyard Hof { get; } = new();
 
-    public float TimeLeft => Math.Max(0f, RunLength - Time);
+    public FinalPhase Final { get; private set; }
+    public Vector2 FinalPos { get; private set; }
+    public float FinalHold { get; private set; }
+    public bool InsideFinal { get; private set; }
+    /// <summary>Rundenzeit beim Ausliefern (für die Schlusswertung), sonst 0.</summary>
+    public float DeliveredAt { get; private set; }
+
+    /// <summary>Nach 15:00, der Kunde wartet noch.</summary>
+    public bool InOvertime => Final == FinalPhase.Open && Time >= RunLength;
+    /// <summary>Restzeit bis 15:00; in der Nachspielzeit die Restzeit bis der Kunde geht.</summary>
+    public float TimeLeft => InOvertime ? Math.Max(0f, RunLength + OvertimeLength - Time) : Math.Max(0f, RunLength - Time);
     /// <summary>Etappe 1–3, 4 = Final-Sprint.</summary>
     public int Stage => Math.Min(DeliveryStops + 1, 1 + (int)(Time / StageLength));
     public bool FinalSprint => Stage > DeliveryStops;
@@ -62,6 +100,13 @@ public sealed class RunDirector
     public event Action<int>? StopMissed;
     public event Action? FinalSprintStarted;
     public event Action? RunCompleted;
+    /// <summary>Der Kunde ruft: Ziel der Schlusslieferung steht.</summary>
+    public event Action? FinalOpened;
+    public event Action? OvertimeStarted;
+    /// <summary>Ausgeliefert; Argument ist die Rundenzeit beim Ausliefern.</summary>
+    public event Action<float>? FinalDelivered;
+    /// <summary>Nachspielzeit vorbei, der Kunde ist weg.</summary>
+    public event Action? FinalMissed;
     /// <summary>Boss Nummer n ist dran (1 oder 2).</summary>
     public event Action<int>? BossDue;
     public int BossesDue { get; private set; }
@@ -111,11 +156,73 @@ public sealed class RunDirector
         }
 
         if (stageBefore <= DeliveryStops && FinalSprint) FinalSprintStarted?.Invoke();
-        if (Time >= RunLength)
+        TickFinal(dt, vehiclePos, rng, arenaHalf);
+    }
+
+    private void TickFinal(float dt, Vector2 vehiclePos, DeterministicRandom rng, float arenaHalf)
+    {
+        if (Final == FinalPhase.None && Time >= FinalOpensAt)
         {
-            Finished = true;
-            RunCompleted?.Invoke();
+            Final = FinalPhase.Open;
+            FinalPos = PickFinalPos(vehiclePos, rng, arenaHalf);
+            FinalHold = 0f;
+            FinalOpened?.Invoke();
         }
+        if (Final != FinalPhase.Open)
+        {
+            // Sicherheitsnetz: Ohne Kunden endet die Runde wie früher mit 15:00.
+            if (Final == FinalPhase.None && Time >= RunLength) Complete();
+            return;
+        }
+
+        InsideFinal = Vector2.Distance(vehiclePos, FinalPos) <= FinalZoneRadius;
+        if (InsideFinal)
+        {
+            FinalHold += dt;
+            if (FinalHold >= FinalHoldTime)
+            {
+                Final = FinalPhase.Delivered;
+                InsideFinal = false;
+                DeliveredAt = Time;
+                Tips += TipsFinalDelivery;
+                FinalDelivered?.Invoke(Time);
+                Complete();
+                return;
+            }
+        }
+        if (Time - dt < RunLength && Time >= RunLength) OvertimeStarted?.Invoke();
+        if (Time >= RunLength + OvertimeLength)
+        {
+            Final = FinalPhase.Missed;
+            InsideFinal = false;
+            FinalMissed?.Invoke();
+            Complete();
+        }
+    }
+
+    private void Complete()
+    {
+        Finished = true;
+        RunCompleted?.Invoke();
+    }
+
+    /// <summary>Ziel weit weg, aber nicht in den Katapult-Zonen am Rand: Richtung mit dem meisten Platz wählen.</summary>
+    private static Vector2 PickFinalPos(Vector2 vehiclePos, DeterministicRandom rng, float arenaHalf)
+    {
+        float lim = arenaHalf - 25f;
+        float r = rng.Range(FinalMinDistance, FinalMaxDistance);
+        float a0 = rng.Range(0f, MathF.Tau);
+        Vector2 best = vehiclePos;
+        float bestDist = -1f;
+        for (int k = 0; k < 8; k++)
+        {
+            float a = a0 + k * MathF.Tau / 8f;
+            var p = Vector2.Clamp(vehiclePos + new Vector2(MathF.Cos(a), MathF.Sin(a)) * r, new Vector2(-lim), new Vector2(lim));
+            float d = Vector2.Distance(p, vehiclePos);
+            if (d >= r - 0.5f) return p;
+            if (d > bestDist) { bestDist = d; best = p; }
+        }
+        return best;
     }
 
     private void Open(int stop, Vector2 vehiclePos, DeterministicRandom rng, float arenaHalf)
@@ -149,6 +256,10 @@ public sealed class RunDirector
         w.Byte((byte)((InsideZone ? 1 : 0) | (SwappedThisStop ? 2 : 0) | (Finished ? 4 : 0) | Delivered << 4));
         w.UShort((ushort)Tips);
         w.Byte(Hof.Flags);
+        w.Byte((byte)((byte)Final | (InsideFinal ? 0x10 : 0)));
+        w.Pos(FinalPos);
+        w.Half(FinalHold);
+        w.Float(DeliveredAt);
     }
 
     public void Read(ref Net.ByteReader r)
@@ -166,5 +277,11 @@ public sealed class RunDirector
         Delivered = f >> 4;
         Tips = r.UShort();
         Hof.LoadFlags(r.Byte());
+        byte fin = r.Byte();
+        Final = (FinalPhase)(fin & 0x0F);
+        InsideFinal = (fin & 0x10) != 0;
+        FinalPos = r.Pos();
+        FinalHold = r.Half();
+        DeliveredAt = r.Float();
     }
 }

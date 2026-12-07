@@ -72,6 +72,12 @@ public sealed class ShiftScore
     public const int PointsBoss = 500;
     public const int PointsPerStar = 500;
     public const int PointsPerDelivery = 300;
+    /// <summary>Schlusslieferung (Final-Sprint): Grundwert vor Multiplikator.</summary>
+    public const int PointsFinal = 1500;
+    /// <summary>Pünktlichkeit: Punkte pro Sekunde, die vor 15:00 übrig sind.</summary>
+    public const int PointsPerSecondEarly = 10;
+    /// <summary>Am Ende der Nachspielzeit ist nur noch dieser Anteil übrig (das Eis ist halb geschmolzen).</summary>
+    public const float LateMinFactor = 0.4f;
 
     private static readonly DailyGoal[] Pool =
     {
@@ -92,6 +98,8 @@ public sealed class ShiftScore
     /// <summary>Zusätzliches Trinkgeld aus Kunden, die während einer Kette bedient wurden; der Aufrufer bucht es.</summary>
     public int BonusTips { get; private set; }
     public int ChainsBroken { get; private set; }
+    /// <summary>Punkte der Schlusslieferung (eigene Zeile auf dem Endbildschirm), 0 = nicht ausgeliefert.</summary>
+    public int FinalBonus { get; private set; }
 
     public DailyGoal[] Goals { get; } = new DailyGoal[GoalCount];
     public bool[] GoalDone { get; } = new bool[GoalCount];
@@ -210,6 +218,28 @@ public sealed class ShiftScore
         Cooling = 0f;
     }
 
+    /// <summary>
+    /// Schlusswertung beim Ausliefern im Final-Sprint: Grundwert plus Pünktlichkeit, mal Ketten-Multiplikator.
+    /// In der Nachspielzeit schmilzt der Wert linear bis auf <see cref="LateMinFactor"/>. Wer die Kette bis zum Kunden hält,
+    /// bekommt am meisten: Das verbindet den Final-Sprint mit der Signatur.
+    /// </summary>
+    public static int FinalDeliveryPoints(float deliveredAt, float multiplier)
+    {
+        float early = MathF.Max(0f, RunDirector.RunLength - deliveredAt);
+        float late = Math.Clamp((deliveredAt - RunDirector.RunLength) / RunDirector.OvertimeLength, 0f, 1f);
+        float factor = 1f - late * (1f - LateMinFactor);
+        return (int)MathF.Round((PointsFinal + early * PointsPerSecondEarly) * multiplier * factor);
+    }
+
+    /// <summary>Schlusslieferung buchen (einmal pro Runde).</summary>
+    public int DeliverFinal(float deliveredAt)
+    {
+        if (FinalBonus > 0) return 0;
+        FinalBonus = FinalDeliveryPoints(deliveredAt, Multiplier);
+        Score += FinalBonus;
+        return FinalBonus;
+    }
+
     /// <summary>Gesamtpunkte für den Rang: Wertung plus Sterne plus Lieferungen.</summary>
     public int FinalPoints(int delivered) => Score + Stars * PointsPerStar + delivered * PointsPerDelivery;
 
@@ -245,6 +275,7 @@ public sealed class ShiftScore
         w.Byte((byte)done);
         w.Byte(GoalSeq);
         w.Byte((byte)LastGoalDone);
+        w.UShort((ushort)Math.Min(FinalBonus, ushort.MaxValue));
     }
 
     public void Read(ref ByteReader r)
@@ -266,5 +297,6 @@ public sealed class ShiftScore
         Stars = stars;
         GoalSeq = r.Byte();
         LastGoalDone = (DailyGoal)r.Byte();
+        FinalBonus = r.UShort();
     }
 }

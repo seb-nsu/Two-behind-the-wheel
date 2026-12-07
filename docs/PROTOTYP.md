@@ -94,6 +94,8 @@ Der Kondensator hängt im Prototyp an der Streuselkanone (1 % Tank pro Salve), w
 die Rollen mit Dachsprung (ohne Abklingzeit). 15 s in der Zone bleiben (bis 06.12.2026: 20 s) = geliefert: voller Tank, +25 % Reparatur und eine Gratis-Kartenwahl.
 Verpasst ihr den Stopp, kommt der Ordnungsamt-Inspektor (große orange Kapsel, 900 HP). `F7` spult eine Minute vor.
 
+**Final-Sprint und Schlussbestellung (07.12.2026).** In Minute 14 kommt mit dem zweiten Boss der Anruf des Kunden: Ein rosa Ziel mit Riesenwaffel liegt 120–180 m entfernt, rosa Pfeil am Bildrand und rosa Ring auf der Minikarte. 10 s in seinem Ring (12 m) liefern aus, die Runde endet sofort mit „AUSGELIEFERT!“. Bis zum Ende gibt es bis zu 25 % mehr Gegner. Schlusswertung: 1.500 Punkte plus 10 pro Sekunde vor 15:00, mal Ketten-Multiplikator, also lohnt es sich, die Kette bis zum Kunden zu halten. Ab 15:00 läuft 60 s Nachspielzeit (Timer rot, „Nachspielzeit“), in der die Wertung bis auf 40 % schmilzt; danach ist der Kunde weg. Ob ihr erst den Boss erledigt (Kettenglieder, Punkte) oder gleich losfahrt, entscheidet ihr. Der Endbildschirm zeigt die Schlusswertung als eigene Zeile.
+
 **Texte** stehen in `game/locale/texte.csv` (Spalten Schlüssel, Deutsch, Englisch). `F8` schaltet die Sprache um.
 Die Töne sind Platzhalter, aus Sinuswellen im Code erzeugt (`game/src/Run/Sfx.cs`).
 
@@ -319,12 +321,12 @@ im Vergleich zum Schießen, und Karten kamen zu schnell. Geändert:
 
 ## Automatischer Test
 
-Alle Headless-Spieltests auf einmal: `bash tools/spieltests.sh` (Windows: `powershell -ExecutionPolicy Bypass -File tools\spieltests.ps1`), einzelne mit Namen (`smoke`, `hof`, `hof-ramme`, `ende`, `ende-wrack`, `menue`, `musik`, `camping`, `gamepad`, `netz`, `netz-abbruch`), gegen einen exportierten Build mit `--exe <Pfad>`. Logs landen in `spieltest-logs/`. Die Skripte liegen in `game/src/Testing/` (seit 05.12.2026 nicht mehr in `Main`) und werden nur mit dem Build-Schalter `Testskripte` mitgebaut (Standard an; `Testskripte=false` lässt sie weg).
+Alle Headless-Spieltests auf einmal: `bash tools/spieltests.sh` (Windows: `powershell -ExecutionPolicy Bypass -File tools\spieltests.ps1`), einzelne mit Namen (`smoke`, `hof`, `hof-ramme`, `ende`, `ende-wrack`, `ende-kunde`, `menue`, `musik`, `camping`, `gamepad`, `netz`, `netz-abbruch`), gegen einen exportierten Build mit `--exe <Pfad>`. Logs landen in `spieltest-logs/`. Die Skripte liegen in `game/src/Testing/` (seit 05.12.2026 nicht mehr in `Main`) und werden nur mit dem Build-Schalter `Testskripte` mitgebaut (Standard an; `Testskripte=false` lässt sie weg).
 
 `godot --headless --path game -- --smoke-test` fährt ein Skript ab: Gas durch einen Zaun, Drift mit Turbo,
 Dachsprung mit Bestätigung durch Spieler 2 (Rollentausch), Katapult-Zone, Rückfahrt durch eine Puppengruppe,
 Kartenwahl mit Teamgeist, Handgranate, Lieferstopp mit Rollentausch und die DE/EN-Texte.
-`--ende-test` spult mit F7 bis zum Rundenende und prüft, dass der Endbildschirm stehen bleibt (`--ende-wrack`: Wagen im Final-Sprint zerlegt). `--gamepad-test` spielt mit zwei virtuellen Gamepads (Gas, Schuss, Tausch, Pause, fremdes Pad, Neustart-Rückfrage, Abstecken und Anstecken mit Pause).
+`--ende-test` spult mit F7 bis zum Rundenende (Kunde ist weg nach der Nachspielzeit) und prüft, dass der Endbildschirm stehen bleibt (`--ende-wrack`: Wagen im Final-Sprint zerlegt, `--ende-kunde`: Wagen beim Schlusskunden, liefert aus). `--gamepad-test` spielt mit zwei virtuellen Gamepads (Gas, Schuss, Tausch, Pause, fremdes Pad, Neustart-Rückfrage, Abstecken und Anstecken mit Pause).
 
 `--hof-test` spielt das Onboarding durch (Drift, Fasswurf auf den Schalter, Doppel-Hupe, durchs Tor). Mit `--hof-ramme` fährt der Test das Fass an der Stoßstange auf den Schalter, statt es zu werfen.
 `--net-smoke-host --host` und `--net-smoke-guest --join=127.0.0.1` (zwei Prozesse) testen Host und Gast über ENet; die CI macht das mit 100 ms Latenz. Mit `--net-drop=300` auf beiden Seiten kappt der Gast bei Tick 300 die Verbindung und muss zurückfinden.

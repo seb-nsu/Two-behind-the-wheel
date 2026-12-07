@@ -449,7 +449,7 @@ Jede Etappe endet an einem **Lieferstopp** beim Kunden (siehe 5.3): Rollentausch
 
 **(Vorschlag)** Die Zeitangaben der Etappen sind aus „3 × 4 Minuten + Final-Sprint“ und den Boss-Minuten des Konzepts abgeleitet und werden im Prototyp feinjustiert.
 
-**Stand Prototyp (05.12.2026):** Der Final-Sprint endet noch hart nach 15:00 ohne Fahrt zum Kunden (`core/Run/RunDirector.cs`, Platzhalter). Das Lieferziel am Ende gehört zu Plan 3.11 „Lieferstopp final“; Idee aus der Codex-Prüfung: eine eigene Wertung für die letzte Lieferung, getrennt für Solo und Duo.
+**Stand Prototyp (07.12.2026):** Mit dem zweiten Boss in Minute 14 ruft der Kunde. Die **Schlussbestellung** liegt 120–180 m entfernt; 10 s in seiner Zone liefern aus und beenden die Runde sofort. Bis dahin drängen bis zu 25 % mehr Gegner nach. Die **Schlusswertung** ist 1.500 Punkte plus 10 pro Sekunde vor 15:00, mal Ketten-Multiplikator: Wer die Kette bis zum Kunden hält, bekommt am meisten. Nach 15:00 wartet der Kunde 60 s **Nachspielzeit**, die Wertung schmilzt dabei bis auf 40 %; danach ist er weg. Die Runde endet also mit Auslieferung, Wrack oder verpasstem Kunden, nie hart nach Zeit. Die Abwägung „erst den Boss (Kettenglieder, Punkte) oder gleich zum Kunden“ ist gewollt. Die Schlusswertung steht auf dem Endbildschirm als eigene Zeile und zählt in die Bestenliste (getrennt nach Solo und Duo). Code: `core/Run/RunDirector.cs`, `ShiftScore.FinalDeliveryPoints`; Werte geschätzt, in Playtests justieren.
 
 ### 11.2.1 Lieferdienst mit Ketten (Signatur, entschieden 06.12.2026)
 

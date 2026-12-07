@@ -2,7 +2,7 @@
 
 | Szenario | überlebt | Zeit | Kills | Level | Lieferungen | Bosse | Schaden genommen | Kills Fahrer | Kills Schütze | Kills automatisch | Aktionen/min Fahrer | Aktionen/min Schütze | Zielbewegung °/s | Feuer an |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| Beide spielen gut | 1/16 | 7,2 min | 2343 | 21,9 | 1,0 | 0,1 | 181 | 35 % | 49 % | 16 % | 304 | 207 | 212 | 50 % |
+| Beide spielen gut | 1/16 | 7,2 min | 2244 | 21,7 | 1,0 | 0,1 | 175 | 35 % | 50 % | 15 % | 304 | 204 | 213 | 50 % |
 | Schütze zielt gut, ignoriert Sorten und Kunden | 0/16 | 4,4 min | 1441 | 17,6 | 0,4 | 0,0 | 156 | 43 % | 44 % | 13 % | 306 | 194 | 290 | 63 % |
 | Schütze hält Dauerfeuer nach vorn | 0/16 | 6,0 min | 1081 | 16,8 | 0,7 | 0,0 | 181 | 65 % | 11 % | 23 % | 280 | 0 | 48 | 100 % |
 | Schütze zielt zufällig | 0/16 | 3,5 min | 507 | 11,8 | 0,2 | 0,0 | 129 | 70 % | 13 % | 17 % | 305 | 0 | 59 | 100 % |
@@ -15,7 +15,7 @@
 
 Schaden genommen nach Lage (Mittel je Runde): Rammen / Lieferzone / langsam / sonst
 
-- Beide spielen gut: 74 / 32 / 0 / 75
+- Beide spielen gut: 72 / 33 / 0 / 70
 - Schütze zielt gut, ignoriert Sorten und Kunden: 80 / 14 / 0 / 62
 - Schütze hält Dauerfeuer nach vorn: 87 / 32 / 0 / 62
 - Schütze zielt zufällig: 65 / 12 / 0 / 52
@@ -28,7 +28,7 @@ Schaden genommen nach Lage (Mittel je Runde): Rammen / Lieferzone / langsam / so
 
 Schicht-Wertung (Richtung A): Punkte / beste Kette / Tagesaufträge / Endpunkte, Ränge:
 
-- Beide spielen gut: 6392 / 14.8 / 1.6 / 7473, S:0 A:1 B:6 C:9 D:0
+- Beide spielen gut: 6374 / 14.8 / 1.6 / 7456, S:0 A:1 B:6 C:9 D:0
 - Schütze zielt gut, ignoriert Sorten und Kunden: 2891 / 10.9 / 0.9 / 3441, S:0 A:0 B:0 C:9 D:7
 - Schütze hält Dauerfeuer nach vorn: 3681 / 12.0 / 1.1 / 4450, S:0 A:0 B:0 C:12 D:4
 - Schütze zielt zufällig: 1610 / 7.3 / 0.4 / 1885, S:0 A:0 B:0 C:1 D:15
@@ -39,9 +39,22 @@ Schicht-Wertung (Richtung A): Punkte / beste Kette / Tagesaufträge / Endpunkte,
 - Solo, ignoriert Sorten und Kunden: 3786 / 11.7 / 0.9 / 4411, S:0 A:0 B:1 C:6 D:9
 - Solo mit automatischer Sorte: 6220 / 13.8 / 1.5 / 7251, S:0 A:1 B:5 C:7 D:3
 
+Final-Sprint: Kunde erreicht (lebend bis 14:00) / ausgeliefert / Mittel Schlusswertung / Mittel Lieferzeit:
+
+- Beide spielen gut: 1/16 / 1/16 / 1888 / 14:38
+- Schütze zielt gut, ignoriert Sorten und Kunden: 0/16 / 0/16 / 0 / –
+- Schütze hält Dauerfeuer nach vorn: 0/16 / 0/16 / 0 / –
+- Schütze zielt zufällig: 0/16 / 0/16 / 0 / –
+- Schütze tut nichts: 0/16 / 0/16 / 0 / –
+- Fahrer fährt nur Kreise: 0/16 / 0/16 / 0 / –
+- Fahrer tut nichts: 0/16 / 0/16 / 0 / –
+- Solo-Doppelsteuerung (heutige Belegung): 0/16 / 0/16 / 0 / –
+- Solo, ignoriert Sorten und Kunden: 0/16 / 0/16 / 0 / –
+- Solo mit automatischer Sorte: 0/16 / 0/16 / 0 / –
+
 Kunden bedient / verpasst (Mittel je Runde), Sortenwechsel pro Minute:
 
-- Beide spielen gut: 20.4 / 1.4, 48.1
+- Beide spielen gut: 20.3 / 1.4, 47.4
 - Schütze zielt gut, ignoriert Sorten und Kunden: 3.1 / 8.8, 0.0
 - Schütze hält Dauerfeuer nach vorn: 4.8 / 12.5, 0.0
 - Schütze zielt zufällig: 2.4 / 6.3, 0.0
@@ -54,7 +67,7 @@ Kunden bedient / verpasst (Mittel je Runde), Sortenwechsel pro Minute:
 
 Überhitzungen / perfekt nachgeladen pro Minute:
 
-- Beide spielen gut: 4.0 / 3.9
+- Beide spielen gut: 3.9 / 3.8
 - Schütze zielt gut, ignoriert Sorten und Kunden: 6.4 / 6.4
 - Schütze hält Dauerfeuer nach vorn: 9.2 / 0.0
 - Schütze zielt zufällig: 9.0 / 0.0
@@ -67,7 +80,7 @@ Kunden bedient / verpasst (Mittel je Runde), Sortenwechsel pro Minute:
 
 Kills nach Quelle (Summe aller Runden):
 
-- Beide spielen gut: Ram 13221, SoftServe 8742, IceBall 6377, Mortar 3157, Wheel 2418, Fire 1684, Speaker 709, Special 440, Explosion 369, Sprinkle 364
+- Beide spielen gut: Ram 12723, SoftServe 8558, IceBall 6169, Mortar 3141, Wheel 2284, Fire 1195, Speaker 661, Special 440, Explosion 366, Sprinkle 364
 - Schütze zielt gut, ignoriert Sorten und Kunden: Ram 9946, SoftServe 5848, IceBall 2317, Mortar 1958, Wheel 1553, Speaker 523, Special 396, Sprinkle 283, Explosion 232, Other 1
 - Schütze hält Dauerfeuer nach vorn: Ram 11330, Wheel 2393, SoftServe 1940, Speaker 829, Explosion 298, Sprinkle 287, Special 220, Other 3
 - Schütze zielt zufällig: Ram 5702, SoftServe 1054, Wheel 723, Sprinkle 269, Speaker 210, Explosion 113, Special 45

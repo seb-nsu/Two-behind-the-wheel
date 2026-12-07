@@ -83,6 +83,15 @@ public partial class MiniMap : Control
             DrawArc(M(z.X, z.Y), Mathf.Max(4f, RunDirector.ZoneRadius * S) + 1f, 0, Mathf.Tau, 16, new Color(0.3f, 1f, 0.4f), 1.5f);
         }
 
+        // Schlusskunde im Final-Sprint: rosa, pulsiert.
+        if (_director.Final == FinalPhase.Open)
+        {
+            var f = _director.FinalPos;
+            float pulse = 1.5f * Mathf.Sin((float)Time.GetTicksMsec() * 0.01f);
+            DrawCircle(M(f.X, f.Y), Mathf.Max(3.5f, RunDirector.FinalZoneRadius * S), new Color(1f, 0.45f, 0.75f, 0.55f));
+            DrawArc(M(f.X, f.Y), Mathf.Max(5f, RunDirector.FinalZoneRadius * S) + 2f + pulse, 0, Mathf.Tau, 16, new Color(1f, 0.45f, 0.75f), 2f);
+        }
+
         // Letzter Nachschub-Abwurf: gelber, pulsierender Ring.
         if (Supply is { MarkerVisible: true, Last: { } drop })
         {
