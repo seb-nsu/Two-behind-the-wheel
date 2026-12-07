@@ -22,6 +22,13 @@ public partial class Main
 
     private bool InMenu => _menu != null;
 
+    /// <summary>Einzelspieler im Menü gewählt (oder F2); das Rennen fragt das auch ab.</summary>
+    public static bool SoloForced
+    {
+        get => s_soloForced;
+        set => s_soloForced = value;
+    }
+
     private void OpenMenu()
     {
         _menu = new MainMenu { Name = "Hauptmenue", StateText = MenuStateText, DeviceText = MenuDeviceText, InitialFocus = s_menuFocus };
@@ -60,6 +67,12 @@ public partial class Main
                 return;
             case MainMenu.Online:
                 _menu?.ShowPage(online: true);
+                return;
+            case MainMenu.Race:
+                // Rennmodus (GDD 12.2): Game tauscht den Run gegen das Rennen; das Menü kommt danach wieder.
+                if (Game.Current == null) { _hud.Flash(Loc.T("MENU_RACE_NEEDS_GAME"), 3.0); return; }
+                Game.RaceMode = true;
+                ReloadRun();
                 return;
             case MainMenu.Back:
                 _menu?.ShowPage(online: false, focus: MainMenu.Online);

@@ -1,0 +1,97 @@
+using System.Numerics;
+using ZweiAmSteuer.Core.Input;
+using ZweiAmSteuer.Core.Vehicle;
+
+namespace ZweiAmSteuer.Core.Race;
+
+/// <summary>
+/// Steuerung eines Rennwagens in einem Tick. <see cref="Aim"/> ist die Wurfrichtung des Schützen in der Welt (X, Z);
+/// null = nach vorn, nach hinten gezielt legt Fallen hinter den Wagen. Tasten werden gehalten übergeben, die Simulation
+/// erkennt das Drücken selbst.
+/// </summary>
+public readonly record struct RaceControls(DriverControls Drive, Vector2 Aim, bool UseItem, bool FireSpecial, bool Perk);
+
+/// <summary>Ein Wagen im Rennen. Zustand für Anzeige und Tests; ändern darf ihn nur <see cref="RaceSimulation"/>.</summary>
+public sealed class Racer
+{
+    internal Racer(int index, RaceVehicleSpec spec, bool human)
+    {
+        Index = index;
+        Spec = spec;
+        IsHuman = human;
+        Model = new ArcadeDriveModel(spec.Tuning);
+        NormalTuning = spec.Tuning;
+        // Eiswagen auf Sand (Heimvorteil): Drift ohne Tempoverlust, Turbo in halber Zeit geladen.
+        HomeTuning = spec.Perk == HomePerk.SandDrift
+            ? spec.Tuning with { DriftDrag = 0f, DriftChargeTime = spec.Tuning.DriftChargeTime * 0.5f }
+            : spec.Tuning;
+    }
+
+    public int Index { get; }
+    public RaceVehicleSpec Spec { get; }
+    public bool IsHuman { get; }
+    public ArcadeDriveModel Model { get; }
+    internal DriveTuning NormalTuning { get; }
+    internal DriveTuning HomeTuning { get; }
+
+    public Vector2 Position { get; internal set; }
+    public float Heading => Model.Heading;
+    public Vector2 Velocity => Model.Velocity;
+    public float Radius => Spec.Radius;
+
+    /// <summary>Fortschritt in der Runde (Meter) und seitlicher Versatz zur Mittellinie.</summary>
+    public float S { get; internal set; }
+    public float Lateral { get; internal set; }
+    internal int Hint { get; set; } = -1;
+
+    /// <summary>Aktuelle Runde ab 1; 0 vor der Startlinie.</summary>
+    public int Lap { get; internal set; }
+    internal bool PassedFirstThird { get; set; } = true;
+    internal bool PassedSecondThird { get; set; } = true;
+
+    /// <summary>Gesamtfortschritt in Metern (für die Platzierung).</summary>
+    public float Progress { get; internal set; }
+    public int Place { get; internal set; }
+    public bool Finished { get; internal set; }
+    public float FinishTime { get; internal set; }
+    public float LapStartTime { get; internal set; }
+    public float BestLap { get; internal set; }
+
+    public TrackSurface Surface { get; internal set; }
+    public bool OnHomeSurface => Spec.IsHomeSurface(Surface);
+
+    public RaceItem Item { get; internal set; }
+    /// <summary>Restliche Turbos beim Espresso.</summary>
+    public int ItemCharges { get; internal set; }
+    /// <summary>Glücksrad dreht noch (Sekunden), so lange ist die Karte nicht nutzbar.</summary>
+    public float ItemRoll { get; internal set; }
+
+    /// <summary>Ladung der Sonderwaffe 0..1 (GDD 4.3: über Zusammenspiel, nicht über Zeit).</summary>
+    public float SpecialCharge { get; internal set; }
+    /// <summary>Anzeige des Heimvorteils 0..1, z. B. Grasfangkorb des Mähers.</summary>
+    public float PerkMeter { get; internal set; }
+
+    public float SpinTime { get; internal set; }
+    public float FreezeTime { get; internal set; }
+    public float StopTime { get; internal set; }
+    public float BlindTime { get; internal set; }
+    public float SlowTime { get; internal set; }
+    internal float SlowFactor { get; set; } = 1f;
+    public float ShieldTime { get; internal set; }
+    /// <summary>Dreht sich nur fürs Bild (Dreher), die Fahrtrichtung bleibt.</summary>
+    public float VisualSpin { get; internal set; }
+    /// <summary>Tempo-Faktor aus Boden, Heimvorteil, Windschatten (für Anzeige und Tests).</summary>
+    public float SpeedFactor { get; internal set; } = 1f;
+
+    public bool Disabled => SpinTime > 0f || FreezeTime > 0f || StopTime > 0f;
+
+    internal float ThrottleHeld { get; set; }
+    internal float BoostPadCooldown { get; set; }
+    internal bool PrevItem { get; set; }
+    internal bool PrevSpecial { get; set; }
+    internal bool PrevPerk { get; set; }
+    internal bool WasDrifting { get; set; }
+    internal float DriftTimeAtRelease { get; set; }
+
+    public Vector2 Forward => Model.Forward;
+}

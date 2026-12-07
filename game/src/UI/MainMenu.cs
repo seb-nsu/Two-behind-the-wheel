@@ -10,14 +10,15 @@ namespace ZweiAmSteuer.UI;
 /// in 10er-Schritten) und Beenden. „Online“ öffnet eine zweite Seite (Steam hosten,
 /// LAN hosten, LAN beitreten, zurück). Bedienbar mit Maus, Tastatur (Pfeile, Enter, Esc) und Gamepad
 /// (Steuerkreuz oder linker Stick, A, B). Das Menü entscheidet nichts selbst, es meldet die Wahl über
-/// <see cref="Chosen"/>; <c>Main</c> führt sie aus. Weitere Spielarten (Zombiemeister, Duell) kommen als eigene
-/// Einträge auf die erste Seite.
+/// <see cref="Chosen"/>; <c>Main</c> führt sie aus. Der Rennmodus (GDD 12.2) hat einen eigenen Eintrag; weitere Spielarten
+/// (Zombiemeister, Duell) kommen ebenso auf die erste Seite.
 /// </summary>
 public partial class MainMenu : CanvasLayer
 {
     public const string Single = "single";
     public const string Couch = "couch";
     public const string Online = "online";
+    public const string Race = "race";
     public const string HostSteam = "host_steam";
     public const string HostLan = "host_lan";
     public const string JoinLan = "join_lan";
@@ -29,7 +30,7 @@ public partial class MainMenu : CanvasLayer
     public const string Sfx = "sfx";
     public const string Quit = "quit";
 
-    private static readonly string[] MainPage = { Single, Couch, Online, Biome, Language, Retro, Music, Sfx, Quit };
+    private static readonly string[] MainPage = { Single, Couch, Online, Race, Biome, Language, Retro, Music, Sfx, Quit };
     private static readonly string[] OnlinePage = { HostSteam, HostLan, JoinLan, Back };
 
     private readonly Dictionary<string, Button> _buttons = new();

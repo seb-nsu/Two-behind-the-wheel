@@ -234,6 +234,12 @@ Das Tor fährt hoch, wer hindurchfährt, steht am Start der Strandpromenade und 
 - **Endbildschirm:** Rang S bis D, Punkte, Sterne, beste Kette und die Bestenliste (Solo und Duo getrennt, `user://bestenliste.cfg`).
 - **Treffer-Gefühl:** Gegner platzen in Splitter, Kamerawackeln und Gamepad-Rütteln bei Ramm-Serien, Schaden, Explosionen und Bossen. Stärke in `Main.Feel.cs` und `KoopCameraRig` (Shake-Gruppe).
 
+### Rennmodus „Großer Preis“ (07.12.2026, GDD 12.2)
+
+Hauptmenü → „Rennen“. Wagenwahl mit Links/Rechts, Enter/A startet, Esc/B zurück ins Hauptmenü. Strecke ist die Promenade (3 Runden, 6 Wagen, fünf davon Computer). Zu zweit: Spieler 1 fährt (Stick, Trigger, Drift A, Hupe X), Spieler 2 wirft Sonderkarten (RT bzw. Linksklick, Stick oder Maus zielt, nach hinten gezielt = Falle hinter euch) und feuert die Sonderwaffe (Y/Q). Allein: W/S/A/D, Drift Leertaste, Karte E oder Linksklick (Rechtsklick wirft nach hinten), Sonderwaffe Q, Hupe H; am Gamepad Karte RB. F2 in der Wagenwahl schaltet zwischen allein und zu zweit. Esc/Start pausiert. Gas genau beim „LOS!“ gibt den Kaltstart-Turbo.
+
+Testläufe: `godot --headless --path game -- --renn-test` fährt ein ganzes Rennen mit Autopilot (optional `--wagen=0..5`), `-- --renn-bilder=ordner` speichert Bilder von Wagenwahl und Rennen (braucht ein Fenster). Logik und Werte: `core/Race/`, Tests `RaceTests`.
+
 ## Starten
 
 Godot 4.7.2 .NET öffnen → `game/project.godot` → einmal **Build** → **F5**. Die Arena wird beim Start aus Code
