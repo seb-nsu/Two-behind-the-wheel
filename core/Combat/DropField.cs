@@ -14,6 +14,8 @@ public enum DropKind : byte
     ReserveFuel,
     /// <summary>Evolutions-Kiste (Belohnung des 1. Bosses, GDD 7.1).</summary>
     EvolutionCrate,
+    /// <summary>Werkzeugkasten: repariert den Wagen um <see cref="CombatWorld.RepairKitFraction"/> (Testrunde 07.12.2026).</summary>
+    RepairKit,
 }
 
 public struct Drop

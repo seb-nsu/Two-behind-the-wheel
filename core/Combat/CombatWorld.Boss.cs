@@ -53,6 +53,7 @@ public sealed partial class CombatWorld
             Drops.Spawn(d.Pos + new Vector2(MathF.Cos(a), MathF.Sin(a)) * 3f, DropKind.XpGold);
         }
         Drops.Spawn(d.Pos + new Vector2(0f, 4f), DropKind.Fuel);
+        Drops.Spawn(d.Pos + new Vector2(0f, -4f), DropKind.RepairKit);
         // Nur der 1. Boss gibt die Evolutions-Kiste (GDD 7.1).
         if (BossesDefeated == 1) Drops.Spawn(d.Pos, DropKind.EvolutionCrate);
         Blasts.Add(new BlastEvent(d.Pos, 6f, BlastKind.Explosion));

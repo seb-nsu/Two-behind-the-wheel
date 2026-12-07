@@ -24,6 +24,7 @@ namespace ZweiAmSteuer.Testing;
 /// <item><c>--gegner-galerie=ordner</c>: alle Gegnertypen in einer Reihe, Bild speichern (braucht ein Fenster)</item>
 /// <item><c>--bilder=ordner</c>: Wagen an feste Orte der Arena stellen, je ein Bild speichern (braucht ein Fenster)</item>
 /// <item><c>--wagen-bilder=ordner</c>: Wagen mit Trophäen und Schäden, Schlusskunde (braucht ein Fenster)</item>
+/// <item><c>--menue-bilder=ordner</c>: Möwen, Werkzeugkasten, Hauptmenü, Briefing, Codex, Hilfe (braucht ein Fenster)</item>
 /// <item><c>--bimmel-bilder=ordner</c>: Bimmel mit Schallwelle, Kunden mit Noten, Funk der Chefin (braucht ein Fenster)</item>
 /// <item><c>--net-smoke-host</c> / <c>--net-smoke-guest</c>: zwei Prozesse über ENet (mit <c>--net-drop=T</c>)</item>
 /// </list>
@@ -53,6 +54,8 @@ public static class RunScripts
             return new WagenBilderScript(main, wb.Contains('=') ? wb[(wb.IndexOf('=') + 1)..] : "user://wagen");
         if (args.FirstOrDefault(a => a.StartsWith("--bimmel-bilder")) is { } bb)
             return new BimmelBilderScript(main, bb.Contains('=') ? bb[(bb.IndexOf('=') + 1)..] : "user://bimmel");
+        if (args.FirstOrDefault(a => a.StartsWith("--menue-bilder")) is { } mb)
+            return new MenuBilderScript(main, mb.Contains('=') ? mb[(mb.IndexOf('=') + 1)..] : "user://menue");
         if (args.FirstOrDefault(a => a.StartsWith("--bilder")) is { } b)
             return new BilderScript(main, b.Contains('=') ? b[(b.IndexOf('=') + 1)..] : "user://bilder");
         return NetSmoke.Create(main, args);

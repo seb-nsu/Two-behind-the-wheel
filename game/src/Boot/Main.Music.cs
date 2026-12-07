@@ -23,7 +23,7 @@ public partial class Main
     }
 
     private MusicState MusicNow() => new(
-        InMenu: InMenu,
+        InMenu: InMenu && !InPauseMenu,
         InHof: _director.Hof.Active,
         Stage: _director.Stage,
         FinalSprint: _director.FinalSprint,

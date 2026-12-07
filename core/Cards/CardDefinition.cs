@@ -32,6 +32,8 @@ public enum SpecialEffect : byte
     GhostTow,
     /// <summary>Finanzamt-Luftschlag: Kassenbon-Stempel trifft den stärksten Gegner, es regnet XP.</summary>
     TaxStrike,
+    /// <summary>Pannendienst: der Abschlepper bringt Werkzeug, repariert sofort die Hälfte und macht 2 s unverwundbar (Testrunde 07.12.2026).</summary>
+    PitCrew,
 }
 
 /// <summary>Ein Wert, den eine Karte verändert.</summary>

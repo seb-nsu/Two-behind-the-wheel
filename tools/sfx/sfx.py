@@ -230,6 +230,15 @@ def s_chime():
     return crush(seq(*parts), bits=7)
 
 
+def s_gull_screech():
+    # Mutanten-Möwe stößt herab (07.12.2026): zwei schrille, abfallende Kreischer mit rauem Rand, leicht verzerrt.
+    def cry(f0, f1, sec):
+        tone = osc("square", sweep(f0, f1, sec, 0.6), sec, duty=0.2) * 0.6 + osc("sine", sweep(f0 * 1.5, f1 * 1.5, sec, 0.6), sec) * 0.3
+        rasp = noise(sec, 2) * 0.25
+        return env(tone + rasp, attack=0.01, release=0.05)
+    return crush(seq(cry(2600, 1700, 0.14), cry(2300, 1300, 0.22), gap=0.03), bits=5)
+
+
 RECIPES = {
     "level_up": s_level_up,
     "card_lock": s_card_lock,
@@ -253,6 +262,7 @@ RECIPES = {
     "soft_serve": s_soft_serve,
     "pop": s_pop,
     "chime": s_chime,
+    "gull_screech": s_gull_screech,
 }
 
 

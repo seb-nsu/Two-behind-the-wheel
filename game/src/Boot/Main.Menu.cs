@@ -29,15 +29,39 @@ public partial class Main
         set => s_soloForced = value;
     }
 
-    private void OpenMenu()
+    private void OpenMenu(MenuPage root = MenuPage.Main)
     {
-        _menu = new MainMenu { Name = "Hauptmenue", StateText = MenuStateText, DeviceText = MenuDeviceText, InitialFocus = s_menuFocus };
+        _menu = new MainMenu
+        {
+            Name = root == MenuPage.Pause ? "Pausenmenue" : "Hauptmenue", RootPage = root,
+            StateText = MenuStateText, DeviceText = MenuDeviceText, DetailText = MenuDetail, PreviewFor = MenuPreview,
+            DynamicEntries = MenuEntries, InitialFocus = s_menuFocus,
+        };
         s_menuFocus = null;
         _menu.Chosen += OnMenuChosen;
         _menu.Adjusted += OnMenuAdjusted;
         AddChild(_menu);
         _hud.Visible = false;
     }
+
+    /// <summary>Pause mit Hilfe (Testrunde 07.12.2026): dasselbe Menü mit eigener Startseite, die Simulation steht.</summary>
+    private void OpenPause(bool help = false)
+    {
+        _paused = true;
+        OpenMenu(MenuPage.Pause);
+        if (help) _menu!.Open(MenuPage.Controls, returnFocus: MainMenu.Controls);
+    }
+
+    private void ClosePause()
+    {
+        _menu?.QueueFree();
+        _menu = null;
+        _hud.Visible = true;
+        _paused = false;
+    }
+
+    /// <summary>Das Pausenmenü ist offen (nicht das Hauptmenü).</summary>
+    private bool InPauseMenu => _menu is { RootPage: MenuPage.Pause };
 
     private void CloseMenuAndPlay()
     {
@@ -53,20 +77,31 @@ public partial class Main
         switch (id)
         {
             case MainMenu.Single:
-                // Einzelspieler: Solo-Doppelsteuerung (GDD 12), einer fährt und zielt.
+                // Einzelspieler: Solo-Doppelsteuerung (GDD 12), einer fährt und zielt. Vorher das Einsatz-Briefing.
                 s_soloForced = true;
                 UpdateSolo();
-                CloseMenuAndPlay();
+                _menu?.Open(MenuPage.Briefing);
                 return;
             case MainMenu.Couch:
                 // Zu zweit an einem Rechner. Mit nur einem Gerät bleibt es bei der Solo-Steuerung, das sagt der Hinweis.
                 s_soloForced = false;
                 UpdateSolo();
-                CloseMenuAndPlay();
-                if (_solo) _hud.Flash(Loc.T("MENU_COUCH_ONE_DEVICE"), 5.0);
+                _menu?.Open(MenuPage.Briefing);
                 return;
-            case MainMenu.Online:
-                _menu?.ShowPage(online: true);
+            case MainMenu.StartShift:
+                CloseMenuAndPlay();
+                if (_solo && !s_soloForced) _hud.Flash(Loc.T("MENU_COUCH_ONE_DEVICE"), 5.0);
+                return;
+            case MainMenu.Resume:
+                ClosePause();
+                return;
+            case MainMenu.RestartRun:
+                ClosePause();
+                Restart(notifyPeer: true);
+                return;
+            case MainMenu.ToMainMenu:
+                ClosePause();
+                BackToMenu();
                 return;
             case MainMenu.Race:
                 // Rennmodus (GDD 12.2): Game tauscht den Run gegen das Rennen; das Menü kommt danach wieder.
@@ -83,16 +118,6 @@ public partial class Main
                 if (Game.Current == null) { _hud.Flash(Loc.T("MENU_RACE_NEEDS_GAME"), 3.0); return; }
                 Game.DuelMode = true;
                 ReloadRun();
-                return;
-            case MainMenu.Workshop:
-                _menu?.ShowWorkshop();
-                return;
-            case MainMenu.Back:
-                if (_menu is { CardsOpen: true }) _menu.ShowWorkshop(MainMenu.CardsPage);
-                else _menu?.ShowPage(online: false, focus: _menu.WorkshopOpen ? MainMenu.Workshop : MainMenu.Online);
-                return;
-            case MainMenu.CardsPage:
-                _menu?.ShowCards(PoolCardIds());
                 return;
             case MainMenu.DuoImage:
                 SaveDuoImage();
@@ -165,6 +190,11 @@ public partial class Main
         MainMenu.Workshop => Loc.F("MENU_WORKSHOP", Profile.Tips),
         MainMenu.WorkshopHeader => WorkshopHeaderText(),
         MainMenu.CardsHeader => CardsHeaderText(),
+        MainMenu.CodexHeader => CodexHeaderText(),
+        MainMenu.BriefingTitle => BriefingTitleText(),
+        MainMenu.BriefingHeader => BriefingHeaderText(),
+        _ when CodexType(id) is { } enemy => CodexButtonText(enemy),
+        _ when ControlsButtonText(id) is { } role => role,
         MainMenu.DuoImage => _duoImageText ?? Loc.T("MENU_HQ_DUO_IMAGE"),
         _ when id.StartsWith(MainMenu.CardPrefix) => PoolCardText(id[MainMenu.CardPrefix.Length..]),
         _ when UpgradeFromId(id) is { } u => WorkshopText(u),

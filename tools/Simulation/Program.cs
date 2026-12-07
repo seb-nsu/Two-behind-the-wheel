@@ -387,6 +387,8 @@ public sealed class Run
         if (_special.CardIndex < 0 || _special.Loaded == SpecialEffect.GhostTow) return;
         int near = CountEnemies(_pos, 12f);
         bool want = near >= 25 || _combat.Resources.Hp < _combat.Resources.MaxHp * 0.3f || _combat.Enemies.Items.ToArray().Any(e => e.Boss || e.Inspector);
+        // Pannendienst lohnt nur mit Schaden.
+        if (_special.Loaded == SpecialEffect.PitCrew) want = _combat.Resources.Hp < _combat.Resources.MaxHp * 0.45f;
         if (!want) return;
         // Beide drücken (im Spiel innerhalb von 0,35 s); je ein Druck pro Spieler.
         _special.Press(0, true, _combat.Stats, _combat, _pos);

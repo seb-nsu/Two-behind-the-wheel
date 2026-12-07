@@ -53,4 +53,23 @@ public partial class Main
     internal void UpdateSoloForTest() => UpdateSolo();
     internal void StartHofForTest() => StartHof();
     internal void RestartForTest() => Restart(notifyPeer: false);
+
+    /// <summary>Menü für Bilder öffnen (Hauptmenü oder Pause), optional gleich auf einer Unterseite.</summary>
+    internal void OpenMenuForTest(MenuPage root, MenuPage? page = null)
+    {
+        CloseMenuForTest();
+        if (root == MenuPage.Pause) _paused = true;
+        OpenMenu(root);
+        if (page is { } p) _menu!.Open(p);
+    }
+
+    internal void CloseMenuForTest()
+    {
+        if (_menu == null) return;
+        RemoveChild(_menu);
+        _menu.QueueFree();
+        _menu = null;
+        _hud.Visible = true;
+        _paused = false;
+    }
 }
