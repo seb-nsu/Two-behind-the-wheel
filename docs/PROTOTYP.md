@@ -257,6 +257,14 @@ Das Tor fährt hoch, wer hindurchfährt, steht am Start der Strandpromenade und 
 - Der Endbildschirm zeigt die Zeile „Am Wagen: …“. Code: `ShiftScore.Trophies` (Kern, läuft online mit), `game/src/Vehicle/TruckDressing.cs` (Anzeige).
 - Bilder: `xvfb-run godot --path game --rendering-driver opengl3 -- --wagen-bilder=ordner --ohne-hof` (Wagen neu, geschmückt, beschädigt, Schlusskunde).
 
+### Bimmel und Chefin (07.12.2026, Spielgefühl Maßnahme 5)
+
+- **Bimmel (H bzw. X):** Die Hupe spielt die Eiswagen-Melodie, eine hellblaue Welle zeigt den Umkreis (50 m). Wartende Kunden darin bekommen Geduld zurück und laufen zum Wagen, Noten über dem Kopf markieren Bimmel-Kunden (+1 Trinkgeld, +50 Punkte × Kette). Fehlt Kundschaft, kommt gleich ein Kunde in die Nähe. Gegner im Umkreis werden 6 s lang 25 % schneller. Danach 20 s Pause; die Zeile über dem Funk zeigt „Bimmel bereit“, „Bimmel spielt“ oder die Sekunden bis bereit. Im Hof und während der Kartenwahl bimmelt nichts; die Doppel-Hupe für Sonderkarten bleibt gleich.
+- **Chefin:** kommentiert Kette, Tagesaufträge, Trophäen, Bosse, Bimmel, verlorene Kunden und den Schlusskunden, plaudert bei Funkstille. Textfarbe nach Stimmung (grün-gelb Lob, rot Ärger), dazu ein Platzhalter-Geplapper statt Stimme.
+- Endbildschirm: Zeile „Bimmel: N× geläutet · M Bimmel-Kunden“.
+- Bilder: `xvfb-run godot --path game --rendering-driver opengl3 -- --bimmel-bilder=ordner --ohne-hof`.
+- Bot-Simulation ohne Bimmel zum Vergleich: `dotnet run -c Release -- --runs=24 --ohne-bimmel`.
+
 ### Firmenzentrale, erste Stufe (07.12.2026, Plan 5.5)
 
 - Am Rundenende zeigt der Endbildschirm „Trinkgeld der Runde +X · Konto Y“; das Trinkgeld bleibt über Runden erhalten (`user://profil.cfg`, Abschnitt `firmenzentrale`). Testläufe (`--smoke-test` usw.) schreiben nichts.
@@ -303,7 +311,7 @@ Spieler 1 fährt zuerst. `F4` tauscht, welches Gerät Spieler 1 ist. `F2` schalt
 | Zielen (Schütze) | rechter Stick | Maus |
 | Feuern (Softeis) / Greifhaken (Schütze) | RT / LT | linke / rechte Maustaste |
 | Tausch anfragen / bestätigen | B | Tab |
-| Hupe (Sonderkarte zu zweit zünden) | X | H |
+| Hupe: Bimmel (lockt Kunden und Gegner), zu zweit gleichzeitig zündet sie die Sonderkarte | X | H |
 | Eiskugel bzw. Sahne-Mörser (Schütze) | Y | Q |
 | Kartenwahl: Karte / wählen / Veto | Stick links-rechts / A / Y | A, D / Leertaste / Q |
 

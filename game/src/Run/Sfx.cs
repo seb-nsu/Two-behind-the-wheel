@@ -29,6 +29,8 @@ public enum SfxId
     SoftServe,
     /// <summary>Gegner platzt (Schuss, Explosion, Haken).</summary>
     Pop,
+    /// <summary>Bimmel-Melodie des Eiswagens (eigenes Motiv, lockt Kunden und Gegner).</summary>
+    Chime,
 }
 
 /// <summary>
@@ -70,6 +72,10 @@ public partial class Sfx : Node
         _streams[SfxId.RamHit] = Tones((120, 0.06f));
         _streams[SfxId.SoftServe] = Tones((700, 0.03f));
         _streams[SfxId.Pop] = Tones((1300, 0.018f), (1900, 0.03f));
+        // Eigenes Bimmel-Motiv (kein bekanntes Eiswagen-Lied): hüpft hoch, fällt zurück, endet auf dem Grundton.
+        _streams[SfxId.Chime] = Tones((784, 0.12f), (1047, 0.12f), (1319, 0.12f), (1568, 0.2f), (1319, 0.12f), (1047, 0.12f),
+            (1175, 0.12f), (988, 0.2f), (1047, 0.12f), (1319, 0.12f), (1175, 0.12f), (1047, 0.12f), (784, 0.16f), (0, 0.06f), (1047, 0.36f));
+        BuildVoices();
 
         foreach (SfxId id in Enum.GetValues<SfxId>())
         {
@@ -155,6 +161,59 @@ public partial class Sfx : Node
         _next = (_next + 1) % _players.Length;
         p.Stream = s;
         p.Play();
+    }
+
+    // ---------- Platzhalter-Stimme der Chefin (bis Sprachaufnahmen da sind, GDD 17.2 „Chefin-Sprecherin“) ----------
+
+    private readonly Dictionary<ZweiAmSteuer.Core.Run.ChefMood, AudioStreamWav[]> _voices = new();
+    private AudioStreamPlayer? _voicePlayer;
+    private int _voiceNext;
+
+    /// <summary>Geplapper wie durchs Funkgerät: Silben um eine Grundtonhöhe; Lob höher und langsamer, Ärger tiefer und schneller.</summary>
+    private void BuildVoices()
+    {
+        var rng = new Random(7);
+        foreach (var mood in Enum.GetValues<ZweiAmSteuer.Core.Run.ChefMood>())
+        {
+            (float baseHz, float syl, float spread) = mood switch
+            {
+                ZweiAmSteuer.Core.Run.ChefMood.Pleased => (330f, 0.085f, 0.35f),
+                ZweiAmSteuer.Core.Run.ChefMood.Angry => (210f, 0.06f, 0.5f),
+                _ => (260f, 0.075f, 0.25f),
+            };
+            var set = new AudioStreamWav[4];
+            for (int v = 0; v < set.Length; v++)
+            {
+                int syllables = v < 2 ? 9 : 16;
+                var notes = new List<(float, float)> { (0, 0.12f) }; // nach dem Funk-Klick
+                for (int k = 0; k < syllables; k++)
+                {
+                    float hz = baseHz * (1f + spread * ((float)rng.NextDouble() - 0.5f));
+                    // Satzmelodie: Lob steigt am Ende, Ärger bleibt hart.
+                    if (k == syllables - 1 && mood == ZweiAmSteuer.Core.Run.ChefMood.Pleased) hz *= 1.3f;
+                    notes.Add((hz, syl * (0.7f + 0.6f * (float)rng.NextDouble())));
+                    notes.Add((0, k % 4 == 3 ? 0.07f : 0.02f));
+                }
+                set[v] = Tones(notes.ToArray());
+            }
+            _voices[mood] = set;
+        }
+        _voicePlayer = new AudioStreamPlayer { VolumeDb = -16f, Bus = AudioSettings.SfxBus };
+        AddChild(_voicePlayer);
+    }
+
+    /// <summary>Zählt gespielte Stimm-Platzhalter (für Tests).</summary>
+    public int VoicesPlayed { get; private set; }
+
+    /// <summary>Platzhalter-Stimme zum Funkspruch: kurz oder lang je nach Textlänge.</summary>
+    public void ChefVoice(ZweiAmSteuer.Core.Run.ChefMood mood, int textLength)
+    {
+        if (_voicePlayer == null || !_voices.TryGetValue(mood, out var set)) return;
+        int v = (textLength > 70 ? 2 : 0) + (_voiceNext++ & 1);
+        _voicePlayer.Stream = set[v];
+        _voicePlayer.PitchScale = 0.95f + 0.1f * _rng.Randf();
+        _voicePlayer.Play();
+        VoicesPlayed++;
     }
 
     private static AudioStreamWav Tones(params (float hz, float sec)[] notes)

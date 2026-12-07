@@ -13,6 +13,9 @@ public partial class PrototypeHud : CanvasLayer
     private Label _special = null!;
     private Label _net = null!;
     private Label _radio = null!;
+    private Label _chime = null!;
+    private bool _chimeReady;
+    private double _chimePulse;
     private Label _order = null!;
     private Label _charge = null!;
     // Trinkgeld-Kette (Richtung A): große Zahl, Schmelzbalken, Punkte, darunter die Tagesaufträge.
@@ -73,6 +76,8 @@ public partial class PrototypeHud : CanvasLayer
         _net.HorizontalAlignment = HorizontalAlignment.Right;
         _net.Size = new Vector2(392, 40);
         _net.Modulate = new Color(0.6f, 1f, 0.7f);
+        _chime = MakeLabel(new Vector2(8, 280), 13);
+        _chime.Size = new Vector2(420, 18);
         _radio = MakeLabel(new Vector2(8, 300), 14);
         _radio.Size = new Vector2(420, 80);
         _radio.AutowrapMode = TextServer.AutowrapMode.WordSmart;
@@ -207,12 +212,28 @@ public partial class PrototypeHud : CanvasLayer
     public string ChainText => _chain.Text;
     public string GoalsText => _goals.Text;
 
-    /// <summary>Funkspruch der Chefin, ein paar Sekunden sichtbar.</summary>
-    public void Radio(string text, double seconds)
+    /// <summary>Funkspruch der Chefin, ein paar Sekunden sichtbar. Die Stimmung färbt den Text (Lob grün-gelb, Ärger rot).</summary>
+    public void Radio(string text, double seconds, ZweiAmSteuer.Core.Run.ChefMood mood = ZweiAmSteuer.Core.Run.ChefMood.Neutral)
     {
         _radio.Text = text;
         _radioTime = seconds;
+        _radio.Modulate = mood switch
+        {
+            ZweiAmSteuer.Core.Run.ChefMood.Pleased => new Color(0.85f, 1f, 0.55f),
+            ZweiAmSteuer.Core.Run.ChefMood.Angry => new Color(1f, 0.5f, 0.4f),
+            _ => new Color(1f, 0.75f, 0.45f),
+        };
     }
+
+    /// <summary>Bimmel-Zeile über dem Funk: bereit (pulsiert), spielt, oder Sekunden bis bereit.</summary>
+    public void SetChime(string text, bool ready)
+    {
+        _chime.Text = text;
+        _chimeReady = ready;
+        if (!ready) _chime.Modulate = new Color(0.75f, 0.7f, 0.6f);
+    }
+
+    public string ChimeText => _chime.Text;
 
     public string RadioText => _radioTime > 0 ? _radio.Text : "";
 
@@ -286,6 +307,12 @@ public partial class PrototypeHud : CanvasLayer
             float a = 0.6f + 0.4f * Mathf.Sin((float)_pulse * 8f);
             _chargeFill.Color = new Color(0.85f + 0.15f * a, 1f, 1f);
             _charge.Modulate = new Color(1f, 1f, 0.5f + 0.5f * a);
+        }
+        if (_chimeReady)
+        {
+            _chimePulse += delta;
+            float b = 0.75f + 0.25f * Mathf.Sin((float)_chimePulse * 5f);
+            _chime.Modulate = new Color(1f, 0.95f * b + 0.05f, 0.5f * b);
         }
         if (_chainPunch > 0f)
         {
