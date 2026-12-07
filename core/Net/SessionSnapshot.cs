@@ -69,12 +69,18 @@ public static class SessionSnapshot
     {
         w.Half(c.WheelAngle);
         w.Byte((byte)(c.MortarCharge * 255f));
-        w.Byte((byte)(c.IceBallCharge * 255f));
+        w.Byte((byte)(c.SpecialCharge * 255f));
         w.Byte((byte)(c.Heat * 255f));
         w.Byte((byte)((c.Overheated ? 1 : 0) | (c.Jammed ? 2 : 0) | (c.HotStreak > 0f ? 4 : 0) | (c.CreamSplat > 0f ? 8 : 0)));
         w.Byte((byte)c.Flavor);
         w.Byte((byte)c.SoftServeShots);
         w.Byte((byte)c.TotalRamHits);
+        // Förderband des Müllwagens (Protokoll 18): Anzahl, Teile, richtig/falsch sortiert.
+        var band = c.Band;
+        w.Byte((byte)band.Length);
+        foreach (var b in band) w.Byte((byte)b);
+        w.UShort((ushort)Math.Min(c.Sorted, ushort.MaxValue));
+        w.UShort((ushort)Math.Min(c.WrongSorts, ushort.MaxValue));
         var customers = c.Customers.Items;
         w.Byte((byte)customers.Length);
         foreach (ref readonly var k in customers)
@@ -204,13 +210,18 @@ public sealed class CombatReplica
     {
         w.SetReplicaWheelAngle(r.Half());
         w.SetReplicaMortar(r.Byte() / 255f);
-        w.SetReplicaIceBall(r.Byte() / 255f);
+        w.SetReplicaSpecial(r.Byte() / 255f);
         float heat = r.Byte() / 255f;
         byte hf = r.Byte();
         w.SetReplicaHeat(heat, (hf & 1) != 0, (hf & 2) != 0, (hf & 4) != 0);
         w.SetReplicaCreamSplat((hf & 8) != 0);
         w.Flavor = (IceFlavor)r.Byte();
         w.SetReplicaCounters(r.Byte(), r.Byte());
+        int bandCount = Math.Min((int)r.Byte(), CombatWorld.BandCapacity);
+        Span<IceFlavor> band = stackalloc IceFlavor[CombatWorld.BandCapacity];
+        for (int i = 0; i < bandCount; i++) band[i] = (IceFlavor)r.Byte();
+        int sorted = r.UShort();
+        w.SetReplicaBand(band[..bandCount], sorted, r.UShort());
         int customers = r.Byte();
         for (int i = 0; i < customers; i++)
         {

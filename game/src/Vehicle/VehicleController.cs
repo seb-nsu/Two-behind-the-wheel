@@ -63,10 +63,16 @@ public partial class VehicleController : CharacterBody3D
 
     private bool _initialized;
 
+    public const string GarbageTuningPath = "res://data/vehicles/muellwagen_tuning.tres";
+    /// <summary>Welcher Wagen gebaut wird: steht in <see cref="ZweiAmSteuer.Net.NetSession.Vehicle"/> (Menü, <c>--wagen=</c>, online vom Host).</summary>
+    public static VehicleKind Kind => ZweiAmSteuer.Net.NetSession.Vehicle;
+
     public void Init(GameplayEventBus bus)
     {
         _initialized = true;
         Bus = bus;
+        // Müllwagen (07.12.2026): eigene Fahrwerte; die Szene trägt die des Eiswagens.
+        if (Kind == VehicleKind.GarbageTruck && ResourceLoader.Load<VehicleTuning>(GarbageTuningPath) is { } garbage) Tuning = garbage;
         _model = new ArcadeDriveModel((Tuning ?? new VehicleTuning()).ToCore(), bus);
         RoofJump = new RoofJumpController(bus);
         RoofJump.JumpStarted += OnRoofJumpStarted;
@@ -103,7 +109,8 @@ public partial class VehicleController : CharacterBody3D
         AddChild(_visual);
         _turret = new Node3D { Name = "Turret" };
         _visual.AddChild(_turret);
-        if (!BuildModel())
+        if (Kind == VehicleKind.GarbageTruck) BuildGarbageTruck();
+        else if (!BuildModel())
             BuildGreybox();
         Dressing = new TruckDressing { Position = new Vector3(0, -BodySize.Y / 2f, 0) };
         _visual.AddChild(Dressing);
@@ -166,6 +173,48 @@ public partial class VehicleController : CharacterBody3D
         _turret.AddChild(Greybox.Box(new Vector3(0.2f, 0.2f, 1.0f), new Color(0.88f, 0.26f, 0.42f), new Vector3(0, 0.9f, -0.6f)));
         _modelTop = ModelTop;
         return true;
+    }
+
+    /// <summary>
+    /// Greybox-Müllwagen (07.12.2026, Modell folgt per Blockbench): grüne Kabine vorn, hoher Aufbau, Räumschild,
+    /// Schüttung hinten, drei Tonnen (gelb, grün, blau) an der Beifahrerseite und die Dosen-Schleuder am Beifahrerfenster.
+    /// Ursprung wie beim Eiswagen in der Mitte des Kollisionskastens, Front nach −Z.
+    /// </summary>
+    private void BuildGarbageTruck()
+    {
+        var green = new Color(0.25f, 0.52f, 0.32f);
+        var dark = new Color(0.18f, 0.36f, 0.24f);
+        // Fahrgestell, Kabine, Aufbau mit Pressplatte hinten
+        _visual.AddChild(Greybox.Box(new Vector3(2.4f, 0.3f, 4.8f), new Color(0.22f, 0.22f, 0.25f), new Vector3(0, -0.55f, 0.1f)));
+        _visual.AddChild(Greybox.Box(new Vector3(2.4f, 1.6f, 1.4f), green, new Vector3(0, 0.4f, -1.75f)));
+        _visual.AddChild(Greybox.Box(new Vector3(2.1f, 0.6f, 0.1f), new Color(0.6f, 0.85f, 0.95f), new Vector3(0, 0.75f, -2.46f)));
+        _visual.AddChild(Greybox.Box(new Vector3(2.5f, 2.2f, 3.0f), dark, new Vector3(0, 0.75f, 0.5f)));
+        _visual.AddChild(Greybox.Box(new Vector3(2.5f, 0.35f, 3.05f), new Color(1f, 0.55f, 0.1f), new Vector3(0, 0.2f, 0.5f)));
+        _visual.AddChild(Greybox.Box(new Vector3(2.3f, 1.8f, 0.8f), new Color(0.35f, 0.35f, 0.38f), new Vector3(0, 0.45f, 2.3f)));
+        // Räumschild vorn: breit wie die Ramm-Hitbox
+        var plow = Greybox.Box(new Vector3(3.2f, 0.7f, 0.25f), new Color(0.75f, 0.72f, 0.2f), new Vector3(0, -0.35f, -2.65f));
+        plow.RotationDegrees = new Vector3(-15, 0, 0);
+        _visual.AddChild(plow);
+        // Rundumleuchte
+        _visual.AddChild(Greybox.Box(new Vector3(0.35f, 0.25f, 0.35f), new Color(1f, 0.6f, 0.05f), new Vector3(0, 1.32f, -1.75f)));
+        foreach (var (x, z) in new[] { (-1.15f, -1.7f), (1.15f, -1.7f), (-1.15f, 1.0f), (1.15f, 1.0f), (-1.15f, 2.0f), (1.15f, 2.0f) })
+        {
+            var wheel = Greybox.Cylinder(0.5f, 0.4f, new Color(0.1f, 0.1f, 0.1f), new Vector3(x, -0.55f, z));
+            wheel.RotationDegrees = new Vector3(0, 0, 90);
+            _visual.AddChild(wheel);
+        }
+        // Drei Tonnen an der Beifahrerseite (rechts, +X): gelb, grün, blau wie die Mützen der Zwerge
+        float tz = -0.4f;
+        foreach (var c in new[] { new Color(1f, 0.85f, 0.15f), new Color(0.3f, 0.75f, 0.3f), new Color(0.3f, 0.45f, 1f) })
+        {
+            _visual.AddChild(Greybox.Box(new Vector3(0.55f, 0.75f, 0.6f), c, new Vector3(1.55f, -0.1f, tz)));
+            tz += 0.75f;
+        }
+        // Dosen-Schleuder am Beifahrerfenster, dreht mit dem Ziel (nur nach vorn frei)
+        _turret.Position = new Vector3(0.75f, 1.35f, -1.8f);
+        _turret.AddChild(Greybox.Cylinder(0.3f, 0.3f, new Color(0.3f, 0.3f, 0.32f), Vector3.Zero));
+        _turret.AddChild(Greybox.Box(new Vector3(0.28f, 0.28f, 1.1f), new Color(0.75f, 0.72f, 0.2f), new Vector3(0, 0.1f, -0.55f)));
+        _modelTop = 3.2f;
     }
 
     /// <summary>Greybox-Eiswagen: Kasten, Fahrerkabine vorne, Eistüte als Turm auf dem Dach.</summary>

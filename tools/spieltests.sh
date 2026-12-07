@@ -8,7 +8,7 @@
 #   bash tools/spieltests.sh --exe build/linux/ZweiAmSteuer.x86_64  # gegen den exportierten Build
 #   bash tools/spieltests.sh --exe build/linux/ZweiAmSteuer.x86_64 smoke
 #
-# Tests: smoke, hof, hof-ramme, ende, ende-wrack, ende-kunde, menue, musik, camping, gamepad, renn, netz, netz-abbruch.
+# Tests: smoke, hof, hof-ramme, ende, ende-wrack, ende-kunde, menue, musik, camping, muell, gamepad, renn, netz, netz-abbruch.
 # Godot findet tools/godot-finden.sh (GODOT_BIN, GODOT wie in der CI, sonst "godot" im PATH). Logs landen in $SPIELTEST_LOGS (Standard spieltest-logs/).
 # Voraussetzung mit Editor: einmal "godot --headless --path game --import" und "dotnet build game/ZweiAmSteuer.sln".
 # Ein Build mit Testskripte=false enthält die Skripte nicht; dort schlägt jeder Test fehl.
@@ -25,7 +25,7 @@ while [ $# -gt 0 ]; do
     *) tests+=("$1"); shift ;;
   esac
 done
-[ ${#tests[@]} -eq 0 ] && tests=(smoke hof hof-ramme ende ende-wrack ende-kunde menue musik camping gamepad renn netz netz-abbruch)
+[ ${#tests[@]} -eq 0 ] && tests=(smoke hof hof-ramme ende ende-wrack ende-kunde menue musik camping muell gamepad renn netz netz-abbruch)
 
 if [ -n "$exe" ]; then
   [ -x "$exe" ] || { echo "Build nicht gefunden oder nicht ausführbar: $exe" >&2; exit 1; }
@@ -84,6 +84,7 @@ for t in "${tests[@]}"; do
     menue)        einzeln menue 120 "MENUE-TEST OK" --menue-test ;;
     musik)        einzeln musik 120 "MUSIK-TEST OK" --musik-test ;;
     camping)      einzeln camping 120 "CAMPING-TEST OK" --camping-test --biom=camping ;;
+    muell)        einzeln muell 120 "MUELL-TEST OK" --muell-test --wagen=muell ;;
     gamepad)      einzeln gamepad 120 "GAMEPAD-TEST OK" --gamepad-test ;;
     renn)         einzeln renn 180 "RENN-TEST OK" --renn-test ;;
     netz)         netz netz 24690 ;;
