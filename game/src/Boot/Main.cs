@@ -163,6 +163,7 @@ public partial class Main : Node3D
         _runRng = new DeterministicRandom(NetSession.Seed ^ 0x5EED);
         InitSupply();
         InitShift();
+        if (_mode != SessionMode.Guest) ApplyProfile();
         _parts = new SessionParts { Seats = _seats, Combat = _combat, Director = _director, Draft = _draft, Special = _special, Pool = _pool, Chef = _chef, Shift = _shift };
         _draftView = new CardDraftView { Name = "CardDraftView" };
         AddChild(_draftView);

@@ -65,6 +65,19 @@ Wagen als Unikat: Trophäen je Runde (Mittel), Anteil der Runden je Trophäe (Zw
 - Solo, ignoriert Sorten und Kunden: 0.4; 25 % / 6 % / 0 % / 0 % / 12 %
 - Solo mit automatischer Sorte: 1.7; 31 % / 25 % / 12 % / 62 % / 37 %
 
+Firmenzentrale: Trinkgeld je Runde (Mittel / Minimum / Maximum):
+
+- Beide spielen gut: 112 / 49 / 244
+- Schütze zielt gut, ignoriert Sorten und Kunden: 31 / 3 / 69
+- Schütze hält Dauerfeuer nach vorn: 45 / 0 / 97
+- Schütze zielt zufällig: 23 / 0 / 69
+- Schütze tut nichts: 9 / 0 / 40
+- Fahrer fährt nur Kreise: 4 / 0 / 12
+- Fahrer tut nichts: 0 / 0 / 0
+- Solo-Doppelsteuerung (heutige Belegung): 44 / 24 / 82
+- Solo, ignoriert Sorten und Kunden: 35 / 0 / 97
+- Solo mit automatischer Sorte: 97 / 27 / 172
+
 Kunden bedient / verpasst (Mittel je Runde), Sortenwechsel pro Minute:
 
 - Beide spielen gut: 20.1 / 1.3, 50.2

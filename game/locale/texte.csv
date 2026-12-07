@@ -241,6 +241,23 @@ MENU_ONLINE,Online zu zweit …,Online with two …
 MENU_ONLINE_TITLE,Online zu zweit,Online with two
 MENU_ONLINE_SUBTITLE,Einer hostet · der andere tritt bei,One hosts · the other joins
 MENU_BACK,Zurück,Back
+MENU_WORKSHOP,Firmenzentrale: Werkstatt ({0} Trinkgeld) …,Head office: workshop ({0} tips) …
+MENU_WORKSHOP_TITLE,Firmenzentrale,Head office
+WS_HEADER,"Konto {0} Trinkgeld · Runden {1} zu zweit, {2} solo · Lieferstopps {3} · Schlussbestellungen {4} · Trophäen-Vitrine {5}/{6}","Account {0} tips · runs {1} as a duo, {2} solo · stops {3} · last orders {4} · trophy shelf {5}/{6}"
+WS_ENTRY,{0} {1}/{2}: {3} · {4},{0} {1}/{2}: {3} · {4}
+WS_NEXT,nächste Stufe {0} Trinkgeld,next level {0} tips
+WS_NEXT_TOO_EXPENSIVE,nächste Stufe {0} (zu teuer),next level {0} (too expensive)
+WS_MAX,voll ausgebaut,fully upgraded
+WS_BUMPER,Verstärkte Stoßstange,Reinforced bumper
+WS_BUMPER_EFFECT,+{0} HP,+{0} HP
+WS_ENGINE,Sparsamer Motor,Frugal engine
+WS_ENGINE_EFFECT,−{0} % Sprit,−{0}% fuel
+WS_COOLER,Bessere Kühltruhe,Better freezer
+WS_COOLER_EFFECT,Kette +{0} s,chain +{0} s
+WS_MAGNET,Stärkerer Magnet,Stronger magnet
+WS_MAGNET_EFFECT,+{0} % Sammelradius,+{0}% pickup radius
+REPORT_TIPS,Trinkgeld der Runde +{0} · Konto {1},Tips this run +{0} · account {1}
+REPORT_TIPS_SHOP,In der Werkstatt (Hauptmenü) wartet eine Verbesserung.,An upgrade is waiting in the workshop (main menu).
 MENU_COUCH_ONE_DEVICE,Nur ein Gerät gefunden: Solo-Steuerung. Gamepad anstecken für zu zweit.,Only one device found: solo controls. Plug in a gamepad to play as two.
 ENEMY_GNOME,Gartenzwerg,Garden Gnome
 ENEMY_ELITE,Zäher Zwerg,Tough Gnome

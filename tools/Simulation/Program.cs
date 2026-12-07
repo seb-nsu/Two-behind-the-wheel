@@ -37,24 +37,27 @@ public static class Program
         if (only != null) scenarios = scenarios.Where(s => only.Split(',').Contains(s.Name)).ToArray();
 
         bool god = args.Contains("--unverwundbar");
+        // --werkstatt=N: alle vier Werkstatt-Verbesserungen auf Stufe N (Firmenzentrale, Plan 5.5).
+        int workshop = Math.Clamp(Arg(args, "--werkstatt", 0), 0, ZweiAmSteuer.Core.Run.MetaProfile.MaxLevel);
         // --biom=camping: Gegnermix des Campingplatzes (Hindernisse simuliert der Bot nicht).
         var biome = ZweiAmSteuer.Core.World.Biomes.Parse(args.FirstOrDefault(a => a.StartsWith("--biom="))?[7..]);
         var results = new List<RunResult>();
         foreach (var sc in scenarios)
         {
             var batch = new RunResult[runs];
-            Parallel.For(0, runs, i => batch[i] = new Run(sc, cards, (uint)(1000 + i * 7919), god, biome).Play());
+            Parallel.For(0, runs, i => batch[i] = new Run(sc, cards, (uint)(1000 + i * 7919), god, biome, workshop).Play());
             results.AddRange(batch);
             Console.Error.WriteLine($"{sc.Name}: fertig");
         }
 
-        string report = Report.Build(results, scenarios, runs, god);
+        string report = Report.Build(results, scenarios, runs, god, workshop);
         Console.WriteLine(report);
         // --out=ORDNER: z. B. für CI-Artefakte. Ohne Angabe der eingecheckte Referenzbericht unter tools/Simulation/out.
         string outDir = args.FirstOrDefault(a => a.StartsWith("--out="))?[6..] ?? Path.Combine(root, "tools/Simulation/out");
         Directory.CreateDirectory(outDir);
-        File.WriteAllText(Path.Combine(outDir, god ? "bericht-unverwundbar.md" : "bericht.md"), report);
-        File.WriteAllText(Path.Combine(outDir, god ? "runs-unverwundbar.csv" : "runs.csv"), Report.Csv(results));
+        string suffix = (god ? "-unverwundbar" : "") + (workshop > 0 ? $"-werkstatt{workshop}" : "");
+        File.WriteAllText(Path.Combine(outDir, $"bericht{suffix}.md"), report);
+        File.WriteAllText(Path.Combine(outDir, $"runs{suffix}.csv"), Report.Csv(results));
         return 0;
     }
 
@@ -111,6 +114,8 @@ public sealed class RunResult
     public float FinalAt;
     /// <summary>Trophäen am Wagen (Wagen als Unikat); Würfe mit dem Haken simuliert der Bot nicht.</summary>
     public int Trophies;
+    /// <summary>Trinkgeld der Runde (für die Werkstatt-Preise).</summary>
+    public int Tips;
     public ZweiAmSteuer.Core.Run.TruckTrophy TrophyMask;
     public char Rank = 'D';
     public int Kills, Level, Delivered, Missed, Bosses, Specials, MortarShots, IceBallShots, Overheats, PerfectReloads, Served, Lost, FlavorSwitches;
@@ -142,6 +147,7 @@ public sealed class Run
     private readonly RunDirector _director = new();
     private readonly ShiftScore _shift = new();
     private int _turbos;
+    private int _bonusTipsBooked;
     private bool _wasTurbo;
     private readonly CardPool _pool;
     private readonly SpecialSlot _special = new();
@@ -159,7 +165,7 @@ public sealed class Run
     private float _lastAimAngle, _randomAimTimer;
     private Vector2 _randomAim;
 
-    public Run(Scenario sc, List<CardDefinition> cards, uint seed, bool god = false, ZweiAmSteuer.Core.World.BiomeId biome = ZweiAmSteuer.Core.World.BiomeId.Beach)
+    public Run(Scenario sc, List<CardDefinition> cards, uint seed, bool god = false, ZweiAmSteuer.Core.World.BiomeId biome = ZweiAmSteuer.Core.World.BiomeId.Beach, int workshop = 0)
     {
         _sc = sc;
         _combat = new CombatWorld(seed) { GodMode = god, AutoFlavor = sc.Solo == SoloMode.AutoFlavor, Biome = biome };
@@ -192,6 +198,17 @@ public sealed class Run
         _director.FinalMissed += () => _combat.Rush = 1f;
         _special.Fired += _ => _r.Specials++;
         _shift.PickGoals(new DeterministicRandom(seed ^ 0xA11CEu));
+        // Trinkgeld wie im Spiel (Main.Run.cs, Main.Shift.cs), für die Schätzung „Trinkgeld je Runde“ der Werkstatt.
+        _combat.CustomerServed += tips => _director.Tips += tips;
+        _shift.GoalCompleted += _ => _director.Tips += ShiftScore.TipsPerStar;
+        if (workshop > 0)
+        {
+            var profile = new MetaProfile { Tips = 100000 };
+            foreach (var u in MetaProfile.All) for (int l = 0; l < workshop; l++) profile.TryBuy(u);
+            profile.Apply(_combat.Stats);
+            _combat.Resources.SetMaxHp(_combat.Stats[StatId.MaxHp]);
+            _shift.WindowBonus = profile.CoolingBonus;
+        }
     }
 
     private VehicleSnapshot Snap(float throttle) =>
@@ -236,6 +253,7 @@ public sealed class Run
                 Served = _combat.Report.OrdersServed, RamKills = _combat.Report.KillsBy(DamageSource.Ram), DriftTurbos = _turbos,
                 Delivered = _combat.Report.Delivered, Bosses = _combat.BossesDefeated, DamageTaken = _combat.Report.DamageTaken,
             });
+            if (_shift.BonusTips > _bonusTipsBooked) { _director.Tips += _shift.BonusTips - _bonusTipsBooked; _bonusTipsBooked = _shift.BonusTips; }
             _combat.Report.Seconds += Dt;
             if (fire) _r.FireTime += Dt;
             if (_combat.Resources.IsWrecked) { _r.Wrecked = true; break; }
@@ -692,17 +710,18 @@ public sealed class Run
         _r.FinalBonus = _shift.FinalBonus;
         _r.FinalAt = _director.DeliveredAt;
         _r.Trophies = _shift.TrophyCount;
+        _r.Tips = _director.Tips;
         _r.TrophyMask = _shift.Trophies;
     }
 }
 
 public static class Report
 {
-    public static string Build(List<RunResult> all, Scenario[] scenarios, int runs, bool god)
+    public static string Build(List<RunResult> all, Scenario[] scenarios, int runs, bool god, int workshop = 0)
     {
         var sb = new StringBuilder();
         var ci = new NumberFormatInfo { NumberDecimalSeparator = ",", NumberGroupSeparator = "." };
-        sb.AppendLine($"# Bot-Simulation: Fahrer gegen Schütze ({runs} Runden je Szenario{(god ? ", Fahrzeug unverwundbar" : "")})");
+        sb.AppendLine($"# Bot-Simulation: Fahrer gegen Schütze ({runs} Runden je Szenario{(god ? ", Fahrzeug unverwundbar" : "")}{(workshop > 0 ? $", Werkstatt Stufe {workshop}" : "")})");
         sb.AppendLine();
         sb.AppendLine("| Szenario | überlebt | Zeit | Kills | Level | Lieferungen | Bosse | Schaden genommen | Kills Fahrer | Kills Schütze | Kills automatisch | Aktionen/min Fahrer | Aktionen/min Schütze | Zielbewegung °/s | Feuer an |");
         sb.AppendLine("|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|");
@@ -771,6 +790,15 @@ public static class Report
             if (rs.Count == 0) continue;
             string Share(ZweiAmSteuer.Core.Run.TruckTrophy t) => $"{rs.Count(r => (r.TrophyMask & t) != 0) * 100 / rs.Count} %";
             sb.AppendLine($"- {sc.Label}: {rs.Average(r => r.Trophies):0.0}; {Share(ZweiAmSteuer.Core.Run.TruckTrophy.GnomeOrnament)} / {Share(ZweiAmSteuer.Core.Run.TruckTrophy.GiantWaffle)} / {Share(ZweiAmSteuer.Core.Run.TruckTrophy.CrabClaw)} / {Share(ZweiAmSteuer.Core.Run.TruckTrophy.TipJar)} / {Share(ZweiAmSteuer.Core.Run.TruckTrophy.FlameDecals)}");
+        }
+        sb.AppendLine();
+        sb.AppendLine("Firmenzentrale: Trinkgeld je Runde (Mittel / Minimum / Maximum):");
+        sb.AppendLine();
+        foreach (var sc in scenarios)
+        {
+            var rs = all.Where(r => r.Scenario == sc).ToList();
+            if (rs.Count == 0) continue;
+            sb.AppendLine($"- {sc.Label}: {rs.Average(r => r.Tips):0} / {rs.Min(r => r.Tips)} / {rs.Max(r => r.Tips)}");
         }
         sb.AppendLine();
         sb.AppendLine("Kunden bedient / verpasst (Mittel je Runde), Sortenwechsel pro Minute:");

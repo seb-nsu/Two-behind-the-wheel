@@ -74,8 +74,11 @@ public partial class Main
                 Game.RaceMode = true;
                 ReloadRun();
                 return;
+            case MainMenu.Workshop:
+                _menu?.ShowWorkshop();
+                return;
             case MainMenu.Back:
-                _menu?.ShowPage(online: false, focus: MainMenu.Online);
+                _menu?.ShowPage(online: false, focus: _menu.WorkshopOpen ? MainMenu.Workshop : MainMenu.Online);
                 return;
             case MainMenu.Biome:
                 NetSession.Biome = Biomes.Next(NetSession.Biome);
@@ -111,6 +114,9 @@ public partial class Main
             case MainMenu.Quit:
                 GetTree().Quit();
                 return;
+            default:
+                if (id.StartsWith(MainMenu.WorkshopPrefix)) BuyUpgrade(id);
+                break;
         }
         _menu?.Refresh();
     }
@@ -128,6 +134,9 @@ public partial class Main
         MainMenu.Music => Loc.F("MENU_MUSIC", AudioSettings.MusicPercent),
         MainMenu.Sfx => Loc.F("MENU_SFX", AudioSettings.SfxPercent),
         MainMenu.Retro => Loc.T(_ps1.Enabled ? "MENU_RETRO_ON" : "MENU_RETRO_OFF"),
+        MainMenu.Workshop => Loc.F("MENU_WORKSHOP", Profile.Tips),
+        MainMenu.WorkshopHeader => WorkshopHeaderText(),
+        _ when UpgradeFromId(id) is { } u => WorkshopText(u),
         _ => Loc.T("MENU_" + id.ToUpperInvariant()),
     };
 
