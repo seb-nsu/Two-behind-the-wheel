@@ -101,6 +101,16 @@ public sealed class CardPool
     }
 
     /// <summary>
+    /// Riesen-Maskottchen-Piñata (Vulkan-Freizeitpark, GDD 10.2): eine zufällige Chaotische Sonderkarte, die nicht
+    /// gesperrt ist. -1, wenn es keine gibt.
+    /// </summary>
+    public int RandomSpecial(DeterministicRandom rng)
+    {
+        var specials = Enumerable.Range(0, _cards.Length).Where(i => _cards[i].Kind == CardKind.Special && !_excluded[i]).ToList();
+        return specials.Count == 0 ? -1 : specials[WeightedPick(specials, rng)];
+    }
+
+    /// <summary>
     /// Evolutions-Kiste (GDD 7.1): bis zu drei Abkürzungen zu einer noch offenen Evolution, also die Waffe oder das
     /// Passiv-Modul, das noch fehlt. Leer, wenn alle Evolutionen schon da sind.
     /// </summary>

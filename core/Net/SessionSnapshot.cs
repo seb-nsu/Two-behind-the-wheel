@@ -71,7 +71,7 @@ public static class SessionSnapshot
         w.Byte((byte)(c.MortarCharge * 255f));
         w.Byte((byte)(c.SpecialCharge * 255f));
         w.Byte((byte)(c.Heat * 255f));
-        w.Byte((byte)((c.Overheated ? 1 : 0) | (c.Jammed ? 2 : 0) | (c.HotStreak > 0f ? 4 : 0) | (c.CreamSplat > 0f ? 8 : 0) | (c.SlipTimer > 0f ? 16 : 0)));
+        w.Byte((byte)((c.Overheated ? 1 : 0) | (c.Jammed ? 2 : 0) | (c.HotStreak > 0f ? 4 : 0) | (c.CreamSplat > 0f ? 8 : 0) | (c.SlipTimer > 0f ? 16 : 0) | (c.FireRamTimer > 0f ? 32 : 0)));
         w.Byte((byte)c.Flavor);
         w.Byte((byte)c.SoftServeShots);
         w.Byte((byte)c.TotalRamHits);
@@ -221,6 +221,7 @@ public sealed class CombatReplica
         w.SetReplicaHeat(heat, (hf & 1) != 0, (hf & 2) != 0, (hf & 4) != 0);
         w.SetReplicaCreamSplat((hf & 8) != 0);
         w.SetReplicaSlip((hf & 16) != 0);
+        w.FireRamTimer = (hf & 32) != 0 ? 1f : 0f; // Feuer-Rammbock nur für die Anzeige (Vulkan-Freizeitpark)
         w.Flavor = (IceFlavor)r.Byte();
         w.SetReplicaCounters(r.Byte(), r.Byte());
         byte chimeSeq = r.Byte();

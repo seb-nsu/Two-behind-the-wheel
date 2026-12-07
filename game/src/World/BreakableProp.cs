@@ -35,6 +35,10 @@ public enum PropKind
     FishBarrel,
     /// <summary>Container vom Ladekran (Hafen): nur zum Werfen, schwerer Aufschlag gegen Bosse.</summary>
     Container,
+    /// <summary>Magma-Fass (Vulkan-Freizeitpark): drüberfahren macht die Stoßstange 8 s zum Feuer-Rammbock.</summary>
+    MagmaBarrel,
+    /// <summary>Riesen-Maskottchen-Piñata (Vulkan-Freizeitpark, mittel): gibt garantiert eine Chaotische Sonderkarte.</summary>
+    Pinata,
 }
 
 /// <summary>

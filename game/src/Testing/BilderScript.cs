@@ -5,7 +5,7 @@ using ZweiAmSteuer.Core.Input;
 namespace ZweiAmSteuer.Testing;
 
 /// <summary>
-/// Bilder der Arena (<c>--bilder=ordner</c>, mit <c>--biom=camping</c>, <c>--biom=garten</c> bzw. <c>--biom=hafen</c> auch Campingplatz, Kleingarten und Hafen): stellt den Wagen an
+/// Bilder der Arena (<c>--bilder=ordner</c>, mit <c>--biom=camping</c>, <c>--biom=garten</c> <c>--biom=hafen</c> bzw. <c>--biom=vulkan</c> auch Campingplatz, Kleingarten, Hafen und Vulkan-Freizeitpark): stellt den Wagen an
 /// feste Orte (Start, Promenade, Strand, Wasserkante, Schwimmmeister) und speichert je ein Bild aus der Spielkamera.
 /// Zum Prüfen von Umgebungs-Änderungen; braucht ein Fenster (Cloud: <c>xvfb-run</c>, <c>--rendering-driver opengl3</c>).
 /// </summary>
@@ -18,7 +18,21 @@ internal sealed class BilderScript : RunScript
         ZweiAmSteuer.Core.World.BiomeId.Camping => CampingSpots,
         ZweiAmSteuer.Core.World.BiomeId.Garden => GardenSpots,
         ZweiAmSteuer.Core.World.BiomeId.Harbour => HarbourSpots,
+        ZweiAmSteuer.Core.World.BiomeId.Volcano => VolcanoSpots,
         _ => BeachSpots,
+    };
+
+    private static readonly (string Name, Vector3 Pos, float Heading)[] VolcanoSpots =
+    {
+        ("start", new Vector3(0, 0.3f, 0), 3.14f),
+        ("eingang", new Vector3(0, 0.3f, 50f), 0f),
+        ("lava_bach", new Vector3(60f, 0.3f, -45f), -1.57f),
+        ("damm", new Vector3(50f, 0.3f, 60f), -1.57f),
+        ("vulkan", new Vector3(60f, 0.3f, -60f), -0.8f),
+        ("kirmes", new Vector3(-20f, 0.3f, 40f), 1.57f),
+        ("lavasee", new Vector3(-80f, 0.3f, 125f), 0f),
+        ("achterbahn", new Vector3(-50f, 0.3f, -5f), 0f),
+        ("dinoland", new Vector3(70f, 0.3f, 118f), 1.57f),
     };
 
     private static readonly (string Name, Vector3 Pos, float Heading)[] HarbourSpots =
@@ -86,6 +100,7 @@ internal sealed class BilderScript : RunScript
         ZweiAmSteuer.Core.World.BiomeId.Camping => CampingViews,
         ZweiAmSteuer.Core.World.BiomeId.Garden => GardenViews,
         ZweiAmSteuer.Core.World.BiomeId.Harbour => HarbourViews,
+        ZweiAmSteuer.Core.World.BiomeId.Volcano => VolcanoViews,
         _ => BeachViews,
     };
 
@@ -97,6 +112,15 @@ internal sealed class BilderScript : RunScript
         ("blick_laubenpieper", new Vector3(-60f, 45f, 140f), new Vector3(-80f, 0, 80f)),
         ("blick_teich_festwiese", new Vector3(20f, 50f, 140f), new Vector3(70f, 0, 70f)),
         ("blick_start", new Vector3(0f, 40f, 75f), new Vector3(0f, 0, 25f)),
+    };
+
+    private static readonly (string Name, Vector3 From, Vector3 At)[] VolcanoViews =
+    {
+        ("uebersicht", new Vector3(0, 250f, 40f), Vector3.Zero),
+        ("blick_vulkan", new Vector3(30f, 45f, -30f), new Vector3(110f, 10f, -110f)),
+        ("blick_damm", new Vector3(55f, 18f, 45f), new Vector3(78f, 0, 60f)),
+        ("blick_kirmes", new Vector3(-10f, 40f, 90f), new Vector3(-60f, 0, 90f)),
+        ("blick_achterbahn", new Vector3(-20f, 30f, 0f), new Vector3(-55f, 0, -40f)),
     };
 
     private static readonly (string Name, Vector3 From, Vector3 At)[] HarbourViews =

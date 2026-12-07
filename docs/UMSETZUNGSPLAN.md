@@ -351,7 +351,7 @@ Am 04.12.2026 in die nächste Phase übernommen (Entscheidung Sebastian), am 05.
 
 | # | Aufgabe | Wer | Was genau wird benötigt | Ab wann |
 | :--- | :--- | :--- | :--- | :--- |
-| 7.1 | Biom 5 Vulkan-Freizeitpark: Lava, Achterbahn-Abkürzungen, Magma-Fässer, Piñatas | **C + S** | Blockbench, Aseprite | EA-Monat 2–4 |
+| 7.1 | Biom 5 Vulkan-Freizeitpark: Lava, Achterbahn-Abkürzungen, Magma-Fässer, Piñatas | **C + S** | Blockbench, Aseprite | EA-Monat 2–4. **Vorgezogen gebaut (07.12.2026):** Lava-Bäche mit Steinbrücken und Achterbahn-Dämmen samt Booster-Pads, Feuer-Rammbock, Piñatas mit Sonderkarte, eigener Gegnermix, 11 Modelle, öffnet nach 25 Lieferstopps. Offen: Finalboss (7.2), Texturen |
 | 7.2 | Finalboss „Der Kunde“ mit Phasen Verfolgung/Abwehr | **C** + **S** (Modell-Feinschliff, Spielgefühl) | – | EA-Monat 3–4 |
 | 7.3 | Schwierigkeitsstufen („Schichten“) | **C** | – | EA-Monat 3 |
 | 7.4 | Neue Texte für alle Sprachen, Muttersprachler-Prüfung | **C + E** | wie 5.11 | EA-Monat 4 |

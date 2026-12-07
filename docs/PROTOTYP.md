@@ -233,6 +233,18 @@ Die Arena ist jetzt in Zonen gebaut statt zufällig gestreut (`game/src/World/Ar
 - **Musik:** Rahmen `b3_garten_*` (140 BPM, B-Dur), bis Stücke da sind Platzhalter im Tempo. Boss bleibt vorerst die Krabbe.
 - Test: `--garten-test --biom=garten` (Arena und Kampf kennen das Biom, Hecken, Statuen, Hydranten, volle Lager, Splitter erledigen drei Zwerge, Ätzwolke, Fontäne, Fahrt über den Hauptweg); Bilder mit `--bilder=<ordner> --biom=garten`.
 
+### Biom 5 Vulkan-Freizeitpark (07.12.2026)
+
+- **Wählbar** im Hauptmenü, sobald 25 Lieferstopps geschafft sind, oder immer mit `--biom=vulkan`. Laut Plan kommt er mit 1.0 (7.1); gebaut ist er schon, der Finalboss „Der Kunde“ (7.2) fehlt noch, Boss bleibt vorerst die Krabbe.
+- **Layout** (`core/World/VolcanoLayout.cs`, `game/src/World/ArenaBuilder.Volcano.cs`): Hauptwege kreuzen am Eingang „Vulkania“, eine Promenade läuft im Ring, im Nordosten unterbrochen vom Vulkan (unbefahrbar, Greifhaken-Anker, glühender Krater). Drei Lava-Bäche: vom Vulkan nach Süden (Steinbrücke am Hauptweg), nach Westen (unter dem Start-Korridor im Tunnel) und ein Abzweig in den Lavasee. Nordwest Achterbahn-Land mit Gerüst (Stützen sind Anker), Südwest Kirmes mit Karussell, Riesenrad und Autoscooter-Halle, Südost Dino-Land mit Maskottchen-Bühne. Buden, Laternen, Warteschlangen-Gitter, Palmen, Lavafelsen.
+- **Lava** (`CombatWorld.Volcano.cs`): 10 HP je Sekunde (nicht im Sprung, nicht auf Dämmen), die Stoßstange brennt danach 3 s. Gegner am Boden verbrennen darin (18 Schaden/s), Bosse und Möwen nicht: wer den Pulk durch den Bach zieht, räumt auf. Vulkanasche bremst auf 85 %.
+- **Achterbahn-Dämme:** acht 2,5 m hohe Dämme mit Rampen über die Bäche, an jedem Ende ein Booster-Pad (`BoosterPad`), das mit Turbo und Hüpfer auf den Damm katapultiert (nur in Fahrtrichtung).
+- **Interaktiv (GDD 10.2):** Magma-Fässer (Lager und verstreut, nicht werfbar) machen die Stoßstange 8 s zum Feuer-Rammbock: Rammen ×1,75, Panzer schmilzt kurz, Feuer unter dem Gegner; Flammen am Wagen, beim Gast über ein Bit im Snapshot. Sechs Riesen-Maskottchen-Piñatas (mittel, platzen im Drift/Turbo/Sprung) laden eine zufällige, nicht gesperrte Chaotische Sonderkarte in den Spezial-Slot; ist er voll, gibt es eine halbe Stufe Erfahrung.
+- **Wurfteile:** 14 Lagerplätze (`VolcanoLayout.Depots`): Magma-Fässer an Vulkan und Bächen, Benzinfässer in den Ecken, Kühlboxen an Buden. Abwürfe: Magma 40 %, Fässer 40 %, Kühlboxen 20 %, nie in Lava, am Vulkan oder auf Dämmen.
+- **Gegnermix** (`CombatWorld.VolcanoSpawnPlan`): 10 % mehr Gegner, Eimer-Zwerge und Böller-Zwerge früh, Spucker, Möwen, Maulwürfe in der Asche, spät Rettungsschwimmer; keine Krabben, Quallen, Kraken. Bot-Simulation (16 Runden, Bots umfahren Lava): Duo 5,7 min, Solo 4,1 min (Strand 6,5 / 5,6), also etwas schwerer als die anderen Biome.
+- **Modelle:** 11 Blockbench-Modelle aus `tools/blockbench/vulkan_modelle.py` (Eingangssäule, Karussell, Riesenrad, Autoscooter, Bühne, Dino, Bude, Gitter, Lavafels, Magma-Fass, Piñata „Magmi“).
+- Test: `--vulkan-test --biom=vulkan` (Arena, Kampf, Musik, Pads, Piñatas, Magma-Fass gibt Feuer-Rammbock mit Flammen, Piñata lädt Sonderkarte, Lava kostet HP und zündet, Booster-Pad katapultiert auf den Damm); Bilder mit `--bilder=<ordner> --biom=vulkan`.
+
 ### Biom 4 Seebrücke und Hafen (07.12.2026)
 
 - **Wählbar** im Hauptmenü, sobald 15 Lieferstopps geschafft sind, oder immer mit `--biom=hafen`. Laut Plan ein Inhalts-Update im Early Access (6.7); gebaut ist es schon, freigeschaltet wird es über die Lieferstopps.

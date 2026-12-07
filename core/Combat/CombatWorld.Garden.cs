@@ -26,7 +26,7 @@ public sealed partial class CombatWorld
     public const float GardenCrowd = 1.15f;
 
     /// <summary>Wie viel voller als normal die Arena eines Bioms wird.</summary>
-    public static float CrowdFactor(BiomeId biome) => biome == BiomeId.Garden ? GardenCrowd : 1f;
+    public static float CrowdFactor(BiomeId biome) => biome switch { BiomeId.Garden => GardenCrowd, BiomeId.Volcano => VolcanoCrowd, _ => 1f };
 
     /// <summary>
     /// Gegnermix im Kleingarten: die Masse sind Gartenzwerge (15 % mehr als anderswo), Eimer-Zwerge mit Gießkannen-Eimer

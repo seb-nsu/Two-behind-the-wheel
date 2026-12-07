@@ -7,12 +7,13 @@ public enum BiomeId : byte
     Camping = 2,
     Garden = 3,
     Harbour = 4,
+    Volcano = 5,
 }
 
 public static class Biomes
 {
     /// <summary>Biome, die heute spielbar sind (Greybox zählt), in Menü-Reihenfolge.</summary>
-    public static readonly BiomeId[] Playable = { BiomeId.Beach, BiomeId.Camping, BiomeId.Garden, BiomeId.Harbour };
+    public static readonly BiomeId[] Playable = { BiomeId.Beach, BiomeId.Camping, BiomeId.Garden, BiomeId.Harbour, BiomeId.Volcano };
 
     public static BiomeId Next(BiomeId b)
     {
@@ -28,15 +29,17 @@ public static class Biomes
         "camping" or "campingplatz" or "2" => BiomeId.Camping,
         "garten" or "kleingarten" or "kleingartenkolonie" or "garden" or "3" => BiomeId.Garden,
         "hafen" or "seebruecke" or "seebrücke" or "harbour" or "harbor" or "4" => BiomeId.Harbour,
+        "vulkan" or "freizeitpark" or "vulkan-freizeitpark" or "volcano" or "5" => BiomeId.Volcano,
         _ => BiomeId.Beach,
     };
 
-    /// <summary>Wasser (Meer, Badesee mit Ufer): Lieferziele kommen nicht dorthin.</summary>
+    /// <summary>Wasser (Meer, Badesee mit Ufer), im Vulkan-Freizeitpark Lava, Vulkan und Dämme: Lieferziele kommen nicht dorthin.</summary>
     public static bool IsWater(BiomeId b, System.Numerics.Vector2 p) => b switch
     {
         BiomeId.Camping => CampingLayout.InLake(p),
         BiomeId.Garden => GardenLayout.InPond(p),
         BiomeId.Harbour => HarbourLayout.InDeepWater(p),
+        BiomeId.Volcano => VolcanoLayout.NearLava(p, 1f) || VolcanoLayout.InVolcano(p) || VolcanoLayout.OnRail(p),
         _ => BeachLayout.IsInWater(p),
     };
 
@@ -46,6 +49,7 @@ public static class Biomes
         BiomeId.Camping => "BIOME_CAMPING",
         BiomeId.Garden => "BIOME_GARDEN",
         BiomeId.Harbour => "BIOME_HARBOUR",
+        BiomeId.Volcano => "BIOME_VOLCANO",
         _ => "BIOME_BEACH",
     };
 
@@ -55,6 +59,7 @@ public static class Biomes
         BiomeId.Camping => CampingLayout.FreeForDrop(p),
         BiomeId.Garden => GardenLayout.FreeForDrop(p),
         BiomeId.Harbour => HarbourLayout.FreeForDrop(p),
+        BiomeId.Volcano => VolcanoLayout.FreeForDrop(p),
         _ => BeachLayout.FreeForDrop(p),
     };
 
@@ -64,6 +69,7 @@ public static class Biomes
         BiomeId.Camping => CampingLayout.Depots,
         BiomeId.Garden => GardenLayout.Depots,
         BiomeId.Harbour => HarbourLayout.Depots,
+        BiomeId.Volcano => VolcanoLayout.Depots,
         _ => BeachLayout.Depots,
     };
 }

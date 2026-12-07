@@ -463,8 +463,8 @@ public partial class ArenaBuilder
                 _depotProps[i].Add(prop);
             }
             // Fahne neben Fass- und Gas-Lagern, damit man sie von weitem findet.
-            if (d.Kind is DepotKind.Barrels or DepotKind.Propane or DepotKind.Fertilizer or DepotKind.FishBarrels)
-                Place(BeachFlag(d.Kind switch { DepotKind.Barrels => LifeguardRed, DepotKind.Fertilizer => FertilizerBag, DepotKind.FishBarrels => LifeguardRed, _ => PropaneGrey }), center + new Vector3(-2.2f, 0, -1.8f));
+            if (d.Kind is DepotKind.Barrels or DepotKind.Propane or DepotKind.Fertilizer or DepotKind.FishBarrels or DepotKind.Magma)
+                Place(BeachFlag(d.Kind switch { DepotKind.Barrels => LifeguardRed, DepotKind.Fertilizer => FertilizerBag, DepotKind.FishBarrels => LifeguardRed, DepotKind.Magma => MagmaOrange, _ => PropaneGrey }), center + new Vector3(-2.2f, 0, -1.8f));
         }
     }
 
@@ -523,6 +523,7 @@ public partial class ArenaBuilder
         DepotKind.Fertilizer => FertilizerSack(),
         DepotKind.Container => CraneContainer(),
         DepotKind.FishBarrels => FishBarrel(),
+        DepotKind.Magma => MagmaBarrel(),
         _ => BeachBall(),
     };
 

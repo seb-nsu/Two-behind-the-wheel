@@ -533,6 +533,26 @@ public partial class VehicleController : CharacterBody3D
         Launches++;
     }
 
+    /// <summary>Booster-Pads am Fuß der Achterbahn-Dämme (Vulkan-Freizeitpark).</summary>
+    public int Boosts { get; private set; }
+
+    /// <summary>
+    /// Booster-Pad (Vulkan-Freizeitpark, GDD 10.2): Nase in Pad-Richtung, Tempo mindestens <paramref name="speed"/>,
+    /// Turbo und ein Hüpfer, der auf die Rampe des Achterbahn-Damms trägt.
+    /// </summary>
+    public void Boost(System.Numerics.Vector2 facing, float speed, float upSpeed)
+    {
+        if (facing == System.Numerics.Vector2.Zero) return;
+        facing = System.Numerics.Vector2.Normalize(facing);
+        _model.CancelDrift();
+        _model.Heading = ArcadeDriveModel.AngleOf(facing);
+        _model.Velocity = facing * Mathf.Max(speed, _model.Speed);
+        _model.StartTurbo(_model.Tuning.TurboDuration);
+        _verticalVelocity = upSpeed;
+        Velocity = new Vector3(_model.Velocity.X, upSpeed, _model.Velocity.Y);
+        Boosts++;
+    }
+
     public void ApplyTuning(VehicleTuning tuning)
     {
         Tuning = tuning;

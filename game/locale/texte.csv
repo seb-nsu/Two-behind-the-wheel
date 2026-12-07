@@ -238,6 +238,10 @@ HYDRANT_SPRAY,Hydrant: Fontäne!,Hydrant: fountain!
 BIOME_HARBOUR,Hafen,Harbour
 FISH_BAIT,Fischköder: Möwen landen!,Fish bait: gulls land!
 RESCUE_RING,Rettungsring! Zurück an Land,Life ring! Back on land
+BIOME_VOLCANO,Vulkan-Freizeitpark,Volcano Theme Park
+MAGMA_RAM,Magma! Stoßstange brennt,Magma! Bumper on fire
+PINATA_SPECIAL,Piñata! Sonderkarte im Slot,Piñata! Special card loaded
+PINATA_XP,Piñata! Slot voll: Erfahrung,Piñata! Slot full: XP
 MENU_MUSIC,Musik: {0} %,Music: {0}%
 MENU_SFX,Effekte: {0} %,Sound effects: {0}%
 MENU_DEVICES,Spieler 1: {0} · Spieler 2: {1},Player 1: {0} · Player 2: {1}

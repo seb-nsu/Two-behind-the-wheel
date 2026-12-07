@@ -11,7 +11,7 @@ namespace ZweiAmSteuer.Core.World;
 /// Bohlenwege führen von der Promenade durch die Dünen bis ans Wasser. Start und Testparcours (−Z) bleiben frei.
 /// Die Minikarte zeichnet dieselben Zonen.
 /// </summary>
-public enum DepotKind : byte { Barrels, Sunscreen, Coolers, BeachBalls, Propane, Fertilizer, Container, FishBarrels }
+public enum DepotKind : byte { Barrels, Sunscreen, Coolers, BeachBalls, Propane, Fertilizer, Container, FishBarrels, Magma }
 
 /// <summary>Fester Lagerplatz mit <paramref name="Count"/> Wurfgegenständen einer Sorte.</summary>
 public readonly record struct Depot(Vector2 Pos, DepotKind Kind, int Count);

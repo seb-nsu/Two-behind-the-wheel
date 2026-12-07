@@ -330,11 +330,41 @@ public partial class Main : Node3D
                 _combat.FishBait(p);
                 _hud.Flash(Loc.T("FISH_BAIT"), 1.2);
                 break;
+            case PropKind.MagmaBarrel:
+                _combat.MagmaBarrel(p);
+                _hud.Flash(Loc.T("MAGMA_RAM"), 1.2);
+                _sfx.Play(SfxId.CardLock);
+                break;
+            case PropKind.Pinata:
+                BreakPinata();
+                break;
             case PropKind.Propane:
                 // Kettenreaktion (GDD 10.2): Flaschen und Fässer in der Nähe gehen kurz danach hoch.
                 GetTree().CreateTimer(PropaneChainDelay).Timeout += () => IgniteAround(pos, PropaneChainRadius);
                 break;
         }
+    }
+
+    /// <summary>Geplatzte Piñatas (für Tests).</summary>
+    internal int PinatasBroken { get; private set; }
+
+    /// <summary>Piñata (Vulkan-Freizeitpark, GDD 10.2): Chaotische Sonderkarte in den Spezial-Slot; ist er voll, gibt es XP.</summary>
+    private void BreakPinata()
+    {
+        PinatasBroken++;
+        int card = _special.CardIndex < 0 ? _pool.RandomSpecial(_runRng) : -1;
+        if (card >= 0)
+        {
+            _pool.Take(card, _combat.Stats);
+            _special.Load(card, _pool[card].Special);
+            _hud.Flash(Loc.T("PINATA_SPECIAL"), 1.6);
+        }
+        else
+        {
+            _combat.Resources.AddXp(Mathf.CeilToInt(_combat.Resources.XpToNext * 0.5f));
+            _hud.Flash(Loc.T("PINATA_XP"), 1.2);
+        }
+        _sfx.Play(SfxId.CardLock);
     }
 
     /// <summary>Zersprungene Gartenzwerg-Statuen (für Tests).</summary>
@@ -383,6 +413,7 @@ public partial class Main : Node3D
             return _combat.SurfaceSpeedFactor(p, lake) * (firm ? 1f : ZweiAmSteuer.Core.World.CampingLayout.GrassSpeedFactor);
         }
         if (NetSession.Biome == ZweiAmSteuer.Core.World.BiomeId.Harbour) return _combat.SurfaceSpeedFactor(p, false);
+        if (NetSession.Biome == ZweiAmSteuer.Core.World.BiomeId.Volcano) return _combat.SurfaceSpeedFactor(p, false) * ZweiAmSteuer.Core.World.VolcanoLayout.GroundSpeed(p);
         if (NetSession.Biome == ZweiAmSteuer.Core.World.BiomeId.Garden)
         {
             bool pond = ZweiAmSteuer.Core.World.GardenLayout.InPond(p);
@@ -955,7 +986,11 @@ public partial class Main : Node3D
         tween.TweenCallback(Callable.From(ring.QueueFree));
     }
 
-    private void UpdateHud() => _hudPresenter.Update(SeatsText, NetHudText, _combatMsAvg, Dt);
+    private void UpdateHud()
+    {
+        _hudPresenter.Update(SeatsText, NetHudText, _combatMsAvg, Dt);
+        UpdateFireRam();
+    }
 
     private string SeatsText()
     {
