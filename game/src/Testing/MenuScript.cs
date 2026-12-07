@@ -64,7 +64,11 @@ internal sealed class MenuScript : RunScript
                     break;
                 case 20:
                     if (m.Menu is not { OnlineOpen: false } || m.Menu.Focused != MainMenu.Online) Fail("Zurück von der Online-Seite klappt nicht");
-                    Ui("ui_down"); // Online → Biom
+                    Ui("ui_down"); // Online → Rennen
+                    break;
+                case 21:
+                    if (m.Menu?.Focused != MainMenu.Race) Fail($"Fokus {m.Menu?.Focused} statt Rennen");
+                    Ui("ui_down"); // Rennen → Biom (das Rennen selbst prüft --renn-test)
                     break;
                 case 22:
                     if (m.Menu?.Focused != MainMenu.Biome) Fail($"Fokus {m.Menu?.Focused} statt Biom");
@@ -79,7 +83,7 @@ internal sealed class MenuScript : RunScript
                     s_langAfterToggle = TranslationServer.GetLocale();
                     if (s_langAfterToggle == _langBefore) Fail("Sprache nicht umgeschaltet");
                     if (m.Tick != 0) Fail($"Simulation lief im Menü ({m.Tick} Ticks)");
-                    for (int i = 0; i < 4; i++) Ui("ui_up");
+                    for (int i = 0; i < 5; i++) Ui("ui_up");
                     break;
                 case 35:
                     if (m.Menu?.Focused != MainMenu.Single) Fail($"Fokus {m.Menu?.Focused} statt Einzelspieler (zurück)");

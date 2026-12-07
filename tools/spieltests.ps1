@@ -6,7 +6,7 @@
 #   powershell -ExecutionPolicy Bypass -File tools\spieltests.ps1 smoke menue         # nur einzelne Tests
 #   powershell -ExecutionPolicy Bypass -File tools\spieltests.ps1 -Exe build\windows\ZweiAmSteuer.console.exe
 #
-# Tests: smoke, hof, hof-ramme, ende, ende-wrack, menue, musik, camping, gamepad, netz, netz-abbruch.
+# Tests: smoke, hof, hof-ramme, ende, ende-wrack, menue, musik, camping, gamepad, renn, netz, netz-abbruch.
 # Godot findet tools\godot-finden.ps1: GODOT_BIN (nur .NET-Fassung) oder die Fassung laut .godot-version in der Spiele-Basis.
 # Logs landen in $env:SPIELTEST_LOGS (Standard spieltest-logs\).
 # Voraussetzung mit Editor: einmal "--import" und "dotnet build game\ZweiAmSteuer.sln".
@@ -19,7 +19,7 @@ param(
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
 if (-not $Tests -or $Tests.Count -eq 0) {
-    $Tests = @('smoke', 'hof', 'hof-ramme', 'ende', 'ende-wrack', 'menue', 'musik', 'camping', 'gamepad', 'netz', 'netz-abbruch')
+    $Tests = @('smoke', 'hof', 'hof-ramme', 'ende', 'ende-wrack', 'menue', 'musik', 'camping', 'gamepad', 'renn', 'netz', 'netz-abbruch')
 }
 
 if ($Exe) {
@@ -98,6 +98,7 @@ foreach ($t in $Tests) {
         'musik'        { Einzeln 'musik' 120 'MUSIK-TEST OK' @('--musik-test') }
         'camping'      { Einzeln 'camping' 120 'CAMPING-TEST OK' @('--camping-test', '--biom=camping') }
         'gamepad'      { Einzeln 'gamepad' 120 'GAMEPAD-TEST OK' @('--gamepad-test') }
+        'renn'         { Einzeln 'renn' 180 'RENN-TEST OK' @('--renn-test') }
         'netz'         { Netz 'netz' 24690 @() }
         'netz-abbruch' { Netz 'netz-abbruch' 24691 @('--net-drop=300') }
         default        { Write-Host "Unbekannter Test: $t"; $fehler.Add($t) }

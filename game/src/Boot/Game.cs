@@ -28,6 +28,12 @@ public partial class Game : Node
     /// <summary>Musik (Aufgabe 3.14), läuft über Neustarts weiter.</summary>
     public MusicPlayer Music { get; private set; } = null!;
 
+    /// <summary>
+    /// Rennmodus (GDD 12.2) statt Kampagne: Der nächste Run ist dann <see cref="Race.RaceMain"/> statt <c>Main.tscn</c>.
+    /// Das Hauptmenü setzt es, „Zum Hauptmenü“ im Rennen nimmt es zurück.
+    /// </summary>
+    public static bool RaceMode { get; set; }
+
     /// <summary>Wie oft der Run seit dem Programmstart getauscht wurde (für Tests).</summary>
     public static int RunsStarted { get; private set; }
 
@@ -46,6 +52,7 @@ public partial class Game : Node
         Music = new MusicPlayer { Name = "Musik" };
         AddChild(Music);
         _runScene = GD.Load<PackedScene>(RunScene);
+        if (System.Linq.Enumerable.Any(OS.GetCmdlineUserArgs(), a => a == "--renn-test" || a.StartsWith("--renn-bilder"))) RaceMode = true;
         StartRun();
     }
 
@@ -68,7 +75,7 @@ public partial class Game : Node
             RemoveChild(_run);
             _run.QueueFree();
         }
-        _run = _runScene.Instantiate();
+        _run = RaceMode ? new Race.RaceMain { Name = "Rennen" } : _runScene.Instantiate();
         AddChild(_run);
         RunsStarted++;
     }

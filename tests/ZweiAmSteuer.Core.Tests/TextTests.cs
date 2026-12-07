@@ -84,4 +84,19 @@ public class TextTests
             }
         }
     }
+
+    [Fact]
+    public void Rennmodus_hat_Texte_fuer_alle_Wagen_Karten_Strecken_und_Treffer()
+    {
+        var keys = Rows().Select(r => r[0]).ToHashSet();
+        var needed = new System.Collections.Generic.List<string>();
+        foreach (var v in ZweiAmSteuer.Core.Race.RaceVehicles.All)
+            needed.AddRange(new[] { v.NameKey, v.PerkKey, v.PerkKey + "_TEXT", v.SpecialKey, v.SpecialKey + "_TEXT", "RACE_FEEL_" + v.Key });
+        foreach (var it in Enum.GetValues<ZweiAmSteuer.Core.Race.RaceItem>())
+            if (it != ZweiAmSteuer.Core.Race.RaceItem.None) needed.Add(ZweiAmSteuer.Core.Race.ItemRoulette.NameKey(it));
+        foreach (var t in Enum.GetValues<ZweiAmSteuer.Core.Race.RaceTrackId>()) needed.Add(ZweiAmSteuer.Core.Race.RaceTracks.NameKey(t));
+        foreach (var h in Enum.GetValues<ZweiAmSteuer.Core.Race.RaceHit>()) needed.Add("RACE_HIT_" + h.ToString().ToUpperInvariant());
+        var missing = needed.Where(k => !keys.Contains(k)).ToList();
+        Assert.True(missing.Count == 0, "Fehlende Texte: " + string.Join(", ", missing));
+    }
 }

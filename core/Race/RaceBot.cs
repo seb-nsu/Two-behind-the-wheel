@@ -1,0 +1,192 @@
+using System;
+using System.Numerics;
+using ZweiAmSteuer.Core.Combat;
+using ZweiAmSteuer.Core.Input;
+
+namespace ZweiAmSteuer.Core.Race;
+
+/// <summary>
+/// Computer-Fahrer für den Rennmodus. Fährt eine eigene Spur, driftet in Kurven für den Turbo, weicht Fallen und
+/// Sandburgen aus, sucht seinen Heimboden und setzt Sonderkarten mit einfachen Regeln ein. Dient auch als Autopilot
+/// in Tests und nach dem Zieleinlauf.
+/// </summary>
+public sealed class RaceBot
+{
+    private readonly DeterministicRandom _rng;
+    private float _lane;
+    private float _laneTimer;
+    private float _itemDelay;
+    private float _driftHold;
+
+    public RaceBot(uint seed, float skill = 1f)
+    {
+        _rng = new DeterministicRandom(seed);
+        Skill = Math.Clamp(skill, 0.5f, 1.2f);
+        _lane = _rng.Range(-0.5f, 0.5f);
+    }
+
+    /// <summary>1 = sauber, weniger = mehr Fehler in der Linie.</summary>
+    public float Skill { get; }
+
+    public RaceControls Decide(RaceSimulation sim, int index, float dt)
+    {
+        var r = sim.Racers[index];
+        var track = sim.Track;
+        if (sim.Phase == RacePhase.Countdown)
+        {
+            // Kaltstart: Gas im richtigen Moment.
+            bool gas = sim.CountdownLeft < RaceSimulation.StartBoostWindow * (0.6f + 0.4f * Skill) && sim.CountdownLeft > 0.05f;
+            return new RaceControls(new DriverControls(0f, gas ? 1f : 0f, 0f, false, false), default, false, false, false);
+        }
+
+        _laneTimer -= dt;
+        if (_laneTimer <= 0f)
+        {
+            _laneTimer = _rng.Range(2f, 5f);
+            _lane = Math.Clamp(_lane + _rng.Range(-0.35f, 0.35f), -0.6f, 0.6f);
+        }
+
+        float speed = r.Model.Speed;
+        float look = 7f + speed * 0.45f;
+        float targetS = r.S + look;
+        float lateral = PreferredLateral(sim, r, targetS);
+        var target = track.ToWorld(targetS, lateral);
+
+        var toTarget = target - r.Position;
+        float desired = RaceSimulation.ArcadeAngle(toTarget);
+        float diff = RaceTrack.WrapAngle(desired - r.Heading);
+        // Positiver Winkel = links; Lenkung positiv = rechts.
+        float steer = Math.Clamp(-diff * 2.6f, -1f, 1f);
+
+        float turn = MathF.Abs(track.TurnAhead(r.S + 4f, 26f));
+        float throttle = 1f, brake = 0f;
+        if (turn > 0.9f && speed > r.Spec.Tuning.MaxSpeed * 0.8f) { throttle = 0f; brake = 0.3f; }
+
+        // Driften in Kurven, loslassen sobald geladen und die Kurve endet.
+        bool drift = false;
+        if (r.Model.IsDrifting)
+        {
+            _driftHold += dt;
+            drift = !(r.Model.DriftCharged && (turn < 0.35f || _driftHold > 2.6f));
+            if (MathF.Abs(diff) > 0.9f) drift = false;
+        }
+        else
+        {
+            _driftHold = 0f;
+            drift = turn > 0.55f && MathF.Abs(steer) > 0.35f && speed > r.Spec.Tuning.DriftMinSpeed + 2f && Skill > 0.7f;
+        }
+
+        var (useItem, aim) = DecideItem(sim, r, dt);
+        bool special = r.SpecialCharge >= 1f && WantsSpecial(sim, r);
+        bool perk = r.Spec.Perk == HomePerk.GrassCatcher && r.PerkMeter >= 1f && turn < 0.4f;
+        if (r.Finished) { useItem = false; special = false; }
+        return new RaceControls(new DriverControls(steer, throttle, brake, drift, false), aim, useItem, special, perk);
+    }
+
+    /// <summary>Spur: eigene Grundspur, Heimboden suchen, Hindernissen und Fallen ausweichen.</summary>
+    private float PreferredLateral(RaceSimulation sim, Racer r, float targetS)
+    {
+        var track = sim.Track;
+        float half = track.HalfWidth - r.Radius - 0.5f;
+        float lat = _lane * half;
+
+        // Heimboden in Reichweite? Dann hinüber (z. B. Mäher auf die Liegewiese).
+        for (float probe = -half; probe <= half; probe += half / 2f)
+        {
+            if (r.Spec.IsHomeSurface(track.SurfaceAt(targetS, probe)) && !r.Spec.IsHomeSurface(track.SurfaceAt(targetS, lat)))
+            {
+                lat = probe;
+                break;
+            }
+        }
+        // Fremdes Wasser und Rasen meiden, wenn es daneben besser geht.
+        if (!r.Spec.IsHomeSurface(track.SurfaceAt(targetS, lat)) && RaceSimulation.SurfaceFactor(track.SurfaceAt(targetS, lat)) < 0.81f)
+        {
+            float best = lat, bestF = RaceSimulation.SurfaceFactor(track.SurfaceAt(targetS, lat));
+            for (float probe = -half; probe <= half; probe += half / 3f)
+            {
+                var s = track.SurfaceAt(targetS, probe);
+                float f = r.Spec.IsHomeSurface(s) ? 1.1f : RaceSimulation.SurfaceFactor(s);
+                if (f > bestF + 0.01f) { bestF = f; best = probe; }
+            }
+            lat = best;
+        }
+
+        // Ausweichen: Fallen, aktive Sandburgen und Krabben auf den nächsten Metern.
+        float avoid = 0f;
+        foreach (var t in sim.Traps)
+            avoid += Dodge(track, r, t.Position, t.Radius + r.Radius + 0.8f, lat);
+        foreach (var o in sim.Objects)
+        {
+            if (!o.Active) continue;
+            if (o.Kind == TrackFeatureKind.SandCastle && r.Spec.Perk != HomePerk.ScrapCrusher)
+                avoid += Dodge(track, r, o.Position, o.Radius + r.Radius + 0.8f, lat);
+            else if (o.Kind == TrackFeatureKind.Crab && r.Spec.Perk != HomePerk.ScrapCrusher)
+                avoid += Dodge(track, r, o.Position, o.Radius + r.Radius + 1.5f, lat);
+            else if (o.Kind == TrackFeatureKind.ItemRow && r.Item == RaceItem.None)
+            {
+                // Ohne Karte gezielt in eine Kühlbox.
+                var pr = track.Project(o.Position);
+                float ahead = track.Delta(r.S, pr.S);
+                if (ahead > 4f && ahead < 30f && MathF.Abs(pr.Lateral - lat) < 4f) lat = pr.Lateral;
+            }
+        }
+        return Math.Clamp(lat + avoid, -half, half);
+    }
+
+    private static float Dodge(RaceTrack track, Racer r, Vector2 pos, float clearance, float lat)
+    {
+        var pr = track.Project(pos);
+        float ahead = track.Delta(r.S, pr.S);
+        if (ahead < 0f || ahead > 28f) return 0f;
+        float gap = lat - pr.Lateral;
+        if (MathF.Abs(gap) >= clearance) return 0f;
+        float side = gap >= 0f ? 1f : -1f;
+        if (MathF.Abs(pr.Lateral + side * clearance) > track.HalfWidth - r.Radius) side = -side;
+        return side * (clearance - MathF.Abs(gap));
+    }
+
+    private (bool Use, Vector2 Aim) DecideItem(RaceSimulation sim, Racer r, float dt)
+    {
+        if (r.Item == RaceItem.None || r.ItemRoll > 0f) { _itemDelay = _rng.Range(0.3f, 1.5f); return (false, default); }
+        _itemDelay -= dt;
+        if (_itemDelay > 0f) return (false, default);
+        var track = sim.Track;
+        Racer? ahead = null, behind = null;
+        float aheadD = float.MaxValue, behindD = float.MaxValue;
+        foreach (var o in sim.Racers)
+        {
+            if (o == r) continue;
+            float d = track.Delta(r.S, o.S);
+            if (d > 0f && d < aheadD) { aheadD = d; ahead = o; }
+            if (d < 0f && -d < behindD) { behindD = -d; behind = o; }
+        }
+        float turn = MathF.Abs(track.TurnAhead(r.S, 30f));
+        bool use = r.Item switch
+        {
+            RaceItem.Espresso => turn < 0.3f,
+            RaceItem.Sunscreen => true,
+            RaceItem.Gulls or RaceItem.Ticket => r.Place > 1,
+            RaceItem.FizzBomb => ahead != null && aheadD < 35f && turn < 0.4f,
+            RaceItem.Cream or RaceItem.GnomeCrew => behind != null && behindD < 22f,
+            _ => false,
+        };
+        if (!use && _itemDelay < -12f) use = true; // nicht ewig horten
+        if (!use) return (false, default);
+        _itemDelay = 0.5f;
+        var aim = r.Item is RaceItem.Cream or RaceItem.GnomeCrew ? -r.Forward : (ahead != null ? ahead.Position - r.Position : r.Forward);
+        return (true, aim);
+    }
+
+    private static bool WantsSpecial(RaceSimulation sim, Racer r)
+    {
+        foreach (var o in sim.Racers)
+        {
+            if (o == r) continue;
+            float d = sim.Track.Delta(r.S, o.S);
+            bool good = r.Spec.Special == RaceSpecial.Bouquet ? d < -3f && d > -18f : d > 3f && d < 30f;
+            if (good) return true;
+        }
+        return false;
+    }
+}
