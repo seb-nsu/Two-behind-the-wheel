@@ -13,6 +13,8 @@ namespace ZweiAmSteuer.Testing;
 /// <item><c>--gamepad-test</c>: zwei virtuelle Gamepads, Abstecken und Anstecken</item>
 /// <item><c>--menue-test</c>: Hauptmenü und Neustart über <c>Game</c></item>
 /// <item><c>--camping-test --biom=camping</c>: Campingplatz-Greybox, Gas-Kette, Stinkwolke (C-38)</item>
+/// <item><c>--garten-test --biom=garten</c>: Kleingartenkolonie, Hecken, Zwergen-Splitter, Dünger-Wolke, Fontäne (07.12.2026)</item>
+/// <item><c>--hafen-test --biom=hafen</c>: Hafen, Containerstapel, Kräne, Fischköder für Möwen, Sturz ins Becken mit Rettungsring (07.12.2026)</item>
 /// <item><c>--muell-test --wagen=muell</c>: Müllwagen, Förderband, Pressladung (07.12.2026)</item>
 /// <item><c>--zombiemeister-test</c>: Zombiemeister kauft Trupp und Ölfleck, Wrack, Seitentausch (GDD 12.1)</item>
 /// <item><c>--musik-test</c>: Musik-Spieler, Übergänge im Takt, Lautstärke (Aufgabe 3.14)</item>
@@ -37,6 +39,8 @@ public static class RunScripts
         if (args.Contains("--camping-test")) return new CampingScript(main);
         if (args.Contains("--muell-test")) return new MuellScript(main);
         if (args.Contains("--zombiemeister-test")) return new ZombieMasterScript(main);
+        if (args.Contains("--garten-test")) return new GardenScript(main);
+        if (args.Contains("--hafen-test")) return new HarbourScript(main);
         if (args.FirstOrDefault(a => a.StartsWith("--gegner-galerie")) is { } g)
             return new GalleryScript(main, g.Contains('=') ? g[(g.IndexOf('=') + 1)..] : "user://galerie");
         if (args.FirstOrDefault(a => a.StartsWith("--wagen-bilder")) is { } wb)

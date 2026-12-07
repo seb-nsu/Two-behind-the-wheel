@@ -289,7 +289,7 @@ public partial class Main : Node3D
         _sfx.Play(SfxId.StopOpen);
     }
 
-    /// <summary>Strandpromenade (Aufgabe 3.8): Schirm-Speer, Sonnencreme-Spur, Sandburg-Trinkgeld. Campingplatz (C-38): Stinkwolke, Gas-Kettenreaktion. Nur der Host rechnet.</summary>
+    /// <summary>Strandpromenade (Aufgabe 3.8): Schirm-Speer, Sonnencreme-Spur, Sandburg-Trinkgeld. Campingplatz (C-38): Stinkwolke, Gas-Kettenreaktion. Kleingarten: Zwergen-Splitter, Dünger-Wolke, Fontäne. Nur der Host rechnet.</summary>
     private void OnBeachPropBroke(PropKind kind, Vector3 pos, Vector3 push)
     {
         if (_mode == SessionMode.Guest) return;
@@ -313,12 +313,32 @@ public partial class Main : Node3D
                 _combat.StinkCloud(p);
                 _hud.Flash(Loc.T("STINK_CLOUD"), 1.2);
                 break;
+            case PropKind.GnomeStatue:
+                _combat.GnomeShrapnel(p);
+                GnomeStatuesBroken++;
+                break;
+            case PropKind.Fertilizer:
+                _combat.AcidCloud(p);
+                _hud.Flash(Loc.T("ACID_CLOUD"), 1.2);
+                break;
+            case PropKind.Sprinkler:
+            case PropKind.Hydrant:
+                _combat.Spray(p, kind == PropKind.Hydrant);
+                if (kind == PropKind.Hydrant) _hud.Flash(Loc.T("HYDRANT_SPRAY"), 1.2);
+                break;
+            case PropKind.FishBarrel:
+                _combat.FishBait(p);
+                _hud.Flash(Loc.T("FISH_BAIT"), 1.2);
+                break;
             case PropKind.Propane:
                 // Kettenreaktion (GDD 10.2): Flaschen und Fässer in der Nähe gehen kurz danach hoch.
                 GetTree().CreateTimer(PropaneChainDelay).Timeout += () => IgniteAround(pos, PropaneChainRadius);
                 break;
         }
     }
+
+    /// <summary>Zersprungene Gartenzwerg-Statuen (für Tests).</summary>
+    internal int GnomeStatuesBroken { get; private set; }
 
     private const float PropaneChainRadius = 6f;
     private const double PropaneChainDelay = 0.18;
@@ -352,7 +372,7 @@ public partial class Main : Node3D
         m.DriftTurboEnabled = !reserve;
     }
 
-    /// <summary>Untergrund-Tempo: Sonnencreme schneller, flaches Wasser langsamer, Rasen am Campingplatz etwas langsamer als Kies, im Badesee wie im Meer.</summary>
+    /// <summary>Untergrund-Tempo: Sonnencreme schneller, flaches Wasser langsamer, Rasen am Campingplatz etwas langsamer als Kies, im Badesee wie im Meer; im Kleingarten bremsen Rasen leicht und Beete deutlich.</summary>
     private float SurfaceSpeed()
     {
         var p = new System.Numerics.Vector2(_vehicle.GlobalPosition.X, _vehicle.GlobalPosition.Z);
@@ -361,6 +381,12 @@ public partial class Main : Node3D
             bool lake = ZweiAmSteuer.Core.World.CampingLayout.InLake(p);
             bool firm = lake || ZweiAmSteuer.Core.World.CampingLayout.OnLane(p) || ZweiAmSteuer.Core.World.CampingLayout.OnJetty(p);
             return _combat.SurfaceSpeedFactor(p, lake) * (firm ? 1f : ZweiAmSteuer.Core.World.CampingLayout.GrassSpeedFactor);
+        }
+        if (NetSession.Biome == ZweiAmSteuer.Core.World.BiomeId.Harbour) return _combat.SurfaceSpeedFactor(p, false);
+        if (NetSession.Biome == ZweiAmSteuer.Core.World.BiomeId.Garden)
+        {
+            bool pond = ZweiAmSteuer.Core.World.GardenLayout.InPond(p);
+            return _combat.SurfaceSpeedFactor(p, pond) * ZweiAmSteuer.Core.World.GardenLayout.GroundSpeed(p);
         }
         return _combat.SurfaceSpeedFactor(p, ZweiAmSteuer.Core.World.BeachLayout.IsInWater(p));
     }
@@ -661,6 +687,7 @@ public partial class Main : Node3D
         ApplyCombatToDriving(reserve);
 
         _vehicle.Simulate(driver, aim, dt, _timeScale);
+        if (!_director.Hof.Active) TickWaterRescue(dt);
 
         // Im Hof steht die Runde: kein Kampf, keine Chefin, nur die drei Hof-Aufgaben.
         bool inHof = _director.Hof.Active;
