@@ -67,7 +67,7 @@ public class RaceTests
     }
 
     [Fact]
-    public void Promenade_ist_rund_ein_Kilometer_und_hat_jeden_Heimboden_ausser_Lava()
+    public void Promenade_ist_rund_ein_Kilometer_Strandsand_und_hat_die_Heimboeden_der_Strandwagen()
     {
         var t = RaceTracks.Promenade();
         Assert.InRange(t.Length, 800f, 1200f);
@@ -79,7 +79,8 @@ public class RaceTests
         Assert.Contains(TrackSurface.Grass, surfaces);
         Assert.Contains(TrackSurface.Water, surfaces);
         Assert.Contains(TrackSurface.Boards, surfaces);
-        Assert.Contains(TrackSurface.Asphalt, surfaces);
+        Assert.DoesNotContain(TrackSurface.Asphalt, surfaces);
+        Assert.Equal(TrackSurface.PackedSand, t.BaseSurface);
         Assert.Contains(t.Features, f => f.Kind == TrackFeatureKind.ItemRow);
     }
 
@@ -213,6 +214,28 @@ public class RaceTests
         Assert.Equal(RacePhase.Finished, sim.Phase);
         Assert.True(sim.Time > 30f, $"Rennen endete schon nach {sim.Time:0.0} s");
         Assert.All(sim.Racers, r => Assert.True(r.Progress >= sim.Track.Length - 1f));
+    }
+
+    [Fact]
+    public void Auf_Sand_rutschen_alle_ausser_dem_Eiswagen_im_Tiefsand()
+    {
+        var packed = new RaceTrack(RaceTrackId.Promenade, new Vector2[] { new(0, 0), new(100, 0), new(140, -40), new(100, -80), new(0, -80), new(-40, -40) }, 10f) { BaseSurface = TrackSurface.PackedSand };
+        var sim = Sim(packed, RaceVehicleId.IceCream, RaceVehicleId.Limousine);
+        sim.Teleport(1, 60f, 5f);
+        Run(sim, new[] { Gas(), Gas() }, 5);
+        // Fester Sand gilt für alle gleich: etwas langsamer und weniger Haftung, auch für den Eiswagen.
+        foreach (var r in sim.Racers)
+        {
+            Assert.False(r.OnHomeSurface);
+            Assert.Equal(RaceSimulation.PackedSandFactor, r.SpeedFactor, 3);
+            Assert.Equal(r.Spec.Tuning.Grip * Racer.SandGrip, r.Model.Tuning.Grip, 3);
+        }
+        var deep = Oval().AddZone(new SurfaceZone(0f, 1f, -20f, 20f, TrackSurface.Sand));
+        var sim2 = Sim(deep, RaceVehicleId.IceCream, RaceVehicleId.Limousine);
+        sim2.Teleport(1, 60f, 5f);
+        Run(sim2, new[] { Gas(), Gas() }, 5);
+        Assert.Equal(sim2.Racers[0].Spec.Tuning.Grip, sim2.Racers[0].Model.Tuning.Grip, 3);
+        Assert.Equal(sim2.Racers[1].Spec.Tuning.Grip * Racer.SandGrip, sim2.Racers[1].Model.Tuning.Grip, 3);
     }
 
     [Fact]

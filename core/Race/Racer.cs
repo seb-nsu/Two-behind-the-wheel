@@ -25,7 +25,16 @@ public sealed class Racer
         HomeTuning = spec.Perk == HomePerk.SandDrift
             ? spec.Tuning with { DriftDrag = 0f, DriftChargeTime = spec.Tuning.DriftChargeTime * 0.5f }
             : spec.Tuning;
+        // Auf Sand rutschen die Reifen: weniger Haftung (Wagen schieben in Kurven nach außen), mehr Bremsen beim Rollen.
+        SandTuning = spec.Tuning with
+        {
+            Grip = spec.Tuning.Grip * SandGrip,
+            CoastDeceleration = spec.Tuning.CoastDeceleration * 2f,
+        };
     }
+
+    /// <summary>Anteil der Haftung, der auf Sand bleibt (für fremde Wagen).</summary>
+    public const float SandGrip = 0.55f;
 
     public int Index { get; }
     public RaceVehicleSpec Spec { get; }
@@ -33,6 +42,7 @@ public sealed class Racer
     public ArcadeDriveModel Model { get; }
     internal DriveTuning NormalTuning { get; }
     internal DriveTuning HomeTuning { get; }
+    internal DriveTuning SandTuning { get; }
 
     public Vector2 Position { get; internal set; }
     public float Heading => Model.Heading;

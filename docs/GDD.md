@@ -555,7 +555,7 @@ Ein Kart-Rennen im Stil der Fun-Racer, aber mit eigenen Ideen aus dem Setting st
 | Müllwagen | panzerhaft, schiebt alle weg | **Sperrmüll:** Sandburgen, Krabben und Zwergen-Baustellen bremsen nicht; Wegpressen lädt die Sonderwaffe | Seebrücke und Hafen | **Pressladung:** Müllblock rast die Strecke entlang |
 | Feuerwehr-Oldtimer | mittel, starke Bremse | **Wassertank:** Wasser und Lava bremsen nicht, sie füllen den Tank der Sonderwaffe | Vulkan-Freizeitpark | **Löschschaum-Flut:** Kegel nach vorn, schiebt Wagen weg und bremst sie |
 
-Fremde Böden bremsen: Sand auf 82 %, Rasen 80 %, Bohlen 78 %, Wasser 70 %, Lava 55 % der Spitze.
+Fremde Böden bremsen: Sand auf 82 %, Rasen 80 %, Bohlen 78 %, Wasser 70 %, Lava 55 % der Spitze. Die Promenade ist ganz aus festem Strandsand (Sebastian 07.12.2026): Er bremst alle Wagen leicht (96 %) und nimmt ihnen fast die Hälfte der Haftung, auch dem Eiswagen. Dessen Revier bleibt der Tiefsand im langen Bogen, dort rutscht und bremst er nicht. Hinter jedem Wagen fliegt auf Sand eine Sandfontäne, beim Driften stärker.
 
 **Sonderwaffen laden wie in der Kampagne über Zusammenspiel**, nicht über Zeit: Drift-Turbo, Treffer mit Sonderkarten, Überholen und der Heimvorteil (Feuerwehr im Wasser, Müllwagen beim Wegpressen). Seit den Bot-Tests vom 07.12.2026 mit doppelten Werten (Drift-Turbo 16 %, Treffer 36 %, Überholen 6 %), damit sie rund dreimal je Rennen bereit ist.
 

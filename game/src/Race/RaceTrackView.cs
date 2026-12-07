@@ -21,7 +21,8 @@ public partial class RaceTrackView : Node3D
 
     public static Color SurfaceColor(TrackSurface s) => s switch
     {
-        TrackSurface.Sand => new Color(0.93f, 0.82f, 0.56f),
+        TrackSurface.Sand => new Color(0.76f, 0.6f, 0.36f),
+        TrackSurface.PackedSand => new Color(0.84f, 0.72f, 0.5f),
         TrackSurface.Grass => new Color(0.42f, 0.72f, 0.3f),
         TrackSurface.Water => new Color(0.3f, 0.62f, 0.92f),
         TrackSurface.Boards => new Color(0.62f, 0.43f, 0.26f),
@@ -48,7 +49,7 @@ public partial class RaceTrackView : Node3D
 
     private static MeshInstance3D Ground()
     {
-        var g = new MeshInstance3D { Name = "Boden", Mesh = new PlaneMesh { Size = new Vector2(900, 900), Material = Greybox.Mat(new Color(0.8f, 0.7f, 0.48f)) } };
+        var g = new MeshInstance3D { Name = "Boden", Mesh = new PlaneMesh { Size = new Vector2(900, 900), Material = Greybox.Mat(new Color(0.9f, 0.8f, 0.58f)) } };
         g.Position = new Vector3(0, -0.05f, -110f);
         return g;
     }
@@ -68,8 +69,11 @@ public partial class RaceTrackView : Node3D
                 float l0 = -track.HalfWidth + 2f * track.HalfWidth * b / Bands;
                 float l1 = -track.HalfWidth + 2f * track.HalfWidth * (b + 1) / Bands;
                 var col = SurfaceColor(track.SurfaceAt((s0 + s1) / 2f, (l0 + l1) / 2f));
-                // leichtes Schachbrett, damit man Tempo sieht
-                if ((i / 4 + b) % 2 == 0) col = col.Darkened(0.05f);
+                // Sand wirkt körnig: jede Kachel leicht anders hell, dazu Rippel quer zur Fahrtrichtung, damit man Tempo sieht.
+                float noise = Hash(i, b) * 0.09f;
+                if (i % 6 == 0) noise += 0.06f;
+                if (b is 2 or 7) noise += 0.07f; // ausgefahrene Spurrillen
+                col = col.Darkened(noise);
                 var a = V(track.ToWorld(s0, l0));
                 var bq = V(track.ToWorld(s0, l1));
                 var c = V(track.ToWorld(s1, l1));
@@ -88,6 +92,14 @@ public partial class RaceTrackView : Node3D
     }
 
     private static Vector3 V(System.Numerics.Vector2 p, float y = 0.02f) => new(p.X, y, p.Y);
+
+    /// <summary>Feste Pseudo-Zufallszahl 0..1 je Kachel (gleiches Bild bei jedem Start).</summary>
+    private static float Hash(int a, int b)
+    {
+        uint h = (uint)(a * 73856093) ^ (uint)(b * 19349663);
+        h ^= h >> 13; h *= 0x5bd1e995; h ^= h >> 15;
+        return (h & 0xFFFF) / 65535f;
+    }
 
     /// <summary>Banden: rot-weiße Klötze als MultiMesh, eine Zeile je Seite.</summary>
     private static MultiMeshInstance3D Curbs(RaceTrack track)
@@ -111,10 +123,17 @@ public partial class RaceTrackView : Node3D
                 float lat = (side == 0 ? -1f : 1f) * (track.HalfWidth + 0.4f);
                 var basis = new Basis(Vector3.Up, yaw);
                 mm.SetInstanceTransform(i * 2 + side, new Transform3D(basis, V(track.ToWorld(s, lat), 0.3f)));
-                mm.SetInstanceColor(i * 2 + side, (i / 2) % 2 == 0 ? new Color(0.9f, 0.15f, 0.15f) : Colors.White);
+                mm.SetInstanceColor(i * 2 + side, CurbColor(i));
             }
         }
         return new MultiMeshInstance3D { Name = "Banden", Multimesh = mm };
+    }
+
+    /// <summary>Banden als bunte Strand-Windschutze: je 8 Felder ein Windschutz in einer Farbe, gestreift mit Weiß.</summary>
+    private static Color CurbColor(int i)
+    {
+        var stripes = new[] { new Color(0.9f, 0.18f, 0.15f), new Color(0.15f, 0.45f, 0.9f), new Color(0.98f, 0.78f, 0.15f), new Color(0.2f, 0.7f, 0.45f) };
+        return (i / 2) % 2 == 0 ? stripes[(i / 8) % stripes.Length] : Colors.White;
     }
 
     private static Node3D StartLine(RaceTrack track)
@@ -139,45 +158,6 @@ public partial class RaceTrackView : Node3D
         beam.Rotation = new Vector3(0, yaw, 0);
         root.AddChild(beam);
         return root;
-    }
-
-    /// <summary>Strand-Deko neben der Strecke: Sonnenschirme, Palmen, Strandkörbe; das Meer außen.</summary>
-    private void AddDecor(RaceTrack track)
-    {
-        var sea = new MeshInstance3D { Name = "Meer", Mesh = new PlaneMesh { Size = new Vector2(900, 260), Material = Greybox.Mat(new Color(0.25f, 0.55f, 0.85f)) } };
-        sea.Position = new Vector3(0, -0.02f, -420f);
-        AddChild(sea);
-        var rng = new RandomNumberGenerator { Seed = 4711 };
-        for (float s = 10f; s < track.Length; s += 22f)
-        {
-            float side = rng.Randf() < 0.5f ? -1f : 1f;
-            var p = V(track.ToWorld(s, side * (track.HalfWidth + rng.RandfRange(4f, 12f))), 0f);
-            var surf = track.SurfaceAt(s, side * track.HalfWidth * 0.9f);
-            Node3D prop = surf switch
-            {
-                TrackSurface.Grass => Umbrella(new Color(0.2f, 0.6f, 0.95f)),
-                TrackSurface.Water => Palm(),
-                _ => rng.Randf() < 0.5f ? Umbrella(rng.Randf() < 0.5f ? new Color(0.95f, 0.3f, 0.3f) : new Color(1f, 0.85f, 0.2f)) : Palm(),
-            };
-            prop.Position = p;
-            AddChild(prop);
-        }
-    }
-
-    private static Node3D Umbrella(Color c)
-    {
-        var n = new Node3D();
-        n.AddChild(Greybox.Cylinder(0.08f, 2.6f, new Color(0.9f, 0.9f, 0.9f), new Vector3(0, 1.3f, 0)));
-        n.AddChild(Greybox.Cylinder(1.6f, 0.6f, c, new Vector3(0, 2.7f, 0), topRadius: 0.1f));
-        return n;
-    }
-
-    private static Node3D Palm()
-    {
-        var n = new Node3D();
-        n.AddChild(Greybox.Cylinder(0.3f, 6f, new Color(0.55f, 0.4f, 0.25f), new Vector3(0, 3f, 0), topRadius: 0.2f));
-        n.AddChild(Greybox.Cylinder(2.4f, 0.8f, new Color(0.2f, 0.6f, 0.25f), new Vector3(0, 6.2f, 0), topRadius: 0.2f));
-        return n;
     }
 
     private static Node3D ObjectView(RaceTrack track, TrackObject o)
@@ -237,6 +217,7 @@ public partial class RaceTrackView : Node3D
         }
         SyncTraps();
         SyncShots(time);
+        SyncDecor(time);
     }
 
     private void SyncTraps()

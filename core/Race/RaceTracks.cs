@@ -20,10 +20,10 @@ public static class RaceTracks
     public static string NameKey(RaceTrackId id) => "RACE_TRACK_" + id.ToString().ToUpperInvariant();
 
     /// <summary>
-    /// „Großer Preis der Promenade“, rund 1 km. Start auf dem Asphalt der Promenade, dann ein langer Sandbogen
-    /// (Heimvorteil Eiswagen) mit Sandburgen, Krabben am Spülsaum, eine Furt durchs flache Wasser auf der Innenseite
+    /// „Großer Preis der Promenade“, rund 1 km. Die ganze Strecke ist Strandsand (rutschig), dazu ein langer Bogen
+    /// Tiefsand (Heimvorteil Eiswagen) mit Sandburgen, Krabben am Spülsaum, eine Furt durchs flache Wasser auf der Innenseite
     /// (Feuerwehr), die Liegewiese außen (Mäher), zum Schluss der holprige Bohlensteg (Pizza-Roller) und zurück
-    /// auf die Promenade (Limousine). Jeder Wagen findet ein Stück, auf dem er glänzt.
+    /// zur Startlinie. Jeder Wagen findet ein Stück, auf dem er glänzt.
     /// Drei enge Stellen (Bot-Tests 07.12.2026) belohnen Driften: die erste Kurve am Ende der Startgeraden,
     /// die Muschelbucht-Schikane vor der Furt und das Dünen-S an der Liegewiese.
     /// </summary>
@@ -35,7 +35,8 @@ public static class RaceTracks
             new(110, -172), new(70, -170), new(50, -145), new(25, -150), new(15, -178), new(-30, -215), new(-95, -222),
             new(-145, -215), new(-165, -190), new(-150, -160), new(-170, -130), new(-150, -80), new(-112, -45), new(-60, -10),
         };
-        var t = new RaceTrack(RaceTrackId.Promenade, pts, halfWidth: 10f);
+        // Grundboden ist fester Strandsand (Sebastian 07.12.2026): rutschig für alle, auch den Eiswagen (sein Revier ist der Tiefsand).
+        var t = new RaceTrack(RaceTrackId.Promenade, pts, halfWidth: 10f) { BaseSurface = TrackSurface.PackedSand };
         float w = t.HalfWidth + 1f;
         t.AddZone(new SurfaceZone(0.18f, 0.41f, -w, w, TrackSurface.Sand))
          .AddZone(new SurfaceZone(0.54f, 0.64f, -w, 0f, TrackSurface.Water))

@@ -178,7 +178,7 @@ public sealed partial class RaceSimulation
 
         r.Surface = Track.SurfaceAt(r.S, r.Lateral);
         bool home = r.OnHomeSurface;
-        r.Model.Tuning = home ? r.HomeTuning : r.NormalTuning;
+        r.Model.Tuning = home ? r.HomeTuning : IsSand(r.Surface) ? r.SandTuning : r.NormalTuning;
         r.SpeedFactor = SpeedFactorFor(r, home);
         r.Model.ExternalSpeedMultiplier = r.SpeedFactor;
 
@@ -228,6 +228,12 @@ public sealed partial class RaceSimulation
         if (r.SlowTime <= 0f) r.SlowFactor = 1f;
     }
 
+    /// <summary>Sand (tief oder fest): Reifen rutschen, wer vom Gas geht, wird schneller langsam (siehe <see cref="Racer.SandTuning"/>).</summary>
+    public static bool IsSand(TrackSurface s) => s is TrackSurface.Sand or TrackSurface.PackedSand;
+
+    /// <summary>Tempo auf festem Strandsand (gilt für alle Wagen).</summary>
+    public const float PackedSandFactor = 0.96f;
+
     /// <summary>Bodenfaktoren für fremde Wagen. Der Heimboden bremst nicht (GDD 12.2).</summary>
     public static float SurfaceFactor(TrackSurface s) => s switch
     {
@@ -236,6 +242,7 @@ public sealed partial class RaceSimulation
         TrackSurface.Water => 0.7f,
         TrackSurface.Boards => 0.78f,
         TrackSurface.Lava => 0.55f,
+        TrackSurface.PackedSand => PackedSandFactor,
         _ => 1f,
     };
 
