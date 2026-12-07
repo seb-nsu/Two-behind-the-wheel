@@ -145,7 +145,8 @@ public sealed partial class CombatWorld
         Resources.SetMaxHp(Stats[StatId.MaxHp]);
         if (SpawningEnabled) SpawnToTarget(v.Pos);
 
-        Enemies.Move(v.Pos, dt);
+        Enemies.Move(v.Pos, dt, v.Velocity);
+        TickSeaCreatures(v, dt);
         Enemies.RebuildGrid();
 
         TickOrders(v, aimWorldXZ, flavor, dt);
@@ -292,6 +293,7 @@ public sealed partial class CombatWorld
         {
             ref var e = ref Enemies[i];
             if (e.Has(EnemyTraits.Flying)) continue; // Möwen sind nicht rammbar (GDD 10.1)
+            if (e.Has(EnemyTraits.Flat) || e.Clinging) continue; // Qualle: der Wagen rollt drüber (BodyContact); Krake sitzt schon am Wagen
             Vector2 d = e.Pos - v.Pos;
             float f = Vector2.Dot(d, fwd);
             float l = Vector2.Dot(d, right);
@@ -331,9 +333,16 @@ public sealed partial class CombatWorld
         foreach (int i in _query)
         {
             ref var e = ref Enemies[i];
-            if (e.Aloft || e.Hp <= 0f) continue; // Möwe hoch in der Luft
+            if (e.Aloft || e.Hp <= 0f || e.Clinging) continue; // Möwe hoch in der Luft; Krake am Wagen saugt in TickSeaCreatures
             Vector2 d = e.Pos - v.Pos;
             float len = d.Length();
+            if (e.Has(EnemyTraits.Flat))
+            {
+                // Quallen-Pfütze: platzt unter dem Wagen. Wer gerade springt, fliegt drüber.
+                if (!v.Airborne && len < VehicleRadius + e.Radius * 0.5f) BurstJelly(ref e, v);
+                continue;
+            }
+            if (e.Has(EnemyTraits.Clings) && TryCling(ref e, v, len > 1e-3f ? d : v.Forward)) continue;
             float min = VehicleRadius + e.Radius;
             bool charging = e.Type == EnemyArchetype.Lifeguard && e.State == EnemyState.Attack;
             if (len > 1e-3f && len < min)
@@ -424,6 +433,7 @@ public sealed partial class CombatWorld
     {
         Resources.Kills++;
         Report.AddKill(d.Source);
+        OnSeaCreatureDied(d);
         if (d.Source == DamageSource.Ram) OnRamKill();
         ChargeIceBallFromKill(d);
         FeedBand(d);

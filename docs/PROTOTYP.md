@@ -266,6 +266,13 @@ Das Tor fährt hoch, wer hindurchfährt, steht am Start der Strandpromenade und 
 - Biom-Eintrag im Hauptmenü wechselt nur zwischen offenen Biomen; der Campingplatz öffnet nach 3 Lieferstopps. `--biom=camping` auf der Kommandozeile geht immer.
 - „Duo-Statistik als Bild speichern“ zeichnet die Karte (`game/src/UI/DuoCard.cs`) und öffnet den Ordner `user://bilder/`. Ohne Fenster (headless) meldet der Eintrag, dass es nicht ging. Gezählt wird nur in Runden zu zweit: Fahrzeit je Spieler, wer beim Wrack am Steuer saß, Rollentausche. Code `core/Run/HeadOffice.cs`, Tests `HeadOfficeTests`. Bot-Simulation: `--startpool` spielt ohne die gesperrten Karten.
 
+### Quallen-Pfütze und Klammer-Krake (07.12.2026, GDD 10.1)
+
+- **Quallen-Pfütze** (ab 2:00 am Strand, als Paar): kriecht flach in die Fahrspur, nicht rammbar. Überfahren lässt sie platzen: 3 HP, 2,5 s glitschige Lenkung, Glibberlache für 12 s (rutscht auch, bremst Zwerge). Im Dachsprung fliegt man drüber. Der Bot-Fahrer umfährt sie.
+- **Klammer-Krake** (ab 4:00 am Strand, ab 2:30 am Campingplatz und dort öfter): springt aus 8 m auf den Wagen und saugt sich fest. Jede Krake nimmt 18 % Höchsttempo (bis 50 %), 2 HP je Sekunde. Abschütteln: 0,7 s am Stück driften, Dachsprung oder Turbo. Der Greifhaken nimmt sie ab, das Softeis trifft sie am Wagen. Rückmeldung „Abgeschüttelt!“.
+- Fahrmodell: `ArcadeDriveModel.ExternalGripMultiplier` (Glibber), Tempo über `ExternalSpeedMultiplier` (Kraken). Netz: Protokoll 18 (Rutschen als Bit im Snapshot; Kraken am Wagen liest der Gast aus der Gegnerliste).
+- Bot-Simulation (16 Runden, gegen main vom 07.12.): Strand Duo 6,4–7,1 statt 7,1 min, Solo automatisch 6,7 statt 6,3 min; Camping Duo 7,4–8,0 statt 7,8 min. Je Runde 4 bis 7 Quallen überfahren (11 bis 16 s rutschend). Kraken erwischen den Bot selten (gute Bot-Schützen treffen sie vorher, der Bot-Fahrer driftet ständig), Kraken-Werte nach dem Menschen-Test justieren.
+
 ### Rennmodus „Großer Preis“ (07.12.2026, GDD 12.2)
 
 Hauptmenü → „Rennen“. Wagenwahl mit Links/Rechts, Enter/A startet, Esc/B zurück ins Hauptmenü. Strecke ist die Promenade (3 Runden, 6 Wagen, fünf davon Computer). Zu zweit: Spieler 1 fährt (Stick, Trigger, Drift A, Hupe X), Spieler 2 wirft Sonderkarten (RT bzw. Linksklick, Stick oder Maus zielt, nach hinten gezielt = Falle hinter euch) und feuert die Sonderwaffe (Y/Q). Allein: W/S/A/D, Drift Leertaste, Karte E oder Linksklick (Rechtsklick wirft nach hinten), Sonderwaffe Q, Hupe H; am Gamepad Karte RB. F2 in der Wagenwahl schaltet zwischen allein und zu zweit. Esc/Start pausiert. Gas genau beim „LOS!“ gibt den Kaltstart-Turbo.
