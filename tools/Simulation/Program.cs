@@ -20,6 +20,16 @@ public static class Program
     public static int Main(string[] args)
     {
         int runs = Arg(args, "--runs", 8);
+        if (args.Contains("--modus=rennen"))
+        {
+            // Bot-Rennen statt Kampagnen-Runden (siehe RaceBatch).
+            var text = RaceBatch.Vergleich(runs, Arg(args, "--runden", 3));
+            Console.WriteLine(text);
+            var dir = args.FirstOrDefault(a => a.StartsWith("--out="))?[6..] ?? Path.Combine(FindRepoRoot(), "tools/Simulation/out");
+            Directory.CreateDirectory(dir);
+            File.WriteAllText(Path.Combine(dir, "bericht-rennen.md"), text);
+            return 0;
+        }
         string root = FindRepoRoot();
         var cards = CardFiles.Load(Path.Combine(root, "game/data/cards"));
         var scenarios = Scenario.All;
