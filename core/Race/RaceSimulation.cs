@@ -24,8 +24,19 @@ public sealed partial class RaceSimulation
     /// <summary>Gas in diesem Fenster vor dem Start gibt den Kaltstart-Turbo, länger vorher würgt ab.</summary>
     public const float StartBoostWindow = 0.6f;
     public const float StallAfter = 1.5f;
+    /// <summary>Abstand der Startplätze in Fahrtrichtung (Bot-Tests 07.12.2026: 5 m auf 3 m verkürzt).</summary>
+    public const float GridSpacing = 3f;
+    /// <summary>Limousine auf Asphalt: etwas schneller, auf ihrer Heimstrecke deutlich (Bot-Tests 07.12.2026: vorher überall +4 %).</summary>
+    public const float BoulevardAsphaltBonus = 1.015f;
+    public const float BoulevardHomeTrackBonus = 1.04f;
     /// <summary>Nach dem Zieleinlauf des letzten Menschen bekommen die Bots noch so lange Zeit.</summary>
     public const float FinishGrace = 12f;
+
+    // Ladung der Sonderwaffe (1 = bereit), nur über Zusammenspiel (GDD 12.2). Nach den Bot-Tests vom 07.12.2026 verdoppelt:
+    // Bots haben sie so rund dreimal je Rennen bereit, vorher kaum einmal.
+    public const float ChargeDriftTurbo = 0.16f;
+    public const float ChargeHit = 0.36f;
+    public const float ChargeOvertake = 0.06f;
 
     private readonly DeterministicRandom _rng;
     private readonly List<Racer> _racers = new();
@@ -33,6 +44,7 @@ public sealed partial class RaceSimulation
     private float _countdown = CountdownTime;
     private int _lastTick = 4;
     private float _graceLeft = -1f;
+    private readonly int _humans;
 
     public RaceSimulation(RaceTrack track, IReadOnlyList<RaceVehicleId> vehicles, int humans, int laps = 3, uint seed = 1)
     {
@@ -42,6 +54,7 @@ public sealed partial class RaceSimulation
         _rng = new DeterministicRandom(seed);
         for (int i = 0; i < vehicles.Count; i++)
             _racers.Add(new Racer(i, RaceVehicles.Get(vehicles[i]), i < humans));
+        _humans = Math.Clamp(humans, 0, vehicles.Count);
         PlaceOnGrid();
         InitTrackObjects();
         UpdateStandings(initial: true);
@@ -73,7 +86,7 @@ public sealed partial class RaceSimulation
         {
             // Menschen bekommen die hinteren Plätze, Bots die vorderen.
             var r = _racers[(slot + CountHumans()) % n];
-            float s = -6f - slot * 5f;
+            float s = -6f - slot * GridSpacing;
             float lat = (slot % 2 == 0 ? -1f : 1f) * Track.HalfWidth * 0.4f;
             var p = Track.ToWorld(s, lat);
             r.Position = p;
@@ -174,7 +187,7 @@ public sealed partial class RaceSimulation
         r.Model.Step(drive, dt);
         if (!wasTurbo && r.Model.IsTurbo && r.WasDrifting && !r.Model.IsDrifting && driftTime >= r.Model.Tuning.DriftChargeTime)
         {
-            AddCharge(r, 0.08f);
+            AddCharge(r, ChargeDriftTurbo);
             Raise(RaceEventKind.DriftTurbo, r.Index);
         }
         r.WasDrifting = r.Model.IsDrifting;
@@ -229,7 +242,7 @@ public sealed partial class RaceSimulation
     private float SpeedFactorFor(Racer r, bool home)
     {
         float f = home ? 1f : SurfaceFactor(r.Surface);
-        if (home && r.Spec.Perk == HomePerk.Boulevard) f *= 1.04f;
+        if (home && r.Spec.Perk == HomePerk.Boulevard) f *= Track.Id == r.Spec.HomeTrack ? BoulevardHomeTrackBonus : BoulevardAsphaltBonus;
         f *= r.SlowFactor;
         if (r.ShieldTime > 0f) f *= 1.12f;
         f *= Slipstream(r);
@@ -257,7 +270,7 @@ public sealed partial class RaceSimulation
         foreach (var o in _racers) if (o.IsHuman && !o.Finished) best = MathF.Max(best, o.Progress);
         if (best == float.MinValue) return 1f;
         float diff = bot.Progress - best;
-        return Math.Clamp(0.985f - diff / 1500f, 0.92f, 1.06f);
+        return Math.Clamp(0.985f - diff / 1000f, 0.9f, 1.06f);
     }
 
     /// <summary>Bande: Wer über den Rand will, wird zurückgeschoben und verliert etwas Tempo.</summary>
@@ -438,7 +451,7 @@ public sealed partial class RaceSimulation
                 target.SlowFactor = MathF.Min(target.SlowFactor, 0.55f);
                 break;
         }
-        if (by != null && by != target) AddCharge(by, 0.18f);
+        if (by != null && by != target) AddCharge(by, ChargeHit);
         Raise(RaceEventKind.Hit, target.Index, by?.Index ?? -1, pos: target.Position, hit: kind);
         return true;
     }
@@ -461,7 +474,7 @@ public sealed partial class RaceSimulation
         {
             if (r.Place < before[r.Index] && !r.Finished)
             {
-                AddCharge(r, 0.03f);
+                AddCharge(r, ChargeOvertake);
                 if (r.IsHuman) Raise(RaceEventKind.Overtake, r.Index);
             }
         }
@@ -476,7 +489,8 @@ public sealed partial class RaceSimulation
             if (r.IsHuman && !r.Finished) humansDone = false;
         }
         if (allDone) { Phase = RacePhase.Finished; return; }
-        if (!humansDone) return;
+        // Reine Bot-Rennen (Bot-Simulation, Tests) laufen bis zum Schluss; die Gnadenfrist gilt nur nach Menschen.
+        if (!humansDone || _humans == 0) return;
         if (_graceLeft < 0f) _graceLeft = FinishGrace;
         _graceLeft -= dt;
         if (_graceLeft > 0f) return;

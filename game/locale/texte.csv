@@ -298,7 +298,7 @@ RACE_PERK_MOWER_FULL,Korb voll! Hupen für Turbo,Catcher full! Honk for turbo
 RACE_PERK_PIZZA,Gassenkenner,Back-Alley Pro
 RACE_PERK_PIZZA_TEXT,"Holzbohlen, Schotter und enge Gassen bremsen nicht.","Boardwalks, gravel and narrow alleys don't slow you."
 RACE_PERK_LIMO,Prachtallee,Grand Boulevard
-RACE_PERK_LIMO_TEXT,"Auf Asphalt etwas schneller. Die Dosenkette bremst jeden, der dicht dahinter fährt.",A bit faster on asphalt. The tin-can chain slows anyone tailgating.
+RACE_PERK_LIMO_TEXT,"Auf Asphalt etwas schneller, auf der Standesamt-Allee deutlich. Die Dosenkette bremst jeden, der dicht dahinter fährt.","A bit faster on asphalt, much faster on Wedding Avenue. The tin-can chain slows anyone tailgating."
 RACE_PERK_GARBAGE,Sperrmüll,Bulk Pickup
 RACE_PERK_GARBAGE_TEXT,"Sandburgen, Krabben und Zwergen-Baustellen bremsen nicht. Wegpressen lädt die Sonderwaffe.","Sandcastles, crabs and gnome roadworks don't slow you. Crushing them charges the special weapon."
 RACE_PERK_FIRE,Wassertank,Water Tank

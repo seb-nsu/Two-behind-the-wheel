@@ -198,6 +198,64 @@ public class RaceTests
     }
 
     [Fact]
+    public void Reines_Bot_Rennen_endet_erst_wenn_alle_im_Ziel_sind()
+    {
+        // Ohne Menschen gab es früher sofort die Gnadenfrist: nach 12 s war Schluss und die Zeiten waren geschätzt.
+        var ids = RaceVehicles.All.Select(v => v.Id).ToArray();
+        var sim = new RaceSimulation(RaceTracks.Promenade(), ids, humans: 0, laps: 1, seed: 5);
+        var bots = ids.Select((_, i) => new RaceBot((uint)(11 + i))).ToArray();
+        var c = new RaceControls[ids.Length];
+        for (int t = 0; t < 60 * 120 && sim.Phase != RacePhase.Finished; t++)
+        {
+            for (int i = 0; i < ids.Length; i++) c[i] = bots[i].Decide(sim, i, Dt);
+            sim.Step(c, Dt);
+        }
+        Assert.Equal(RacePhase.Finished, sim.Phase);
+        Assert.True(sim.Time > 30f, $"Rennen endete schon nach {sim.Time:0.0} s");
+        Assert.All(sim.Racers, r => Assert.True(r.Progress >= sim.Track.Length - 1f));
+    }
+
+    [Fact]
+    public void Startplaetze_liegen_drei_Meter_auseinander()
+    {
+        var ids = Enumerable.Repeat(RaceVehicleId.IceCream, 4).ToArray();
+        var sim = new RaceSimulation(RaceTracks.Promenade(), ids, humans: 0);
+        var s = sim.Racers.Select(r => sim.Track.Delta(0f, r.S)).OrderByDescending(x => x).ToArray();
+        for (int i = 1; i < s.Length; i++) Assert.InRange(s[i - 1] - s[i], RaceSimulation.GridSpacing - 0.3f, RaceSimulation.GridSpacing + 0.3f);
+    }
+
+    [Fact]
+    public void Promenade_hat_drei_enge_Kurven_zum_Driften()
+    {
+        var t = RaceTracks.Promenade();
+        int corners = 0;
+        bool inCorner = false;
+        float max = 0f;
+        for (float s = 0; s < t.Length; s += 2f)
+        {
+            float turn = MathF.Abs(t.TurnAhead(s, 26f));
+            max = MathF.Max(max, turn);
+            bool tight = turn > 0.9f;
+            if (tight && !inCorner) corners++;
+            inCorner = tight;
+        }
+        Assert.True(max > 1.2f, $"größte Kurve nur {max:0.00} rad");
+        Assert.InRange(corners, 3, 6);
+    }
+
+    [Fact]
+    public void Limousine_ist_nur_auf_ihrer_Heimstrecke_deutlich_schneller()
+    {
+        var away = Sim(Oval(), RaceVehicleId.Limousine);
+        Run(away, new[] { Gas() }, 5);
+        Assert.Equal(RaceSimulation.BoulevardAsphaltBonus, away.Racers[0].SpeedFactor, 3);
+        var avenue = new RaceTrack(RaceTrackId.WeddingAvenue, new Vector2[] { new(0, 0), new(100, 0), new(140, -40), new(100, -80), new(0, -80), new(-40, -40) }, 10f);
+        var home = Sim(avenue, RaceVehicleId.Limousine);
+        Run(home, new[] { Gas() }, 5);
+        Assert.Equal(RaceSimulation.BoulevardHomeTrackBonus, home.Racers[0].SpeedFactor, 3);
+    }
+
+    [Fact]
     public void Gleicher_Seed_gleiches_Rennen()
     {
         float Race()
