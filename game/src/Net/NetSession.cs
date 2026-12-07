@@ -34,6 +34,16 @@ public static class NetSession
     /// </summary>
     public static BiomeId Biome { get; set; } = BiomeFromArgs();
 
+    /// <summary>Gewählter Wagen (Menü „Wagen“ oder <c>--wagen=muell</c>); online gilt der des Hosts.</summary>
+    public static ZweiAmSteuer.Core.Vehicle.VehicleKind Vehicle { get; set; } = VehicleFromArgs();
+
+    private static ZweiAmSteuer.Core.Vehicle.VehicleKind VehicleFromArgs()
+    {
+        foreach (string a in OS.GetCmdlineUserArgs())
+            if (a.StartsWith("--wagen=")) return ZweiAmSteuer.Core.Vehicle.Vehicles.Parse(a["--wagen=".Length..]);
+        return ZweiAmSteuer.Core.Vehicle.VehicleKind.IceCreamTruck;
+    }
+
     private static BiomeId BiomeFromArgs()
     {
         foreach (string a in OS.GetCmdlineUserArgs())
@@ -180,10 +190,12 @@ public static class NetSession
             var r = new ByteReader(m);
             r.Byte();
             if (r.UShort() != Protocol.Version) return RejoinResult.WrongVersion;
-            var (seed, biome) = Protocol.ReadWelcome(ref r);
-            if (seed == Seed && Biomes.FromByte(biome) == Biome) return RejoinResult.SameRun;
+            var (seed, biome, vehicle) = Protocol.ReadWelcome(ref r);
+            var kind = ZweiAmSteuer.Core.Vehicle.Vehicles.FromByte(vehicle);
+            if (seed == Seed && Biomes.FromByte(biome) == Biome && kind == Vehicle) return RejoinResult.SameRun;
             Seed = seed;
             Biome = Biomes.FromByte(biome);
+            Vehicle = kind;
             return RejoinResult.NewRun;
         }
         return RejoinResult.Waiting;
@@ -252,7 +264,7 @@ public static class NetSession
             if (type == NetMessage.Hello && isHostSide)
             {
                 Seed = (uint)(Time.GetTicksUsec() & 0x7FFFFFFF) | 1u;
-                Protocol.WriteWelcome(s_writer, Seed, (byte)Biome);
+                Protocol.WriteWelcome(s_writer, Seed, (byte)Biome, (byte)Vehicle);
                 Transport.Send(s_writer.Written, reliable: true);
                 Mode = SessionMode.Host;
                 PendingBanner = "NET_CONNECTED";
@@ -260,9 +272,10 @@ public static class NetSession
             }
             if (type == NetMessage.Welcome && !isHostSide)
             {
-                var (seed, biome) = Protocol.ReadWelcome(ref r);
+                var (seed, biome, vehicle) = Protocol.ReadWelcome(ref r);
                 Seed = seed;
                 Biome = Biomes.FromByte(biome);
+                Vehicle = ZweiAmSteuer.Core.Vehicle.Vehicles.FromByte(vehicle);
                 Mode = SessionMode.Guest;
                 PendingBanner = "NET_CONNECTED";
                 return true;

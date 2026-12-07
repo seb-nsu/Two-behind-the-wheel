@@ -147,9 +147,15 @@ internal sealed class MenuScript : RunScript
                     break;
                 case 46:
                     if (m.Menu is not { WorkshopOpen: false } || m.Menu.Focused != MainMenu.Workshop) Fail("Zurück aus der Werkstatt klappt nicht");
-                    Ui("ui_down"); // Firmenzentrale → Biom
+                    Ui("ui_down"); // Firmenzentrale → Wagen
                     break;
                 case 47:
+                    // Wagenwahl (07.12.2026); Wählen baut den Run neu, das prüft der Müllwagen-Test über --wagen.
+                    if (m.Menu?.Focused != MainMenu.Vehicle) Fail($"Fokus {m.Menu?.Focused} statt Wagen");
+                    else if (!(m.Menu.ButtonText(MainMenu.Vehicle) ?? "").Contains("Eiswagen") && !(m.Menu.ButtonText(MainMenu.Vehicle) ?? "").Contains("Ice cream")) Fail($"Wagen-Text falsch: {m.Menu.ButtonText(MainMenu.Vehicle)}");
+                    Ui("ui_down"); // Wagen → Biom
+                    break;
+                case 49:
                     if (m.Menu?.Focused != MainMenu.Biome) Fail($"Fokus {m.Menu?.Focused} statt Biom");
                     // Ohne Lieferstopps ist der Campingplatz noch zu (Firmenzentrale).
                     if (!(m.Menu?.ButtonText(MainMenu.Biome) ?? "").Contains(Loc.F("MENU_BIOME_LOCKED", Loc.T("BIOME_CAMPING"), 3, 2))) Fail($"Biom nennt die fehlenden Lieferstopps nicht: {m.Menu?.ButtonText(MainMenu.Biome)}");
@@ -164,7 +170,7 @@ internal sealed class MenuScript : RunScript
                     s_langAfterToggle = TranslationServer.GetLocale();
                     if (s_langAfterToggle == _langBefore) Fail("Sprache nicht umgeschaltet");
                     if (m.Tick != 0) Fail($"Simulation lief im Menü ({m.Tick} Ticks)");
-                    for (int i = 0; i < 6; i++) Ui("ui_up");
+                    for (int i = 0; i < 7; i++) Ui("ui_up");
                     break;
                 case 61:
                     if (m.Menu?.Focused != MainMenu.Single) Fail($"Fokus {m.Menu?.Focused} statt Einzelspieler (zurück)");

@@ -141,7 +141,7 @@ public partial class Main
 
     private void GreetReturningGuest(INetTransport t)
     {
-        Protocol.WriteWelcome(_writer, NetSession.Seed, (byte)NetSession.Biome);
+        Protocol.WriteWelcome(_writer, NetSession.Seed, (byte)NetSession.Biome, (byte)NetSession.Vehicle);
         t.Send(_writer.Written, reliable: true);
         _remote.Reset();
         NetSession.PeerBack();
@@ -276,6 +276,15 @@ public partial class Main
     {
         _events.Byte((byte)NetEvent.IceBallLaunch);
         _events.Pos(target);
+        _eventCount++;
+    }
+
+    private void QueuePressEvent(PressLaunch p)
+    {
+        _events.Byte((byte)NetEvent.PressLaunch);
+        _events.Pos(p.From);
+        _events.Half(p.Dir.X);
+        _events.Half(p.Dir.Y);
         _eventCount++;
     }
 
@@ -476,6 +485,11 @@ public partial class Main
                     break;
                 case NetEvent.IceBallLaunch:
                     SpawnIceBallFlight(r.Pos());
+                    break;
+                case NetEvent.PressLaunch:
+                    var pf = r.Pos();
+                    float dx = r.Half();
+                    SpawnPressBlock(new PressLaunch(pf, new System.Numerics.Vector2(dx, r.Half())));
                     break;
                 default:
                     return;

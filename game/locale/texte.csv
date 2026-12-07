@@ -420,3 +420,16 @@ RACE_BEST_LAP,beste Runde {0},best lap {0}
 RACE_RESULT_KEYS,Enter/A: nochmal · Esc/B: Wagenwahl · M/Y: Hauptmenü,Enter/A: again · Esc/B: vehicle select · M/Y: main menu
 RACE_PAUSE,"Pause\n\nEsc/Start: weiter · Rücktaste/Select: neu starten · B: Wagenwahl · M/Y: Hauptmenü","Paused\n\nEsc/Start: resume · Backspace/Select: restart · B: vehicle select · M/Y: main menu"
 RACE_TRACK_WEDDINGAVENUE,Standesamt-Allee,Registry Office Avenue
+MENU_VEHICLE,Wagen: {0},Truck: {0}
+VEHICLE_ICECREAM,Eiswagen,Ice cream truck
+VEHICLE_GARBAGE,Müllwagen (Greybox),Garbage truck (greybox)
+HUD_BIN,Klappe offen: {0} (E / Mausrad / Steuerkreuz; solo automatisch),Open bin: {0} (E / mouse wheel / D-pad; automatic in solo)
+HUD_RESIDENT,"Anwohner: {0}, {1} m","Resident: {0}, {1} m"
+BIN_YELLOW,Gelbe Tonne,Yellow bin
+BIN_GREEN,Glas (grün),Glass (green)
+BIN_BLUE,Papier (blau),Paper (blue)
+HUD_SORTED,Sortiert {0} · Fehlwürfe {1},Sorted {0} · misthrows {1}
+HUD_PRESS,Pressladung: {0},Compactor shot: {0}
+PRESS_READY,PRESSLADUNG BEREIT (Schütze: Y/Q),COMPACTOR SHOT READY (gunner: Y/Q)
+PRESS_READY_FLASH,"Pressladung voll! Fahrer, Nase in die Menge!","Compactor charged! Driver, point the nose at the crowd!"
+SORT_INSPECTOR,Fehlwürfe! Das Ordnungsamt kontrolliert die Mülltrennung.,Misthrows! The council is checking your recycling.

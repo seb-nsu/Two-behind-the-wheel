@@ -11,6 +11,9 @@ public readonly record struct FiringArc(float Center, float HalfWidth, float Bon
     /// <summary>Eiswagen: rundum, aus der Ausgabe-Klappe rechts +30 % Schaden.</summary>
     public static FiringArc IceCreamTruck => new(0f, MathF.PI, -MathF.PI / 2f, MathF.PI / 3.6f, 1.3f);
 
+    /// <summary>Müllwagen: nur nach vorn aus dem Beifahrerfenster (GDD 9), ±60°, ohne Bonus-Zone.</summary>
+    public static FiringArc GarbageTruck => FrontOnly;
+
     public static FiringArc FrontOnly => new(0f, MathF.PI / 3f, 0f, 0f, 1f);
     public static FiringArc RearOnly => new(MathF.PI, MathF.PI / 3f, 0f, 0f, 1f);
 

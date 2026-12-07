@@ -151,7 +151,7 @@ public sealed partial class CombatWorld
         TickOrders(v, aimWorldXZ, flavor, dt);
         FireWeapons(v, aimWorldXZ, fire, dt);
         Projectiles.Update(Enemies, dt, 1f, ProjectilePool.SoftServeSlowSeconds * Stats[StatId.SoftServeSlowTime],
-            Stats[StatId.BrainFreeze] >= 0.5f ? BrainFreezeSeconds : 0f, Customers, _serve ??= Serve);
+            Stats[StatId.BrainFreeze] >= 0.5f ? BrainFreezeSeconds : 0f, Customers, _serve ??= Serve, CapsMatter);
         TickArsenal(v, aimWorldXZ, dt);
         TickEnemyAttacks(v, dt);
         Ram(v);
@@ -172,7 +172,7 @@ public sealed partial class CombatWorld
     public void PracticeTick(in VehicleSnapshot v, Vector2 aimWorldXZ, bool fire, float dt)
     {
         FireWeapons(v, aimWorldXZ, fire, dt);
-        Projectiles.Update(Enemies, dt, 1f, ProjectilePool.SoftServeSlowSeconds * Stats[StatId.SoftServeSlowTime], 0f, Customers, _serve ??= Serve);
+        Projectiles.Update(Enemies, dt, 1f, ProjectilePool.SoftServeSlowSeconds * Stats[StatId.SoftServeSlowTime], 0f, Customers, _serve ??= Serve, CapsMatter);
     }
 
     private void SpawnToTarget(Vector2 center)
@@ -426,6 +426,7 @@ public sealed partial class CombatWorld
         Report.AddKill(d.Source);
         if (d.Source == DamageSource.Ram) OnRamKill();
         ChargeIceBallFromKill(d);
+        FeedBand(d);
         if (d.Boss) { OnBossDied(d); return; }
         if (EnemyArchetypes.Has(d.Type, EnemyTraits.Explodes)) KamikazeBlast(d.Pos);
         if (d.Elite)

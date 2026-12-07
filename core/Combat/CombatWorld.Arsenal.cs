@@ -6,7 +6,7 @@ using ZweiAmSteuer.Core.Stats;
 namespace ZweiAmSteuer.Core.Combat;
 
 /// <summary>Was die Optik zeigen soll: eine Explosion, eine Schockwelle, ein Zersplittern.</summary>
-public enum BlastKind : byte { Explosion, GreaseFire, Mortar, Speaker, Shatter, IceBall }
+public enum BlastKind : byte { Explosion, GreaseFire, Mortar, Speaker, Shatter, IceBall, Press }
 
 public readonly record struct BlastEvent(Vector2 Pos, float Radius, BlastKind Kind);
 
@@ -61,8 +61,9 @@ public sealed partial class CombatWorld
         bool edge = _specialPressed && !_specialWasDown;
         _specialWasDown = _specialPressed;
         // Eingebaute Sonderwaffe zuerst; ist sie nicht geladen, schießt derselbe Druck den Sahne-Mörser.
-        if (edge && TryFireIceBall(v, aim)) edge = false;
+        if (edge && (TryFireIceBall(v, aim) || TryFirePress(v))) edge = false;
         TickIceBalls(dt);
+        TickPress(dt);
         if (MortarMounted)
         {
             MortarCharge = MathF.Min(1f, MortarCharge + dt / MortarChargeSeconds * Stats[StatId.MortarChargeRate]);
@@ -190,6 +191,9 @@ public sealed partial class CombatWorld
         if (++_ramKillsSinceReload < RamReloadKills) return;
         _ramKillsSinceReload = 0;
         if (MortarMounted) MortarCharge = 1f;
-        if (VehicleSpecial == VehicleSpecialWeapon.IceBall) IceBallCharge = 1f;
+        // Eiskugel: voll. Müllwagen: Rammen ist sein Alltag (Bot-Test 07.12.2026: voll alle 12 Ramm-Kills hieß
+        // eine Pressladung alle 8 s), deshalb nur ein Teil.
+        if (VehicleSpecial == VehicleSpecialWeapon.IceBall) SpecialCharge = 1f;
+        else if (VehicleSpecial == VehicleSpecialWeapon.Press) AddSpecialCharge(PressChargePerRamReload);
     }
 }

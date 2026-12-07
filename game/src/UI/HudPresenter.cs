@@ -132,12 +132,26 @@ public sealed class HudPresenter
     /// </summary>
     private void UpdateIceBall()
     {
-        bool mounted = Combat.VehicleSpecial == VehicleSpecialWeapon.IceBall;
-        bool ready = mounted && Combat.IceBallReady;
-        string text = !mounted ? "" : ready ? Loc.T("ICEBALL_READY") : Loc.F("HUD_ICEBALL", $"{Combat.IceBallCharge * 100f:0} %");
-        Hud.SetSpecialCharge(mounted, Combat.IceBallCharge, text);
-        if (ready && !_iceBallWasReady) Hud.Flash(Loc.T("ICEBALL_READY_FLASH"), 2.0);
+        bool mounted = Combat.VehicleSpecial != VehicleSpecialWeapon.None;
+        bool ready = mounted && Combat.SpecialReady;
+        // Eiswagen: Eiskugel, Müllwagen: Pressladung (07.12.2026). Gleiche Anzeige, eigene Texte.
+        string id = Combat.VehicleSpecial == VehicleSpecialWeapon.Press ? "PRESS" : "ICEBALL";
+        string text = !mounted ? "" : ready ? Loc.T(id + "_READY") : Loc.F("HUD_" + id, $"{Combat.SpecialCharge * 100f:0} %");
+        Hud.SetSpecialCharge(mounted, Combat.SpecialCharge, text);
+        if (ready && !_iceBallWasReady) Hud.Flash(Loc.T(id + "_READY_FLASH"), 2.0);
         _iceBallWasReady = ready;
+        UpdateBand();
+    }
+
+    /// <summary>Förderband des Müllwagens: Teile in ihren Farben, offene Tonne hervorgehoben. Host und Gast gleich.</summary>
+    private void UpdateBand()
+    {
+        if (!Combat.IsGarbageTruck) { Hud.SetBand(false, System.ReadOnlySpan<Color>.Empty, default, 0f, ""); return; }
+        System.Span<Color> items = stackalloc Color[CombatWorld.BandCapacity];
+        var band = Combat.Band;
+        for (int i = 0; i < band.Length; i++) items[i] = ZweiAmSteuer.Combat.CombatRenderer.FlavorColor(band[i]);
+        string count = Loc.F("HUD_SORTED", Combat.Sorted, Combat.WrongSorts);
+        Hud.SetBand(true, items[..band.Length], ZweiAmSteuer.Combat.CombatRenderer.FlavorColor(Combat.Flavor), Combat.BandProgress, count);
     }
 
     private static string Join(string a, string b) => b.Length == 0 ? a : a.Length == 0 ? b : a + "\n" + b;
@@ -157,7 +171,8 @@ public sealed class HudPresenter
     private string OrdersText()
     {
         var c = Combat;
-        string text = Loc.F("HUD_FLAVOR", Loc.T(FlavorKey(c.Flavor)));
+        bool bins = c.IsGarbageTruck;
+        string text = bins ? Loc.F("HUD_BIN", Loc.T(BinKey(c.Flavor))) : Loc.F("HUD_FLAVOR", Loc.T(FlavorKey(c.Flavor)));
         var pos = new System.Numerics.Vector2(Vehicle.GlobalPosition.X, Vehicle.GlobalPosition.Z);
         float best = float.MaxValue;
         IceFlavor wants = IceFlavor.None;
@@ -167,9 +182,19 @@ public sealed class HudPresenter
             float d = System.Numerics.Vector2.Distance(k.Pos, pos);
             if (d < best) { best = d; wants = k.Wants; }
         }
-        if (wants != IceFlavor.None) text += "\n" + Loc.F("HUD_ORDER", Loc.T(FlavorKey(wants)), best.ToString("0"));
+        if (wants != IceFlavor.None)
+            text += "\n" + (bins ? Loc.F("HUD_RESIDENT", Loc.T(BinKey(wants)), best.ToString("0")) : Loc.F("HUD_ORDER", Loc.T(FlavorKey(wants)), best.ToString("0")));
         return text;
     }
+
+    /// <summary>Tonnen des Müllwagens in den Farben der Mützen: Gelb, Grün (Glas), Blau (Papier).</summary>
+    public static string BinKey(IceFlavor f) => f switch
+    {
+        IceFlavor.Strawberry => "BIN_YELLOW",
+        IceFlavor.Pistachio => "BIN_GREEN",
+        IceFlavor.Blueberry => "BIN_BLUE",
+        _ => "FLAVOR_NONE",
+    };
 
     public static string FlavorKey(IceFlavor f) => f switch
     {

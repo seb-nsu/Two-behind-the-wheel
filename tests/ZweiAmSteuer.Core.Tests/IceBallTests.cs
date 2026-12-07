@@ -24,7 +24,7 @@ public class IceBallTests
     {
         var w = World();
         for (int i = 0; i < 60 * 60; i++) w.Tick(Still(), Vector2.Zero, false, Dt);
-        Assert.Equal(0f, w.IceBallCharge);
+        Assert.Equal(0f, w.SpecialCharge);
         Assert.False(w.IceBallReady);
     }
 
@@ -33,14 +33,14 @@ public class IceBallTests
     {
         var w = World();
         w.OnEnemyDied(new EnemyDeath(Vector2.Zero, false, DamageSource.Ram));
-        Assert.Equal(CombatWorld.IceBallChargePerKill, w.IceBallCharge, 4);
+        Assert.Equal(CombatWorld.IceBallChargePerKill, w.SpecialCharge, 4);
         w.OnEnemyDied(new EnemyDeath(Vector2.Zero, true, DamageSource.SoftServe));
-        Assert.Equal(CombatWorld.IceBallChargePerKill + CombatWorld.IceBallChargePerElite, w.IceBallCharge, 4);
+        Assert.Equal(CombatWorld.IceBallChargePerKill + CombatWorld.IceBallChargePerElite, w.SpecialCharge, 4);
         // Kills der Eiskugel selbst laden nicht nach.
         w.OnEnemyDied(new EnemyDeath(Vector2.Zero, false, DamageSource.IceBall));
-        Assert.Equal(CombatWorld.IceBallChargePerKill + CombatWorld.IceBallChargePerElite, w.IceBallCharge, 4);
+        Assert.Equal(CombatWorld.IceBallChargePerKill + CombatWorld.IceBallChargePerElite, w.SpecialCharge, 4);
         for (int i = 0; i < 300; i++) w.OnEnemyDied(new EnemyDeath(Vector2.Zero, false, DamageSource.Wheel));
-        Assert.Equal(1f, w.IceBallCharge); // gedeckelt
+        Assert.Equal(1f, w.SpecialCharge); // gedeckelt
     }
 
     [Fact]
@@ -51,21 +51,21 @@ public class IceBallTests
         w.Flavor = IceFlavor.Pistachio;
         for (int i = 0; i < 40 && w.Report.OrdersServed == 0; i++) w.Tick(Still(), new Vector2(0f, -8f), true, Dt);
         Assert.Equal(1, w.Report.OrdersServed);
-        Assert.Equal(CombatWorld.IceBallChargePerOrder, w.IceBallCharge, 4);
+        Assert.Equal(CombatWorld.SpecialChargePerOrder, w.SpecialCharge, 4);
     }
 
     [Fact]
     public void Lieferstopps_fuellen_in_zwei_Schritten_und_Kondensator_verdoppelt()
     {
         var w = World();
-        w.AddIceBallCharge(CombatWorld.IceBallChargePerDelivery);
+        w.AddSpecialCharge(CombatWorld.SpecialChargePerDelivery);
         Assert.False(w.IceBallReady);
-        w.AddIceBallCharge(CombatWorld.IceBallChargePerDelivery);
+        w.AddSpecialCharge(CombatWorld.SpecialChargePerDelivery);
         Assert.True(w.IceBallReady);
 
         var k = World();
         k.Stats.Add(StatId.MortarChargeRate, new StatModifier(StatModifierKind.PercentMultiplicative, 1f, "kondensator"));
-        k.AddIceBallCharge(CombatWorld.IceBallChargePerDelivery);
+        k.AddSpecialCharge(CombatWorld.SpecialChargePerDelivery);
         Assert.True(k.IceBallReady);
     }
 
@@ -74,8 +74,8 @@ public class IceBallTests
     {
         var w = World();
         w.VehicleSpecial = VehicleSpecialWeapon.None;
-        w.AddIceBallCharge(1f);
-        Assert.Equal(0f, w.IceBallCharge);
+        w.AddSpecialCharge(1f);
+        Assert.Equal(0f, w.SpecialCharge);
     }
 
     [Fact]
@@ -99,13 +99,13 @@ public class IceBallTests
         w.Tick(Still(), target, false, Dt, special: true);
         Assert.Equal(0, w.IceBallShots); // nicht geladen: nichts passiert
 
-        w.AddIceBallCharge(1f);
+        w.AddSpecialCharge(1f);
         w.Tick(Still(), target, false, Dt, special: true);
         Assert.Equal(0, w.IceBallShots); // Taste nur gehalten: keine neue Kante
         w.Tick(Still(), target, false, Dt);
         w.Tick(Still(), target, false, Dt, special: true);
         Assert.Equal(1, w.IceBallShots);
-        Assert.Equal(0f, w.IceBallCharge);
+        Assert.Equal(0f, w.SpecialCharge);
         Assert.Single(w.IceBallLaunches);
         Assert.Equal(target, w.IceBallLaunches[0]);
         Assert.Equal(7, w.Enemies.Count); // Kugel fliegt noch
@@ -121,7 +121,7 @@ public class IceBallTests
         Assert.Equal(5, w.Report.KillsBy(DamageSource.IceBall));
         Assert.Equal(2, w.Enemies.Count);
         Assert.Equal(1, w.IceBallShots); // gedrückt halten schießt nicht nochmal
-        Assert.Equal(0f, w.IceBallCharge); // eigene Kills laden nicht
+        Assert.Equal(0f, w.SpecialCharge); // eigene Kills laden nicht
 
         int tough = w.Enemies[0].MaxHp >= 1000f ? 0 : 1;
         Assert.True(w.Enemies[tough].FrozenTimer > 0f);
@@ -135,7 +135,7 @@ public class IceBallTests
         var w = World();
         w.Stats.Add(StatId.MortarMounted, new StatModifier(StatModifierKind.Flat, 1f, "t"));
         w.MortarCharge = 1f;
-        w.AddIceBallCharge(1f);
+        w.AddSpecialCharge(1f);
         w.Tick(Still(), new Vector2(100f, 0f), false, Dt, special: true);
         Assert.Equal(1, w.IceBallShots);
         Assert.Equal(0, w.MortarShots); // ein Druck, eine Waffe

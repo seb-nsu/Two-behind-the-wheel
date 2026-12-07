@@ -87,6 +87,12 @@ public partial class Main
             case MainMenu.DuoImage:
                 SaveDuoImage();
                 break;
+            case MainMenu.Vehicle:
+                // Wagenwahl (07.12.2026): neuer Run mit dem anderen Wagen, Menü kommt mit Fokus auf „Wagen“ wieder.
+                NetSession.Vehicle = ZweiAmSteuer.Core.Vehicle.Vehicles.Next(NetSession.Vehicle);
+                s_menuFocus = MainMenu.Vehicle;
+                ReloadRun();
+                return;
             case MainMenu.Biome:
                 // Nur freigeschaltete Biome (Firmenzentrale); gesperrte nennt der Eintrag mit den fehlenden Lieferstopps.
                 var nextBiome = Profile.NextUnlockedBiome(NetSession.Biome);
@@ -142,6 +148,7 @@ public partial class Main
     private string MenuStateText(string id) => id switch
     {
         MainMenu.Biome => BiomeMenuText(),
+        MainMenu.Vehicle => Loc.F("MENU_VEHICLE", Loc.T(ZweiAmSteuer.Core.Vehicle.Vehicles.NameKey(NetSession.Vehicle))),
         MainMenu.Music => Loc.F("MENU_MUSIC", AudioSettings.MusicPercent),
         MainMenu.Sfx => Loc.F("MENU_SFX", AudioSettings.SfxPercent),
         MainMenu.Retro => Loc.T(_ps1.Enabled ? "MENU_RETRO_ON" : "MENU_RETRO_OFF"),
