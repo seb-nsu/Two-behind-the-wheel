@@ -84,14 +84,15 @@ public class RaceTests
     }
 
     [Fact]
-    public void Jeder_Wagen_ausser_der_Limousine_hat_eine_Heimstrecke_und_alle_sind_verschieden()
+    public void Jeder_Wagen_hat_eine_eigene_Heimstrecke_und_alle_sind_verschieden()
     {
         Assert.Equal(6, RaceVehicles.All.Length);
         Assert.Equal(6, RaceVehicles.All.Select(v => v.Perk).Distinct().Count());
         Assert.Equal(6, RaceVehicles.All.Select(v => v.Special).Distinct().Count());
-        var homes = RaceVehicles.All.Where(v => v.HomeTrack != null).Select(v => v.HomeTrack).ToList();
-        Assert.Equal(5, homes.Distinct().Count());
-        Assert.Null(RaceVehicles.Get(RaceVehicleId.Limousine).HomeTrack);
+        var homes = RaceVehicles.All.Select(v => v.HomeTrack).ToList();
+        Assert.DoesNotContain(null, homes);
+        Assert.Equal(6, homes.Distinct().Count());
+        Assert.Equal(RaceTrackId.WeddingAvenue, RaceVehicles.Get(RaceVehicleId.Limousine).HomeTrack);
     }
 
     // ---------- Start und Runden ----------

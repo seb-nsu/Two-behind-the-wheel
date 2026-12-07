@@ -13,7 +13,7 @@ public enum RaceVehicleId : byte
     FireEngine = 5,
 }
 
-/// <summary>Strecken des Rennmodus, je eine pro Biom der Kampagne (GDD 10.2, 12.2).</summary>
+/// <summary>Strecken des Rennmodus: je eine pro Biom der Kampagne (GDD 10.2, 12.2) und die Standesamt-Allee.</summary>
 public enum RaceTrackId : byte
 {
     Promenade = 0,
@@ -21,6 +21,8 @@ public enum RaceTrackId : byte
     Allotment = 2,
     Harbour = 3,
     ThemePark = 4,
+    /// <summary>Standesamt-Allee: eigene Rennstrecke ohne Kampagnen-Biom, Heimstrecke der Limousine (entschieden 07.12.2026).</summary>
+    WeddingAvenue = 5,
 }
 
 /// <summary>Bodenart unter dem Wagen. Fremde Böden bremsen, der eigene Heimboden nicht (Heimvorteil).</summary>
@@ -131,7 +133,7 @@ public static class RaceVehicles
         new(RaceVehicleId.PizzaScooter, "PIZZA", Base with { MaxSpeed = 26f, Acceleration = 13.5f, TurnRate = 2.4f, Grip = 14f },
             1.1f, 0.6f, RaceTrackId.Camping, HomePerk.AlleyRunner, RaceSpecial.PizzaFrisbee, 1.35f),
         new(RaceVehicleId.Limousine, "LIMO", Base with { MaxSpeed = 26f, Acceleration = 10f, TurnRate = 1.65f, Grip = 16f, FullTurnSpeed = 11f },
-            1.7f, 1.2f, null, HomePerk.Boulevard, RaceSpecial.Bouquet, 1f),
+            1.7f, 1.2f, RaceTrackId.WeddingAvenue, HomePerk.Boulevard, RaceSpecial.Bouquet, 1f),
         new(RaceVehicleId.GarbageTruck, "GARBAGE", Base with { MaxSpeed = 23.5f, Acceleration = 10.5f, TurnRate = 1.85f, Grip = 20f },
             1.9f, 2.0f, RaceTrackId.Harbour, HomePerk.ScrapCrusher, RaceSpecial.PressBlock, 0.7f),
         new(RaceVehicleId.FireEngine, "FIRE", Base with { MaxSpeed = 24f, Acceleration = 11f, TurnRate = 2.0f, BrakeDeceleration = 45f, Grip = 19f },

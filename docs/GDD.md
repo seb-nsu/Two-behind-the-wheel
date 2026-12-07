@@ -542,6 +542,8 @@ Ein Kart-Rennen im Stil der Fun-Racer, aber mit eigenen Ideen aus dem Setting st
 
 **Gebaut (07.12.2026, erster spielbarer Schritt):** Hauptmenü „Rennen“, Wagenwahl mit allen sechs Wagen, Strecke 1 „Großer Preis der Promenade“ (Strandpromenade, rund 940 m), fünf Computer-Fahrer, alle Sonderkarten, alle sechs Sonderwaffen, alle Heimvorteile, Streckenhindernisse, Kaltstart, Windschatten, Ergebnis mit bester Runde. Die Logik ist enginefrei (`core/Race/`, 33 xUnit-Tests), der Headless-Test `--renn-test` fährt ein ganzes Rennen. Die fünf Wagen außer dem Eiswagen sind Greybox-Silhouetten, die Modelle kommen über Blockbench. Alle Werte sind geschätzt und mit Bots grob abgeglichen (Rennen dauert gut 2 Minuten, jeder Wagen kann gewinnen).
 
+**Strecken:** fünf aus den Biomen der Kampagne und dazu die **Standesamt-Allee** (entschieden 07.12.2026), eine eigene kleine Rennstrecke ohne Kampagnen-Biom: lange Prachtallee mit Asphalt (Heimvorteil Limousine), Hochzeitsgesellschaft am Rand, Reis- und Konfetti-Wolken als Hindernisse. Damit hat jeder der sechs Wagen eine Heimstrecke.
+
 **Die Wagen und ihr Heimvorteil.** Jeder Wagen hat einen Heimboden, auf dem er nicht gebremst wird und eine Stärke ausspielt; auf seiner Heimstrecke liegt davon am meisten. So lohnt es sich, je Strecke den Wagen zu wechseln.
 
 | Wagen | Fahrgefühl | Heimvorteil | Heimstrecke (Vorschlag) | Sonderwaffe im Rennen |
@@ -549,7 +551,7 @@ Ein Kart-Rennen im Stil der Fun-Racer, aber mit eigenen Ideen aus dem Setting st
 | Eiswagen | ausgewogen | **Sandkönig:** Sand bremst nicht, Driften auf Sand verliert kein Tempo und lädt den Turbo doppelt so schnell | Strandpromenade | **Eiskugel:** im Bogen nach vorn, friert alle am Einschlag 1,4 s ein, räumt Fallen weg |
 | Rasenmäher-Traktor | langsam, sehr wendig | **Grasfangkorb:** Rasen bremst nicht und füllt den Korb; voller Korb gibt per Hupe einen Turbo ganz ohne Driften | Kleingartenkolonie | **Heuballen-Walze:** rollt die Strecke entlang und walzt alle um |
 | Pizza-Roller | schnell, leicht, dreht sich bei Treffern länger | **Gassenkenner:** Holzbohlen, Schotter und Gassen bremsen nicht (auf dem Campingplatz mit Gassen-Abkürzungen) | Campingplatz | **Familienpizza-Frisbee:** seitlich, prallt von den Banden, trifft mehrere |
-| Hochzeitslimousine | hohe Spitze, lenkt schwer | **Prachtallee:** auf Asphalt etwas schneller; die Dosenkette bremst jeden, der dicht dahinter fährt (statt Windschatten) | offen (17.2) | **Brautstrauß:** fliegt nach hinten, alle dort balgen sich darum und halten an |
+| Hochzeitslimousine | hohe Spitze, lenkt schwer | **Prachtallee:** auf Asphalt etwas schneller; die Dosenkette bremst jeden, der dicht dahinter fährt (statt Windschatten) | **Standesamt-Allee** (eigene Rennstrecke, entschieden 07.12.2026) | **Brautstrauß:** fliegt nach hinten, alle dort balgen sich darum und halten an |
 | Müllwagen | panzerhaft, schiebt alle weg | **Sperrmüll:** Sandburgen, Krabben und Zwergen-Baustellen bremsen nicht; Wegpressen lädt die Sonderwaffe | Seebrücke und Hafen | **Pressladung:** Müllblock rast die Strecke entlang |
 | Feuerwehr-Oldtimer | mittel, starke Bremse | **Wassertank:** Wasser und Lava bremsen nicht, sie füllen den Tank der Sonderwaffe | Vulkan-Freizeitpark | **Löschschaum-Flut:** Kegel nach vorn, schiebt Wagen weg und bremst sie |
 
@@ -750,7 +752,7 @@ Die Schwellen sind eigene Zielwerte, keine Branchenstandards.
 | Next Fest (05.12.2026) | keine Teilnahme am Steam Next Fest; alle Fest-Fristen (Anmeldeschluss, Presse-Vorschau, Demo-Prüfung) sind aus dem Plan gestrichen | 14, 16.2, [UMSETZUNGSPLAN.md](UMSETZUNGSPLAN.md) |
 | Early-Access-Termin (05.12.2026) | kein festes Datum; Sebastian startet den Early Access, wenn er das Spiel für fertig, ausgereift und gut hält. Messlatte ist die EA-Reife-Liste (Plan, M5) | 14, 16.2 |
 | Signatur „Lieferdienst mit Ketten“ (06.12.2026) | Trinkgeld-Kette, die wie Eis schmilzt, drei Tagesaufträge der Chefin pro Runde, Rang S bis D und Bestenliste getrennt nach Solo und Duo. Der Wagen als Unikat (Trophäen) folgt als zweite Schicht | 11.2.1, [SPIELGEFUEHL-2026-12.md](review/SPIELGEFUEHL-2026-12.md) |
-| Rennmodus (07.12.2026) | Zusätzlicher Spielmodus „Großer Preis“: Kart-Rennen mit den sechs Wagen auf Strecken aus den Biomen, Heimvorteil des Originalwagens, Sonderwaffen bleiben, eigene Sonderkarten und Hindernisse aus dem Setting. Erste Strecke (Promenade) gebaut | 12.2 |
+| Rennmodus (07.12.2026) | Zusätzlicher Spielmodus „Großer Preis“: Kart-Rennen mit den sechs Wagen auf Strecken aus den Biomen, Heimvorteil des Originalwagens, Sonderwaffen bleiben, eigene Sonderkarten und Hindernisse aus dem Setting. Erste Strecke (Promenade) gebaut. Heimstrecke der Limousine ist die eigene Strecke „Standesamt-Allee“ (07.12.2026) | 12.2 |
 | Eiswagen-Grafik (05.12.2026) | der Blockout aus Blockbench gefällt Sebastian als Grafik; Pixel-Textur und Feinschliff folgen | 3, [ART-BIBLE.md](ART-BIBLE.md) |
 
 Die Mechanik-Punkte hat Claude empfohlen, Sebastian hat sie am selben Tag bestätigt.
@@ -766,7 +768,7 @@ Die Mechanik-Punkte hat Claude empfohlen, Sebastian hat sie am selben Tag bestä
 7. **Abschlussboss im Early Access:** Pro Biom einen eigenen Boss für Minute 14 bauen oder eine stärkere Variante der vorhandenen Bosse nutzen (siehe 10.3).
 8. **Schützen-Aufgaben der anderen Fahrzeuge:** Vorschläge in 4.2 bestätigen oder ändern.
 9. **Zeitpunkt der Zusatzmodi:** Zombiemeister und Duell/Wettkampf vor oder nach 1.0.
-10. **Rennmodus (12.2):** Heimstrecken bestätigen (Vorschlag: Eiswagen Strand, Pizza-Roller Campingplatz, Mäher Kleingarten, Müllwagen Hafen, Feuerwehr Vulkan-Freizeitpark). Fünf Biome, sechs Wagen: Die Limousine hat noch keine Heimstrecke; Vorschlag ist eine eigene kleine Rennstrecke „Standesamt-Allee“ oder der Hof der Firmenzentrale. Offen auch, ob der Rennmodus zum EA-Start gehört und ob zu zweit auch in zwei getrennten Wagen gefahren wird (Splitscreen).
+10. **Rennmodus (12.2):** Heimstrecken bestätigen (Vorschlag: Eiswagen Strand, Pizza-Roller Campingplatz, Mäher Kleingarten, Müllwagen Hafen, Feuerwehr Vulkan-Freizeitpark). Die Limousine bekommt die eigene Strecke „Standesamt-Allee“ (entschieden 07.12.2026). Offen ist noch, ob der Rennmodus zum EA-Start gehört und ob zu zweit auch in zwei getrennten Wagen gefahren wird (Splitscreen).
 
 ---
 
