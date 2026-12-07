@@ -96,6 +96,7 @@ public class TextTests
             if (it != ZweiAmSteuer.Core.Race.RaceItem.None) needed.Add(ZweiAmSteuer.Core.Race.ItemRoulette.NameKey(it));
         foreach (var t in Enum.GetValues<ZweiAmSteuer.Core.Race.RaceTrackId>()) needed.Add(ZweiAmSteuer.Core.Race.RaceTracks.NameKey(t));
         foreach (var h in Enum.GetValues<ZweiAmSteuer.Core.Race.RaceHit>()) needed.Add("RACE_HIT_" + h.ToString().ToUpperInvariant());
-        Assert.Empty(needed.Where(k => !keys.Contains(k)));
+        var missing = needed.Where(k => !keys.Contains(k)).ToList();
+        Assert.True(missing.Count == 0, "Fehlende Texte: " + string.Join(", ", missing));
     }
 }
