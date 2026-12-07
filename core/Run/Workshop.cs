@@ -22,14 +22,15 @@ public enum WorkshopUpgrade : byte
 
 /// <summary>Was eine Runde zum Profil beiträgt.</summary>
 public readonly record struct RunSummary(
-    bool Solo, int Tips, int Stops, bool FinalDelivered, bool Wrecked, int Points, char Rank, TruckTrophy Trophies, float Seconds);
+    bool Solo, int Tips, int Stops, bool FinalDelivered, bool Wrecked, int Points, char Rank, TruckTrophy Trophies, float Seconds,
+    float DriveSecondsP1 = 0f, float DriveSecondsP2 = 0f, int WreckDriver = 0, int Swaps = 0);
 
 /// <summary>
 /// Firmenzentrale, erste Stufe (Plan 5.5): Trinkgeld-Konto über Runden, Werkstatt mit vier Verbesserungen zu je drei
 /// Stufen, Duo-Statistik und Trophäen-Vitrine (jede Trophäe, die je am Wagen hing). Enginefrei; das Spiel speichert die
 /// Werte über <see cref="ToValues"/> und lädt sie mit <see cref="FromValues"/>.
 /// </summary>
-public sealed class MetaProfile
+public sealed partial class MetaProfile
 {
     public const int MaxLevel = 3;
     /// <summary>Preis der Stufen 1, 2, 3 in Trinkgeld. Eine gute Runde bringt grob 80–150 (Schätzung 07.12.2026).</summary>
@@ -103,6 +104,7 @@ public sealed class MetaProfile
         if (s.Wrecked) Wrecks++;
         Minutes += (int)(s.Seconds / 60f);
         TrophiesEver |= s.Trophies;
+        if (!s.Solo) BookDuo(s);
         bool best = s.Points > (s.Solo ? BestSolo : BestDuo);
         if (s.Solo) BestSolo = Math.Max(BestSolo, s.Points);
         else BestDuo = Math.Max(BestDuo, s.Points);
@@ -138,6 +140,7 @@ public sealed class MetaProfile
             ["trophaeen"] = (int)TrophiesEver,
         };
         foreach (var u in All) v["stufe_" + u.ToString().ToLowerInvariant()] = Level(u);
+        AddDuoValues(v);
         return v;
     }
 
@@ -160,6 +163,7 @@ public sealed class MetaProfile
             TrophiesEver = (TruckTrophy)(Get("trophaeen") & 0xFF),
         };
         foreach (var u in All) p._levels[(int)u] = Math.Min(MaxLevel, Get("stufe_" + u.ToString().ToLowerInvariant()));
+        p.ReadDuoValues(Get);
         return p;
     }
 }

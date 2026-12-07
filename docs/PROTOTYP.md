@@ -250,6 +250,9 @@ Das Tor fährt hoch, wer hindurchfährt, steht am Start der Strandpromenade und 
 - Am Rundenende zeigt der Endbildschirm „Trinkgeld der Runde +X · Konto Y“; das Trinkgeld bleibt über Runden erhalten (`user://profil.cfg`, Abschnitt `firmenzentrale`). Testläufe (`--smoke-test` usw.) schreiben nichts.
 - Hauptmenü → „Firmenzentrale“: Kopfzeile mit Konto, Runden zu zweit/solo, Lieferstopps, Schlussbestellungen, Trophäen-Vitrine. Darunter die Werkstatt: Stoßstange (+10 HP), Motor (−10 % Sprit), Kühltruhe (Kette +1 s), Magnet (+20 % Sammelradius), je 3 Stufen für 50/120/250 Trinkgeld. Enter/A kauft, Esc/B zurück.
 - Code: `core/Run/Workshop.cs` (`MetaProfile`, Tests `WorkshopTests`), `game/src/Boot/Main.Meta.cs`, `game/src/Run/ProfileStore.cs`. Bot-Simulation: `--werkstatt=N` setzt alle Verbesserungen auf Stufe N, der Bericht zeigt Trinkgeld je Runde.
+- Zweite Stufe: Firmenzentrale → „Kartenpool“ listet alle Karten außer Evolutionen, gesperrte oben. Enter/A schaltet eine gesperrte Karte für 80 Trinkgeld frei, nimmt eine freie Karte heraus (Sperrliste, höchstens 3) oder legt sie zurück. Testläufe ziehen immer aus dem vollen Pool.
+- Biom-Eintrag im Hauptmenü wechselt nur zwischen offenen Biomen; der Campingplatz öffnet nach 3 Lieferstopps. `--biom=camping` auf der Kommandozeile geht immer.
+- „Duo-Statistik als Bild speichern“ zeichnet die Karte (`game/src/UI/DuoCard.cs`) und öffnet den Ordner `user://bilder/`. Ohne Fenster (headless) meldet der Eintrag, dass es nicht ging. Gezählt wird nur in Runden zu zweit: Fahrzeit je Spieler, wer beim Wrack am Steuer saß, Rollentausche. Code `core/Run/HeadOffice.cs`, Tests `HeadOfficeTests`. Bot-Simulation: `--startpool` spielt ohne die gesperrten Karten.
 
 ### Rennmodus „Großer Preis“ (07.12.2026, GDD 12.2)
 

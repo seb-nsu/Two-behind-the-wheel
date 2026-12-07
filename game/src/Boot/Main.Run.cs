@@ -372,6 +372,7 @@ public partial class Main
         _wBossesDefeated = _combat.Report.BossesDefeated;
         TickFeel(Dt);
         WatchShift();
+        TrackDuo(Dt);
         _armorFlashCooldown -= Dt;
         if (_combat.Enemies.ArmorHits > _wArmorHits + 4 && _armorFlashCooldown <= 0)
         {

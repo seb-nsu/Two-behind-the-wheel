@@ -1,4 +1,10 @@
+using System;
+using System.Collections.Generic;
+using Godot;
+using ZweiAmSteuer.Core.Cards;
 using ZweiAmSteuer.Core.Run;
+using ZweiAmSteuer.Core.World;
+using ZweiAmSteuer.Net;
 using ZweiAmSteuer.Run;
 using ZweiAmSteuer.UI;
 
@@ -8,6 +14,8 @@ namespace ZweiAmSteuer.Boot;
 /// Firmenzentrale, erste Stufe (Plan 5.5, GDD 11.4, 07.12.2026): Trinkgeld-Konto über Runden, Werkstatt im Hauptmenü,
 /// Duo-Statistik und Trophäen-Vitrine. Online gelten die Werkstatt-Stufen des Hosts; jeder bucht das Trinkgeld der Runde
 /// in sein eigenes Profil. Testläufe nutzen ein leeres Profil und speichern nichts.
+/// Zweite Stufe (07.12.2026): Kartenpool (freischalten, Sperrliste), Biome per Lieferstopps, Duo-Statistik je Spieler und
+/// als Bild (<see cref="DuoCard"/>). Online gilt der Kartenpool des Hosts, denn nur er zieht Karten.
 /// </summary>
 public partial class Main
 {
@@ -23,6 +31,8 @@ public partial class Main
     private void ApplyProfile()
     {
         Profile.Apply(_combat.Stats);
+        // Testläufe ziehen aus dem vollen Pool, damit ihre Abläufe nicht vom Freischalt-Stand abhängen.
+        _pool.Exclude(_script != null ? Array.Empty<string>() : Profile.ExcludedCards());
         _shift.WindowBonus = Profile.CoolingBonus;
         _combat.Resources.SetMaxHp(_combat.Stats[Core.Stats.StatId.MaxHp]);
     }
@@ -33,8 +43,10 @@ public partial class Main
         if (_profileBooked) return _profileLine;
         _profileBooked = true;
         var p = Profile;
+        bool wrecked = _combat.Resources.IsWrecked;
         p.BookRun(new RunSummary(_seats.IsSolo, _director.Tips, _director.Delivered, _director.Final == FinalPhase.Delivered,
-            _combat.Resources.IsWrecked, points, rank, _shift.Trophies, _combat.Report.Seconds));
+            wrecked, points, rank, _shift.Trophies, _combat.Report.Seconds,
+            _duoDrive[0], _duoDrive[1], wrecked ? _seats.DriverPeer : 0, _duoSwaps));
         if (_script == null) ProfileStore.Save(p);
         string hint = AnyAffordable(p) ? " " + Loc.T("REPORT_TIPS_SHOP") : "";
         _profileLine = Loc.F("REPORT_TIPS", _director.Tips, p.Tips) + hint;
@@ -96,5 +108,114 @@ public partial class Main
         foreach (var u in MetaProfile.All)
             if (id == MainMenu.WorkshopPrefix + u.ToString().ToLowerInvariant()) return u;
         return null;
+    }
+
+    // ---------- Duo-Statistik der Runde ----------
+
+    private readonly float[] _duoDrive = new float[2];
+    private int _duoSwaps;
+    private int _duoLastDriver;
+
+    /// <summary>Wer wie lange fährt und wie oft getauscht wird; nur in der Runde zu zweit, nicht im Hof (Host, lokal, Gast).</summary>
+    private void TrackDuo(float dt)
+    {
+        if (_seats.IsSolo || _director.Hof.Active || _combat.Resources.IsWrecked || _director.Finished) return;
+        int driver = _seats.DriverPeer;
+        if (driver is < 1 or > 2) return;
+        if (_duoLastDriver != 0 && driver != _duoLastDriver) _duoSwaps++;
+        _duoLastDriver = driver;
+        _duoDrive[driver - 1] += dt;
+    }
+
+    // ---------- Kartenpool ----------
+
+    /// <summary>Karten der Kartenpool-Seite: alles außer Evolutionen (die kommen von selbst), gesperrte zuerst.</summary>
+    private List<string> PoolCardIds()
+    {
+        var locked = new List<string>();
+        var rest = new List<string>();
+        foreach (var c in _pool.Cards)
+        {
+            if (c.Kind == CardKind.Evolution) continue;
+            (MetaProfile.IsLockedAtStart(c.Id) ? locked : rest).Add(c.Id);
+        }
+        locked.AddRange(rest);
+        return locked;
+    }
+
+    private string CardsHeaderText() =>
+        Loc.F("CARDS_HEADER", Profile.Tips, Profile.BannedCount, MetaProfile.MaxBanned);
+
+    private string PoolCardText(string id)
+    {
+        int i = _pool.IndexOf(id);
+        string name = i >= 0 ? Loc.T(_pool[i].NameKey) : id;
+        string kind = i >= 0 ? Loc.T($"KIND_{(int)_pool[i].Kind}") : "";
+        string state = Profile.CardState(id) switch
+        {
+            PoolCardState.Locked => Loc.F(Profile.Tips >= MetaProfile.CardUnlockCost ? "CARDS_LOCKED" : "CARDS_LOCKED_TOO_EXPENSIVE", MetaProfile.CardUnlockCost),
+            PoolCardState.Banned => Loc.T("CARDS_BANNED"),
+            _ => Loc.T("CARDS_IN_POOL"),
+        };
+        return Loc.F("CARDS_ENTRY", name, kind, state);
+    }
+
+    /// <summary>Kartenpool-Eintrag gewählt: gesperrte Karte kaufen, sonst auf die Sperrliste oder zurück in den Pool.</summary>
+    private void ChoosePoolCard(string id)
+    {
+        bool ok = Profile.CardState(id) == PoolCardState.Locked ? Profile.TryUnlockCard(id) : Profile.ToggleBan(id);
+        if (ok && _script == null) ProfileStore.Save(Profile);
+        _sfx.Play(ok ? SfxId.CardLock : SfxId.Missed);
+    }
+
+    // ---------- Biome ----------
+
+    private string BiomeMenuText()
+    {
+        string text = Loc.F("MENU_BIOME", Loc.T(Biomes.NameKey(NetSession.Biome)));
+        foreach (var b in Biomes.Playable)
+            if (!Profile.IsBiomeUnlocked(b))
+                text += " · " + Loc.F("MENU_BIOME_LOCKED", Loc.T(Biomes.NameKey(b)), MetaProfile.StopsToUnlock(b), Profile.StopsMissing(b));
+        return text;
+    }
+
+    // ---------- Duo-Bild ----------
+
+    private string? _duoImageText;
+
+    /// <summary>Duo-Statistik als PNG nach <c>user://bilder/</c> speichern und den Ordner zeigen (ohne Fenster nicht möglich).</summary>
+    private async void SaveDuoImage()
+    {
+        _duoImageText = Loc.T("MENU_HQ_DUO_IMAGE_BUSY");
+        _menu?.Refresh();
+        string? path = await DuoCard.Save(this, DuoCardLines(), Loc.T("DUO_TITLE"));
+        if (!IsInsideTree()) return;
+        _duoImageText = path != null ? Loc.F("MENU_HQ_DUO_IMAGE_SAVED", ProjectSettings.GlobalizePath(path)) : Loc.T("MENU_HQ_DUO_IMAGE_FAILED");
+        LastDuoImage = path;
+        if (path != null && _script == null) OS.ShellShowInFileManager(ProjectSettings.GlobalizePath(path));
+        _menu?.Refresh();
+    }
+
+    /// <summary>Pfad des zuletzt gespeicherten Duo-Bilds (für Tests), null wenn keins.</summary>
+    internal string? LastDuoImage { get; private set; }
+
+    /// <summary>Zeilen des Duo-Bilds, in der eingestellten Sprache.</summary>
+    internal string[] DuoCardLines()
+    {
+        var p = Profile;
+        int share = p.DriveSharePercent();
+        int duoMinutes = (int)((p.DriveSeconds(0) + p.DriveSeconds(1)) / 60f);
+        var trophies = new List<string>();
+        foreach (var t in ShiftScore.AllTrophies)
+            if ((p.TrophiesEver & t) != 0) trophies.Add(TrophyName(t));
+        return new[]
+        {
+            Loc.F("DUO_RUNS", p.RunsDuo, duoMinutes, p.BestDuo),
+            Loc.F("DUO_DELIVERIES", p.Stops, p.FinalDeliveries),
+            Loc.F("DUO_DRIVE", share, 100 - share, DuoCard.Bar(share)),
+            Loc.F("DUO_WRECKS", p.DriverWrecks(0), p.DriverWrecks(1), p.Swaps),
+            Loc.F("DUO_TROPHIES", p.TrophiesEverCount, ShiftScore.AllTrophies.Length,
+                trophies.Count > 0 ? string.Join(", ", trophies) : Loc.T("DUO_TROPHIES_NONE")),
+        };
     }
 }

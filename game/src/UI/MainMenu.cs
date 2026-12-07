@@ -12,7 +12,8 @@ namespace ZweiAmSteuer.UI;
 /// (Steuerkreuz oder linker Stick, A, B). Das Menü entscheidet nichts selbst, es meldet die Wahl über
 /// <see cref="Chosen"/>; <c>Main</c> führt sie aus. Der Rennmodus (GDD 12.2) hat einen eigenen Eintrag; weitere Spielarten
 /// (Zombiemeister, Duell) kommen ebenso auf die erste Seite. „Firmenzentrale“ öffnet die Werkstatt-Seite
-/// (Plan 5.5, 07.12.2026): vier Verbesserungen kaufen, darüber Konto und Duo-Statistik.
+/// (Plan 5.5, 07.12.2026): vier Verbesserungen kaufen, darüber Konto und Duo-Statistik; von dort geht es zum Kartenpool
+/// (Karten freischalten, Sperrliste) und zum Duo-Bild.
 /// </summary>
 public partial class MainMenu : CanvasLayer
 {
@@ -35,6 +36,15 @@ public partial class MainMenu : CanvasLayer
     public const string WorkshopPrefix = "ws_";
     /// <summary>Kopfzeile der Werkstatt-Seite (Konto, Statistik) über <see cref="StateText"/>.</summary>
     public const string WorkshopHeader = "ws_header";
+    /// <summary>Firmenzentrale: Kartenpool öffnen.</summary>
+    public const string CardsPage = "hq_cards";
+    /// <summary>Firmenzentrale: Duo-Statistik als Bild speichern.</summary>
+    public const string DuoImage = "hq_duo_image";
+    /// <summary>Kartenpool-Einträge: Präfix plus Karten-Id (z. B. „card_magnet“).</summary>
+    public const string CardPrefix = "card_";
+    /// <summary>Kopfzeile der Kartenpool-Seite über <see cref="StateText"/>.</summary>
+    public const string CardsHeader = "cards_header";
+    private const int MaxListHeight = 430;
 
     private static readonly string[] MainPage = { Single, Couch, Online, Race, Workshop, Biome, Language, Retro, Music, Sfx, Quit };
     private static readonly string[] OnlinePage = { HostSteam, HostLan, JoinLan, Back };
@@ -44,12 +54,15 @@ public partial class MainMenu : CanvasLayer
     {
         var ids = new List<string>();
         foreach (var u in ZweiAmSteuer.Core.Run.MetaProfile.All) ids.Add(WorkshopPrefix + u.ToString().ToLowerInvariant());
+        ids.Add(CardsPage);
+        ids.Add(DuoImage);
         ids.Add(Back);
         return ids.ToArray();
     }
 
     private readonly Dictionary<string, Button> _buttons = new();
     private VBoxContainer _list = null!;
+    private ScrollContainer _scroll = null!;
     private Label _title = null!;
     private Label _subtitle = null!;
     private Label _devices = null!;
@@ -73,6 +86,8 @@ public partial class MainMenu : CanvasLayer
     public bool OnlineOpen { get; private set; }
     /// <summary>Gerade die Werkstatt-Seite offen.</summary>
     public bool WorkshopOpen { get; private set; }
+    /// <summary>Gerade die Kartenpool-Seite offen.</summary>
+    public bool CardsOpen { get; private set; }
 
     public override void _Ready()
     {
@@ -95,9 +110,12 @@ public partial class MainMenu : CanvasLayer
         box.AddChild(_subtitle);
         box.AddChild(new Control { CustomMinimumSize = new Vector2(0, 10) });
 
-        _list = new VBoxContainer();
+        // Lange Seiten (Kartenpool) scrollen; der Fokus zieht die Liste mit.
+        _scroll = new ScrollContainer { FollowFocus = true, HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled };
+        box.AddChild(_scroll);
+        _list = new VBoxContainer { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
         _list.AddThemeConstantOverride("separation", 6);
-        box.AddChild(_list);
+        _scroll.AddChild(_list);
 
         box.AddChild(new Control { CustomMinimumSize = new Vector2(0, 8) });
         _devices = MakeLabel(11, new Color(0.72f, 0.88f, 0.48f));
@@ -107,15 +125,25 @@ public partial class MainMenu : CanvasLayer
     }
 
     /// <summary>Hauptseite oder Online-Seite zeigen; der Fokus springt auf den passenden Eintrag.</summary>
-    public void ShowPage(bool online, string? focus = null) => Show(online ? OnlinePage : MainPage, online, false, focus);
+    public void ShowPage(bool online, string? focus = null) => Show(online ? OnlinePage : MainPage, online, false, false, focus);
 
     /// <summary>Werkstatt-Seite der Firmenzentrale zeigen.</summary>
-    public void ShowWorkshop(string? focus = null) => Show(WorkshopPage, false, true, focus);
+    public void ShowWorkshop(string? focus = null) => Show(WorkshopPage, false, true, false, focus);
 
-    private void Show(string[] page, bool online, bool workshop, string? focus)
+    /// <summary>Kartenpool-Seite: ein Eintrag je Karte (Ids ohne Präfix), dazu Zurück.</summary>
+    public void ShowCards(IEnumerable<string> cardIds, string? focus = null)
+    {
+        var ids = new List<string>();
+        foreach (string id in cardIds) ids.Add(CardPrefix + id);
+        ids.Add(Back);
+        Show(ids.ToArray(), false, false, true, focus);
+    }
+
+    private void Show(string[] page, bool online, bool workshop, bool cards, string? focus)
     {
         OnlineOpen = online;
         WorkshopOpen = workshop;
+        CardsOpen = cards;
         foreach (var b in _buttons.Values)
         {
             _list.RemoveChild(b);
@@ -130,6 +158,7 @@ public partial class MainMenu : CanvasLayer
             _list.AddChild(b);
             _buttons[id] = b;
         }
+        _scroll.CustomMinimumSize = new Vector2(380, Mathf.Min(page.Length * 38, MaxListHeight));
         Refresh();
         _buttons[focus != null && _buttons.ContainsKey(focus) ? focus : page[0]].GrabFocus();
     }
@@ -144,7 +173,7 @@ public partial class MainMenu : CanvasLayer
             Refresh();
             return;
         }
-        if ((OnlineOpen || WorkshopOpen) && e.IsActionPressed("ui_cancel"))
+        if ((OnlineOpen || WorkshopOpen || CardsOpen) && e.IsActionPressed("ui_cancel"))
         {
             GetViewport().SetInputAsHandled();
             Chosen?.Invoke(Back);
@@ -154,9 +183,9 @@ public partial class MainMenu : CanvasLayer
     /// <summary>Texte neu setzen (nach Sprachwechsel oder Zustandsänderung).</summary>
     public void Refresh()
     {
-        _title.Text = Loc.T(OnlineOpen ? "MENU_ONLINE_TITLE" : WorkshopOpen ? "MENU_WORKSHOP_TITLE" : "MENU_TITLE");
-        _subtitle.Text = WorkshopOpen
-            ? StateText?.Invoke(WorkshopHeader) ?? ""
+        _title.Text = Loc.T(OnlineOpen ? "MENU_ONLINE_TITLE" : WorkshopOpen ? "MENU_WORKSHOP_TITLE" : CardsOpen ? "MENU_CARDS_TITLE" : "MENU_TITLE");
+        _subtitle.Text = WorkshopOpen ? StateText?.Invoke(WorkshopHeader) ?? ""
+            : CardsOpen ? StateText?.Invoke(CardsHeader) ?? ""
             : Loc.T(OnlineOpen ? "MENU_ONLINE_SUBTITLE" : "MENU_SUBTITLE");
         foreach (var (id, b) in _buttons)
             b.Text = StateText?.Invoke(id) ?? Loc.T("MENU_" + id.ToUpperInvariant());

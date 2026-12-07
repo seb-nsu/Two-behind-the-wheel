@@ -25,8 +25,12 @@ internal sealed class MenuScript : RunScript
     private int _frames;
     private string _error = "";
     private string _langBefore = "";
+    private ulong _lastProcessFrame = ulong.MaxValue;
 
     private const string WsBumper = MainMenu.WorkshopPrefix + "bumper";
+    /// <summary>Erste gesperrte Karte nach Id-Reihenfolge des Pools.</summary>
+    private const string FirstCardId = "finanzamt_luftschlag";
+    private const string FirstCard = MainMenu.CardPrefix + FirstCardId;
 
     public MenuScript(Main main) : base(main) { }
 
@@ -45,6 +49,11 @@ internal sealed class MenuScript : RunScript
     public override void Frame()
     {
         var m = Main;
+        // Nur ein Schritt je gezeichnetem Bild: Bei einem Ladeholper laufen mehrere Physik-Bilder in einem Durchgang,
+        // die UI-Ereignisse kämen dann erst nach der Prüfung an (Test war dadurch wackelig, 07.12.2026).
+        ulong processFrame = Engine.GetProcessFrames();
+        if (processFrame == _lastProcessFrame) return;
+        _lastProcessFrame = processFrame;
         _frames++;
         if (s_phase == 0)
         {
@@ -61,7 +70,7 @@ internal sealed class MenuScript : RunScript
                     Ui("ui_accept"); // UI-Ereignisse kommen erst im nächsten Bild an
                     break;
                 case 15:
-                    if (m.Menu is not { OnlineOpen: true } || m.Menu.Focused != MainMenu.HostSteam) Fail("Online-Seite nicht offen");
+                    if (m.Menu is not { OnlineOpen: true } || m.Menu.Focused != MainMenu.HostSteam) Fail($"Online-Seite nicht offen (offen {m.Menu?.OnlineOpen}, Fokus {m.Menu?.Focused})");
                     Ui("ui_cancel"); // Esc/B: zurück
                     break;
                 case 20:
@@ -90,32 +99,78 @@ internal sealed class MenuScript : RunScript
                     if (m.Profile.Level(WorkshopUpgrade.Bumper) != 1 || m.Profile.Tips != 7) Fail($"Kauf klappt nicht (Stufe {m.Profile.Level(WorkshopUpgrade.Bumper)}, Konto {m.Profile.Tips})");
                     string text = m.Menu?.ButtonText(WsBumper) ?? "";
                     if (!text.Contains("1/3") || text.Contains('{') || text.Contains("WS_")) Fail($"Werkstatt-Text falsch: {text}");
-                    Ui("ui_cancel"); // Esc/B: zurück
+                    for (int i = 0; i < 4; i++) Ui("ui_down"); // Stoßstange → … → Kartenpool
                     break;
-                case 30:
+                case 29:
+                    if (m.Menu?.Focused != MainMenu.CardsPage) Fail($"Fokus {m.Menu?.Focused} statt Kartenpool");
+                    Ui("ui_accept");
+                    break;
+                case 31:
+                    // Kartenpool: gesperrte Karten stehen oben, ohne genug Trinkgeld bleibt sie gesperrt.
+                    if (m.Menu is not { CardsOpen: true } || m.Menu.Focused != FirstCard) Fail($"Kartenpool nicht offen (Fokus {m.Menu?.Focused})");
+                    Ui("ui_accept");
+                    break;
+                case 33:
+                    if (m.Profile.CardState(FirstCardId) != PoolCardState.Locked || m.Profile.Tips != 7) Fail("Karte ohne Trinkgeld freigeschaltet");
+                    m.Profile.Tips = MetaProfile.CardUnlockCost;
+                    Ui("ui_accept");
+                    break;
+                case 35:
+                    if (m.Profile.CardState(FirstCardId) != PoolCardState.InPool || m.Profile.Tips != 0) Fail($"Freischalten klappt nicht ({m.Profile.CardState(FirstCardId)}, Konto {m.Profile.Tips})");
+                    Ui("ui_accept"); // freie Karte: auf die Sperrliste
+                    break;
+                case 37:
+                    if (m.Profile.CardState(FirstCardId) != PoolCardState.Banned) Fail("Sperrliste klappt nicht");
+                    string card = m.Menu?.ButtonText(FirstCard) ?? "";
+                    if (card.Contains('{') || card.Contains("CARD_") || card.Contains("KIND_") || card.Contains("CARDS_")) Fail($"Kartenpool-Text falsch: {card}");
+                    Ui("ui_cancel");
+                    break;
+                case 39:
+                    if (m.Menu is not { WorkshopOpen: true } || m.Menu.Focused != MainMenu.CardsPage) Fail("Zurück aus dem Kartenpool klappt nicht");
+                    Ui("ui_down");
+                    break;
+                case 40:
+                    if (m.Menu?.Focused != MainMenu.DuoImage) Fail($"Fokus {m.Menu?.Focused} statt Duo-Bild");
+                    // Zwei Beispielrunden, damit das Bild etwas zeigt (Testprofil, wird nicht gespeichert).
+                    m.Profile.BookRun(new RunSummary(false, 120, 1, true, false, 9400, 'B', TruckTrophy.GnomeOrnament | TruckTrophy.CrabClaw, 840f, 500f, 340f, 0, 7));
+                    m.Profile.BookRun(new RunSummary(false, 60, 0, false, true, 3100, 'D', TruckTrophy.FlameDecals, 380f, 150f, 230f, 2, 4));
+                    Ui("ui_accept"); // ohne Fenster gibt es kein Bild, der Eintrag sagt das
+                    break;
+                case 44:
+                    string duo = m.Menu?.ButtonText(MainMenu.DuoImage) ?? "";
+                    bool window = DisplayServer.GetName() != "headless";
+                    if (window ? m.LastDuoImage == null || !FileAccess.FileExists(m.LastDuoImage) : duo != Loc.T("MENU_HQ_DUO_IMAGE_FAILED"))
+                        Fail($"Duo-Bild meldet nichts: {duo}");
+                    if (window && m.LastDuoImage != null) GD.Print("DUO-BILD: " + ProjectSettings.GlobalizePath(m.LastDuoImage));
+                    if (m.DuoCardLines().Any(l => l.Contains('{') || l.Contains("DUO_"))) Fail("Duo-Bild-Text falsch");
+                    Ui("ui_cancel");
+                    break;
+                case 46:
                     if (m.Menu is not { WorkshopOpen: false } || m.Menu.Focused != MainMenu.Workshop) Fail("Zurück aus der Werkstatt klappt nicht");
                     Ui("ui_down"); // Firmenzentrale → Biom
                     break;
-                case 31:
+                case 47:
                     if (m.Menu?.Focused != MainMenu.Biome) Fail($"Fokus {m.Menu?.Focused} statt Biom");
+                    // Ohne Lieferstopps ist der Campingplatz noch zu (Firmenzentrale).
+                    if (!(m.Menu?.ButtonText(MainMenu.Biome) ?? "").Contains(Loc.F("MENU_BIOME_LOCKED", Loc.T("BIOME_CAMPING"), 3, 2))) Fail($"Biom nennt die fehlenden Lieferstopps nicht: {m.Menu?.ButtonText(MainMenu.Biome)}");
                     Ui("ui_down"); // Biom → Sprache (Biom selbst baut den Run neu, das prüft der Camping-Test nicht hier)
                     break;
-                case 35:
+                case 51:
                     if (m.Menu?.Focused != MainMenu.Language) Fail($"Fokus {m.Menu?.Focused} statt Sprache");
                     _langBefore = TranslationServer.GetLocale();
                     Ui("ui_accept");
                     break;
-                case 40:
+                case 56:
                     s_langAfterToggle = TranslationServer.GetLocale();
                     if (s_langAfterToggle == _langBefore) Fail("Sprache nicht umgeschaltet");
                     if (m.Tick != 0) Fail($"Simulation lief im Menü ({m.Tick} Ticks)");
                     for (int i = 0; i < 6; i++) Ui("ui_up");
                     break;
-                case 45:
+                case 61:
                     if (m.Menu?.Focused != MainMenu.Single) Fail($"Fokus {m.Menu?.Focused} statt Einzelspieler (zurück)");
                     Ui("ui_accept");
                     break;
-                case 55:
+                case 71:
                     if (m.Menu != null) Fail("Menü nach Einzelspieler noch offen");
                     if (!m.Solo) Fail("Einzelspieler startet nicht solo");
                     if (!m.Director.Hof.Active) Fail("Hof nicht gestartet");
@@ -147,7 +202,7 @@ internal sealed class MenuScript : RunScript
     private void Finish()
     {
         bool ok = _error.Length == 0;
-        if (ok) GD.Print($"MENUE-TEST OK: Menü, Fokus, Online-Seite und zurück, Werkstatt (Kauf), Sprache ({s_langAfterToggle}), Einzelspieler, Neustart ohne Menü und ohne Szenen-Neuladen");
+        if (ok) GD.Print($"MENUE-TEST OK: Menü, Fokus, Online-Seite und zurück, Werkstatt (Kauf), Kartenpool (Freischalten, Sperrliste), Duo-Bild, Biom gesperrt, Sprache ({s_langAfterToggle}), Einzelspieler, Neustart ohne Menü und ohne Szenen-Neuladen");
         else GD.PrintErr($"MENUE-TEST FEHLER: {_error}");
         Main.GetTree().Quit(ok ? 0 : 1);
     }
