@@ -9,16 +9,21 @@ public enum VehicleKind : byte
     IceCreamTruck = 1,
     /// <summary>Müllwagen (07.12.2026): panzerhaft, Schussfeld nur vorn, Mülltrennung, Pressladung.</summary>
     GarbageTruck = 2,
+    /// <summary>Rasenmäher-Traktor (07.12.2026): langsam, sehr wendig, Mähwerk, Grasfangkorb, Heuballen-Walze.</summary>
+    LawnTractor = 3,
+    /// <summary>Hochzeitslimousine (07.12.2026): lang, schnell, lenkt schwer, Schussfeld nur hinten, Dosenkette, Brautstrauß.</summary>
+    WeddingLimo = 4,
 }
 
 /// <summary>
 /// Was einen Wagen ausmacht: Fahrwerte, Schussfeld, eingebaute Sonderwaffe und Grundwerte der Runde.
-/// Die Werte des Müllwagens sind geschätzt und per Bot-Simulation gegen den Eiswagen abgeglichen (tools/Simulation, --wagen=muell).
+/// Die Werte von Müllwagen, Traktor und Limousine sind geschätzt und per Bot-Simulation gegen den Eiswagen abgeglichen
+/// (tools/Simulation, --wagen=muell|traktor|limo).
 /// </summary>
 public static class Vehicles
 {
-    /// <summary>Spielbare Wagen in Menü-Reihenfolge.</summary>
-    public static readonly VehicleKind[] Playable = { VehicleKind.IceCreamTruck, VehicleKind.GarbageTruck };
+    /// <summary>Spielbare Wagen in Menü-Reihenfolge (GDD 9: die vier Wagen des Early-Access-Starts).</summary>
+    public static readonly VehicleKind[] Playable = { VehicleKind.IceCreamTruck, VehicleKind.GarbageTruck, VehicleKind.LawnTractor, VehicleKind.WeddingLimo };
 
     /// <summary>Quelle der Wagen-Grundwerte in <see cref="RunStats"/>.</summary>
     public const string StatSource = "wagen";
@@ -35,19 +40,57 @@ public static class Vehicles
     public static VehicleKind Parse(string? s) => s?.Trim().ToLowerInvariant() switch
     {
         "muell" or "müll" or "muellwagen" or "müllwagen" or "garbage" or "2" => VehicleKind.GarbageTruck,
+        "traktor" or "trecker" or "maeher" or "mäher" or "rasenmaeher" or "rasenmäher" or "tractor" or "3" => VehicleKind.LawnTractor,
+        "limo" or "limousine" or "hochzeit" or "hochzeitslimousine" or "wedding" or "4" => VehicleKind.WeddingLimo,
         _ => VehicleKind.IceCreamTruck,
     };
 
+    /// <summary>Kurzname für Dateien und Kommandozeile (Bot-Berichte, Bilder).</summary>
+    public static string Slug(VehicleKind k) => k switch
+    {
+        VehicleKind.GarbageTruck => "muell",
+        VehicleKind.LawnTractor => "traktor",
+        VehicleKind.WeddingLimo => "limo",
+        _ => "eis",
+    };
+
     /// <summary>Schlüssel des Wagen-Namens in <c>texte.csv</c>.</summary>
-    public static string NameKey(VehicleKind k) => k == VehicleKind.GarbageTruck ? "VEHICLE_GARBAGE" : "VEHICLE_ICECREAM";
+    public static string NameKey(VehicleKind k) => k switch
+    {
+        VehicleKind.GarbageTruck => "VEHICLE_GARBAGE",
+        VehicleKind.LawnTractor => "VEHICLE_TRACTOR",
+        VehicleKind.WeddingLimo => "VEHICLE_LIMO",
+        _ => "VEHICLE_ICECREAM",
+    };
 
     /// <summary>Fahrwerte (Basis vor Karten). Im Spiel kommen sie aus der .tres-Datei des Wagens, die dieselben Werte trägt.</summary>
-    public static DriveTuning Tuning(VehicleKind k) => k == VehicleKind.GarbageTruck ? DriveTuning.GarbageTruck : DriveTuning.IceCreamTruck;
+    public static DriveTuning Tuning(VehicleKind k) => k switch
+    {
+        VehicleKind.GarbageTruck => DriveTuning.GarbageTruck,
+        VehicleKind.LawnTractor => DriveTuning.LawnTractor,
+        VehicleKind.WeddingLimo => DriveTuning.WeddingLimo,
+        _ => DriveTuning.IceCreamTruck,
+    };
 
     /// <summary>Schussfeld des Schützen (GDD 9, entschieden 03.12.2026).</summary>
-    public static FiringArc Arc(VehicleKind k) => k == VehicleKind.GarbageTruck ? FiringArc.GarbageTruck : FiringArc.IceCreamTruck;
+    public static FiringArc Arc(VehicleKind k) => k switch
+    {
+        VehicleKind.GarbageTruck => FiringArc.GarbageTruck,
+        VehicleKind.LawnTractor => FiringArc.LawnTractor,
+        VehicleKind.WeddingLimo => FiringArc.WeddingLimo,
+        _ => FiringArc.IceCreamTruck,
+    };
 
-    public static VehicleSpecialWeapon Special(VehicleKind k) => k == VehicleKind.GarbageTruck ? VehicleSpecialWeapon.Press : VehicleSpecialWeapon.IceBall;
+    public static VehicleSpecialWeapon Special(VehicleKind k) => k switch
+    {
+        VehicleKind.GarbageTruck => VehicleSpecialWeapon.Press,
+        VehicleKind.LawnTractor => VehicleSpecialWeapon.HayBale,
+        VehicleKind.WeddingLimo => VehicleSpecialWeapon.Bouquet,
+        _ => VehicleSpecialWeapon.IceBall,
+    };
+
+    /// <summary>Flugzeit des Hauptschusses relativ zum Eiswagen (Traktor: „rundum, kurze Reichweite“, GDD 9).</summary>
+    public static float ShotRange(VehicleKind k) => k == VehicleKind.LawnTractor ? TractorShotRange : 1f;
 
     /// <summary>
     /// Müllwagen: mehr Panzer, weniger Kontaktschaden, durstiger Diesel. Rammschaden und Dosen-Schleuder bleiben beim
@@ -59,15 +102,47 @@ public static class Vehicles
     public const float GarbageFuel = 1.1f;
     public const float GarbageShotDamage = 1.0f;
 
+    /// <summary>Traktor: kurze Reichweite (60 %), dafür kräftiger Schuss; sparsamer Motor, etwas weniger Blech.</summary>
+    public const float TractorShotRange = 0.6f;
+    public const float TractorShotDamage = 1.2f;
+    public const float TractorFuel = 0.85f;
+    public const float TractorHpBonus = -10f;
+
+    /// <summary>Limousine: schnell und lang, dünnes Blech, schluckt Sprit.</summary>
+    public const float LimoHpBonus = -15f;
+    public const float LimoFuel = 1.05f;
+    public const float LimoCollisionTaken = 1.1f;
+
     /// <summary>Grundwerte des Wagens auf die Werte der Runde legen (einmal zu Rundenbeginn, vor Werkstatt und Karten).</summary>
     public static void Apply(VehicleKind k, RunStats stats)
     {
         stats.RemoveSource(StatSource);
-        if (k != VehicleKind.GarbageTruck) return;
-        stats.Add(StatId.MaxHp, new StatModifier(StatModifierKind.Flat, GarbageHpBonus, StatSource));
-        stats.Add(StatId.CollisionDamageTaken, new StatModifier(StatModifierKind.PercentMultiplicative, GarbageCollisionTaken - 1f, StatSource));
-        stats.Add(StatId.RamDamage, new StatModifier(StatModifierKind.PercentMultiplicative, GarbageRamDamage - 1f, StatSource));
-        stats.Add(StatId.FuelConsumption, new StatModifier(StatModifierKind.PercentMultiplicative, GarbageFuel - 1f, StatSource));
-        stats.Add(StatId.SoftServeDamage, new StatModifier(StatModifierKind.PercentMultiplicative, GarbageShotDamage - 1f, StatSource));
+        switch (k)
+        {
+            case VehicleKind.GarbageTruck:
+                Flat(stats, StatId.MaxHp, GarbageHpBonus);
+                Mul(stats, StatId.CollisionDamageTaken, GarbageCollisionTaken);
+                Mul(stats, StatId.RamDamage, GarbageRamDamage);
+                Mul(stats, StatId.FuelConsumption, GarbageFuel);
+                Mul(stats, StatId.SoftServeDamage, GarbageShotDamage);
+                break;
+            case VehicleKind.LawnTractor:
+                Flat(stats, StatId.MaxHp, TractorHpBonus);
+                Mul(stats, StatId.FuelConsumption, TractorFuel);
+                Mul(stats, StatId.SoftServeDamage, TractorShotDamage);
+                break;
+            case VehicleKind.WeddingLimo:
+                Flat(stats, StatId.MaxHp, LimoHpBonus);
+                Mul(stats, StatId.FuelConsumption, LimoFuel);
+                Mul(stats, StatId.CollisionDamageTaken, LimoCollisionTaken);
+                break;
+        }
+    }
+
+    private static void Flat(RunStats s, StatId id, float v) => s.Add(id, new StatModifier(StatModifierKind.Flat, v, StatSource));
+
+    private static void Mul(RunStats s, StatId id, float factor)
+    {
+        if (factor != 1f) s.Add(id, new StatModifier(StatModifierKind.PercentMultiplicative, factor - 1f, StatSource));
     }
 }

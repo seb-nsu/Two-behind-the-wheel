@@ -84,6 +84,8 @@ public static class SessionSnapshot
         foreach (var b in band) w.Byte((byte)b);
         w.UShort((ushort)Math.Min(c.Sorted, ushort.MaxValue));
         w.UShort((ushort)Math.Min(c.WrongSorts, ushort.MaxValue));
+        // Grasfangkorb des Traktors (Protokoll 20).
+        w.Byte((byte)(c.Basket * 255f));
         var customers = c.Customers.Items;
         w.Byte((byte)customers.Length);
         foreach (ref readonly var k in customers)
@@ -229,6 +231,7 @@ public sealed class CombatReplica
         for (int i = 0; i < bandCount; i++) band[i] = (IceFlavor)r.Byte();
         int sorted = r.UShort();
         w.SetReplicaBand(band[..bandCount], sorted, r.UShort());
+        w.SetReplicaBasket(r.Byte() / 255f);
         int customers = r.Byte();
         for (int i = 0; i < customers; i++)
         {

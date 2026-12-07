@@ -153,10 +153,12 @@ public sealed partial class CombatWorld
         TickOrders(v, aimWorldXZ, flavor, dt);
         FireWeapons(v, aimWorldXZ, fire, dt);
         Projectiles.Update(Enemies, dt, 1f, ProjectilePool.SoftServeSlowSeconds * Stats[StatId.SoftServeSlowTime],
-            Stats[StatId.BrainFreeze] >= 0.5f ? BrainFreezeSeconds : 0f, Customers, _serve ??= Serve, CapsMatter);
+            Stats[StatId.BrainFreeze] >= 0.5f ? BrainFreezeSeconds : 0f, ShotsServe ? Customers : null, _serve ??= Serve, CapsMatter, SlipGift);
         TickArsenal(v, aimWorldXZ, dt);
         TickEnemyAttacks(v, dt);
         Ram(v);
+        TickMower(v, dt);
+        TickCans(v);
         BodyContact(v);
 
         _deaths.Clear();
@@ -174,7 +176,7 @@ public sealed partial class CombatWorld
     public void PracticeTick(in VehicleSnapshot v, Vector2 aimWorldXZ, bool fire, float dt)
     {
         FireWeapons(v, aimWorldXZ, fire, dt);
-        Projectiles.Update(Enemies, dt, 1f, ProjectilePool.SoftServeSlowSeconds * Stats[StatId.SoftServeSlowTime], 0f, Customers, _serve ??= Serve, CapsMatter);
+        Projectiles.Update(Enemies, dt, 1f, ProjectilePool.SoftServeSlowSeconds * Stats[StatId.SoftServeSlowTime], 0f, ShotsServe ? Customers : null, _serve ??= Serve, CapsMatter, SlipGift);
     }
 
     private void SpawnToTarget(Vector2 center)
@@ -190,6 +192,11 @@ public sealed partial class CombatWorld
             SpawnPlanned(p);
         }
     }
+
+    /// <summary>Bedient der Hauptschuss Kunden? Beim Traktor nicht: Kleingärtner bekommen Mulch aus dem Korb.</summary>
+    private bool ShotsServe => !IsTractor;
+    /// <summary>Limousine: Reis lässt ausrutschen.</summary>
+    private IceFlavor SlipGift => IsLimo ? RiceGift : IceFlavor.None;
 
     private void FireWeapons(in VehicleSnapshot v, Vector2 aim, bool fire, float dt)
     {
@@ -217,7 +224,7 @@ public sealed partial class CombatWorld
                     {
                         Pos = v.Pos + dir * 1.5f,
                         Vel = dir * SoftServeSpeed + v.Velocity * 0.5f,
-                        Life = 0.8f,
+                        Life = 0.8f * ShotRangeFactor,
                         Damage = damage,
                         Radius = 0.35f,
                         Kind = ProjectileKind.SoftServe,
@@ -438,6 +445,8 @@ public sealed partial class CombatWorld
         if (d.Source == DamageSource.Ram) OnRamKill();
         ChargeIceBallFromKill(d);
         FeedBand(d);
+        FeedBasket(d);
+        OnLimoKill(d);
         if (d.Boss) { OnBossDied(d); return; }
         if (EnemyArchetypes.Has(d.Type, EnemyTraits.Explodes)) KamikazeBlast(d.Pos);
         if (d.Elite)
