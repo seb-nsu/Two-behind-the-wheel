@@ -21,6 +21,8 @@ public sealed class SpecialSlot
     public const float GhostTowRepair = 0.4f;
     public const float TaxStrikeDamage = 600f;
     public const float TaxStrikeRange = 60f;
+    public const float PitCrewRepair = 0.5f;
+    public const float PitCrewInvulnerable = 2f;
     private const string Source = "special";
 
     private readonly float[] _pressAge = { float.MaxValue, float.MaxValue };
@@ -85,6 +87,10 @@ public sealed class SpecialSlot
                 break;
             case SpecialEffect.TaxStrike:
                 combat.TaxStrike(vehiclePos, TaxStrikeRange, TaxStrikeDamage);
+                break;
+            case SpecialEffect.PitCrew:
+                combat.Resources.Repair(PitCrewRepair);
+                combat.InvulnerableTime = Math.Max(combat.InvulnerableTime, PitCrewInvulnerable);
                 break;
         }
         Fired?.Invoke(effect);

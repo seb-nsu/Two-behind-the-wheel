@@ -176,6 +176,7 @@ public partial class Main : Node3D
         {
             Hud = _hud, Vehicle = _vehicle, Combat = _combat, Director = _director, Special = _special, Pool = _pool,
             Draft = _draft, Rig = _rig, DraftView = _draftView, ZoneView = _zoneView,
+            EnemySeen = OnEnemySeen,
         };
         // Minikarte unten rechts (06.12.2026).
         _miniMap = new MiniMap { Name = "Minikarte", Position = new Vector2(960f - MiniMap.MapSize - 10f, 540f - MiniMap.MapSize - 10f) };
@@ -495,9 +496,18 @@ public partial class Main : Node3D
         // Pad-Tasten nur von zugeordneten Geräten (Codex-Prüfung T2): ein drittes Pad auf dem Tisch pausiert nichts.
         if (e is InputEventJoypadButton jb && !IsAssignedPad(jb.Device)) return;
         bool test = InputActions.TestKeys;
+        if (InPauseMenu)
+        {
+            // Pausenmenü: Kurztasten wie bisher (M/Y Hauptmenü, Rücktaste/Select neu); den Rest erledigt das Menü.
+            if (InputActions.Pressed(e, InputActions.Pause)) ClosePause();
+            else if (InputActions.Pressed(e, InputActions.ToMenu)) { ClosePause(); BackToMenu(); }
+            else if (InputActions.Pressed(e, InputActions.Restart)) { ClosePause(); Restart(notifyPeer: true); }
+            return;
+        }
         if (InMenu) return; // Das Menü bedient sich über die UI-Aktionen selbst.
         if (InputActions.Pressed(e, InputActions.ToMenu) && _paused && _mode == SessionMode.Local) BackToMenu();
         else if (InputActions.Pressed(e, InputActions.Pause)) TogglePause();
+        else if (InputActions.Pressed(e, InputActions.Help)) ShowHelp();
         else if (InputActions.Pressed(e, InputActions.Restart)) RequestRestart();
         else if (InputActions.Pressed(e, InputActions.SkipHof) && _mode != SessionMode.Guest) SkipHof();
         else if (InputActions.Pressed(e, InputActions.ToggleSolo) && _mode == SessionMode.Local)
@@ -564,11 +574,29 @@ public partial class Main : Node3D
             _hud.Flash(Loc.T("NET_NO_PAUSE"), 2.5);
             return;
         }
-        _paused = !_paused;
-        _hud.Flash(_paused ? Loc.T("PAUSED") : "", _paused ? 999 : 0.01);
+        // Gamepad-Wechsel pausiert ohne Menü (Hinweis im Banner); Start geht dann direkt weiter.
+        if (_paused)
+        {
+            _paused = false;
+            _hud.Flash("", 0.01);
+            return;
+        }
+        OpenPause();
+    }
+
+    /// <summary>
+    /// Hilfe (F1, Testrunde 07.12.2026): lokal die Pause mit der Steuerungs-Seite; online gibt es keine Pause,
+    /// dort steht die Steuerung ein paar Sekunden im Banner.
+    /// </summary>
+    private void ShowHelp()
+    {
+        if (_endAnnounced) return;
+        if (_mode == SessionMode.Local) OpenPause(help: true);
+        else _hud.Flash($"{Loc.T("HELP_1")}\n{Loc.T("HELP_2")}", 8.0);
     }
 
     private bool _paused;
+    private int _repairKitsSeen;
     private ulong _restartArmedUntilMs;
     private const ulong RestartConfirmMs = 3000;
 
@@ -737,6 +765,12 @@ public partial class Main : Node3D
         else _combat.PracticeTick(snap, gunner.AimWorldXZ, gunner.Fire && !_draft.Active, dt);
         _hookSystem.Tick(gunner.Hook && !_draft.Active, aim, dt, padAim: !gunnerPacket.Has(InputButtons.KeyboardMouse) && _script == null);
         _special.Tick(dt, _combat.Stats, _combat, snap.Pos);
+        if (_combat.RepairKitsPicked != _repairKitsSeen)
+        {
+            _repairKitsSeen = _combat.RepairKitsPicked;
+            _hud.Flash(Loc.F("REPAIR_KIT_PICKED", (int)(ZweiAmSteuer.Core.Combat.CombatWorld.RepairKitFraction * 100f)), 1.8);
+            _sfx.Play(SfxId.CardLock);
+        }
         DrainBlasts();
         _director.Tick(dt, snap.Pos, _runRng, _combat.ArenaHalfExtent);
         if (!inHof)

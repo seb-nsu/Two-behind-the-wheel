@@ -32,6 +32,18 @@ public sealed class EnemyModels
         _ => null,
     };
 
+    /// <summary>Datei eines Typs ohne Zustand (Codex-Vorschau): Maulwurf über der Erde.</summary>
+    public static string? FileFor(EnemyArchetype t) => FileFor(new Enemy { Type = t, State = EnemyState.Dazed });
+
+    private static readonly Dictionary<string, ArrayMesh?> s_previewCache = new();
+
+    /// <summary>Verschmolzenes Modell einer Datei für die Vorschau (zwischengespeichert), null wenn sie fehlt.</summary>
+    public static ArrayMesh? LoadMesh(string file)
+    {
+        if (!s_previewCache.TryGetValue(file, out var mesh)) s_previewCache[file] = mesh = LoadMerged($"{Folder}{file}.glb");
+        return mesh;
+    }
+
     public int Loaded => _byFile.Count;
 
     /// <summary>Lädt alle Modelle, die es gibt, und hängt je eine MultiMeshInstance3D an <paramref name="parent"/>.</summary>

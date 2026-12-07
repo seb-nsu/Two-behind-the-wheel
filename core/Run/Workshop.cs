@@ -141,6 +141,7 @@ public sealed partial class MetaProfile
         };
         foreach (var u in All) v["stufe_" + u.ToString().ToLowerInvariant()] = Level(u);
         AddDuoValues(v);
+        WriteCodex(v);
         return v;
     }
 
@@ -164,6 +165,7 @@ public sealed partial class MetaProfile
         };
         foreach (var u in All) p._levels[(int)u] = Math.Min(MaxLevel, Get("stufe_" + u.ToString().ToLowerInvariant()));
         p.ReadDuoValues(Get);
+        p.ReadCodex(Get);
         return p;
     }
 }

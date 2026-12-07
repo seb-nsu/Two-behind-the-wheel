@@ -17,6 +17,8 @@ public static class InputActions
     public const string ToMenu = "zas_to_menu";
     public const string SkipHof = "zas_skip_hof";
     public const string CameraAngle = "zas_camera_angle";
+    /// <summary>Hilfe: Pause mit der Steuerungs-Seite (Testrunde 07.12.2026). Die Kamera liegt seitdem auf C.</summary>
+    public const string Help = "zas_help";
     public const string ToggleSolo = "zas_toggle_solo";
     public const string TogglePs1 = "zas_toggle_ps1";
     public const string ToggleLanguage = "zas_toggle_language";
@@ -40,7 +42,8 @@ public static class InputActions
         Add(Restart, Key.Backspace, JoyButton.Back);
         Add(ToMenu, Key.M, JoyButton.Y); // nur in der Pause, sonst ist Y der Mörser
         Add(SkipHof, Key.Enter);
-        Add(CameraAngle, Key.F1);
+        Add(CameraAngle, Key.C);
+        Add(Help, Key.F1);
         Add(ToggleSolo, Key.F2);
         Add(TogglePs1, Key.F5);
         Add(ToggleLanguage, Key.F8);

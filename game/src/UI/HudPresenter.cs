@@ -57,6 +57,9 @@ public sealed class HudPresenter
     }
 
     private readonly bool[] _announced = new bool[EnemyArchetypes.All.Length];
+
+    /// <summary>Ein Gegnertyp ist in diesem Run zum ersten Mal zu sehen (Main trägt ihn in den Codex ein).</summary>
+    public System.Action<EnemyArchetype>? EnemySeen { get; set; }
     private readonly System.Collections.Generic.Queue<string> _hints = new();
     private float _hintWait;
 
@@ -71,6 +74,7 @@ public sealed class HudPresenter
             int t = (int)e.Type;
             if (t >= _announced.Length || _announced[t]) continue;
             _announced[t] = true;
+            EnemySeen?.Invoke(e.Type);
             string key = $"{EnemyArchetypes.All[t].NameKey}_HINT";
             if (Loc.Has(key)) _hints.Enqueue(Loc.T(key));
         }
@@ -104,7 +108,7 @@ public sealed class HudPresenter
         string cards = string.Join(", ", taken);
         return $"{seats}\n" +
                $"{Loc.F("HUD_SPEED", (m.Speed * 3.6f).ToString("0"))} {drift} {turbo}\n" +
-               $"{Loc.F("HUD_JUMP", jumpText)} · F1 {(Rig.UseSteepAngle ? "−70°" : "−52°")}\n" +
+               $"{Loc.F("HUD_JUMP", jumpText)} · C {(Rig.UseSteepAngle ? "−70°" : "−52°")}\n" +
                Loc.F("HUD_RES", r.Hp.ToString("0"), r.MaxHp.ToString("0"), (r.Fuel * 100f).ToString("0"), r.Level, r.Xp, r.XpToNext, r.Kills) + fuelNote + "\n" +
                Loc.F("HUD_TECH", Combat.Enemies.Count, Combat.Projectiles.Count, Engine.GetFramesPerSecond().ToString("0"), combatMs.ToString("0.00")) +
                (cards.Length > 0 ? "\n" + Loc.F("HUD_CARDS", cards) : "");

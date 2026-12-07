@@ -16,6 +16,7 @@ public partial class Main
     private float _ramChain;      // Sekunden, in denen eine Ramm-Kette noch weiterläuft
     private int _ramChainCount;
     private float _popSoundCooldown;
+    private float _screechCooldown;
 
     /// <summary>Ramm-Kette (für Tests und spätere Anzeige): Abschüsse durch Rammen ohne Pause über 0,6 s.</summary>
     internal int RamChain => _ramChainCount;
@@ -51,6 +52,14 @@ public partial class Main
                 _sfx.Play(SfxId.Pop);
                 _popSoundCooldown = 0.05f;
             }
+        }
+
+        // Möwen-Sturzflug: Kreischen, damit man den Angriff hört, bevor er trifft (höchstens zweimal pro Sekunde).
+        _screechCooldown -= dt;
+        if (_renderer.GullDivesThisFrame > 0 && _screechCooldown <= 0f)
+        {
+            _sfx.Play(SfxId.GullScreech);
+            _screechCooldown = 0.5f;
         }
 
         if (bosses > 0)

@@ -7,7 +7,7 @@
 | # | Aufgabe | Stand | Wo im Code |
 | :--- | :--- | :--- | :--- |
 | 1.1 | Fahrzeug-Controller: Arcade-Drift, Drift-Turbo (1,5 s → 2 s), Bremsen, Rammen | fertig, Werte warten auf 1.6 | `core/Vehicle/ArcadeDriveModel.cs`, `game/src/Vehicle/VehicleController.cs` |
-| 1.2 | `KoopCameraRig` nach Anhang B, F1 −52°/−70° | fertig | `game/src/CameraRig/KoopCameraRig.cs` |
+| 1.2 | `KoopCameraRig` nach Anhang B, C −52°/−70° (bis 07.12.2026 F1) | fertig | `game/src/CameraRig/KoopCameraRig.cs` |
 | 1.3 | 3-Stufen-Kollision, Anker-Poller, Katapult-Rampen | fertig | `core/World/CollisionTier.cs`, `game/src/World/` |
 | 1.4 | Dachsprung-Dodge: Anfrage, Bestätigung, 0,8 s Sprung, Druckwelle, 12 s Abklingzeit | fertig | `core/Vehicle/RoofJumpController.cs` |
 | 1.5 | Input-Schicht: zwei Gamepads oder Gamepad + M/T, `PlayerInputPacket` | fertig | `core/Input/`, `game/src/Controls/` |
@@ -361,6 +361,17 @@ Hauptmenü → „Duell“. Auswahl mit Hoch/Runter und Links/Rechts: Format 1:1
 
 Tests: `--duell-test` (Bot gegen Bot, ganzes Duell), `--duell-test --zwei-gegen-zwei`, Bilder `--duell-bilder=ordner` (Fenster). Bot-Simulation: `dotnet run -c Release -- --modus=duell --runs=24` in `tools/Simulation` (Bericht `out/bericht-duell.md`). Logik: `core/Duel/`, Tests `DuelTests`.
 
+### Rückmeldungen aus der Testrunde (07.12.2026)
+
+- **Mutanten-Möwe als Feind erkennbar:** rot getönt statt strandweiß, 35 % größer, roter Zielkreis am Boden unter jeder fliegenden Möwe (im Sturzflug größer und kräftiger, Modell blinkt rot), schrilles Kreischen beim Herabstoßen (`gull_screech.wav`). Code `CombatRenderer.RenderGullMarks`, Ton in `Main.Feel`.
+- **Heil-Extras:** Werkzeugkasten als Abwurf (weiß-grün blinkend, +20 % HP). Chance je Kill 0,3 %, zähe Gegner 15 %, unter 35 % HP viermal so oft, aber höchstens einer pro Minute (bei wenig HP alle 30 s); jeder Boss lässt einen fallen. Bot-Simulation (16 Runden): „Beide spielen gut“ hält 7,4 statt 6,2 min, 2 von 16 überleben statt 0. Neue Sonderkarte **Pannendienst** (beide hupen: sofort +50 % HP, 2 s unverwundbar). Code `CombatWorld.RepairKitChance`, `SpecialSlot` (`SpecialEffect.PitCrew`), Protokoll 21.
+- **Gegner-Codex** (Firmenzentrale → Gegner-Codex, auch in der Pause): alle 13 Gegner mit drehender Modellvorschau. Unbekannte sind ein Schattenriss mit „???“; der erste Auftritt im Spiel trägt sie ein (Profil `codex_gesehen`). Bekannte zeigen Gegenmittel, Werte und Biome.
+- **Einsatz-Briefing:** Nach „Einzelspieler“ bzw. „Zu zweit“ kommt vor dem Hof das Briefing: kurzer Auftrag des Bioms, alle Gegner des Bioms in Auftrittsreihenfolge („ab 1:30“, Boss, Inspektor nach verpasstem Stopp), neue mit „NEU“, Vorschau und Gegenmittel je Gegner. „Schicht starten!“ beginnt. Daten aus den Spawn-Plänen (`core/Combat/Bestiary.cs`), damit Briefing und Spiel übereinstimmen.
+- **Menü gegliedert:** Hauptseite nur noch Schicht fahren, Weitere Spielmodi, Firmenzentrale, Einstellungen, Beenden. Darunter: Schicht fahren (Einzelspieler, zu zweit, online, Wagen, Biom), Spielmodi (Rennen, Zombiemeister, Duell), Einstellungen (Sprache, Retro-Look, Musik, Effekte, Steuerung). Zurück (Esc/B) führt immer auf den Eintrag, von dem man kam.
+- **Hilfe:** `F1` öffnet die Pause auf der Seite Steuerung (je Rolle ein Eintrag: Fahrer, Schütze, beide, Spiel). Esc/Start öffnet jetzt ein Pausenmenü (Weiterspielen, Steuerung, Gegner-Codex, Neustart, Hauptmenü). Die Kamera liegt dafür auf `C` statt `F1`. Unten im Bild steht nur noch der Hinweis auf Pause und Hilfe.
+
+Tests: `--menue-test` (alle Seiten, Codex, Briefing, Hilfe, Pause), Bilder `--menue-bilder=ordner` (Fenster). Kern: `CodexAndRepairTests`.
+
 ## Starten
 
 Godot 4.7.2 .NET öffnen → `game/project.godot` → einmal **Build** → **F5**. Die Arena wird beim Start aus Code
@@ -396,8 +407,8 @@ Solo mit Gamepad: Auto-Gas, LT bremst, LB driftet, rechter Stick zielt, RB Greif
 
 Waffelrad und Streuselkanone feuern automatisch.
 
-Sonstige Tasten: `F6` Stresstest mit 300 Gegnern und `F7` eine Minute vorspulen (wie `F3`/`F4` nur im Debug-Build oder mit Startparameter `--testtasten`), `F8` Deutsch/Englisch, `F9`–`F12` online (siehe oben), `F1` Kamera schräg/steil, `F3` Fahrwerte aus der `.tres` neu laden (im Editor ändern, speichern,
-im laufenden Spiel F3 drücken), Rücktaste oder Select: Neustart, im laufenden Run erst nach zweitem Druck innerhalb von 3 s (aus der Pause und nach Rundenende sofort); Esc oder Start: Pause (nur lokal; online gibt es keine Pause, nach Rundenende startet Start neu). In der Pause führt M oder Y zurück ins Hauptmenü.
+Sonstige Tasten: `F6` Stresstest mit 300 Gegnern und `F7` eine Minute vorspulen (wie `F3`/`F4` nur im Debug-Build oder mit Startparameter `--testtasten`), `F8` Deutsch/Englisch, `F9`–`F12` online (siehe oben), `F1` Hilfe (Steuerung), `C` Kamera schräg/steil, `F3` Fahrwerte aus der `.tres` neu laden (im Editor ändern, speichern,
+im laufenden Spiel F3 drücken), Rücktaste oder Select: Neustart, im laufenden Run erst nach zweitem Druck innerhalb von 3 s (aus der Pause und nach Rundenende sofort); Esc oder Start: Pausenmenü mit Steuerung und Codex (nur lokal; online gibt es keine Pause, dort zeigt F1 die Steuerung im Banner; nach Rundenende startet Start neu). In der Pause führt M oder Y zurück ins Hauptmenü.
 
 **Hauptmenü (C-06, 05.12.2026):** Beim Start (lokal) erscheint ein kleines Menü vor dem Hof. Die erste Seite wählt die Spielart: Einzelspieler (Solo-Doppelsteuerung), zu zweit an einem Rechner, online zu zweit (zweite Seite: über Steam hosten, im LAN hosten oder beitreten, zurück). Dazu Sprache, Retro-Look, Beenden. Weitere Spielarten wie der Zombiemeister (GDD 12.1) kommen als eigene Einträge auf die erste Seite. Bedienung mit Maus, Pfeiltasten, Enter und Esc oder Steuerkreuz/Stick, A und B. Ein Neustart zeigt das Menü nicht wieder und lädt die Szene nicht mehr neu (die Hauptszene `Game` tauscht nur den Run aus); Solo, Geräte-Tausch, Sprache und Retro-Look bleiben über den Neustart erhalten. Tests, Benchmark und `--ohne-hof` überspringen das Menü.
 
@@ -411,7 +422,7 @@ Am besten zu zweit, 30–60 Minuten. Rückmeldung als Liste („zu träge“, �
 4. **Rammen:** Fliegen die Puppen befriedigend weg, im Drift breiter? Werte: `RamWidth`, `RamWidthDrifting`, `RamKnockback`.
 5. **Kollision:** Zäune, Schirme, Mülleimer zersplittern; blaue Buden und Hecken bremsen, außer im Drift/Turbo; gelbe Poller und graue Felsen lassen dich abgleiten.
 6. **Katapult:** In die orangen Rampen am Rand fahren. Schleudert es angenehm zurück, oder ist es zu wild?
-7. **Kamera:** Abstand, Look-Ahead, F1 schräg/steil. Was ist angenehmer? Werte im Inspektor am `CameraRig`.
+7. **Kamera:** Abstand, Look-Ahead, C schräg/steil. Was ist angenehmer? Werte im Inspektor am `CameraRig`.
 8. **Dachsprung:** Einer drückt Tausch, der andere bestätigt innerhalb von 1,5 s. Ist das Timing gut, ist der Rollentausch verständlich?
 9. **Zwei Gamepads:** Stört ein Gerät das andere? Zielt der Schütze mit dem rechten Stick sauber?
 

@@ -93,7 +93,7 @@ HUD_NET_HOST,Online-Host · {0},Online host · {0}
 HUD_NET_GUEST,Online-Gast · Eingabe bestätigt nach {0} ms · Korrektur {1} m,Online guest · input confirmed after {0} ms · correction {1} m
 HELP_1,Gamepad: L-Stick lenken · RT Gas · LT Bremse · A/LB Drift · B Tauschen · R-Stick zielen · X Hupe/Bimmel · Y Eiskugel/Mörser/Veto · Steuerkreuz Eissorte,Gamepad: L-stick steer · RT gas · LT brake · A/LB drift · B swap · R-stick aim · X horn/chime · Y ice ball/mortar/veto · D-pad flavor
 HELP_2,Maus+Tastatur: WASD · Leertaste Drift · Tab Tauschen · Maus zielen · H Hupe/Bimmel · Q Eiskugel/Mörser/Veto · E Eissorte,Mouse+keyboard: WASD · Space drift · Tab swap · mouse aim · H horn/chime · Q ice ball/mortar/veto · E flavor
-HELP_3,F1 Kamera · F2 Solo · F3 Fahrwerte · F4 Geräte · F5 Retro-Look · F7 +1 Minute · F8 Sprache · F9 Steam-Lobby · F10/F11 LAN hosten/beitreten · F12 Verbindung trennen,F1 camera · F2 solo · F3 tuning · F4 devices · F5 retro look · F7 +1 minute · F8 language · F9 Steam lobby · F10/F11 LAN host/join · F12 disconnect
+HELP_3,F1 Hilfe · C Kamera · F2 Solo · F3 Fahrwerte · F4 Geräte · F5 Retro-Look · F7 +1 Minute · F8 Sprache · F9 Steam-Lobby · F10/F11 LAN hosten/beitreten · F12 Verbindung trennen,F1 help · C camera · F2 solo · F3 tuning · F4 devices · F5 retro look · F7 +1 minute · F8 language · F9 Steam lobby · F10/F11 LAN host/join · F12 disconnect
 NET_WAITING,Warte auf Mitspieler: {0},Waiting for partner: {0}
 NET_CONNECTING,Verbinde: {0},Connecting: {0}
 NET_CONNECTED,Verbunden! Runde startet neu.,Connected! Restarting the run.
@@ -251,7 +251,7 @@ MENU_ONLINE,Online zu zweit …,Online with two …
 MENU_ONLINE_TITLE,Online zu zweit,Online with two
 MENU_ONLINE_SUBTITLE,Einer hostet · der andere tritt bei,One hosts · the other joins
 MENU_BACK,Zurück,Back
-MENU_WORKSHOP,Firmenzentrale: Werkstatt ({0} Trinkgeld) …,Head office: workshop ({0} tips) …
+MENU_WORKSHOP,Firmenzentrale ({0} Trinkgeld) …,Head office ({0} tips) …
 MENU_WORKSHOP_TITLE,Firmenzentrale,Head office
 WS_HEADER,"Konto {0} Trinkgeld · Runden {1} zu zweit, {2} solo · Lieferstopps {3} · Schlussbestellungen {4} · Trophäen-Vitrine {5}/{6}","Account {0} tips · runs {1} as a duo, {2} solo · stops {3} · last orders {4} · trophy shelf {5}/{6}"
 WS_ENTRY,{0} {1}/{2}: {3} · {4},{0} {1}/{2}: {3} · {4}
@@ -603,3 +603,75 @@ DUEL_FINAL_MINUTE,LETZTE MINUTE!,FINAL MINUTE!
 DUEL_TIME_UP,ZEIT!,TIME!
 DUEL_HUD_CAR,HP {0} · Sprit {1} % · Sorte {2},HP {0} · fuel {1}% · flavor {2}
 DUEL_HUD_TOOLS,Öl {0} · Bimmel {1} · Haken {2},Oil {0} · chime {1} · hook {2}
+CARD_PANNENDIENST_NAME,Pannendienst,Roadside Assist
+CARD_PANNENDIENST_TEXT,"Sonderkarte: Der Pannendienst repariert sofort 50 % und macht 2 s unverwundbar. Beide gleichzeitig hupen!","Special: roadside assist repairs 50% at once and makes you invulnerable for 2 s. Both honk at once!"
+REPAIR_KIT_PICKED,Werkzeugkasten! +{0} % Wagen,Toolbox! +{0}% truck
+MENU_PLAY,Schicht fahren …,Start a shift …
+MENU_PLAY_TITLE,Schicht fahren,Start a shift
+MENU_PLAY_SUBTITLE,Wie spielt ihr heute? Wagen und Biom stehen unten.,How are you playing today? Truck and biome are below.
+MENU_MODES,Weitere Spielmodi …,More game modes …
+MENU_MODES_TITLE,Weitere Spielmodi,More game modes
+MENU_MODES_SUBTITLE,Rennen und Kräftemessen neben der Schicht,Races and showdowns besides the shift
+MENU_SETTINGS,Einstellungen …,Settings …
+MENU_SETTINGS_TITLE,Einstellungen,Settings
+MENU_SETTINGS_SUBTITLE,Sprache · Bild · Ton · Steuerung,Language · picture · sound · controls
+MENU_CONTROLS,Steuerung (Hilfe) …,Controls (help) …
+MENU_CONTROLS_TITLE,Steuerung,Controls
+MENU_CONTROLS_SUBTITLE,Im Spiel jederzeit: F1 oder Pause (Esc/Start),In game any time: F1 or pause (Esc/Start)
+MENU_HQ_CODEX,Gegner-Codex …,Enemy codex …
+MENU_CODEX_TITLE,Gegner-Codex,Enemy codex
+MENU_CODEX_HEADER,Bekannt: {0} von {1} · Neue Gegner tragen sich beim ersten Treffen ein,Known: {0} of {1} · new enemies are added when you first meet them
+MENU_PAUSE_TITLE,Pause,Paused
+MENU_PAUSE_SUBTITLE,Esc / Start: weiter,Esc / Start: resume
+MENU_PAUSE_RESUME,Weiterspielen,Resume
+MENU_PAUSE_RESTART,Schicht neu starten (Rücktaste / Select),Restart shift (Backspace / Select)
+MENU_PAUSE_TO_MENU,Zum Hauptmenü (M / Y),To the main menu (M / Y)
+MENU_BRIEFING_START,Schicht starten!,Start the shift!
+BRIEF_TITLE,Einsatz: {0},Mission: {0}
+BRIEF_BEACH,"Hochsommer an der Strandpromenade. Die Gartenzwerge haben den Strand besetzt, die Badegäste wollen Eis. Ab und zu kommt eine Mutanten-Möwe vom Meer.","High summer on the promenade. The garden gnomes have taken the beach and the bathers want ice cream. Now and then a mutant gull comes in from the sea."
+BRIEF_CAMPING,"Campingplatz am Badesee. Zwischen Zelten und Wohnwagen lauern Böller-Zwerge und Maulwürfe. Vorsicht an den Gasflaschen und am Ufer!","Campsite by the lake. Firecracker gnomes and moles lurk between tents and caravans. Mind the gas bottles and the shore!"
+BRIEF_GARDEN,"Kleingartenkolonie: enge Heckengänge, Gemüsebeete und die Festwiese. Umgefahrene Rasensprenger holen Möwen vom Himmel.","Allotment gardens: narrow hedge lanes, vegetable beds and the fair meadow. Knocked-over sprinklers bring gulls down from the sky."
+BRIEF_HARBOUR,"Hafen mit Kaistraße, Stegen und Fischmarkt. Hier wimmelt es von Möwen. Fischfässer locken sie auf den Boden. Wer neben den Steg fährt, geht baden.","Harbour with quay road, jetties and fish market. It's swarming with gulls. Fish barrels lure them to the ground. Drive off a jetty and you go for a swim."
+BRIEF_VOLCANO,"Vulkan-Freizeitpark: Lava-Bäche, Dämme, Kirmes und Achterbahn. Böller-Zwerge gibt es hier früh und viele. Nicht in die Lava fahren!","Volcano theme park: lava streams, dams, fair and roller coaster. Firecracker gnomes show up early and in numbers. Don't drive into the lava!"
+BRIEF_GOALS,"Auftrag: 15 Minuten Schicht. Lieferstopps anfahren und 15 s in der Zone bleiben (voller Tank, +25 % Reparatur, Gratis-Karte). Bosse kommen um 7:00 und 14:00, danach wartet der Schlusskunde. Werkzeugkästen und die Sonderkarte Pannendienst reparieren den Wagen.","Job: a 15-minute shift. Reach delivery stops and stay 15 s in the zone (full tank, +25% repair, free card). Bosses arrive at 7:00 and 14:00, then the final customer is waiting. Toolboxes and the Roadside Assist special card repair the truck."
+BRIEF_ENEMIES,"Gegner hier: {0}, davon neu: {1}. Links durchblättern für Bild und Gegenmittel.","Enemies here: {0}, new to you: {1}. Browse on the left for picture and counter."
+BRIEF_FROM,ab {0},from {0}
+BRIEF_BOSS,Boss ab {0},boss from {0}
+BRIEF_AFTER_MISS,nach verpasstem Lieferstopp,after a missed delivery stop
+BRIEF_NEW,NEU,NEW
+CODEX_UNKNOWN,???,???
+CODEX_NOT_MET,"Noch nicht begegnet. Der Eintrag öffnet sich beim ersten Treffen.","Not met yet. The entry opens when you first meet."
+CODEX_WHERE,Vorkommen: {0},Found in: {0}
+CODEX_STATS,"Werte: {0} HP · Tempo {1} m/s · Schaden {2}","Stats: {0} HP · speed {1} m/s · damage {2}"
+CODEX_FLYING,"Fliegt: Rammen geht ins Leere.","Flies: ramming misses."
+CODEX_GNOME,"Die Masse. Gartenzwerge laufen stur auf den Wagen zu. Rammen, überfahren, abschießen: alles hilft. Die Mützenfarbe zeigt die Eissorte, die sie am meisten trifft.","The horde. Garden gnomes walk straight at the truck. Ram, run over, shoot: all of it works. The hat colour shows the flavour that hurts them most."
+CODEX_ELITE,"Zäher Zwerg in Lila. Hält viel aus und schiebt hart. Lohnt sich: Er lässt Gold-XP und einen Kanister fallen, manchmal einen Werkzeugkasten.","Tough gnome in purple. Takes a beating and shoves hard. Worth it: drops gold XP and a fuel can, sometimes a toolbox."
+CODEX_INSPECTOR,"Kommt, wenn ein Lieferstopp verpasst wurde. Orange, groß und unbeirrbar: nicht einfrieren, nicht betäuben. Am besten gar nicht erst einen Stopp verpassen.","Shows up after a missed delivery stop. Orange, big and relentless: can't be frozen or stunned. Best not to miss a stop in the first place."
+CODEX_CRAB_BOSS,"Riesen-Strandkorb-Krabbe. Vorn gepanzert, hinten die leuchtende Schwachstelle. Mit dem Greifhaken auf den Rücken drehen, dann ist sie überall verwundbar.","Giant beach-chair crab. Armoured in front, glowing weak spot at the back. Flip it with the grappling hook and it's vulnerable all over."
+CODEX_GULL,"Mutanten-Möwe: rot, größer als jede Strandmöwe, mit rotem Zielkreis am Boden. Kreist hoch oben und stößt kreischend herab. Schütze holt sie runter. Köder und Wasserfontänen holen sie auf den Boden.","Mutant gull: red, bigger than any beach gull, with a red target ring on the ground. Circles high up and dives with a screech. The gunner takes it down. Bait and water jets bring it to the ground."
+CODEX_CRAB,"Strandkrabbe. Vorn gepanzert, Treffer von vorn prallen ab. Von der Seite rammen oder mit dem Haken umdrehen.","Beach crab. Armoured in front, hits from the front bounce off. Ram it from the side or flip it with the hook."
+CODEX_SPITTER,"Sonnencreme-Spucker. Hält Abstand und spuckt Creme mit Vorhalt. Creme auf der Scheibe blendet den Schützen. Lenken hilft, er zielt auf die gerade Linie.","Sunscreen spitter. Keeps its distance and spits cream with lead. Cream on the windscreen blinds the gunner. Steering helps, it aims at your straight line."
+CODEX_KAMIKAZE,"Böller-Zwerg. Rennt kreischend los und explodiert bei Berührung oder Tod. Aus der Ferne abschießen: Er reißt seine Nachbarn mit.","Firecracker gnome. Runs at you screaming and explodes on contact or death. Shoot it from afar: it takes its neighbours with it."
+CODEX_BUCKET,"Eimer-Zwerg. Der Sandeimer schluckt Schüsse, ein Stoß schlägt ihn sofort ab.","Bucket gnome. The sand bucket soaks up shots, a single ram knocks it off."
+CODEX_LIFEGUARD,"Rettungsschwimmer. Wenn er zittert, kommt der Sprint geradeaus. Ausweichen, dann steht er benommen da.","Lifeguard. When he shakes, the straight sprint is coming. Dodge it and he stands there dazed."
+CODEX_MOLE,"Maulwurf. Gräbt sich unverwundbar heran, die Erdspur verrät ihn. Weiterfahren; wenn er oben ist, trifft ihn der Schütze.","Mole. Tunnels in invulnerable, the dirt trail gives it away. Keep moving; once it's up, the gunner can hit it."
+CODEX_JELLY,"Quallen-Pfütze. Legt sich flach in die Fahrspur. Drüberfahren macht die Lenkung glitschig. Umfahren oder mit dem Dachsprung drüber.","Jellyfish puddle. Lies flat on your line. Running it over makes the steering slippery. Steer around it or roof-jump over it."
+CODEX_OCTOPUS,"Klammer-Krake. Springt an und bremst den Wagen. Abdriften, Dachsprung oder Turbo werfen sie ab, der Haken reißt sie herunter.","Clinging octopus. Jumps on and slows the truck. Drifting, roof jump or turbo throw it off, the hook rips it off."
+CONTROLS_DRIVER,"FAHRER","DRIVER"
+CONTROLS_DRIVE,"Lenken: linker Stick · A/D","Steer: left stick · A/D"
+CONTROLS_GAS,"Gas / Bremse: RT / LT · W / S","Throttle / brake: RT / LT · W / S"
+CONTROLS_DRIFT,"Drift (lädt Turbo): A oder LB · Leertaste","Drift (charges turbo): A or LB · Space"
+CONTROLS_HORN,"Hupe / Bimmel (lockt Kunden): X · H","Horn / chime (draws customers): X · H"
+CONTROLS_GUNNER,"SCHÜTZE","GUNNER"
+CONTROLS_AIM,"Zielen: rechter Stick · Maus","Aim: right stick · mouse"
+CONTROLS_FIRE,"Feuern: RT · linke Maustaste","Fire: RT · left mouse button"
+CONTROLS_HOOK,"Greifhaken (ziehen, schleudern): RB · rechte Maustaste","Grappling hook (pull, hurl): RB · right mouse button"
+CONTROLS_SPECIAL,"Eiskugel / Sahne-Mörser: Y · Q","Ice ball / cream mortar: Y · Q"
+CONTROLS_FLAVOR,"Eissorte wechseln: Steuerkreuz · E oder Mausrad","Change flavour: D-pad · E or mouse wheel"
+CONTROLS_BOTH,"BEIDE","BOTH"
+CONTROLS_SWAP,"Plätze tauschen mit Dachsprung: beide B · Tab","Swap seats with a roof jump: both B · Tab"
+CONTROLS_SPECIALCARD,"Sonderkarte zünden: beide gleichzeitig hupen","Fire special card: both honk at once"
+CONTROLS_DRAFT,"Kartenwahl: Stick links/rechts · A/Leertaste wählt · Y/Q Veto","Card pick: stick left/right · A/Space picks · Y/Q veto"
+CONTROLS_SYSTEM,"SPIEL","GAME"
+CONTROLS_KEYS,"Pause: Start · Esc · Hilfe: F1 · Kamera: C · Neustart: Select · Rücktaste","Pause: Start · Esc · help: F1 · camera: C · restart: Select · Backspace"
+HELP_SHORT,"Esc / Start: Pause und Hilfe · F1: Steuerung","Esc / Start: pause and help · F1: controls"

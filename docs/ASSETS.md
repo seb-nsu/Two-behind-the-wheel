@@ -25,7 +25,7 @@ Eine Zeile pro Asset, das ins Spiel oder auf die Steam-Seite kommt. Zweck: Beleg
 
 | Datei | Quelle | Werkzeug und Tarif | Bearbeitung von Hand | Lizenz und Namensnennung | Referenzen | Datum |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
-| `game/assets/sfx/*.wav` (22 Töne, Bimmel seit 07.12.2026) | synthetisch erzeugt | `tools/sfx/sfx.py` (Python, fester Seed) | keine | eigene Rechte | – | 04.12.2026 |
+| `game/assets/sfx/*.wav` (23 Töne, Bimmel und Möwen-Kreischen seit 07.12.2026) | synthetisch erzeugt | `tools/sfx/sfx.py` (Python, fester Seed) | keine | eigene Rechte | – | 04.12.2026 |
 | `docs/art/two-palette-32.*` | eigene Palette | Aseprite | von Sebastian bestätigt | eigene Rechte | Art-Bible | 04.12.2026 |
 | `game/assets/modelle/fahrzeug_eiswagen.glb`, `fahrzeug_eiswagen_tuete.glb` (+ extrahierte Farb-PNGs) | eigenes Modell, Blockout von Claude per Blockbench-MCP; Quelle `art/blockbench/fahrzeug_eiswagen.bbmodel` (Kopie in `Spiele-Basis\assets\two\quelle\`) | Blockbench 5.2.4 + Blockbench-MCP 1.10.1, gltfpack 1.3 | noch keine (Textur folgt in S-09) | eigene Rechte | generischer Eiswagen, kein Vorbild; Art-Bible Kapitel 3 | 05.12.2026 |
 | `game/assets/modelle/strand_rettungsturm.glb`, `strand_strandkorb.glb`, `strand_palme.glb`, `strand_strandbar.glb` | eigene Modelle, Blockouts von Claude per Skript `tools/blockbench/strand_modelle.py`; Quelle `art/blockbench/strand_*.bbmodel` | Python, Palette als einzige Textur | noch keine | eigene Rechte | generische Strandmöbel, kein Vorbild | 06.12.2026 |

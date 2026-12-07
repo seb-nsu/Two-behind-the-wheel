@@ -4,19 +4,44 @@ using Godot;
 
 namespace ZweiAmSteuer.UI;
 
+/// <summary>Seiten des Menüs. Die Hauptseite verzweigt, statt alles in einer langen Liste zu zeigen (Testrunde 07.12.2026).</summary>
+public enum MenuPage
+{
+    /// <summary>Schicht fahren, weitere Spielmodi, Firmenzentrale, Einstellungen, Beenden.</summary>
+    Main,
+    /// <summary>Schicht fahren: Einzelspieler, zu zweit, online, Wagen, Biom.</summary>
+    Play,
+    /// <summary>Rennen, Zombiemeister, Duell.</summary>
+    Modes,
+    Online,
+    /// <summary>Sprache, Retro-Look, Lautstärken, Steuerung.</summary>
+    Settings,
+    /// <summary>Firmenzentrale: Werkstatt, Kartenpool, Gegner-Codex, Duo-Bild.</summary>
+    Workshop,
+    Cards,
+    /// <summary>Gegner-Codex: ein Eintrag je Gegnertyp, Vorschau und Text rechts.</summary>
+    Codex,
+    /// <summary>Einsatz-Briefing vor der Schicht: Auftrag und die Gegner des Bioms.</summary>
+    Briefing,
+    /// <summary>Steuerung (Hilfe): nur Text.</summary>
+    Controls,
+    /// <summary>Pause im Spiel: weiter, Steuerung, Codex, Neustart, Hauptmenü.</summary>
+    Pause,
+}
+
 /// <summary>
-/// Kleines Hauptmenü (Review-Paket C-06). Erste Seite wählt die Spielart (Einzelspieler, zu zweit an einem Rechner,
-/// online zu zweit), dazu Biom (Strandpromenade oder Campingplatz), Sprache, Retro-Look, Musik- und Effekt-Lautstärke (Enter weiter im Kreis, Links/Rechts
-/// in 10er-Schritten) und Beenden. „Online“ öffnet eine zweite Seite (Steam hosten,
-/// LAN hosten, LAN beitreten, zurück). Bedienbar mit Maus, Tastatur (Pfeile, Enter, Esc) und Gamepad
-/// (Steuerkreuz oder linker Stick, A, B). Das Menü entscheidet nichts selbst, es meldet die Wahl über
-/// <see cref="Chosen"/>; <c>Main</c> führt sie aus. Der Rennmodus (GDD 12.2), der Zombiemeister und das Duell
-/// (GDD 12.1) haben je einen eigenen Eintrag. „Firmenzentrale“ öffnet die Werkstatt-Seite
-/// (Plan 5.5, 07.12.2026): vier Verbesserungen kaufen, darüber Konto und Duo-Statistik; von dort geht es zum Kartenpool
-/// (Karten freischalten, Sperrliste) und zum Duo-Bild.
+/// Hauptmenü (Review-Paket C-06), seit der Testrunde vom 07.12.2026 in Unterseiten gegliedert: Die erste Seite hat nur
+/// noch fünf Einträge (Schicht fahren, weitere Spielmodi, Firmenzentrale, Einstellungen, Beenden). Zurück geht immer
+/// auf die Seite und den Eintrag, von dem man kam. Rechts neben der Liste stehen bei Bedarf eine Modellvorschau und
+/// ein Erklärtext zum Eintrag mit dem Fokus (Codex, Briefing, Steuerung). Dasselbe Menü dient als Pausenmenü mit Hilfe.
+/// Bedienbar mit Maus, Tastatur (Pfeile, Enter, Esc) und Gamepad (Steuerkreuz oder linker Stick, A, B). Das Menü
+/// entscheidet nichts selbst: Reine Navigation macht es selbst, alles andere meldet es über <see cref="Chosen"/>.
 /// </summary>
 public partial class MainMenu : CanvasLayer
 {
+    public const string Play = "play";
+    public const string Modes = "modes";
+    public const string Settings = "settings";
     public const string Single = "single";
     public const string Couch = "couch";
     public const string Online = "online";
@@ -33,6 +58,12 @@ public partial class MainMenu : CanvasLayer
     public const string Retro = "retro";
     public const string Music = "music";
     public const string Sfx = "sfx";
+    public const string Controls = "controls";
+    /// <summary>Steuerungs-Seite: je Rolle ein Eintrag, der Text dazu steht rechts.</summary>
+    public const string ControlsDriver = "controls_driver";
+    public const string ControlsGunner = "controls_gunner";
+    public const string ControlsBoth = "controls_both";
+    public const string ControlsGame = "controls_system";
     public const string Quit = "quit";
     public const string Workshop = "workshop";
     /// <summary>Werkstatt-Einträge: Präfix plus Name der Verbesserung (z. B. „ws_cooler“).</summary>
@@ -41,56 +72,111 @@ public partial class MainMenu : CanvasLayer
     public const string WorkshopHeader = "ws_header";
     /// <summary>Firmenzentrale: Kartenpool öffnen.</summary>
     public const string CardsPage = "hq_cards";
+    /// <summary>Firmenzentrale und Pause: Gegner-Codex öffnen.</summary>
+    public const string CodexPage = "hq_codex";
     /// <summary>Firmenzentrale: Duo-Statistik als Bild speichern.</summary>
     public const string DuoImage = "hq_duo_image";
     /// <summary>Kartenpool-Einträge: Präfix plus Karten-Id (z. B. „card_magnet“).</summary>
     public const string CardPrefix = "card_";
+    /// <summary>Codex- und Briefing-Einträge: Präfix plus Gegnertyp (z. B. „codex_gull“).</summary>
+    public const string CodexPrefix = "codex_";
     /// <summary>Kopfzeile der Kartenpool-Seite über <see cref="StateText"/>.</summary>
     public const string CardsHeader = "cards_header";
-    private const int MaxListHeight = 430;
+    /// <summary>Kopfzeile der Codex-Seite über <see cref="StateText"/>.</summary>
+    public const string CodexHeader = "codex_header";
+    /// <summary>Titel und Auftrag des Briefings über <see cref="StateText"/>.</summary>
+    public const string BriefingTitle = "briefing_title";
+    public const string BriefingHeader = "briefing_header";
+    /// <summary>Briefing: Schicht starten.</summary>
+    public const string StartShift = "briefing_start";
+    /// <summary>Pause: weiterspielen, Run neu starten, zurück ins Hauptmenü.</summary>
+    public const string Resume = "pause_resume";
+    public const string RestartRun = "pause_restart";
+    public const string ToMainMenu = "pause_to_menu";
+    private const int MaxListHeight = 340;
+    private const int ListWidth = 380;
+    private const int SideWidth = 340;
 
-    private static readonly string[] MainPage = { Single, Couch, Online, Race, ZombieMaster, Duel, Workshop, Vehicle, Biome, Language, Retro, Music, Sfx, Quit };
-    private static readonly string[] OnlinePage = { HostSteam, HostLan, JoinLan, Back };
-    private static readonly string[] WorkshopPage = BuildWorkshopPage();
+    private static readonly Dictionary<MenuPage, string[]> FixedPages = new()
+    {
+        [MenuPage.Main] = new[] { Play, Modes, Workshop, Settings, Quit },
+        [MenuPage.Play] = new[] { Single, Couch, Online, Vehicle, Biome, Back },
+        [MenuPage.Modes] = new[] { Race, ZombieMaster, Duel, Back },
+        [MenuPage.Online] = new[] { HostSteam, HostLan, JoinLan, Back },
+        [MenuPage.Settings] = new[] { Language, Retro, Music, Sfx, Controls, Back },
+        [MenuPage.Workshop] = BuildWorkshopPage(),
+        [MenuPage.Controls] = new[] { ControlsDriver, ControlsGunner, ControlsBoth, ControlsGame, Back },
+        [MenuPage.Pause] = new[] { Resume, Controls, CodexPage, RestartRun, ToMainMenu },
+    };
+
+    /// <summary>Einträge, die eine Unterseite öffnen.</summary>
+    private static readonly Dictionary<string, MenuPage> Links = new()
+    {
+        [Play] = MenuPage.Play,
+        [Modes] = MenuPage.Modes,
+        [Settings] = MenuPage.Settings,
+        [Workshop] = MenuPage.Workshop,
+        [Online] = MenuPage.Online,
+        [CardsPage] = MenuPage.Cards,
+        [CodexPage] = MenuPage.Codex,
+        [Controls] = MenuPage.Controls,
+    };
 
     private static string[] BuildWorkshopPage()
     {
         var ids = new List<string>();
         foreach (var u in ZweiAmSteuer.Core.Run.MetaProfile.All) ids.Add(WorkshopPrefix + u.ToString().ToLowerInvariant());
         ids.Add(CardsPage);
+        ids.Add(CodexPage);
         ids.Add(DuoImage);
         ids.Add(Back);
         return ids.ToArray();
     }
 
     private readonly Dictionary<string, Button> _buttons = new();
+    private readonly Stack<(MenuPage Page, string? Focus)> _history = new();
     private VBoxContainer _list = null!;
     private ScrollContainer _scroll = null!;
     private Label _title = null!;
     private Label _subtitle = null!;
     private Label _devices = null!;
+    private VBoxContainer _side = null!;
+    private Label _detail = null!;
+    private ScrollContainer _detailScroll = null!;
+    private EnemyPreview _preview = null!;
 
-    /// <summary>Gewählter Eintrag (Konstanten oben).</summary>
+    /// <summary>Gewählter Eintrag (Konstanten oben). Navigation zwischen Seiten erledigt das Menü selbst.</summary>
     public event Action<string>? Chosen;
 
     /// <summary>Links/Rechts auf einem Lautstärke-Eintrag: Eintrag und Richtung (−1 oder +1).</summary>
     public event Action<string, int>? Adjusted;
 
-    /// <summary>Liefert den Text für Schalter mit Zustand (Sprache, Retro-Look an/aus).</summary>
+    /// <summary>Liefert den Text für Schalter mit Zustand (Sprache, Retro-Look an/aus) und für Kopfzeilen.</summary>
     public Func<string, string>? StateText { get; set; }
+
+    /// <summary>Erklärtext zum Eintrag mit dem Fokus (rechts), null = keiner.</summary>
+    public Func<string, string?>? DetailText { get; set; }
+
+    /// <summary>Modellvorschau zum Eintrag mit dem Fokus: Gegnertyp und ob er nur als Schattenriss erscheint.</summary>
+    public Func<string, (ZweiAmSteuer.Core.Combat.EnemyArchetype Type, bool Silhouette)?>? PreviewFor { get; set; }
+
+    /// <summary>Einträge der Seiten, die sich aus dem Spielstand ergeben (Kartenpool, Codex, Briefing).</summary>
+    public Func<MenuPage, IEnumerable<string>>? DynamicEntries { get; set; }
 
     /// <summary>Zeile unter dem Menü: welches Gerät welcher Spieler hat.</summary>
     public Func<string>? DeviceText { get; set; }
 
-    /// <summary>Eintrag, der beim Öffnen den Fokus bekommt (nach dem Biom-Wechsel lädt der Run neu).</summary>
+    /// <summary>Eintrag, der beim Öffnen den Fokus bekommt; liegt er auf einer Unterseite, öffnet das Menü diese.</summary>
     public string? InitialFocus { get; set; }
 
-    /// <summary>Gerade die Online-Seite offen.</summary>
-    public bool OnlineOpen { get; private set; }
-    /// <summary>Gerade die Werkstatt-Seite offen.</summary>
-    public bool WorkshopOpen { get; private set; }
-    /// <summary>Gerade die Kartenpool-Seite offen.</summary>
-    public bool CardsOpen { get; private set; }
+    /// <summary>Startseite: Hauptmenü oder Pause.</summary>
+    public MenuPage RootPage { get; set; } = MenuPage.Main;
+
+    /// <summary>Gerade offene Seite.</summary>
+    public MenuPage Page { get; private set; }
+    public bool OnlineOpen => Page == MenuPage.Online;
+    public bool WorkshopOpen => Page == MenuPage.Workshop;
+    public bool CardsOpen => Page == MenuPage.Cards;
 
     public override void _Ready()
     {
@@ -103,100 +189,204 @@ public partial class MainMenu : CanvasLayer
         box.SetAnchorsPreset(Control.LayoutPreset.Center);
         box.GrowHorizontal = Control.GrowDirection.Both;
         box.GrowVertical = Control.GrowDirection.Both;
-        box.CustomMinimumSize = new Vector2(380, 0);
+        box.CustomMinimumSize = new Vector2(ListWidth, 0);
         box.AddThemeConstantOverride("separation", 6);
         AddChild(box);
 
-        _title = MakeLabel(34, new Color(1f, 0.62f, 0.72f));
+        _title = MakeLabel(30, new Color(1f, 0.62f, 0.72f));
         box.AddChild(_title);
         _subtitle = MakeLabel(13, new Color(1f, 0.98f, 0.94f));
+        _subtitle.AutowrapMode = TextServer.AutowrapMode.WordSmart;
+        _subtitle.CustomMinimumSize = new Vector2(ListWidth, 0);
         box.AddChild(_subtitle);
         box.AddChild(new Control { CustomMinimumSize = new Vector2(0, 10) });
 
-        // Lange Seiten (Kartenpool) scrollen; der Fokus zieht die Liste mit.
+        var row = new HBoxContainer { Alignment = BoxContainer.AlignmentMode.Center };
+        row.AddThemeConstantOverride("separation", 18);
+        box.AddChild(row);
+
+        // Lange Seiten (Kartenpool, Codex) scrollen; der Fokus zieht die Liste mit.
         _scroll = new ScrollContainer { FollowFocus = true, HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled };
-        box.AddChild(_scroll);
+        row.AddChild(_scroll);
         _list = new VBoxContainer { SizeFlagsHorizontal = Control.SizeFlags.ExpandFill };
         _list.AddThemeConstantOverride("separation", 6);
         _scroll.AddChild(_list);
+
+        // Rechte Spalte: Modellvorschau und Erklärtext (Codex, Briefing, Steuerung).
+        _side = new VBoxContainer { CustomMinimumSize = new Vector2(SideWidth, 0), Visible = false };
+        _side.AddThemeConstantOverride("separation", 6);
+        row.AddChild(_side);
+        _preview = new EnemyPreview { CustomMinimumSize = new Vector2(SideWidth, 150), Visible = false };
+        _side.AddChild(_preview);
+        _detailScroll = new ScrollContainer { HorizontalScrollMode = ScrollContainer.ScrollMode.Disabled, CustomMinimumSize = new Vector2(SideWidth, 230) };
+        _side.AddChild(_detailScroll);
+        _detail = new Label { AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = new Vector2(SideWidth - 12, 0) };
+        _detail.AddThemeFontSizeOverride("font_size", 13);
+        _detail.AddThemeColorOverride("font_color", new Color(1f, 0.98f, 0.94f));
+        _detail.AddThemeColorOverride("font_outline_color", new Color(0.10f, 0.08f, 0.14f));
+        _detail.AddThemeConstantOverride("outline_size", 3);
+        _detailScroll.AddChild(_detail);
 
         box.AddChild(new Control { CustomMinimumSize = new Vector2(0, 8) });
         _devices = MakeLabel(11, new Color(0.72f, 0.88f, 0.48f));
         box.AddChild(_devices);
 
-        ShowPage(online: false, focus: InitialFocus);
+        var (page, history) = PageOf(InitialFocus);
+        foreach (var h in history) _history.Push(h);
+        Show(page, InitialFocus);
     }
 
-    /// <summary>Hauptseite oder Online-Seite zeigen; der Fokus springt auf den passenden Eintrag.</summary>
-    public void ShowPage(bool online, string? focus = null) => Show(online ? OnlinePage : MainPage, online, false, false, focus);
-
-    /// <summary>Werkstatt-Seite der Firmenzentrale zeigen.</summary>
-    public void ShowWorkshop(string? focus = null) => Show(WorkshopPage, false, true, false, focus);
-
-    /// <summary>Kartenpool-Seite: ein Eintrag je Karte (Ids ohne Präfix), dazu Zurück.</summary>
-    public void ShowCards(IEnumerable<string> cardIds, string? focus = null)
+    /// <summary>Auf welcher Seite ein Eintrag steht und welcher Weg dorthin führt (für den Fokus nach dem Neuladen).</summary>
+    private (MenuPage Page, List<(MenuPage, string?)> History) PageOf(string? id)
     {
-        var ids = new List<string>();
-        foreach (string id in cardIds) ids.Add(CardPrefix + id);
-        ids.Add(Back);
-        Show(ids.ToArray(), false, false, true, focus);
+        var history = new List<(MenuPage, string?)>();
+        if (id == null || Array.IndexOf(FixedPages[RootPage], id) >= 0) return (RootPage, history);
+        foreach (var (page, entries) in FixedPages)
+        {
+            if (page == RootPage || Array.IndexOf(entries, id) < 0) continue;
+            foreach (var (link, target) in Links)
+            {
+                if (target != page || Array.IndexOf(FixedPages[RootPage], link) < 0) continue;
+                history.Add((RootPage, link));
+                return (page, history);
+            }
+        }
+        return (RootPage, history);
     }
 
-    private void Show(string[] page, bool online, bool workshop, bool cards, string? focus)
+    /// <summary>Unterseite öffnen; Zurück führt auf die jetzige Seite und den Eintrag mit dem Fokus.</summary>
+    public void Open(MenuPage page, string? focus = null, string? returnFocus = null)
     {
-        OnlineOpen = online;
-        WorkshopOpen = workshop;
-        CardsOpen = cards;
+        _history.Push((Page, returnFocus ?? Focused));
+        Show(page, focus);
+    }
+
+    /// <summary>Eine Seite zurück. Auf der Startseite: in der Pause weiterspielen, sonst nichts.</summary>
+    public void GoBack()
+    {
+        if (_history.Count == 0)
+        {
+            if (RootPage == MenuPage.Pause) Chosen?.Invoke(Resume);
+            return;
+        }
+        var (page, focus) = _history.Pop();
+        Show(page, focus);
+    }
+
+    /// <summary>Aktuelle Seite neu aufbauen (nach Kauf, Freischaltung oder Sprachwechsel), Fokus bleibt.</summary>
+    public void Rebuild() => Show(Page, Focused);
+
+    private void Show(MenuPage page, string? focus)
+    {
+        Page = page;
         foreach (var b in _buttons.Values)
         {
             _list.RemoveChild(b);
             b.QueueFree();
         }
         _buttons.Clear();
-        foreach (string id in page)
+        var ids = new List<string>();
+        if (FixedPages.TryGetValue(page, out var fixedIds)) ids.AddRange(fixedIds);
+        else
         {
-            var b = new Button { Name = id, FocusMode = Control.FocusModeEnum.All };
+            if (DynamicEntries != null) ids.AddRange(DynamicEntries(page));
+            ids.Add(Back);
+        }
+        foreach (string id in ids)
+        {
+            var b = new Button { Name = id, FocusMode = Control.FocusModeEnum.All, ClipText = true, CustomMinimumSize = new Vector2(ListWidth, 0) };
             b.AddThemeFontSizeOverride("font_size", 16);
-            b.Pressed += () => Chosen?.Invoke(id);
+            b.Pressed += () => Press(id);
+            b.FocusEntered += () => UpdateSide(id);
             _list.AddChild(b);
             _buttons[id] = b;
         }
-        _scroll.CustomMinimumSize = new Vector2(380, Mathf.Min(page.Length * 38, MaxListHeight));
+        _scroll.CustomMinimumSize = new Vector2(ListWidth, Mathf.Min(ids.Count * 38, MaxListHeight));
         Refresh();
-        _buttons[focus != null && _buttons.ContainsKey(focus) ? focus : page[0]].GrabFocus();
+        string target = focus != null && _buttons.ContainsKey(focus) ? focus : ids[0];
+        _buttons[target].GrabFocus();
+        UpdateSide(target);
     }
 
-    /// <summary>Esc oder B: auf der Online-Seite zurück. Links/Rechts: Lautstärke.</summary>
+    private void Press(string id)
+    {
+        if (id == Back) { GoBack(); return; }
+        if (Links.TryGetValue(id, out var page)) { Open(page); return; }
+        Chosen?.Invoke(id);
+    }
+
+    private void UpdateSide(string id)
+    {
+        string? detail = DetailText?.Invoke(id);
+        var preview = PreviewFor?.Invoke(id);
+        _side.Visible = detail != null || preview != null;
+        _detail.Text = detail ?? "";
+        _detailScroll.ScrollVertical = 0;
+        _preview.Visible = preview != null;
+        // Ohne Vorschau (Steuerung, Briefing-Überblick) bekommt der Text die ganze Höhe.
+        _detailScroll.CustomMinimumSize = new Vector2(SideWidth, preview != null ? 230 : 340);
+        if (preview is { } p) _preview.ShowEnemy(p.Type, p.Silhouette);
+    }
+
+    /// <summary>Esc oder B: eine Seite zurück. Links/Rechts: Lautstärke. Start/Esc in der Pause: weiter.</summary>
     public override void _UnhandledInput(InputEvent e)
     {
-        if (!OnlineOpen && Focused is Music or Sfx && (e.IsActionPressed("ui_left") || e.IsActionPressed("ui_right")))
+        if (Focused is Music or Sfx && (e.IsActionPressed("ui_left") || e.IsActionPressed("ui_right")))
         {
             GetViewport().SetInputAsHandled();
             Adjusted?.Invoke(Focused!, e.IsActionPressed("ui_left") ? -1 : 1);
             Refresh();
             return;
         }
-        if ((OnlineOpen || WorkshopOpen || CardsOpen) && e.IsActionPressed("ui_cancel"))
+        bool cancel = e.IsActionPressed("ui_cancel");
+        if (cancel && Page != RootPage)
         {
             GetViewport().SetInputAsHandled();
-            Chosen?.Invoke(Back);
+            GoBack();
+            return;
+        }
+        if (RootPage == MenuPage.Pause && (cancel || e.IsActionPressed(global::ZweiAmSteuer.Controls.InputActions.Pause)))
+        {
+            GetViewport().SetInputAsHandled();
+            Chosen?.Invoke(Resume);
         }
     }
 
     /// <summary>Texte neu setzen (nach Sprachwechsel oder Zustandsänderung).</summary>
     public void Refresh()
     {
-        _title.Text = Loc.T(OnlineOpen ? "MENU_ONLINE_TITLE" : WorkshopOpen ? "MENU_WORKSHOP_TITLE" : CardsOpen ? "MENU_CARDS_TITLE" : "MENU_TITLE");
-        _subtitle.Text = WorkshopOpen ? StateText?.Invoke(WorkshopHeader) ?? ""
-            : CardsOpen ? StateText?.Invoke(CardsHeader) ?? ""
-            : Loc.T(OnlineOpen ? "MENU_ONLINE_SUBTITLE" : "MENU_SUBTITLE");
+        _title.Text = Page switch
+        {
+            MenuPage.Briefing => StateText?.Invoke(BriefingTitle) ?? "",
+            MenuPage.Main => Loc.T("MENU_TITLE"),
+            _ => Loc.T("MENU_" + Page.ToString().ToUpperInvariant() + "_TITLE"),
+        };
+        _subtitle.Text = Page switch
+        {
+            MenuPage.Workshop => StateText?.Invoke(WorkshopHeader) ?? "",
+            MenuPage.Cards => StateText?.Invoke(CardsHeader) ?? "",
+            MenuPage.Codex => StateText?.Invoke(CodexHeader) ?? "",
+            MenuPage.Briefing => StateText?.Invoke(BriefingHeader) ?? "",
+            MenuPage.Main => Loc.T("MENU_SUBTITLE"),
+            _ => Loc.T("MENU_" + Page.ToString().ToUpperInvariant() + "_SUBTITLE"),
+        };
         foreach (var (id, b) in _buttons)
             b.Text = StateText?.Invoke(id) ?? Loc.T("MENU_" + id.ToUpperInvariant());
-        _devices.Text = DeviceText?.Invoke() ?? "";
+        _devices.Text = Page == MenuPage.Pause ? "" : DeviceText?.Invoke() ?? "";
+        if (Focused is { } f) UpdateSide(f);
     }
 
     /// <summary>Text eines Eintrags (für Tests).</summary>
     public string? ButtonText(string id) => _buttons.TryGetValue(id, out var b) ? b.Text : null;
+
+    /// <summary>Erklärtext rechts (für Tests).</summary>
+    public string DetailShown => _side.Visible ? _detail.Text : "";
+
+    /// <summary>Modellvorschau sichtbar (für Tests).</summary>
+    public bool PreviewShown => _side.Visible && _preview.Visible && _preview.HasModel;
+
+    /// <summary>Einträge der offenen Seite (für Tests).</summary>
+    public IEnumerable<string> Entries => _buttons.Keys;
 
     /// <summary>Der Eintrag mit dem Fokus (für Tests).</summary>
     public string? Focused

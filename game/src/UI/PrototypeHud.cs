@@ -262,7 +262,8 @@ public partial class PrototypeHud : CanvasLayer
         return l;
     }
 
-    public void RefreshHelp() => _help.Text = $"{Loc.T("HELP_1")}\n{Loc.T("HELP_2")}\n{Loc.T("HELP_3")}";
+    /// <summary>Unten nur noch der Hinweis auf Pause und Hilfe plus Funktionstasten; die volle Steuerung steht auf der Hilfe-Seite (F1).</summary>
+    public void RefreshHelp() => _help.Text = $"\n{Loc.T("HELP_SHORT")}\n{Loc.T("HELP_3")}";
 
     public void SetStatus(string text) => _status.Text = text;
 

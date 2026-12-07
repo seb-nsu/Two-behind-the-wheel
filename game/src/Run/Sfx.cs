@@ -31,6 +31,8 @@ public enum SfxId
     Pop,
     /// <summary>Bimmel-Melodie des Eiswagens (eigenes Motiv, lockt Kunden und Gegner).</summary>
     Chime,
+    /// <summary>Mutanten-Möwe setzt zum Sturzflug an: schrilles, abfallendes Kreischen (Testrunde 07.12.2026).</summary>
+    GullScreech,
 }
 
 /// <summary>
@@ -75,6 +77,7 @@ public partial class Sfx : Node
         // Eigenes Bimmel-Motiv (kein bekanntes Eiswagen-Lied): hüpft hoch, fällt zurück, endet auf dem Grundton.
         _streams[SfxId.Chime] = Tones((784, 0.12f), (1047, 0.12f), (1319, 0.12f), (1568, 0.2f), (1319, 0.12f), (1047, 0.12f),
             (1175, 0.12f), (988, 0.2f), (1047, 0.12f), (1319, 0.12f), (1175, 0.12f), (1047, 0.12f), (784, 0.16f), (0, 0.06f), (1047, 0.36f));
+        _streams[SfxId.GullScreech] = Tones((2400, 0.04f), (2100, 0.04f), (2600, 0.05f), (1900, 0.06f), (1500, 0.08f));
         BuildVoices();
 
         foreach (SfxId id in Enum.GetValues<SfxId>())

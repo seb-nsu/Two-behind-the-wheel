@@ -456,6 +456,7 @@ public sealed partial class CombatWorld
         {
             Drops.Spawn(d.Pos, DropKind.XpGold);
             Drops.Spawn(d.Pos + new Vector2(0.8f, 0f), DropKind.Fuel);
+            TryDropRepairKit(d.Pos + new Vector2(-0.8f, 0f), tough: true);
             return;
         }
         float roll = Rng.NextFloat();
@@ -463,6 +464,37 @@ public sealed partial class CombatWorld
         // Gummiband-Schutz (GDD 8.1): unter 15 % Tank dreifache Chance auf Reserve-Kanister.
         float reserveChance = Resources.IsLowFuel ? 0.03f : 0.01f;
         if (Rng.NextFloat() < reserveChance) Drops.Spawn(d.Pos + new Vector2(0f, 0.8f), DropKind.ReserveFuel);
+        TryDropRepairKit(d.Pos + new Vector2(0.8f, 0f), EnemyArchetypes.Get(d.Type).Tough);
+    }
+
+    /// <summary>
+    /// Werkzeugkasten nur mit Abstand: Ohne Pause zwischen zwei Kästen würde die hohe Kill-Rate (Bots: 6–12 pro Sekunde)
+    /// den Wagen praktisch unzerstörbar machen. Bei wenig HP ist die Pause kürzer.
+    /// </summary>
+    private void TryDropRepairKit(Vector2 pos, bool tough)
+    {
+        if (Time - _lastRepairKitAt < RepairKitGap) return;
+        if (Rng.NextFloat() >= RepairKitChance(tough)) return;
+        Drops.Spawn(pos, DropKind.RepairKit);
+        _lastRepairKitAt = Time;
+    }
+
+    /// <summary>Werkzeugkasten repariert so viel der Höchst-HP (Testrunde 07.12.2026: Heil-Items unter den Extras).</summary>
+    public const float RepairKitFraction = 0.2f;
+    /// <summary>Unter diesem HP-Anteil fallen Werkzeugkästen viermal so oft (Gummiband wie beim Reserve-Kanister).</summary>
+    public const float RepairKitLowHp = 0.35f;
+    public int RepairKitsPicked { get; private set; }
+    /// <summary>Mindestabstand zwischen zwei Werkzeugkästen aus Kills (Bosse ausgenommen); bei wenig HP die Hälfte.</summary>
+    public const float RepairKitGapSeconds = 60f;
+    private float _lastRepairKitAt = -1000f;
+    private float RepairKitGap => Resources.Hp < Resources.MaxHp * RepairKitLowHp ? RepairKitGapSeconds * 0.5f : RepairKitGapSeconds;
+
+    /// <summary>Chance auf einen Werkzeugkasten: selten bei der Masse, öfter bei zähen Gegnern, viel öfter bei wenig HP.</summary>
+    public float RepairKitChance(bool tough)
+    {
+        float chance = tough ? 0.15f : 0.003f;
+        if (Resources.Hp < Resources.MaxHp * RepairKitLowHp) chance *= 4f;
+        return Math.Min(chance, 0.6f);
     }
 
     private void Pickup(DropKind kind)
@@ -471,6 +503,7 @@ public sealed partial class CombatWorld
         {
             case DropKind.Fuel: Resources.AddFuel(0.30f); break;
             case DropKind.ReserveFuel: Resources.AddFuel(0.10f); break;
+            case DropKind.RepairKit: Resources.Repair(RepairKitFraction); RepairKitsPicked++; break;
             case DropKind.EvolutionCrate: CratesPicked++; CratePicked?.Invoke(); break;
             default:
                 // XP-Faktor aus Karten (Lockvogel-Bimmel): Bruchteile sammeln, damit +50 % auch bei 1-XP-Würfeln wirkt.

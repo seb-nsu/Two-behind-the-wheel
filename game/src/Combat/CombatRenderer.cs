@@ -31,6 +31,15 @@ public partial class CombatRenderer : Node3D
     };
     private static readonly Color EliteViolet = new(0.55f, 0.2f, 0.8f);
     private static readonly Color GullWhite = new(0.95f, 0.95f, 0.92f);
+    /// <summary>
+    /// Mutanten-Möwe (Testrunde 07.12.2026: „müsste klar als Feind erkennbar sein“): rot getönt statt strandweiß,
+    /// größer, mit rotem Zielkreis am Boden, der im Sturzflug aufleuchtet, und einem Kreischen beim Herabstoßen.
+    /// </summary>
+    private static readonly Color GullMutant = new(1f, 0.42f, 0.36f);
+    private static readonly Color GullMark = new(1f, 0.15f, 0.1f, 0.35f);
+    private static readonly Color GullMarkDive = new(1f, 0.1f, 0.05f, 0.75f);
+    public const float GullScale = 1.35f;
+    private const int MaxGullMarks = 64;
     private static readonly Color BeachCrab = new(0.95f, 0.45f, 0.2f);
     private static readonly Color SpitterCream = new(1f, 0.9f, 0.55f);
     private static readonly Color KamikazeRed = new(1f, 0.1f, 0.05f);
@@ -65,6 +74,10 @@ public partial class CombatRenderer : Node3D
     private readonly Node3D[] _customers = new Node3D[CustomerField.Capacity];
     private MultiMesh _projectiles = null!;
     private MultiMesh _drops = null!;
+    private MultiMesh _gullMarks = null!;
+    private HashSet<ushort> _gullsDiving = new(), _gullsDivingNext = new();
+    /// <summary>Möwen, die in diesem Bild zum Sturzflug ansetzen (Main spielt dazu das Kreischen).</summary>
+    public int GullDivesThisFrame { get; private set; }
     private MultiMesh _hazards = null!;
     private readonly MeshInstance3D[] _wheels = new MeshInstance3D[6];
     private float _time;
@@ -137,6 +150,7 @@ public partial class CombatRenderer : Node3D
         _hazards = AddMulti("Bodenflaechen", new CylinderMesh { TopRadius = 1f, BottomRadius = 1f, Height = 0.04f, RadialSegments = 12, Rings = 1 }, HazardField.Capacity);
         _shardMesh = AddMulti("Splitter", new BoxMesh { Size = new Vector3(0.28f, 0.28f, 0.28f) }, MaxShards);
         _drops = AddMulti("Drops", new BoxMesh { Size = new Vector3(0.5f, 0.5f, 0.5f) }, DropField.Capacity);
+        _gullMarks = AddMulti("Moewen_Zielkreise", new CylinderMesh { TopRadius = 1f, BottomRadius = 1f, Height = 0.03f, RadialSegments = 16, Rings = 1 }, MaxGullMarks);
         for (int k = 0; k < _wheels.Length; k++)
         {
             _wheels[k] = Greybox.Cylinder(0.85f, 0.18f, new Color(0.85f, 0.6f, 0.25f));
@@ -193,6 +207,8 @@ public partial class CombatRenderer : Node3D
             {
                 bool diving = e.State == EnemyState.WindUp;
                 float flap = held ? 0f : Mathf.Sin(_time * 14f + e.Id) * 0.35f;
+                s *= GullScale;
+                tint = diving && Mathf.Sin(_time * 24f) > 0f ? new Color(1f, 0.2f, 0.15f) : GullMutant;
                 basis = face * new Basis(Vector3.Right, diving ? -0.6f : 0f) * new Basis(Vector3.Forward, flap * 0.3f) * Basis.Identity.Scaled(Vector3.One * s);
                 pos = new Vector3(e.Pos.X, diving ? 1.2f : 4.5f + 0.3f * Mathf.Sin(_time * 2f + e.Id), e.Pos.Y);
                 if (e.State == EnemyState.Dazed)
@@ -270,6 +286,34 @@ public partial class CombatRenderer : Node3D
         }
     }
 
+    /// <summary>
+    /// Roter Zielkreis unter jeder fliegenden Möwe: zeigt, dass sie zum Schwarm der Gegner gehört und wo sie landet.
+    /// Im Sturzflug wird er größer und kräftiger; der Beginn eines Sturzflugs zählt für das Kreischen.
+    /// </summary>
+    private void RenderGullMarks(System.ReadOnlySpan<Enemy> enemies)
+    {
+        int n = 0;
+        int dives = 0;
+        _gullsDivingNext.Clear();
+        for (int i = 0; i < enemies.Length && n < MaxGullMarks; i++)
+        {
+            ref readonly var e = ref enemies[i];
+            if (e.Type != EnemyArchetype.Gull || e.State == EnemyState.Dazed) continue;
+            bool diving = e.State == EnemyState.WindUp;
+            if (diving)
+            {
+                _gullsDivingNext.Add(e.Id);
+                if (!_gullsDiving.Contains(e.Id)) dives++;
+            }
+            float r = diving ? 1.5f + 0.2f * Mathf.Sin(_time * 20f) : 0.9f + 0.08f * Mathf.Sin(_time * 4f + e.Id);
+            _gullMarks.SetInstanceTransform(n, new Transform3D(Basis.Identity.Scaled(new Vector3(r, 1f, r)), new Vector3(e.Pos.X, 0.06f, e.Pos.Y)));
+            _gullMarks.SetInstanceColor(n++, diving ? GullMarkDive : GullMark);
+        }
+        _gullMarks.VisibleInstanceCount = n;
+        (_gullsDiving, _gullsDivingNext) = (_gullsDivingNext, _gullsDiving);
+        GullDivesThisFrame = dives;
+    }
+
     /// <summary>Form und Farbe der C-08-Gegner aus der gemeinsamen Kapsel (Greybox).</summary>
     private void EnemyLook(in Enemy e, float s, float phase, bool held, ref Basis basis, ref Vector3 pos, ref Color color)
     {
@@ -283,7 +327,7 @@ public partial class CombatRenderer : Node3D
                 float flap = held ? 1f : 1f + 0.35f * Mathf.Sin(_time * 14f + e.Id);
                 basis = face * new Basis(Vector3.Right, diving ? -0.6f : 0f) * Basis.Identity.Scaled(new Vector3(1.4f * flap * s, 0.4f * s, 1.1f * s));
                 pos = new Vector3(e.Pos.X, e.State == EnemyState.Dazed ? 0.4f : diving ? 1.2f : 4.5f + 0.3f * Mathf.Sin(_time * 2f + e.Id), e.Pos.Y);
-                color = GullWhite;
+                color = GullMutant;
                 break;
             }
             case EnemyArchetype.Crab:
@@ -577,6 +621,7 @@ public partial class CombatRenderer : Node3D
         }
         _enemies.VisibleInstanceCount = capsules;
         _caps.VisibleInstanceCount = caps;
+        RenderGullMarks(enemies);
         _models.End();
         RenderCustomers(w);
         foreach (var id in new List<ushort>(_bosses.Keys))
@@ -659,7 +704,7 @@ public partial class CombatRenderer : Node3D
         {
             ref readonly var d = ref drops[i];
             bool fuel = d.Kind is DropKind.Fuel or DropKind.ReserveFuel;
-            float s = d.Kind switch { DropKind.XpGold => 1.4f, DropKind.Fuel => 1.8f, DropKind.ReserveFuel => 1.2f, DropKind.XpGreen => 1.1f, _ => 0.8f };
+            float s = d.Kind switch { DropKind.XpGold => 1.4f, DropKind.Fuel => 1.8f, DropKind.ReserveFuel => 1.2f, DropKind.XpGreen => 1.1f, DropKind.RepairKit => 1.6f + 0.2f * Mathf.Sin(_time * 6f + i), _ => 0.8f };
             float bob = 0.5f + 0.15f * Mathf.Sin(_time * 4f + i);
             var basis = new Basis(Vector3.Up, _time * 2f + i).Scaled(new Vector3(s, fuel ? s * 1.3f : s, s));
             _drops.SetInstanceTransform(i, new Transform3D(basis, new Vector3(d.Pos.X, bob, d.Pos.Y)));
@@ -669,6 +714,8 @@ public partial class CombatRenderer : Node3D
                 DropKind.XpGreen => new Color(0.3f, 0.95f, 0.4f),
                 DropKind.XpGold => new Color(1f, 0.8f, 0.1f),
                 DropKind.Fuel => new Color(0.9f, 0.1f, 0.1f),
+                // Werkzeugkasten: weiß-grün blinkend, damit er sich von XP und Kanistern abhebt.
+                DropKind.RepairKit => Colors.White.Lerp(new Color(0.2f, 1f, 0.45f), 0.5f + 0.5f * Mathf.Sin(_time * 8f + i)),
                 _ => new Color(1f, 0.5f, 0.1f),
             });
         }
