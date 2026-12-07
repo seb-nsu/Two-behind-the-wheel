@@ -73,7 +73,7 @@ public sealed partial class CombatWorld
             if (ManualFlavorTimer > 0f) ManualFlavorTimer = MathF.Max(0f, ManualFlavorTimer - dt);
             else
             {
-                var want = AutoFlavorFor(v.Pos, aim);
+                var want = IsGarbageTruck ? AutoBinFor(v.Pos, aim) : AutoFlavorFor(v.Pos, aim);
                 if (want != IceFlavor.None && want != Flavor)
                 {
                     Flavor = want;
@@ -88,6 +88,8 @@ public sealed partial class CombatWorld
             _troopTimer = TroopSeconds;
             _troopFlavor = IceFlavors.FromIndex((int)Rng.Range(0f, IceFlavors.Count));
         }
+
+        TickBand(dt);
 
         int lost = Customers.Update(dt);
         for (int i = 0; i < lost; i++)
@@ -116,7 +118,7 @@ public sealed partial class CombatWorld
     /// Wagen <paramref name="origin"/> Richtung <paramref name="aim"/> in Wurfweite, sonst der erste Zwerg mit Mütze,
     /// den der Schuss auf dieser Linie träfe.
     /// </summary>
-    public IceFlavor AutoFlavorFor(Vector2 origin, Vector2 aim)
+    public IceFlavor AutoFlavorFor(Vector2 origin, Vector2 aim, bool customersOnly = false)
     {
         Vector2 dir = aim - origin;
         if (dir.LengthSquared() < 0.01f) return IceFlavor.None;
@@ -132,7 +134,7 @@ public sealed partial class CombatWorld
                 want = c.Wants;
             }
         }
-        if (want != IceFlavor.None) return want;
+        if (want != IceFlavor.None || customersOnly) return want;
         foreach (ref readonly var e in Enemies.Items)
         {
             if (e.Cap == IceFlavor.None) continue;
@@ -178,7 +180,7 @@ public sealed partial class CombatWorld
         c.State = CustomerState.Happy;
         c.StateTimer = CustomerField.ShowSeconds;
         Report.OrdersServed++;
-        AddIceBallCharge(IceBallChargePerOrder);
+        AddSpecialCharge(SpecialChargePerOrder);
         Resources.AddFuel(CustomerFuel);
         _xpRemainder += CustomerXp * Stats[StatId.XpGain];
         int whole = (int)_xpRemainder;

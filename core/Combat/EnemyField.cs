@@ -63,10 +63,10 @@ public struct Enemy
 
 /// <summary>Gestorbener Gegner, damit der Kampf daraus Drops machen kann.</summary>
 public readonly record struct EnemyDeath(Vector2 Pos, bool Elite, DamageSource Source = DamageSource.Other, bool Boss = false,
-    EnemyArchetype Type = EnemyArchetype.Gnome);
+    EnemyArchetype Type = EnemyArchetype.Gnome, IceFlavor Cap = IceFlavor.None);
 
 /// <summary>Woher der tödliche Treffer kam (Endstatistik, Balance Rammen gegen Schießen).</summary>
-public enum DamageSource : byte { Other, Ram, SoftServe, Wheel, Sprinkle, Explosion, Hook, Special, Fire, Mortar, Speaker, Prop, IceBall }
+public enum DamageSource : byte { Other, Ram, SoftServe, Wheel, Sprinkle, Explosion, Hook, Special, Fire, Mortar, Speaker, Prop, IceBall, Press }
 
 /// <summary>
 /// Gegner-Array für den Gartenzwerg-Mob (Platzhalter-Kapseln, Aufgabe 1.7). Max. 400 aktiv (GDD 15.1).
@@ -419,7 +419,7 @@ public sealed class EnemyField
         for (int i = Count - 1; i >= 0; i--)
         {
             if (_items[i].Hp > 0f) continue;
-            deaths.Add(new EnemyDeath(_items[i].Pos, _items[i].Elite, _items[i].LastHit, _items[i].Boss, _items[i].Type));
+            deaths.Add(new EnemyDeath(_items[i].Pos, _items[i].Elite, _items[i].LastHit, _items[i].Boss, _items[i].Type, _items[i].Cap));
             _items[i] = _items[--Count];
         }
     }

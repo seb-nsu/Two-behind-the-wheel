@@ -27,10 +27,15 @@ public partial class Main
     {
         if (_director.Hof.Active || _draft.Active) return;
         var pos = new System.Numerics.Vector2(_vehicle.GlobalPosition.X, _vehicle.GlobalPosition.Z);
-        if (_combat.Chime(pos) == ChimeResult.CoolingDown)
+        switch (_combat.Chime(pos))
         {
-            _honks++;
-            _sfx.Play(SfxId.Horn);
+            case ChimeResult.CoolingDown:
+                _honks++;
+                _sfx.Play(SfxId.Horn);
+                break;
+            case ChimeResult.NoChime:
+                _sfx.Play(SfxId.Horn);
+                break;
         }
     }
 
@@ -47,7 +52,7 @@ public partial class Main
         TickChimeWave(dt);
 
         string text = "";
-        if (!_director.Hof.Active)
+        if (!_director.Hof.Active && _combat.HasChime)
         {
             text = _combat.ChimeTime > 0f ? Loc.T("HUD_CHIME_PLAYING")
                 : _combat.ChimeReady ? Loc.T("HUD_CHIME_READY")

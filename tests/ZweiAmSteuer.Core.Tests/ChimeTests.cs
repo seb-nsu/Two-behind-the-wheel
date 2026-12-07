@@ -140,4 +140,15 @@ public class ChimeTests
         Assert.Equal(plain.Chain, chimed.Chain);
         Assert.True(chimed.Score > plain.Score);
     }
+
+    [Fact]
+    public void Muellwagen_hat_keine_Bimmel()
+    {
+        var w = new CombatWorld { SpawningEnabled = false, Vehicle = ZweiAmSteuer.Core.Vehicle.VehicleKind.GarbageTruck };
+        w.Customers.Spawn(new Vector2(20f, 0f), IceFlavor.Strawberry);
+        Assert.False(w.ChimeReady);
+        Assert.Equal(ChimeResult.NoChime, w.Chime(Vector2.Zero));
+        Assert.False(w.Customers[0].Heard);
+        Assert.Equal(0, w.Report.Chimes);
+    }
 }

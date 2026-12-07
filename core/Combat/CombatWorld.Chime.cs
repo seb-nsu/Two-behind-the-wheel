@@ -10,6 +10,8 @@ public enum ChimeResult : byte
     Rung,
     /// <summary>Die Bimmel ist noch nicht wieder bereit: nur ein kurzes Hupen.</summary>
     CoolingDown,
+    /// <summary>Der Wagen hat keine Bimmel (Müllwagen): nur Hupen.</summary>
+    NoChime,
 }
 
 /// <summary>
@@ -55,7 +57,9 @@ public sealed partial class CombatWorld
     public float ChimeTime { get; private set; }
     /// <summary>Restzeit bis zur nächsten Bimmel, 0 = bereit.</summary>
     public float ChimeCooldownLeft { get; private set; }
-    public bool ChimeReady => ChimeCooldownLeft <= 0f;
+    public bool ChimeReady => HasChime && ChimeCooldownLeft <= 0f;
+    /// <summary>Nur der Eiswagen hat die Bimmel; andere Wagen bekommen eigene Eigenheiten (GDD 4.2).</summary>
+    public bool HasChime => !IsGarbageTruck;
     /// <summary>Zählt hoch, wenn die Melodie angestimmt wird (Ton auf Host und Gast).</summary>
     public byte ChimeSeq { get; private set; }
     /// <summary>Gegner, die bei der letzten Bimmel im Umkreis waren.</summary>
@@ -71,6 +75,7 @@ public sealed partial class CombatWorld
     /// <summary>Hupe gedrückt (Kante). Stimmt die Melodie an, wenn die Bimmel bereit ist.</summary>
     public ChimeResult Chime(Vector2 truckPos)
     {
+        if (!HasChime) return ChimeResult.NoChime;
         if (!ChimeReady) return ChimeResult.CoolingDown;
         ChimeTime = ChimeDuration;
         ChimeCooldownLeft = ChimeCooldown;

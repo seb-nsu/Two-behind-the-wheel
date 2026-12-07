@@ -45,4 +45,31 @@ public sealed record DriveTuning
     public float AirControl { get; init; } = 0.15f;
 
     public static DriveTuning IceCreamTruck { get; } = new();
+
+    /// <summary>
+    /// Müllwagen (GDD 9: panzerhaft, sehr langsam): langsamer, zäh beim Beschleunigen, klebt auf der Straße,
+    /// driftet kurz und kantig, schiebt mit breiter Front. Gleiche Werte stehen in <c>muellwagen_tuning.tres</c>.
+    /// </summary>
+    public static DriveTuning GarbageTruck { get; } = new()
+    {
+        MaxSpeed = 12.5f,
+        MaxReverseSpeed = 5.5f,
+        Acceleration = 6f,
+        BrakeDeceleration = 24f,
+        ReverseAcceleration = 6f,
+        CoastDeceleration = 4f,
+        TurnRate = 1.6f,
+        FullTurnSpeed = 7f,
+        Grip = 24f,
+        DriftGrip = 2.8f,
+        MaxDriftAngle = 0.55f,
+        DriftTurnMultiplier = 1.25f,
+        DriftDrag = 0.16f,
+        DriftMinSpeed = 6f,
+        DriftChargeTime = 1.5f,
+        TurboDuration = 2f,
+        TurboSpeedMultiplier = 1.6f,
+        RamWidth = 3.2f,
+        RamWidthDrifting = 5f,
+    };
 }

@@ -218,8 +218,20 @@ Die Arena ist jetzt in Zonen gebaut statt zufällig gestreut (`game/src/World/Ar
 - **Interaktiv (GDD 10.2):** Propangas-Flaschen (grau mit rotem Ventil) explodieren und zünden Flaschen und Fässer im Umkreis von 6 m kurz danach mit (Kettenreaktion). Dixi-Klos (blau) hinterlassen umgefahren eine grüne Stinkwolke (5,5 m, 8 s), in der Gegner betäubt stehen.
 - **Gegnermix** (`CombatWorld.CampingSpawnPlan`): Böller-Zwerge ab 75 s und als Dreiertrupp (jeder 29. Spawn, nach Bot-Test vom 07.12.2026 seltener als vorher), Maulwürfe und Eimer-Zwerge häufiger, Möwen seltener, Spucker selten; keine Strandkrabben und Rettungsschwimmer. Boss bleibt vorerst die Krabbe (eigener Campingplatz-Boss offen).
 - **Musik:** eigener Rahmen (132 BPM, G-Dur, Track-IDs `b2_camping_*`); bis Stücke da sind, spielt der Platzhalter im Campingplatz-Tempo.
-- Keine Modelle und Texturen (kommen nach der Zeitmessung aus S-09). Fahrzeug 2 fehlt noch (wartet auf GDD 17.2 Punkt 8).
+- Keine Modelle und Texturen (kommen nach der Zeitmessung aus S-09). Fahrzeug 2 ist der Müllwagen (siehe unten).
 - Test: `--camping-test --biom=camping` (Arena und Kampf kennen das Biom, Gas-Kette, Stinkwolke, Fahrt durch die Gassen); mit Grafik und `--capture=<Ordner>` Bilder.
+
+### Müllwagen als zweiter Wagen (Greybox, 07.12.2026)
+
+- **Wählbar** im Hauptmenü („Wagen: Eiswagen / Müllwagen“; der Run baut dann den anderen Wagen, das Menü bleibt offen) oder mit `--wagen=muell`. Online gilt der Wagen des Hosts (Welcome trägt ihn, Protokoll Version 18). Werkstatt, Karten, Trophäen und Schäden gelten für beide Wagen.
+- **Fahren** (`DriveTuning.GarbageTruck`, `game/data/vehicles/muellwagen_tuning.tres`): panzerhaft und langsam. 12,5 statt 16 m/s, zäh beim Anfahren, klebt auf der Straße, kurzer kantiger Drift, Ramm-Front 3,2 m (im Drift 5 m). 150 HP, nimmt 30 % weniger Kontaktschaden, verbraucht 10 % mehr Sprit.
+- **Schussfeld nur vorn** (±60°, GDD 9): Die Dosen-Schleuder sitzt am Beifahrerfenster. Der Fahrer muss die Nase auf das Ziel drehen.
+- **Mülltrennung am Förderband** (Schützen-Aufgabe, ersetzt Eissorten): Gegner, die näher als 7 m am Wagen sterben oder gerammt werden, werfen ihre Reste in den Schacht (Elite 2, Boss 5 Teile). Die Teile laufen oben in der Mitte über das Band (höchstens 6) und fallen alle 1,4 s in die Tonne, deren Klappe offen ist. Die Klappe wechselt mit derselben Taste wie die Eissorte (E, Mausrad, Steuerkreuz); solo stellt sie sich auf das vorderste Teil. Tonnen: gelb (Verpackung), grün (Glas), blau (Papier). Die Zwergen-Mützen zeigen beim Müllwagen diese Farben; ohne Mütze bekommt der Rest eine zufällige Farbe. Richtig sortiert: +2 % Pressladung. Falsch: Fehlwurf, jeder zehnte ruft das Ordnungsamt. Volles Band: Reste fallen daneben. Die Mützen ändern beim Müllwagen den Schaden nicht.
+- **Anwohner mit Tonne** (ersetzen die Eiskunden): wollen ihre Tonne in einer Farbe geleert haben, der Schütze trifft sie mit der passenden Klappe. Trinkgeld, Sprit, XP und Ladung wie beim Kunden.
+- **Pressladung** (Sonderwaffe, Y/Q): Müllblock rollt 34 m nach vorn (nicht zum Zielpunkt), 3,6 m breit, 80 Schaden je Gegner einmal, drückt zur Seite, zerfällt am Ende (4,5 m, 40 Schaden). Lädt über Sortieren (2 %), Anwohner (8 %) und Lieferstopps (50 %); Kills laden nicht. Der Rammbock-Nachlader gibt beim Müllwagen nur 2 % je 12 Ramm-Kills (voll wäre bei diesem Wagen alle paar Sekunden).
+- **Modell:** Greybox aus Code (grüne Kabine, Aufbau mit oranger Bauchbinde, Räumschild, drei Tonnen an der Beifahrerseite, Rundumleuchte). Blockbench-Modell folgt.
+- **Bot-Abgleich** (`tools/Simulation`, `--wagen=muell`, Bericht `out/bericht-muell.md`, je 32 Runden gegen den Eiswagen): Beide gut: 5,7 statt 7,4 min, 3.200 statt 2.400 Kills, Endpunkte etwa +20 %. Solo automatisch ähnlich (+18 %). Pressladung etwa alle 50 s. Der Müllwagen lebt vom Rammen und ist riskanter: wer nicht sortiert, verliert die Pressladung und bekommt das Ordnungsamt. Werte geschätzt, Menschen-Test steht aus.
+- Test: `--muell-test --wagen=muell` (Wagen und Werte, Rammen füllt das Band, Sortieren, Pressladung); mit Grafik und `--capture=<Ordner>` Bilder.
 
 ### Onboarding im Hof (Phase 3: 3.12, 04.12.2026)
 

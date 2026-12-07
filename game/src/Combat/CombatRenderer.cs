@@ -15,9 +15,13 @@ public partial class CombatRenderer : Node3D
     private static readonly Color GnomeRed = new(0.62f, 0.55f, 0.45f); // Gartenzwerg-Mob (Platzhalter: sandfarbene Kapseln, Mütze zeigt die Sorte)
     private static readonly Color CapGrey = new(0.5f, 0.5f, 0.52f);
 
-    /// <summary>Farbe einer Eissorte (Mütze, Softeis, Bestellung).</summary>
+    /// <summary>
+    /// Farbe einer Eissorte (Mütze, Softeis, Bestellung). Beim Müllwagen sind es die Tonnen: Erdbeere wird zur gelben
+    /// Tonne, Pistazie zum Glas (grün), Blaubeere zum Papier (blau).
+    /// </summary>
     public static Color FlavorColor(IceFlavor f) => f switch
     {
+        IceFlavor.Strawberry when ZweiAmSteuer.Net.NetSession.Vehicle == ZweiAmSteuer.Core.Vehicle.VehicleKind.GarbageTruck => new Color(1f, 0.85f, 0.15f),
         IceFlavor.Strawberry => new Color(1f, 0.3f, 0.45f),
         IceFlavor.Pistachio => new Color(0.45f, 0.85f, 0.3f),
         IceFlavor.Blueberry => new Color(0.3f, 0.45f, 1f),

@@ -140,7 +140,7 @@ internal sealed class SmokeScript : RunScript
                         && _depotBefore == ZweiAmSteuer.Core.World.BeachLayout.Depots[0].Count - 1
                         && arena.DepotPresent(0) == ZweiAmSteuer.Core.World.BeachLayout.Depots[0].Count && m.Supply.MarkerVisible;
         }
-        if (t == 550) m.Combat.AddIceBallCharge(1f); // Eiskugel (Sonderwaffe des Eiswagens) voll laden, der Schütze feuert bei 565
+        if (t == 550) m.Combat.AddSpecialCharge(1f); // Eiskugel (Sonderwaffe des Eiswagens) voll laden, der Schütze feuert bei 565
         if (t == 564) _iceBallOk = m.Combat.IceBallReady && m.Hud.SpecialChargeText.Contains("BEREIT");
         if (t == 566)
         {

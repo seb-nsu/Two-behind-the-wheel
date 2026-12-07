@@ -13,6 +13,7 @@ namespace ZweiAmSteuer.Testing;
 /// <item><c>--gamepad-test</c>: zwei virtuelle Gamepads, Abstecken und Anstecken</item>
 /// <item><c>--menue-test</c>: Hauptmenü und Neustart über <c>Game</c></item>
 /// <item><c>--camping-test --biom=camping</c>: Campingplatz-Greybox, Gas-Kette, Stinkwolke (C-38)</item>
+/// <item><c>--muell-test --wagen=muell</c>: Müllwagen, Förderband, Pressladung (07.12.2026)</item>
 /// <item><c>--musik-test</c>: Musik-Spieler, Übergänge im Takt, Lautstärke (Aufgabe 3.14)</item>
 /// <item><c>--gegner-galerie=ordner</c>: alle Gegnertypen in einer Reihe, Bild speichern (braucht ein Fenster)</item>
 /// <item><c>--bilder=ordner</c>: Wagen an feste Orte der Arena stellen, je ein Bild speichern (braucht ein Fenster)</item>
@@ -33,6 +34,7 @@ public static class RunScripts
         if (args.Contains("--menue-test")) return new MenuScript(main);
         if (args.Contains("--musik-test")) return new MusicScript(main);
         if (args.Contains("--camping-test")) return new CampingScript(main);
+        if (args.Contains("--muell-test")) return new MuellScript(main);
         if (args.FirstOrDefault(a => a.StartsWith("--gegner-galerie")) is { } g)
             return new GalleryScript(main, g.Contains('=') ? g[(g.IndexOf('=') + 1)..] : "user://galerie");
         if (args.FirstOrDefault(a => a.StartsWith("--wagen-bilder")) is { } wb)

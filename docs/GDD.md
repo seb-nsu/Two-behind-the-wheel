@@ -170,7 +170,7 @@ Jedes Fahrzeug bekommt eine eigene, zum Thema passende Nebenaufgabe für den Sch
 | Rasenmäher-Traktor | Grasfangkorb: Gemähtes füllt den Korb, der Schütze leert ihn gezielt als Schnittgut-Wolke (blendet und verlangsamt). Zu voll: Mähwerk verstopft. |
 | Pizza-Roller | Pizzen seitlich wie Frisbees an Haustüren liefern; Lieferungen laufen nebenher wie Bestellungen, mit Zeitbonus für heiße Pizza. |
 | Hochzeitslimousine | Hochzeitsgäste am Straßenrand wollen Brautstrauß oder Reis; Reis wirft nach hinten aus dem Schiebedach und lässt Gegner ausrutschen. |
-| Müllwagen | Mülltrennung: Gegnerreste landen in drei Tonnen (gelb, blau, grau). Der Schütze sortiert per Taste; richtig sortiert lädt die Sonderwaffe schneller. |
+| Müllwagen | **Gebaut als Greybox (07.12.2026):** Mülltrennung am Förderband. Reste von Gegnern, die nah am Wagen sterben oder gerammt werden, laufen über ein Band und fallen im Takt (1,4 s) in die Tonne, deren Klappe der Schütze offen hat (gelb, grün = Glas, blau = Papier, wie die Mützen; Taste wie der Sortenwechsel, solo automatisch). Richtig sortiert lädt die Pressladung, jeder zehnte Fehlwurf ruft das Ordnungsamt. Statt Eiskunden wollen Anwohner ihre Tonne in einer Farbe geleert haben; wegen des Schussfelds vorn muss der Fahrer die Nase hindrehen. Grau aus dem Vorschlag wurde Grün, damit die drei Mützenfarben passen. |
 | Feuerwehr-Oldtimer | Wasserdruck pumpen (Rhythmus-Taste) und brennende Gartenlauben löschen, die sonst Feuer-Zwerge ausspucken. |
 | Fahrschulwagen | Der Schütze ist der Fahrlehrer: Er hält Schilder hoch (Stopp, Links, Rechts), die der Fahrer befolgen muss, und hat die zweite Bremse. Befolgte Ansagen geben Prüfungspunkte (XP und Trinkgeld). |
 
@@ -181,7 +181,7 @@ Jedes Fahrzeug hat eine eingebaute Sonderwaffe mit Ladung. Sie lädt **nicht üb
 | Fahrzeug | Sonderwaffe | Lädt besonders über | Stand |
 | :--- | :--- | :--- | :--- |
 | Eiswagen | **Eiskugel:** riesige Kugel im Bogen auf die Zielstelle (bis 32 m), Explosion mit Flächenschaden (90 Schaden, 7 m Radius, Rückstoß). Überlebende frieren 2 s ein und zersplittern, wenn der Fahrer sie rammt. | Lieferstopp 50 %, bedienter Kunde 8 %, Abschuss 0,4 % (Elite 3 %, Boss 25 %); eigene Kills laden nicht. Bot-Test: etwa ein Schuss alle 45 s, knapp 20 % der Kills | gebaut (06.12.2026) |
-| Müllwagen | **Pressladung:** der Wagen presst die gesammelten Gegnerreste zu einem Block und schießt ihn nach vorn (passend zum Schussfeld). Der Block rollt durch die Reihe und schadet allem auf seiner Bahn. | richtig sortierte Gegnerreste (Mülltrennung) | entschieden, Werte offen |
+| Müllwagen | **Pressladung:** der Wagen presst die gesammelten Gegnerreste zu einem Block und schießt ihn nach vorn (passend zum Schussfeld). Der Block rollt 34 m durch die Reihe (3,6 m breit, 80 Schaden je Gegner, drückt zur Seite) und zerfällt am Ende (4,5 m, 40 Schaden). | richtig sortiertes Teil 2 %, geleerte Tonne 8 %, Lieferstopp 50 %; Kills laden nicht. Bot-Test: etwa alle 50 s | gebaut (07.12.2026), Werte geschätzt |
 | Rasenmäher-Traktor | **Heuballen-Walze:** aus dem Grasfangkorb gepresster Heuballen, der vor dem Traktor her rollt, Gegner plattwalzt und am Ende zerplatzt (Schnittgut-Wolke blendet). | geleerter Grasfangkorb | entschieden, Werte offen |
 | Pizza-Roller | **Familienpizza-Frisbee** (Vorschlag): eine riesige Pizza seitlich, die zwischen Gegnern hin- und herprallt. | pünktliche Lieferungen | Vorschlag |
 | Hochzeitslimousine | **Brautstrauß** (Vorschlag): fliegt nach hinten aus dem Schiebedach; Gegner in der Nähe balgen sich darum, bleiben stehen und lassen sich überfahren. | bediente Hochzeitsgäste | Vorschlag |
@@ -347,7 +347,7 @@ Ein Fahrzeug zum Start, weitere werden mit Trinkgeld freigeschaltet. Zum **Early
 | Rasenmäher-Traktor | langsam, sehr wendig | Mäht Kleingegner beim Überfahren | rundum, kurze Reichweite |
 | Pizza-Roller mit Beiwagen | schnell, kippt leicht | Schütze sitzt seitlich | nur zur Seite |
 | Hochzeitslimousine | lang, schwer zu lenken | Dosenkette am Heck schadet allem, was folgt | nur nach hinten (Schiebedach) |
-| Müllwagen | panzerhaft, sehr langsam | Sammelt Gegnerreste, die die Sonderwaffe (Pressladung, 4.3) aufladen | nur nach vorn (Beifahrersitz) |
+| Müllwagen (Greybox, 07.12.2026) | panzerhaft, sehr langsam: 12,5 statt 16 m/s, breite Ramm-Front, 150 HP, 30 % weniger Kontaktschaden, 10 % mehr Sprit | Sammelt Gegnerreste, die die Sonderwaffe (Pressladung, 4.3) aufladen | nur nach vorn (Beifahrersitz, ±60°) |
 | Feuerwehr-Oldtimer | mittel, starke Bremse | Wasserkanone schiebt Gegner weg statt sie zu treffen | offen |
 | Fahrschulwagen (freischaltbar, Zeitpunkt offen) | brav, präzise | Doppelpedal: Beide können bremsen; der Rollentausch („Der Lehrer greift ein“) hat eine kürzere Abklingzeit. Spielt auf den Titel „Zwei am Steuer“ an. **(Vorschlag für die Werte)** | offen |
 
@@ -770,7 +770,7 @@ Die Mechanik-Punkte hat Claude empfohlen, Sebastian hat sie am selben Tag bestä
 5. **Eigenveröffentlichung oder Publisher?** Weiterhin offen (CloverPit hatte einen).
 6. **Konkurrenz anspielen:** RIGMAROLE und Co-Drive Chaos vor Produktionsstart anspielen. TerraTech Legion ist analysiert (Kapitel 2); kurz anspielen lohnt fürs Rammen-Gefühl, die Demo ist kostenlos.
 7. **Abschlussboss im Early Access:** Pro Biom einen eigenen Boss für Minute 14 bauen oder eine stärkere Variante der vorhandenen Bosse nutzen (siehe 10.3).
-8. **Schützen-Aufgaben der anderen Fahrzeuge:** Vorschläge in 4.2 bestätigen oder ändern.
+8. **Schützen-Aufgaben der anderen Fahrzeuge:** Vorschläge in 4.2 bestätigen oder ändern. Der Müllwagen ist seit 07.12.2026 als Greybox mit Förderband und Anwohnern spielbar und wartet auf den Menschen-Test.
 9. **Zeitpunkt der Zusatzmodi:** Zombiemeister und Duell/Wettkampf vor oder nach 1.0.
 10. **Rennmodus (12.2):** Heimstrecken bestätigen (Vorschlag: Eiswagen Strand, Pizza-Roller Campingplatz, Mäher Kleingarten, Müllwagen Hafen, Feuerwehr Vulkan-Freizeitpark). Die Limousine bekommt die eigene Strecke „Standesamt-Allee“ (entschieden 07.12.2026). Offen ist noch, ob der Rennmodus zum EA-Start gehört und ob zu zweit auch in zwei getrennten Wagen gefahren wird (Splitscreen).
 

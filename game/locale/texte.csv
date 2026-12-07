@@ -456,3 +456,16 @@ HUD_CHIME_READY,♪ Bimmel bereit (H · X): lockt Kunden und Gegner,♪ Chime re
 HUD_CHIME_PLAYING,♪♫ Bimmel spielt …,♪♫ Chime playing …
 HUD_CHIME_WAIT,Bimmel wieder bereit in {0} s,Chime ready again in {0} s
 REPORT_CHIME,Bimmel: {0}× geläutet · {1} Bimmel-Kunden,Chime: rung {0}× · {1} chime customers
+MENU_VEHICLE,Wagen: {0},Truck: {0}
+VEHICLE_ICECREAM,Eiswagen,Ice cream truck
+VEHICLE_GARBAGE,Müllwagen (Greybox),Garbage truck (greybox)
+HUD_BIN,Klappe offen: {0} (E / Mausrad / Steuerkreuz; solo automatisch),Open bin: {0} (E / mouse wheel / D-pad; automatic in solo)
+HUD_RESIDENT,"Anwohner: {0}, {1} m","Resident: {0}, {1} m"
+BIN_YELLOW,Gelbe Tonne,Yellow bin
+BIN_GREEN,Glas (grün),Glass (green)
+BIN_BLUE,Papier (blau),Paper (blue)
+HUD_SORTED,Sortiert {0} · Fehlwürfe {1},Sorted {0} · misthrows {1}
+HUD_PRESS,Pressladung: {0},Compactor shot: {0}
+PRESS_READY,PRESSLADUNG BEREIT (Schütze: Y/Q),COMPACTOR SHOT READY (gunner: Y/Q)
+PRESS_READY_FLASH,"Pressladung voll! Fahrer, Nase in die Menge!","Compactor charged! Driver, point the nose at the crowd!"
+SORT_INSPECTOR,Fehlwürfe! Das Ordnungsamt kontrolliert die Mülltrennung.,Misthrows! The council is checking your recycling.
