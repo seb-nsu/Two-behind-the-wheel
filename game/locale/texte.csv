@@ -362,3 +362,4 @@ RACE_RESULT_TITLE,Platz {0}!,Place {0}!
 RACE_BEST_LAP,beste Runde {0},best lap {0}
 RACE_RESULT_KEYS,Enter/A: nochmal · Esc/B: Wagenwahl · M/Y: Hauptmenü,Enter/A: again · Esc/B: vehicle select · M/Y: main menu
 RACE_PAUSE,"Pause\n\nEsc/Start: weiter · Rücktaste/Select: neu starten · B: Wagenwahl · M/Y: Hauptmenü","Paused\n\nEsc/Start: resume · Backspace/Select: restart · B: vehicle select · M/Y: main menu"
+RACE_TRACK_WEDDINGAVENUE,Standesamt-Allee,Registry Office Avenue
