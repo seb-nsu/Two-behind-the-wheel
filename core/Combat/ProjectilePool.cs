@@ -45,9 +45,13 @@ public sealed class ProjectilePool
         return true;
     }
 
+    /// <summary>Ausrutschen: so viel länger gebremst und so stark zur Seite geschubst (Reis der Limousine).</summary>
+    public const float SlipSlowFactor = 2.5f;
+    public const float SlipKnock = 3f;
+
     /// <summary>Bewegt Projektile und trifft Gegner (Gitter muss aktuell sein). Gibt die Anzahl Treffer zurück.</summary>
     public int Update(EnemyField enemies, float dt, float damageMultiplier = 1f, float slowSeconds = SoftServeSlowSeconds, float freezeSeconds = 0f,
-        CustomerField? customers = null, Action<int, IceFlavor>? serve = null, bool capsMatter = true)
+        CustomerField? customers = null, Action<int, IceFlavor>? serve = null, bool capsMatter = true, IceFlavor slipFlavor = IceFlavor.None)
     {
         int hitCount = 0;
         for (int i = Count - 1; i >= 0; i--)
@@ -92,7 +96,14 @@ public sealed class ProjectilePool
                         p.Pos - Vector2.Normalize(p.Vel) * 3f);
                     if (p.Kind == ProjectileKind.SoftServe)
                     {
-                        enemies[target].SlowTimer = slowSeconds;
+                        bool slip = slipFlavor != IceFlavor.None && p.Flavor == slipFlavor;
+                        enemies[target].SlowTimer = slip ? slowSeconds * SlipSlowFactor : slowSeconds;
+                        if (slip && !enemies[target].Immune(EnemyImmunity.Knockback))
+                        {
+                            // Ausrutschen (Reis der Limousine): kippt quer zur Flugbahn weg.
+                            var v = Vector2.Normalize(p.Vel);
+                            enemies[target].Knock += new Vector2(-v.Y, v.X) * ((enemies[target].Id & 1) == 0 ? SlipKnock : -SlipKnock);
+                        }
                         if (freezeSeconds > 0f && !enemies[target].Immune(EnemyImmunity.Freeze)) enemies[target].FrozenTimer = freezeSeconds;
                     }
                     if (!enemies[target].Immune(EnemyImmunity.Knockback)) enemies[target].Knock += Vector2.Normalize(p.Vel) * (p.Kind == ProjectileKind.SoftServe ? 2f : 1f);

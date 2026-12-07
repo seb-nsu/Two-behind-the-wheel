@@ -279,9 +279,16 @@ public partial class Main
         _eventCount++;
     }
 
+    private void QueueBouquetEvent(System.Numerics.Vector2 target)
+    {
+        _events.Byte((byte)NetEvent.BouquetLaunch);
+        _events.Pos(target);
+        _eventCount++;
+    }
+
     private void QueuePressEvent(PressLaunch p)
     {
-        _events.Byte((byte)NetEvent.PressLaunch);
+        _events.Byte((byte)(p.Kind == RollKind.HayBale ? NetEvent.HayBaleLaunch : NetEvent.PressLaunch));
         _events.Pos(p.From);
         _events.Half(p.Dir.X);
         _events.Half(p.Dir.Y);
@@ -454,7 +461,8 @@ public partial class Main
         int n = r.UShort();
         for (int i = 0; i < n; i++)
         {
-            switch ((NetEvent)r.Byte())
+            var ev = (NetEvent)r.Byte();
+            switch (ev)
             {
                 case NetEvent.PropBroken:
                     int id = r.UShort();
@@ -486,9 +494,13 @@ public partial class Main
                     SpawnIceBallFlight(r.Pos());
                     break;
                 case NetEvent.PressLaunch:
+                case NetEvent.HayBaleLaunch:
                     var pf = r.Pos();
                     float dx = r.Half();
-                    SpawnPressBlock(new PressLaunch(pf, new System.Numerics.Vector2(dx, r.Half())));
+                    SpawnPressBlock(new PressLaunch(pf, new System.Numerics.Vector2(dx, r.Half()), ev == NetEvent.HayBaleLaunch ? RollKind.HayBale : RollKind.Press));
+                    break;
+                case NetEvent.BouquetLaunch:
+                    SpawnBouquetFlight(r.Pos());
                     break;
                 default:
                     return;

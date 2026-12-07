@@ -59,7 +59,7 @@ public sealed partial class CombatWorld
     public float ChimeCooldownLeft { get; private set; }
     public bool ChimeReady => HasChime && ChimeCooldownLeft <= 0f;
     /// <summary>Nur der Eiswagen hat die Bimmel; andere Wagen bekommen eigene Eigenheiten (GDD 4.2).</summary>
-    public bool HasChime => !IsGarbageTruck;
+    public bool HasChime => IsIceCreamTruck;
     /// <summary>Zählt hoch, wenn die Melodie angestimmt wird (Ton auf Host und Gast).</summary>
     public byte ChimeSeq { get; private set; }
     /// <summary>Gegner, die bei der letzten Bimmel im Umkreis waren.</summary>

@@ -253,9 +253,35 @@ Die Arena ist jetzt in Zonen gebaut statt zufällig gestreut (`game/src/World/Ar
 - **Mülltrennung am Förderband** (Schützen-Aufgabe, ersetzt Eissorten): Gegner, die näher als 7 m am Wagen sterben oder gerammt werden, werfen ihre Reste in den Schacht (Elite 2, Boss 5 Teile). Die Teile laufen oben in der Mitte über das Band (höchstens 6) und fallen alle 1,4 s in die Tonne, deren Klappe offen ist. Die Klappe wechselt mit derselben Taste wie die Eissorte (E, Mausrad, Steuerkreuz); solo stellt sie sich auf das vorderste Teil. Tonnen: gelb (Verpackung), grün (Glas), blau (Papier). Die Zwergen-Mützen zeigen beim Müllwagen diese Farben; ohne Mütze bekommt der Rest eine zufällige Farbe. Richtig sortiert: +2 % Pressladung. Falsch: Fehlwurf, jeder zehnte ruft das Ordnungsamt. Volles Band: Reste fallen daneben. Die Mützen ändern beim Müllwagen den Schaden nicht.
 - **Anwohner mit Tonne** (ersetzen die Eiskunden): wollen ihre Tonne in einer Farbe geleert haben, der Schütze trifft sie mit der passenden Klappe. Trinkgeld, Sprit, XP und Ladung wie beim Kunden.
 - **Pressladung** (Sonderwaffe, Y/Q): Müllblock rollt 34 m nach vorn (nicht zum Zielpunkt), 3,6 m breit, 80 Schaden je Gegner einmal, drückt zur Seite, zerfällt am Ende (4,5 m, 40 Schaden). Lädt über Sortieren (2 %), Anwohner (8 %) und Lieferstopps (50 %); Kills laden nicht. Der Rammbock-Nachlader gibt beim Müllwagen nur 2 % je 12 Ramm-Kills (voll wäre bei diesem Wagen alle paar Sekunden).
-- **Modell:** Greybox aus Code (grüne Kabine, Aufbau mit oranger Bauchbinde, Räumschild, drei Tonnen an der Beifahrerseite, Rundumleuchte). Blockbench-Modell folgt.
+- **Modell (seit 07.12.2026 abends):** Blockbench-Modell `fahrzeug_muellwagen.glb` plus Dosen-Schleuder `fahrzeug_muellwagen_turm.glb` (grüne Kabine, Aufbau mit oranger Bauchbinde, Räumschild, drei Tonnen an der Beifahrerseite, Rundumleuchte, Schüttung). Fehlt die Datei, baut der Code die alte Greybox.
 - **Bot-Abgleich** (`tools/Simulation`, `--wagen=muell`, Bericht `out/bericht-muell.md`, je 32 Runden gegen den Eiswagen): Beide gut: 5,7 statt 7,4 min, 3.200 statt 2.400 Kills, Endpunkte etwa +20 %. Solo automatisch ähnlich (+18 %). Pressladung etwa alle 50 s. Der Müllwagen lebt vom Rammen und ist riskanter: wer nicht sortiert, verliert die Pressladung und bekommt das Ordnungsamt. Werte geschätzt, Menschen-Test steht aus.
 - Test: `--muell-test --wagen=muell` (Wagen und Werte, Rammen füllt das Band, Sortieren, Pressladung); mit Grafik und `--capture=<Ordner>` Bilder.
+
+### Rasenmäher-Traktor und Hochzeitslimousine (07.12.2026)
+
+Damit sind die vier Wagen des Early-Access-Starts (GDD 9) spielbar. Menü „Wagen“ schaltet reihum Eiswagen → Müllwagen → Traktor → Limousine, Kommandozeile `--wagen=traktor` bzw. `--wagen=limo`. Online gilt der Wagen des Hosts (Protokoll Version 20).
+
+**Rasenmäher-Traktor** (`DriveTuning.LawnTractor`, `traktor_tuning.tres`):
+- **Fahren:** langsam (13,5 m/s), sehr wendig (Lenkrate 2,9, volle Lenkung schon ab 4 m/s), driftet weit. 90 HP, 20 % weniger Kontaktschaden (das Mähwerk schirmt ab), 15 % weniger Sprit.
+- **Schussfeld rundum, kurze Reichweite:** Laubbläser auf dem Korb, Wurfweite 75 % des Eiswagens, dafür +30 % Schaden.
+- **Mähwerk** (Fahrer): Kleingegner direkt vor und unter dem Traktor werden gemäht (240 Schaden/s), solange er rollt. Größere Gegner rammt er normal.
+- **Grasfangkorb** (Schützen-Aufgabe, ersetzt Eissorten): Gemähtes und Gerammtes füllt den Korb (3 % je Kleingegner, Elite 15 %). Taste der Eissorte (E, Mausrad, Steuerkreuz) leert ihn als **Schnittgut-Wolke** auf den Zielpunkt (bis 16 m, Radius 3 bis 7 m je nach Füllung): Gegner geblendet 0,6 s und 2,5 s gebremst. Voller Korb: **Mähwerk verstopft**, bis der Schütze leert. Solo leert die Automatik bei wartenden Gärtnern oder fast vollem Korb.
+- **Kleingärtner** statt Eiskunden: wollen Mulch, die Wolke bedient sie (Softeis nicht).
+- **Heuballen-Walze** (Sonderwaffe, Y/Q): rollt in Zielrichtung 38 m, 3,4 m breit, 75 Schaden, schiebt Überlebende vor sich her und zerplatzt (5 m, 30 Schaden) zu einer großen Wolke. Lädt über geleerte Körbe (voller Korb 30 %), Gärtner (8 %), Lieferstopps (50 %).
+
+**Hochzeitslimousine** (`DriveTuning.WeddingLimo`, `limousine_tuning.tres`):
+- **Fahren:** schnell (19 m/s), lenkt träge (1,65, volle Lenkung erst ab 9 m/s), wenig Haftung, langer Drift. 120 HP (schwere Karosse), 5 % mehr Sprit.
+- **Schussfeld nur hinten** aus dem Schiebedach (±75°).
+- **Dosenkette** (Wagen): Gegner 2,4 bis 7 m hinter dem Heck nehmen bei Tempo Schaden (bei voller Fahrt reicht ein Scheppern für einen Zwerg).
+- **Gaben** (Schützen-Aufgabe, ersetzt Eissorten): Rosen, Reis, Konfetti, gleiche Taste. **Reis lässt ausrutschen** (2,5-mal länger gebremst, kippt zur Seite). Mützen zählen nicht.
+- **Hochzeitsgäste** statt Eiskunden: wollen eine bestimmte Gabe. Weil nur nach hinten geworfen wird, fährt der Fahrer an ihnen vorbei.
+- **Brautstrauß** (Sonderwaffe, Y/Q): fliegt nach hinten auf den Zielpunkt (bis 24 m; nach vorn gezielt landet er 14 m hinter dem Heck), alle Gegner in 9 m stürzen sich darauf, balgen sich 3,5 s und stehen still. Lädt über Gäste (18 %), Dosenketten-Kills (0,6 %), Lieferstopps (50 %).
+
+**Modelle:** Blockbench-Modelle aus `tools/blockbench/fahrzeug_modelle.py` (Karosserie + drehbarer Aufsatz je Wagen), Quellen in `art/blockbench/fahrzeug_*.bbmodel`. Trophäen und Schäden hängen noch an den Positionen des Eiswagens.
+
+**Bot-Abgleich** (`tools/Simulation`, `--wagen=traktor|limo`, Berichte `out/bericht-traktor.md`, `out/bericht-limo.md`, je 16 Runden; „Beide spielen gut“): Eiswagen 6,5 min, Müllwagen 5,9, Traktor 7,2, Limousine 5,5. Beim Traktor hängt fast alles am Schützen: Wer den Korb nicht leert, hält nur 4,2 min (Mähwerk verstopft). Die Limousine lebt von der Dosenkette (über 400 Kills je Runde). Lehre aus dem Abgleich: Der Traktor-Bot, der in Pulks fährt, starb nach 3 min; zum Mähen reicht es, Pulks zu streifen. Werte geschätzt, Menschen-Test steht aus.
+
+Tests: `--traktor-test --wagen=traktor` (Werte, Mähen, Korb im HUD, Wolke, Heuballen), `--limo-test --wagen=limo` (Schussfeld hinten, Dosenkette, Brautstrauß); mit Grafik und `--capture=<Ordner>` Bilder.
 
 ### Onboarding im Hof (Phase 3: 3.12, 04.12.2026)
 

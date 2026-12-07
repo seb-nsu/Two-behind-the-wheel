@@ -810,6 +810,18 @@ public partial class Main : Node3D
             if (_mode == SessionMode.Host) QueuePressEvent(p);
         }
         _combat.PressLaunches.Clear();
+        foreach (var target in _combat.BouquetLaunches)
+        {
+            SpawnBouquetFlight(target);
+            if (_mode == SessionMode.Host) QueueBouquetEvent(target);
+        }
+        _combat.BouquetLaunches.Clear();
+        _combat.ClippingClouds.Clear(); // kommen als Blast (Clippings) zur Optik
+        if (_combat.ClogStarted)
+        {
+            _combat.ClogStarted = false;
+            _hud.Flash(Loc.T("MOWER_CLOGGED_FLASH"), 2.5);
+        }
         foreach (bool ok in _combat.SortEvents) _sfx.Play(ok ? SfxId.Pop : SfxId.Jam);
         _combat.SortEvents.Clear();
         foreach (var b in _combat.Blasts)
@@ -818,6 +830,28 @@ public partial class Main : Node3D
             if (_mode == SessionMode.Host) QueueBlastEvent(b);
         }
         _combat.Blasts.Clear();
+    }
+
+    /// <summary>Brautstrauß fliegt im hohen Bogen aus dem Schiebedach zur Zielstelle (nur Optik; das Balgen kommt als Blast).</summary>
+    private void SpawnBouquetFlight(System.Numerics.Vector2 target)
+    {
+        var bouquet = new Node3D { Name = "Brautstrauss" };
+        bouquet.AddChild(Greybox.Box(new Vector3(0.25f, 0.7f, 0.25f), new Color(0.3f, 0.6f, 0.25f), new Vector3(0, -0.35f, 0)));
+        bouquet.AddChild(new MeshInstance3D { Mesh = new SphereMesh { Radius = 0.45f, Height = 0.7f, RadialSegments = 10, Rings = 5, Material = Greybox.Mat(new Color(1f, 0.62f, 0.72f)) } });
+        AddChild(bouquet);
+        Vector3 from = _vehicle.GlobalPosition + new Vector3(0f, 2.2f, 0f);
+        var to = new Vector3(target.X, 0.5f, target.Y);
+        bouquet.GlobalPosition = from;
+        float height = 6f + from.DistanceTo(to) * 0.3f;
+        var tween = bouquet.CreateTween();
+        tween.TweenMethod(Callable.From<float>(t =>
+        {
+            if (!IsInstanceValid(bouquet)) return;
+            bouquet.GlobalPosition = from.Lerp(to, t) + Vector3.Up * (4f * height * t * (1f - t));
+            bouquet.RotationDegrees = new Vector3(0, 0, t * 540f);
+        }), 0f, 1f, CombatWorld.BouquetFlightSeconds);
+        tween.TweenCallback(Callable.From(bouquet.QueueFree));
+        _sfx.Play(SfxId.Special);
     }
 
     /// <summary>Eiskugel fliegt im Bogen vom Dach zur Zielstelle (nur Optik; der Treffer kommt als Blast).</summary>
@@ -842,19 +876,34 @@ public partial class Main : Node3D
         _sfx.Play(SfxId.Special);
     }
 
-    /// <summary>Pressladung: Müllblock rollt vom Wagen nach vorn (nur Optik; Treffer rechnet der Kampf).</summary>
+    /// <summary>Pressladung (Müllblock) oder Heuballen-Walze rollt vom Wagen los (nur Optik; Treffer rechnet der Kampf).</summary>
     private void SpawnPressBlock(PressLaunch p)
     {
-        var block = new Node3D { Name = "Pressblock" };
+        bool hay = p.Kind == RollKind.HayBale;
+        var block = new Node3D { Name = hay ? "Heuballen" : "Pressblock" };
         AddChild(block);
-        block.AddChild(Greybox.Box(new Vector3(3.4f, 2f, 2f), new Color(0.42f, 0.4f, 0.32f), Vector3.Zero));
-        // Bunte Reste im Block: gelb, grün, blau.
-        block.AddChild(Greybox.Box(new Vector3(0.7f, 0.5f, 2.05f), new Color(1f, 0.85f, 0.15f), new Vector3(-0.9f, 0.4f, 0f)));
-        block.AddChild(Greybox.Box(new Vector3(0.6f, 0.6f, 2.05f), new Color(0.3f, 0.75f, 0.3f), new Vector3(0.6f, -0.3f, 0f)));
-        block.AddChild(Greybox.Box(new Vector3(2.0f, 0.3f, 2.05f), new Color(0.3f, 0.45f, 1f), new Vector3(0.2f, 0.75f, 0f)));
+        if (hay)
+        {
+            // Runder Heuballen: liegender Zylinder mit Schnur.
+            var bale = Greybox.Cylinder(1.5f, 3.2f, new Color(0.96f, 0.84f, 0.42f), Vector3.Zero);
+            bale.RotationDegrees = new Vector3(0, 0, 90);
+            block.AddChild(bale);
+            block.AddChild(Greybox.Box(new Vector3(0.12f, 3.05f, 3.05f), new Color(0.55f, 0.36f, 0.24f), new Vector3(0.7f, 0f, 0f)));
+            block.AddChild(Greybox.Box(new Vector3(0.12f, 3.05f, 3.05f), new Color(0.55f, 0.36f, 0.24f), new Vector3(-0.7f, 0f, 0f)));
+        }
+        else
+        {
+            block.AddChild(Greybox.Box(new Vector3(3.4f, 2f, 2f), new Color(0.42f, 0.4f, 0.32f), Vector3.Zero));
+            // Bunte Reste im Block: gelb, grün, blau.
+            block.AddChild(Greybox.Box(new Vector3(0.7f, 0.5f, 2.05f), new Color(1f, 0.85f, 0.15f), new Vector3(-0.9f, 0.4f, 0f)));
+            block.AddChild(Greybox.Box(new Vector3(0.6f, 0.6f, 2.05f), new Color(0.3f, 0.75f, 0.3f), new Vector3(0.6f, -0.3f, 0f)));
+            block.AddChild(Greybox.Box(new Vector3(2.0f, 0.3f, 2.05f), new Color(0.3f, 0.45f, 1f), new Vector3(0.2f, 0.75f, 0f)));
+        }
+        float range = hay ? CombatWorld.HayBaleRange : CombatWorld.PressRange;
+        float speed = hay ? CombatWorld.HayBaleSpeed : CombatWorld.PressSpeed;
         var from = new Vector3(p.From.X, 1f, p.From.Y);
         var dir = new Vector3(p.Dir.X, 0f, p.Dir.Y);
-        float seconds = CombatWorld.PressRange / CombatWorld.PressSpeed;
+        float seconds = range / speed;
         block.GlobalPosition = from;
         block.LookAt(from + dir, Vector3.Up);
         var facing = block.Basis;
@@ -862,9 +911,9 @@ public partial class Main : Node3D
         tween.TweenMethod(Callable.From<float>(t =>
         {
             if (!IsInstanceValid(block)) return;
-            block.GlobalPosition = from + dir * CombatWorld.PressRange * t;
+            block.GlobalPosition = from + dir * range * t;
             // Rollt: eine Umdrehung je 6 m Weg.
-            block.Basis = facing * new Basis(Vector3.Right, -CombatWorld.PressRange * t / 6f * Mathf.Tau);
+            block.Basis = facing * new Basis(Vector3.Right, -range * t / 6f * Mathf.Tau);
         }), 0f, 1f, seconds);
         tween.TweenCallback(Callable.From(block.QueueFree));
         _sfx.Play(SfxId.Special);
@@ -880,10 +929,14 @@ public partial class Main : Node3D
             BlastKind.Shatter => new Color(0.6f, 0.95f, 1f, 0.85f),
             BlastKind.IceBall => new Color(0.7f, 0.95f, 1f, 0.9f),
             BlastKind.Press => new Color(0.6f, 0.55f, 0.35f, 0.9f),
+            BlastKind.HayBale => new Color(0.96f, 0.84f, 0.42f, 0.85f),
+            BlastKind.Clippings => new Color(0.55f, 0.85f, 0.35f, 0.55f),
+            BlastKind.Bouquet => new Color(1f, 0.62f, 0.72f, 0.7f),
             _ => new Color(1f, 1f, 1f, 0.7f),
         };
         SpawnExplosion(new Vector3(p.X, 0.3f, p.Y), r, c);
-        if (kind is BlastKind.Mortar or BlastKind.GreaseFire or BlastKind.IceBall or BlastKind.Press) _sfx.Play(SfxId.Explosion);
+        if (kind is BlastKind.Mortar or BlastKind.GreaseFire or BlastKind.IceBall or BlastKind.Press or BlastKind.HayBale) _sfx.Play(SfxId.Explosion);
+        else if (kind is BlastKind.Clippings or BlastKind.Bouquet) _sfx.Play(SfxId.Pop);
     }
 
     private void SpawnExplosion(Vector3 center, float r) => SpawnExplosion(center, r, new Color(1f, 1f, 1f, 0.7f));

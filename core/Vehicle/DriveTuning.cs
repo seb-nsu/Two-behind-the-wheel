@@ -72,4 +72,58 @@ public sealed record DriveTuning
         RamWidth = 3.2f,
         RamWidthDrifting = 5f,
     };
+
+    /// <summary>
+    /// Rasenmäher-Traktor (GDD 9: langsam, sehr wendig): niedriges Höchsttempo, dreht schon im Schritttempo voll,
+    /// klebt, driftet weit und lässt sich leicht abfangen. Gleiche Werte stehen in <c>traktor_tuning.tres</c>.
+    /// </summary>
+    public static DriveTuning LawnTractor { get; } = new()
+    {
+        MaxSpeed = 13.5f,
+        MaxReverseSpeed = 7f,
+        Acceleration = 10f,
+        BrakeDeceleration = 32f,
+        ReverseAcceleration = 10f,
+        CoastDeceleration = 6f,
+        TurnRate = 2.9f,
+        FullTurnSpeed = 4f,
+        Grip = 22f,
+        DriftGrip = 2.6f,
+        MaxDriftAngle = 0.8f,
+        DriftTurnMultiplier = 1.4f,
+        DriftDrag = 0.12f,
+        DriftMinSpeed = 5.5f,
+        DriftChargeTime = 1.3f,
+        TurboDuration = 2f,
+        TurboSpeedMultiplier = 1.7f,
+        RamWidth = 2.4f,
+        RamWidthDrifting = 4.4f,
+    };
+
+    /// <summary>
+    /// Hochzeitslimousine (GDD 9: lang, schwer zu lenken): hohe Spitze, lenkt erst bei Tempo voll und träge,
+    /// rutscht weich (wenig Haftung) und driftet lang. Gleiche Werte stehen in <c>limousine_tuning.tres</c>.
+    /// </summary>
+    public static DriveTuning WeddingLimo { get; } = new()
+    {
+        MaxSpeed = 19f,
+        MaxReverseSpeed = 6f,
+        Acceleration = 8.5f,
+        BrakeDeceleration = 26f,
+        ReverseAcceleration = 7f,
+        CoastDeceleration = 4f,
+        TurnRate = 1.65f,
+        FullTurnSpeed = 9f,
+        Grip = 15f,
+        DriftGrip = 1.7f,
+        MaxDriftAngle = 0.8f,
+        DriftTurnMultiplier = 1.4f,
+        DriftDrag = 0.1f,
+        DriftMinSpeed = 8f,
+        DriftChargeTime = 1.6f,
+        TurboDuration = 2f,
+        TurboSpeedMultiplier = 1.75f,
+        RamWidth = 2.1f,
+        RamWidthDrifting = 4.6f,
+    };
 }

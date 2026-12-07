@@ -13,6 +13,10 @@ public enum VehicleSpecialWeapon : byte
     IceBall,
     /// <summary>Müllwagen: Pressladung, ein Müllblock rollt nach vorn durch die Reihe (CombatWorld.Garbage.cs).</summary>
     Press,
+    /// <summary>Traktor: Heuballen-Walze, rollt in Zielrichtung und walzt platt (CombatWorld.Tractor.cs).</summary>
+    HayBale,
+    /// <summary>Limousine: Brautstrauß nach hinten, Gegner balgen sich darum (CombatWorld.Limo.cs).</summary>
+    Bouquet,
 }
 
 /// <summary>

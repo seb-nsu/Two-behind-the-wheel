@@ -38,12 +38,16 @@ public enum NetEvent : byte
     IceBallLaunch = 6,
     /// <summary>Pressladung abgefeuert: Start und Richtung, für den rollenden Block beim Gast (seit Version 18).</summary>
     PressLaunch = 7,
+    /// <summary>Heuballen-Walze abgefeuert: Start und Richtung wie <see cref="PressLaunch"/> (seit Version 20, Traktor).</summary>
+    HayBaleLaunch = 8,
+    /// <summary>Brautstrauß geworfen: Zielstelle (seit Version 20, Limousine). Die Schnittgut-Wolke des Traktors kommt als Blast.</summary>
+    BouquetLaunch = 9,
 }
 
 public static class Protocol
 {
     /// <summary>Bei jeder inkompatiblen Änderung erhöhen; Host lehnt fremde Versionen ab.</summary>
-    public const ushort Version = 19;
+    public const ushort Version = 20;
     /// <summary>GDD 15.2: Snapshots mit 30 Hz (jeder zweite 60-Hz-Tick).</summary>
     public const int SnapshotEveryTicks = 2;
     /// <summary>So viele der letzten Eingaben schickt der Gast in jedem Paket mit.</summary>

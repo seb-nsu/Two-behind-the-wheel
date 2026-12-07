@@ -61,7 +61,13 @@ public sealed partial class CombatWorld
     {
         bool pressed = flavorButton && !_flavorWasDown;
         _flavorWasDown = flavorButton;
-        if (pressed)
+        if (pressed && IsTractor)
+        {
+            // Traktor: die Taste leert den Grasfangkorb auf den Zielpunkt statt die Sorte zu wechseln.
+            EmptyBasket(v.Pos, aim);
+            if (AutoFlavor) ManualFlavorTimer = ManualFlavorHold;
+        }
+        else if (pressed)
         {
             // Von Hand geht immer, auch solo (GDD 12: „automatisch, zusätzlich von Hand per Mausrad“).
             Flavor = IceFlavors.Next(Flavor);
@@ -73,7 +79,8 @@ public sealed partial class CombatWorld
             if (ManualFlavorTimer > 0f) ManualFlavorTimer = MathF.Max(0f, ManualFlavorTimer - dt);
             else
             {
-                var want = IsGarbageTruck ? AutoBinFor(v.Pos, aim) : AutoFlavorFor(v.Pos, aim);
+                if (IsTractor) AutoEmptyBasket(v.Pos, aim);
+                var want = IsTractor ? IceFlavor.None : IsGarbageTruck ? AutoBinFor(v.Pos, aim) : IsLimo ? AutoGiftFor(v.Pos, aim) : AutoFlavorFor(v.Pos, aim);
                 if (want != IceFlavor.None && want != Flavor)
                 {
                     Flavor = want;
@@ -180,7 +187,8 @@ public sealed partial class CombatWorld
         c.State = CustomerState.Happy;
         c.StateTimer = CustomerField.ShowSeconds;
         Report.OrdersServed++;
-        AddSpecialCharge(SpecialChargePerOrder);
+        AddSpecialCharge(SpecialChargePerOrder + (IsLimo ? BouquetChargePerGuest : 0f));
+        if (IsLimo) GuestsServed++;
         Resources.AddFuel(CustomerFuel);
         _xpRemainder += CustomerXp * Stats[StatId.XpGain];
         int whole = (int)_xpRemainder;

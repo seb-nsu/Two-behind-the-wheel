@@ -135,7 +135,14 @@ public sealed class HudPresenter
         bool mounted = Combat.VehicleSpecial != VehicleSpecialWeapon.None;
         bool ready = mounted && Combat.SpecialReady;
         // Eiswagen: Eiskugel, Müllwagen: Pressladung (07.12.2026). Gleiche Anzeige, eigene Texte.
-        string id = Combat.VehicleSpecial == VehicleSpecialWeapon.Press ? "PRESS" : "ICEBALL";
+        // Traktor: Heuballen-Walze, Limousine: Brautstrauß.
+        string id = Combat.VehicleSpecial switch
+        {
+            VehicleSpecialWeapon.Press => "PRESS",
+            VehicleSpecialWeapon.HayBale => "HAYBALE",
+            VehicleSpecialWeapon.Bouquet => "BOUQUET",
+            _ => "ICEBALL",
+        };
         string text = !mounted ? "" : ready ? Loc.T(id + "_READY") : Loc.F("HUD_" + id, $"{Combat.SpecialCharge * 100f:0} %");
         Hud.SetSpecialCharge(mounted, Combat.SpecialCharge, text);
         if (ready && !_iceBallWasReady) Hud.Flash(Loc.T(id + "_READY_FLASH"), 2.0);
@@ -172,7 +179,10 @@ public sealed class HudPresenter
     {
         var c = Combat;
         bool bins = c.IsGarbageTruck;
-        string text = bins ? Loc.F("HUD_BIN", Loc.T(BinKey(c.Flavor))) : Loc.F("HUD_FLAVOR", Loc.T(FlavorKey(c.Flavor)));
+        string text = c.IsTractor
+            ? (c.MowerClogged ? Loc.T("HUD_BASKET_CLOGGED") : Loc.F("HUD_BASKET", $"{c.Basket * 100f:0} %"))
+            : c.IsLimo ? Loc.F("HUD_GIFT", Loc.T(GiftKey(c.Flavor)))
+            : bins ? Loc.F("HUD_BIN", Loc.T(BinKey(c.Flavor))) : Loc.F("HUD_FLAVOR", Loc.T(FlavorKey(c.Flavor)));
         var pos = new System.Numerics.Vector2(Vehicle.GlobalPosition.X, Vehicle.GlobalPosition.Z);
         float best = float.MaxValue;
         IceFlavor wants = IceFlavor.None;
@@ -183,7 +193,9 @@ public sealed class HudPresenter
             if (d < best) { best = d; wants = k.Wants; }
         }
         if (wants != IceFlavor.None)
-            text += "\n" + (bins ? Loc.F("HUD_RESIDENT", Loc.T(BinKey(wants)), best.ToString("0")) : Loc.F("HUD_ORDER", Loc.T(FlavorKey(wants)), best.ToString("0")));
+            text += "\n" + (c.IsTractor ? Loc.F("HUD_GARDENER", best.ToString("0"))
+                : c.IsLimo ? Loc.F("HUD_GUEST", Loc.T(GiftKey(wants)), best.ToString("0"))
+                : bins ? Loc.F("HUD_RESIDENT", Loc.T(BinKey(wants)), best.ToString("0")) : Loc.F("HUD_ORDER", Loc.T(FlavorKey(wants)), best.ToString("0")));
         return text;
     }
 
@@ -193,6 +205,15 @@ public sealed class HudPresenter
         IceFlavor.Strawberry => "BIN_YELLOW",
         IceFlavor.Pistachio => "BIN_GREEN",
         IceFlavor.Blueberry => "BIN_BLUE",
+        _ => "FLAVOR_NONE",
+    };
+
+    /// <summary>Gaben der Limousine: Rosen, Reis, Konfetti.</summary>
+    public static string GiftKey(IceFlavor f) => f switch
+    {
+        IceFlavor.Strawberry => "GIFT_ROSES",
+        IceFlavor.Pistachio => "GIFT_RICE",
+        IceFlavor.Blueberry => "GIFT_CONFETTI",
         _ => "FLAVOR_NONE",
     };
 

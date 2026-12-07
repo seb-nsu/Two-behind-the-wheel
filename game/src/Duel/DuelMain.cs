@@ -205,14 +205,18 @@ public partial class DuelMain : Node3D
         ShowScreen(sb.ToString());
     }
 
+    /// <summary>Das Duell kennt bisher nur Eiswagen und Müllwagen (Werte in DuelSimulation); Traktor und Limousine folgen später.</summary>
+    private static VehicleKind NextDuelCar(VehicleKind k) =>
+        k == VehicleKind.IceCreamTruck ? VehicleKind.GarbageTruck : VehicleKind.IceCreamTruck;
+
     private void ChangeRow(int dir)
     {
         switch (_row)
         {
             case Row.Format: s_format = s_format == DuelFormat.OneVsOne ? DuelFormat.TwoVsTwo : DuelFormat.OneVsOne; break;
             case Row.Opponent: s_vsComputer = !s_vsComputer; break;
-            case Row.CarA: s_carA = Vehicles.Next(s_carA); break;
-            case Row.CarB: s_carB = Vehicles.Next(s_carB); break;
+            case Row.CarA: s_carA = NextDuelCar(s_carA); break;
+            case Row.CarB: s_carB = NextDuelCar(s_carB); break;
             case Row.Start: if (dir == 0) { StartDuel(); return; } break;
         }
         _sfx.Play(SfxId.CardLock);

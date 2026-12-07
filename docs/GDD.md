@@ -167,9 +167,9 @@ Jedes Fahrzeug bekommt eine eigene, zum Thema passende Nebenaufgabe für den Sch
 | Fahrzeug | Nebenaufgabe des Schützen (Vorschlag) |
 | :--- | :--- |
 | Eiswagen | Eissorten und Bestellungen (siehe 4.1) |
-| Rasenmäher-Traktor | Grasfangkorb: Gemähtes füllt den Korb, der Schütze leert ihn gezielt als Schnittgut-Wolke (blendet und verlangsamt). Zu voll: Mähwerk verstopft. |
+| Rasenmäher-Traktor | **Gebaut (07.12.2026):** Grasfangkorb. Gemähtes und Gerammtes füllt den Korb, der Schütze leert ihn mit der Sortentaste gezielt als Schnittgut-Wolke (blendet kurz, bremst lange). Zu voll: Mähwerk verstopft. Statt Eiskunden wollen Kleingärtner Mulch aus der Wolke. |
 | Pizza-Roller | Pizzen seitlich wie Frisbees an Haustüren liefern; Lieferungen laufen nebenher wie Bestellungen, mit Zeitbonus für heiße Pizza. |
-| Hochzeitslimousine | Hochzeitsgäste am Straßenrand wollen Brautstrauß oder Reis; Reis wirft nach hinten aus dem Schiebedach und lässt Gegner ausrutschen. |
+| Hochzeitslimousine | **Gebaut (07.12.2026):** Gaben Rosen, Reis, Konfetti statt Eissorten. Hochzeitsgäste am Straßenrand wollen eine Gabe; geworfen wird nur nach hinten aus dem Schiebedach, Reis lässt Gegner ausrutschen. |
 | Müllwagen | **Gebaut als Greybox (07.12.2026):** Mülltrennung am Förderband. Reste von Gegnern, die nah am Wagen sterben oder gerammt werden, laufen über ein Band und fallen im Takt (1,4 s) in die Tonne, deren Klappe der Schütze offen hat (gelb, grün = Glas, blau = Papier, wie die Mützen; Taste wie der Sortenwechsel, solo automatisch). Richtig sortiert lädt die Pressladung, jeder zehnte Fehlwurf ruft das Ordnungsamt. Statt Eiskunden wollen Anwohner ihre Tonne in einer Farbe geleert haben; wegen des Schussfelds vorn muss der Fahrer die Nase hindrehen. Grau aus dem Vorschlag wurde Grün, damit die drei Mützenfarben passen. |
 | Feuerwehr-Oldtimer | Wasserdruck pumpen (Rhythmus-Taste) und brennende Gartenlauben löschen, die sonst Feuer-Zwerge ausspucken. |
 | Fahrschulwagen | Der Schütze ist der Fahrlehrer: Er hält Schilder hoch (Stopp, Links, Rechts), die der Fahrer befolgen muss, und hat die zweite Bremse. Befolgte Ansagen geben Prüfungspunkte (XP und Trinkgeld). |
@@ -182,9 +182,9 @@ Jedes Fahrzeug hat eine eingebaute Sonderwaffe mit Ladung. Sie lädt **nicht üb
 | :--- | :--- | :--- | :--- |
 | Eiswagen | **Eiskugel:** riesige Kugel im Bogen auf die Zielstelle (bis 32 m), Explosion mit Flächenschaden (90 Schaden, 7 m Radius, Rückstoß). Überlebende frieren 2 s ein und zersplittern, wenn der Fahrer sie rammt. | Lieferstopp 50 %, bedienter Kunde 8 %, Abschuss 0,4 % (Elite 3 %, Boss 25 %); eigene Kills laden nicht. Bot-Test: etwa ein Schuss alle 45 s, knapp 20 % der Kills | gebaut (06.12.2026) |
 | Müllwagen | **Pressladung:** der Wagen presst die gesammelten Gegnerreste zu einem Block und schießt ihn nach vorn (passend zum Schussfeld). Der Block rollt 34 m durch die Reihe (3,6 m breit, 80 Schaden je Gegner, drückt zur Seite) und zerfällt am Ende (4,5 m, 40 Schaden). | richtig sortiertes Teil 2 %, geleerte Tonne 8 %, Lieferstopp 50 %; Kills laden nicht. Bot-Test: etwa alle 50 s | gebaut (07.12.2026), Werte geschätzt |
-| Rasenmäher-Traktor | **Heuballen-Walze:** aus dem Grasfangkorb gepresster Heuballen, der vor dem Traktor her rollt, Gegner plattwalzt und am Ende zerplatzt (Schnittgut-Wolke blendet). | geleerter Grasfangkorb | entschieden, Werte offen |
+| Rasenmäher-Traktor | **Heuballen-Walze:** aus dem Grasfangkorb gepresster Heuballen, rollt in Zielrichtung 38 m (3,4 m breit, 75 Schaden), walzt platt, schiebt Überlebende vor sich her und zerplatzt am Ende zu einer großen Schnittgut-Wolke. | geleerter Korb (voll 30 %), Kleingärtner 8 %, Lieferstopp 50 %. Bot-Test: etwa alle 65 s | gebaut (07.12.2026), Werte geschätzt |
 | Pizza-Roller | **Familienpizza-Frisbee** (Vorschlag): eine riesige Pizza seitlich, die zwischen Gegnern hin- und herprallt. | pünktliche Lieferungen | Vorschlag |
-| Hochzeitslimousine | **Brautstrauß** (Vorschlag): fliegt nach hinten aus dem Schiebedach; Gegner in der Nähe balgen sich darum, bleiben stehen und lassen sich überfahren. | bediente Hochzeitsgäste | Vorschlag |
+| Hochzeitslimousine | **Brautstrauß:** fliegt nach hinten aus dem Schiebedach (bis 24 m); alle Gegner in 9 m stürzen sich darauf, balgen sich 3,5 s, stehen still und lassen sich überfahren. | Hochzeitsgast 18 %, Dosenketten-Kill 0,6 %, Lieferstopp 50 %. Bot-Test: etwa alle 70 s | gebaut (07.12.2026), Werte geschätzt |
 | Feuerwehr-Oldtimer | **Löschschaum-Flut** (Vorschlag): breiter Schaumkegel, schiebt Gegner weg und lässt sie ausrutschen. | gelöschte Gartenlauben | Vorschlag |
 | Fahrschulwagen | **Pylonen-Parcours** (Vorschlag): eine Reihe Leitkegel, die Gegner aufhält; gerammte Kegel fliegen als Geschosse weiter. | befolgte Fahrlehrer-Ansagen | Vorschlag |
 
@@ -344,10 +344,10 @@ Ein Fahrzeug zum Start, weitere werden mit Trinkgeld freigeschaltet. Zum **Early
 | Fahrzeug | Fahrgefühl | Sonderfähigkeit | Schussfeld des Schützen |
 | :--- | :--- | :--- | :--- |
 | Eiswagen (Start) | ausgewogen, etwas träge | Bimmel-Melodie lockt Gegner an und bündelt sie | rundum; aus der Ausgabe-Klappe (rechte Seite) mit Schadensbonus |
-| Rasenmäher-Traktor | langsam, sehr wendig | Mäht Kleingegner beim Überfahren | rundum, kurze Reichweite |
+| Rasenmäher-Traktor (gebaut 07.12.2026) | langsam, sehr wendig: 13,5 m/s, Lenkrate 2,9, 90 HP, 20 % weniger Kontaktschaden, 15 % weniger Sprit | Mäht Kleingegner beim Überfahren (Mähwerk vorn) | rundum, kurze Reichweite (75 %, dafür +30 % Schaden) |
 | Pizza-Roller mit Beiwagen | schnell, kippt leicht | Schütze sitzt seitlich | nur zur Seite |
-| Hochzeitslimousine | lang, schwer zu lenken | Dosenkette am Heck schadet allem, was folgt | nur nach hinten (Schiebedach) |
-| Müllwagen (Greybox, 07.12.2026) | panzerhaft, sehr langsam: 12,5 statt 16 m/s, breite Ramm-Front, 150 HP, 30 % weniger Kontaktschaden, 10 % mehr Sprit | Sammelt Gegnerreste, die die Sonderwaffe (Pressladung, 4.3) aufladen | nur nach vorn (Beifahrersitz, ±60°) |
+| Hochzeitslimousine (gebaut 07.12.2026) | lang, schwer zu lenken: 19 m/s, Lenkrate 1,65 (voll erst ab 9 m/s), wenig Haftung, 120 HP | Dosenkette am Heck schadet allem, was dicht folgt | nur nach hinten (Schiebedach, ±75°) |
+| Müllwagen (gebaut 07.12.2026, Blockbench-Modell) | panzerhaft, sehr langsam: 12,5 statt 16 m/s, breite Ramm-Front, 150 HP, 30 % weniger Kontaktschaden, 10 % mehr Sprit | Sammelt Gegnerreste, die die Sonderwaffe (Pressladung, 4.3) aufladen | nur nach vorn (Beifahrersitz, ±60°) |
 | Feuerwehr-Oldtimer | mittel, starke Bremse | Wasserkanone schiebt Gegner weg statt sie zu treffen | offen |
 | Fahrschulwagen (freischaltbar, Zeitpunkt offen) | brav, präzise | Doppelpedal: Beide können bremsen; der Rollentausch („Der Lehrer greift ein“) hat eine kürzere Abklingzeit. Spielt auf den Titel „Zwei am Steuer“ an. **(Vorschlag für die Werte)** | offen |
 

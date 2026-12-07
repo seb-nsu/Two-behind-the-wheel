@@ -5,9 +5,13 @@ using ZweiAmSteuer.Core.Vehicle;
 
 namespace ZweiAmSteuer.Core.Combat;
 
-/// <summary>Ein Müllblock der Pressladung auf seiner Bahn.</summary>
+/// <summary>Was da rollt: Müllblock (Müllwagen) oder Heuballen (Traktor).</summary>
+public enum RollKind : byte { Press, HayBale }
+
+/// <summary>Ein rollender Block auf seiner Bahn: Müllblock der Pressladung oder Heuballen-Walze.</summary>
 public struct PressBlock
 {
+    public RollKind Kind;
     public Vector2 Pos;
     public Vector2 Dir;
     public float Life;
@@ -15,7 +19,7 @@ public struct PressBlock
     public List<ushort> Hit;
 }
 
-public readonly record struct PressLaunch(Vector2 From, Vector2 Dir);
+public readonly record struct PressLaunch(Vector2 From, Vector2 Dir, RollKind Kind = RollKind.Press);
 
 /// <summary>
 /// Müllwagen (07.12.2026, GDD 4.2, 4.3, 9). Zwei Aufgaben des Schützen neben dem Zielen, gebaut wie Eissorten und
@@ -70,13 +74,21 @@ public sealed partial class CombatWorld
             _vehicleKind = value;
             Arc = Vehicles.Arc(value);
             VehicleSpecial = Vehicles.Special(value);
+            ShotRangeFactor = Vehicles.ShotRange(value);
         }
     }
 
     public bool IsGarbageTruck => _vehicleKind == VehicleKind.GarbageTruck;
 
-    /// <summary>Eissorten treffen passende Mützen doppelt; beim Müllwagen gibt es keine Sorten-Munition.</summary>
-    public bool CapsMatter => !IsGarbageTruck;
+    public bool IsIceCreamTruck => _vehicleKind == VehicleKind.IceCreamTruck;
+    public bool IsTractor => _vehicleKind == VehicleKind.LawnTractor;
+    public bool IsLimo => _vehicleKind == VehicleKind.WeddingLimo;
+
+    /// <summary>Eissorten treffen passende Mützen doppelt; nur der Eiswagen hat Sorten-Munition.</summary>
+    public bool CapsMatter => IsIceCreamTruck;
+
+    /// <summary>Flugzeit des Hauptschusses relativ zum Eiswagen (Traktor kürzer).</summary>
+    public float ShotRangeFactor { get; private set; } = 1f;
 
     /// <summary>Teile auf dem Band, vorderstes zuerst.</summary>
     public int BandCount { get; private set; }
@@ -169,7 +181,7 @@ public sealed partial class CombatWorld
     {
         if (!PressReady) return false;
         var from = v.Pos + v.Forward * 2.6f;
-        _press.Add(new PressBlock { Pos = from, Dir = v.Forward, Life = PressRange / PressSpeed, Hit = new List<ushort>(32) });
+        _press.Add(new PressBlock { Kind = RollKind.Press, Pos = from, Dir = v.Forward, Life = PressRange / PressSpeed, Hit = new List<ushort>(32) });
         PressLaunches.Add(new PressLaunch(from, v.Forward));
         SpecialCharge = 0f;
         PressShots++;
@@ -181,25 +193,45 @@ public sealed partial class CombatWorld
         for (int k = _press.Count - 1; k >= 0; k--)
         {
             var b = _press[k];
-            b.Pos += b.Dir * PressSpeed * dt;
+            bool hay = b.Kind == RollKind.HayBale;
+            float speed = hay ? HayBaleSpeed : PressSpeed;
+            float halfWidth = hay ? HayBaleHalfWidth : PressHalfWidth;
+            float damage = hay ? HayBaleDamage : PressDamage;
+            var source = hay ? DamageSource.HayBale : DamageSource.Press;
+            b.Pos += b.Dir * speed * dt;
             b.Life -= dt;
             Vector2 side = new(-b.Dir.Y, b.Dir.X);
-            Enemies.QueryRadius(b.Pos, PressHalfWidth + 1.5f, _query);
+            Enemies.QueryRadius(b.Pos, halfWidth + 1.5f, _query);
             foreach (int i in _query)
             {
                 ref var e = ref Enemies[i];
                 if (e.Hidden || b.Hit.Contains(e.Id)) continue;
                 Vector2 d = e.Pos - b.Pos;
-                if (MathF.Abs(Vector2.Dot(d, side)) > PressHalfWidth + e.Radius || MathF.Abs(Vector2.Dot(d, b.Dir)) > 1.2f + e.Radius) continue;
+                if (MathF.Abs(Vector2.Dot(d, side)) > halfWidth + e.Radius || MathF.Abs(Vector2.Dot(d, b.Dir)) > 1.2f + e.Radius) continue;
                 b.Hit.Add(e.Id);
                 Enemies.KnockOffArmor(i);
-                Enemies.DamageFrom(i, PressDamage, DamageSource.Press, b.Pos - b.Dir * 2f);
+                Enemies.DamageFrom(i, damage, source, b.Pos - b.Dir * 2f);
+                if (e.Immune(EnemyImmunity.Knockback)) continue;
+                if (hay)
+                {
+                    // Die Walze drückt platt und schiebt mit: Überlebende kullern vor dem Ballen her.
+                    e.Knock += b.Dir * HayBaleKnockback;
+                    if (!e.Immune(EnemyImmunity.Stun)) e.StunTimer = MathF.Max(e.StunTimer, 0.6f);
+                    continue;
+                }
                 // Zur Seite und nach vorn wegpressen: die Gasse bleibt frei.
                 float s = Vector2.Dot(d, side) >= 0f ? 1f : -1f;
-                if (!e.Immune(EnemyImmunity.Knockback)) e.Knock += (side * s * 0.8f + b.Dir * 0.6f) * PressKnockback;
+                e.Knock += (side * s * 0.8f + b.Dir * 0.6f) * PressKnockback;
             }
             if (b.Life > 0f) { _press[k] = b; continue; }
             _press.RemoveAt(k);
+            if (hay)
+            {
+                Explode(b.Pos, HayBaleBurstRadius, HayBaleBurstDamage, 6f, DamageSource.HayBale);
+                Clippings(b.Pos, HayBaleBurstRadius + 1.5f);
+                Blasts.Add(new BlastEvent(b.Pos, HayBaleBurstRadius, BlastKind.HayBale));
+                continue;
+            }
             Explode(b.Pos, PressBurstRadius, PressBurstDamage, 8f, DamageSource.Press);
             Blasts.Add(new BlastEvent(b.Pos, PressBurstRadius, BlastKind.Press));
         }
