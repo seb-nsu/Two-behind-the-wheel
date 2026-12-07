@@ -29,22 +29,18 @@ public partial class Main
     {
         _supplyRng = new DeterministicRandom(NetSession.Seed ^ 0xD20Bu);
         _arena = GetChildren().OfType<ArenaBuilder>().FirstOrDefault();
+        _depotRefill = new DepotRefill(_arena?.DepotDefs ?? BeachLayout.Depots);
     }
-
-    private static bool CampingDropFree(CVec2 p) => CampingLayout.OnLane(p) && !CampingLayout.IsReserved(p);
 
     /// <summary>Host bzw. lokal, nur in der laufenden Runde (nicht im Hof, nicht in Testskripten).</summary>
     private void TickSupply(float dt, CVec2 vehiclePos)
     {
         if (_arena == null || _script != null) return;
         bool camping = NetSession.Biome == BiomeId.Camping;
-        if (_supply.Tick(dt, vehiclePos, _combat.ArenaHalfExtent, _supplyRng, camping ? CampingDropFree : BeachLayout.FreeForDrop, camping) is { } drop)
+        if (_supply.Tick(dt, vehiclePos, _combat.ArenaHalfExtent, _supplyRng, camping ? CampingLayout.FreeForDrop : BeachLayout.FreeForDrop, camping) is { } drop)
             ApplySupplyDrop(drop);
-        if (!camping)
-        {
-            int i = _depotRefill.Tick(dt, _arena.DepotPresent);
-            if (i >= 0) ApplyDepotRefill(i);
-        }
+        int i = _depotRefill.Tick(dt, _arena.DepotPresent);
+        if (i >= 0) ApplyDepotRefill(i);
     }
 
     /// <summary>Testskripte: sofort einen Abwurf neben dem Wagen.</summary>

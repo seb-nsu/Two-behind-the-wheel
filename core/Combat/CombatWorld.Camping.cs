@@ -25,7 +25,7 @@ public sealed partial class CombatWorld
     public static readonly (EnemyArchetype Type, float From, int Every, int Group, int Max, float Gap)[] CampingSpawnPlan =
     {
         (EnemyArchetype.Bucket, 45f, 7, 1, 20, 1f),
-        (EnemyArchetype.Kamikaze, 75f, 23, 3, 6, 10f),
+        (EnemyArchetype.Kamikaze, 75f, 29, 3, 6, 10f),
         (EnemyArchetype.Mole, 105f, 19, 1, 5, 7f),
         (EnemyArchetype.Gull, 180f, 61, 2, 4, 20f),
         (EnemyArchetype.Spitter, 240f, 47, 1, 2, 14f),
