@@ -54,7 +54,9 @@ public struct Enemy
     public float Armor;
     public readonly bool Has(EnemyTraits t) => (EnemyArchetypes.All[(int)Type].Traits & t) != 0;
     /// <summary>Fliegt gerade hoch (Möwe außerhalb des Sturzflugs): kein Rammen, keine Waffelräder, kein Kontakt.</summary>
-    public readonly bool Aloft => Has(EnemyTraits.Flying) && State != EnemyState.WindUp;
+    public readonly bool Aloft => Has(EnemyTraits.Flying) && State is not (EnemyState.WindUp or EnemyState.Dazed);
+    /// <summary>Möwe am Boden (Fisch-Köder im Hafen): frisst, kann überfahren werden.</summary>
+    public readonly bool Grounded => Has(EnemyTraits.Flying) && State == EnemyState.Dazed;
     /// <summary>Maulwurf unter der Erde (gräbt oder wühlt sich hoch): nicht zu treffen, nicht zu berühren.</summary>
     public readonly bool Hidden => Has(EnemyTraits.Burrowing) && State is EnemyState.Idle or EnemyState.WindUp;
     /// <summary>Klammer-Krake hängt gerade am Wagen: die Lage bestimmt das Fahrzeug, nicht die eigene Bewegung.</summary>
@@ -317,6 +319,12 @@ public sealed class EnemyField
     /// <summary>Möwe: kreist um das Ziel und stößt in Abständen geradeaus herab.</summary>
     private static Vector2 Swoop(ref Enemy e, Vector2 to, float dist, float speed)
     {
+        if (e.State == EnemyState.Dazed)
+        {
+            // Am Köder gelandet: sitzt und frisst, danach steigt sie wieder auf.
+            if (e.AttackTimer <= 0f) { e.State = EnemyState.Idle; e.AttackTimer = 2f; }
+            return Vector2.Zero;
+        }
         if (e.State == EnemyState.WindUp)
         {
             if (e.AttackTimer <= 0f)

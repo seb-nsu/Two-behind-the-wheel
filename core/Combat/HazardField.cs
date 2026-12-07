@@ -20,6 +20,8 @@ public enum HazardKind : byte
     Acid,
     /// <summary>Fontäne aus Rasensprenger oder Hydrant (Kleingarten): holt Möwen vom Himmel, Gegner am Boden werden nass und langsam.</summary>
     Spray,
+    /// <summary>Fisch-Köder aus einem Fischfass (Hafen, GDD 10.2): lockt Möwen an, die dort landen und überfahren werden können.</summary>
+    FishBait,
 }
 
 public struct Hazard
@@ -47,6 +49,12 @@ public sealed class HazardField
     public const float AcidCorrodeSeconds = 2.5f;
     /// <summary>Schaden je Sekunde für Fliegendes im Sprühwasser (Möwe hat 14 HP: nach gut einer halben Sekunde unten).</summary>
     public const float SprayFlyingDps = 26f;
+    /// <summary>So weit riechen Möwen den Fisch-Köder.</summary>
+    public const float BaitLureRadius = 22f;
+    /// <summary>So lange frisst eine Möwe nach dem Landen noch, wenn der Köder weg ist.</summary>
+    public const float BaitFeedSeconds = 1.5f;
+    /// <summary>Möwen, die ein Köder auf den Boden geholt hat.</summary>
+    public int GullsLured { get; private set; }
     /// <summary>Fliegende Gegner, die das Sprühwasser vom Himmel geholt hat (Anzeige, Tests).</summary>
     public int SprayDowned { get; private set; }
 
@@ -111,6 +119,27 @@ public sealed class HazardField
                         if (alive && en.Hp <= 0f) SprayDowned++;
                     }
                     else if (!en.Immune(EnemyImmunity.Slow)) en.SlowTimer = Math.Max(en.SlowTimer, SunscreenSlowSeconds);
+                }
+                continue;
+            }
+            if (h.Kind == HazardKind.FishBait)
+            {
+                // Möwen im weiten Umkreis fliegen zum Köder, wer ihn erreicht, landet und frisst (benommen, rammbar).
+                enemies.QueryRadius(h.Pos, BaitLureRadius, _query);
+                foreach (int e in _query)
+                {
+                    ref var en = ref enemies[e];
+                    if (!en.Has(EnemyTraits.Flying)) continue;
+                    var to = h.Pos - en.Pos;
+                    float d = to.Length();
+                    if (d <= h.Radius)
+                    {
+                        if (en.State != EnemyState.Dazed) GullsLured++;
+                        en.State = EnemyState.Dazed;
+                        en.AttackTimer = Math.Max(en.AttackTimer, BaitFeedSeconds);
+                    }
+                    // Doppelt so schnell wie der eigene Flug, damit der Köder gegen den Zug zum Wagen gewinnt.
+                    else if (en.State != EnemyState.Dazed) en.Pos += to / d * MathF.Min(d, 2f * en.Speed * dt);
                 }
                 continue;
             }

@@ -39,6 +39,7 @@ public sealed partial class CombatWorld
     {
         BiomeId.Camping => CampingSpawnPlan,
         BiomeId.Garden => GardenSpawnPlan,
+        BiomeId.Harbour => HarbourSpawnPlan,
         _ => SpawnPlan,
     };
 

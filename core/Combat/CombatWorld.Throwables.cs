@@ -20,6 +20,10 @@ public enum ThrowableKind : byte
     Enemy,
     /// <summary>Düngersack (Kleingarten): platzt zur ätzenden Wolke, die Panzer schmilzt.</summary>
     Fertilizer,
+    /// <summary>Container vom Ladekran (Hafen): schwerer Aufschlag, gegen Bosse besonders stark.</summary>
+    Container,
+    /// <summary>Fischfass (Hafen): platzt zum Köder, der Möwen auf den Boden lockt.</summary>
+    FishBait,
 }
 
 /// <summary>Aufprall geworfener Gegenstände. Die Szene meldet nur Art, Ort und Wurfrichtung.</summary>
@@ -67,6 +71,15 @@ public sealed partial class CombatWorld
                 r = AcidRadius * blastScale;
                 Explode(pos, 2.5f * blastScale, 12f, 6f, DamageSource.Prop);
                 AcidCloud(pos, r);
+                break;
+            case ThrowableKind.Container:
+                r = ContainerRadius * blastScale;
+                ContainerImpact(pos, r);
+                break;
+            case ThrowableKind.FishBait:
+                r = 2.5f * blastScale;
+                Explode(pos, r, 8f, 4f, DamageSource.Prop);
+                FishBait(pos);
                 break;
             default:
                 r = 2.8f * blastScale;

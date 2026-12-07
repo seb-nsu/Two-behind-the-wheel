@@ -6,12 +6,13 @@ public enum BiomeId : byte
     Beach = 1,
     Camping = 2,
     Garden = 3,
+    Harbour = 4,
 }
 
 public static class Biomes
 {
     /// <summary>Biome, die heute spielbar sind (Greybox zählt), in Menü-Reihenfolge.</summary>
-    public static readonly BiomeId[] Playable = { BiomeId.Beach, BiomeId.Camping, BiomeId.Garden };
+    public static readonly BiomeId[] Playable = { BiomeId.Beach, BiomeId.Camping, BiomeId.Garden, BiomeId.Harbour };
 
     public static BiomeId Next(BiomeId b)
     {
@@ -26,6 +27,7 @@ public static class Biomes
     {
         "camping" or "campingplatz" or "2" => BiomeId.Camping,
         "garten" or "kleingarten" or "kleingartenkolonie" or "garden" or "3" => BiomeId.Garden,
+        "hafen" or "seebruecke" or "seebrücke" or "harbour" or "harbor" or "4" => BiomeId.Harbour,
         _ => BiomeId.Beach,
     };
 
@@ -34,6 +36,7 @@ public static class Biomes
     {
         BiomeId.Camping => CampingLayout.InLake(p),
         BiomeId.Garden => GardenLayout.InPond(p),
+        BiomeId.Harbour => HarbourLayout.InDeepWater(p),
         _ => BeachLayout.IsInWater(p),
     };
 
@@ -42,6 +45,7 @@ public static class Biomes
     {
         BiomeId.Camping => "BIOME_CAMPING",
         BiomeId.Garden => "BIOME_GARDEN",
+        BiomeId.Harbour => "BIOME_HARBOUR",
         _ => "BIOME_BEACH",
     };
 
@@ -50,6 +54,7 @@ public static class Biomes
     {
         BiomeId.Camping => CampingLayout.FreeForDrop(p),
         BiomeId.Garden => GardenLayout.FreeForDrop(p),
+        BiomeId.Harbour => HarbourLayout.FreeForDrop(p),
         _ => BeachLayout.FreeForDrop(p),
     };
 
@@ -58,6 +63,7 @@ public static class Biomes
     {
         BiomeId.Camping => CampingLayout.Depots,
         BiomeId.Garden => GardenLayout.Depots,
+        BiomeId.Harbour => HarbourLayout.Depots,
         _ => BeachLayout.Depots,
     };
 }

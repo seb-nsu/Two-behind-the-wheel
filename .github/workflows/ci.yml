@@ -232,7 +232,7 @@ jobs:
         run: |
           exe=build/windows/ZweiAmSteuer.console.exe
           [ -f "$exe" ] || exe=build/windows/ZweiAmSteuer.exe
-          SPIELTEST_LOGS=spieltest-logs bash tools/spieltests.sh --exe "$exe" smoke hof hof-ramme ende ende-wrack ende-kunde menue musik camping garten muell gamepad renn
+          SPIELTEST_LOGS=spieltest-logs bash tools/spieltests.sh --exe "$exe" smoke hof hof-ramme ende ende-wrack ende-kunde menue musik camping garten hafen muell gamepad renn
       - uses: actions/upload-artifact@v4
         with:
           name: ZweiAmSteuer-windows-wochenlauf-${{ github.sha }}

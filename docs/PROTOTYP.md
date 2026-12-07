@@ -233,6 +233,18 @@ Die Arena ist jetzt in Zonen gebaut statt zufällig gestreut (`game/src/World/Ar
 - **Musik:** Rahmen `b3_garten_*` (140 BPM, B-Dur), bis Stücke da sind Platzhalter im Tempo. Boss bleibt vorerst die Krabbe.
 - Test: `--garten-test --biom=garten` (Arena und Kampf kennen das Biom, Hecken, Statuen, Hydranten, volle Lager, Splitter erledigen drei Zwerge, Ätzwolke, Fontäne, Fahrt über den Hauptweg); Bilder mit `--bilder=<ordner> --biom=garten`.
 
+### Biom 4 Seebrücke und Hafen (07.12.2026)
+
+- **Wählbar** im Hauptmenü, sobald 15 Lieferstopps geschafft sind, oder immer mit `--biom=hafen`. Laut Plan ein Inhalts-Update im Early Access (6.7); gebaut ist es schon, freigeschaltet wird es über die Lieferstopps.
+- **Layout** (`core/World/HarbourLayout.cs`, `game/src/World/ArenaBuilder.Harbour.cs`): Ab der Kaikante (x = 50) im Osten tiefes Hafenbecken mit fünf Holzstegen, in der Mitte die breite Seebrücke mit Leuchtturm-Plattform; je zwei Stege sind am Kopf verbunden (Stegrunde). Kaistraße längs der Kante. Nordwest **Containerterminal**: Stapel ein bis drei hoch (schwer, Greifhaken-Anker) in Reihen mit Gassen, zwei Ladekräne. Südwest **Fischereihafen**: inneres Becken mit Stegkreuz, Fischmarkt mit acht Ständen. Südost Hafenmeisterei am Start und **Werft** mit Booten auf Hängern. Westrand Lagerhallen. Kutter im Becken, Bojenreihe am Rand, Rettungsringe an der Kaikante.
+- **Sturz ins Wasser** (`WaterRescue`, GDD 10.2): Wer neben den Steg fährt und nicht in der Luft ist, sinkt nach 0,35 s, verliert 15 % der Höchst-HP und wird mit dem Rettungsring an die letzte sichere Stelle an Land gesetzt (mindestens 4 m vom Wasser). Mit dem Dachsprung kommt man über kurze Lücken.
+- **Interaktiv (GDD 10.2):** Hafenpoller (schwer) an Kai und Stegen als Greifhaken-Anker. Fischfässer platzen zum Köder (3,5 m, 10 s): Möwen aus 22 m fliegen hin, landen, fressen und können überfahren werden. Unter jedem der vier Ladekräne hängt ein Container (Lagerplatz), den der Schütze mit dem Greifhaken wirft: 5 m, 90 Schaden, Bosse und Elite zusätzlich 300 am Panzer vorbei.
+- **Wurfteile:** 16 feste Lagerplätze (`HarbourLayout.Depots`): 4 Container an den Kränen, Fischfässer am Markt, an den Stegansätzen und am Fischereihafen, Ölfässer im Terminal, Eiskisten an Markt und Hafenmeisterei. Abwürfe: Fischfässer 45 %, Ölfässer 35 %, Kühlboxen 20 %, nie am Wasser oder in Stapeln.
+- **Gegnermix** (`CombatWorld.HarbourSpawnPlan`): Möwen-Schwärme früh und oft (dafür die Köder), Krabben und Klammer-Kraken aus dem Becken, Quallen-Pfützen, Eimer-Zwerge, wenige Böller-Zwerge und Spucker; keine Maulwürfe (Beton) und keine Rettungsschwimmer. Bot-Simulation (16 Runden, ohne Stürze ins Wasser): Duo 7,3 min (Strand 6,5, Kleingarten 6,4).
+- **Modelle:** 14 Blockbench-Modelle aus `tools/blockbench/hafen_modelle.py` (Container in vier Farben, Kran-Container, Hafenmeisterei, Fischstand, Lagerhalle, Boot auf Hänger, Leuchtturm, Kutter, Poller, Portalkran, Fischfass).
+- **Musik:** Rahmen `b4_hafen_*` (150 BPM, D), Platzhalter im Tempo. Boss bleibt vorerst die Krabbe.
+- Test: `--hafen-test --biom=hafen` (Arena, Kampf und Musik kennen das Biom, Stapel, Kräne, Container, Fischfässer, volle Lager, Fischfass lockt Möwen auf den Boden, Sturz ins Becken mit Rettung an Land); Bilder mit `--bilder=<ordner> --biom=hafen`.
+
 ### Müllwagen als zweiter Wagen (Greybox, 07.12.2026)
 
 - **Wählbar** im Hauptmenü („Wagen: Eiswagen / Müllwagen“; der Run baut dann den anderen Wagen, das Menü bleibt offen) oder mit `--wagen=muell`. Online gilt der Wagen des Hosts (Welcome trägt ihn, Protokoll Version 18). Werkstatt, Karten, Trophäen und Schäden gelten für beide Wagen.

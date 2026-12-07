@@ -324,6 +324,10 @@ public partial class Main : Node3D
                 _combat.Spray(p, kind == PropKind.Hydrant);
                 if (kind == PropKind.Hydrant) _hud.Flash(Loc.T("HYDRANT_SPRAY"), 1.2);
                 break;
+            case PropKind.FishBarrel:
+                _combat.FishBait(p);
+                _hud.Flash(Loc.T("FISH_BAIT"), 1.2);
+                break;
             case PropKind.Propane:
                 // Kettenreaktion (GDD 10.2): Flaschen und Fässer in der Nähe gehen kurz danach hoch.
                 GetTree().CreateTimer(PropaneChainDelay).Timeout += () => IgniteAround(pos, PropaneChainRadius);
@@ -374,6 +378,7 @@ public partial class Main : Node3D
             bool firm = lake || ZweiAmSteuer.Core.World.CampingLayout.OnLane(p) || ZweiAmSteuer.Core.World.CampingLayout.OnJetty(p);
             return _combat.SurfaceSpeedFactor(p, lake) * (firm ? 1f : ZweiAmSteuer.Core.World.CampingLayout.GrassSpeedFactor);
         }
+        if (NetSession.Biome == ZweiAmSteuer.Core.World.BiomeId.Harbour) return _combat.SurfaceSpeedFactor(p, false);
         if (NetSession.Biome == ZweiAmSteuer.Core.World.BiomeId.Garden)
         {
             bool pond = ZweiAmSteuer.Core.World.GardenLayout.InPond(p);
@@ -676,6 +681,7 @@ public partial class Main : Node3D
         ApplyCombatToDriving(reserve);
 
         _vehicle.Simulate(driver, aim, dt, _timeScale);
+        if (!_director.Hof.Active) TickWaterRescue(dt);
 
         // Im Hof steht die Runde: kein Kampf, keine Chefin, nur die drei Hof-Aufgaben.
         bool inHof = _director.Hof.Active;

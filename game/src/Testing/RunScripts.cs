@@ -14,6 +14,7 @@ namespace ZweiAmSteuer.Testing;
 /// <item><c>--menue-test</c>: Hauptmenü und Neustart über <c>Game</c></item>
 /// <item><c>--camping-test --biom=camping</c>: Campingplatz-Greybox, Gas-Kette, Stinkwolke (C-38)</item>
 /// <item><c>--garten-test --biom=garten</c>: Kleingartenkolonie, Hecken, Zwergen-Splitter, Dünger-Wolke, Fontäne (07.12.2026)</item>
+/// <item><c>--hafen-test --biom=hafen</c>: Hafen, Containerstapel, Kräne, Fischköder für Möwen, Sturz ins Becken mit Rettungsring (07.12.2026)</item>
 /// <item><c>--muell-test --wagen=muell</c>: Müllwagen, Förderband, Pressladung (07.12.2026)</item>
 /// <item><c>--musik-test</c>: Musik-Spieler, Übergänge im Takt, Lautstärke (Aufgabe 3.14)</item>
 /// <item><c>--gegner-galerie=ordner</c>: alle Gegnertypen in einer Reihe, Bild speichern (braucht ein Fenster)</item>
@@ -37,6 +38,7 @@ public static class RunScripts
         if (args.Contains("--camping-test")) return new CampingScript(main);
         if (args.Contains("--muell-test")) return new MuellScript(main);
         if (args.Contains("--garten-test")) return new GardenScript(main);
+        if (args.Contains("--hafen-test")) return new HarbourScript(main);
         if (args.FirstOrDefault(a => a.StartsWith("--gegner-galerie")) is { } g)
             return new GalleryScript(main, g.Contains('=') ? g[(g.IndexOf('=') + 1)..] : "user://galerie");
         if (args.FirstOrDefault(a => a.StartsWith("--wagen-bilder")) is { } wb)

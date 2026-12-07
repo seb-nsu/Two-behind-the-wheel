@@ -31,6 +31,10 @@ public enum PropKind
     Sprinkler,
     /// <summary>Hydrant (Kleingarten, mittel): im Drift oder Turbo umgefahren gibt es eine große Fontäne.</summary>
     Hydrant,
+    /// <summary>Fischfass (Hafen): platzt zum Köder, der Möwen auf den Boden lockt; auch werfbar.</summary>
+    FishBarrel,
+    /// <summary>Container vom Ladekran (Hafen): nur zum Werfen, schwerer Aufschlag gegen Bosse.</summary>
+    Container,
 }
 
 /// <summary>
@@ -99,7 +103,7 @@ public partial class BreakableProp : StaticBody3D
     }
 
     /// <summary>Kann vom Greifhaken gepackt und geworfen werden (Fässer, Gasflaschen, Sonnencreme, Kühlbox, Wasserball).</summary>
-    public bool Throwable => Tier == CollisionTier.Light && (Explosive || Kind is PropKind.Sunscreen or PropKind.Cooler or PropKind.BeachBall or PropKind.Propane or PropKind.Fertilizer);
+    public bool Throwable => Tier == CollisionTier.Light && (Explosive || Kind is PropKind.Sunscreen or PropKind.Cooler or PropKind.BeachBall or PropKind.Propane or PropKind.Fertilizer or PropKind.FishBarrel or PropKind.Container);
 
     /// <summary>Was beim Aufprall eines Wurfs passiert.</summary>
     public ZweiAmSteuer.Core.Combat.ThrowableKind ThrowKind => Kind switch
@@ -109,6 +113,8 @@ public partial class BreakableProp : StaticBody3D
         PropKind.Cooler => ZweiAmSteuer.Core.Combat.ThrowableKind.Cooler,
         PropKind.BeachBall => ZweiAmSteuer.Core.Combat.ThrowableKind.BeachBall,
         PropKind.Fertilizer => ZweiAmSteuer.Core.Combat.ThrowableKind.Fertilizer,
+        PropKind.FishBarrel => ZweiAmSteuer.Core.Combat.ThrowableKind.FishBait,
+        PropKind.Container => ZweiAmSteuer.Core.Combat.ThrowableKind.Container,
         _ => ZweiAmSteuer.Core.Combat.ThrowableKind.Barrel,
     };
 

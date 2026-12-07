@@ -23,6 +23,7 @@ Spielbarer Prototyp (Phase 1) mit Online-Koop über Steam und LAN, Hof-Onboardin
 - **ACE-Step-Musik** eingerichtet, drei Probe-Tracks erzeugt, Musikrichtung passt. **Musik im Spiel:** Stücke wechseln im Takt mit Etappe, Lieferzone, Boss und Rundenende, Fanfaren und Effekte laufen im Takt, Musik- und Effekt-Lautstärke im Hauptmenü.
 - **Sieben neue Gegnertypen** (Eimer-Zwerg, Möwe, Böller-Zwerg, Strandkrabbe, Maulwurf, Sonnencreme-Spucker, Rettungsschwimmer) mit Blockbench-Modellen für alle Gegner; Übersicht in GDD 10.1, Bildtest `--gegner-galerie=<ordner>`.
 - **Biom 2 Campingplatz als Greybox:** im Hauptmenü wählbar, Kies-Gassen zwischen Parzellen, Gasflaschen mit Kettenreaktion, Dixi-Klos mit Stinkwolke, eigener Gegnermix.
+- **Biom 4 Seebrücke und Hafen** (07.12.2026): Holzstege über tiefem Becken (danebenfahren kostet 15 % HP, Rettungsring setzt an Land), Containerterminal, Fischereihafen, Leuchtturm; Fischfässer locken Möwen auf den Boden, Container vom Ladekran gegen Bosse; 14 Blockbench-Modelle.
 - **Biom 3 Kleingartenkolonie** (07.12.2026): Ringweg und Gartenwege, Parzellen hinter Hecken (im Drift oder Turbo durchbrechen = eigene Abkürzung), weiche Beete, Teich, Vereinsheim; Gartenzwerg-Statuen mit Splittern, Düngersäcke mit Ätzwolke, Rasensprenger und Hydranten gegen Möwen; 15 Blockbench-Modelle.
 - **KI-Offenlegung für Steam** entworfen (`docs/KI-OFFENLEGUNG.md`, Linie „offen“).
 - **Testskripte ausgelagert:** alle Headless-Spieltests liegen in `game/src/Testing/` und laufen mit `tools/spieltests.sh`, auch gegen den exportierten Build.

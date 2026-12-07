@@ -5,7 +5,7 @@ using ZweiAmSteuer.Core.Input;
 namespace ZweiAmSteuer.Testing;
 
 /// <summary>
-/// Bilder der Arena (<c>--bilder=ordner</c>, mit <c>--biom=camping</c> bzw. <c>--biom=garten</c> auch Campingplatz und Kleingarten): stellt den Wagen an
+/// Bilder der Arena (<c>--bilder=ordner</c>, mit <c>--biom=camping</c>, <c>--biom=garten</c> bzw. <c>--biom=hafen</c> auch Campingplatz, Kleingarten und Hafen): stellt den Wagen an
 /// feste Orte (Start, Promenade, Strand, Wasserkante, Schwimmmeister) und speichert je ein Bild aus der Spielkamera.
 /// Zum Prüfen von Umgebungs-Änderungen; braucht ein Fenster (Cloud: <c>xvfb-run</c>, <c>--rendering-driver opengl3</c>).
 /// </summary>
@@ -17,7 +17,21 @@ internal sealed class BilderScript : RunScript
     {
         ZweiAmSteuer.Core.World.BiomeId.Camping => CampingSpots,
         ZweiAmSteuer.Core.World.BiomeId.Garden => GardenSpots,
+        ZweiAmSteuer.Core.World.BiomeId.Harbour => HarbourSpots,
         _ => BeachSpots,
+    };
+
+    private static readonly (string Name, Vector3 Pos, float Heading)[] HarbourSpots =
+    {
+        ("start", new Vector3(0, 0.3f, 0), 0f),
+        ("kaistrasse", new Vector3(36f, 0.3f, -40f), 0f),
+        ("steg", new Vector3(60f, 0.6f, -60f), -1.57f),
+        ("seebruecke", new Vector3(110f, 0.6f, 5f), -1.57f),
+        ("terminal", new Vector3(-60f, 0.3f, -30f), 0f),
+        ("kran", new Vector3(-85f, 0.3f, -50f), 0f),
+        ("fischmarkt", new Vector3(-35f, 0.3f, 60f), 3.14f),
+        ("fischereihafen", new Vector3(-105f, 0.6f, 60f), 3.14f),
+        ("werft", new Vector3(-6f, 0.3f, 100f), 0f),
     };
 
     private static readonly (string Name, Vector3 Pos, float Heading)[] GardenSpots =
@@ -71,6 +85,7 @@ internal sealed class BilderScript : RunScript
     {
         ZweiAmSteuer.Core.World.BiomeId.Camping => CampingViews,
         ZweiAmSteuer.Core.World.BiomeId.Garden => GardenViews,
+        ZweiAmSteuer.Core.World.BiomeId.Harbour => HarbourViews,
         _ => BeachViews,
     };
 
@@ -82,6 +97,15 @@ internal sealed class BilderScript : RunScript
         ("blick_laubenpieper", new Vector3(-60f, 45f, 140f), new Vector3(-80f, 0, 80f)),
         ("blick_teich_festwiese", new Vector3(20f, 50f, 140f), new Vector3(70f, 0, 70f)),
         ("blick_start", new Vector3(0f, 40f, 75f), new Vector3(0f, 0, 25f)),
+    };
+
+    private static readonly (string Name, Vector3 From, Vector3 At)[] HarbourViews =
+    {
+        ("uebersicht", new Vector3(0, 250f, 40f), Vector3.Zero),
+        ("blick_stege", new Vector3(30f, 50f, -20f), new Vector3(110f, 0, -40f)),
+        ("blick_terminal", new Vector3(-40f, 50f, 10f), new Vector3(-90f, 0, -70f)),
+        ("blick_fischereihafen", new Vector3(-50f, 50f, 50f), new Vector3(-105f, 0, 105f)),
+        ("blick_leuchtturm", new Vector3(110f, 25f, 30f), new Vector3(154f, 5f, 5f)),
     };
 
     private static readonly (string Name, Vector3 From, Vector3 At)[] BeachViews =

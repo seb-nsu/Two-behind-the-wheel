@@ -57,6 +57,12 @@ public partial class ArenaBuilder : Node3D
             BuildEdges();
             BuildGardenProps(rng);
         }
+        else if (Biome == BiomeId.Harbour)
+        {
+            BuildHarbourGround();
+            BuildEdges();
+            BuildHarbourProps(rng);
+        }
         else
         {
             BuildGround();

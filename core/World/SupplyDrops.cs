@@ -69,6 +69,7 @@ public sealed class SupplyDrops
     {
         float r = rng.NextFloat();
         if (biome == BiomeId.Camping) return r < 0.6f ? DepotKind.Propane : DepotKind.Coolers;
+        if (biome == BiomeId.Harbour) return r < 0.45f ? DepotKind.FishBarrels : r < 0.8f ? DepotKind.Barrels : DepotKind.Coolers;
         if (biome == BiomeId.Garden) return r < 0.5f ? DepotKind.Fertilizer : r < 0.8f ? DepotKind.Barrels : DepotKind.Coolers;
         if (r < 0.45f) return DepotKind.Barrels;
         if (r < 0.65f) return DepotKind.Coolers;
