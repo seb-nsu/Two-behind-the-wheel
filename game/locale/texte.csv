@@ -517,3 +517,73 @@ GIFT_CONFETTI,Konfetti,Confetti
 HUD_BOUQUET,Brautstrauß: {0},Bridal bouquet: {0}
 BOUQUET_READY,BRAUTSTRAUSS BEREIT (Schütze: Y/Q),BOUQUET READY (gunner: Y/Q)
 BOUQUET_READY_FLASH,"Brautstrauß bereit! Nach hinten werfen, dann wenden und abräumen!","Bouquet ready! Toss it back, then turn and clear them out!"
+MENU_ZOMBIEMASTER,Zombiemeister (einer fährt …),Zombie master (one drives …)
+MENU_DUEL,Duell 1:1 / 2:2 …,Duel 1v1 / 2v2 …
+ZM_ORDER_SQUAD,Zwergentrupp,Gnome squad
+ZM_ORDER_BUCKETS,Eimer-Zwerge,Bucket gnomes
+ZM_ORDER_GULLS,Möwenschwarm,Gull flock
+ZM_ORDER_KAMIKAZE,Böller-Trupp,Banger squad
+ZM_ORDER_CRABS,Strandkrabben,Beach crabs
+ZM_ORDER_ELITE,Elite-Zwerge,Elite gnomes
+ZM_ORDER_INSPECTOR,Ordnungsamt,Inspector
+ZM_ORDER_OIL,Ölfleck,Oil slick
+ZM_ORDER_HOSE,Gartenschlauch-Sperre,Garden hose barrier
+ZM_ORDER_BOSS,Riesen-Strandkorb-Krabbe,Giant beach-chair crab
+ZM_LOCKED,ab {0}:{1},from {0}:{1}
+ZM_BOSS_LIMIT,Boss schon unterwegs,Boss already sent
+ZM_TOO_EXPENSIVE,zu teuer,too expensive
+ZM_COOLDOWN,kurz warten,wait a moment
+ZM_SENT,Der Meister schickt: {0},The master sends: {0}
+ZM_BOSS_SENT,DER MEISTER SCHICKT DEN BOSS!,THE MASTER UNLEASHES THE BOSS!
+ZM_CAP,Mütze {0},cap {0}
+ZM_PANEL,ZOMBIEMEISTER · Runde {0} · Spieler {1} schickt,ZOMBIE MASTER · round {0} · player {1} sends
+ZM_PANEL_BOT,ZOMBIEMEISTER (Computer),ZOMBIE MASTER (computer)
+ZM_BUDGET,"Budget {0} (+{1}/s) · Klick/RT kaufen · E/Steuerkreuz weiter · Tab/B zurück · Q/Y Mütze","Budget {0} (+{1}/s) · click/RT buy · E/D-pad next · Tab/B back · Q/Y cap"
+ZM_DRIVER_WINS,FAHRER GEWINNT: Spieler {0} hält {1} durch!,DRIVER WINS: player {0} survives {1}!
+ZM_MASTER_WINS,MEISTER GEWINNT: Spieler {0} legt den Wagen nach {1} lahm!,MASTER WINS: player {0} wrecks the truck after {1}!
+ZM_SPENT,Der Meister gab {0} aus ({1} Käufe).,The master spent {0} ({1} purchases).
+ZM_SWAP_NEXT,Start/Esc: Seiten tauschen – jetzt fährt der Meister.,Start/Esc: swap sides – now the master drives.
+ZM_MATCH,"Spieler {0} hielt {1} durch, Spieler {2} hielt {3} durch.","Player {0} lasted {1}, player {2} lasted {3}."
+ZM_MATCH_DRAW,Gleichstand!,It's a draw!
+ZM_MATCH_WINNER,SIEG IM ZOMBIEMEISTER: Spieler {0}!,ZOMBIE MASTER WINNER: player {0}!
+ZM_START,"Zombiemeister: Gerät 1 fährt solo, Gerät 2 ist der Meister.","Zombie master: device 1 drives solo, device 2 is the master."
+DUEL_SELECT_TITLE,DUELL AUF DEM STRANDPARKPLATZ,DUEL ON THE BEACH CAR PARK
+DUEL_ROW_FORMAT,Format: {0},Format: {0}
+DUEL_FORMAT_1V1,1:1 (jeder fährt und schießt selbst),1v1 (everyone drives and shoots)
+DUEL_FORMAT_2V2,2:2 (je Wagen Fahrer und Schütze),2v2 (driver and gunner per truck)
+DUEL_ROW_OPPONENT,Gegner: {0},Opponent: {0}
+DUEL_OPP_COMPUTER,Computer,computer
+DUEL_OPP_HUMAN,Mensch,human
+DUEL_ROW_CAR_A,Wagen Team Rosa: {0},Team Pink truck: {0}
+DUEL_ROW_CAR_B,Wagen Team Blau: {0},Team Blue truck: {0}
+DUEL_ROW_START,LOS!,GO!
+DUEL_DEVICES,"Geräte: {0}, gebraucht: {1}","Devices: {0}, needed: {1}"
+DUEL_BOTS_FILL,Fehlende Plätze übernimmt der Computer.,The computer takes the missing seats.
+DUEL_RULES_1V1,"1:1: Gerät 1 ist Team Rosa, Gerät 2 Team Blau. Solo-Steuerung: Auto-Gas am Gamepad, RT feuert.","1v1: device 1 is Team Pink, device 2 Team Blue. Solo controls: auto throttle on gamepad, RT fires."
+DUEL_RULES_2V2,"2:2: Geräte 1 und 2 fahren und schießen für Team Rosa, Geräte 3 und 4 für Team Blau.","2v2: devices 1 and 2 drive and shoot for Team Pink, devices 3 and 4 for Team Blue."
+DUEL_RULES,"Wrack gewinnt sofort, sonst nach 4 Minuten die Punkte. Punkte: Zwerge, Kunden mit der richtigen Sorte, Lieferzone, Treffer am Gegner, geklauter Sprit. Lieferzone: stehen beide drin, zählt keiner.","A wreck wins at once, otherwise points after 4 minutes. Points: gnomes, customers with the right flavor, delivery zone, hits on the rival, stolen fuel. Delivery zone: if both are inside, nobody scores."
+DUEL_SELECT_KEYS,Hoch/Runter wählen · Links/Rechts ändern · Enter starten · Esc zurück,Up/Down select · Left/Right change · Enter start · Esc back
+DUEL_HELP_1V1,"Fahren WASD/Stick · Zielen Maus/rechter Stick · Feuern Klick/RT · Haken RMT/RB · Öl Q/Y · Bimmel H/X · Sorte E","Drive WASD/stick · aim mouse/right stick · fire click/RT · hook RMB/RB · oil Q/Y · chime H/X · flavor E"
+DUEL_HELP_2V2,"Fahrer: WASD/Stick, Gas RT · Schütze: Zielen, Feuern, Haken, Öl Q/Y, Bimmel H/X, Sorte E/Steuerkreuz","Driver: WASD/stick, throttle RT · gunner: aim, fire, hook, oil Q/Y, chime H/X, flavor E/D-pad"
+DUEL_TEAM_A,Team Rosa,Team Pink
+DUEL_TEAM_B,Team Blau,Team Blue
+DUEL_RESULT_DRAW,UNENTSCHIEDEN!,DRAW!
+DUEL_RESULT_WRECK,{0} GEWINNT – der andere Wagen ist Schrott!,{0} WINS – the other truck is scrap!
+DUEL_RESULT_POINTS,{0} GEWINNT NACH PUNKTEN!,{0} WINS ON POINTS!
+DUEL_RESULT_LINE,"{0} Punkte · Zwerge {1} · Kunden {2} · Lieferungen {3} · Schaden am Gegner {4} · Sprit geklaut {5} · Öl {6} · Bimmel {7}","{0} points · gnomes {1} · customers {2} · deliveries {3} · damage to rival {4} · fuel stolen {5} · oil {6} · chime {7}"
+DUEL_RESULT_KEYS,Enter: nochmal · Esc: Auswahl · M/Y: Hauptmenü,Enter: again · Esc: selection · M/Y: main menu
+DUEL_PAUSE,"PAUSE\nStart/Esc weiter · Rücktaste neu · Esc Auswahl · M/Y Hauptmenü","PAUSE\nStart/Esc resume · Backspace restart · Esc selection · M/Y main menu"
+DUEL_ZONE,Lieferzone,Delivery zone
+DUEL_ZONE_BLOCKED,BLOCKIERT!,BLOCKED!
+DUEL_ZONE_OPEN,"Lieferzone offen! Wer allein drin steht, liefert.","Delivery zone open! Stand in it alone to deliver."
+DUEL_GO,LOS!,GO!
+DUEL_SERVED,{0} bedient einen Kunden!,{0} serves a customer!
+DUEL_SLIP,{0} rutscht auf Öl!,{0} slips on oil!
+DUEL_LURED,{0} Zwerge laufen jetzt zu {1}!,{0} gnomes now chase {1}!
+DUEL_STOLEN,{0} klaut Sprit!,{0} steals fuel!
+DUEL_DELIVERED,{0} liefert aus! +40,{0} delivers! +40
+DUEL_WRECKED,{0} ist ein Wrack!,{0} is wrecked!
+DUEL_FINAL_MINUTE,LETZTE MINUTE!,FINAL MINUTE!
+DUEL_TIME_UP,ZEIT!,TIME!
+DUEL_HUD_CAR,HP {0} · Sprit {1} % · Sorte {2},HP {0} · fuel {1}% · flavor {2}
+DUEL_HUD_TOOLS,Öl {0} · Bimmel {1} · Haken {2},Oil {0} · chime {1} · hook {2}

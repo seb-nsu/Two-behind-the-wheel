@@ -337,6 +337,18 @@ Hauptmenü → „Rennen“. Wagenwahl mit Links/Rechts, Enter/A startet, Esc/B 
 
 Testläufe: `godot --headless --path game -- --renn-test` fährt ein ganzes Rennen mit Autopilot (optional `--wagen=0..5`), `-- --renn-bilder=ordner` speichert Bilder von Wagenwahl und Rennen (braucht ein Fenster). Logik und Werte: `core/Race/`, Tests `RaceTests`.
 
+### Zombiemeister (07.12.2026, GDD 12.1)
+
+Hauptmenü → „Zombiemeister“. Gerät 1 fährt mit der Solo-Doppelsteuerung (Sorte automatisch), Gerät 2 ist der Meister; der Run startet ohne Hof direkt in der Arena. Der Meister hat ein Budget (Start 40, +1,5/s, wächst um 0,004/s je Sekunde Rundenzeit, höchstens 260) und kauft: Zwergentrupp 18, Eimer-Zwerge 26 (ab 1:00), Möwenschwarm 30 (ab 1:30), Ölfleck 16, Gartenschlauch-Sperre 24 (ab 2:00), Böller-Trupp 34, Strandkrabben 38 (ab 2:30), Elite-Zwerge 40 (ab 3:00), Ordnungsamt 60 (ab 4:00), Boss 220 (ab 6:00, der zweite ab 12:00). Er setzt alles 12–34 m vom Wagen entfernt. Bedienung des Meisters: Maus zeigt bzw. linker Stick schiebt den Zeiger, Linksklick/RT kauft, E/Mausrad/Steuerkreuz blättert vor, Tab/B zurück, Q/Y wechselt die Mützenfarbe der Trupps. Der normale Gegnerstrom läuft mit 35 %, der Boss kommt nur, wenn der Meister ihn kauft. Ölfleck: Wagen rutscht (Haftung 30 %, brennt wie Öl). Gartenschlauch: sechs Wasserflächen quer zur Fahrt, Wagen nur halb so schnell. Nach der Runde tauscht Start die Seiten; nach Runde 2 gewinnt, wer als Fahrer länger durchhielt (beide durch: Schicht-Punkte). Mit nur einem Gerät spielt ein Computer-Meister. Nur lokal.
+
+Test: `godot --headless --path game -- --zombiemeister-test` (Kauf, Zeiger, Ölfleck, Wrack, Seitentausch; mit Fenster `--capture=ordner`). Logik: `core/Run/ZombieMaster.cs`, `core/Combat/CombatWorld.Master.cs`, Tests `ZombieMasterTests`.
+
+### Duell 1:1 und 2:2 (07.12.2026, GDD 12.1)
+
+Hauptmenü → „Duell“. Auswahl mit Hoch/Runter und Links/Rechts: Format 1:1 oder 2:2, Gegner Mensch oder Computer, Wagen je Team (Eiswagen, Müllwagen). Arena ist ein Strandparkplatz (124 × 124 m) mit Strandkörben als Hindernissen. 1:1: Gerät 1 = Team Rosa, Gerät 2 = Team Blau, jeder mit Solo-Steuerung (Gamepad: Auto-Gas, LT bremst, RT feuert, LB Drift). 2:2: Geräte 1/2 fahren und schießen für Team Rosa, 3/4 für Team Blau; fehlende Plätze übernimmt der Computer (mit zwei Geräten also Koop-Paar gegen Computer-Team). Wrack gewinnt sofort, sonst nach 4 Minuten die Punkte: Zwerg 1, Kunde mit richtiger Sorte 10, Lieferzone 40 (6 s allein drin; stehen beide drin, ist sie blockiert), Rammstoß 3, je 2 HP Schaden am Gegner 1, geklauter Sprit 5. Sabotage: Ölspur (Q/Y, alle 10 s, Gegner rutscht), Lockvogel-Bimmel (H/X, alle 18 s, Zwerge im Umkreis von 24 m laufen 8 s zum Gegner), Greifhaken (Rechtsklick/RB, auf den Gegner gezielt klaut er 20 % Sprit, sonst holt er einen Kanister). Leerer Tank = halbes Tempo. Nur lokal; online braucht den Snapshot für zwei Wagen.
+
+Tests: `--duell-test` (Bot gegen Bot, ganzes Duell), `--duell-test --zwei-gegen-zwei`, Bilder `--duell-bilder=ordner` (Fenster). Bot-Simulation: `dotnet run -c Release -- --modus=duell --runs=24` in `tools/Simulation` (Bericht `out/bericht-duell.md`). Logik: `core/Duel/`, Tests `DuelTests`.
+
 ## Starten
 
 Godot 4.7.2 .NET öffnen → `game/project.godot` → einmal **Build** → **F5**. Die Arena wird beim Start aus Code

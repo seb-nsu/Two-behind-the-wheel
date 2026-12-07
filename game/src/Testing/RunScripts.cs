@@ -18,6 +18,7 @@ namespace ZweiAmSteuer.Testing;
 /// <item><c>--muell-test --wagen=muell</c>: Müllwagen, Förderband, Pressladung (07.12.2026)</item>
 /// <item><c>--traktor-test --wagen=traktor</c>: Traktor, Mähwerk, Grasfangkorb, Heuballen-Walze (07.12.2026)</item>
 /// <item><c>--limo-test --wagen=limo</c>: Limousine, Schussfeld hinten, Dosenkette, Brautstrauß (07.12.2026)</item>
+/// <item><c>--zombiemeister-test</c>: Zombiemeister kauft Trupp und Ölfleck, Wrack, Seitentausch (GDD 12.1)</item>
 /// <item><c>--musik-test</c>: Musik-Spieler, Übergänge im Takt, Lautstärke (Aufgabe 3.14)</item>
 /// <item><c>--gegner-galerie=ordner</c>: alle Gegnertypen in einer Reihe, Bild speichern (braucht ein Fenster)</item>
 /// <item><c>--bilder=ordner</c>: Wagen an feste Orte der Arena stellen, je ein Bild speichern (braucht ein Fenster)</item>
@@ -41,6 +42,7 @@ public static class RunScripts
         if (args.Contains("--muell-test")) return new MuellScript(main);
         if (args.Contains("--traktor-test")) return new TraktorScript(main);
         if (args.Contains("--limo-test")) return new LimoScript(main);
+        if (args.Contains("--zombiemeister-test")) return new ZombieMasterScript(main);
         if (args.Contains("--garten-test")) return new GardenScript(main);
         if (args.Contains("--hafen-test")) return new HarbourScript(main);
         if (args.FirstOrDefault(a => a.StartsWith("--gegner-galerie")) is { } g)

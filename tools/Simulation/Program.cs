@@ -30,6 +30,16 @@ public static class Program
             File.WriteAllText(Path.Combine(dir, "bericht-rennen.md"), text);
             return 0;
         }
+        if (args.Contains("--modus=duell"))
+        {
+            // Bot-Duelle (GDD 12.1, siehe DuelBatch).
+            var text = DuelBatch.Run(runs);
+            Console.WriteLine(text);
+            var dir = args.FirstOrDefault(a => a.StartsWith("--out="))?[6..] ?? Path.Combine(FindRepoRoot(), "tools/Simulation/out");
+            Directory.CreateDirectory(dir);
+            File.WriteAllText(Path.Combine(dir, "bericht-duell.md"), text);
+            return 0;
+        }
         string root = FindRepoRoot();
         var cards = CardFiles.Load(Path.Combine(root, "game/data/cards"));
         var scenarios = Scenario.All;
