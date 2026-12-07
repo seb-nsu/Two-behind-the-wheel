@@ -17,6 +17,9 @@ param(
     [Parameter(ValueFromRemainingArguments = $true)][string[]]$Tests
 )
 $ErrorActionPreference = 'Stop'
+# Godot schreibt UTF-8. Windows PowerShell 5.1 liest Dateien ohne BOM sonst als ANSI und zeigt „Ã¼“ statt „ü“
+# (Befund 07.12.2026); die Konsole gibt dazu UTF-8 aus.
+try { [Console]::OutputEncoding = [System.Text.Encoding]::UTF8 } catch { }
 $root = Split-Path -Parent $PSScriptRoot
 if (-not $Tests -or $Tests.Count -eq 0) {
     $Tests = @('smoke', 'hof', 'hof-ramme', 'ende', 'ende-wrack', 'ende-kunde', 'menue', 'musik', 'camping', 'gamepad', 'renn', 'netz', 'netz-abbruch')
@@ -49,7 +52,7 @@ function Warte([System.Diagnostics.Process]$p, [int]$sekunden) {
 
 function Log-Text([string]$log) {
     $text = ''
-    foreach ($f in @($log, "$log.err")) { if (Test-Path $f) { $text += (Get-Content $f -Raw) } }
+    foreach ($f in @($log, "$log.err")) { if (Test-Path $f) { $text += (Get-Content $f -Raw -Encoding UTF8) } }
     return $text
 }
 
