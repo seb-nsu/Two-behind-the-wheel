@@ -5,12 +5,14 @@ public enum BiomeId : byte
 {
     Beach = 1,
     Camping = 2,
+    Garden = 3,
+    Harbour = 4,
 }
 
 public static class Biomes
 {
     /// <summary>Biome, die heute spielbar sind (Greybox zählt), in Menü-Reihenfolge.</summary>
-    public static readonly BiomeId[] Playable = { BiomeId.Beach, BiomeId.Camping };
+    public static readonly BiomeId[] Playable = { BiomeId.Beach, BiomeId.Camping, BiomeId.Garden, BiomeId.Harbour };
 
     public static BiomeId Next(BiomeId b)
     {
@@ -24,6 +26,8 @@ public static class Biomes
     public static BiomeId Parse(string? s) => s?.Trim().ToLowerInvariant() switch
     {
         "camping" or "campingplatz" or "2" => BiomeId.Camping,
+        "garten" or "kleingarten" or "kleingartenkolonie" or "garden" or "3" => BiomeId.Garden,
+        "hafen" or "seebruecke" or "seebrücke" or "harbour" or "harbor" or "4" => BiomeId.Harbour,
         _ => BiomeId.Beach,
     };
 
@@ -31,9 +35,35 @@ public static class Biomes
     public static bool IsWater(BiomeId b, System.Numerics.Vector2 p) => b switch
     {
         BiomeId.Camping => CampingLayout.InLake(p),
+        BiomeId.Garden => GardenLayout.InPond(p),
+        BiomeId.Harbour => HarbourLayout.InDeepWater(p),
         _ => BeachLayout.IsInWater(p),
     };
 
     /// <summary>Schlüssel des Biom-Namens in <c>texte.csv</c>.</summary>
-    public static string NameKey(BiomeId b) => b == BiomeId.Camping ? "BIOME_CAMPING" : "BIOME_BEACH";
+    public static string NameKey(BiomeId b) => b switch
+    {
+        BiomeId.Camping => "BIOME_CAMPING",
+        BiomeId.Garden => "BIOME_GARDEN",
+        BiomeId.Harbour => "BIOME_HARBOUR",
+        _ => "BIOME_BEACH",
+    };
+
+    /// <summary>Freie Stelle für einen Nachschub-Abwurf im Biom.</summary>
+    public static bool FreeForDrop(BiomeId b, System.Numerics.Vector2 p) => b switch
+    {
+        BiomeId.Camping => CampingLayout.FreeForDrop(p),
+        BiomeId.Garden => GardenLayout.FreeForDrop(p),
+        BiomeId.Harbour => HarbourLayout.FreeForDrop(p),
+        _ => BeachLayout.FreeForDrop(p),
+    };
+
+    /// <summary>Lagerplätze des Bioms.</summary>
+    public static Depot[] Depots(BiomeId b) => b switch
+    {
+        BiomeId.Camping => CampingLayout.Depots,
+        BiomeId.Garden => GardenLayout.Depots,
+        BiomeId.Harbour => HarbourLayout.Depots,
+        _ => BeachLayout.Depots,
+    };
 }

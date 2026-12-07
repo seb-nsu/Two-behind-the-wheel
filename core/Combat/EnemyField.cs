@@ -42,6 +42,8 @@ public struct Enemy
     public float Heading;
     /// <summary>Boss vom Greifhaken umgedreht: liegt auf dem Rücken, überall verwundbar.</summary>
     public float FlipTimer;
+    /// <summary>Dünger-Wolke (Kleingarten): solange &gt; 0 schützt kein Panzer (Krabbe, Boss).</summary>
+    public float CorrodeTimer;
     /// <summary>Mützenfarbe: die gleiche Eissorte trifft doppelt.</summary>
     public IceFlavor Cap;
     /// <summary>Angriffsablauf (Möwe, Rettungsschwimmer).</summary>
@@ -52,7 +54,9 @@ public struct Enemy
     public float Armor;
     public readonly bool Has(EnemyTraits t) => (EnemyArchetypes.All[(int)Type].Traits & t) != 0;
     /// <summary>Fliegt gerade hoch (Möwe außerhalb des Sturzflugs): kein Rammen, keine Waffelräder, kein Kontakt.</summary>
-    public readonly bool Aloft => Has(EnemyTraits.Flying) && State != EnemyState.WindUp;
+    public readonly bool Aloft => Has(EnemyTraits.Flying) && State is not (EnemyState.WindUp or EnemyState.Dazed);
+    /// <summary>Möwe am Boden (Fisch-Köder im Hafen): frisst, kann überfahren werden.</summary>
+    public readonly bool Grounded => Has(EnemyTraits.Flying) && State == EnemyState.Dazed;
     /// <summary>Maulwurf unter der Erde (gräbt oder wühlt sich hoch): nicht zu treffen, nicht zu berühren.</summary>
     public readonly bool Hidden => Has(EnemyTraits.Burrowing) && State is EnemyState.Idle or EnemyState.WindUp;
     /// <summary>Klammer-Krake hängt gerade am Wagen: die Lage bestimmt das Fahrzeug, nicht die eigene Bewegung.</summary>
@@ -193,7 +197,7 @@ public sealed class EnemyField
     /// </summary>
     public static bool HitsArmor(in Enemy e, Vector2 from)
     {
-        if (e.FlipTimer > 0f) return false;
+        if (e.FlipTimer > 0f || e.CorrodeTimer > 0f) return false;
         bool front = e.Has(EnemyTraits.FrontArmor);
         if (!e.Boss && !front) return false;
         Vector2 d = from - e.Pos;
@@ -307,6 +311,7 @@ public sealed class EnemyField
             if (e.RamCooldown > 0f) e.RamCooldown -= dt;
             if (e.FrozenTimer > 0f) e.FrozenTimer -= dt;
             if (e.StunTimer > 0f) e.StunTimer -= dt;
+            if (e.CorrodeTimer > 0f) e.CorrodeTimer -= dt;
             if (e.HitFlash > 0f) e.HitFlash -= dt;
         }
     }
@@ -314,6 +319,12 @@ public sealed class EnemyField
     /// <summary>Möwe: kreist um das Ziel und stößt in Abständen geradeaus herab.</summary>
     private static Vector2 Swoop(ref Enemy e, Vector2 to, float dist, float speed)
     {
+        if (e.State == EnemyState.Dazed)
+        {
+            // Am Köder gelandet: sitzt und frisst, danach steigt sie wieder auf.
+            if (e.AttackTimer <= 0f) { e.State = EnemyState.Idle; e.AttackTimer = 2f; }
+            return Vector2.Zero;
+        }
         if (e.State == EnemyState.WindUp)
         {
             if (e.AttackTimer <= 0f)

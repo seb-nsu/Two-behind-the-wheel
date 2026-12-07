@@ -100,7 +100,7 @@ public sealed partial class CombatWorld
 
     public int TargetEnemyCount => StressTest
         ? MaxEnemiesTarget
-        : Math.Min(EnemyField.Capacity - 10, (int)(Math.Min(NormalEnemyCap * Rush, SpawnBase + (int)(Time * SpawnPerSecond)) * Stats[StatId.EnemySpawnRate]));
+        : Math.Min(EnemyField.Capacity - 10, (int)(Math.Min(NormalEnemyCap * Rush, SpawnBase + (int)(Time * SpawnPerSecond)) * Stats[StatId.EnemySpawnRate] * CrowdFactor(Biome)));
 
     /// <summary>Final-Sprint: hebt die Obergrenze der Gegner an (1 = normal). Nur Host/lokal, der Gast sieht die Folgen.</summary>
     public float Rush { get; set; } = 1f;
@@ -301,7 +301,7 @@ public sealed partial class CombatWorld
         {
             ref var e = ref Enemies[i];
             if (e.Hp <= 0f) continue; // schon gemäht
-            if (e.Has(EnemyTraits.Flying)) continue; // Möwen sind nicht rammbar (GDD 10.1)
+            if (e.Has(EnemyTraits.Flying) && !e.Grounded) continue; // Möwen sind nicht rammbar (GDD 10.1), außer am Fisch-Köder
             if (e.Has(EnemyTraits.Flat) || e.Clinging) continue; // Qualle: der Wagen rollt drüber (BodyContact); Krake sitzt schon am Wagen
             Vector2 d = e.Pos - v.Pos;
             float f = Vector2.Dot(d, fwd);
