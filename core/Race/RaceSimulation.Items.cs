@@ -306,7 +306,7 @@ public sealed partial class RaceSimulation
         p.Position += p.Velocity * dt;
         proj = Track.Project(p.Position, p.Hint);
         float limit = Track.HalfWidth - p.Radius * 0.5f;
-        if (MathF.Abs(proj.Lateral) > limit)
+        if (MathF.Abs(proj.Lateral) > limit && !OnAnyShortcut(p.Position))
         {
             if (p.Bounces <= 0 && !follow) return true;
             var right = Track.RightAt(proj.S);
@@ -380,5 +380,16 @@ public sealed partial class RaceSimulation
             }
             if (remove) _traps.RemoveAt(i);
         }
+    }
+
+    /// <summary>Liegt der Punkt im Korridor einer Abkürzung? Dann prallen Würfe dort nicht an der Bande der Hauptstrecke ab.</summary>
+    private bool OnAnyShortcut(Vector2 p)
+    {
+        foreach (var sc in Track.Shortcuts)
+        {
+            var sp = sc.Project(p);
+            if (MathF.Abs(sp.Lateral) <= sc.HalfWidth && sp.Distance <= sc.HalfWidth) return true;
+        }
+        return false;
     }
 }

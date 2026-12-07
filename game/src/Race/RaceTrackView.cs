@@ -15,6 +15,7 @@ public partial class RaceTrackView : Node3D
     private const int Bands = 10;
 
     private RaceSimulation _sim = null!;
+    private RaceTheme _theme = RaceTheme.For(RaceTrackId.Promenade);
     private readonly List<Node3D> _objectViews = new();
     private readonly Dictionary<RaceTrap, Node3D> _traps = new();
     private readonly Dictionary<RaceProjectile, Node3D> _shots = new();
@@ -23,6 +24,7 @@ public partial class RaceTrackView : Node3D
     {
         TrackSurface.Sand => new Color(0.76f, 0.6f, 0.36f),
         TrackSurface.PackedSand => new Color(0.84f, 0.72f, 0.5f),
+        TrackSurface.Gravel => new Color(0.68f, 0.64f, 0.58f),
         TrackSurface.Grass => new Color(0.42f, 0.72f, 0.3f),
         TrackSurface.Water => new Color(0.3f, 0.62f, 0.92f),
         TrackSurface.Boards => new Color(0.62f, 0.43f, 0.26f),
@@ -34,11 +36,14 @@ public partial class RaceTrackView : Node3D
     {
         _sim = sim;
         var track = sim.Track;
-        AddChild(Ground());
+        _theme = RaceTheme.For(track.Id);
+        AddChild(Ground(_theme.Ground));
         AddChild(Road(track));
-        AddChild(Curbs(track));
-        AddChild(StartLine(track));
-        AddDecor(track);
+        AddChild(Curbs(track, _theme));
+        AddShortcuts(track);
+        AddChild(StartLine(track, _theme));
+        if (track.Id == RaceTrackId.Promenade) AddDecor(track);
+        else AddBiomeDecor(track);
         foreach (var o in sim.Objects)
         {
             var v = ObjectView(track, o);
@@ -47,9 +52,9 @@ public partial class RaceTrackView : Node3D
         }
     }
 
-    private static MeshInstance3D Ground()
+    private static MeshInstance3D Ground(Color c)
     {
-        var g = new MeshInstance3D { Name = "Boden", Mesh = new PlaneMesh { Size = new Vector2(900, 900), Material = Greybox.Mat(new Color(0.9f, 0.8f, 0.58f)) } };
+        var g = new MeshInstance3D { Name = "Boden", Mesh = new PlaneMesh { Size = new Vector2(900, 900), Material = Greybox.Mat(c) } };
         g.Position = new Vector3(0, -0.05f, -110f);
         return g;
     }
@@ -101,8 +106,8 @@ public partial class RaceTrackView : Node3D
         return (h & 0xFFFF) / 65535f;
     }
 
-    /// <summary>Banden: rot-weiße Klötze als MultiMesh, eine Zeile je Seite.</summary>
-    private static MultiMeshInstance3D Curbs(RaceTrack track)
+    /// <summary>Banden: bunte Klötze als MultiMesh, eine Zeile je Seite; an den Abzweigen der Abkürzungen offen.</summary>
+    private static MultiMeshInstance3D Curbs(RaceTrack track, RaceTheme theme)
     {
         int n = track.SampleCount;
         var mm = new MultiMesh
@@ -122,21 +127,23 @@ public partial class RaceTrackView : Node3D
             {
                 float lat = (side == 0 ? -1f : 1f) * (track.HalfWidth + 0.4f);
                 var basis = new Basis(Vector3.Up, yaw);
-                mm.SetInstanceTransform(i * 2 + side, new Transform3D(basis, V(track.ToWorld(s, lat), 0.3f)));
-                mm.SetInstanceColor(i * 2 + side, CurbColor(i));
+                var pos = track.ToWorld(s, lat);
+                if (InShortcutMouth(track, pos)) basis = basis.Scaled(Vector3.Zero);
+                mm.SetInstanceTransform(i * 2 + side, new Transform3D(basis, V(pos, 0.3f)));
+                mm.SetInstanceColor(i * 2 + side, CurbColor(i, theme));
             }
         }
         return new MultiMeshInstance3D { Name = "Banden", Multimesh = mm };
     }
 
-    /// <summary>Banden als bunte Strand-Windschutze: je 8 Felder ein Windschutz in einer Farbe, gestreift mit Weiß.</summary>
-    private static Color CurbColor(int i)
+    /// <summary>Banden gestreift mit Weiß, je 8 Felder eine Farbe des Bioms (am Strand bunte Windschutze).</summary>
+    private static Color CurbColor(int i, RaceTheme theme)
     {
-        var stripes = new[] { new Color(0.9f, 0.18f, 0.15f), new Color(0.15f, 0.45f, 0.9f), new Color(0.98f, 0.78f, 0.15f), new Color(0.2f, 0.7f, 0.45f) };
-        return (i / 2) % 2 == 0 ? stripes[(i / 8) % stripes.Length] : Colors.White;
+        var stripes = theme.Curbs;
+        return (i / 2) % 2 == 0 ? stripes[(i / 8) % stripes.Length] : theme.CurbLight;
     }
 
-    private static Node3D StartLine(RaceTrack track)
+    private static Node3D StartLine(RaceTrack track, RaceTheme theme)
     {
         var root = new Node3D { Name = "Startlinie" };
         var dir = track.DirectionAt(0f);
@@ -153,14 +160,14 @@ public partial class RaceTrackView : Node3D
         }
         // Torbogen „Großer Preis der Promenade“ mit Eistüte
         foreach (float side in new[] { -1f, 1f })
-            root.AddChild(Greybox.Box(new Vector3(0.6f, 6f, 0.6f), new Color(1f, 0.62f, 0.72f), V(track.ToWorld(0f, side * (track.HalfWidth + 1.5f)), 3f)));
-        var beam = Greybox.Box(new Vector3(track.HalfWidth * 2f + 4f, 1.2f, 0.6f), new Color(1f, 0.95f, 0.85f), V(track.PointAt(0f), 6.4f));
+            root.AddChild(Greybox.Box(new Vector3(0.6f, 6f, 0.6f), theme.Arch, V(track.ToWorld(0f, side * (track.HalfWidth + 1.5f)), 3f)));
+        var beam = Greybox.Box(new Vector3(track.HalfWidth * 2f + 4f, 1.2f, 0.6f), theme.ArchBeam, V(track.PointAt(0f), 6.4f));
         beam.Rotation = new Vector3(0, yaw, 0);
         root.AddChild(beam);
         return root;
     }
 
-    private static Node3D ObjectView(RaceTrack track, TrackObject o)
+    private Node3D ObjectView(RaceTrack track, TrackObject o)
     {
         var n = new Node3D { Position = V(o.Position, 0f) };
         switch (o.Kind)
@@ -171,13 +178,10 @@ public partial class RaceTrackView : Node3D
                 n.AddChild(Greybox.Box(new Vector3(1.5f, 0.25f, 1.1f), Colors.White, new Vector3(0, 1.8f, 0)));
                 break;
             case TrackFeatureKind.SandCastle:
-                n.AddChild(Greybox.Cylinder(o.Radius, 1.2f, new Color(0.88f, 0.74f, 0.45f), new Vector3(0, 0.6f, 0)));
-                n.AddChild(Greybox.Cylinder(o.Radius * 0.6f, 1.6f, new Color(0.88f, 0.74f, 0.45f), new Vector3(0, 1.8f, 0), topRadius: 0.1f));
+                n.AddChild(ObstacleView(track.Id, o.Radius));
                 break;
             case TrackFeatureKind.Crab:
-                n.AddChild(Greybox.Box(new Vector3(1.6f, 0.6f, 1.0f), new Color(0.9f, 0.3f, 0.2f), new Vector3(0, 0.5f, 0)));
-                n.AddChild(Greybox.Box(new Vector3(0.5f, 0.4f, 0.5f), new Color(0.95f, 0.4f, 0.25f), new Vector3(-1.1f, 0.7f, -0.4f)));
-                n.AddChild(Greybox.Box(new Vector3(0.5f, 0.4f, 0.5f), new Color(0.95f, 0.4f, 0.25f), new Vector3(1.1f, 0.7f, -0.4f)));
+                n.AddChild(CrosserView(track.Id));
                 break;
             case TrackFeatureKind.BoostPad:
             {
@@ -185,7 +189,7 @@ public partial class RaceTrackView : Node3D
                 var dir = track.DirectionAt(track.Project(o.Position).S);
                 n.Rotation = new Vector3(0, Mathf.Atan2(-dir.X, -dir.Y), 0);
                 for (int k = 0; k < 3; k++)
-                    n.AddChild(Greybox.Box(new Vector3(o.Radius * 2f, 0.06f, 1.2f), new Color(1f, 0.92f, 0.35f), new Vector3(0, 0.06f, 3f - k * 3f)));
+                    n.AddChild(Greybox.Box(new Vector3(o.Radius * 2f, 0.06f, 1.2f), _theme.Boost, new Vector3(0, 0.06f, 3f - k * 3f)));
                 break;
             }
         }

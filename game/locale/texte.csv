@@ -417,7 +417,7 @@ RACE_SOON,(kommt noch),(coming later)
 RACE_HOME_OPEN,noch offen,not decided yet
 RACE_SEATS_SOLO,"Allein: du fährst und wirfst. (F2: zu zweit, wenn zwei Geräte da sind)","Solo: you drive and throw. (F2: two players, if two devices are connected)"
 RACE_SEATS_DUO,"Zu zweit in einem Wagen: Spieler 1 fährt, Spieler 2 wirft Sonderkarten und feuert die Sonderwaffe.","Two in one vehicle: player 1 drives, player 2 throws cards and fires the special weapon."
-RACE_SELECT_KEYS,Links/Rechts: Wagen · Enter/A: Los · Esc/B: Hauptmenü,Left/Right: vehicle · Enter/A: start · Esc/B: main menu
+RACE_SELECT_KEYS,Links/Rechts: Wagen · Hoch/Runter: Strecke · Enter/A: Los · Esc/B: Hauptmenü,Left/Right: vehicle · Up/Down: track · Enter/A: start · Esc/B: main menu
 RACE_TAG_YOU,Du,You
 RACE_TAG_YOU_TWO,Ihr,You two
 RACE_RESULT_TITLE,Platz {0}!,Place {0}!
@@ -425,6 +425,18 @@ RACE_BEST_LAP,beste Runde {0},best lap {0}
 RACE_RESULT_KEYS,Enter/A: nochmal · Esc/B: Wagenwahl · M/Y: Hauptmenü,Enter/A: again · Esc/B: vehicle select · M/Y: main menu
 RACE_PAUSE,"Pause\n\nEsc/Start: weiter · Rücktaste/Select: neu starten · B: Wagenwahl · M/Y: Hauptmenü","Paused\n\nEsc/Start: resume · Backspace/Select: restart · B: vehicle select · M/Y: main menu"
 RACE_TRACK_WEDDINGAVENUE,Standesamt-Allee,Registry Office Avenue
+RACE_TRACK_PROMENADE_TEXT,"Strandsand, Tiefsand-Bogen, Furt und Bohlensteg. Heimstrecke des Eiswagens.","Beach sand, a deep-sand bend, a ford and a boardwalk. Home of the ice cream van."
+RACE_TRACK_CAMPING_TEXT,"Schotter, Zeltwiese und Holzstege. Abkürzungen: Gasse zwischen den Wohnwagen (nur schmale Wagen) und quer durch den Badesee. Heimstrecke des Pizza-Rollers.","Gravel, tent meadow and boardwalks. Shortcuts: the alley between the caravans (slim vehicles only) and straight through the lake. Home of the pizza scooter."
+RACE_TRACK_ALLOTMENT_TEXT,"Kieswege mit engen Ecken, Rasenstücke und Kürbisse. Abkürzung durch den Gartenteich. Heimstrecke des Rasenmähers.","Gravel paths with tight corners, lawns and pumpkins. Shortcut through the garden pond. Home of the lawnmower."
+RACE_TRACK_HARBOUR_TEXT,"Kaipflaster voller Fischkisten, Bohlen auf der Pier, Slipanlage. Abkürzung durch die Lagerhalle. Heimstrecke des Müllwagens.","Quayside cobbles full of fish crates, pier planks, a slipway. Shortcut through the warehouse. Home of the garbage truck."
+RACE_TRACK_THEMEPARK_TEXT,"Gischt der Wildwasserbahn, Geisterbahn-Holz, Lavafeld am Vulkan. Abkürzung durch die Lavahöhle. Heimstrecke der Feuerwehr.","Log flume spray, ghost train boards, a lava field by the volcano. Shortcut through the lava cave. Home of the fire engine."
+RACE_TRACK_WEDDINGAVENUE_TEXT,"Lange Prachtallee, Kopfsteinpflaster am Marktplatz, Geschenkestapel. Abkürzung durch den Stadtpark. Heimstrecke der Limousine.","A long grand avenue, cobbles on the market square, piles of wedding gifts. Shortcut through the city park. Home of the limousine."
+RACE_SHORTCUT_ALLEY_CARAVANS,Abkürzung: Wohnwagen-Gasse!,Shortcut: caravan alley!
+RACE_SHORTCUT_LAKE,Abkürzung: quer durch den Badesee!,Shortcut: straight through the lake!
+RACE_SHORTCUT_POND,Abkürzung: durch den Gartenteich!,Shortcut: through the garden pond!
+RACE_SHORTCUT_WAREHOUSE,Abkürzung: durch die Lagerhalle!,Shortcut: through the warehouse!
+RACE_SHORTCUT_LAVACAVE,Abkürzung: Lavahöhle!,Shortcut: lava cave!
+RACE_SHORTCUT_PARK,Abkürzung: durch den Stadtpark!,Shortcut: through the city park!
 CHEF_DONE_3,"Sauber. {0} Trinkgeld, aber gebt nicht alles für Pommes aus.","Neat. {0} in tips, but don't blow it all on fries."
 CHEF_FAILED_3,Ich schreib das auf. Ich schreib alles auf.,I'm writing that down. I write everything down.
 CHEF_STOP_MISSED_3,Die Lieferung steht noch da und schmilzt. Wie meine Geduld.,"The delivery is still sitting there, melting. Like my patience."

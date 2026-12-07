@@ -38,7 +38,7 @@ public partial class RaceTrackView
         _innerSign = MathF.Sign(track.Project(c).Lateral);
 
         AddSea(track);
-        AddGrandstand(track);
+        AddGrandstand(track, beach: true);
         AddBunting(track);
         AddArches(track);
         AddCornerSigns(track);
@@ -102,7 +102,7 @@ public partial class RaceTrackView
     // ---------- Start und Ziel ----------
 
     /// <summary>Tribüne außen an der Startgeraden, drei Stufen, rund 150 Zuschauer als MultiMesh, die beim Rennen jubeln.</summary>
-    private void AddGrandstand(RaceTrack track)
+    private void AddGrandstand(RaceTrack track, bool beach)
     {
         float outer = -_innerSign;
         var root = new Node3D { Name = "Tribuene" };
@@ -131,7 +131,7 @@ public partial class RaceTrackView
         // Dach über der Tribüne
         var mid = V(track.ToWorld(0f, outer * (track.HalfWidth + 7.2f)), 7f);
         var dir0 = track.DirectionAt(0f);
-        var roof = Greybox.Box(new Vector3(9f, 0.3f, 78f), new Color(0.95f, 0.45f, 0.55f), mid);
+        var roof = Greybox.Box(new Vector3(9f, 0.3f, 78f), _theme.Arch, mid);
         roof.Rotation = new Vector3(0, Mathf.Atan2(-dir0.X, -dir0.Y), 0);
         root.AddChild(roof);
         foreach (float s in new[] { -36f, 0f, 36f })
@@ -152,6 +152,8 @@ public partial class RaceTrackView
         }
         root.AddChild(new MultiMeshInstance3D { Name = "Zuschauer", Multimesh = _crowd });
 
+        AddChild(root);
+        if (!beach) return;
         // Strandbar und Eisbude innen an der Startgeraden
         PlaceModel("strand_strandbar", V(track.ToWorld(20f, _innerSign * (track.HalfWidth + 9f)), 0f), Mathf.RadToDeg(Mathf.Atan2(-dir0.X, -dir0.Y)) + (_innerSign > 0 ? -90f : 90f));
         var kiosk = new Node3D { Position = V(track.ToWorld(-25f, _innerSign * (track.HalfWidth + 7f)), 0f) };
@@ -160,7 +162,6 @@ public partial class RaceTrackView
         kiosk.AddChild(Greybox.Cylinder(0.05f, 2f, new Color(0.85f, 0.6f, 0.3f), new Vector3(0, 4.3f, 0), topRadius: 0.7f));
         kiosk.AddChild(new MeshInstance3D { Mesh = new SphereMesh { Radius = 0.8f, Height = 1.6f, RadialSegments = 10, Rings = 5, Material = Greybox.Mat(new Color(1f, 0.7f, 0.8f)) }, Position = new Vector3(0, 5.5f, 0) });
         AddChild(kiosk);
-        AddChild(root);
     }
 
     /// <summary>Wimpelketten über die Startgerade: bunte Dreiecke an Leinen zwischen Masten.</summary>
@@ -185,9 +186,9 @@ public partial class RaceTrackView
     }
 
     /// <summary>Zwei weitere Torbögen auf der Strecke (Werbebanner wie beim Kart-Grand-Prix).</summary>
-    private void AddArches(RaceTrack track)
+    private void AddArches(RaceTrack track, float first = 0.47f, float second = 0.86f)
     {
-        foreach (var (f, col) in new[] { (0.47f, new Color(0.3f, 0.75f, 0.95f)), (0.86f, new Color(1f, 0.8f, 0.2f)) })
+        foreach (var (f, col) in new[] { (first, _theme.Curbs[1 % _theme.Curbs.Length]), (second, _theme.Curbs[2 % _theme.Curbs.Length]) })
         {
             float s = f * track.Length;
             var dir = track.DirectionAt(s);
@@ -344,6 +345,7 @@ public partial class RaceTrackView
 
     private void SyncDecor(float time)
     {
+        SyncSpinners(time);
         if (_crowd != null && _sim.Phase != RacePhase.Countdown)
         {
             // Die Zuschauer hüpfen, wenn Wagen vorbeikommen, und jubeln die ganze Zeit ein wenig.

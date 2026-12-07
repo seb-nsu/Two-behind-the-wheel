@@ -37,6 +37,8 @@ public enum TrackSurface : byte
     Lava = 5,
     /// <summary>Fester Strandsand: Grundboden der Promenade. Rutschig und etwas langsamer für alle Wagen; Heimboden des Eiswagens ist nur der Tiefsand.</summary>
     PackedSand = 6,
+    /// <summary>Kies- und Schotterweg (Campingplatz, Kleingarten): Grundboden wie fester Sand, für alle gleich, auch den Pizza-Roller.</summary>
+    Gravel = 7,
 }
 
 /// <summary>Heimvorteil eines Wagens (GDD 12.2): wirkt auf seinem Heimboden, am stärksten auf seiner Heimstrecke.</summary>

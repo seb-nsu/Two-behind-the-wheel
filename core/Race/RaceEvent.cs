@@ -32,6 +32,8 @@ public enum RaceEventKind : byte
     AreaLanded,
     Foam,
     DriftTurbo,
+    /// <summary>Wagen biegt in eine Abkürzung ab.</summary>
+    Shortcut,
 }
 
 /// <summary>Was im Rennen passiert ist, für Anzeige, Töne und Tests.</summary>
