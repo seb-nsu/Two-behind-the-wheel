@@ -171,5 +171,75 @@ public class ShiftScoreTests
         Assert.Equal(s.Goals, copy.Goals);
         Assert.Equal(s.GoalSeq, copy.GoalSeq);
         Assert.Equal(s.Cooling, copy.Cooling, 1);
+        Assert.Equal(s.FinalBonus, copy.FinalBonus);
+    }
+
+    [Fact]
+    public void Schlusslieferung_puenktlich_mit_Kette_zahlt_am_meisten()
+    {
+        float early = RunDirector.RunLength - 30f; // 30 s vor 15:00
+        int plain = ShiftScore.FinalDeliveryPoints(early, 1f);
+        Assert.Equal(ShiftScore.PointsFinal + 30 * ShiftScore.PointsPerSecondEarly, plain);
+        Assert.Equal(plain * 3, ShiftScore.FinalDeliveryPoints(early, 3f));
+        // Pünktlich auf die Sekunde: nur der Grundwert.
+        Assert.Equal(ShiftScore.PointsFinal, ShiftScore.FinalDeliveryPoints(RunDirector.RunLength, 1f));
+        // Nachspielzeit: schmilzt linear bis auf 40 %.
+        int half = ShiftScore.FinalDeliveryPoints(RunDirector.RunLength + RunDirector.OvertimeLength / 2f, 1f);
+        Assert.Equal(1050, half);
+        int last = ShiftScore.FinalDeliveryPoints(RunDirector.RunLength + RunDirector.OvertimeLength, 1f);
+        Assert.Equal(600, last);
+    }
+
+    [Fact]
+    public void Schlusslieferung_zaehlt_einmal_mit_dem_Multiplikator_der_Kette()
+    {
+        var s = new ShiftScore();
+        s.Tick(Dt, new ShiftSignals());
+        s.Tick(Dt, new ShiftSignals { Served = 10 }); // Kette 10, ×2
+        int before = s.Score;
+        int bonus = s.DeliverFinal(RunDirector.RunLength);
+        Assert.Equal(ShiftScore.PointsFinal * 2, bonus);
+        Assert.Equal(before + bonus, s.Score);
+        Assert.Equal(bonus, s.FinalBonus);
+        Assert.Equal(0, s.DeliverFinal(RunDirector.RunLength));
+        Assert.Equal(before + bonus, s.Score);
+    }
+
+    [Fact]
+    public void Trophaeen_kommen_einmal_und_ueberstehen_das_Netz()
+    {
+        var s = new ShiftScore();
+        var earned = new System.Collections.Generic.List<TruckTrophy>();
+        s.TrophyEarned += earned.Add;
+        s.Tick(Dt, new ShiftSignals());
+        Assert.Equal(TruckTrophy.None, s.Trophies);
+
+        var sig = new ShiftSignals { RamKills = ShiftScore.TrophyTarget(TruckTrophy.GnomeOrnament), Bosses = 1 };
+        s.Tick(Dt, sig);
+        Assert.Equal(TruckTrophy.GnomeOrnament | TruckTrophy.CrabClaw, s.Trophies);
+        Assert.Equal(2, s.TrophyCount);
+        Assert.Equal(2, s.TrophySeq);
+        s.Tick(Dt, sig with { RamKills = sig.RamKills + 50 });
+        Assert.Equal(2, earned.Count); // nicht doppelt
+
+        var w = new ByteWriter();
+        s.Write(w);
+        var copy = new ShiftScore();
+        var r = new ByteReader(w.Written);
+        copy.Read(ref r);
+        Assert.Equal(s.Trophies, copy.Trophies);
+        Assert.Equal(s.TrophySeq, copy.TrophySeq);
+        Assert.Equal(s.LastTrophy, copy.LastTrophy);
+    }
+
+    [Fact]
+    public void Lange_Kette_bringt_die_Riesenwaffel()
+    {
+        var s = new ShiftScore();
+        s.Tick(Dt, new ShiftSignals());
+        int n = ShiftScore.TrophyTarget(TruckTrophy.GiantWaffle);
+        s.Tick(Dt, new ShiftSignals { Served = n });
+        Assert.True((s.Trophies & TruckTrophy.GiantWaffle) != 0);
+        Assert.True((s.Trophies & TruckTrophy.TipJar) != 0); // 20 Kunden sind auch mehr als 10
     }
 }

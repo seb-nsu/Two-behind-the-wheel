@@ -43,8 +43,8 @@ public sealed class HudPresenter
             Hud.SetStatus(StatusText(seats(), combatMs));
             float left = Director.TimeLeft;
             string time = $"{(int)left / 60}:{(int)left % 60:00}";
-            string stage = Director.FinalSprint ? Loc.T("FINAL_SPRINT") : Loc.F("STAGE", Director.Stage);
-            Hud.SetTimer(time, stage, left <= 30f);
+            string stage = Director.InOvertime ? Loc.T("OVERTIME_HUD") : Director.FinalSprint ? Loc.T("FINAL_SPRINT") : Loc.F("STAGE", Director.Stage);
+            Hud.SetTimer(time, stage, left <= 30f || Director.InOvertime);
             Hud.SetSpecial(SpecialText());
             UpdateIceBall();
             Hud.SetNet(net());

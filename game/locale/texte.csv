@@ -58,9 +58,20 @@ STOP_HOLD,Liefern … {0} s,Delivering … {0} s
 STOP_SWAP,Rollentausch am Lieferstopp!,Role swap at the delivery stop!
 STOP_DONE,"Geliefert! Tank voll, +25 % Reparatur, Gratis-Karte","Delivered! Full tank, +25% repair, free card"
 STOP_MISSED,Lieferung verpasst! Das Ordnungsamt rückt an.,Delivery missed! The inspector is coming.
-FINAL_START,Final-Sprint! Haltet bis Feierabend durch.,Final sprint! Hold out until closing time.
+FINAL_START,Final-Sprint! Beim zweiten Boss ruft der Kunde mit der Schlussbestellung.,Final sprint! With the second boss the customer calls in the last order.
 RUN_DONE,FEIERABEND! {0} von 3 Lieferungen · Rücktaste/Start: neue Runde,CLOSING TIME! {0} of 3 deliveries · Backspace/Start: new run
 WRECK,WRACK! Rücktaste oder Start für Neustart,WRECKED! Backspace or Start to restart
+FINAL_CALL,Der Kunde ruft! Folgt dem rosa Pfeil und liefert die Schlussbestellung.,The customer is calling! Follow the pink arrow and deliver the last order.
+CHEF_FINAL_CALL,"Letzte Bestellung des Tages, und die ist groß. Bringt sie hin, bevor alles schmilzt!","Last order of the day, and it's a big one. Get it there before it all melts!"
+FINAL_ARROW,Kunde {0} m,Customer {0} m
+FINAL_LABEL,Kunde wartet · {0} s,Customer waiting · {0} s
+OVERTIME,"Nachspielzeit! Der Kunde wartet noch {0} s, das Eis schmilzt.","Overtime! The customer waits {0} more seconds, the ice is melting."
+OVERTIME_HUD,Nachspielzeit,Overtime
+FINAL_DONE,"AUSGELIEFERT! {0} von 3 Lieferstopps und die Schlussbestellung · Rücktaste/Start: neue Runde","DELIVERED! {0} of 3 stops plus the last order · Backspace/Start: new run"
+FINAL_GONE,"Der Kunde ist weg. {0} von 3 Lieferstopps · Rücktaste/Start: neue Runde","The customer left. {0} of 3 stops · Backspace/Start: new run"
+REPORT_FINAL,"Schlussbestellung: +{0} Punkte, ausgeliefert um {1}:{2}","Last order: +{0} points, delivered at {1}:{2}"
+REPORT_FINAL_MISSED,Schlussbestellung: nicht ausgeliefert,Last order: not delivered
+FINAL_BONUS_FLASH,Schlussbestellung ausgeliefert! +{0},Last order delivered! +{0}
 HUD_TIMER,{0},{0}
 HUD_SOLO,SOLO-Doppelsteuerung: Spieler 1 ({0}),SOLO dual control: Player 1 ({0})
 HUD_SEATS,Fahrer: Spieler {0} ({1}) · Schütze: Spieler {2} ({3}),Driver: Player {0} ({1}) · Gunner: Player {2} ({3})
@@ -272,6 +283,15 @@ CHAIN_BROKEN,Kette gerissen bei {0}! Das Eis ist geschmolzen.,Chain broken at {0
 CHAIN_MILESTONE,Kette {0}! Weiter so!,Chain {0}! Keep it going!
 CHEF_GOALS,"Chefin: Heute auf dem Zettel: {0}; {1}; {2}. Und lasst das Eis nicht schmelzen!","Boss: Today's list: {0}; {1}; {2}. And don't let the ice melt!"
 REPORT_SHIFT,"Rang {0} · {1} Punkte · Tagesaufträge {2}/3 · beste Kette {3}","Rank {0} · {1} points · daily orders {2}/3 · best chain {3}"
+TROPHY_1,Gartenzwerg als Kühlerfigur,Garden gnome hood ornament
+TROPHY_2,Riesenwaffel aufs Dach,Giant waffle on the roof
+TROPHY_4,Krabbe an der Stoßstange,Crab on the bumper
+TROPHY_8,Trinkgeldglas auf der Theke,Tip jar on the counter
+TROPHY_16,Flammen-Aufkleber,Flame decals
+TROPHY_32,Möwenfeder-Wimpel,Seagull feather pennant
+TROPHY_FLASH,Neu am Wagen: {0}!,New on the truck: {0}!
+REPORT_TROPHIES,Am Wagen: {0},On the truck: {0}
+REPORT_TROPHIES_NONE,Am Wagen: noch nichts. Lange Ketten und viele Kunden schmücken ihn.,On the truck: nothing yet. Long chains and many customers decorate it.
 REPORT_BEST,"Bestenliste {0}: {1}","High scores {0}: {1}"
 REPORT_NEW_BEST,Neuer Rekord!,New record!
 MODE_SOLO,Solo,Solo

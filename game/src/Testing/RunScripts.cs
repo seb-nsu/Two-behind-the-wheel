@@ -9,13 +9,14 @@ namespace ZweiAmSteuer.Testing;
 /// <item><c>--smoke-test</c>: Fahren, Kampf, Karten, Lieferstopp, Boss, Texte (CI und EXE-Smoke-Test)</item>
 /// <item><c>--benchmark</c>: 300 Gegner, Rechenzeit und Bildrate (Aufgabe 1.11)</item>
 /// <item><c>--hof-test</c> (mit <c>--hof-ramme</c>): Onboarding im Hof (Aufgabe 3.12)</item>
-/// <item><c>--ende-test</c> (mit <c>--ende-wrack</c>): Endbildschirm bleibt stehen</item>
+/// <item><c>--ende-test</c> (mit <c>--ende-wrack</c> oder <c>--ende-kunde</c>): Endbildschirm bleibt stehen, Schlusslieferung</item>
 /// <item><c>--gamepad-test</c>: zwei virtuelle Gamepads, Abstecken und Anstecken</item>
 /// <item><c>--menue-test</c>: Hauptmenü und Neustart über <c>Game</c></item>
 /// <item><c>--camping-test --biom=camping</c>: Campingplatz-Greybox, Gas-Kette, Stinkwolke (C-38)</item>
 /// <item><c>--musik-test</c>: Musik-Spieler, Übergänge im Takt, Lautstärke (Aufgabe 3.14)</item>
 /// <item><c>--gegner-galerie=ordner</c>: alle Gegnertypen in einer Reihe, Bild speichern (braucht ein Fenster)</item>
 /// <item><c>--bilder=ordner</c>: Wagen an feste Orte der Arena stellen, je ein Bild speichern (braucht ein Fenster)</item>
+/// <item><c>--wagen-bilder=ordner</c>: Wagen mit Trophäen und Schäden, Schlusskunde (braucht ein Fenster)</item>
 /// <item><c>--net-smoke-host</c> / <c>--net-smoke-guest</c>: zwei Prozesse über ENet (mit <c>--net-drop=T</c>)</item>
 /// </list>
 /// </summary>
@@ -26,13 +27,15 @@ public static class RunScripts
         if (args.Contains("--benchmark")) return new Benchmark(main);
         if (args.Contains("--smoke-test")) return new SmokeScript(main);
         if (args.Contains("--hof-test")) return new HofScript(main);
-        if (args.Contains("--ende-test")) return new EndScript(main, args.Contains("--ende-wrack"));
+        if (args.Contains("--ende-test")) return new EndScript(main, args.Contains("--ende-wrack"), args.Contains("--ende-kunde"));
         if (args.Contains("--gamepad-test")) return new GamepadScript(main);
         if (args.Contains("--menue-test")) return new MenuScript(main);
         if (args.Contains("--musik-test")) return new MusicScript(main);
         if (args.Contains("--camping-test")) return new CampingScript(main);
         if (args.FirstOrDefault(a => a.StartsWith("--gegner-galerie")) is { } g)
             return new GalleryScript(main, g.Contains('=') ? g[(g.IndexOf('=') + 1)..] : "user://galerie");
+        if (args.FirstOrDefault(a => a.StartsWith("--wagen-bilder")) is { } wb)
+            return new WagenBilderScript(main, wb.Contains('=') ? wb[(wb.IndexOf('=') + 1)..] : "user://wagen");
         if (args.FirstOrDefault(a => a.StartsWith("--bilder")) is { } b)
             return new BilderScript(main, b.Contains('=') ? b[(b.IndexOf('=') + 1)..] : "user://bilder");
         return NetSmoke.Create(main, args);

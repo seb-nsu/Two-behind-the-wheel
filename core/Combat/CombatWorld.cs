@@ -100,7 +100,12 @@ public sealed partial class CombatWorld
 
     public int TargetEnemyCount => StressTest
         ? MaxEnemiesTarget
-        : Math.Min(EnemyField.Capacity - 10, (int)(Math.Min(NormalEnemyCap, SpawnBase + (int)(Time * SpawnPerSecond)) * Stats[StatId.EnemySpawnRate]));
+        : Math.Min(EnemyField.Capacity - 10, (int)(Math.Min(NormalEnemyCap * Rush, SpawnBase + (int)(Time * SpawnPerSecond)) * Stats[StatId.EnemySpawnRate]));
+
+    /// <summary>Final-Sprint: hebt die Obergrenze der Gegner an (1 = normal). Nur Host/lokal, der Gast sieht die Folgen.</summary>
+    public float Rush { get; set; } = 1f;
+    /// <summary>Gegner-Obergrenze, solange der Kunde der Schlusslieferung wartet (300 = gemessene 60-FPS-Grenze, 1.11).</summary>
+    public const float FinalRush = 1.25f;
 
     public int WheelCount => Math.Clamp((int)MathF.Round(Stats[StatId.WheelCount]), 0, 6);
     public bool SprinkleMounted => Stats[StatId.SprinkleMounted] >= 0.5f;

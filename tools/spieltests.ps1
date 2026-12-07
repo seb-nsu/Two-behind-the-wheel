@@ -6,7 +6,7 @@
 #   powershell -ExecutionPolicy Bypass -File tools\spieltests.ps1 smoke menue         # nur einzelne Tests
 #   powershell -ExecutionPolicy Bypass -File tools\spieltests.ps1 -Exe build\windows\ZweiAmSteuer.console.exe
 #
-# Tests: smoke, hof, hof-ramme, ende, ende-wrack, menue, musik, camping, gamepad, renn, netz, netz-abbruch.
+# Tests: smoke, hof, hof-ramme, ende, ende-wrack, ende-kunde, menue, musik, camping, gamepad, renn, netz, netz-abbruch.
 # Godot findet tools\godot-finden.ps1: GODOT_BIN (nur .NET-Fassung) oder die Fassung laut .godot-version in der Spiele-Basis.
 # Logs landen in $env:SPIELTEST_LOGS (Standard spieltest-logs\).
 # Voraussetzung mit Editor: einmal "--import" und "dotnet build game\ZweiAmSteuer.sln".
@@ -19,7 +19,7 @@ param(
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
 if (-not $Tests -or $Tests.Count -eq 0) {
-    $Tests = @('smoke', 'hof', 'hof-ramme', 'ende', 'ende-wrack', 'menue', 'musik', 'camping', 'gamepad', 'renn', 'netz', 'netz-abbruch')
+    $Tests = @('smoke', 'hof', 'hof-ramme', 'ende', 'ende-wrack', 'ende-kunde', 'menue', 'musik', 'camping', 'gamepad', 'renn', 'netz', 'netz-abbruch')
 }
 
 if ($Exe) {
@@ -94,6 +94,7 @@ foreach ($t in $Tests) {
         'hof-ramme'    { Einzeln 'hof-ramme' 120 'HOF-TEST OK' @('--hof-test', '--hof-ramme') }
         'ende'         { Einzeln 'ende' 120 'ENDE-TEST OK' @('--ende-test', '--testtasten') }
         'ende-wrack'   { Einzeln 'ende-wrack' 120 'ENDE-TEST OK' @('--ende-test', '--ende-wrack', '--testtasten') }
+        'ende-kunde'   { Einzeln 'ende-kunde' 120 'ENDE-TEST OK' @('--ende-test', '--ende-kunde', '--testtasten') }
         'menue'        { Einzeln 'menue' 120 'MENUE-TEST OK' @('--menue-test') }
         'musik'        { Einzeln 'musik' 120 'MUSIK-TEST OK' @('--musik-test') }
         'camping'      { Einzeln 'camping' 120 'CAMPING-TEST OK' @('--camping-test', '--biom=camping') }

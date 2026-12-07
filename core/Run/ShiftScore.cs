@@ -26,6 +26,28 @@ public enum DailyGoal : byte
     Score,
 }
 
+/// <summary>
+/// Trophäen am Wagen (Richtung C als zweite Schicht, 07.12.2026): Wer etwas Besonderes schafft, sieht es danach am
+/// eigenen Eiswagen. Jede Runde baut so einen anderen Wagen. Nur Optik und Anerkennung, keine Werte.
+/// </summary>
+[Flags]
+public enum TruckTrophy : byte
+{
+    None = 0,
+    /// <summary>Gartenzwerg als Kühlerfigur: viele Gegner überfahren.</summary>
+    GnomeOrnament = 1,
+    /// <summary>Riesenwaffel aufs Dach: lange Kette.</summary>
+    GiantWaffle = 2,
+    /// <summary>Krabbenschere an der Stoßstange: einen Boss besiegt.</summary>
+    CrabClaw = 4,
+    /// <summary>Trinkgeldglas auf der Theke: viele Kunden bedient.</summary>
+    TipJar = 8,
+    /// <summary>Flammen-Aufkleber an den Seiten: viele Drift-Turbos.</summary>
+    FlameDecals = 16,
+    /// <summary>Möwenfeder-Wimpel am Heck: viele Würfe mit dem Greifhaken.</summary>
+    HookPennant = 32,
+}
+
 /// <summary>Zählerstände seit Rundenbeginn. Die Wertung bildet die Differenzen selbst.</summary>
 public struct ShiftSignals
 {
@@ -72,6 +94,12 @@ public sealed class ShiftScore
     public const int PointsBoss = 500;
     public const int PointsPerStar = 500;
     public const int PointsPerDelivery = 300;
+    /// <summary>Schlusslieferung (Final-Sprint): Grundwert vor Multiplikator.</summary>
+    public const int PointsFinal = 1500;
+    /// <summary>Pünktlichkeit: Punkte pro Sekunde, die vor 15:00 übrig sind.</summary>
+    public const int PointsPerSecondEarly = 10;
+    /// <summary>Am Ende der Nachspielzeit ist nur noch dieser Anteil übrig (das Eis ist halb geschmolzen).</summary>
+    public const float LateMinFactor = 0.4f;
 
     private static readonly DailyGoal[] Pool =
     {
@@ -92,6 +120,8 @@ public sealed class ShiftScore
     /// <summary>Zusätzliches Trinkgeld aus Kunden, die während einer Kette bedient wurden; der Aufrufer bucht es.</summary>
     public int BonusTips { get; private set; }
     public int ChainsBroken { get; private set; }
+    /// <summary>Punkte der Schlusslieferung (eigene Zeile auf dem Endbildschirm), 0 = nicht ausgeliefert.</summary>
+    public int FinalBonus { get; private set; }
 
     public DailyGoal[] Goals { get; } = new DailyGoal[GoalCount];
     public bool[] GoalDone { get; } = new bool[GoalCount];
@@ -101,6 +131,56 @@ public sealed class ShiftScore
     public DailyGoal LastGoalDone { get; private set; }
 
     public event Action<DailyGoal>? GoalCompleted;
+
+    /// <summary>Trophäen, die schon am Wagen hängen.</summary>
+    public TruckTrophy Trophies { get; private set; }
+    /// <summary>Zählt hoch, wenn eine Trophäe dazukommt (Banner und Ton auf beiden Seiten).</summary>
+    public byte TrophySeq { get; private set; }
+    public TruckTrophy LastTrophy { get; private set; }
+    public event Action<TruckTrophy>? TrophyEarned;
+
+    /// <summary>Reihenfolge für Anzeige und Endbildschirm.</summary>
+    public static readonly TruckTrophy[] AllTrophies =
+    {
+        TruckTrophy.GnomeOrnament, TruckTrophy.GiantWaffle, TruckTrophy.CrabClaw,
+        TruckTrophy.TipJar, TruckTrophy.FlameDecals, TruckTrophy.HookPennant,
+    };
+
+    /// <summary>
+    /// Schwelle je Trophäe. Geschätzt aus der Bot-Simulation 07.12.2026: Gute Bots (sterben nach rund 7 min) schaffen ein bis zwei pro Runde,
+    /// alle sechs nur eine sehr gute volle Schicht.
+    /// </summary>
+    public static int TrophyTarget(TruckTrophy t) => t switch
+    {
+        TruckTrophy.GnomeOrnament => 1000,
+        TruckTrophy.GiantWaffle => 20,
+        TruckTrophy.CrabClaw => 1,
+        TruckTrophy.TipJar => 14,
+        TruckTrophy.FlameDecals => 20,
+        TruckTrophy.HookPennant => 8,
+        _ => int.MaxValue,
+    };
+
+    public int TrophyProgress(TruckTrophy t, in ShiftSignals s) => t switch
+    {
+        TruckTrophy.GnomeOrnament => s.RamKills,
+        TruckTrophy.GiantWaffle => BestChain,
+        TruckTrophy.CrabClaw => s.Bosses,
+        TruckTrophy.TipJar => s.Served,
+        TruckTrophy.FlameDecals => s.DriftTurbos,
+        TruckTrophy.HookPennant => s.HookThrows,
+        _ => 0,
+    };
+
+    public int TrophyCount
+    {
+        get
+        {
+            int n = 0;
+            foreach (var t in AllTrophies) if ((Trophies & t) != 0) n++;
+            return n;
+        }
+    }
 
     public float Multiplier => 1f + MathF.Min(Chain, 40) / 10f;
 
@@ -190,6 +270,15 @@ public sealed class ShiftScore
             GoalCompleted?.Invoke(Goals[k]);
         }
 
+        foreach (var t in AllTrophies)
+        {
+            if ((Trophies & t) != 0 || TrophyProgress(t, s) < TrophyTarget(t)) continue;
+            Trophies |= t;
+            LastTrophy = t;
+            TrophySeq++;
+            TrophyEarned?.Invoke(t);
+        }
+
         _last = s;
     }
 
@@ -208,6 +297,28 @@ public sealed class ShiftScore
         if (Chain >= 3) ChainsBroken++;
         Chain = 0;
         Cooling = 0f;
+    }
+
+    /// <summary>
+    /// Schlusswertung beim Ausliefern im Final-Sprint: Grundwert plus Pünktlichkeit, mal Ketten-Multiplikator.
+    /// In der Nachspielzeit schmilzt der Wert linear bis auf <see cref="LateMinFactor"/>. Wer die Kette bis zum Kunden hält,
+    /// bekommt am meisten: Das verbindet den Final-Sprint mit der Signatur.
+    /// </summary>
+    public static int FinalDeliveryPoints(float deliveredAt, float multiplier)
+    {
+        float early = MathF.Max(0f, RunDirector.RunLength - deliveredAt);
+        float late = Math.Clamp((deliveredAt - RunDirector.RunLength) / RunDirector.OvertimeLength, 0f, 1f);
+        float factor = 1f - late * (1f - LateMinFactor);
+        return (int)MathF.Round((PointsFinal + early * PointsPerSecondEarly) * multiplier * factor);
+    }
+
+    /// <summary>Schlusslieferung buchen (einmal pro Runde).</summary>
+    public int DeliverFinal(float deliveredAt)
+    {
+        if (FinalBonus > 0) return 0;
+        FinalBonus = FinalDeliveryPoints(deliveredAt, Multiplier);
+        Score += FinalBonus;
+        return FinalBonus;
     }
 
     /// <summary>Gesamtpunkte für den Rang: Wertung plus Sterne plus Lieferungen.</summary>
@@ -245,6 +356,10 @@ public sealed class ShiftScore
         w.Byte((byte)done);
         w.Byte(GoalSeq);
         w.Byte((byte)LastGoalDone);
+        w.UShort((ushort)Math.Min(FinalBonus, ushort.MaxValue));
+        w.Byte((byte)Trophies);
+        w.Byte(TrophySeq);
+        w.Byte((byte)LastTrophy);
     }
 
     public void Read(ref ByteReader r)
@@ -266,5 +381,9 @@ public sealed class ShiftScore
         Stars = stars;
         GoalSeq = r.Byte();
         LastGoalDone = (DailyGoal)r.Byte();
+        FinalBonus = r.UShort();
+        Trophies = (TruckTrophy)r.Byte();
+        TrophySeq = r.Byte();
+        LastTrophy = (TruckTrophy)r.Byte();
     }
 }

@@ -14,20 +14,24 @@ namespace ZweiAmSteuer.Testing;
 
 /// <summary>
 /// Endbildschirm-Test (Bot-Test 05.12.2026): <c>--ende-test</c> spult wie der Fenster-Bot mit F7 bis zum Rundenende,
-/// <c>--ende-test --ende-wrack</c> zerlegt den Wagen im Final-Sprint. Danach kommen weitere F7-Drücke und Banner.
+/// <c>--ende-test --ende-wrack</c> zerlegt den Wagen im Final-Sprint, <c>--ende-test --ende-kunde</c> stellt den Wagen
+/// zum Schlusskunden und liefert aus (Final-Sprint, 07.12.2026). Danach kommen weitere F7-Drücke und Banner.
+/// Ohne Variante fährt niemand zum Kunden: Die Runde endet nach der Nachspielzeit mit „Kunde ist weg“.
 /// Erwartet: Der Endtext steht auch Sekunden später noch, die Simulation steht, die Physik läuft weiter.
 /// </summary>
 internal sealed class EndScript : RunScript
 {
-    private const uint SkipFrom = 30, SkipEvery = 10, Skips = 16, Settle = 300;
+    private const uint SkipFrom = 30, SkipEvery = 10, Skips = 17, Settle = 300;
     private readonly bool _wreck;
+    private readonly bool _deliver;
     private uint _endTick;
     private float _timeAtEnd;
     private int _f7Sent;
 
-    public EndScript(Main main, bool wreck) : base(main)
+    public EndScript(Main main, bool wreck, bool deliver = false) : base(main)
     {
         _wreck = wreck;
+        _deliver = deliver && !wreck;
     }
 
     public override bool Fill(uint t, PlayerInputPacket[] packets)
@@ -58,6 +62,9 @@ internal sealed class EndScript : RunScript
                 m.Combat.Resources.TakeDamage(m.Combat.Resources.MaxHp * 10f);
             PressF7();
         }
+        // Variante Kunde: sobald der Kunde ruft, steht der Wagen in seiner Zone (niemand fährt, also festhalten).
+        if (_deliver && m.Director.Final == FinalPhase.Open)
+            m.Vehicle.Teleport(new Vector3(m.Director.FinalPos.X, 0.3f, m.Director.FinalPos.Y), 0f, 0f);
         if (_endTick == 0 && m.EndAnnounced)
         {
             _endTick = t;
@@ -70,14 +77,17 @@ internal sealed class EndScript : RunScript
         bool done = _endTick != 0 && _f7Sent >= Skips && t >= _endTick + Settle && t >= SkipFrom + SkipEvery * Skips + Settle;
         if (!done && t < limit) return;
 
-        string head = _wreck ? Loc.T("WRECK") : Loc.F("RUN_DONE", m.Director.Delivered);
+        string head = _wreck ? Loc.T("WRECK") : Loc.F(_deliver ? "FINAL_DONE" : "FINAL_GONE", m.Director.Delivered);
         string banner = m.Hud.BannerText;
-        bool endedOk = _endTick != 0 && (_wreck ? m.Combat.Resources.IsWrecked : m.Director.Finished);
+        bool finalOk = _wreck || (_deliver
+            ? m.Director.Final == FinalPhase.Delivered && m.Shift.FinalBonus > 0 && banner.Contains(m.Shift.FinalBonus.ToString("N0"))
+            : m.Director.Final == FinalPhase.Missed && m.Director.Time >= RunDirector.RunLength + RunDirector.OvertimeLength);
+        bool endedOk = _endTick != 0 && finalOk && (_wreck ? m.Combat.Resources.IsWrecked : m.Director.Finished);
         bool bannerOk = banner.StartsWith(head) && banner == m.EndTextForTest();
         bool frozenOk = _endTick != 0 && m.Director.Time == _timeAtEnd; // Simulation steht nach dem Ende (gewollt)
         bool aliveOk = t > _endTick + 200; // Physik-Takt läuft weiter, kein Hänger
         bool ok = endedOk && bannerOk && frozenOk && aliveOk;
-        string report = $"variante={(_wreck ? "wrack" : "feierabend")} ende={endedOk} endtext={bannerOk} sim-steht={frozenOk} takt={aliveOk} " +
+        string report = $"variante={(_wreck ? "wrack" : _deliver ? "kunde" : "feierabend")} ende={endedOk} schluss={m.Director.Final}/{m.Shift.FinalBonus} endtext={bannerOk} sim-steht={frozenOk} takt={aliveOk} " +
                         $"f7={_f7Sent} hp={m.Combat.Resources.Hp:0} zeit={m.Director.Time:0} banner=\"{banner.Split('\n')[0]}\"";
         if (ok) GD.Print($"ENDE-TEST OK: {t} Ticks. {report}");
         else GD.PrintErr($"ENDE-TEST FEHLER: {report}");

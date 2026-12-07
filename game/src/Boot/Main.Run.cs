@@ -43,6 +43,14 @@ public partial class Main
             _pendingLevelUps++; // Gratis-Upgrade-Kiste: eine zusätzliche Kartenwahl
             _bus.RaiseDeliveryCompleted(stop);
         };
+        // Final-Sprint (07.12.2026): Solange der Schlusskunde wartet, drängen mehr Gegner nach.
+        _director.FinalOpened += () => _combat.Rush = CombatWorld.FinalRush;
+        _director.FinalDelivered += t =>
+        {
+            _shift.DeliverFinal(t);
+            _combat.Rush = 1f;
+        };
+        _director.FinalMissed += () => _combat.Rush = 1f;
         _director.StopMissed += _ =>
         {
             _combat.Report.Missed++;
@@ -194,11 +202,23 @@ public partial class Main
     private string EndText()
     {
         var rep = _combat.Report;
-        string head = _combat.Resources.IsWrecked ? Loc.T("WRECK") : Loc.F("RUN_DONE", _director.Delivered);
+        string head = _combat.Resources.IsWrecked ? Loc.T("WRECK") : _director.Final switch
+        {
+            FinalPhase.Delivered => Loc.F("FINAL_DONE", _director.Delivered),
+            FinalPhase.Missed => Loc.F("FINAL_GONE", _director.Delivered),
+            _ => Loc.F("RUN_DONE", _director.Delivered),
+        };
         int sec = (int)rep.Seconds;
+        int at = (int)_director.DeliveredAt;
+        string final = _director.Final switch
+        {
+            FinalPhase.Delivered => Loc.F("REPORT_FINAL", _shift.FinalBonus.ToString("N0"), at / 60, (at % 60).ToString("00")),
+            FinalPhase.None => "",
+            _ => Loc.T("REPORT_FINAL_MISSED"),
+        };
         return string.Join("\n",
             head,
-            ShiftEndText(),
+            final.Length > 0 ? ShiftEndText() + "\n" + final : ShiftEndText(),
             Loc.F("REPORT_KILLS", rep.TotalKills, rep.KillsBy(DamageSource.Ram), rep.KillsBy(DamageSource.SoftServe),
                 rep.KillsBy(DamageSource.Wheel), rep.KillsBy(DamageSource.Sprinkle), rep.KillsBy(DamageSource.Explosion) + rep.KillsBy(DamageSource.Hook) + rep.KillsBy(DamageSource.Prop),
                 rep.KillsBy(DamageSource.Special)),
@@ -216,6 +236,8 @@ public partial class Main
 
     private int _wLevel = 1, _wRound, _wStop, _wDriver = 1, _wSpecialCard = -1, _wStage = 1, _wSecond = -1;
     private StopPhase _wPhase;
+    private FinalPhase _wFinal;
+    private bool _wOvertime;
     private bool _wSwapped, _wFinished, _wVeto0 = true, _wVeto1 = true, _wDraftActive;
     private SpecialEffect _wRunning;
     private byte _wChefSeq;
@@ -317,6 +339,7 @@ public partial class Main
         _wSwapped = _director.SwappedThisStop;
         if (_director.Stage != _wStage && _director.FinalSprint) _hud.Flash(Loc.T("FINAL_START"), 3.0);
         _wStage = _director.Stage;
+        WatchFinal();
         if (_director.Finished && !_wFinished && _mode == SessionMode.Guest)
         {
             _hud.ShowEnd(EndText());
@@ -380,5 +403,37 @@ public partial class Main
             }
             _wRunning = _special.Running;
         }
+    }
+
+    /// <summary>Banner, Funk und Töne der Schlusslieferung; gleich auf Host, lokal und Gast.</summary>
+    private void WatchFinal()
+    {
+        if (_director.Final != _wFinal)
+        {
+            switch (_director.Final)
+            {
+                case FinalPhase.Open:
+                    _hud.Flash(Loc.T("FINAL_CALL"), 4.0);
+                    _hud.Radio(Loc.F("CHEF_PREFIX", Loc.T("CHEF_FINAL_CALL")), ChefRadio.LineShowTime);
+                    _sfx.Play(SfxId.StopOpen);
+                    break;
+                case FinalPhase.Delivered:
+                    _hud.Flash(Loc.F("FINAL_BONUS_FLASH", _shift.FinalBonus.ToString("N0")), 4.0);
+                    _sfx.Play(SfxId.Delivered);
+                    _rig.AddTrauma(0.5f);
+                    break;
+                case FinalPhase.Missed:
+                    _sfx.Play(SfxId.Missed);
+                    break;
+            }
+            _wFinal = _director.Final;
+        }
+        bool overtime = _director.InOvertime;
+        if (overtime && !_wOvertime)
+        {
+            _hud.Flash(Loc.F("OVERTIME", (int)RunDirector.OvertimeLength), 3.5);
+            _sfx.Play(SfxId.Missed);
+        }
+        _wOvertime = overtime;
     }
 }

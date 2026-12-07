@@ -21,8 +21,8 @@ Anlass: Sebastian hat solo angespielt: „nicht schlecht, aber es fehlt das Beso
 1. **Treffer-Gefühl (gebaut, dieser PR):** Abschüsse platzen in Splitter in Körper- und Mützenfarbe, mit „Plopp“-Ton in wechselnder Tonhöhe. Kamerawackeln nach Trauma-Modell bei Ramm-Serien, Treffern am Wagen, nahen Explosionen und Bossen. Gamepad-Rütteln dazu. Der Ramm-Ton steigt, solange eine Ramm-Kette läuft.
 2. **Eine Signatur wählen und alles darauf ausrichten** (Richtungsfrage an Sebastian, drei Varianten unten). Danach Systeme streichen oder umbauen, die nicht darauf einzahlen.
 3. **Wertung und Kette sichtbar machen:** Trinkgeld-Kette aus Rammen, Driften und bedienten Kunden, die bei Schaden reißt. Am Ende Rang (S bis D) und Bestenliste getrennt nach Solo und Duo. Gibt Meistern ein Gesicht.
-4. **Final-Sprint fertig bauen:** die letzte Fahrt zum Kunden als echter Höhepunkt statt hartem Ende nach 15:00.
-5. **Der Wagen lebt:** Bimmel-Melodie als Spielelement, sichtbare Schäden (Klappe hängt, Rauch), Chefin mit Stimme. Später, aber billig im Verhältnis zur Wirkung.
+4. **Final-Sprint fertig bauen:** die letzte Fahrt zum Kunden als echter Höhepunkt statt hartem Ende nach 15:00. **Gebaut 07.12.2026** (Schlussbestellung ab Minute 14, Nachspielzeit, Schlusswertung mit Ketten-Multiplikator, GDD 11.2).
+5. **Der Wagen lebt:** Bimmel-Melodie als Spielelement, sichtbare Schäden (Klappe hängt, Rauch), Chefin mit Stimme. Später, aber billig im Verhältnis zur Wirkung. **Teil gebaut 07.12.2026:** sichtbare Schäden (Dellen, Rauch, lose Stoßstange) und Trophäen am Wagen (Richtung C, GDD 11.2.1). Offen: Bimmel als Spielelement, Chefin mit Stimme.
 
 ## Drei Richtungen für die Signatur
 

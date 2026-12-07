@@ -158,7 +158,7 @@ public partial class Main : Node3D
         _pool = new CardPool(CardLibrary.LoadAll());
         _draft = new CardDraft();
         _special = new SpecialSlot();
-        _director = new RunDirector();
+        _director = new RunDirector { Avoid = p => ZweiAmSteuer.Core.World.Biomes.IsWater(NetSession.Biome, p) };
         _chef = new ChefRadio();
         _runRng = new DeterministicRandom(NetSession.Seed ^ 0x5EED);
         InitSupply();

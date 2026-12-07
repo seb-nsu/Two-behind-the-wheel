@@ -27,6 +27,13 @@ public static class Biomes
         _ => BiomeId.Beach,
     };
 
+    /// <summary>Wasser (Meer, Badesee mit Ufer): Lieferziele kommen nicht dorthin.</summary>
+    public static bool IsWater(BiomeId b, System.Numerics.Vector2 p) => b switch
+    {
+        BiomeId.Camping => CampingLayout.InLake(p),
+        _ => BeachLayout.IsInWater(p),
+    };
+
     /// <summary>Schlüssel des Biom-Namens in <c>texte.csv</c>.</summary>
     public static string NameKey(BiomeId b) => b == BiomeId.Camping ? "BIOME_CAMPING" : "BIOME_BEACH";
 }

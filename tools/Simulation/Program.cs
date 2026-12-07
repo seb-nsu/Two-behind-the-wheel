@@ -105,6 +105,13 @@ public sealed class RunResult
     public float Seconds;
     public bool Wrecked;
     public int ShiftScore, BestChain, Stars, FinalPoints;
+    /// <summary>Schlusslieferung im Final-Sprint: erreicht (Kunde hat gerufen), ausgeliefert, Bonus, Lieferzeit.</summary>
+    public bool FinalReached, FinalDelivered;
+    public int FinalBonus;
+    public float FinalAt;
+    /// <summary>Trophäen am Wagen (Wagen als Unikat); Würfe mit dem Haken simuliert der Bot nicht.</summary>
+    public int Trophies;
+    public ZweiAmSteuer.Core.Run.TruckTrophy TrophyMask;
     public char Rank = 'D';
     public int Kills, Level, Delivered, Missed, Bosses, Specials, MortarShots, IceBallShots, Overheats, PerfectReloads, Served, Lost, FlavorSwitches;
     public float DamageTaken;
@@ -161,6 +168,7 @@ public sealed class Run
         _botRng = new DeterministicRandom(seed ^ 0x5A5Au);
         _r = new RunResult { Scenario = sc, Seed = seed };
         _combat.ArenaHalfExtent = Arena;
+        _director.Avoid = p => ZweiAmSteuer.Core.World.Biomes.IsWater(biome, p);
         _combat.ScatterFuelCanisters(25);
 
         _combat.Resources.LevelUp += _ => _pendingDrafts++;
@@ -179,6 +187,9 @@ public sealed class Run
             _combat.Report.Missed++;
             _combat.SpawnInspector(Snap(0f));
         };
+        _director.FinalOpened += () => _combat.Rush = CombatWorld.FinalRush;
+        _director.FinalDelivered += t => { _shift.DeliverFinal(t); _combat.Rush = 1f; };
+        _director.FinalMissed += () => _combat.Rush = 1f;
         _special.Fired += _ => _r.Specials++;
         _shift.PickGoals(new DeterministicRandom(seed ^ 0xA11CEu));
     }
@@ -188,7 +199,7 @@ public sealed class Run
 
     public RunResult Play()
     {
-        while (!_director.Finished && _director.Time < RunDirector.RunLength + 1f)
+        while (!_director.Finished && _director.Time < RunDirector.RunLength + RunDirector.OvertimeLength + 1f)
         {
             Draft();
             ApplyStats();
@@ -209,7 +220,7 @@ public sealed class Run
             if (lost > 0f)
             {
                 if (_combat.RamHitsThisTick > 0) _r.LossRam += lost;
-                else if (_director.InsideZone) _r.LossZone += lost;
+                else if (_director.InsideZone || _director.InsideFinal) _r.LossZone += lost;
                 else if (_model.Speed < 6f) _r.LossSlow += lost;
                 else _r.LossOther += lost;
             }
@@ -358,6 +369,14 @@ public sealed class Run
             // In der Zone kreisen statt stehen (der Pulk kommt nach).
             Vector2 tangent = new(-toZone.Y, toZone.X);
             return _director.ZonePos + Vector2.Normalize(tangent + new Vector2(1e-3f)) * 5f;
+        }
+        // Schlusskunde: direkt hin (Bots lassen den zweiten Boss links liegen), dort kreisen.
+        if (_director.Final == FinalPhase.Open)
+        {
+            Vector2 toFinal = _director.FinalPos - _pos;
+            if (toFinal.Length() > RunDirector.FinalZoneRadius - 3f) { careful = true; return _director.FinalPos; }
+            Vector2 tangent = new(-toFinal.Y, toFinal.X);
+            return _director.FinalPos + Vector2.Normalize(tangent + new Vector2(1e-3f)) * 6f;
         }
         // Kunden: den Schützen in Wurfweite bringen.
         if (res.Fuel >= 0.25f)
@@ -668,6 +687,12 @@ public sealed class Run
         _r.Stars = _shift.Stars;
         _r.FinalPoints = _shift.FinalPoints(rep.Delivered);
         _r.Rank = ShiftScore.Rank(_r.FinalPoints);
+        _r.FinalReached = _director.Final != FinalPhase.None;
+        _r.FinalDelivered = _director.Final == FinalPhase.Delivered;
+        _r.FinalBonus = _shift.FinalBonus;
+        _r.FinalAt = _director.DeliveredAt;
+        _r.Trophies = _shift.TrophyCount;
+        _r.TrophyMask = _shift.Trophies;
     }
 }
 
@@ -725,6 +750,27 @@ public static class Report
             if (rs.Count == 0) continue;
             string ranks = string.Join(" ", "SABCD".Select(c => $"{c}:{rs.Count(r => r.Rank == c)}"));
             sb.AppendLine($"- {sc.Label}: {rs.Average(r => r.ShiftScore):0} / {rs.Average(r => r.BestChain):0.0} / {rs.Average(r => r.Stars):0.0} / {rs.Average(r => r.FinalPoints):0}, {ranks}");
+        }
+        sb.AppendLine();
+        sb.AppendLine("Final-Sprint: Kunde erreicht (lebend bis 14:00) / ausgeliefert / Mittel Schlusswertung / Mittel Lieferzeit:");
+        sb.AppendLine();
+        foreach (var sc in scenarios)
+        {
+            var rs = all.Where(r => r.Scenario == sc).ToList();
+            if (rs.Count == 0) continue;
+            var del = rs.Where(r => r.FinalDelivered).ToList();
+            string at = del.Count == 0 ? "–" : $"{(int)del.Average(r => r.FinalAt) / 60}:{(int)del.Average(r => r.FinalAt) % 60:00}";
+            sb.AppendLine($"- {sc.Label}: {rs.Count(r => r.FinalReached)}/{rs.Count} / {del.Count}/{rs.Count} / {(del.Count == 0 ? 0 : del.Average(r => r.FinalBonus)):0} / {at}");
+        }
+        sb.AppendLine();
+        sb.AppendLine("Wagen als Unikat: Trophäen je Runde (Mittel), Anteil der Runden je Trophäe (Zwerg / Waffel / Krabbe / Trinkgeldglas / Flammen):");
+        sb.AppendLine();
+        foreach (var sc in scenarios)
+        {
+            var rs = all.Where(r => r.Scenario == sc).ToList();
+            if (rs.Count == 0) continue;
+            string Share(ZweiAmSteuer.Core.Run.TruckTrophy t) => $"{rs.Count(r => (r.TrophyMask & t) != 0) * 100 / rs.Count} %";
+            sb.AppendLine($"- {sc.Label}: {rs.Average(r => r.Trophies):0.0}; {Share(ZweiAmSteuer.Core.Run.TruckTrophy.GnomeOrnament)} / {Share(ZweiAmSteuer.Core.Run.TruckTrophy.GiantWaffle)} / {Share(ZweiAmSteuer.Core.Run.TruckTrophy.CrabClaw)} / {Share(ZweiAmSteuer.Core.Run.TruckTrophy.TipJar)} / {Share(ZweiAmSteuer.Core.Run.TruckTrophy.FlameDecals)}");
         }
         sb.AppendLine();
         sb.AppendLine("Kunden bedient / verpasst (Mittel je Runde), Sortenwechsel pro Minute:");

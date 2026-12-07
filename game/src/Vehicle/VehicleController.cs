@@ -49,6 +49,8 @@ public partial class VehicleController : CharacterBody3D
     private float _rollDirection = 1f;
 
     public GameplayEventBus Bus { get; private set; } = new();
+    /// <summary>Trophäen und Schäden am Wagen (07.12.2026), federt mit dem Aufbau.</summary>
+    public TruckDressing Dressing { get; private set; } = null!;
     public ArcadeDriveModel Model => _model;
     public RoofJumpController RoofJump { get; private set; } = null!;
     public bool Airborne { get; private set; }
@@ -103,6 +105,8 @@ public partial class VehicleController : CharacterBody3D
         _visual.AddChild(_turret);
         if (!BuildModel())
             BuildGreybox();
+        Dressing = new TruckDressing { Position = new Vector3(0, -BodySize.Y / 2f, 0) };
+        _visual.AddChild(Dressing);
 
         // Turbo-Flamme hinten (flackert), Drift-Funken an den Hinterrädern: orange beim Driften,
         // blau sobald der Turbo geladen ist (Loslassen lohnt sich).
