@@ -53,7 +53,9 @@ internal sealed class CampingScript : RunScript
             if (_propsAtStart < 300) Fail($"nur {_propsAtStart} Props");
             if (!ArenaBuilder.Props.Any(p => p.Kind == PropKind.Toilet)) Fail("keine Dixi-Klos");
             if (!ZweiAmSteuer.UI.Loc.Has("STINK_CLOUD") || !ZweiAmSteuer.UI.Loc.Has("BIOME_CAMPING")) Fail("Campingplatz-Texte fehlen (Import?)");
-            if (!ArenaBuilder.Props.Any(p => p.Tier == CollisionTier.Heavy && p.Name.ToString().Contains("Heavy"))) Fail("keine ausgebrannten Wohnwagen");
+            if (!ArenaBuilder.Props.Any(p => p.Tier == CollisionTier.Heavy && p.Name.ToString().Contains("WohnwagenAusgebrannt"))) Fail("keine ausgebrannten Wohnwagen");
+            if (arena!.DepotDefs != CampingLayout.Depots) Fail("Lagerplätze sind nicht die vom Campingplatz");
+            if (Enumerable.Range(0, arena.DepotDefs.Length).Any(i => arena.DepotPresent(i) != arena.DepotDefs[i].Count)) Fail("Lagerplatz nicht voll");
         }
         if (t == 30)
         {
@@ -67,7 +69,7 @@ internal sealed class CampingScript : RunScript
         // Optional mit Grafik: --capture=<Ordner> speichert Bilder (Gassen von oben, Stinkwolke).
         if (_capture != null && t is 40 or 150 or 300)
             m.GetViewport().GetTexture().GetImage().SavePng($"{_capture}/camping_{t:000}.png");
-        if (_capture != null && t == 250) m.Vehicle.Teleport(new Vector3(CampingLayout.LaneSpacing * 2f, 0.3f, -70f), 0f, 12f); // in eine Gasse zwischen Parzellen
+        if (_capture != null && t == 250) m.Vehicle.Teleport(new Vector3(50f, 0.3f, -70f), 0f, 12f); // in eine Gasse zwischen den Stellplatz-Gruppen
         if (t == 32) _stinkOk = m.Combat.Hazards.Items.ToArray().Any(h => h.Kind == HazardKind.Stink);
         if (t == 70) _chainOk = m.PropaneChained > 0;
         if (t == 200)

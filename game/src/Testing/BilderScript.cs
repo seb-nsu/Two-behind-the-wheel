@@ -13,7 +13,26 @@ internal sealed class BilderScript : RunScript
 {
     private readonly string _dir;
 
-    private static readonly (string Name, Vector3 Pos, float Heading)[] Spots =
+    private static (string Name, Vector3 Pos, float Heading)[] Spots =>
+        ZweiAmSteuer.Net.NetSession.Biome == ZweiAmSteuer.Core.World.BiomeId.Camping ? CampingSpots : BeachSpots;
+
+    private static readonly (string Name, Vector3 Pos, float Heading)[] CampingSpots =
+    {
+        ("start", new Vector3(0, 0.3f, 0), 0f),
+        ("rezeption", new Vector3(0f, 0.3f, 50f), 0f),
+        ("dauercamper", new Vector3(-50f, 0.3f, -40f), 0f),
+        ("waschhaus", new Vector3(-50f, 0.3f, -62f), 0f),
+        ("zeltwiese", new Vector3(50f, 0.3f, -40f), 0f),
+        ("grillplatz", new Vector3(50f, 0.3f, -62f), 0f),
+        ("brandecke", new Vector3(-50f, 0.3f, 110f), 0f),
+        ("familien", new Vector3(50f, 0.3f, 110f), 0f),
+        ("spielplatz", new Vector3(0f, 0.3f, 140f), 0f),
+        ("wald", new Vector3(-100f, 0.3f, 10f), 0f),
+        ("badesee", new Vector3(96f, 0.3f, 60f), 0f),
+        ("steg", new Vector3(112f, 0.3f, 52f), 0f),
+    };
+
+    private static readonly (string Name, Vector3 Pos, float Heading)[] BeachSpots =
     {
         ("start", new Vector3(0, 0.3f, 0), 0f),
         ("promenade", new Vector3(-122f, 0.3f, 30f), 0f),
@@ -26,6 +45,27 @@ internal sealed class BilderScript : RunScript
         ("rettungsturm", new Vector3(96f, 0.3f, 56f), 0f),
         ("wasserkante", new Vector3(112f, 0.3f, 60f), 0f),
         ("seebruecke", new Vector3(125f, 0.3f, -90f), 0f),
+    };
+
+    private Camera3D? _cam;
+
+    private static (string Name, Vector3 From, Vector3 At)[] Views =>
+        ZweiAmSteuer.Net.NetSession.Biome == ZweiAmSteuer.Core.World.BiomeId.Camping ? CampingViews : BeachViews;
+
+    private static readonly (string Name, Vector3 From, Vector3 At)[] BeachViews =
+    {
+        ("uebersicht", new Vector3(0, 250f, 40f), Vector3.Zero),
+    };
+
+    private static readonly (string Name, Vector3 From, Vector3 At)[] CampingViews =
+    {
+        ("uebersicht", new Vector3(0, 250f, 40f), Vector3.Zero),
+        ("blick_dauercamper", new Vector3(-75f, 45f, -20f), new Vector3(-75f, 0, -80f)),
+        ("blick_zeltwiese", new Vector3(75f, 45f, -20f), new Vector3(75f, 0, -80f)),
+        ("blick_brandecke", new Vector3(-75f, 45f, 130f), new Vector3(-75f, 0, 75f)),
+        ("blick_familien_see", new Vector3(60f, 50f, 140f), new Vector3(100f, 0, 70f)),
+        ("blick_wald", new Vector3(-90f, 40f, 30f), new Vector3(-140f, 0, 0f)),
+        ("blick_start", new Vector3(0f, 40f, 75f), new Vector3(0f, 0, 25f)),
     };
 
     public BilderScript(Main main, string dir) : base(main) => _dir = dir;
@@ -50,23 +90,30 @@ internal sealed class BilderScript : RunScript
     {
         int i = (int)(t / 40);
         int phase = (int)(t % 40);
-        if (i == Spots.Length && phase == 1)
+        var views = Views;
+        if (i >= Spots.Length && i < Spots.Length + views.Length)
         {
-            // Übersicht von oben: ganze Arena in einem Bild.
-            var cam = new Camera3D { Fov = 70f, Far = 900f };
-            Main.AddChild(cam);
-            cam.GlobalPosition = new Vector3(0, 250f, 40f);
-            cam.LookAt(new Vector3(0, 0, 0), Vector3.Forward);
-            cam.MakeCurrent();
+            // Übersichten aus einer freien Kamera: ganze Arena von oben, am Campingplatz dazu Schrägblicke auf die Viertel.
+            var v = views[i - Spots.Length];
+            if (phase == 1)
+            {
+                _cam ??= new Camera3D { Fov = 70f, Far = 900f };
+                if (_cam.GetParent() == null) Main.AddChild(_cam);
+                _cam.GlobalPosition = v.From;
+                _cam.LookAt(v.At, v.From.Y > 100f ? Vector3.Forward : Vector3.Up);
+                _cam.MakeCurrent();
+            }
+            if (phase == 20)
+                Main.GetViewport().GetTexture().GetImage().SavePng($"{ProjectSettings.GlobalizePath(_dir)}/{i:00}_{v.Name}.png");
+            return;
         }
-        if (i == Spots.Length && phase == 20)
-            Main.GetViewport().GetTexture().GetImage().SavePng($"{ProjectSettings.GlobalizePath(_dir)}/{i:00}_uebersicht.png");
-        if (i > Spots.Length)
+        if (i >= Spots.Length + views.Length)
         {
-            GD.Print($"BILDER OK: {Spots.Length + 1} Bilder in {_dir}");
+            GD.Print($"BILDER OK: {Spots.Length + views.Length} Bilder in {_dir}");
             Main.GetTree().Quit(0);
             return;
         }
+        if (i >= Spots.Length) return; // Übersicht läuft noch
         var s = Spots[i];
         if (phase == 1) Main.Vehicle.Teleport(s.Pos, s.Heading, 0f);
         if (i == 4 && phase == 2)

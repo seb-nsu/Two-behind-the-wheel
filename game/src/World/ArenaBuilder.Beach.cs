@@ -114,7 +114,7 @@ public partial class ArenaBuilder
         BuildShore(rng, inner);
         BuildWaterProps(rng, inner);
         BuildLandmarks(rng);
-        BuildDepots(rng);
+        BuildDepots(rng, BeachLayout.Depots);
     }
 
     /// <summary>
@@ -447,12 +447,13 @@ public partial class ArenaBuilder
     /// Wurfgegenstände für den Greifhaken an festen Lagerplätzen (<see cref="BeachLayout.Depots"/>), jeweils ein kleiner
     /// Haufen mit einer Beachflag daneben, damit man ihn von weitem findet. Dazu kommen Kühlboxen und Wasserbälle aus den Lagern.
     /// </summary>
-    private void BuildDepots(RandomNumberGenerator rng)
+    private void BuildDepots(RandomNumberGenerator rng, Depot[] defs)
     {
-        _depotProps = new System.Collections.Generic.List<BreakableProp>[BeachLayout.Depots.Length];
-        for (int i = 0; i < BeachLayout.Depots.Length; i++)
+        _depotDefs = defs;
+        _depotProps = new System.Collections.Generic.List<BreakableProp>[defs.Length];
+        for (int i = 0; i < defs.Length; i++)
         {
-            var d = BeachLayout.Depots[i];
+            var d = defs[i];
             var center = new Vector3(d.Pos.X, 0, d.Pos.Y);
             _depotProps[i] = new();
             for (int k = 0; k < d.Count; k++)
@@ -461,9 +462,15 @@ public partial class ArenaBuilder
                 Place(prop, DepotSlot(d, k));
                 _depotProps[i].Add(prop);
             }
-            if (d.Kind == DepotKind.Barrels) Place(BeachFlag(LifeguardRed), center + new Vector3(-2.2f, 0, -1.8f));
+            // Fahne neben Fass- und Gas-Lagern, damit man sie von weitem findet.
+            if (d.Kind is DepotKind.Barrels or DepotKind.Propane)
+                Place(BeachFlag(d.Kind == DepotKind.Barrels ? LifeguardRed : PropaneGrey), center + new Vector3(-2.2f, 0, -1.8f));
         }
     }
+
+    /// <summary>Lagerplätze des gebauten Bioms (Strand oder Campingplatz), Index wie bei <see cref="DepotRefill"/>.</summary>
+    public Depot[] DepotDefs => _depotDefs;
+    private Depot[] _depotDefs = System.Array.Empty<Depot>();
 
     private System.Collections.Generic.List<BreakableProp>[] _depotProps = System.Array.Empty<System.Collections.Generic.List<BreakableProp>>();
 
@@ -483,7 +490,7 @@ public partial class ArenaBuilder
     {
         if (i < 0 || i >= _depotProps.Length) return;
         DepotPresent(i);
-        var d = BeachLayout.Depots[i];
+        var d = _depotDefs[i];
         int slot = 0;
         for (int k = 0; k < d.Count; k++)
         {
