@@ -238,6 +238,13 @@ Das Tor fährt hoch, wer hindurchfährt, steht am Start der Strandpromenade und 
 - **Endbildschirm:** Rang S bis D, Punkte, Sterne, beste Kette und die Bestenliste (Solo und Duo getrennt, `user://bestenliste.cfg`).
 - **Treffer-Gefühl:** Gegner platzen in Splitter, Kamerawackeln und Gamepad-Rütteln bei Ramm-Serien, Schaden, Explosionen und Bossen. Stärke in `Main.Feel.cs` und `KoopCameraRig` (Shake-Gruppe).
 
+### Wagen als Unikat (07.12.2026)
+
+- **Trophäen** wachsen während der Runde sichtbar an den Wagen, mit Banner „Neu am Wagen: …“: Gartenzwerg als Kühlerfigur (1.000 Gegner überfahren), Riesenwaffel aufs Dach (Kette 20), Krabbe an der Stoßstange (Boss besiegt), Trinkgeldglas auf der Theke (14 Kunden), Flammen-Aufkleber (20 Drift-Turbos), Möwenfeder-Wimpel (8 Greifhaken-Würfe). Jeder Tagesauftrag klebt einen goldenen Stern aufs Kabinendach.
+- **Schäden:** Dellen unter 70 % HP, Rauch aus der Motorhaube unter 45 %, lose Stoßstange mit Funken unter 20 %. Reparatur am Lieferstopp nimmt sie zurück.
+- Der Endbildschirm zeigt die Zeile „Am Wagen: …“. Code: `ShiftScore.Trophies` (Kern, läuft online mit), `game/src/Vehicle/TruckDressing.cs` (Anzeige).
+- Bilder: `xvfb-run godot --path game --rendering-driver opengl3 -- --wagen-bilder=ordner --ohne-hof` (Wagen neu, geschmückt, beschädigt, Schlusskunde).
+
 ### Rennmodus „Großer Preis“ (07.12.2026, GDD 12.2)
 
 Hauptmenü → „Rennen“. Wagenwahl mit Links/Rechts, Enter/A startet, Esc/B zurück ins Hauptmenü. Strecke ist die Promenade (3 Runden, 6 Wagen, fünf davon Computer). Zu zweit: Spieler 1 fährt (Stick, Trigger, Drift A, Hupe X), Spieler 2 wirft Sonderkarten (RT bzw. Linksklick, Stick oder Maus zielt, nach hinten gezielt = Falle hinter euch) und feuert die Sonderwaffe (Y/Q). Allein: W/S/A/D, Drift Leertaste, Karte E oder Linksklick (Rechtsklick wirft nach hinten), Sonderwaffe Q, Hupe H; am Gamepad Karte RB. F2 in der Wagenwahl schaltet zwischen allein und zu zweit. Esc/Start pausiert. Gas genau beim „LOS!“ gibt den Kaltstart-Turbo.

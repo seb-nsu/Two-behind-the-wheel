@@ -204,4 +204,42 @@ public class ShiftScoreTests
         Assert.Equal(0, s.DeliverFinal(RunDirector.RunLength));
         Assert.Equal(before + bonus, s.Score);
     }
+
+    [Fact]
+    public void Trophaeen_kommen_einmal_und_ueberstehen_das_Netz()
+    {
+        var s = new ShiftScore();
+        var earned = new System.Collections.Generic.List<TruckTrophy>();
+        s.TrophyEarned += earned.Add;
+        s.Tick(Dt, new ShiftSignals());
+        Assert.Equal(TruckTrophy.None, s.Trophies);
+
+        var sig = new ShiftSignals { RamKills = ShiftScore.TrophyTarget(TruckTrophy.GnomeOrnament), Bosses = 1 };
+        s.Tick(Dt, sig);
+        Assert.Equal(TruckTrophy.GnomeOrnament | TruckTrophy.CrabClaw, s.Trophies);
+        Assert.Equal(2, s.TrophyCount);
+        Assert.Equal(2, s.TrophySeq);
+        s.Tick(Dt, sig with { RamKills = sig.RamKills + 50 });
+        Assert.Equal(2, earned.Count); // nicht doppelt
+
+        var w = new ByteWriter();
+        s.Write(w);
+        var copy = new ShiftScore();
+        var r = new ByteReader(w.Written);
+        copy.Read(ref r);
+        Assert.Equal(s.Trophies, copy.Trophies);
+        Assert.Equal(s.TrophySeq, copy.TrophySeq);
+        Assert.Equal(s.LastTrophy, copy.LastTrophy);
+    }
+
+    [Fact]
+    public void Lange_Kette_bringt_die_Riesenwaffel()
+    {
+        var s = new ShiftScore();
+        s.Tick(Dt, new ShiftSignals());
+        int n = ShiftScore.TrophyTarget(TruckTrophy.GiantWaffle);
+        s.Tick(Dt, new ShiftSignals { Served = n });
+        Assert.True((s.Trophies & TruckTrophy.GiantWaffle) != 0);
+        Assert.True((s.Trophies & TruckTrophy.TipJar) != 0); // 20 Kunden sind auch mehr als 10
+    }
 }

@@ -107,6 +107,25 @@ public class RunDirectorTests
         Assert.True(Vector2.Distance(d.FinalPos, edge) >= RunDirector.FinalMinDistance - 1f);
     }
 
+    [Theory]
+    [InlineData(ZweiAmSteuer.Core.World.BiomeId.Beach)]
+    [InlineData(ZweiAmSteuer.Core.World.BiomeId.Camping)]
+    public void Lieferziele_liegen_nie_im_Wasser(ZweiAmSteuer.Core.World.BiomeId biome)
+    {
+        for (uint seed = 1; seed <= 40; seed++)
+        {
+            var d = new RunDirector { Avoid = p => ZweiAmSteuer.Core.World.Biomes.IsWater(biome, p) };
+            var rng = new DeterministicRandom(seed);
+            // Wagen nah am Wasser: am Strand die Wasserkante, am Campingplatz der Badesee.
+            var pos = biome == ZweiAmSteuer.Core.World.BiomeId.Beach ? new Vector2(110f, (seed % 7) * 20f - 60f) : new Vector2(100f, 55f);
+            d.SkipAhead(RunDirector.StageLength - RunDirector.StopWindow + 1f, pos, rng, 175f);
+            Assert.False(ZweiAmSteuer.Core.World.Biomes.IsWater(biome, d.ZonePos), $"Stopp im Wasser, Seed {seed}");
+            d.SkipAhead(RunDirector.FinalOpensAt + 1f - d.Time, pos, rng, 175f);
+            Assert.Equal(FinalPhase.Open, d.Final);
+            Assert.False(ZweiAmSteuer.Core.World.Biomes.IsWater(biome, d.FinalPos), $"Kunde im Wasser, Seed {seed}");
+        }
+    }
+
     [Fact]
     public void Ausliefern_in_der_Nachspielzeit_geht_noch()
     {

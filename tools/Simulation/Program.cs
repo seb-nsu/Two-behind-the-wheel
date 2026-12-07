@@ -109,6 +109,9 @@ public sealed class RunResult
     public bool FinalReached, FinalDelivered;
     public int FinalBonus;
     public float FinalAt;
+    /// <summary>Trophäen am Wagen (Wagen als Unikat); Würfe mit dem Haken simuliert der Bot nicht.</summary>
+    public int Trophies;
+    public ZweiAmSteuer.Core.Run.TruckTrophy TrophyMask;
     public char Rank = 'D';
     public int Kills, Level, Delivered, Missed, Bosses, Specials, MortarShots, IceBallShots, Overheats, PerfectReloads, Served, Lost, FlavorSwitches;
     public float DamageTaken;
@@ -165,6 +168,7 @@ public sealed class Run
         _botRng = new DeterministicRandom(seed ^ 0x5A5Au);
         _r = new RunResult { Scenario = sc, Seed = seed };
         _combat.ArenaHalfExtent = Arena;
+        _director.Avoid = p => ZweiAmSteuer.Core.World.Biomes.IsWater(biome, p);
         _combat.ScatterFuelCanisters(25);
 
         _combat.Resources.LevelUp += _ => _pendingDrafts++;
@@ -687,6 +691,8 @@ public sealed class Run
         _r.FinalDelivered = _director.Final == FinalPhase.Delivered;
         _r.FinalBonus = _shift.FinalBonus;
         _r.FinalAt = _director.DeliveredAt;
+        _r.Trophies = _shift.TrophyCount;
+        _r.TrophyMask = _shift.Trophies;
     }
 }
 
@@ -755,6 +761,16 @@ public static class Report
             var del = rs.Where(r => r.FinalDelivered).ToList();
             string at = del.Count == 0 ? "–" : $"{(int)del.Average(r => r.FinalAt) / 60}:{(int)del.Average(r => r.FinalAt) % 60:00}";
             sb.AppendLine($"- {sc.Label}: {rs.Count(r => r.FinalReached)}/{rs.Count} / {del.Count}/{rs.Count} / {(del.Count == 0 ? 0 : del.Average(r => r.FinalBonus)):0} / {at}");
+        }
+        sb.AppendLine();
+        sb.AppendLine("Wagen als Unikat: Trophäen je Runde (Mittel), Anteil der Runden je Trophäe (Zwerg / Waffel / Krabbe / Trinkgeldglas / Flammen):");
+        sb.AppendLine();
+        foreach (var sc in scenarios)
+        {
+            var rs = all.Where(r => r.Scenario == sc).ToList();
+            if (rs.Count == 0) continue;
+            string Share(ZweiAmSteuer.Core.Run.TruckTrophy t) => $"{rs.Count(r => (r.TrophyMask & t) != 0) * 100 / rs.Count} %";
+            sb.AppendLine($"- {sc.Label}: {rs.Average(r => r.Trophies):0.0}; {Share(ZweiAmSteuer.Core.Run.TruckTrophy.GnomeOrnament)} / {Share(ZweiAmSteuer.Core.Run.TruckTrophy.GiantWaffle)} / {Share(ZweiAmSteuer.Core.Run.TruckTrophy.CrabClaw)} / {Share(ZweiAmSteuer.Core.Run.TruckTrophy.TipJar)} / {Share(ZweiAmSteuer.Core.Run.TruckTrophy.FlameDecals)}");
         }
         sb.AppendLine();
         sb.AppendLine("Kunden bedient / verpasst (Mittel je Runde), Sortenwechsel pro Minute:");

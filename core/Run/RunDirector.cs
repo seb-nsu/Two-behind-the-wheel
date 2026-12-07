@@ -76,6 +76,9 @@ public sealed class RunDirector
     /// <summary>Onboarding im Hof vor der Runde (Aufgabe 3.12). Solange es läuft, steht die Uhr.</summary>
     public Courtyard Hof { get; } = new();
 
+    /// <summary>Orte, an die kein Lieferziel soll (Wasser des Bioms). Ohne Angabe ist überall erlaubt.</summary>
+    public Func<Vector2, bool>? Avoid { get; set; }
+
     public FinalPhase Final { get; private set; }
     public Vector2 FinalPos { get; private set; }
     public float FinalHold { get; private set; }
@@ -164,7 +167,7 @@ public sealed class RunDirector
         if (Final == FinalPhase.None && Time >= FinalOpensAt)
         {
             Final = FinalPhase.Open;
-            FinalPos = PickFinalPos(vehiclePos, rng, arenaHalf);
+            FinalPos = PickFinalPos(vehiclePos, rng, arenaHalf, Avoid);
             FinalHold = 0f;
             FinalOpened?.Invoke();
         }
@@ -207,7 +210,7 @@ public sealed class RunDirector
     }
 
     /// <summary>Ziel weit weg, aber nicht in den Katapult-Zonen am Rand: Richtung mit dem meisten Platz wählen.</summary>
-    private static Vector2 PickFinalPos(Vector2 vehiclePos, DeterministicRandom rng, float arenaHalf)
+    private static Vector2 PickFinalPos(Vector2 vehiclePos, DeterministicRandom rng, float arenaHalf, Func<Vector2, bool>? avoid)
     {
         float lim = arenaHalf - 25f;
         float r = rng.Range(FinalMinDistance, FinalMaxDistance);
@@ -219,11 +222,16 @@ public sealed class RunDirector
             float a = a0 + k * MathF.Tau / 8f;
             var p = Vector2.Clamp(vehiclePos + new Vector2(MathF.Cos(a), MathF.Sin(a)) * r, new Vector2(-lim), new Vector2(lim));
             float d = Vector2.Distance(p, vehiclePos);
+            if (Wet(p, FinalZoneRadius, avoid)) continue;
             if (d >= r - 0.5f) return p;
             if (d > bestDist) { bestDist = d; best = p; }
         }
-        return best;
+        return bestDist < 0f ? Vector2.Clamp(vehiclePos, new Vector2(-lim), new Vector2(lim)) : best;
     }
+
+    /// <summary>Mitte oder Rand der Zone liegt im Wasser.</summary>
+    private static bool Wet(Vector2 p, float r, Func<Vector2, bool>? avoid) =>
+        avoid != null && (avoid(p) || avoid(p + new Vector2(r, 0)) || avoid(p - new Vector2(r, 0)) || avoid(p + new Vector2(0, r)) || avoid(p - new Vector2(0, r)));
 
     private void Open(int stop, Vector2 vehiclePos, DeterministicRandom rng, float arenaHalf)
     {
@@ -232,11 +240,17 @@ public sealed class RunDirector
         HoldProgress = 0f;
         SwappedThisStop = false;
         InsideZone = false;
-        float a = rng.Range(0f, MathF.Tau);
-        float r = rng.Range(60f, 110f);
-        var p = vehiclePos + new Vector2(MathF.Cos(a), MathF.Sin(a)) * r;
         float lim = arenaHalf - 25f; // nicht in die Katapult-Zonen am Rand
-        ZonePos = Vector2.Clamp(p, new Vector2(-lim), new Vector2(lim));
+        Vector2 p = vehiclePos;
+        // Bis zu acht Versuche, damit die Zone nicht im Wasser liegt (07.12.2026).
+        for (int k = 0; k < 8; k++)
+        {
+            float a = rng.Range(0f, MathF.Tau);
+            float r = rng.Range(60f, 110f);
+            p = Vector2.Clamp(vehiclePos + new Vector2(MathF.Cos(a), MathF.Sin(a)) * r, new Vector2(-lim), new Vector2(lim));
+            if (!Wet(p, ZoneRadius, Avoid)) break;
+        }
+        ZonePos = p;
         StopOpened?.Invoke(stop);
     }
 

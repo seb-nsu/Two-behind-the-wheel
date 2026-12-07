@@ -283,6 +283,15 @@ CHAIN_BROKEN,Kette gerissen bei {0}! Das Eis ist geschmolzen.,Chain broken at {0
 CHAIN_MILESTONE,Kette {0}! Weiter so!,Chain {0}! Keep it going!
 CHEF_GOALS,"Chefin: Heute auf dem Zettel: {0}; {1}; {2}. Und lasst das Eis nicht schmelzen!","Boss: Today's list: {0}; {1}; {2}. And don't let the ice melt!"
 REPORT_SHIFT,"Rang {0} · {1} Punkte · Tagesaufträge {2}/3 · beste Kette {3}","Rank {0} · {1} points · daily orders {2}/3 · best chain {3}"
+TROPHY_1,Gartenzwerg als Kühlerfigur,Garden gnome hood ornament
+TROPHY_2,Riesenwaffel aufs Dach,Giant waffle on the roof
+TROPHY_4,Krabbe an der Stoßstange,Crab on the bumper
+TROPHY_8,Trinkgeldglas auf der Theke,Tip jar on the counter
+TROPHY_16,Flammen-Aufkleber,Flame decals
+TROPHY_32,Möwenfeder-Wimpel,Seagull feather pennant
+TROPHY_FLASH,Neu am Wagen: {0}!,New on the truck: {0}!
+REPORT_TROPHIES,Am Wagen: {0},On the truck: {0}
+REPORT_TROPHIES_NONE,Am Wagen: noch nichts. Lange Ketten und viele Kunden schmücken ihn.,On the truck: nothing yet. Long chains and many customers decorate it.
 REPORT_BEST,"Bestenliste {0}: {1}","High scores {0}: {1}"
 REPORT_NEW_BEST,Neuer Rekord!,New record!
 MODE_SOLO,Solo,Solo
