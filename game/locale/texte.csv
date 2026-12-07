@@ -277,6 +277,11 @@ ENEMY_LIFEGUARD,Rettungsschwimmer,Lifeguard
 ENEMY_LIFEGUARD_HINT,"Rettungsschwimmer! Wenn er zittert, kommt der Sprint. Ausweichen, dann ist er benommen.","Lifeguard! When he shakes, he's about to sprint. Dodge and he's dazed."
 ENEMY_MOLE,Maulwurf,Mole
 ENEMY_MOLE_HINT,"Maulwurf! Der Erdhügel kommt unter den Wagen. Weiterfahren, oben trifft ihn der Schütze.","Mole! The dirt mound tunnels under the truck. Keep moving, the gunner hits it once it's up."
+ENEMY_JELLY,Quallen-Pfütze,Jellyfish Puddle
+ENEMY_JELLY_HINT,"Quallen-Pfützen legen sich in die Spur! Drüberfahren macht glitschig. Umfahren oder drüberspringen.","Jellyfish puddles lie in wait on your line! Running one over makes you slide. Steer around or jump it."
+ENEMY_OCTOPUS,Klammer-Krake,Clinging Octopus
+ENEMY_OCTOPUS_HINT,"Klammer-Kraken bremsen den Wagen! Abdriften, springen oder mit dem Haken abreißen.","Clinging octopuses slow the truck down! Drift them off, jump, or rip them off with the hook."
+OCTOPUS_SHAKEN,Abgeschüttelt!,Shaken off!
 HOOK_VACUUM,Staubsauger: {0} XP,Vacuum: {0} XP
 HOOK_BUMPER,Stoßstangen-Bombe scharf!,Bumper bomb armed!
 HOOK_FUEL_TAP,Tank angezapft! +15 %,Tank tapped! +15%

@@ -336,6 +336,18 @@ public partial class Main : Node3D
         }
     }
 
+    /// <summary>
+    /// Was der Kampf mit dem Fahren macht: leerer Tank = 50 % Tempo ohne Drift-Turbo (GDD 8.1), Untergrund, Klammer-Kraken
+    /// bremsen, Quallen-Glibber nimmt die Haftung. Host und fahrender Gast rechnen gleich (der Gast aus dem Snapshot).
+    /// </summary>
+    private void ApplyCombatToDriving(bool reserve)
+    {
+        var m = _vehicle.Model;
+        m.ExternalSpeedMultiplier = (reserve ? 0.5f : SurfaceSpeed()) * _combat.ClingSpeedFactor;
+        m.ExternalGripMultiplier = _combat.VehicleGripFactor(new System.Numerics.Vector2(_vehicle.GlobalPosition.X, _vehicle.GlobalPosition.Z));
+        m.DriftTurboEnabled = !reserve;
+    }
+
     /// <summary>Untergrund-Tempo: Sonnencreme schneller, flaches Wasser langsamer, Rasen am Campingplatz etwas langsamer als Kies, im Badesee wie im Meer.</summary>
     private float SurfaceSpeed()
     {
@@ -640,8 +652,7 @@ public partial class Main : Node3D
         // Reserve-Stottern (GDD 8.1): leerer Tank = 50 % Tempo, kein Drift-Turbo.
         ApplyStatsToTuning();
         bool reserve = _combat.Resources.IsReserve;
-        _vehicle.Model.ExternalSpeedMultiplier = reserve ? 0.5f : SurfaceSpeed();
-        _vehicle.Model.DriftTurboEnabled = !reserve;
+        ApplyCombatToDriving(reserve);
 
         _vehicle.Simulate(driver, aim, dt, _timeScale);
 

@@ -217,7 +217,8 @@ internal sealed class SmokeScript : RunScript
             var types = new[] { ZweiAmSteuer.Core.Combat.EnemyArchetype.Gull, ZweiAmSteuer.Core.Combat.EnemyArchetype.Crab,
                 ZweiAmSteuer.Core.Combat.EnemyArchetype.Spitter, ZweiAmSteuer.Core.Combat.EnemyArchetype.Kamikaze,
                 ZweiAmSteuer.Core.Combat.EnemyArchetype.Bucket, ZweiAmSteuer.Core.Combat.EnemyArchetype.Lifeguard,
-                ZweiAmSteuer.Core.Combat.EnemyArchetype.Mole };
+                ZweiAmSteuer.Core.Combat.EnemyArchetype.Mole, ZweiAmSteuer.Core.Combat.EnemyArchetype.Jelly,
+                ZweiAmSteuer.Core.Combat.EnemyArchetype.Octopus };
             for (int k = 0; k < types.Length; k++)
                 m.Combat.Enemies.Spawn(here + new System.Numerics.Vector2(-12f + k * 4f, -30f), types[k]);
             m.Combat.Projectiles.Fire(new ZweiAmSteuer.Core.Combat.Projectile
@@ -229,8 +230,8 @@ internal sealed class SmokeScript : RunScript
         if (t == 700)
         {
             int kinds = m.Combat.Enemies.Items.ToArray().Select(e => e.Type).Where(e => e >= ZweiAmSteuer.Core.Combat.EnemyArchetype.Gull).Distinct().Count();
-            _varietyOk = kinds >= 6 && m.Combat.CreamHits > 0 && Loc.Has("ENEMY_MOLE_HINT") && m.Renderer.EnemyModelsLoaded == 8;
-            GD.Print($"gegnertypen: arten={kinds} creme={m.Combat.CreamHits} text={Loc.Has("ENEMY_MOLE_HINT")} modelle={m.Renderer.EnemyModelsLoaded}");
+            _varietyOk = kinds >= 8 && m.Combat.CreamHits > 0 && Loc.Has("ENEMY_MOLE_HINT") && Loc.Has("ENEMY_OCTOPUS_HINT") && m.Renderer.EnemyModelsLoaded == 10;
+            GD.Print($"gegnertypen: arten={kinds} creme={m.Combat.CreamHits} text={Loc.Has("ENEMY_OCTOPUS_HINT")} modelle={m.Renderer.EnemyModelsLoaded}");
         }
         if (t == 750)
         {

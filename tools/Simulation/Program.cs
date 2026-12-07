@@ -137,6 +137,9 @@ public sealed class RunResult
     public float TargetTime, FireTime;
     /// <summary>Schaden genommen beim Rammen, in der Lieferzone, langsam (&lt;6 m/s), sonst.</summary>
     public float LossRam, LossZone, LossSlow, LossOther;
+    /// <summary>Quallen-Pfütze und Klammer-Krake: überfahren, Sekunden rutschend, abgeschüttelt, Sekunden mit Krake am Wagen.</summary>
+    public int JellyBursts, OctopusShakes;
+    public float SlipTime, ClingTime;
 
     public int DriverKills => KillsBy[(int)DamageSource.Ram];
     public int GunnerKills => KillsBy[(int)DamageSource.SoftServe] + KillsBy[(int)DamageSource.Mortar] + KillsBy[(int)DamageSource.IceBall] + KillsBy[(int)DamageSource.Press];
@@ -237,7 +240,8 @@ public sealed class Run
             Draft();
             ApplyStats();
             bool reserve = _combat.Resources.IsReserve;
-            _model.ExternalSpeedMultiplier = reserve ? 0.5f : 1f;
+            _model.ExternalSpeedMultiplier = (reserve ? 0.5f : 1f) * _combat.ClingSpeedFactor;
+            _model.ExternalGripMultiplier = _combat.VehicleGripFactor(_pos);
             _model.DriftTurboEnabled = !reserve;
 
             var drive = DriverControls();
@@ -258,6 +262,8 @@ public sealed class Run
                 else _r.LossOther += lost;
             }
             if (_combat.VehiclePush != Vector2.Zero) _model.Velocity += _combat.VehiclePush * Dt * 6f;
+            if (_combat.VehicleGripFactor(_pos) < 1f) _r.SlipTime += Dt;
+            if (_combat.ClingCount > 0) _r.ClingTime += Dt;
             Horn();
             Chime();
             _special.Tick(Dt, _combat.Stats, _combat, _pos);
@@ -490,9 +496,10 @@ public sealed class Run
                 Vector2 d = e.Pos - _pos;
                 float f = Vector2.Dot(d, dir);
                 if (f < 0f || f > 22f || MathF.Abs(Vector2.Dot(d, right)) > 3f + e.Radius) continue;
-                if (e.Aloft || e.Hidden) continue; // Möwe in der Luft, Maulwurf unter der Erde: nichts zu rammen
+                if (e.Aloft || e.Hidden || e.Clinging) continue; // Möwe in der Luft, Maulwurf unter der Erde, Krake am Wagen: nichts zu rammen
                 // Meiden wie einen Elite: Böller-Zwerg (explodiert), Krabbe von vorn (Panzer), sprintender Rettungsschwimmer.
-                bool avoid = e.Elite || e.Type == EnemyArchetype.Kamikaze || EnemyField.HitsArmor(e, _pos)
+                // Quallen-Pfütze umfahren wie ein Mensch, der das Glibbern einmal erlebt hat.
+                bool avoid = e.Elite || e.Type is EnemyArchetype.Kamikaze or EnemyArchetype.Jelly || EnemyField.HitsArmor(e, _pos)
                     || (e.Type == EnemyArchetype.Lifeguard && e.State == EnemyState.Attack);
                 if (avoid) tough++; else inLane++;
             }
@@ -790,6 +797,8 @@ public sealed class Run
         _r.Trophies = _shift.TrophyCount;
         _r.Tips = _director.Tips;
         _r.TrophyMask = _shift.Trophies;
+        _r.JellyBursts = _combat.JellyBursts;
+        _r.OctopusShakes = _combat.OctopusShakes;
     }
 }
 
@@ -838,6 +847,15 @@ public static class Report
             var rs = all.Where(r => r.Scenario == sc).ToList();
             if (rs.Count == 0) continue;
             sb.AppendLine($"- {sc.Label}: {rs.Average(r => r.LossRam):0} / {rs.Average(r => r.LossZone):0} / {rs.Average(r => r.LossSlow):0} / {rs.Average(r => r.LossOther):0}");
+        }
+        sb.AppendLine();
+        sb.AppendLine("Quallen-Pfütze und Klammer-Krake (Mittel je Runde): überfahren / Sekunden rutschend / abgeschüttelt / Sekunden mit Krake am Wagen");
+        sb.AppendLine();
+        foreach (var sc in scenarios)
+        {
+            var rs = all.Where(r => r.Scenario == sc).ToList();
+            if (rs.Count == 0) continue;
+            sb.AppendLine($"- {sc.Label}: {rs.Average(r => r.JellyBursts):0.0} / {rs.Average(r => r.SlipTime):0} / {rs.Average(r => r.OctopusShakes):0.0} / {rs.Average(r => r.ClingTime):0}");
         }
         sb.AppendLine();
         sb.AppendLine("Schicht-Wertung (Richtung A): Punkte / beste Kette / Tagesaufträge / Endpunkte, Ränge:");

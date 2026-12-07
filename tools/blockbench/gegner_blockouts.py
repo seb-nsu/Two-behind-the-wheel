@@ -29,6 +29,8 @@ TINTE, SCHATTEN, ASPHALT, BETON = "1a1423", "3b3346", "6b6478", "a8a2b3"
 SAHNE, SCHOKO, HOLZ, WAFFEL, SAND, HELLSAND, HAUT = "fffaf0", "5a3a2a", "8c5a3c", "c4895a", "e8c48a", "f5deb0", "f2b6a0"
 ERDBEERE_D, ERDBEERE, ERDBEERE_H = "8e1f3a", "e0436b", "ff9fb8"
 MEER = "2fa3a3"
+EIS, HIMMEL, HIMMEL_H = "8fe0d6", "6cc4f0", "c8ecff"
+VEILCHEN, VEILCHEN_H = "5b2a86", "a35fe0"
 GOLD, ZITRONE, SIGNAL = "f6c13a", "fff08a", "ff7a2e"
 
 
@@ -157,6 +159,42 @@ MODELS = {
         cube("brocken1", HOLZ, [-13, 0, -3], [-10, 2, 0]),
         cube("brocken2", SCHOKO, [10, 0, 2], [12, 2, 5]),
         cube("brocken3", WAFFEL, [-2, 0, 10], [2, 2, 12]),
+    ],
+    # Quallen-Pfütze (07.12.2026): flache, glibberige Scheibe mit Kuppel, rosa Nesselrand und zwei Glupschaugen.
+    # Liegt flach am Boden (Radius 0,9 m), damit man sie in der Horde als Bodenfalle liest, nicht als Gegner zum Rammen.
+    "gegner_qualle": [
+        cube("pfuetze", HIMMEL, [-15, 0, -15], [15, 1, 15]),
+        cube("pfuetze_x", HIMMEL, [-11, 0, -18], [11, 1, 18]),
+        cube("pfuetze_z", HIMMEL, [-18, 0, -11], [18, 1, 11]),
+        cube("schirm", EIS, [-10, 1, -10], [10, 5, 10]),
+        cube("kuppe", HIMMEL_H, [-6, 5, -6], [6, 8, 6]),
+        cube("glanz", SAHNE, [-4, 8, -1], [-1, 8.5, 2]),
+        *sym(
+            cube("nessel_vorn_r", ERDBEERE_H, [3, 0.5, -17], [6, 2, -15]),
+            cube("nessel_seite_r", ERDBEERE_H, [15, 0.5, -3], [17, 2, 0]),
+            cube("nessel_hinten_r", ERDBEERE_H, [5, 0.5, 15], [8, 2, 17]),
+            cube("auge_r", SAHNE, [2, 5, -9], [5, 9, -7]),
+            cube("pupille_r", TINTE, [3, 5.5, -9.25], [4.5, 7.5, -9]),
+        ),
+        cube("mund", ERDBEERE_D, [-2, 2, -10.25], [2, 3, -10]),
+    ],
+    # Klammer-Krake (07.12.2026): violetter Kopf, acht Arme als Saugnapf-Kranz, die vorderen zwei greifen nach vorn.
+    "gegner_krake": [
+        cube("kopf", VEILCHEN, [-6, 6, -5], [6, 18, 6]),
+        cube("kopf_kuppe", VEILCHEN, [-5, 18, -4], [5, 21, 5]),
+        cube("flecken1", VEILCHEN_H, [2, 14, -5.25], [4, 16, -5]),
+        cube("flecken2", VEILCHEN_H, [-5, 17, -2], [-3, 19, 0]),
+        *sym(
+            cube("auge_r", ZITRONE, [1, 9, -5.5], [5, 13, -5]),
+            cube("pupille_r", TINTE, [2, 9.5, -5.75], [4, 11, -5.5]),
+            cube("arm_vorn_r", VEILCHEN, [2, 2, -14], [5, 5, -4]),
+            cube("napf_vorn_r", ERDBEERE_H, [2.5, 1.5, -13], [4.5, 2, -11]),
+            cube("arm_seite_r", VEILCHEN, [5, 0, -3], [15, 3, 0]),
+            cube("arm_schraeg_r", VEILCHEN, [5, 0, 2], [13, 3, 5]),
+            cube("arm_hinten_r", VEILCHEN, [2, 0, 6], [5, 3, 15]),
+            cube("napf_seite_r", ERDBEERE_H, [11, -0.5, -2.5], [13, 0, -0.5]),
+        ),
+        cube("mund", SCHATTEN, [-1.5, 6.5, -5.25], [1.5, 8, -5]),
     ],
 }
 

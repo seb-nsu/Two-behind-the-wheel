@@ -254,7 +254,8 @@ public partial class Main
     private bool _wOverheated, _wReloadWindow, _wHotStreak, _wJammed;
     private int _wServed, _wLost, _wWrong, _wShots, _wRams;
     private IceFlavor _wFlavor = IceFlavor.Strawberry;
-    private int _wBossesDefeated, _wArmorHits;
+    private int _wBossesDefeated, _wArmorHits, _wCling;
+    private bool _wSlip;
     private double _armorFlashCooldown;
 
     private void WatchState()
@@ -382,6 +383,13 @@ public partial class Main
         TickFeel(Dt);
         WatchShift();
         WatchChime(Dt);
+        // Klammer-Krake los (Drift, Sprung, Turbo oder Haken) und Quallen-Glibber: kurze Rückmeldung (Host und Gast).
+        int cling = _combat.ClingCount;
+        if (_wCling > 0 && cling == 0) { _hud.Flash(Loc.T("OCTOPUS_SHAKEN"), 1.0); _sfx.Play(SfxId.Pop); }
+        _wCling = cling;
+        bool slip = _combat.SlipTimer > 0f;
+        if (slip && !_wSlip) _sfx.Play(SfxId.Pop);
+        _wSlip = slip;
         _armorFlashCooldown -= Dt;
         if (_combat.Enemies.ArmorHits > _wArmorHits + 4 && _armorFlashCooldown <= 0)
         {

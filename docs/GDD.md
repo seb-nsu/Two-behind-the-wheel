@@ -384,8 +384,10 @@ Gegner fordern die beiden Rollen unterschiedlich: Manche muss der Fahrer umfahre
 | Maulwurf | gräbt sich mit Erdhügel unter den Wagen, unter der Erde unverwundbar, taucht auf | Fahrer weicht aus, Schütze trifft ihn oben | 3:00 |
 | Sonnencreme-Spucker | hält 9 bis 15 m Abstand, spuckt mit Vorhalt; Creme auf der Scheibe blendet | Fahrer lenkt, Schütze erledigt ihn | 3:30 |
 | Rettungsschwimmer | holt sichtbar Anlauf, sprintet geradeaus, ist danach benommen | Fahrer weicht aus, beide strafen ihn danach | 4:30 |
+| Quallen-Pfütze (seit 07.12.2026) | kriecht flach dorthin, wo der Wagen in 1,3 s ist; nicht rammbar. Überfahren: platzt, 3 HP, 2,5 s glitschige Lenkung (15 % Haftung) und eine Glibberlache für 12 s | Fahrer umfährt oder springt drüber; Schütze schießt sie vorher ab, die Lache bremst dann die Zwerge | 2:00 (Strand), 3:30 (Camping, selten) |
+| Klammer-Krake (seit 07.12.2026) | flink, springt aus 8 m auf den Wagen und saugt sich fest: je Krake −18 % Höchsttempo (bis 50 %, höchstens 3), 2 HP je Sekunde | Fahrer driftet 0,7 s am Stück, springt oder zündet den Turbo: alle fliegen ab (25 Schaden, benommen). Schütze reißt sie mit dem Haken ab oder schießt sie vom Wagen | 4:00 (Strand), 2:30 (Camping, öfter) |
 
-Jeder Typ hat eine Obergrenze und eine Mindestpause (`CombatWorld.SpawnPlan`), damit die Masse Zwerge bleibt. Beim ersten Auftritt zeigt das Spiel einen kurzen Hinweis, wer ihn erledigt. Quallen-Pfütze und Klammer-Kraken sind noch offen.
+Jeder Typ hat eine Obergrenze und eine Mindestpause (`CombatWorld.SpawnPlan`), damit die Masse Zwerge bleibt. Beim ersten Auftritt zeigt das Spiel einen kurzen Hinweis, wer ihn erledigt. Mit Quallen-Pfütze und Klammer-Krake ist die Liste oben vollständig; beide greifen das Fahren an statt der HP (Code: `CombatWorld.SeaCreatures.cs`).
 
 ### 10.2 Biome
 
