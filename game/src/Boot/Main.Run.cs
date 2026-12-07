@@ -25,7 +25,8 @@ public partial class Main
             _pendingLevelUps++;
         };
         _special.Fired += e => { if (e == SpecialEffect.GhostTow) _chef.OnGhostTow(_seats.DriverPeer); };
-        _director.BossDue += n => _combat.SpawnBoss(n, VehicleSnap(0f));
+        // Im Zombiemeister kauft der Meister die Bosse selbst.
+        _director.BossDue += n => { if (_zm == null) _combat.SpawnBoss(n, VehicleSnap(0f)); };
         _combat.CratePicked += () => _pendingCrates++;
         _combat.CustomerServed += tips => _director.Tips += tips;
         _director.StopEntered += _ =>

@@ -16,6 +16,10 @@ public enum HazardKind : byte
     Stink,
     /// <summary>Glibber einer geplatzten Quallen-Pfütze: der Wagen rutscht, Gegner werden langsam. Brennt nicht.</summary>
     Jelly,
+    /// <summary>Ölfleck des Zombiemeisters (GDD 12.1): der Wagen rutscht wie auf Glibber. Brennt wie Öl.</summary>
+    Slick,
+    /// <summary>Gartenschlauch-Sperre des Zombiemeisters (GDD 12.1): Wasserwand, der Wagen fährt darin nur halb so schnell.</summary>
+    Hose,
 }
 
 public struct Hazard
@@ -93,7 +97,7 @@ public sealed class HazardField
             for (int j = Count - 1; j >= 0; j--)
             {
                 ref var o = ref _items[j];
-                if (o.Kind is not (HazardKind.Oil or HazardKind.Sunscreen) || o.Life <= 0f) continue;
+                if (o.Kind is not (HazardKind.Oil or HazardKind.Sunscreen or HazardKind.Slick) || o.Life <= 0f) continue;
                 float r = o.Radius + h.Radius;
                 if (Vector2.DistanceSquared(o.Pos, h.Pos) > r * r) continue;
                 greaseFires.Add(o.Pos);
