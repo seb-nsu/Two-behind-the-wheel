@@ -258,6 +258,26 @@ WS_MAGNET,Stärkerer Magnet,Stronger magnet
 WS_MAGNET_EFFECT,+{0} % Sammelradius,+{0}% pickup radius
 REPORT_TIPS,Trinkgeld der Runde +{0} · Konto {1},Tips this run +{0} · account {1}
 REPORT_TIPS_SHOP,In der Werkstatt (Hauptmenü) wartet eine Verbesserung.,An upgrade is waiting in the workshop (main menu).
+MENU_HQ_CARDS,Kartenpool: freischalten und Sperrliste …,Card pool: unlock and ban list …
+MENU_HQ_DUO_IMAGE,Duo-Statistik als Bild speichern,Save duo stats as an image
+MENU_HQ_DUO_IMAGE_BUSY,Bild wird gezeichnet …,Drawing image …
+MENU_HQ_DUO_IMAGE_SAVED,Gespeichert: {0},Saved: {0}
+MENU_HQ_DUO_IMAGE_FAILED,Bild ging nicht (kein Fenster?),Could not save the image (no window?)
+MENU_CARDS_TITLE,Kartenpool,Card pool
+CARDS_HEADER,"Konto {0} Trinkgeld · Sperrliste {1}/{2} · Enter: freischalten, herausnehmen oder zurücklegen","Account {0} tips · ban list {1}/{2} · Enter: unlock, remove or put back"
+CARDS_ENTRY,{0} ({1}) · {2},{0} ({1}) · {2}
+CARDS_IN_POOL,im Pool,in the pool
+CARDS_BANNED,herausgenommen,removed
+CARDS_LOCKED,gesperrt: freischalten für {0} Trinkgeld,locked: unlock for {0} tips
+CARDS_LOCKED_TOO_EXPENSIVE,"gesperrt: {0} Trinkgeld (zu teuer)","locked: {0} tips (too expensive)"
+MENU_BIOME_LOCKED,{0} öffnet nach {1} Lieferstopps (noch {2}),{0} opens after {1} delivery stops ({2} to go)
+DUO_TITLE,Zwei am Steuer · Duo-Statistik,Two Behind The Wheel · Duo stats
+DUO_RUNS,"Runden zu zweit: {0} · {1} Minuten gemeinsam · Bestwert {2}","Runs as a duo: {0} · {1} minutes together · best score {2}"
+DUO_DELIVERIES,"Lieferstopps: {0} · Schlussbestellungen ausgeliefert: {1}","Delivery stops: {0} · last orders delivered: {1}"
+DUO_DRIVE,"Am Steuer: Spieler 1 {0} % {2} Spieler 2 {1} %","At the wheel: player 1 {0}% {2} player 2 {1}%"
+DUO_WRECKS,"Wrack mit Spieler 1 am Steuer: {0} · mit Spieler 2: {1} · Rollentausche: {2}","Wrecked with player 1 driving: {0} · with player 2: {1} · role swaps: {2}"
+DUO_TROPHIES,"Trophäen-Vitrine {0}/{1}: {2}","Trophy shelf {0}/{1}: {2}"
+DUO_TROPHIES_NONE,noch leer,still empty
 MENU_COUCH_ONE_DEVICE,Nur ein Gerät gefunden: Solo-Steuerung. Gamepad anstecken für zu zweit.,Only one device found: solo controls. Plug in a gamepad to play as two.
 ENEMY_GNOME,Gartenzwerg,Garden Gnome
 ENEMY_ELITE,Zäher Zwerg,Tough Gnome

@@ -41,6 +41,8 @@ public static class Program
         Run.ChimeEnabled = !args.Contains("--ohne-bimmel");
         // --werkstatt=N: alle vier Werkstatt-Verbesserungen auf Stufe N (Firmenzentrale, Plan 5.5).
         int workshop = Math.Clamp(Arg(args, "--werkstatt", 0), 0, ZweiAmSteuer.Core.Run.MetaProfile.MaxLevel);
+        // --startpool: Karten wie bei einem neuen Profil (gesperrte Karten der Firmenzentrale fehlen).
+        bool startPool = args.Contains("--startpool");
         // --biom=camping: Gegnermix des Campingplatzes (Hindernisse simuliert der Bot nicht).
         var biome = ZweiAmSteuer.Core.World.Biomes.Parse(args.FirstOrDefault(a => a.StartsWith("--biom="))?[7..]);
         // --wagen=muell: Müllwagen statt Eiswagen (Fahrwerte, Schussfeld vorn, Förderband, Pressladung).
@@ -49,7 +51,7 @@ public static class Program
         foreach (var sc in scenarios)
         {
             var batch = new RunResult[runs];
-            Parallel.For(0, runs, i => batch[i] = new Run(sc, cards, (uint)(1000 + i * 7919), god, biome, workshop, vehicle).Play());
+            Parallel.For(0, runs, i => batch[i] = new Run(sc, cards, (uint)(1000 + i * 7919), god, biome, workshop, vehicle, startPool).Play());
             results.AddRange(batch);
             Console.Error.WriteLine($"{sc.Name}: fertig");
         }
@@ -59,7 +61,7 @@ public static class Program
         // --out=ORDNER: z. B. für CI-Artefakte. Ohne Angabe der eingecheckte Referenzbericht unter tools/Simulation/out.
         string outDir = args.FirstOrDefault(a => a.StartsWith("--out="))?[6..] ?? Path.Combine(root, "tools/Simulation/out");
         Directory.CreateDirectory(outDir);
-        string suffix = (vehicle == VehicleKind.GarbageTruck ? "-muell" : "") + (god ? "-unverwundbar" : "") + (workshop > 0 ? $"-werkstatt{workshop}" : "") + (Run.ChimeEnabled ? "" : "-ohne-bimmel");
+        string suffix = (vehicle == VehicleKind.GarbageTruck ? "-muell" : "") + (god ? "-unverwundbar" : "") + (workshop > 0 ? $"-werkstatt{workshop}" : "") + (Run.ChimeEnabled ? "" : "-ohne-bimmel") + (startPool ? "-startpool" : "");
         File.WriteAllText(Path.Combine(outDir, $"bericht{suffix}.md"), report);
         File.WriteAllText(Path.Combine(outDir, $"runs{suffix}.csv"), Report.Csv(results));
         return 0;
@@ -179,7 +181,7 @@ public sealed class Run
     private Vector2 _randomAim;
 
     public Run(Scenario sc, List<CardDefinition> cards, uint seed, bool god = false, ZweiAmSteuer.Core.World.BiomeId biome = ZweiAmSteuer.Core.World.BiomeId.Beach, int workshop = 0,
-        VehicleKind vehicle = VehicleKind.IceCreamTruck)
+        VehicleKind vehicle = VehicleKind.IceCreamTruck, bool startPool = false)
     {
         _sc = sc;
         _combat = new CombatWorld(seed) { GodMode = god, AutoFlavor = sc.Solo == SoloMode.AutoFlavor, Biome = biome, Vehicle = vehicle };
@@ -189,6 +191,7 @@ public sealed class Run
         _base = Vehicles.Tuning(vehicle);
         _model = new ArcadeDriveModel(_base);
         _pool = new CardPool(cards);
+        if (startPool) _pool.Exclude(MetaProfile.LockedAtStart);
         _rng = new DeterministicRandom(seed ^ 0xA5A5u);
         _botRng = new DeterministicRandom(seed ^ 0x5A5Au);
         _r = new RunResult { Scenario = sc, Seed = seed };

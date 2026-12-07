@@ -382,6 +382,7 @@ public partial class Main
         _wBossesDefeated = _combat.Report.BossesDefeated;
         TickFeel(Dt);
         WatchShift();
+        TrackDuo(Dt);
         WatchChime(Dt);
         // Klammer-Krake los (Drift, Sprung, Turbo oder Haken) und Quallen-Glibber: kurze Rückmeldung (Host und Gast).
         int cling = _combat.ClingCount;
