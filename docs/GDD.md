@@ -575,6 +575,8 @@ Fremde Böden bremsen: Sand auf 82 %, Rasen 80 %, Bohlen 78 %, Wasser 70 %, Lava
 
 **Kleine Rennregeln:** Kaltstart (Gas genau beim Los: Turbo; zu früh: abgewürgt), Windschatten (+6 %), Bande schiebt zurück, Remplern nach Gewicht, Menschen starten hinten (Startplätze 3 m auseinander), Computer-Fahrer mit Gummiband gegenüber den Menschen. Wer rückwärts über die Linie fährt oder abkürzt, bekommt keine Runde.
 
+**Ziel (Sebastian 07.12.2026):** Wie im Hauptmodus gibt es das Rennen allein und im Koop mit zwei Leuten je Wagen. Zu zweit kommen wieder Waffen und Schüsse dazu, außerdem Abkürzungen und insgesamt mehr Aktion. Der Ausbau startet erst, wenn Koop und Einzelspieler im Hauptmodus weiter fortgeschritten sind; bis dahin bleibt das Rennen beim heutigen Stand.
+
 **Nächste Schritte (Vorschlag):** Strecken 2 bis 5 aus den übrigen Biomen (Campingplatz zuerst, die Greybox steht schon), Modelle der fünf Wagen, eigene Töne für die Sonderkarten, Grand Prix über alle Strecken mit Punkten, Rennen 1:1 und 2:2 mit zwei Wagen (passt zum Duell aus 12.1, braucht wie dort den Netz-Snapshot für mehrere Wagen), Online-Rennen.
 
 ---
@@ -752,7 +754,7 @@ Die Schwellen sind eigene Zielwerte, keine Branchenstandards.
 | Next Fest (05.12.2026) | keine Teilnahme am Steam Next Fest; alle Fest-Fristen (Anmeldeschluss, Presse-Vorschau, Demo-Prüfung) sind aus dem Plan gestrichen | 14, 16.2, [UMSETZUNGSPLAN.md](UMSETZUNGSPLAN.md) |
 | Early-Access-Termin (05.12.2026) | kein festes Datum; Sebastian startet den Early Access, wenn er das Spiel für fertig, ausgereift und gut hält. Messlatte ist die EA-Reife-Liste (Plan, M5) | 14, 16.2 |
 | Signatur „Lieferdienst mit Ketten“ (06.12.2026) | Trinkgeld-Kette, die wie Eis schmilzt, drei Tagesaufträge der Chefin pro Runde, Rang S bis D und Bestenliste getrennt nach Solo und Duo. Der Wagen als Unikat (Trophäen) folgt als zweite Schicht | 11.2.1, [SPIELGEFUEHL-2026-12.md](review/SPIELGEFUEHL-2026-12.md) |
-| Rennmodus (07.12.2026) | Zusätzlicher Spielmodus „Großer Preis“: Kart-Rennen mit den sechs Wagen auf Strecken aus den Biomen, Heimvorteil des Originalwagens, Sonderwaffen bleiben, eigene Sonderkarten und Hindernisse aus dem Setting. Erste Strecke (Promenade) gebaut. Heimstrecke der Limousine ist die eigene Strecke „Standesamt-Allee“ (07.12.2026) | 12.2 |
+| Rennmodus (07.12.2026) | Zusätzlicher Spielmodus „Großer Preis“: Kart-Rennen mit den sechs Wagen auf Strecken aus den Biomen, Heimvorteil des Originalwagens, Sonderwaffen bleiben, eigene Sonderkarten und Hindernisse aus dem Setting. Erste Strecke (Promenade) gebaut. Heimstrecke der Limousine ist die eigene Strecke „Standesamt-Allee“ (07.12.2026). Ziel: allein und zu zweit je Wagen, zu zweit mit Waffen, Schüssen, Abkürzungen und mehr Aktion; Ausbau erst, wenn Koop und Einzelspieler im Hauptmodus weiter sind (07.12.2026) | 12.2 |
 | Eiswagen-Grafik (05.12.2026) | der Blockout aus Blockbench gefällt Sebastian als Grafik; Pixel-Textur und Feinschliff folgen | 3, [ART-BIBLE.md](ART-BIBLE.md) |
 
 Die Mechanik-Punkte hat Claude empfohlen, Sebastian hat sie am selben Tag bestätigt.
