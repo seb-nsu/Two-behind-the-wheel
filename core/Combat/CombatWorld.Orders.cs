@@ -100,13 +100,15 @@ public sealed partial class CombatWorld
         _customerTimer -= dt;
         if (_customerTimer > 0f) return;
         _customerTimer = Rng.Range(CustomerIntervalMin, CustomerIntervalMax);
+        // Von der Bimmel gerufen: näher am Wagen und hat sie schon gehört.
+        bool called = TakeChimeCall(out float callMin, out float callMax);
         if (Customers.Waiting >= MaxWaitingCustomers) return;
         float a = Rng.Range(0f, MathF.Tau);
-        float r = Rng.Range(24f, 42f);
+        float r = called ? Rng.Range(callMin, callMax) : Rng.Range(24f, 42f);
         var p = v.Pos + new Vector2(MathF.Cos(a), MathF.Sin(a)) * r;
         float lim = ArenaHalfExtent - 6f;
         p = Vector2.Clamp(p, new Vector2(-lim), new Vector2(lim));
-        Customers.Spawn(p, IceFlavors.FromIndex((int)Rng.Range(0f, IceFlavors.Count)));
+        Customers.Spawn(p, IceFlavors.FromIndex((int)Rng.Range(0f, IceFlavors.Count)), heard: called);
     }
 
     /// <summary>
@@ -182,7 +184,8 @@ public sealed partial class CombatWorld
         int whole = (int)_xpRemainder;
         _xpRemainder -= whole;
         if (whole > 0) Resources.AddXp(whole);
-        CustomerServed?.Invoke(CustomerTips);
+        if (c.Heard) OnChimeCustomerServed();
+        CustomerServed?.Invoke(CustomerTips + (c.Heard ? ChimeBonusTips : 0));
     }
 
 }

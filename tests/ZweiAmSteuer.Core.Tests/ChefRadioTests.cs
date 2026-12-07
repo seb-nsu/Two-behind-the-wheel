@@ -1,3 +1,4 @@
+using System.Linq;
 using Xunit;
 using ZweiAmSteuer.Core.Combat;
 using ZweiAmSteuer.Core.Net;
@@ -118,6 +119,137 @@ public class ChefRadioTests
         Assert.Equal(a.Order, b.Order);
         Assert.Equal(a.LineSeq, b.LineSeq);
         Assert.Equal(a.Line, b.Line);
+        Assert.Equal(0, r.Remaining);
+    }
+
+    private static ChefRadio Quiet(out DeterministicRandom rng, ChefSignals s)
+    {
+        var c = new ChefRadio();
+        rng = new DeterministicRandom(5);
+        c.Tick(Dt, 30f, s, rng, false);
+        return c;
+    }
+
+    [Fact]
+    public void Kette_Meilenstein_und_Riss_werden_kommentiert()
+    {
+        var s = new ChefSignals { DriverPeer = 1, Chain = 9 };
+        var c = Quiet(out var rng, s);
+        s.Chain = 10;
+        c.Tick(Dt, 31f, s, rng, false);
+        Assert.Equal(ChefLine.ChainMilestone, c.Line);
+        Assert.Equal(10, c.LineValue);
+        // Riss nach der Abklingzeit: Länge der verlorenen Kette steht im Spruch.
+        s.Chain = 14;
+        for (int i = 0; i < (int)(ChefRadio.LineCooldown / Dt) + 2; i++) c.Tick(Dt, 32f, s, rng, false);
+        s.Chain = 0;
+        c.Tick(Dt, 45f, s, rng, false);
+        Assert.Equal(ChefLine.ChainBroken, c.Line);
+        Assert.Equal(14, c.LineValue);
+        Assert.Equal(ChefMood.Angry, ChefRadio.Mood(c.Line));
+    }
+
+    [Fact]
+    public void Bimmel_Kunde_und_verschwendete_Bimmel()
+    {
+        var s = new ChefSignals { DriverPeer = 1 };
+        var c = Quiet(out var rng, s);
+        s.ChimeServes = 1;
+        c.Tick(Dt, 31f, s, rng, false);
+        Assert.Equal(ChefLine.ChimeCustomer, c.Line);
+        Assert.Equal(ChefMood.Pleased, ChefRadio.Mood(c.Line));
+        byte seq = c.LineSeq;
+        s.ChimesWasted = 1;
+        c.Tick(Dt, 31.1f, s, rng, false);
+        Assert.Equal(seq, c.LineSeq); // Abklingzeit: nicht jeder Anlass wird kommentiert
+    }
+
+    [Fact]
+    public void Dauerhupen_nervt_die_Chefin()
+    {
+        var s = new ChefSignals { DriverPeer = 2 };
+        var c = Quiet(out var rng, s);
+        for (int h = 1; h <= ChefRadio.HonksToNag; h++)
+        {
+            s.Honks = h;
+            c.Tick(Dt, 31f, s, rng, false);
+        }
+        Assert.Equal(ChefLine.Honking, c.Line);
+    }
+
+    [Fact]
+    public void Funkstille_bringt_Smalltalk_ohne_Wiederholung()
+    {
+        var s = new ChefSignals { DriverPeer = 1 };
+        var c = Quiet(out var rng, s);
+        var seen = new System.Collections.Generic.HashSet<int>();
+        float t = ChefRadio.SmalltalkFrom;
+        byte last = c.LineSeq;
+        while (seen.Count < ChefRadio.SmalltalkCount && t < 5000f)
+        {
+            c.Tick(1f, t, s, rng, false);
+            t += 1f;
+            if (c.LineSeq == last) continue;
+            last = c.LineSeq;
+            if (c.Line != ChefLine.Smalltalk) continue; // Zusatzaufträge kommen dazwischen
+            Assert.True(seen.Add(c.LineValue), $"Smalltalk {c.LineValue} doppelt");
+        }
+        Assert.Equal(ChefRadio.SmalltalkCount, seen.Count);
+        // Zwei Zusatzaufträge schieben die Funkstille je einmal hinaus.
+        Assert.True(t < ChefRadio.SmalltalkFrom + (ChefRadio.SmalltalkCount + 3) * ChefRadio.SmalltalkAfter, $"erst nach {t} s");
+    }
+
+    [Fact]
+    public void Schlusskunde_wird_immer_kommentiert()
+    {
+        var c = Quiet(out _, new ChefSignals { DriverPeer = 1 });
+        c.OnVeto(1);
+        c.OnFinal(true);
+        Assert.Equal(ChefLine.FinalDelivered, c.Line);
+        c.OnFinal(false);
+        Assert.Equal(ChefLine.FinalMissed, c.Line);
+    }
+
+    [Fact]
+    public void Jeder_Funkspruch_hat_Texte_in_allen_Varianten()
+    {
+        var dir = new System.IO.DirectoryInfo(System.AppContext.BaseDirectory);
+        while (dir != null && !System.IO.File.Exists(System.IO.Path.Combine(dir.FullName, "game", "locale", "texte.csv"))) dir = dir.Parent;
+        Assert.NotNull(dir);
+        var keys = System.IO.File.ReadAllLines(System.IO.Path.Combine(dir!.FullName, "game", "locale", "texte.csv"))
+            .Select(l => l.Split(',')[0]).ToHashSet();
+        foreach (var line in System.Enum.GetValues<ChefLine>())
+        {
+            int n = ChefRadio.Variants(line);
+            if (line == ChefLine.None) { Assert.Equal(0, n); continue; }
+            for (int seq = 0; seq < n; seq++)
+            {
+                if (line == ChefLine.OrderGiven)
+                {
+                    foreach (var o in System.Enum.GetValues<ChefOrder>().Where(o => o != ChefOrder.None))
+                        Assert.Contains(ChefRadio.TextKey(line, seq, 0, o), keys);
+                    continue;
+                }
+                string key = ChefRadio.TextKey(line, seq, seq, ChefOrder.None);
+                Assert.True(keys.Contains(key), $"{line}: {key} fehlt in texte.csv");
+            }
+        }
+    }
+
+    [Fact]
+    public void Neue_Felder_uebersteht_das_Netz()
+    {
+        var s = new ChefSignals { DriverPeer = 1, Chain = 9 };
+        var a = Quiet(out var rng, s);
+        s.Chain = 20;
+        a.Tick(Dt, 31f, s, rng, false);
+        var w = new ByteWriter();
+        a.Write(w);
+        var b = new ChefRadio();
+        var r = new ByteReader(w.Written);
+        b.Read(ref r);
+        Assert.Equal(ChefLine.ChainMilestone, b.Line);
+        Assert.Equal(20, b.LineValue);
         Assert.Equal(0, r.Remaining);
     }
 }

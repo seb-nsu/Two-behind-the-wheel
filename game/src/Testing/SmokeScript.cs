@@ -283,12 +283,16 @@ internal sealed class SmokeScript : RunScript
         // Firmenzentrale (Plan 5.5): Runde ist einmal gebucht, Endtext nennt das Trinkgeld; Testprofil wird nicht gespeichert.
         Main.EndTextForTest();
         bool metaOk = Main.Profile.Runs == 1 && Main.Profile.Tips == Main.Director.Tips && end.Contains(Loc.T("REPORT_TIPS").Split('+')[0].Trim());
-        bool ok = metaOk && dressOk && _driveLoadOk && _contactOk && feelOk && shiftOk && coreOk && tickOk && _turboOk && _jumpOk && _swapOk && _launchOk && _movedOk && smashOk && ramOk && killOk && hookOk && week3;
+        // Bimmel (Spielgefühl Maßnahme 5): Hupe bei t=490 hat die Melodie angestimmt, HUD-Zeile und Endtext ohne offene Platzhalter,
+        // Chefin spricht mit Platzhalter-Stimme.
+        bool chimeOk = combat.Report.Chimes >= 1 && Main.Hud.ChimeText.Length > 0 && !Main.Hud.ChimeText.Contains('{')
+                       && !Main.Hud.ChimeText.StartsWith("HUD_") && end.Contains(Loc.T("REPORT_CHIME").Split(':')[0]) && Main.Sounds.VoicesPlayed > 0;
+        bool ok = chimeOk && metaOk && dressOk && _driveLoadOk && _contactOk && feelOk && shiftOk && coreOk && tickOk && _turboOk && _jumpOk && _swapOk && _launchOk && _movedOk && smashOk && ramOk && killOk && hookOk && week3;
         string report = $"core={coreOk} takt60={tickOk} turbo={_turboOk} dachsprung={_jumpOk} tausch={_swapOk} " +
                         $"katapult={_launchOk} gefahren={_movedOk} zerlegt={v.PropsBroken} gerammt={combat.TotalRamHits} " +
                         $"haken-wurf={hookOk} erledigt={combat.Resources.Kills} level={combat.Resources.Level} hp={combat.Resources.Hp:0} gegner={combat.Enemies.Count} " +
                         $"karten={cardsOk} kartenwahl={_draftOpened} teamgeist={_teamSpiritOk} handgranate={_grenadeOk} lieferstopp-tausch={_stopSwapOk} " +
-                        $"texte-de-en={textOk} timer={timerOk} endstatistik={reportOk} chefin={chefOk} boss={_bossOk} flammenwaffel={_flameOk} kunden={_ordersOk} sfx={sfxOk} strand={_beachOk} gegnertypen={_varietyOk} nachschub={_supplyOk} eiskugel={_iceBallOk} platzen={Main.Renderer.TotalPops} kontaktmine={_contactOk} drueberfahren={_driveLoadOk} wertung={Main.Shift.Score} kette={Main.Shift.BestChain} rammanteil={combat.Report.RamShare:P0} wagen-unikat={dressOk}({dressSyncOk},{dressAllOk},{dressCleanOk},{trophyText}) trophaeen={Main.Shift.TrophyCount} firmenzentrale={metaOk}";
+                        $"texte-de-en={textOk} timer={timerOk} endstatistik={reportOk} chefin={chefOk} boss={_bossOk} flammenwaffel={_flameOk} kunden={_ordersOk} sfx={sfxOk} strand={_beachOk} gegnertypen={_varietyOk} nachschub={_supplyOk} eiskugel={_iceBallOk} platzen={Main.Renderer.TotalPops} kontaktmine={_contactOk} drueberfahren={_driveLoadOk} wertung={Main.Shift.Score} kette={Main.Shift.BestChain} rammanteil={combat.Report.RamShare:P0} wagen-unikat={dressOk}({dressSyncOk},{dressAllOk},{dressCleanOk},{trophyText}) trophaeen={Main.Shift.TrophyCount} firmenzentrale={metaOk} bimmel={chimeOk}({combat.Report.Chimes},{combat.Report.ChimeServes},{Main.Sounds.VoicesPlayed})";
         if (ok) GD.Print($"SMOKE-TEST OK: {t} Physik-Frames. {report}");
         else GD.PrintErr($"SMOKE-TEST FEHLER: {report}");
         Main.GetTree().Quit(ok ? 0 : 1);

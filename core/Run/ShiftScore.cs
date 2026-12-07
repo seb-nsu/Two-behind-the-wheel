@@ -58,6 +58,8 @@ public struct ShiftSignals
     public int HookThrows;
     public int Bosses;
     public float DamageTaken;
+    /// <summary>Bimmel-Kunden (haben die Bimmel gehört, dann bedient); zählen zusätzlich zu <see cref="Served"/>.</summary>
+    public int ChimeServes;
 }
 
 /// <summary>
@@ -87,6 +89,8 @@ public sealed class ShiftScore
 
     // Punkte pro Ereignis, vor Multiplikator.
     public const int PointsCustomer = 100;
+    /// <summary>Zusatz für einen Bimmel-Kunden (kein eigenes Glied, das Glied gibt schon der Kunde).</summary>
+    public const int PointsChimeCustomer = 50;
     public const int PointsDriftTurbo = 30;
     public const int PointsRamKill = 2;
     public const int PointsHookThrow = 40;
@@ -249,6 +253,8 @@ public sealed class ShiftScore
             // Kunden in der Kette zahlen mehr: ab ×2 ein Schein extra pro vollem Multiplikator.
             BonusTips += (int)(CombatWorld.CustomerTips * (Multiplier - 1f));
         }
+        int chimed = s.ChimeServes - _last.ChimeServes;
+        if (chimed > 0) Score += (int)(chimed * PointsChimeCustomer * Multiplier);
         for (int i = 0; i < s.DriftTurbos - _last.DriftTurbos; i++) Link(1, PointsDriftTurbo);
         for (int i = 0; i < s.HookThrows - _last.HookThrows; i++) Link(1, PointsHookThrow);
         for (int i = 0; i < s.Delivered - _last.Delivered; i++) Link(2, PointsDelivery);

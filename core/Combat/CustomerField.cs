@@ -16,6 +16,8 @@ public struct Customer
     /// <summary>Wie lange Happy/Grumpy noch angezeigt wird.</summary>
     public float StateTimer;
     public byte Id;
+    /// <summary>Hat die Bimmel gehört (läuft zum Wagen, zählt beim Bedienen als Bimmel-Kunde).</summary>
+    public bool Heard;
 }
 
 /// <summary>Bestellungen durch die Klappe (Entscheidung 04.12.2026): höchstens <see cref="Capacity"/> Kunden gleichzeitig.</summary>
@@ -40,10 +42,10 @@ public sealed class CustomerField
         get { int n = 0; for (int i = 0; i < Count; i++) if (_items[i].State == CustomerState.Waiting) n++; return n; }
     }
 
-    public bool Spawn(Vector2 pos, IceFlavor wants, float patience = Patience)
+    public bool Spawn(Vector2 pos, IceFlavor wants, float patience = Patience, bool heard = false)
     {
         if (Count >= Capacity) return false;
-        _items[Count++] = new Customer { Pos = pos, Wants = wants, Patience = patience, MaxPatience = patience, Id = ++_nextId };
+        _items[Count++] = new Customer { Pos = pos, Wants = wants, Patience = patience, MaxPatience = patience, Id = ++_nextId, Heard = heard };
         return true;
     }
 

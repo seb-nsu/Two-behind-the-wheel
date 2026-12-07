@@ -75,12 +75,15 @@ public static class SessionSnapshot
         w.Byte((byte)c.Flavor);
         w.Byte((byte)c.SoftServeShots);
         w.Byte((byte)c.TotalRamHits);
+        // Bimmel (Protokoll 18): Zähler, Pause in Vierteln einer Sekunde, Bit 7 = Melodie läuft.
+        w.Byte(c.ChimeSeq);
+        w.Byte((byte)(Math.Min(127, (int)MathF.Ceiling(c.ChimeCooldownLeft * 4f)) | (c.ChimeTime > 0f ? 128 : 0)));
         var customers = c.Customers.Items;
         w.Byte((byte)customers.Length);
         foreach (ref readonly var k in customers)
         {
             w.Pos(k.Pos);
-            w.Byte((byte)((byte)k.Wants | (byte)k.State << 4));
+            w.Byte((byte)((byte)k.Wants | (byte)k.State << 4 | (k.Heard ? 64 : 0)));
             w.Byte((byte)Math.Clamp(k.Patience / Math.Max(1f, k.MaxPatience) * 255f, 0f, 255f));
             w.Byte(k.Id);
         }
@@ -211,6 +214,9 @@ public sealed class CombatReplica
         w.SetReplicaCreamSplat((hf & 8) != 0);
         w.Flavor = (IceFlavor)r.Byte();
         w.SetReplicaCounters(r.Byte(), r.Byte());
+        byte chimeSeq = r.Byte();
+        byte chime = r.Byte();
+        w.SetReplicaChime(chimeSeq, (chime & 127) / 4f, (chime & 128) != 0);
         int customers = r.Byte();
         for (int i = 0; i < customers; i++)
         {
@@ -219,7 +225,7 @@ public sealed class CombatReplica
             float patience = r.Byte() / 255f * CustomerField.Patience;
             byte id = r.Byte();
             if (i < _customers.Length)
-                _customers[i] = new Customer { Pos = pos, Wants = (IceFlavor)(kb & 0x0F), State = (CustomerState)(kb >> 4), Patience = patience, MaxPatience = CustomerField.Patience, Id = id };
+                _customers[i] = new Customer { Pos = pos, Wants = (IceFlavor)(kb & 0x0F), State = (CustomerState)(kb >> 4 & 3), Heard = (kb & 64) != 0, Patience = patience, MaxPatience = CustomerField.Patience, Id = id };
         }
         w.Customers.LoadReplica(_customers.AsSpan(0, Math.Min(customers, _customers.Length)));
 

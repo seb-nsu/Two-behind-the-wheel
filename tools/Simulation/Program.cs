@@ -37,6 +37,8 @@ public static class Program
         if (only != null) scenarios = scenarios.Where(s => only.Split(',').Contains(s.Name)).ToArray();
 
         bool god = args.Contains("--unverwundbar");
+        // --ohne-bimmel: Bots läuten die Bimmel nie (Vergleich, Spielgefühl Maßnahme 5).
+        Run.ChimeEnabled = !args.Contains("--ohne-bimmel");
         // --werkstatt=N: alle vier Werkstatt-Verbesserungen auf Stufe N (Firmenzentrale, Plan 5.5).
         int workshop = Math.Clamp(Arg(args, "--werkstatt", 0), 0, ZweiAmSteuer.Core.Run.MetaProfile.MaxLevel);
         // --biom=camping: Gegnermix des Campingplatzes (Hindernisse simuliert der Bot nicht).
@@ -55,7 +57,7 @@ public static class Program
         // --out=ORDNER: z. B. für CI-Artefakte. Ohne Angabe der eingecheckte Referenzbericht unter tools/Simulation/out.
         string outDir = args.FirstOrDefault(a => a.StartsWith("--out="))?[6..] ?? Path.Combine(root, "tools/Simulation/out");
         Directory.CreateDirectory(outDir);
-        string suffix = (god ? "-unverwundbar" : "") + (workshop > 0 ? $"-werkstatt{workshop}" : "");
+        string suffix = (god ? "-unverwundbar" : "") + (workshop > 0 ? $"-werkstatt{workshop}" : "") + (Run.ChimeEnabled ? "" : "-ohne-bimmel");
         File.WriteAllText(Path.Combine(outDir, $"bericht{suffix}.md"), report);
         File.WriteAllText(Path.Combine(outDir, $"runs{suffix}.csv"), Report.Csv(results));
         return 0;
@@ -119,6 +121,8 @@ public sealed class RunResult
     public ZweiAmSteuer.Core.Run.TruckTrophy TrophyMask;
     public char Rank = 'D';
     public int Kills, Level, Delivered, Missed, Bosses, Specials, MortarShots, IceBallShots, Overheats, PerfectReloads, Served, Lost, FlavorSwitches;
+    /// <summary>Bimmel geläutet / Bimmel-Kunden bedient / Bimmel ohne Verkauf.</summary>
+    public int Chimes, ChimeServes, ChimesWasted;
     public float DamageTaken;
     public readonly int[] KillsBy = new int[RunReport.SourceCount];
     /// <summary>Eingabe-Wechsel pro Rolle (Lenkstufe, Gas/Bremse, Drift; Zielwechsel, Feuer, Mörser, Hupe).</summary>
@@ -243,6 +247,7 @@ public sealed class Run
             }
             if (_combat.VehiclePush != Vector2.Zero) _model.Velocity += _combat.VehiclePush * Dt * 6f;
             Horn();
+            Chime();
             _special.Tick(Dt, _combat.Stats, _combat, _pos);
             _combat.Blasts.Clear();
             _director.Tick(Dt, _pos, _rng, _combat.ArenaHalfExtent);
@@ -252,6 +257,7 @@ public sealed class Run
             {
                 Served = _combat.Report.OrdersServed, RamKills = _combat.Report.KillsBy(DamageSource.Ram), DriftTurbos = _turbos,
                 Delivered = _combat.Report.Delivered, Bosses = _combat.BossesDefeated, DamageTaken = _combat.Report.DamageTaken,
+                ChimeServes = _combat.Report.ChimeServes,
             });
             if (_shift.BonusTips > _bonusTipsBooked) { _director.Tips += _shift.BonusTips - _bonusTipsBooked; _bonusTipsBooked = _shift.BonusTips; }
             _combat.Report.Seconds += Dt;
@@ -316,6 +322,25 @@ public sealed class Run
         var choices = offer.Where(i => _pool[i].Kind != CardKind.Special || _special.CardIndex < 0).ToArray();
         if (choices.Length == 0) choices = offer;
         return choices[(int)(_botRng.NextFloat() * choices.Length) % choices.Length];
+    }
+
+    /// <summary>Für den Vergleich mit/ohne Bimmel (--ohne-bimmel).</summary>
+    public static bool ChimeEnabled = true;
+
+    /// <summary>
+    /// Bimmel (Spielgefühl Maßnahme 5): läuten, wenn ein Kunde weiter weg wartet oder kaum Kundschaft da ist,
+    /// aber nicht mit wenig HP (die Melodie lockt auch Gegner). Bimmeln kann im Duo jeder; gezählt als Fahrer-Aktion.
+    /// </summary>
+    private void Chime()
+    {
+        if (!ChimeEnabled || !_combat.ChimeReady || _sc.Gunner != GunnerBot.Smart) return;
+        if (_combat.Resources.Hp < _combat.Resources.MaxHp * 0.35f) return;
+        bool far = false;
+        foreach (var c in _combat.Customers.Items)
+            if (c.State == CustomerState.Waiting && Vector2.Distance(c.Pos, _pos) is > 14f and < CombatWorld.ChimeRadius) far = true;
+        if (!far && _combat.Customers.Waiting > 0) return;
+        _combat.Chime(_pos);
+        _r.DriverActions++;
     }
 
     private void Horn()
@@ -698,6 +723,9 @@ public sealed class Run
         _r.Overheats = _combat.Overheats;
         _r.PerfectReloads = _combat.PerfectReloads;
         _r.Served = rep.OrdersServed;
+        _r.Chimes = rep.Chimes;
+        _r.ChimeServes = rep.ChimeServes;
+        _r.ChimesWasted = rep.ChimesWasted;
         _r.Lost = rep.OrdersMissed;
         _r.FlavorSwitches = _combat.FlavorSwitches;
         _r.ShiftScore = _shift.Score;
@@ -809,6 +837,15 @@ public static class Report
             if (rs.Count == 0) continue;
             float min = rs.Sum(r => r.Seconds) / 60f;
             sb.AppendLine($"- {sc.Label}: {rs.Average(r => r.Served):0.0} / {rs.Average(r => r.Lost):0.0}, {rs.Sum(r => r.FlavorSwitches) / min:0.0}");
+        }
+        sb.AppendLine();
+        sb.AppendLine("Bimmel geläutet / Bimmel-Kunden / ohne Verkauf (Mittel je Runde):");
+        sb.AppendLine();
+        foreach (var sc in scenarios)
+        {
+            var rs = all.Where(r => r.Scenario == sc).ToList();
+            if (rs.Count == 0) continue;
+            sb.AppendLine($"- {sc.Label}: {rs.Average(r => r.Chimes):0.0} / {rs.Average(r => r.ChimeServes):0.0} / {rs.Average(r => r.ChimesWasted):0.0}");
         }
         sb.AppendLine();
         sb.AppendLine("Überhitzungen / perfekt nachgeladen pro Minute:");

@@ -91,8 +91,8 @@ HUD_TECH,Gegner {0} · Projektile {1} · FPS {2} · Kampf {3} ms,Enemies {0} · 
 HUD_CARDS,Karten: {0},Cards: {0}
 HUD_NET_HOST,Online-Host · {0},Online host · {0}
 HUD_NET_GUEST,Online-Gast · Eingabe bestätigt nach {0} ms · Korrektur {1} m,Online guest · input confirmed after {0} ms · correction {1} m
-HELP_1,Gamepad: L-Stick lenken · RT Gas · LT Bremse · A/LB Drift · B Tauschen · R-Stick zielen · X Hupe · Y Eiskugel/Mörser/Veto · Steuerkreuz Eissorte,Gamepad: L-stick steer · RT gas · LT brake · A/LB drift · B swap · R-stick aim · X horn · Y ice ball/mortar/veto · D-pad flavor
-HELP_2,Maus+Tastatur: WASD · Leertaste Drift · Tab Tauschen · Maus zielen · H Hupe · Q Eiskugel/Mörser/Veto · E Eissorte,Mouse+keyboard: WASD · Space drift · Tab swap · mouse aim · H horn · Q ice ball/mortar/veto · E flavor
+HELP_1,Gamepad: L-Stick lenken · RT Gas · LT Bremse · A/LB Drift · B Tauschen · R-Stick zielen · X Hupe/Bimmel · Y Eiskugel/Mörser/Veto · Steuerkreuz Eissorte,Gamepad: L-stick steer · RT gas · LT brake · A/LB drift · B swap · R-stick aim · X horn/chime · Y ice ball/mortar/veto · D-pad flavor
+HELP_2,Maus+Tastatur: WASD · Leertaste Drift · Tab Tauschen · Maus zielen · H Hupe/Bimmel · Q Eiskugel/Mörser/Veto · E Eissorte,Mouse+keyboard: WASD · Space drift · Tab swap · mouse aim · H horn/chime · Q ice ball/mortar/veto · E flavor
 HELP_3,F1 Kamera · F2 Solo · F3 Fahrwerte · F4 Geräte · F5 Retro-Look · F7 +1 Minute · F8 Sprache · F9 Steam-Lobby · F10/F11 LAN hosten/beitreten · F12 Verbindung trennen,F1 camera · F2 solo · F3 tuning · F4 devices · F5 retro look · F7 +1 minute · F8 language · F9 Steam lobby · F10/F11 LAN host/join · F12 disconnect
 NET_WAITING,Warte auf Mitspieler: {0},Waiting for partner: {0}
 NET_CONNECTING,Verbinde: {0},Connecting: {0}
@@ -400,3 +400,59 @@ RACE_BEST_LAP,beste Runde {0},best lap {0}
 RACE_RESULT_KEYS,Enter/A: nochmal · Esc/B: Wagenwahl · M/Y: Hauptmenü,Enter/A: again · Esc/B: vehicle select · M/Y: main menu
 RACE_PAUSE,"Pause\n\nEsc/Start: weiter · Rücktaste/Select: neu starten · B: Wagenwahl · M/Y: Hauptmenü","Paused\n\nEsc/Start: resume · Backspace/Select: restart · B: vehicle select · M/Y: main menu"
 RACE_TRACK_WEDDINGAVENUE,Standesamt-Allee,Registry Office Avenue
+CHEF_DONE_3,"Sauber. {0} Trinkgeld, aber gebt nicht alles für Pommes aus.","Neat. {0} in tips, but don't blow it all on fries."
+CHEF_FAILED_3,Ich schreib das auf. Ich schreib alles auf.,I'm writing that down. I write everything down.
+CHEF_STOP_MISSED_3,Die Lieferung steht noch da und schmilzt. Wie meine Geduld.,"The delivery is still sitting there, melting. Like my patience."
+CHEF_DELIVERED_3,Angekommen! Ich hab sogar kurz gelächelt. Sagt's keinem.,Delivered! I even smiled for a second. Don't tell anyone.
+CHEF_RESERVE_3,"{0}, Sprit wächst nicht an Palmen. Ich hab nachgeschaut.","{0}, fuel doesn't grow on palm trees. I checked."
+CHEF_DAMAGE_3,"{0}, jede Delle kommt auf die Rechnung. Mit Zinsen.","{0}, every dent goes on the bill. With interest."
+CHEF_VETO_3,{0} sagt Nein. Das kenn ich sonst nur von meiner Bank.,{0} says no. I only know that from my bank.
+CHEF_CAPTAIN_3,{0} entscheidet. Endlich mal jemand mit Führungsqualität.,{0} decides. Finally someone with leadership skills.
+CHEF_TEAMSPIRIT_3,Ihr seid euch einig? Das war bei der letzten Besatzung nie so.,You agree? The last crew never did.
+CHEF_CHAIN_1,"{0} am Stück! Die Kasse klingelt, ich hör's bis ins Büro.","{0} in a row! The till is ringing, I can hear it from the office."
+CHEF_CHAIN_2,"Kette {0}! Weiter so, und ich denk über Weihnachtsgeld nach. Nachdenken.",Chain of {0}! Keep it up and I'll think about a Christmas bonus. Think.
+CHEF_CHAIN_3,{0}! Ich ruf gleich die Zeitung an. Oder meine Mutter.,{0}! I'm calling the paper. Or my mother.
+CHEF_CHAIN_BROKEN_1,Kette mit {0} gerissen. Ich hab extra Sekt kaltgestellt.,Chain of {0} broken. I'd put the bubbly on ice.
+CHEF_CHAIN_BROKEN_2,"{0} Glieder, und dann das. Das Eis schmilzt, und ihr schaut zu.","{0} links, and then this. The ice melts and you just watch."
+CHEF_CHAIN_BROKEN_3,"Weg ist sie, die schöne Kette. {0} Stück. Ich brauch einen Kaffee.",There goes that lovely chain. {0} of them. I need a coffee.
+CHEF_GOAL_1,Haken dran! Steht jetzt in eurer Akte. Im guten Teil.,Ticked off! It's in your file now. In the good part.
+CHEF_GOAL_2,"Tagesauftrag erledigt. Ich tu so, als hätte ich nichts anderes erwartet.",Daily order done. I'll pretend I expected nothing less.
+CHEF_GOAL_3,Ein Stern! Den häng ich ans Schwarze Brett.,A star! That's going on the notice board.
+CHEF_CHIME_1,Da kommt Kundschaft auf die Bimmel! So macht man das.,Customers coming at the sound of the chime! That's how it's done.
+CHEF_CHIME_2,"Bimmeln, warten, kassieren. Ich hab euch gut ausgebildet.","Chime, wait, cash in. I trained you well."
+CHEF_CHIME_3,"Die Melodie zieht! Die hab ich selbst ausgesucht, im Sonderangebot.","The jingle works! I picked it myself, it was on sale."
+CHEF_CHIME_WASTED_1,"Wer bimmelt, muss auch verkaufen!","If you ring the chime, you'd better sell something!"
+CHEF_CHIME_WASTED_2,Gebimmelt und keiner hat was gekauft? Die Gartenzwerge freuen sich.,Rang the chime and nobody bought anything? The gnomes are delighted.
+CHEF_CHIME_WASTED_3,"Die Bimmel ruft Kunden, nicht nur Ärger. Meistens.","The chime calls customers, not just trouble. Usually."
+CHEF_HONKING_1,"Hört auf zu hupen! Die Bimmel braucht ihre Pause, genau wie ich.","Stop honking! The chime needs its break, just like me."
+CHEF_HONKING_2,Das Gehupe hör ich bis ins Büro. Die Nachbarn auch.,I can hear the honking from the office. So can the neighbours.
+CHEF_HONKING_3,"Hupen ist kein Hobby. Wartet, bis die Bimmel wieder bereit ist.",Honking is not a hobby. Wait until the chime is ready again.
+CHEF_CUSTOMER_LOST_1,Da geht ein Kunde. Ohne Eis. Mit Bewertung.,There goes a customer. No ice cream. With a review.
+CHEF_CUSTOMER_LOST_2,Ein Stern bei Kundenmeinung. Danke auch.,One-star review. Thanks a lot.
+CHEF_CUSTOMER_LOST_3,Kunden warten nicht ewig. Ich übrigens auch nicht.,"Customers don't wait forever. Neither do I, by the way."
+CHEF_BOSS_1,Das Riesending ist platt? Ich will ein Foto für die Werbung!,The giant thing is flattened? I want a photo for the ad!
+CHEF_BOSS_2,Respekt. Ich hätte gekündigt.,Respect. I would have quit.
+CHEF_BOSS_3,Erledigt! Ich zieh euch dafür nichts ab. Diesmal.,Done! I won't dock your pay for that. This time.
+CHEF_TROPHY_1,"Was hängt da am Wagen? Na gut, darf bleiben. Sieht nach Erfolg aus.","What's hanging off the van? Fine, it can stay. Looks like success."
+CHEF_TROPHY_2,"Schon wieder Deko am Firmenwagen. Ich tu so, als hätte ich's nicht gesehen.",More decorations on the company van. I'll pretend I didn't see it.
+CHEF_TROPHY_3,Der Wagen sieht langsam aus wie ein Pokal. Ein verbeulter Pokal.,The van is starting to look like a trophy. A dented trophy.
+CHEF_FINAL_DONE_1,"Die große Bestellung ist da! Feierabend, ihr Helden.","The big order made it! Clock off, heroes."
+CHEF_FINAL_DONE_2,Ausgeliefert! Der Kunde weint vor Glück. Oder wegen der Möwen.,Delivered! The customer is crying with joy. Or because of the gulls.
+CHEF_FINAL_DONE_3,Schicht geschafft. Ich hab's ja immer gesagt. Leise.,Shift done. I always said so. Quietly.
+CHEF_FINAL_MISSED_1,Der Kunde ist weg und die Torte ist Suppe. Super.,The customer is gone and the cake is soup. Great.
+CHEF_FINAL_MISSED_2,Die letzte Bestellung verpasst. Das wird ein langes Gespräch morgen.,Missed the last order. That's going to be a long talk tomorrow.
+CHEF_FINAL_MISSED_3,"Ich hab dem Kunden versprochen, ihr kommt. Jetzt muss ICH mich entschuldigen.",I promised the customer you'd come. Now I have to apologise.
+CHEF_SMALLTALK_1,"Mein Neffe sagt, Möwen kann man zähmen. Probiert's nicht aus.",My nephew says you can tame gulls. Don't try it.
+CHEF_SMALLTALK_2,"Kurze Durchsage: Wer die Kühltruhe offen lässt, zahlt den Strom.",Quick announcement: whoever leaves the freezer open pays the electricity.
+CHEF_SMALLTALK_3,"Ich sitz hier mit Kaffee und Ventilator. Ihr habt's gut, ihr habt Fahrtwind.","I'm sitting here with coffee and a fan. Lucky you, you've got a breeze."
+CHEF_SMALLTALK_4,Der Meteorit hat übrigens meinen Gartenzwerg erwischt. Der ist jetzt irgendwo da draußen.,"The meteorite got my garden gnome, by the way. He's out there somewhere."
+CHEF_SMALLTALK_5,"Speedy Späti liefert alles, überall, immer. Das hab ich selbst getextet.","Speedy Späti delivers anything, anywhere, anytime. I wrote that myself."
+CHEF_SMALLTALK_6,Funkcheck. Hört ihr mich? Gut. Fahrt weiter.,Radio check. Can you hear me? Good. Keep driving.
+CHEF_SMALLTALK_7,"Die Versicherung hat angerufen. Ich hab gesagt, ihr seid im Urlaub.",The insurance called. I told them you're on holiday.
+CHEF_SMALLTALK_8,"Ich überlege, Waffeln mit Senf anzubieten. Meinungen? Nein? Gut.",I'm thinking of selling waffles with mustard. Opinions? No? Good.
+CHEF_SMALLTALK_9,"Wenn ihr ein Eis klaut, merk ich das. Ich zähle die Kugeln.","If you steal an ice cream, I'll know. I count the scoops."
+CHEF_SMALLTALK_10,Früher bin ich die Tour selbst gefahren. Mit einem Fahrrad. Bergauf.,I used to do this route myself. On a bicycle. Uphill.
+HUD_CHIME_READY,♪ Bimmel bereit (H · X): lockt Kunden und Gegner,♪ Chime ready (H · X): lures customers and enemies
+HUD_CHIME_PLAYING,♪♫ Bimmel spielt …,♪♫ Chime playing …
+HUD_CHIME_WAIT,Bimmel wieder bereit in {0} s,Chime ready again in {0} s
+REPORT_CHIME,Bimmel: {0}× geläutet · {1} Bimmel-Kunden,Chime: rung {0}× · {1} chime customers

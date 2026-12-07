@@ -112,6 +112,12 @@ public partial class CombatRenderer : Node3D
             var bar = Greybox.Box(new Vector3(1.6f, 0.15f, 0.15f), new Color(0.3f, 0.9f, 0.3f), new Vector3(0f, 4.3f, 0f));
             bar.Name = "Geduld";
             c.AddChild(bar);
+            // Hat die Bimmel gehört: Noten über dem Kopf (Bimmel-Kunde, gibt Extra-Trinkgeld).
+            c.AddChild(new Label3D
+            {
+                Name = "Noten", Text = "♪♫", FontSize = 72, PixelSize = 0.02f, OutlineSize = 12, Visible = false,
+                Modulate = new Color(1f, 0.92f, 0.45f), Position = new Vector3(0f, 5.1f, 0f), Billboard = BaseMaterial3D.BillboardModeEnum.Enabled,
+            });
             AddChild(c);
             _customers[k] = c;
         }
@@ -391,7 +397,12 @@ public partial class CombatRenderer : Node3D
             if (k >= items.Length) { node.Visible = false; continue; }
             var c = items[k];
             node.Visible = true;
-            float bob = c.State == CustomerState.Happy ? MathF.Abs(MathF.Sin(_time * 12f)) * 0.6f : 0f;
+            bool walking = c.Heard && c.State == CustomerState.Waiting && w.ChimeTime > 0f;
+            float bob = c.State == CustomerState.Happy ? MathF.Abs(MathF.Sin(_time * 12f)) * 0.6f
+                : walking ? MathF.Abs(MathF.Sin(_time * 9f + k)) * 0.3f : 0f;
+            var notes = node.GetNode<Label3D>("Noten");
+            notes.Visible = c.Heard && c.State != CustomerState.Gone;
+            notes.Position = new Vector3(MathF.Sin(_time * 3f + k) * 0.3f, 5.1f + MathF.Sin(_time * 4f + k) * 0.15f, 0f);
             node.Position = new Vector3(c.Pos.X, bob, c.Pos.Y);
             var scoop = node.GetNode<MeshInstance3D>("Kugel");
             Color want = c.State == CustomerState.Gone ? CapGrey : FlavorColor(c.Wants);

@@ -210,6 +210,10 @@ public sealed class EnemyField
         for (int i = 0; i < Count; i++) Grid.Insert(i, _items[i].Pos);
     }
 
+    /// <summary>Tempo-Faktor für Gegner im <see cref="LureRadius"/> um das Ziel (Bimmel des Eiswagens), 1 = aus.</summary>
+    public float LureFactor { get; set; } = 1f;
+    public float LureRadius { get; set; }
+
     /// <summary>Bewegt alle Gegner auf das Ziel zu, mit Abstoßung untereinander.</summary>
     public void Move(Vector2 target, float dt)
     {
@@ -221,6 +225,7 @@ public sealed class EnemyField
             Vector2 to = target - e.Pos;
             float dist = to.Length();
             float speed = e.Speed * (e.SlowTimer > 0f ? SlowFactor : 1f);
+            if (LureFactor != 1f && dist <= LureRadius) speed *= LureFactor;
             bool held = e.FrozenTimer > 0f || e.StunTimer > 0f || e.FlipTimer > 0f;
             Vector2 move = dist > 0.5f && !held ? to / dist * speed : Vector2.Zero;
             switch (e.Def.Movement)
