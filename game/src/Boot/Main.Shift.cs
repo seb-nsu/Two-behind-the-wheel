@@ -18,6 +18,7 @@ public partial class Main
     private int _shiftTipsBooked;
     private byte _wGoalSeq;
     private int _wChain;
+    private byte _wTrophySeq;
     private bool _goalsAnnounced;
     private string _bestLine = "";
     private bool _bestRecorded;
@@ -42,6 +43,7 @@ public partial class Main
         HookThrows = _hookSystem.Throws,
         Bosses = _combat.Report.BossesDefeated,
         DamageTaken = _combat.Report.DamageTaken,
+        ChimeServes = _combat.Report.ChimeServes,
     };
 
     private void TickShift(float dt)
@@ -71,6 +73,16 @@ public partial class Main
             _rig.AddTrauma(0.25f);
             _wGoalSeq = _shift.GoalSeq;
         }
+        if (_shift.TrophySeq != _wTrophySeq)
+        {
+            // Der Wagen als Unikat (07.12.2026): neue Trophäe am Wagen, mit Banner und Ton.
+            _hud.Flash(Loc.F("TROPHY_FLASH", TrophyName(_shift.LastTrophy)), 3.0);
+            _sfx.Play(SfxId.LevelUp);
+            _rig.AddTrauma(0.2f);
+            _wTrophySeq = _shift.TrophySeq;
+        }
+        var res = _combat.Resources;
+        _vehicle.Dressing.Show(_shift.Trophies, _shift.Stars, res.MaxHp > 0f ? res.Hp / res.MaxHp : 1f, _vehicle.Model.Velocity.Length(), Dt);
         int chain = _shift.Chain;
         if (chain == 0 && _wChain >= 5)
         {
@@ -85,6 +97,17 @@ public partial class Main
         _wChain = chain;
         float cool = _shift.CoolingMax > 0f ? _shift.Cooling / _shift.CoolingMax : 0f;
         _hud.SetChain(chain, _shift.Multiplier, cool, _shift.Score, GoalsText());
+    }
+
+    private static string TrophyName(TruckTrophy t) => Loc.T($"TROPHY_{(int)t}");
+
+    /// <summary>Zeile für den Endbildschirm: was diesmal am Wagen hängt.</summary>
+    private string TrophyEndText()
+    {
+        var names = new System.Collections.Generic.List<string>();
+        foreach (var t in ShiftScore.AllTrophies)
+            if ((_shift.Trophies & t) != 0) names.Add(TrophyName(t));
+        return names.Count == 0 ? Loc.T("REPORT_TROPHIES_NONE") : Loc.F("REPORT_TROPHIES", string.Join(", ", names));
     }
 
     private string GoalName(DailyGoal g) => Loc.F($"GOAL_{(int)g}", ShiftScore.Target(g));
@@ -116,6 +139,7 @@ public partial class Main
             // Testläufe schreiben nicht in die echte Bestenliste.
             _bestLine = Highscores.Record(_seats.IsSolo, points, rank, save: _script == null);
         }
-        return Loc.F("REPORT_SHIFT", rank, points.ToString("N0"), _shift.Stars, _shift.BestChain) + "\n" + _bestLine;
+        return Loc.F("REPORT_SHIFT", rank, points.ToString("N0"), _shift.Stars, _shift.BestChain) + "\n" + TrophyEndText() + "\n" + _bestLine
+               + "\n" + BookProfile(points, rank);
     }
 }

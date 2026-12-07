@@ -13,6 +13,9 @@ public partial class PrototypeHud : CanvasLayer
     private Label _special = null!;
     private Label _net = null!;
     private Label _radio = null!;
+    private Label _chime = null!;
+    private bool _chimeReady;
+    private double _chimePulse;
     private Label _order = null!;
     private Label _charge = null!;
     // Trinkgeld-Kette (Richtung A): große Zahl, Schmelzbalken, Punkte, darunter die Tagesaufträge.
@@ -73,6 +76,8 @@ public partial class PrototypeHud : CanvasLayer
         _net.HorizontalAlignment = HorizontalAlignment.Right;
         _net.Size = new Vector2(392, 40);
         _net.Modulate = new Color(0.6f, 1f, 0.7f);
+        _chime = MakeLabel(new Vector2(8, 280), 13);
+        _chime.Size = new Vector2(420, 18);
         _radio = MakeLabel(new Vector2(8, 300), 14);
         _radio.Size = new Vector2(420, 80);
         _radio.AutowrapMode = TextServer.AutowrapMode.WordSmart;
@@ -134,6 +139,61 @@ public partial class PrototypeHud : CanvasLayer
 
     public string SpecialChargeText => _charge.Visible ? _charge.Text : "";
 
+    // Förderband des Müllwagens (07.12.2026): oben mittig unter dem Auftrag, Teile laufen nach links in die Klappe.
+    private Control? _band;
+    private readonly ColorRect[] _bandItems = new ColorRect[6];
+    private ColorRect _bandBin = null!;
+    private ColorRect _bandTick = null!;
+    private Label _bandText = null!;
+
+    /// <summary>Teile auf dem Band (vorderstes zuerst), Farbe der offenen Tonne, Takt bis zum nächsten Fall.</summary>
+    public void SetBand(bool visible, System.ReadOnlySpan<Color> items, Color bin, float progress, string text)
+    {
+        if (_band == null)
+        {
+            if (!visible) return;
+            BuildBand();
+        }
+        _band!.Visible = visible;
+        if (!visible) return;
+        for (int i = 0; i < _bandItems.Length; i++)
+        {
+            _bandItems[i].Visible = i < items.Length;
+            if (i < items.Length) _bandItems[i].Color = items[i];
+        }
+        _bandBin.Color = bin;
+        _bandTick.Size = new Vector2(34f * Mathf.Clamp(progress, 0f, 1f), 3f);
+        _bandText.Text = text;
+    }
+
+    /// <summary>Für Tests: sichtbar, Zahl der Teile.</summary>
+    public (bool Visible, int Items) BandShown => _band == null || !_band.Visible ? (false, 0) : (true, System.Array.FindAll(_bandItems, r => r.Visible).Length);
+
+    private void BuildBand()
+    {
+        _band = new Control { Position = new Vector2(330, 78), Size = new Vector2(300, 46), MouseFilter = Control.MouseFilterEnum.Ignore };
+        AddChild(_band);
+        var back = new StyleBoxFlat { BgColor = new Color(0f, 0f, 0f, 0.55f), BorderColor = new Color(0.6f, 0.6f, 0.55f) };
+        back.SetBorderWidthAll(1);
+        var belt = new Panel { Position = new Vector2(48, 6), Size = new Vector2(250, 26), MouseFilter = Control.MouseFilterEnum.Ignore };
+        belt.AddThemeStyleboxOverride("panel", back);
+        _band.AddChild(belt);
+        for (int i = 0; i < _bandItems.Length; i++)
+        {
+            _bandItems[i] = new ColorRect { Position = new Vector2(4 + i * 41, 4), Size = new Vector2(34, 18), MouseFilter = Control.MouseFilterEnum.Ignore };
+            belt.AddChild(_bandItems[i]);
+        }
+        // Offene Tonne links: hier fällt das vorderste Teil hinein.
+        _bandBin = new ColorRect { Position = new Vector2(4, 0), Size = new Vector2(38, 38), MouseFilter = Control.MouseFilterEnum.Ignore };
+        _band.AddChild(_bandBin);
+        _bandTick = new ColorRect { Position = new Vector2(52, 34), Size = new Vector2(0, 3), Color = new Color(1f, 1f, 1f, 0.8f), MouseFilter = Control.MouseFilterEnum.Ignore };
+        _band.AddChild(_bandTick);
+        _bandText = MakeLabel(new Vector2(48, 36), 11);
+        RemoveChild(_bandText);
+        _bandText.Size = new Vector2(250, 14);
+        _band.AddChild(_bandText);
+    }
+
     /// <summary>Trinkgeld-Kette: Zahl springt bei jedem Glied, der Balken schmilzt von Rosa nach Grau.</summary>
     public void SetChain(int chain, float multiplier, float cooling01, int score, string goals)
     {
@@ -152,12 +212,28 @@ public partial class PrototypeHud : CanvasLayer
     public string ChainText => _chain.Text;
     public string GoalsText => _goals.Text;
 
-    /// <summary>Funkspruch der Chefin, ein paar Sekunden sichtbar.</summary>
-    public void Radio(string text, double seconds)
+    /// <summary>Funkspruch der Chefin, ein paar Sekunden sichtbar. Die Stimmung färbt den Text (Lob grün-gelb, Ärger rot).</summary>
+    public void Radio(string text, double seconds, ZweiAmSteuer.Core.Run.ChefMood mood = ZweiAmSteuer.Core.Run.ChefMood.Neutral)
     {
         _radio.Text = text;
         _radioTime = seconds;
+        _radio.Modulate = mood switch
+        {
+            ZweiAmSteuer.Core.Run.ChefMood.Pleased => new Color(0.85f, 1f, 0.55f),
+            ZweiAmSteuer.Core.Run.ChefMood.Angry => new Color(1f, 0.5f, 0.4f),
+            _ => new Color(1f, 0.75f, 0.45f),
+        };
     }
+
+    /// <summary>Bimmel-Zeile über dem Funk: bereit (pulsiert), spielt, oder Sekunden bis bereit.</summary>
+    public void SetChime(string text, bool ready)
+    {
+        _chime.Text = text;
+        _chimeReady = ready;
+        if (!ready) _chime.Modulate = new Color(0.75f, 0.7f, 0.6f);
+    }
+
+    public string ChimeText => _chime.Text;
 
     public string RadioText => _radioTime > 0 ? _radio.Text : "";
 
@@ -231,6 +307,12 @@ public partial class PrototypeHud : CanvasLayer
             float a = 0.6f + 0.4f * Mathf.Sin((float)_pulse * 8f);
             _chargeFill.Color = new Color(0.85f + 0.15f * a, 1f, 1f);
             _charge.Modulate = new Color(1f, 1f, 0.5f + 0.5f * a);
+        }
+        if (_chimeReady)
+        {
+            _chimePulse += delta;
+            float b = 0.75f + 0.25f * Mathf.Sin((float)_chimePulse * 5f);
+            _chime.Modulate = new Color(1f, 0.95f * b + 0.05f, 0.5f * b);
         }
         if (_chainPunch > 0f)
         {

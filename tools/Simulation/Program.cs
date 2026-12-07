@@ -37,24 +37,33 @@ public static class Program
         if (only != null) scenarios = scenarios.Where(s => only.Split(',').Contains(s.Name)).ToArray();
 
         bool god = args.Contains("--unverwundbar");
+        // --ohne-bimmel: Bots läuten die Bimmel nie (Vergleich, Spielgefühl Maßnahme 5).
+        Run.ChimeEnabled = !args.Contains("--ohne-bimmel");
+        // --werkstatt=N: alle vier Werkstatt-Verbesserungen auf Stufe N (Firmenzentrale, Plan 5.5).
+        int workshop = Math.Clamp(Arg(args, "--werkstatt", 0), 0, ZweiAmSteuer.Core.Run.MetaProfile.MaxLevel);
+        // --startpool: Karten wie bei einem neuen Profil (gesperrte Karten der Firmenzentrale fehlen).
+        bool startPool = args.Contains("--startpool");
         // --biom=camping: Gegnermix des Campingplatzes (Hindernisse simuliert der Bot nicht).
         var biome = ZweiAmSteuer.Core.World.Biomes.Parse(args.FirstOrDefault(a => a.StartsWith("--biom="))?[7..]);
+        // --wagen=muell: Müllwagen statt Eiswagen (Fahrwerte, Schussfeld vorn, Förderband, Pressladung).
+        var vehicle = Vehicles.Parse(args.FirstOrDefault(a => a.StartsWith("--wagen="))?[8..]);
         var results = new List<RunResult>();
         foreach (var sc in scenarios)
         {
             var batch = new RunResult[runs];
-            Parallel.For(0, runs, i => batch[i] = new Run(sc, cards, (uint)(1000 + i * 7919), god, biome).Play());
+            Parallel.For(0, runs, i => batch[i] = new Run(sc, cards, (uint)(1000 + i * 7919), god, biome, workshop, vehicle, startPool).Play());
             results.AddRange(batch);
             Console.Error.WriteLine($"{sc.Name}: fertig");
         }
 
-        string report = Report.Build(results, scenarios, runs, god);
+        string report = Report.Build(results, scenarios, runs, god, workshop, vehicle);
         Console.WriteLine(report);
         // --out=ORDNER: z. B. für CI-Artefakte. Ohne Angabe der eingecheckte Referenzbericht unter tools/Simulation/out.
         string outDir = args.FirstOrDefault(a => a.StartsWith("--out="))?[6..] ?? Path.Combine(root, "tools/Simulation/out");
         Directory.CreateDirectory(outDir);
-        File.WriteAllText(Path.Combine(outDir, god ? "bericht-unverwundbar.md" : "bericht.md"), report);
-        File.WriteAllText(Path.Combine(outDir, god ? "runs-unverwundbar.csv" : "runs.csv"), Report.Csv(results));
+        string suffix = (vehicle == VehicleKind.GarbageTruck ? "-muell" : "") + (god ? "-unverwundbar" : "") + (workshop > 0 ? $"-werkstatt{workshop}" : "") + (Run.ChimeEnabled ? "" : "-ohne-bimmel") + (startPool ? "-startpool" : "");
+        File.WriteAllText(Path.Combine(outDir, $"bericht{suffix}.md"), report);
+        File.WriteAllText(Path.Combine(outDir, $"runs{suffix}.csv"), Report.Csv(results));
         return 0;
     }
 
@@ -105,8 +114,21 @@ public sealed class RunResult
     public float Seconds;
     public bool Wrecked;
     public int ShiftScore, BestChain, Stars, FinalPoints;
+    /// <summary>Schlusslieferung im Final-Sprint: erreicht (Kunde hat gerufen), ausgeliefert, Bonus, Lieferzeit.</summary>
+    public bool FinalReached, FinalDelivered;
+    public int FinalBonus;
+    public float FinalAt;
+    /// <summary>Trophäen am Wagen (Wagen als Unikat); Würfe mit dem Haken simuliert der Bot nicht.</summary>
+    public int Trophies;
+    /// <summary>Trinkgeld der Runde (für die Werkstatt-Preise).</summary>
+    public int Tips;
+    public ZweiAmSteuer.Core.Run.TruckTrophy TrophyMask;
     public char Rank = 'D';
     public int Kills, Level, Delivered, Missed, Bosses, Specials, MortarShots, IceBallShots, Overheats, PerfectReloads, Served, Lost, FlavorSwitches;
+    /// <summary>Bimmel geläutet / Bimmel-Kunden bedient / Bimmel ohne Verkauf.</summary>
+    public int Chimes, ChimeServes, ChimesWasted;
+    /// <summary>Müllwagen: Pressladungen, richtig / falsch sortiert, Überlauf, Ordnungsamt wegen Fehlwürfen.</summary>
+    public int PressShots, Sorted, WrongSorts, Overflow, SortInspectors;
     public float DamageTaken;
     public readonly int[] KillsBy = new int[RunReport.SourceCount];
     /// <summary>Eingabe-Wechsel pro Rolle (Lenkstufe, Gas/Bremse, Drift; Zielwechsel, Feuer, Mörser, Hupe).</summary>
@@ -117,9 +139,12 @@ public sealed class RunResult
     public float TargetTime, FireTime;
     /// <summary>Schaden genommen beim Rammen, in der Lieferzone, langsam (&lt;6 m/s), sonst.</summary>
     public float LossRam, LossZone, LossSlow, LossOther;
+    /// <summary>Quallen-Pfütze und Klammer-Krake: überfahren, Sekunden rutschend, abgeschüttelt, Sekunden mit Krake am Wagen.</summary>
+    public int JellyBursts, OctopusShakes;
+    public float SlipTime, ClingTime;
 
     public int DriverKills => KillsBy[(int)DamageSource.Ram];
-    public int GunnerKills => KillsBy[(int)DamageSource.SoftServe] + KillsBy[(int)DamageSource.Mortar] + KillsBy[(int)DamageSource.IceBall];
+    public int GunnerKills => KillsBy[(int)DamageSource.SoftServe] + KillsBy[(int)DamageSource.Mortar] + KillsBy[(int)DamageSource.IceBall] + KillsBy[(int)DamageSource.Press];
     public int AutoKills => Kills - DriverKills - GunnerKills;
 }
 
@@ -135,10 +160,13 @@ public sealed class Run
     private readonly RunDirector _director = new();
     private readonly ShiftScore _shift = new();
     private int _turbos;
+    private int _bonusTipsBooked;
     private bool _wasTurbo;
     private readonly CardPool _pool;
     private readonly SpecialSlot _special = new();
-    private readonly ArcadeDriveModel _model = new(DriveTuning.IceCreamTruck);
+    private readonly ArcadeDriveModel _model;
+    private readonly DriveTuning _base;
+    private readonly bool _garbage;
     private readonly DeterministicRandom _rng;
     private readonly DeterministicRandom _botRng;
     private readonly RunResult _r;
@@ -152,15 +180,23 @@ public sealed class Run
     private float _lastAimAngle, _randomAimTimer;
     private Vector2 _randomAim;
 
-    public Run(Scenario sc, List<CardDefinition> cards, uint seed, bool god = false, ZweiAmSteuer.Core.World.BiomeId biome = ZweiAmSteuer.Core.World.BiomeId.Beach)
+    public Run(Scenario sc, List<CardDefinition> cards, uint seed, bool god = false, ZweiAmSteuer.Core.World.BiomeId biome = ZweiAmSteuer.Core.World.BiomeId.Beach, int workshop = 0,
+        VehicleKind vehicle = VehicleKind.IceCreamTruck, bool startPool = false)
     {
         _sc = sc;
-        _combat = new CombatWorld(seed) { GodMode = god, AutoFlavor = sc.Solo == SoloMode.AutoFlavor, Biome = biome };
+        _combat = new CombatWorld(seed) { GodMode = god, AutoFlavor = sc.Solo == SoloMode.AutoFlavor, Biome = biome, Vehicle = vehicle };
+        Vehicles.Apply(vehicle, _combat.Stats);
+        _combat.Resources.SetMaxHp(_combat.Stats[StatId.MaxHp]);
+        _garbage = vehicle == VehicleKind.GarbageTruck;
+        _base = Vehicles.Tuning(vehicle);
+        _model = new ArcadeDriveModel(_base);
         _pool = new CardPool(cards);
+        if (startPool) _pool.Exclude(MetaProfile.LockedAtStart);
         _rng = new DeterministicRandom(seed ^ 0xA5A5u);
         _botRng = new DeterministicRandom(seed ^ 0x5A5Au);
         _r = new RunResult { Scenario = sc, Seed = seed };
         _combat.ArenaHalfExtent = Arena;
+        _director.Avoid = p => ZweiAmSteuer.Core.World.Biomes.IsWater(biome, p);
         _combat.ScatterFuelCanisters(25);
 
         _combat.Resources.LevelUp += _ => _pendingDrafts++;
@@ -171,7 +207,7 @@ public sealed class Run
             _combat.Resources.Refuel();
             _combat.Resources.Repair(RunDirector.RepairOnDelivery);
             _combat.Report.Delivered++;
-            _combat.AddIceBallCharge(CombatWorld.IceBallChargePerDelivery);
+            _combat.AddSpecialCharge(CombatWorld.SpecialChargePerDelivery);
             _pendingDrafts++;
         };
         _director.StopMissed += _ =>
@@ -179,8 +215,22 @@ public sealed class Run
             _combat.Report.Missed++;
             _combat.SpawnInspector(Snap(0f));
         };
+        _director.FinalOpened += () => _combat.Rush = CombatWorld.FinalRush;
+        _director.FinalDelivered += t => { _shift.DeliverFinal(t); _combat.Rush = 1f; };
+        _director.FinalMissed += () => _combat.Rush = 1f;
         _special.Fired += _ => _r.Specials++;
         _shift.PickGoals(new DeterministicRandom(seed ^ 0xA11CEu));
+        // Trinkgeld wie im Spiel (Main.Run.cs, Main.Shift.cs), für die Schätzung „Trinkgeld je Runde“ der Werkstatt.
+        _combat.CustomerServed += tips => _director.Tips += tips;
+        _shift.GoalCompleted += _ => _director.Tips += ShiftScore.TipsPerStar;
+        if (workshop > 0)
+        {
+            var profile = new MetaProfile { Tips = 100000 };
+            foreach (var u in MetaProfile.All) for (int l = 0; l < workshop; l++) profile.TryBuy(u);
+            profile.Apply(_combat.Stats);
+            _combat.Resources.SetMaxHp(_combat.Stats[StatId.MaxHp]);
+            _shift.WindowBonus = profile.CoolingBonus;
+        }
     }
 
     private VehicleSnapshot Snap(float throttle) =>
@@ -188,12 +238,13 @@ public sealed class Run
 
     public RunResult Play()
     {
-        while (!_director.Finished && _director.Time < RunDirector.RunLength + 1f)
+        while (!_director.Finished && _director.Time < RunDirector.RunLength + RunDirector.OvertimeLength + 1f)
         {
             Draft();
             ApplyStats();
             bool reserve = _combat.Resources.IsReserve;
-            _model.ExternalSpeedMultiplier = reserve ? 0.5f : 1f;
+            _model.ExternalSpeedMultiplier = (reserve ? 0.5f : 1f) * _combat.ClingSpeedFactor;
+            _model.ExternalGripMultiplier = _combat.VehicleGripFactor(_pos);
             _model.DriftTurboEnabled = !reserve;
 
             var drive = DriverControls();
@@ -209,12 +260,15 @@ public sealed class Run
             if (lost > 0f)
             {
                 if (_combat.RamHitsThisTick > 0) _r.LossRam += lost;
-                else if (_director.InsideZone) _r.LossZone += lost;
+                else if (_director.InsideZone || _director.InsideFinal) _r.LossZone += lost;
                 else if (_model.Speed < 6f) _r.LossSlow += lost;
                 else _r.LossOther += lost;
             }
             if (_combat.VehiclePush != Vector2.Zero) _model.Velocity += _combat.VehiclePush * Dt * 6f;
+            if (_combat.VehicleGripFactor(_pos) < 1f) _r.SlipTime += Dt;
+            if (_combat.ClingCount > 0) _r.ClingTime += Dt;
             Horn();
+            Chime();
             _special.Tick(Dt, _combat.Stats, _combat, _pos);
             _combat.Blasts.Clear();
             _director.Tick(Dt, _pos, _rng, _combat.ArenaHalfExtent);
@@ -224,7 +278,9 @@ public sealed class Run
             {
                 Served = _combat.Report.OrdersServed, RamKills = _combat.Report.KillsBy(DamageSource.Ram), DriftTurbos = _turbos,
                 Delivered = _combat.Report.Delivered, Bosses = _combat.BossesDefeated, DamageTaken = _combat.Report.DamageTaken,
+                ChimeServes = _combat.Report.ChimeServes,
             });
+            if (_shift.BonusTips > _bonusTipsBooked) { _director.Tips += _shift.BonusTips - _bonusTipsBooked; _bonusTipsBooked = _shift.BonusTips; }
             _combat.Report.Seconds += Dt;
             if (fire) _r.FireTime += Dt;
             if (_combat.Resources.IsWrecked) { _r.Wrecked = true; break; }
@@ -246,7 +302,7 @@ public sealed class Run
         var st = _combat.Stats;
         if (st.Version == _statsVersion) return;
         _statsVersion = st.Version;
-        var b = DriveTuning.IceCreamTruck;
+        var b = _base;
         float speed = st[StatId.MoveSpeed], brake = st[StatId.BrakePower];
         _model.Tuning = b with
         {
@@ -287,6 +343,25 @@ public sealed class Run
         var choices = offer.Where(i => _pool[i].Kind != CardKind.Special || _special.CardIndex < 0).ToArray();
         if (choices.Length == 0) choices = offer;
         return choices[(int)(_botRng.NextFloat() * choices.Length) % choices.Length];
+    }
+
+    /// <summary>Für den Vergleich mit/ohne Bimmel (--ohne-bimmel).</summary>
+    public static bool ChimeEnabled = true;
+
+    /// <summary>
+    /// Bimmel (Spielgefühl Maßnahme 5): läuten, wenn ein Kunde weiter weg wartet oder kaum Kundschaft da ist,
+    /// aber nicht mit wenig HP (die Melodie lockt auch Gegner). Bimmeln kann im Duo jeder; gezählt als Fahrer-Aktion.
+    /// </summary>
+    private void Chime()
+    {
+        if (!ChimeEnabled || !_combat.ChimeReady || _sc.Gunner != GunnerBot.Smart) return;
+        if (_combat.Resources.Hp < _combat.Resources.MaxHp * 0.35f) return;
+        bool far = false;
+        foreach (var c in _combat.Customers.Items)
+            if (c.State == CustomerState.Waiting && Vector2.Distance(c.Pos, _pos) is > 14f and < CombatWorld.ChimeRadius) far = true;
+        if (!far && _combat.Customers.Waiting > 0) return;
+        _combat.Chime(_pos);
+        _r.DriverActions++;
     }
 
     private void Horn()
@@ -359,6 +434,14 @@ public sealed class Run
             Vector2 tangent = new(-toZone.Y, toZone.X);
             return _director.ZonePos + Vector2.Normalize(tangent + new Vector2(1e-3f)) * 5f;
         }
+        // Schlusskunde: direkt hin (Bots lassen den zweiten Boss links liegen), dort kreisen.
+        if (_director.Final == FinalPhase.Open)
+        {
+            Vector2 toFinal = _director.FinalPos - _pos;
+            if (toFinal.Length() > RunDirector.FinalZoneRadius - 3f) { careful = true; return _director.FinalPos; }
+            Vector2 tangent = new(-toFinal.Y, toFinal.X);
+            return _director.FinalPos + Vector2.Normalize(tangent + new Vector2(1e-3f)) * 6f;
+        }
         // Kunden: den Schützen in Wurfweite bringen.
         if (res.Fuel >= 0.25f)
         {
@@ -370,7 +453,8 @@ public sealed class Run
                 float d = Vector2.Distance(c.Pos, _pos);
                 if (d < bestC) { bestC = d; customer = c.Pos; }
             }
-            if (customer is { } cp && bestC > 14f) return cp;
+            // Müllwagen: Schussfeld nur vorn, also mit der Nase auf den Anwohner zu.
+            if (customer is { } cp && bestC > (_garbage ? 6f : 14f)) return cp;
         }
         if (res.Fuel < 0.25f)
         {
@@ -390,7 +474,8 @@ public sealed class Run
             return infront ? e.Pos + side * 12f * MathF.Sign(Vector2.Dot(_pos - e.Pos, side) + 0.01f) : back;
         }
 
-        return Steer(rammingAllowed: _model.IsTurbo);
+        // Müllwagen: rammt Kleingegner mit einem Stoß und füttert so das Band; er sucht Pulks.
+        return Steer(rammingAllowed: _model.IsTurbo || _garbage);
     }
 
     /// <summary>
@@ -414,9 +499,10 @@ public sealed class Run
                 Vector2 d = e.Pos - _pos;
                 float f = Vector2.Dot(d, dir);
                 if (f < 0f || f > 22f || MathF.Abs(Vector2.Dot(d, right)) > 3f + e.Radius) continue;
-                if (e.Aloft || e.Hidden) continue; // Möwe in der Luft, Maulwurf unter der Erde: nichts zu rammen
+                if (e.Aloft || e.Hidden || e.Clinging) continue; // Möwe in der Luft, Maulwurf unter der Erde, Krake am Wagen: nichts zu rammen
                 // Meiden wie einen Elite: Böller-Zwerg (explodiert), Krabbe von vorn (Panzer), sprintender Rettungsschwimmer.
-                bool avoid = e.Elite || e.Type == EnemyArchetype.Kamikaze || EnemyField.HitsArmor(e, _pos)
+                // Quallen-Pfütze umfahren wie ein Mensch, der das Glibbern einmal erlebt hat.
+                bool avoid = e.Elite || e.Type is EnemyArchetype.Kamikaze or EnemyArchetype.Jelly || EnemyField.HitsArmor(e, _pos)
                     || (e.Type == EnemyArchetype.Lifeguard && e.State == EnemyState.Attack);
                 if (avoid) tough++; else inLane++;
             }
@@ -526,6 +612,7 @@ public sealed class Run
             float d = Vector2.Distance(e.Pos, _pos) - e.Radius;
             if (d > GunRange) continue;
             if (e.Hidden || EnemyField.HitsArmor(e, _pos)) continue; // auf Panzer oder Erde schießen lohnt nicht
+            if (!InArc(e.Pos)) continue; // Müllwagen: nur was vorn liegt
             // Gegner, die nur der Schütze gut erledigt, zuerst (C-08): Böller-Zwerg, Möwe, Spucker.
             float priority = e.Type switch
             {
@@ -557,22 +644,31 @@ public sealed class Run
 
         // Sorten: wartender Kunde in Wurfweite geht vor, sonst die Mütze des Ziels.
         IceFlavor want = target >= 0 ? enemies[target].Cap : IceFlavor.None;
+        _customerAimed = false;
         if (useFlavors)
         {
             foreach (var c in _combat.Customers.Items)
             {
-                if (c.State != CustomerState.Waiting || Vector2.Distance(c.Pos, _pos) > GunRange - 1f) continue;
+                if (c.State != CustomerState.Waiting || Vector2.Distance(c.Pos, _pos) > GunRange - 1f || !InArc(c.Pos)) continue;
                 want = c.Wants;
+                _customerAimed = true;
                 float flight = Vector2.Distance(c.Pos, _pos) / CombatWorld.SoftServeSpeed;
                 aim = c.Pos - _model.Velocity * 0.5f * flight;
                 fire = !_combat.Overheated && _combat.Flavor == c.Wants;
                 break;
             }
         }
+        // Müllwagen: Mützen zählen nicht, die Klappe folgt dem vordersten Teil auf dem Band (Kunden gehen vor).
+        if (_garbage && useFlavors && !_customerAimed) want = _combat.BandCount > 0 ? _combat.Band[0] : IceFlavor.None;
         bool flavor = useFlavors && want != IceFlavor.None && want != _combat.Flavor && !_lastFlavorBtn;
 
         bool mortar = false;
-        if (_combat.IceBallReady)
+        if (_combat.PressReady)
+        {
+            // Pressladung, sobald genug in der Gasse vor dem Wagen stehen.
+            if (CountInLane(CombatWorld.PressRange, CombatWorld.PressHalfWidth + 0.5f) >= 8) mortar = true;
+        }
+        else if (_combat.IceBallReady)
         {
             Vector2 cluster = DensestPoint(CombatWorld.IceBallRange, CombatWorld.IceBallRadius, out int count);
             if (count >= 10)
@@ -594,6 +690,27 @@ public sealed class Run
     }
 
     private ushort _aimTargetId;
+    private bool _customerAimed;
+
+    private bool InArc(Vector2 p)
+    {
+        Vector2 d = p - _pos;
+        if (d.LengthSquared() < 0.01f) return true;
+        return _combat.Arc.Allows(FiringArc.Wrap(MathF.Atan2(-d.X, -d.Y) - _model.Heading));
+    }
+
+    private int CountInLane(float length, float halfWidth)
+    {
+        Vector2 fwd = _model.Forward, side = new(-fwd.Y, fwd.X);
+        int n = 0;
+        foreach (var e in _combat.Enemies.Items)
+        {
+            Vector2 d = e.Pos - _pos;
+            float f = Vector2.Dot(d, fwd);
+            if (f > 2f && f < length && MathF.Abs(Vector2.Dot(d, side)) < halfWidth) n++;
+        }
+        return n;
+    }
 
     // ----------------------------------------------------------------- Hilfen
 
@@ -661,23 +778,41 @@ public sealed class Run
         _r.Overheats = _combat.Overheats;
         _r.PerfectReloads = _combat.PerfectReloads;
         _r.Served = rep.OrdersServed;
+        _r.Chimes = rep.Chimes;
+        _r.ChimeServes = rep.ChimeServes;
+        _r.ChimesWasted = rep.ChimesWasted;
         _r.Lost = rep.OrdersMissed;
         _r.FlavorSwitches = _combat.FlavorSwitches;
+        _r.PressShots = _combat.PressShots;
+        _r.Sorted = _combat.Sorted;
+        _r.WrongSorts = _combat.WrongSorts;
+        _r.Overflow = _combat.BandOverflow;
+        _r.SortInspectors = _combat.PressInspectors;
         _r.ShiftScore = _shift.Score;
         _r.BestChain = _shift.BestChain;
         _r.Stars = _shift.Stars;
         _r.FinalPoints = _shift.FinalPoints(rep.Delivered);
         _r.Rank = ShiftScore.Rank(_r.FinalPoints);
+        _r.FinalReached = _director.Final != FinalPhase.None;
+        _r.FinalDelivered = _director.Final == FinalPhase.Delivered;
+        _r.FinalBonus = _shift.FinalBonus;
+        _r.FinalAt = _director.DeliveredAt;
+        _r.Trophies = _shift.TrophyCount;
+        _r.Tips = _director.Tips;
+        _r.TrophyMask = _shift.Trophies;
+        _r.JellyBursts = _combat.JellyBursts;
+        _r.OctopusShakes = _combat.OctopusShakes;
     }
 }
 
 public static class Report
 {
-    public static string Build(List<RunResult> all, Scenario[] scenarios, int runs, bool god)
+    public static string Build(List<RunResult> all, Scenario[] scenarios, int runs, bool god, int workshop = 0, VehicleKind vehicle = VehicleKind.IceCreamTruck)
     {
         var sb = new StringBuilder();
         var ci = new NumberFormatInfo { NumberDecimalSeparator = ",", NumberGroupSeparator = "." };
-        sb.AppendLine($"# Bot-Simulation: Fahrer gegen Schütze ({runs} Runden je Szenario{(god ? ", Fahrzeug unverwundbar" : "")})");
+        string wagen = vehicle == VehicleKind.GarbageTruck ? ", Müllwagen" : "";
+        sb.AppendLine($"# Bot-Simulation: Fahrer gegen Schütze ({runs} Runden je Szenario{wagen}{(god ? ", Fahrzeug unverwundbar" : "")}{(workshop > 0 ? $", Werkstatt Stufe {workshop}" : "")})");
         sb.AppendLine();
         sb.AppendLine("| Szenario | überlebt | Zeit | Kills | Level | Lieferungen | Bosse | Schaden genommen | Kills Fahrer | Kills Schütze | Kills automatisch | Aktionen/min Fahrer | Aktionen/min Schütze | Zielbewegung °/s | Feuer an |");
         sb.AppendLine("|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|");
@@ -717,6 +852,15 @@ public static class Report
             sb.AppendLine($"- {sc.Label}: {rs.Average(r => r.LossRam):0} / {rs.Average(r => r.LossZone):0} / {rs.Average(r => r.LossSlow):0} / {rs.Average(r => r.LossOther):0}");
         }
         sb.AppendLine();
+        sb.AppendLine("Quallen-Pfütze und Klammer-Krake (Mittel je Runde): überfahren / Sekunden rutschend / abgeschüttelt / Sekunden mit Krake am Wagen");
+        sb.AppendLine();
+        foreach (var sc in scenarios)
+        {
+            var rs = all.Where(r => r.Scenario == sc).ToList();
+            if (rs.Count == 0) continue;
+            sb.AppendLine($"- {sc.Label}: {rs.Average(r => r.JellyBursts):0.0} / {rs.Average(r => r.SlipTime):0} / {rs.Average(r => r.OctopusShakes):0.0} / {rs.Average(r => r.ClingTime):0}");
+        }
+        sb.AppendLine();
         sb.AppendLine("Schicht-Wertung (Richtung A): Punkte / beste Kette / Tagesaufträge / Endpunkte, Ränge:");
         sb.AppendLine();
         foreach (var sc in scenarios)
@@ -725,6 +869,36 @@ public static class Report
             if (rs.Count == 0) continue;
             string ranks = string.Join(" ", "SABCD".Select(c => $"{c}:{rs.Count(r => r.Rank == c)}"));
             sb.AppendLine($"- {sc.Label}: {rs.Average(r => r.ShiftScore):0} / {rs.Average(r => r.BestChain):0.0} / {rs.Average(r => r.Stars):0.0} / {rs.Average(r => r.FinalPoints):0}, {ranks}");
+        }
+        sb.AppendLine();
+        sb.AppendLine("Final-Sprint: Kunde erreicht (lebend bis 14:00) / ausgeliefert / Mittel Schlusswertung / Mittel Lieferzeit:");
+        sb.AppendLine();
+        foreach (var sc in scenarios)
+        {
+            var rs = all.Where(r => r.Scenario == sc).ToList();
+            if (rs.Count == 0) continue;
+            var del = rs.Where(r => r.FinalDelivered).ToList();
+            string at = del.Count == 0 ? "–" : $"{(int)del.Average(r => r.FinalAt) / 60}:{(int)del.Average(r => r.FinalAt) % 60:00}";
+            sb.AppendLine($"- {sc.Label}: {rs.Count(r => r.FinalReached)}/{rs.Count} / {del.Count}/{rs.Count} / {(del.Count == 0 ? 0 : del.Average(r => r.FinalBonus)):0} / {at}");
+        }
+        sb.AppendLine();
+        sb.AppendLine("Wagen als Unikat: Trophäen je Runde (Mittel), Anteil der Runden je Trophäe (Zwerg / Waffel / Krabbe / Trinkgeldglas / Flammen):");
+        sb.AppendLine();
+        foreach (var sc in scenarios)
+        {
+            var rs = all.Where(r => r.Scenario == sc).ToList();
+            if (rs.Count == 0) continue;
+            string Share(ZweiAmSteuer.Core.Run.TruckTrophy t) => $"{rs.Count(r => (r.TrophyMask & t) != 0) * 100 / rs.Count} %";
+            sb.AppendLine($"- {sc.Label}: {rs.Average(r => r.Trophies):0.0}; {Share(ZweiAmSteuer.Core.Run.TruckTrophy.GnomeOrnament)} / {Share(ZweiAmSteuer.Core.Run.TruckTrophy.GiantWaffle)} / {Share(ZweiAmSteuer.Core.Run.TruckTrophy.CrabClaw)} / {Share(ZweiAmSteuer.Core.Run.TruckTrophy.TipJar)} / {Share(ZweiAmSteuer.Core.Run.TruckTrophy.FlameDecals)}");
+        }
+        sb.AppendLine();
+        sb.AppendLine("Firmenzentrale: Trinkgeld je Runde (Mittel / Minimum / Maximum):");
+        sb.AppendLine();
+        foreach (var sc in scenarios)
+        {
+            var rs = all.Where(r => r.Scenario == sc).ToList();
+            if (rs.Count == 0) continue;
+            sb.AppendLine($"- {sc.Label}: {rs.Average(r => r.Tips):0} / {rs.Min(r => r.Tips)} / {rs.Max(r => r.Tips)}");
         }
         sb.AppendLine();
         sb.AppendLine("Kunden bedient / verpasst (Mittel je Runde), Sortenwechsel pro Minute:");
@@ -737,6 +911,29 @@ public static class Report
             sb.AppendLine($"- {sc.Label}: {rs.Average(r => r.Served):0.0} / {rs.Average(r => r.Lost):0.0}, {rs.Sum(r => r.FlavorSwitches) / min:0.0}");
         }
         sb.AppendLine();
+        sb.AppendLine("Bimmel geläutet / Bimmel-Kunden / ohne Verkauf (Mittel je Runde):");
+        sb.AppendLine();
+        foreach (var sc in scenarios)
+        {
+            var rs = all.Where(r => r.Scenario == sc).ToList();
+            if (rs.Count == 0) continue;
+            sb.AppendLine($"- {sc.Label}: {rs.Average(r => r.Chimes):0.0} / {rs.Average(r => r.ChimeServes):0.0} / {rs.Average(r => r.ChimesWasted):0.0}");
+        }
+        sb.AppendLine();
+        if (vehicle == VehicleKind.GarbageTruck)
+        {
+            sb.AppendLine("Müllwagen: Pressladungen / richtig sortiert / Fehlwürfe / Überlauf / Ordnungsamt wegen Fehlwürfen (Mittel je Runde), Sonderwaffe alle … s:");
+            sb.AppendLine();
+            foreach (var sc in scenarios)
+            {
+                var rs = all.Where(r => r.Scenario == sc).ToList();
+                if (rs.Count == 0) continue;
+                float shots = rs.Sum(r => (float)r.PressShots);
+                string every = shots == 0 ? "–" : (rs.Sum(r => r.Seconds) / shots).ToString("0", ci);
+                sb.AppendLine($"- {sc.Label}: {rs.Average(r => r.PressShots):0.0} / {rs.Average(r => r.Sorted):0} / {rs.Average(r => r.WrongSorts):0} / {rs.Average(r => r.Overflow):0} / {rs.Average(r => r.SortInspectors):0.0}, alle {every} s");
+            }
+            sb.AppendLine();
+        }
         sb.AppendLine("Überhitzungen / perfekt nachgeladen pro Minute:");
         sb.AppendLine();
         foreach (var sc in scenarios)

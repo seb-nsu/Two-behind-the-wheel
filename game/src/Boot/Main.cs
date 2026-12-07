@@ -139,8 +139,11 @@ public partial class Main : Node3D
         }
 
         // Woche 2: Kampf (Gegner, Waffen, Drops) und Greifhaken
-        _combat = new CombatWorld(NetSession.Seed) { Biome = NetSession.Biome };
+        _combat = new CombatWorld(NetSession.Seed) { Biome = NetSession.Biome, Vehicle = NetSession.Vehicle };
+        Vehicles.Apply(NetSession.Vehicle, _combat.Stats);
+        _combat.Resources.SetMaxHp(_combat.Stats[StatId.MaxHp]);
         _combat.ScatterFuelCanisters(25);
+        _combat.SortingInspector += () => _hud.Flash(Loc.T("SORT_INSPECTOR"), 2.5);
         _renderer = new CombatRenderer { Name = "CombatRenderer" };
         AddChild(_renderer);
         _hookSystem = new HookSystem { Name = "HookSystem" };
@@ -158,11 +161,12 @@ public partial class Main : Node3D
         _pool = new CardPool(CardLibrary.LoadAll());
         _draft = new CardDraft();
         _special = new SpecialSlot();
-        _director = new RunDirector();
+        _director = new RunDirector { Avoid = p => ZweiAmSteuer.Core.World.Biomes.IsWater(NetSession.Biome, p) };
         _chef = new ChefRadio();
         _runRng = new DeterministicRandom(NetSession.Seed ^ 0x5EED);
         InitSupply();
         InitShift();
+        if (_mode != SessionMode.Guest) ApplyProfile();
         _parts = new SessionParts { Seats = _seats, Combat = _combat, Director = _director, Draft = _draft, Special = _special, Pool = _pool, Chef = _chef, Shift = _shift };
         _draftView = new CardDraftView { Name = "CardDraftView" };
         AddChild(_draftView);
@@ -330,6 +334,18 @@ public partial class Main : Node3D
             if (prop.Kind == PropKind.Propane) PropaneChained++;
             prop.Break(((prop.GlobalPosition - pos) with { Y = 0 }).Normalized() * 10f);
         }
+    }
+
+    /// <summary>
+    /// Was der Kampf mit dem Fahren macht: leerer Tank = 50 % Tempo ohne Drift-Turbo (GDD 8.1), Untergrund, Klammer-Kraken
+    /// bremsen, Quallen-Glibber nimmt die Haftung. Host und fahrender Gast rechnen gleich (der Gast aus dem Snapshot).
+    /// </summary>
+    private void ApplyCombatToDriving(bool reserve)
+    {
+        var m = _vehicle.Model;
+        m.ExternalSpeedMultiplier = (reserve ? 0.5f : SurfaceSpeed()) * _combat.ClingSpeedFactor;
+        m.ExternalGripMultiplier = _combat.VehicleGripFactor(new System.Numerics.Vector2(_vehicle.GlobalPosition.X, _vehicle.GlobalPosition.Z));
+        m.DriftTurboEnabled = !reserve;
     }
 
     /// <summary>Untergrund-Tempo: Sonnencreme schneller, flaches Wasser langsamer, Rasen am Campingplatz etwas langsamer als Kies, im Badesee wie im Meer.</summary>
@@ -636,8 +652,7 @@ public partial class Main : Node3D
         // Reserve-Stottern (GDD 8.1): leerer Tank = 50 % Tempo, kein Drift-Turbo.
         ApplyStatsToTuning();
         bool reserve = _combat.Resources.IsReserve;
-        _vehicle.Model.ExternalSpeedMultiplier = reserve ? 0.5f : SurfaceSpeed();
-        _vehicle.Model.DriftTurboEnabled = !reserve;
+        ApplyCombatToDriving(reserve);
 
         _vehicle.Simulate(driver, aim, dt, _timeScale);
 
@@ -754,6 +769,14 @@ public partial class Main : Node3D
             if (_mode == SessionMode.Host) QueueIceBallEvent(target);
         }
         _combat.IceBallLaunches.Clear();
+        foreach (var p in _combat.PressLaunches)
+        {
+            SpawnPressBlock(p);
+            if (_mode == SessionMode.Host) QueuePressEvent(p);
+        }
+        _combat.PressLaunches.Clear();
+        foreach (bool ok in _combat.SortEvents) _sfx.Play(ok ? SfxId.Pop : SfxId.Jam);
+        _combat.SortEvents.Clear();
         foreach (var b in _combat.Blasts)
         {
             SpawnBlast(b.Pos, b.Radius, b.Kind);
@@ -784,6 +807,34 @@ public partial class Main : Node3D
         _sfx.Play(SfxId.Special);
     }
 
+    /// <summary>Pressladung: Müllblock rollt vom Wagen nach vorn (nur Optik; Treffer rechnet der Kampf).</summary>
+    private void SpawnPressBlock(PressLaunch p)
+    {
+        var block = new Node3D { Name = "Pressblock" };
+        AddChild(block);
+        block.AddChild(Greybox.Box(new Vector3(3.4f, 2f, 2f), new Color(0.42f, 0.4f, 0.32f), Vector3.Zero));
+        // Bunte Reste im Block: gelb, grün, blau.
+        block.AddChild(Greybox.Box(new Vector3(0.7f, 0.5f, 2.05f), new Color(1f, 0.85f, 0.15f), new Vector3(-0.9f, 0.4f, 0f)));
+        block.AddChild(Greybox.Box(new Vector3(0.6f, 0.6f, 2.05f), new Color(0.3f, 0.75f, 0.3f), new Vector3(0.6f, -0.3f, 0f)));
+        block.AddChild(Greybox.Box(new Vector3(2.0f, 0.3f, 2.05f), new Color(0.3f, 0.45f, 1f), new Vector3(0.2f, 0.75f, 0f)));
+        var from = new Vector3(p.From.X, 1f, p.From.Y);
+        var dir = new Vector3(p.Dir.X, 0f, p.Dir.Y);
+        float seconds = CombatWorld.PressRange / CombatWorld.PressSpeed;
+        block.GlobalPosition = from;
+        block.LookAt(from + dir, Vector3.Up);
+        var facing = block.Basis;
+        var tween = block.CreateTween();
+        tween.TweenMethod(Callable.From<float>(t =>
+        {
+            if (!IsInstanceValid(block)) return;
+            block.GlobalPosition = from + dir * CombatWorld.PressRange * t;
+            // Rollt: eine Umdrehung je 6 m Weg.
+            block.Basis = facing * new Basis(Vector3.Right, -CombatWorld.PressRange * t / 6f * Mathf.Tau);
+        }), 0f, 1f, seconds);
+        tween.TweenCallback(Callable.From(block.QueueFree));
+        _sfx.Play(SfxId.Special);
+    }
+
     private void SpawnBlast(System.Numerics.Vector2 p, float r, BlastKind kind)
     {
         Color c = kind switch
@@ -793,10 +844,11 @@ public partial class Main : Node3D
             BlastKind.Speaker => new Color(1f, 0.9f, 0.2f, 0.6f),
             BlastKind.Shatter => new Color(0.6f, 0.95f, 1f, 0.85f),
             BlastKind.IceBall => new Color(0.7f, 0.95f, 1f, 0.9f),
+            BlastKind.Press => new Color(0.6f, 0.55f, 0.35f, 0.9f),
             _ => new Color(1f, 1f, 1f, 0.7f),
         };
         SpawnExplosion(new Vector3(p.X, 0.3f, p.Y), r, c);
-        if (kind is BlastKind.Mortar or BlastKind.GreaseFire or BlastKind.IceBall) _sfx.Play(SfxId.Explosion);
+        if (kind is BlastKind.Mortar or BlastKind.GreaseFire or BlastKind.IceBall or BlastKind.Press) _sfx.Play(SfxId.Explosion);
     }
 
     private void SpawnExplosion(Vector3 center, float r) => SpawnExplosion(center, r, new Color(1f, 1f, 1f, 0.7f));

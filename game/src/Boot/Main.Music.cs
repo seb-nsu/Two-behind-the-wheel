@@ -27,7 +27,7 @@ public partial class Main
         InHof: _director.Hof.Active,
         Stage: _director.Stage,
         FinalSprint: _director.FinalSprint,
-        InsideDeliveryZone: _director.Phase == StopPhase.Open && _director.InsideZone,
+        InsideDeliveryZone: (_director.Phase == StopPhase.Open && _director.InsideZone) || (_director.Final == FinalPhase.Open && _director.InsideFinal),
         BossAlive: _combat.BossAlive,
         Finished: _director.Finished,
         Wrecked: _combat.Resources.IsWrecked,

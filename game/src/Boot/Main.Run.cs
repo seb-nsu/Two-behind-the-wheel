@@ -38,10 +38,23 @@ public partial class Main
             _combat.Resources.Refuel();
             _combat.Resources.Repair(RunDirector.RepairOnDelivery);
             _combat.Report.Delivered++;
-            _combat.AddIceBallCharge(CombatWorld.IceBallChargePerDelivery);
+            _combat.AddSpecialCharge(CombatWorld.SpecialChargePerDelivery);
             _chef.OnDelivered();
             _pendingLevelUps++; // Gratis-Upgrade-Kiste: eine zusätzliche Kartenwahl
             _bus.RaiseDeliveryCompleted(stop);
+        };
+        // Final-Sprint (07.12.2026): Solange der Schlusskunde wartet, drängen mehr Gegner nach.
+        _director.FinalOpened += () => _combat.Rush = CombatWorld.FinalRush;
+        _director.FinalDelivered += t =>
+        {
+            _shift.DeliverFinal(t);
+            _combat.Rush = 1f;
+            _chef.OnFinal(true);
+        };
+        _director.FinalMissed += () =>
+        {
+            _combat.Rush = 1f;
+            _chef.OnFinal(false);
         };
         _director.StopMissed += _ =>
         {
@@ -120,6 +133,7 @@ public partial class Main
             bool edge = _packets[p].Has(InputButtons.Horn) && !_prevPackets[p].Has(InputButtons.Horn);
             if (!edge) continue;
             _director.Hof.Horn(p, _seats.IsSolo);
+            PressChime();
             var pos = new System.Numerics.Vector2(_vehicle.GlobalPosition.X, _vehicle.GlobalPosition.Z);
             _special.Press(p, _seats.IsSolo, _combat.Stats, _combat, pos);
         }
@@ -145,31 +159,33 @@ public partial class Main
             Reserve = _combat.Resources.IsReserve,
             DriverPeer = _seats.DriverPeer,
             DamageTaken = _combat.Report.DamageTaken,
+            Chain = _shift.Chain,
+            Stars = _shift.Stars,
+            Trophies = _shift.TrophyCount,
+            Bosses = _combat.Report.BossesDefeated,
+            CustomersLost = _combat.Report.OrdersMissed,
+            ChimeServes = _combat.Report.ChimeServes,
+            ChimesWasted = _combat.Report.ChimesWasted,
+            Honks = _honks,
         };
         _chef.Tick(dt, _director.Time, s, _runRng, _seats.IsSolo);
     }
 
-    /// <summary>Funkspruch der Chefin als Text (Platzhalter für die Sprachaufnahmen, Aufgabe 3.15).</summary>
+    /// <summary>
+    /// Funkspruch der Chefin als Text (Platzhalter für die Sprachaufnahmen, Aufgabe 3.15). Der Schlüssel kommt aus
+    /// <see cref="ChefRadio.TextKey"/>; {0} ist je nach Spruch der Spieler, das Trinkgeld oder die Kettenlänge.
+    /// </summary>
     private string ChefText()
     {
-        int variant = 1 + _chef.LineSeq % 2;
-        string who = _chef.LinePeer > 0 ? Loc.F("PLAYER_N", _chef.LinePeer) : "";
-        string text = _chef.Line switch
+        string key = ChefRadio.TextKey(_chef.Line, _chef.LineSeq, _chef.LineValue, _chef.LineOrder);
+        if (key.Length == 0) return "";
+        object arg = _chef.Line switch
         {
-            ChefLine.OrderGiven => Loc.T($"CHEF_ORDER_{(int)_chef.LineOrder}"),
-            ChefLine.OrderDone => Loc.F($"CHEF_DONE_{variant}", ChefRadio.TipsPerOrder),
-            ChefLine.OrderFailed => Loc.T($"CHEF_FAILED_{variant}"),
-            ChefLine.StopMissed => Loc.T($"CHEF_STOP_MISSED_{variant}"),
-            ChefLine.Delivered => Loc.T($"CHEF_DELIVERED_{variant}"),
-            ChefLine.ReserveFuel => Loc.F($"CHEF_RESERVE_{variant}", who),
-            ChefLine.HeavyDamage => Loc.F($"CHEF_DAMAGE_{variant}", who),
-            ChefLine.Veto => Loc.F($"CHEF_VETO_{variant}", who),
-            ChefLine.CaptainOverride => Loc.F($"CHEF_CAPTAIN_{variant}", who),
-            ChefLine.TeamSpirit => Loc.T($"CHEF_TEAMSPIRIT_{variant}"),
-            ChefLine.GhostTow => Loc.F("CHEF_GHOSTTOW_1", who),
-            _ => "",
+            ChefLine.OrderDone => ChefRadio.TipsPerOrder,
+            ChefLine.ChainMilestone or ChefLine.ChainBroken => _chef.LineValue,
+            _ => _chef.LinePeer > 0 ? Loc.F("PLAYER_N", _chef.LinePeer) : "",
         };
-        return text.Length == 0 ? "" : Loc.F("CHEF_PREFIX", text);
+        return Loc.F("CHEF_PREFIX", Loc.F(key, arg));
     }
 
     private string OrderHudText()
@@ -194,11 +210,23 @@ public partial class Main
     private string EndText()
     {
         var rep = _combat.Report;
-        string head = _combat.Resources.IsWrecked ? Loc.T("WRECK") : Loc.F("RUN_DONE", _director.Delivered);
+        string head = _combat.Resources.IsWrecked ? Loc.T("WRECK") : _director.Final switch
+        {
+            FinalPhase.Delivered => Loc.F("FINAL_DONE", _director.Delivered),
+            FinalPhase.Missed => Loc.F("FINAL_GONE", _director.Delivered),
+            _ => Loc.F("RUN_DONE", _director.Delivered),
+        };
         int sec = (int)rep.Seconds;
+        int at = (int)_director.DeliveredAt;
+        string final = _director.Final switch
+        {
+            FinalPhase.Delivered => Loc.F("REPORT_FINAL", _shift.FinalBonus.ToString("N0"), at / 60, (at % 60).ToString("00")),
+            FinalPhase.None => "",
+            _ => Loc.T("REPORT_FINAL_MISSED"),
+        };
         return string.Join("\n",
             head,
-            ShiftEndText(),
+            final.Length > 0 ? ShiftEndText() + "\n" + final : ShiftEndText(),
             Loc.F("REPORT_KILLS", rep.TotalKills, rep.KillsBy(DamageSource.Ram), rep.KillsBy(DamageSource.SoftServe),
                 rep.KillsBy(DamageSource.Wheel), rep.KillsBy(DamageSource.Sprinkle), rep.KillsBy(DamageSource.Explosion) + rep.KillsBy(DamageSource.Hook) + rep.KillsBy(DamageSource.Prop),
                 rep.KillsBy(DamageSource.Special)),
@@ -207,6 +235,7 @@ public partial class Main
             Loc.F("REPORT_TIME", sec / 60, (sec % 60).ToString("00"), _combat.Resources.Level),
             Loc.F("REPORT_CHEF", _chef.OrdersDone, _chef.OrdersDone + _chef.OrdersFailed, _director.Tips),
             Loc.F("REPORT_CUSTOMERS", rep.OrdersServed, rep.OrdersServed + rep.OrdersMissed, rep.WrongOrders),
+            Loc.F("REPORT_CHIME", rep.Chimes, rep.ChimeServes),
             _chef.WorstDriver > 0
                 ? Loc.F("REPORT_BLAME", _chef.WorstDriver, (int)_chef.DamageWhileDriving[_chef.WorstDriver])
                 : Loc.T("REPORT_BLAME_EVEN"));
@@ -216,6 +245,8 @@ public partial class Main
 
     private int _wLevel = 1, _wRound, _wStop, _wDriver = 1, _wSpecialCard = -1, _wStage = 1, _wSecond = -1;
     private StopPhase _wPhase;
+    private FinalPhase _wFinal;
+    private bool _wOvertime;
     private bool _wSwapped, _wFinished, _wVeto0 = true, _wVeto1 = true, _wDraftActive;
     private SpecialEffect _wRunning;
     private byte _wChefSeq;
@@ -223,7 +254,8 @@ public partial class Main
     private bool _wOverheated, _wReloadWindow, _wHotStreak, _wJammed;
     private int _wServed, _wLost, _wWrong, _wShots, _wRams;
     private IceFlavor _wFlavor = IceFlavor.Strawberry;
-    private int _wBossesDefeated, _wArmorHits;
+    private int _wBossesDefeated, _wArmorHits, _wCling;
+    private bool _wSlip;
     private double _armorFlashCooldown;
 
     private void WatchState()
@@ -317,6 +349,7 @@ public partial class Main
         _wSwapped = _director.SwappedThisStop;
         if (_director.Stage != _wStage && _director.FinalSprint) _hud.Flash(Loc.T("FINAL_START"), 3.0);
         _wStage = _director.Stage;
+        WatchFinal();
         if (_director.Finished && !_wFinished && _mode == SessionMode.Guest)
         {
             _hud.ShowEnd(EndText());
@@ -349,6 +382,15 @@ public partial class Main
         _wBossesDefeated = _combat.Report.BossesDefeated;
         TickFeel(Dt);
         WatchShift();
+        TrackDuo(Dt);
+        WatchChime(Dt);
+        // Klammer-Krake los (Drift, Sprung, Turbo oder Haken) und Quallen-Glibber: kurze Rückmeldung (Host und Gast).
+        int cling = _combat.ClingCount;
+        if (_wCling > 0 && cling == 0) { _hud.Flash(Loc.T("OCTOPUS_SHAKEN"), 1.0); _sfx.Play(SfxId.Pop); }
+        _wCling = cling;
+        bool slip = _combat.SlipTimer > 0f;
+        if (slip && !_wSlip) _sfx.Play(SfxId.Pop);
+        _wSlip = slip;
         _armorFlashCooldown -= Dt;
         if (_combat.Enemies.ArmorHits > _wArmorHits + 4 && _armorFlashCooldown <= 0)
         {
@@ -361,7 +403,13 @@ public partial class Main
         {
             _wChefSeq = _chef.LineSeq;
             string line = ChefText();
-            if (line.Length > 0) { _hud.Radio(line, ChefRadio.LineShowTime); _sfx.Play(SfxId.Radio); }
+            if (line.Length > 0)
+            {
+                var mood = ChefRadio.Mood(_chef.Line);
+                _hud.Radio(line, ChefRadio.LineShowTime, mood);
+                _sfx.Play(SfxId.Radio);
+                _sfx.ChefVoice(mood, line.Length);
+            }
         }
         _hud.SetOrder(OrderHudText());
 
@@ -380,5 +428,37 @@ public partial class Main
             }
             _wRunning = _special.Running;
         }
+    }
+
+    /// <summary>Banner, Funk und Töne der Schlusslieferung; gleich auf Host, lokal und Gast.</summary>
+    private void WatchFinal()
+    {
+        if (_director.Final != _wFinal)
+        {
+            switch (_director.Final)
+            {
+                case FinalPhase.Open:
+                    _hud.Flash(Loc.T("FINAL_CALL"), 4.0);
+                    _hud.Radio(Loc.F("CHEF_PREFIX", Loc.T("CHEF_FINAL_CALL")), ChefRadio.LineShowTime);
+                    _sfx.Play(SfxId.StopOpen);
+                    break;
+                case FinalPhase.Delivered:
+                    _hud.Flash(Loc.F("FINAL_BONUS_FLASH", _shift.FinalBonus.ToString("N0")), 4.0);
+                    _sfx.Play(SfxId.Delivered);
+                    _rig.AddTrauma(0.5f);
+                    break;
+                case FinalPhase.Missed:
+                    _sfx.Play(SfxId.Missed);
+                    break;
+            }
+            _wFinal = _director.Final;
+        }
+        bool overtime = _director.InOvertime;
+        if (overtime && !_wOvertime)
+        {
+            _hud.Flash(Loc.F("OVERTIME", (int)RunDirector.OvertimeLength), 3.5);
+            _sfx.Play(SfxId.Missed);
+        }
+        _wOvertime = overtime;
     }
 }

@@ -74,11 +74,30 @@ public partial class Main
                 Game.RaceMode = true;
                 ReloadRun();
                 return;
+            case MainMenu.Workshop:
+                _menu?.ShowWorkshop();
+                return;
             case MainMenu.Back:
-                _menu?.ShowPage(online: false, focus: MainMenu.Online);
+                if (_menu is { CardsOpen: true }) _menu.ShowWorkshop(MainMenu.CardsPage);
+                else _menu?.ShowPage(online: false, focus: _menu.WorkshopOpen ? MainMenu.Workshop : MainMenu.Online);
+                return;
+            case MainMenu.CardsPage:
+                _menu?.ShowCards(PoolCardIds());
+                return;
+            case MainMenu.DuoImage:
+                SaveDuoImage();
+                break;
+            case MainMenu.Vehicle:
+                // Wagenwahl (07.12.2026): neuer Run mit dem anderen Wagen, Menü kommt mit Fokus auf „Wagen“ wieder.
+                NetSession.Vehicle = ZweiAmSteuer.Core.Vehicle.Vehicles.Next(NetSession.Vehicle);
+                s_menuFocus = MainMenu.Vehicle;
+                ReloadRun();
                 return;
             case MainMenu.Biome:
-                NetSession.Biome = Biomes.Next(NetSession.Biome);
+                // Nur freigeschaltete Biome (Firmenzentrale); gesperrte nennt der Eintrag mit den fehlenden Lieferstopps.
+                var nextBiome = Profile.NextUnlockedBiome(NetSession.Biome);
+                if (nextBiome == NetSession.Biome) { _sfx.Play(Run.SfxId.Missed); break; }
+                NetSession.Biome = nextBiome;
                 s_menuFocus = MainMenu.Biome;
                 ReloadRun();
                 return;
@@ -111,6 +130,10 @@ public partial class Main
             case MainMenu.Quit:
                 GetTree().Quit();
                 return;
+            default:
+                if (id.StartsWith(MainMenu.WorkshopPrefix)) BuyUpgrade(id);
+                else if (id.StartsWith(MainMenu.CardPrefix)) ChoosePoolCard(id[MainMenu.CardPrefix.Length..]);
+                break;
         }
         _menu?.Refresh();
     }
@@ -124,10 +147,17 @@ public partial class Main
 
     private string MenuStateText(string id) => id switch
     {
-        MainMenu.Biome => Loc.F("MENU_BIOME", Loc.T(Biomes.NameKey(NetSession.Biome))),
+        MainMenu.Biome => BiomeMenuText(),
+        MainMenu.Vehicle => Loc.F("MENU_VEHICLE", Loc.T(ZweiAmSteuer.Core.Vehicle.Vehicles.NameKey(NetSession.Vehicle))),
         MainMenu.Music => Loc.F("MENU_MUSIC", AudioSettings.MusicPercent),
         MainMenu.Sfx => Loc.F("MENU_SFX", AudioSettings.SfxPercent),
         MainMenu.Retro => Loc.T(_ps1.Enabled ? "MENU_RETRO_ON" : "MENU_RETRO_OFF"),
+        MainMenu.Workshop => Loc.F("MENU_WORKSHOP", Profile.Tips),
+        MainMenu.WorkshopHeader => WorkshopHeaderText(),
+        MainMenu.CardsHeader => CardsHeaderText(),
+        MainMenu.DuoImage => _duoImageText ?? Loc.T("MENU_HQ_DUO_IMAGE"),
+        _ when id.StartsWith(MainMenu.CardPrefix) => PoolCardText(id[MainMenu.CardPrefix.Length..]),
+        _ when UpgradeFromId(id) is { } u => WorkshopText(u),
         _ => Loc.T("MENU_" + id.ToUpperInvariant()),
     };
 

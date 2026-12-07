@@ -94,6 +94,8 @@ Der Kondensator hängt im Prototyp an der Streuselkanone (1 % Tank pro Salve), w
 die Rollen mit Dachsprung (ohne Abklingzeit). 15 s in der Zone bleiben (bis 06.12.2026: 20 s) = geliefert: voller Tank, +25 % Reparatur und eine Gratis-Kartenwahl.
 Verpasst ihr den Stopp, kommt der Ordnungsamt-Inspektor (große orange Kapsel, 900 HP). `F7` spult eine Minute vor.
 
+**Final-Sprint und Schlussbestellung (07.12.2026).** In Minute 14 kommt mit dem zweiten Boss der Anruf des Kunden: Ein rosa Ziel mit Riesenwaffel liegt 120–180 m entfernt, rosa Pfeil am Bildrand und rosa Ring auf der Minikarte. 10 s in seinem Ring (12 m) liefern aus, die Runde endet sofort mit „AUSGELIEFERT!“. Bis zum Ende gibt es bis zu 25 % mehr Gegner. Schlusswertung: 1.500 Punkte plus 10 pro Sekunde vor 15:00, mal Ketten-Multiplikator, also lohnt es sich, die Kette bis zum Kunden zu halten. Ab 15:00 läuft 60 s Nachspielzeit (Timer rot, „Nachspielzeit“), in der die Wertung bis auf 40 % schmilzt; danach ist der Kunde weg. Ob ihr erst den Boss erledigt (Kettenglieder, Punkte) oder gleich losfahrt, entscheidet ihr. Der Endbildschirm zeigt die Schlusswertung als eigene Zeile.
+
 **Texte** stehen in `game/locale/texte.csv` (Spalten Schlüssel, Deutsch, Englisch). `F8` schaltet die Sprache um.
 Die Töne sind Platzhalter, aus Sinuswellen im Code erzeugt (`game/src/Run/Sfx.cs`).
 
@@ -216,8 +218,20 @@ Die Arena ist jetzt in Zonen gebaut statt zufällig gestreut (`game/src/World/Ar
 - **Interaktiv (GDD 10.2):** Propangas-Flaschen (grau mit rotem Ventil) explodieren und zünden Flaschen und Fässer im Umkreis von 6 m kurz danach mit (Kettenreaktion). Dixi-Klos (blau) hinterlassen umgefahren eine grüne Stinkwolke (5,5 m, 8 s), in der Gegner betäubt stehen.
 - **Gegnermix** (`CombatWorld.CampingSpawnPlan`): Böller-Zwerge ab 75 s und als Dreiertrupp (jeder 29. Spawn, nach Bot-Test vom 07.12.2026 seltener als vorher), Maulwürfe und Eimer-Zwerge häufiger, Möwen seltener, Spucker selten; keine Strandkrabben und Rettungsschwimmer. Boss bleibt vorerst die Krabbe (eigener Campingplatz-Boss offen).
 - **Musik:** eigener Rahmen (132 BPM, G-Dur, Track-IDs `b2_camping_*`); bis Stücke da sind, spielt der Platzhalter im Campingplatz-Tempo.
-- Keine Modelle und Texturen (kommen nach der Zeitmessung aus S-09). Fahrzeug 2 fehlt noch (wartet auf GDD 17.2 Punkt 8).
+- Keine Modelle und Texturen (kommen nach der Zeitmessung aus S-09). Fahrzeug 2 ist der Müllwagen (siehe unten).
 - Test: `--camping-test --biom=camping` (Arena und Kampf kennen das Biom, Gas-Kette, Stinkwolke, Fahrt durch die Gassen); mit Grafik und `--capture=<Ordner>` Bilder.
+
+### Müllwagen als zweiter Wagen (Greybox, 07.12.2026)
+
+- **Wählbar** im Hauptmenü („Wagen: Eiswagen / Müllwagen“; der Run baut dann den anderen Wagen, das Menü bleibt offen) oder mit `--wagen=muell`. Online gilt der Wagen des Hosts (Welcome trägt ihn, Protokoll Version 18). Werkstatt, Karten, Trophäen und Schäden gelten für beide Wagen.
+- **Fahren** (`DriveTuning.GarbageTruck`, `game/data/vehicles/muellwagen_tuning.tres`): panzerhaft und langsam. 12,5 statt 16 m/s, zäh beim Anfahren, klebt auf der Straße, kurzer kantiger Drift, Ramm-Front 3,2 m (im Drift 5 m). 150 HP, nimmt 30 % weniger Kontaktschaden, verbraucht 10 % mehr Sprit.
+- **Schussfeld nur vorn** (±60°, GDD 9): Die Dosen-Schleuder sitzt am Beifahrerfenster. Der Fahrer muss die Nase auf das Ziel drehen.
+- **Mülltrennung am Förderband** (Schützen-Aufgabe, ersetzt Eissorten): Gegner, die näher als 7 m am Wagen sterben oder gerammt werden, werfen ihre Reste in den Schacht (Elite 2, Boss 5 Teile). Die Teile laufen oben in der Mitte über das Band (höchstens 6) und fallen alle 1,4 s in die Tonne, deren Klappe offen ist. Die Klappe wechselt mit derselben Taste wie die Eissorte (E, Mausrad, Steuerkreuz); solo stellt sie sich auf das vorderste Teil. Tonnen: gelb (Verpackung), grün (Glas), blau (Papier). Die Zwergen-Mützen zeigen beim Müllwagen diese Farben; ohne Mütze bekommt der Rest eine zufällige Farbe. Richtig sortiert: +2 % Pressladung. Falsch: Fehlwurf, jeder zehnte ruft das Ordnungsamt. Volles Band: Reste fallen daneben. Die Mützen ändern beim Müllwagen den Schaden nicht.
+- **Anwohner mit Tonne** (ersetzen die Eiskunden): wollen ihre Tonne in einer Farbe geleert haben, der Schütze trifft sie mit der passenden Klappe. Trinkgeld, Sprit, XP und Ladung wie beim Kunden.
+- **Pressladung** (Sonderwaffe, Y/Q): Müllblock rollt 34 m nach vorn (nicht zum Zielpunkt), 3,6 m breit, 80 Schaden je Gegner einmal, drückt zur Seite, zerfällt am Ende (4,5 m, 40 Schaden). Lädt über Sortieren (2 %), Anwohner (8 %) und Lieferstopps (50 %); Kills laden nicht. Der Rammbock-Nachlader gibt beim Müllwagen nur 2 % je 12 Ramm-Kills (voll wäre bei diesem Wagen alle paar Sekunden).
+- **Modell:** Greybox aus Code (grüne Kabine, Aufbau mit oranger Bauchbinde, Räumschild, drei Tonnen an der Beifahrerseite, Rundumleuchte). Blockbench-Modell folgt.
+- **Bot-Abgleich** (`tools/Simulation`, `--wagen=muell`, Bericht `out/bericht-muell.md`, je 32 Runden gegen den Eiswagen): Beide gut: 5,7 statt 7,4 min, 3.200 statt 2.400 Kills, Endpunkte etwa +20 %. Solo automatisch ähnlich (+18 %). Pressladung etwa alle 50 s. Der Müllwagen lebt vom Rammen und ist riskanter: wer nicht sortiert, verliert die Pressladung und bekommt das Ordnungsamt. Werte geschätzt, Menschen-Test steht aus.
+- Test: `--muell-test --wagen=muell` (Wagen und Werte, Rammen füllt das Band, Sortieren, Pressladung); mit Grafik und `--capture=<Ordner>` Bilder.
 
 ### Onboarding im Hof (Phase 3: 3.12, 04.12.2026)
 
@@ -235,6 +249,37 @@ Das Tor fährt hoch, wer hindurchfährt, steht am Start der Strandpromenade und 
 - **Tagesaufträge der Chefin:** drei pro Runde, sagt die Chefin nach dem Hof an; Liste mit Fortschritt rechts unter der Wertung.
 - **Endbildschirm:** Rang S bis D, Punkte, Sterne, beste Kette und die Bestenliste (Solo und Duo getrennt, `user://bestenliste.cfg`).
 - **Treffer-Gefühl:** Gegner platzen in Splitter, Kamerawackeln und Gamepad-Rütteln bei Ramm-Serien, Schaden, Explosionen und Bossen. Stärke in `Main.Feel.cs` und `KoopCameraRig` (Shake-Gruppe).
+
+### Wagen als Unikat (07.12.2026)
+
+- **Trophäen** wachsen während der Runde sichtbar an den Wagen, mit Banner „Neu am Wagen: …“: Gartenzwerg als Kühlerfigur (1.000 Gegner überfahren), Riesenwaffel aufs Dach (Kette 20), Krabbe an der Stoßstange (Boss besiegt), Trinkgeldglas auf der Theke (14 Kunden), Flammen-Aufkleber (20 Drift-Turbos), Möwenfeder-Wimpel (8 Greifhaken-Würfe). Jeder Tagesauftrag klebt einen goldenen Stern aufs Kabinendach.
+- **Schäden:** Dellen unter 70 % HP, Rauch aus der Motorhaube unter 45 %, lose Stoßstange mit Funken unter 20 %. Reparatur am Lieferstopp nimmt sie zurück.
+- Der Endbildschirm zeigt die Zeile „Am Wagen: …“. Code: `ShiftScore.Trophies` (Kern, läuft online mit), `game/src/Vehicle/TruckDressing.cs` (Anzeige).
+- Bilder: `xvfb-run godot --path game --rendering-driver opengl3 -- --wagen-bilder=ordner --ohne-hof` (Wagen neu, geschmückt, beschädigt, Schlusskunde).
+
+### Bimmel und Chefin (07.12.2026, Spielgefühl Maßnahme 5)
+
+- **Bimmel (H bzw. X):** Die Hupe spielt die Eiswagen-Melodie, eine hellblaue Welle zeigt den Umkreis (50 m). Wartende Kunden darin bekommen Geduld zurück und laufen zum Wagen, Noten über dem Kopf markieren Bimmel-Kunden (+1 Trinkgeld, +50 Punkte × Kette). Fehlt Kundschaft, kommt gleich ein Kunde in die Nähe. Gegner im Umkreis werden 6 s lang 25 % schneller. Danach 20 s Pause; die Zeile über dem Funk zeigt „Bimmel bereit“, „Bimmel spielt“ oder die Sekunden bis bereit. Im Hof und während der Kartenwahl bimmelt nichts; die Doppel-Hupe für Sonderkarten bleibt gleich.
+- **Chefin:** kommentiert Kette, Tagesaufträge, Trophäen, Bosse, Bimmel, verlorene Kunden und den Schlusskunden, plaudert bei Funkstille. Textfarbe nach Stimmung (grün-gelb Lob, rot Ärger), dazu ein Platzhalter-Geplapper statt Stimme.
+- Endbildschirm: Zeile „Bimmel: N× geläutet · M Bimmel-Kunden“.
+- Bilder: `xvfb-run godot --path game --rendering-driver opengl3 -- --bimmel-bilder=ordner --ohne-hof`.
+- Bot-Simulation ohne Bimmel zum Vergleich: `dotnet run -c Release -- --runs=24 --ohne-bimmel`.
+
+### Firmenzentrale, erste Stufe (07.12.2026, Plan 5.5)
+
+- Am Rundenende zeigt der Endbildschirm „Trinkgeld der Runde +X · Konto Y“; das Trinkgeld bleibt über Runden erhalten (`user://profil.cfg`, Abschnitt `firmenzentrale`). Testläufe (`--smoke-test` usw.) schreiben nichts.
+- Hauptmenü → „Firmenzentrale“: Kopfzeile mit Konto, Runden zu zweit/solo, Lieferstopps, Schlussbestellungen, Trophäen-Vitrine. Darunter die Werkstatt: Stoßstange (+10 HP), Motor (−10 % Sprit), Kühltruhe (Kette +1 s), Magnet (+20 % Sammelradius), je 3 Stufen für 50/120/250 Trinkgeld. Enter/A kauft, Esc/B zurück.
+- Code: `core/Run/Workshop.cs` (`MetaProfile`, Tests `WorkshopTests`), `game/src/Boot/Main.Meta.cs`, `game/src/Run/ProfileStore.cs`. Bot-Simulation: `--werkstatt=N` setzt alle Verbesserungen auf Stufe N, der Bericht zeigt Trinkgeld je Runde.
+- Zweite Stufe: Firmenzentrale → „Kartenpool“ listet alle Karten außer Evolutionen, gesperrte oben. Enter/A schaltet eine gesperrte Karte für 80 Trinkgeld frei, nimmt eine freie Karte heraus (Sperrliste, höchstens 3) oder legt sie zurück. Testläufe ziehen immer aus dem vollen Pool.
+- Biom-Eintrag im Hauptmenü wechselt nur zwischen offenen Biomen; der Campingplatz öffnet nach 3 Lieferstopps. `--biom=camping` auf der Kommandozeile geht immer.
+- „Duo-Statistik als Bild speichern“ zeichnet die Karte (`game/src/UI/DuoCard.cs`) und öffnet den Ordner `user://bilder/`. Ohne Fenster (headless) meldet der Eintrag, dass es nicht ging. Gezählt wird nur in Runden zu zweit: Fahrzeit je Spieler, wer beim Wrack am Steuer saß, Rollentausche. Code `core/Run/HeadOffice.cs`, Tests `HeadOfficeTests`. Bot-Simulation: `--startpool` spielt ohne die gesperrten Karten.
+
+### Quallen-Pfütze und Klammer-Krake (07.12.2026, GDD 10.1)
+
+- **Quallen-Pfütze** (ab 2:00 am Strand, als Paar): kriecht flach in die Fahrspur, nicht rammbar. Überfahren lässt sie platzen: 3 HP, 2,5 s glitschige Lenkung, Glibberlache für 12 s (rutscht auch, bremst Zwerge). Im Dachsprung fliegt man drüber. Der Bot-Fahrer umfährt sie.
+- **Klammer-Krake** (ab 4:00 am Strand, ab 2:30 am Campingplatz und dort öfter): springt aus 8 m auf den Wagen und saugt sich fest. Jede Krake nimmt 18 % Höchsttempo (bis 50 %), 2 HP je Sekunde. Abschütteln: 0,7 s am Stück driften, Dachsprung oder Turbo. Der Greifhaken nimmt sie ab, das Softeis trifft sie am Wagen. Rückmeldung „Abgeschüttelt!“.
+- Fahrmodell: `ArcadeDriveModel.ExternalGripMultiplier` (Glibber), Tempo über `ExternalSpeedMultiplier` (Kraken). Netz: Protokoll 18 (Rutschen als Bit im Snapshot; Kraken am Wagen liest der Gast aus der Gegnerliste).
+- Bot-Simulation (16 Runden, gegen main vom 07.12.): Strand Duo 6,4–7,1 statt 7,1 min, Solo automatisch 6,7 statt 6,3 min; Camping Duo 7,4–8,0 statt 7,8 min. Je Runde 4 bis 7 Quallen überfahren (11 bis 16 s rutschend). Kraken erwischen den Bot selten (gute Bot-Schützen treffen sie vorher, der Bot-Fahrer driftet ständig), Kraken-Werte nach dem Menschen-Test justieren.
 
 ### Rennmodus „Großer Preis“ (07.12.2026, GDD 12.2)
 
@@ -269,7 +314,7 @@ Spieler 1 fährt zuerst. `F4` tauscht, welches Gerät Spieler 1 ist. `F2` schalt
 | Zielen (Schütze) | rechter Stick | Maus |
 | Feuern (Softeis) / Greifhaken (Schütze) | RT / LT | linke / rechte Maustaste |
 | Tausch anfragen / bestätigen | B | Tab |
-| Hupe (Sonderkarte zu zweit zünden) | X | H |
+| Hupe: Bimmel (lockt Kunden und Gegner), zu zweit gleichzeitig zündet sie die Sonderkarte | X | H |
 | Eiskugel bzw. Sahne-Mörser (Schütze) | Y | Q |
 | Kartenwahl: Karte / wählen / Veto | Stick links-rechts / A / Y | A, D / Leertaste / Q |
 
@@ -319,12 +364,12 @@ im Vergleich zum Schießen, und Karten kamen zu schnell. Geändert:
 
 ## Automatischer Test
 
-Alle Headless-Spieltests auf einmal: `bash tools/spieltests.sh` (Windows: `powershell -ExecutionPolicy Bypass -File tools\spieltests.ps1`), einzelne mit Namen (`smoke`, `hof`, `hof-ramme`, `ende`, `ende-wrack`, `menue`, `musik`, `camping`, `gamepad`, `netz`, `netz-abbruch`), gegen einen exportierten Build mit `--exe <Pfad>`. Logs landen in `spieltest-logs/`. Die Skripte liegen in `game/src/Testing/` (seit 05.12.2026 nicht mehr in `Main`) und werden nur mit dem Build-Schalter `Testskripte` mitgebaut (Standard an; `Testskripte=false` lässt sie weg).
+Alle Headless-Spieltests auf einmal: `bash tools/spieltests.sh` (Windows: `powershell -ExecutionPolicy Bypass -File tools\spieltests.ps1`), einzelne mit Namen (`smoke`, `hof`, `hof-ramme`, `ende`, `ende-wrack`, `ende-kunde`, `menue`, `musik`, `camping`, `gamepad`, `netz`, `netz-abbruch`), gegen einen exportierten Build mit `--exe <Pfad>`. Logs landen in `spieltest-logs/`. Die Skripte liegen in `game/src/Testing/` (seit 05.12.2026 nicht mehr in `Main`) und werden nur mit dem Build-Schalter `Testskripte` mitgebaut (Standard an; `Testskripte=false` lässt sie weg).
 
 `godot --headless --path game -- --smoke-test` fährt ein Skript ab: Gas durch einen Zaun, Drift mit Turbo,
 Dachsprung mit Bestätigung durch Spieler 2 (Rollentausch), Katapult-Zone, Rückfahrt durch eine Puppengruppe,
 Kartenwahl mit Teamgeist, Handgranate, Lieferstopp mit Rollentausch und die DE/EN-Texte.
-`--ende-test` spult mit F7 bis zum Rundenende und prüft, dass der Endbildschirm stehen bleibt (`--ende-wrack`: Wagen im Final-Sprint zerlegt). `--gamepad-test` spielt mit zwei virtuellen Gamepads (Gas, Schuss, Tausch, Pause, fremdes Pad, Neustart-Rückfrage, Abstecken und Anstecken mit Pause).
+`--ende-test` spult mit F7 bis zum Rundenende (Kunde ist weg nach der Nachspielzeit) und prüft, dass der Endbildschirm stehen bleibt (`--ende-wrack`: Wagen im Final-Sprint zerlegt, `--ende-kunde`: Wagen beim Schlusskunden, liefert aus). `--gamepad-test` spielt mit zwei virtuellen Gamepads (Gas, Schuss, Tausch, Pause, fremdes Pad, Neustart-Rückfrage, Abstecken und Anstecken mit Pause).
 
 `--hof-test` spielt das Onboarding durch (Drift, Fasswurf auf den Schalter, Doppel-Hupe, durchs Tor). Mit `--hof-ramme` fährt der Test das Fass an der Stoßstange auf den Schalter, statt es zu werfen.
 `--net-smoke-host --host` und `--net-smoke-guest --join=127.0.0.1` (zwei Prozesse) testen Host und Gast über ENet; die CI macht das mit 100 ms Latenz. Mit `--net-drop=300` auf beiden Seiten kappt der Gast bei Tick 300 die Verbindung und muss zurückfinden.

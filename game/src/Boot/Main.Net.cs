@@ -141,7 +141,7 @@ public partial class Main
 
     private void GreetReturningGuest(INetTransport t)
     {
-        Protocol.WriteWelcome(_writer, NetSession.Seed, (byte)NetSession.Biome);
+        Protocol.WriteWelcome(_writer, NetSession.Seed, (byte)NetSession.Biome, (byte)NetSession.Vehicle);
         t.Send(_writer.Written, reliable: true);
         _remote.Reset();
         NetSession.PeerBack();
@@ -279,6 +279,15 @@ public partial class Main
         _eventCount++;
     }
 
+    private void QueuePressEvent(PressLaunch p)
+    {
+        _events.Byte((byte)NetEvent.PressLaunch);
+        _events.Pos(p.From);
+        _events.Half(p.Dir.X);
+        _events.Half(p.Dir.Y);
+        _eventCount++;
+    }
+
     // ---------- Gast ----------
 
     private void InitGuest()
@@ -331,8 +340,7 @@ public partial class Main
             // Client-Side Prediction: eigene Eingabe wirkt sofort.
             var controls = _draft.Active ? default : ControlInterpreter.AsDriver(packet);
             _prediction.Record(_tick, controls);
-            _vehicle.Model.ExternalSpeedMultiplier = _combat.Resources.IsReserve ? 0.5f : SurfaceSpeed();
-            _vehicle.Model.DriftTurboEnabled = !_combat.Resources.IsReserve;
+            ApplyCombatToDriving(_combat.Resources.IsReserve);
             _vehicle.PredictStep(controls, dt, _timeScale);
             smoothing = ToGodot(_prediction.StepSmoothing());
         }
@@ -476,6 +484,11 @@ public partial class Main
                     break;
                 case NetEvent.IceBallLaunch:
                     SpawnIceBallFlight(r.Pos());
+                    break;
+                case NetEvent.PressLaunch:
+                    var pf = r.Pos();
+                    float dx = r.Half();
+                    SpawnPressBlock(new PressLaunch(pf, new System.Numerics.Vector2(dx, r.Half())));
                     break;
                 default:
                     return;

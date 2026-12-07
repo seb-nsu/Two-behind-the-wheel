@@ -170,7 +170,7 @@ Jedes Fahrzeug bekommt eine eigene, zum Thema passende Nebenaufgabe für den Sch
 | Rasenmäher-Traktor | Grasfangkorb: Gemähtes füllt den Korb, der Schütze leert ihn gezielt als Schnittgut-Wolke (blendet und verlangsamt). Zu voll: Mähwerk verstopft. |
 | Pizza-Roller | Pizzen seitlich wie Frisbees an Haustüren liefern; Lieferungen laufen nebenher wie Bestellungen, mit Zeitbonus für heiße Pizza. |
 | Hochzeitslimousine | Hochzeitsgäste am Straßenrand wollen Brautstrauß oder Reis; Reis wirft nach hinten aus dem Schiebedach und lässt Gegner ausrutschen. |
-| Müllwagen | Mülltrennung: Gegnerreste landen in drei Tonnen (gelb, blau, grau). Der Schütze sortiert per Taste; richtig sortiert lädt die Sonderwaffe schneller. |
+| Müllwagen | **Gebaut als Greybox (07.12.2026):** Mülltrennung am Förderband. Reste von Gegnern, die nah am Wagen sterben oder gerammt werden, laufen über ein Band und fallen im Takt (1,4 s) in die Tonne, deren Klappe der Schütze offen hat (gelb, grün = Glas, blau = Papier, wie die Mützen; Taste wie der Sortenwechsel, solo automatisch). Richtig sortiert lädt die Pressladung, jeder zehnte Fehlwurf ruft das Ordnungsamt. Statt Eiskunden wollen Anwohner ihre Tonne in einer Farbe geleert haben; wegen des Schussfelds vorn muss der Fahrer die Nase hindrehen. Grau aus dem Vorschlag wurde Grün, damit die drei Mützenfarben passen. |
 | Feuerwehr-Oldtimer | Wasserdruck pumpen (Rhythmus-Taste) und brennende Gartenlauben löschen, die sonst Feuer-Zwerge ausspucken. |
 | Fahrschulwagen | Der Schütze ist der Fahrlehrer: Er hält Schilder hoch (Stopp, Links, Rechts), die der Fahrer befolgen muss, und hat die zweite Bremse. Befolgte Ansagen geben Prüfungspunkte (XP und Trinkgeld). |
 
@@ -181,7 +181,7 @@ Jedes Fahrzeug hat eine eingebaute Sonderwaffe mit Ladung. Sie lädt **nicht üb
 | Fahrzeug | Sonderwaffe | Lädt besonders über | Stand |
 | :--- | :--- | :--- | :--- |
 | Eiswagen | **Eiskugel:** riesige Kugel im Bogen auf die Zielstelle (bis 32 m), Explosion mit Flächenschaden (90 Schaden, 7 m Radius, Rückstoß). Überlebende frieren 2 s ein und zersplittern, wenn der Fahrer sie rammt. | Lieferstopp 50 %, bedienter Kunde 8 %, Abschuss 0,4 % (Elite 3 %, Boss 25 %); eigene Kills laden nicht. Bot-Test: etwa ein Schuss alle 45 s, knapp 20 % der Kills | gebaut (06.12.2026) |
-| Müllwagen | **Pressladung:** der Wagen presst die gesammelten Gegnerreste zu einem Block und schießt ihn nach vorn (passend zum Schussfeld). Der Block rollt durch die Reihe und schadet allem auf seiner Bahn. | richtig sortierte Gegnerreste (Mülltrennung) | entschieden, Werte offen |
+| Müllwagen | **Pressladung:** der Wagen presst die gesammelten Gegnerreste zu einem Block und schießt ihn nach vorn (passend zum Schussfeld). Der Block rollt 34 m durch die Reihe (3,6 m breit, 80 Schaden je Gegner, drückt zur Seite) und zerfällt am Ende (4,5 m, 40 Schaden). | richtig sortiertes Teil 2 %, geleerte Tonne 8 %, Lieferstopp 50 %; Kills laden nicht. Bot-Test: etwa alle 50 s | gebaut (07.12.2026), Werte geschätzt |
 | Rasenmäher-Traktor | **Heuballen-Walze:** aus dem Grasfangkorb gepresster Heuballen, der vor dem Traktor her rollt, Gegner plattwalzt und am Ende zerplatzt (Schnittgut-Wolke blendet). | geleerter Grasfangkorb | entschieden, Werte offen |
 | Pizza-Roller | **Familienpizza-Frisbee** (Vorschlag): eine riesige Pizza seitlich, die zwischen Gegnern hin- und herprallt. | pünktliche Lieferungen | Vorschlag |
 | Hochzeitslimousine | **Brautstrauß** (Vorschlag): fliegt nach hinten aus dem Schiebedach; Gegner in der Nähe balgen sich darum, bleiben stehen und lassen sich überfahren. | bediente Hochzeitsgäste | Vorschlag |
@@ -347,7 +347,7 @@ Ein Fahrzeug zum Start, weitere werden mit Trinkgeld freigeschaltet. Zum **Early
 | Rasenmäher-Traktor | langsam, sehr wendig | Mäht Kleingegner beim Überfahren | rundum, kurze Reichweite |
 | Pizza-Roller mit Beiwagen | schnell, kippt leicht | Schütze sitzt seitlich | nur zur Seite |
 | Hochzeitslimousine | lang, schwer zu lenken | Dosenkette am Heck schadet allem, was folgt | nur nach hinten (Schiebedach) |
-| Müllwagen | panzerhaft, sehr langsam | Sammelt Gegnerreste, die die Sonderwaffe (Pressladung, 4.3) aufladen | nur nach vorn (Beifahrersitz) |
+| Müllwagen (Greybox, 07.12.2026) | panzerhaft, sehr langsam: 12,5 statt 16 m/s, breite Ramm-Front, 150 HP, 30 % weniger Kontaktschaden, 10 % mehr Sprit | Sammelt Gegnerreste, die die Sonderwaffe (Pressladung, 4.3) aufladen | nur nach vorn (Beifahrersitz, ±60°) |
 | Feuerwehr-Oldtimer | mittel, starke Bremse | Wasserkanone schiebt Gegner weg statt sie zu treffen | offen |
 | Fahrschulwagen (freischaltbar, Zeitpunkt offen) | brav, präzise | Doppelpedal: Beide können bremsen; der Rollentausch („Der Lehrer greift ein“) hat eine kürzere Abklingzeit. Spielt auf den Titel „Zwei am Steuer“ an. **(Vorschlag für die Werte)** | offen |
 
@@ -384,8 +384,10 @@ Gegner fordern die beiden Rollen unterschiedlich: Manche muss der Fahrer umfahre
 | Maulwurf | gräbt sich mit Erdhügel unter den Wagen, unter der Erde unverwundbar, taucht auf | Fahrer weicht aus, Schütze trifft ihn oben | 3:00 |
 | Sonnencreme-Spucker | hält 9 bis 15 m Abstand, spuckt mit Vorhalt; Creme auf der Scheibe blendet | Fahrer lenkt, Schütze erledigt ihn | 3:30 |
 | Rettungsschwimmer | holt sichtbar Anlauf, sprintet geradeaus, ist danach benommen | Fahrer weicht aus, beide strafen ihn danach | 4:30 |
+| Quallen-Pfütze (seit 07.12.2026) | kriecht flach dorthin, wo der Wagen in 1,3 s ist; nicht rammbar. Überfahren: platzt, 3 HP, 2,5 s glitschige Lenkung (15 % Haftung) und eine Glibberlache für 12 s | Fahrer umfährt oder springt drüber; Schütze schießt sie vorher ab, die Lache bremst dann die Zwerge | 2:00 (Strand), 3:30 (Camping, selten) |
+| Klammer-Krake (seit 07.12.2026) | flink, springt aus 8 m auf den Wagen und saugt sich fest: je Krake −18 % Höchsttempo (bis 50 %, höchstens 3), 2 HP je Sekunde | Fahrer driftet 0,7 s am Stück, springt oder zündet den Turbo: alle fliegen ab (25 Schaden, benommen). Schütze reißt sie mit dem Haken ab oder schießt sie vom Wagen | 4:00 (Strand), 2:30 (Camping, öfter) |
 
-Jeder Typ hat eine Obergrenze und eine Mindestpause (`CombatWorld.SpawnPlan`), damit die Masse Zwerge bleibt. Beim ersten Auftritt zeigt das Spiel einen kurzen Hinweis, wer ihn erledigt. Quallen-Pfütze und Klammer-Kraken sind noch offen.
+Jeder Typ hat eine Obergrenze und eine Mindestpause (`CombatWorld.SpawnPlan`), damit die Masse Zwerge bleibt. Beim ersten Auftritt zeigt das Spiel einen kurzen Hinweis, wer ihn erledigt. Mit Quallen-Pfütze und Klammer-Krake ist die Liste oben vollständig; beide greifen das Fahren an statt der HP (Code: `CombatWorld.SeaCreatures.cs`).
 
 ### 10.2 Biome
 
@@ -449,7 +451,7 @@ Jede Etappe endet an einem **Lieferstopp** beim Kunden (siehe 5.3): Rollentausch
 
 **(Vorschlag)** Die Zeitangaben der Etappen sind aus „3 × 4 Minuten + Final-Sprint“ und den Boss-Minuten des Konzepts abgeleitet und werden im Prototyp feinjustiert.
 
-**Stand Prototyp (05.12.2026):** Der Final-Sprint endet noch hart nach 15:00 ohne Fahrt zum Kunden (`core/Run/RunDirector.cs`, Platzhalter). Das Lieferziel am Ende gehört zu Plan 3.11 „Lieferstopp final“; Idee aus der Codex-Prüfung: eine eigene Wertung für die letzte Lieferung, getrennt für Solo und Duo.
+**Stand Prototyp (07.12.2026):** Mit dem zweiten Boss in Minute 14 ruft der Kunde. Die **Schlussbestellung** liegt 120–180 m entfernt; 10 s in seiner Zone liefern aus und beenden die Runde sofort. Bis dahin drängen bis zu 25 % mehr Gegner nach. Die **Schlusswertung** ist 1.500 Punkte plus 10 pro Sekunde vor 15:00, mal Ketten-Multiplikator: Wer die Kette bis zum Kunden hält, bekommt am meisten. Nach 15:00 wartet der Kunde 60 s **Nachspielzeit**, die Wertung schmilzt dabei bis auf 40 %; danach ist er weg. Die Runde endet also mit Auslieferung, Wrack oder verpasstem Kunden, nie hart nach Zeit. Die Abwägung „erst den Boss (Kettenglieder, Punkte) oder gleich zum Kunden“ ist gewollt. Die Schlusswertung steht auf dem Endbildschirm als eigene Zeile und zählt in die Bestenliste (getrennt nach Solo und Duo). Code: `core/Run/RunDirector.cs`, `ShiftScore.FinalDeliveryPoints`; Werte geschätzt, in Playtests justieren.
 
 ### 11.2.1 Lieferdienst mit Ketten (Signatur, entschieden 06.12.2026)
 
@@ -460,7 +462,9 @@ Sebastian fand das Spiel solo und im Duo „ideenlos“ (Diagnose: `docs/review/
 - **Tagesaufträge der Chefin:** drei pro Runde aus acht (Kette von 12, 8 Kunden, 120 Zwerge überfahren, 12 Drift-Turbos, 2 Lieferstopps, 6 Würfe, ein Boss, 6.000 Punkte). Jeder gibt einen Stern und 20 Trinkgeld.
 - **Rang S bis D** aus Punkten, Sternen (je 500) und Lieferungen (je 300); lokale Bestenliste getrennt nach Solo und Duo.
 - Umgesetzt im Prototyp: `core/Run/ShiftScore.cs`, `game/src/Boot/Main.Shift.cs`. Werte sind aus der Bot-Simulation geschätzt und werden in Playtests justiert.
-- **(Vorschlag, Richtung C als zweite Schicht):** Lange Ketten und erfüllte Tagesaufträge hängen sichtbare Trophäen an den Wagen (Zwerg als Kühlerfigur, Riesenwaffel aufs Dach), damit jeder Wagen zum Unikat wird.
+- **Wagen als Unikat (Richtung C als zweite Schicht, gebaut 07.12.2026):** Besondere Leistungen hängen sichtbar am Wagen, nur für die laufende Runde: Gartenzwerg als Kühlerfigur (1.000 Gegner überfahren), Riesenwaffel aufs Dach (Kette 20), Krabbe an der Stoßstange (Boss besiegt), Trinkgeldglas auf der Theke (14 Kunden), Flammen-Aufkleber (20 Drift-Turbos), Möwenfeder-Wimpel (8 Würfe mit dem Greifhaken). Jeder erfüllte Tagesauftrag klebt einen Stern aufs Kabinendach. Schaden sieht man dem Wagen an: Dellen unter 70 % HP, Rauch aus der Motorhaube unter 45 %, lose Stoßstange mit Funken unter 20 %; Reparatur am Lieferstopp nimmt das zurück. Der Endbildschirm nennt, was am Wagen hängt. Nur Optik, keine Werte. **(Vorschlag)** Später als Duo-Bild teilen (11.4) und bleibende Trophäen über die Werkstatt.
+- **Bimmel als Spielelement (gebaut 07.12.2026, Werte geschätzt):** Die Hupe stimmt die Bimmel-Melodie an (beide Spieler können, solo genauso). Im Umkreis von 50 m bekommen wartende Kunden 10 s Geduld zurück und laufen 6 s lang dem Wagen entgegen (bis 8 m heran); wartet zu wenig Kundschaft, kommt nach 1,5 s ein neuer Kunde in 16 bis 28 m Abstand. Wer die Bimmel gehört hat (Noten über dem Kopf), ist ein Bimmel-Kunde: +1 Trinkgeld und +50 Punkte × Multiplikator. Die Melodie lockt aber auch Gegner: Im Umkreis laufen sie 6 s lang 25 % schneller auf den Wagen zu (bündelt sie fürs Rammen und die Eiskugel, ist bei wenig HP gefährlich). Danach hat die Bimmel 20 s Pause; Hupen in der Pause ist nur ein Hupen. Die Entscheidung ist das Timing: früh bimmeln rettet ungeduldige Kunden und holt Kundschaft, kostet aber Ruhe. Code: `core/Combat/CombatWorld.Chime.cs`, `game/src/Boot/Main.Chime.cs`.
+- **Chefin mit Charakter (gebaut 07.12.2026):** Sie reagiert jetzt auf die Schicht statt nur auf Aufträge: Kette 10/20/30 (Lob), gerissene Kette ab 10, erfüllte Tagesaufträge, neue Trophäe, Boss besiegt, Bimmel-Kunde, Bimmel ohne Verkauf, Dauerhupen, gegangene Kunden, Schlusskunde beliefert oder verpasst. Bei 75 s Funkstille (ab Minute 2) erzählt sie aus ihrem Leben (zehn Sprüche, keine Wiederholung pro Runde). Jeder Spruch hat drei Varianten und eine Stimmung (Lob, neutral, Ärger), die Textfarbe und eine Platzhalter-Stimme (Funk-Geplapper) bestimmt, bis die Sprachaufnahmen kommen (17.2). Code: `core/Run/ChefRadio.cs`.
 
 **Zusatzaufträge der Chefin:** Zweimal pro Runde meldet sich das Funkgerät, z. B. „Fahrt über 20 Gartenzwerge“ oder „Keine Bremse für 30 Sekunden“. Erfüllt gibt es Trinkgeld und seltene Karten. (Den früheren Auftrag „Tauscht jetzt die Plätze“ gibt es weiter, er bezieht sich jetzt auf den Dachsprung.)
 
@@ -477,6 +481,9 @@ Jeder Run startet im Innenhof von Speedy Späti. Um das Ausfahrtstor zu öffnen,
 - **Biome** durch erfüllte Lieferungen freischalten.
 - **Schwierigkeitsstufen („Schichten“):** wie die Hitze-Stufen in Hades, jede mit einer neuen Regel, z. B. „Nachtschicht: halbe Sicht“.
 - **Duo-Statistik:** wie oft ihr gemeinsam geliefert habt, wer wie oft gefahren ist, wer wie oft gecrasht hat. Teilbar als Bild.
+
+**Stand 07.12.2026 (erste Stufe gebaut):** Trinkgeld aus Kunden, Tagesaufträgen und Boni landet am Rundenende auf einem Konto (`user://profil.cfg`, gilt für alle Fahrzeuge). Hauptmenü → „Firmenzentrale“ zeigt Konto, Runden zu zweit/solo, Lieferstopps, Schlussbestellungen und die Trophäen-Vitrine (Trophäen, die je am Wagen hingen). Werkstatt mit vier spürbaren Verbesserungen zu je 3 Stufen (50/120/250 Trinkgeld): Verstärkte Stoßstange +10 HP, Sparsamer Motor −10 % Sprit, Bessere Kühltruhe Kette +1 s, Stärkerer Magnet +20 % Sammelradius (je Stufe). Online gilt die Werkstatt des Gastgebers. Werte geschätzt: Bots zu zweit verdienen ~110 Trinkgeld je Runde (solo ~70), voll ausgebaut (1.680) also nach etwa 15 guten Runden; Wirkung bei Stufe 3: +0,5 min Überleben, +28 % Punkte. 
+**Stand 07.12.2026 (zweite Stufe gebaut):** Kartenpool in der Firmenzentrale: Sechs Karten mit eigenem Spielstil (Frittenfett, Offenes Verdeck, Schwerer Unterboden, Greifhaken-Katapult, Geister-Abschlepper, Finanzamt-Luftschlag) sind anfangs gesperrt und kosten je 80 Trinkgeld. Bis zu 3 freie Karten kommen auf die Sperrliste (7.2) und lassen sich kostenlos zurücklegen; online gilt der Pool des Gastgebers. Der Campingplatz öffnet nach 3 Lieferstopps insgesamt. Duo-Statistik: Fahranteil Spieler 1/2, Wracks je Fahrer, Rollentausche, Minuten zu zweit, Bestwert, Vitrine; „Duo-Statistik als Bild speichern“ legt ein PNG (1200×630) unter `user://bilder/` ab und öffnet den Ordner. Bots mit Startpool: Duo 6,9 statt 7,1 min, rund 20 % weniger Punkte, solo 3,7 statt 4,3 min, also spürbarer Fortschritt durchs Freischalten. Werte geschätzt.
 
 ---
 
@@ -753,7 +760,7 @@ Die Schwellen sind eigene Zielwerte, keine Branchenstandards.
 | Musik (04.12.2026) | Musik wird lokal mit ACE-Step 1.5 erzeugt und final verwendet; die KI-Nutzung für Musik wird im Steam-Formular und auf der Store-Seite offengelegt | 3, 15.5, [MUSIKLISTE.md](MUSIKLISTE.md) |
 | Next Fest (05.12.2026) | keine Teilnahme am Steam Next Fest; alle Fest-Fristen (Anmeldeschluss, Presse-Vorschau, Demo-Prüfung) sind aus dem Plan gestrichen | 14, 16.2, [UMSETZUNGSPLAN.md](UMSETZUNGSPLAN.md) |
 | Early-Access-Termin (05.12.2026) | kein festes Datum; Sebastian startet den Early Access, wenn er das Spiel für fertig, ausgereift und gut hält. Messlatte ist die EA-Reife-Liste (Plan, M5) | 14, 16.2 |
-| Signatur „Lieferdienst mit Ketten“ (06.12.2026) | Trinkgeld-Kette, die wie Eis schmilzt, drei Tagesaufträge der Chefin pro Runde, Rang S bis D und Bestenliste getrennt nach Solo und Duo. Der Wagen als Unikat (Trophäen) folgt als zweite Schicht | 11.2.1, [SPIELGEFUEHL-2026-12.md](review/SPIELGEFUEHL-2026-12.md) |
+| Signatur „Lieferdienst mit Ketten“ (06.12.2026) | Trinkgeld-Kette, die wie Eis schmilzt, drei Tagesaufträge der Chefin pro Runde, Rang S bis D und Bestenliste getrennt nach Solo und Duo. Der Wagen als Unikat (Trophäen, sichtbare Schäden) ist die zweite Schicht, gebaut 07.12.2026 | 11.2.1, [SPIELGEFUEHL-2026-12.md](review/SPIELGEFUEHL-2026-12.md) |
 | Rennmodus (07.12.2026) | Zusätzlicher Spielmodus „Großer Preis“: Kart-Rennen mit den sechs Wagen auf Strecken aus den Biomen, Heimvorteil des Originalwagens, Sonderwaffen bleiben, eigene Sonderkarten und Hindernisse aus dem Setting. Erste Strecke (Promenade) gebaut. Heimstrecke der Limousine ist die eigene Strecke „Standesamt-Allee“ (07.12.2026). Ziel: allein und zu zweit je Wagen, zu zweit mit Waffen, Schüssen, Abkürzungen und mehr Aktion; Ausbau erst, wenn Koop und Einzelspieler im Hauptmodus weiter sind (07.12.2026) | 12.2 |
 | Eiswagen-Grafik (05.12.2026) | der Blockout aus Blockbench gefällt Sebastian als Grafik; Pixel-Textur und Feinschliff folgen | 3, [ART-BIBLE.md](ART-BIBLE.md) |
 
@@ -768,7 +775,7 @@ Die Mechanik-Punkte hat Claude empfohlen, Sebastian hat sie am selben Tag bestä
 5. **Eigenveröffentlichung oder Publisher?** Weiterhin offen (CloverPit hatte einen).
 6. **Konkurrenz anspielen:** RIGMAROLE und Co-Drive Chaos vor Produktionsstart anspielen. TerraTech Legion ist analysiert (Kapitel 2); kurz anspielen lohnt fürs Rammen-Gefühl, die Demo ist kostenlos.
 7. **Abschlussboss im Early Access:** Pro Biom einen eigenen Boss für Minute 14 bauen oder eine stärkere Variante der vorhandenen Bosse nutzen (siehe 10.3).
-8. **Schützen-Aufgaben der anderen Fahrzeuge:** Vorschläge in 4.2 bestätigen oder ändern.
+8. **Schützen-Aufgaben der anderen Fahrzeuge:** Vorschläge in 4.2 bestätigen oder ändern. Der Müllwagen ist seit 07.12.2026 als Greybox mit Förderband und Anwohnern spielbar und wartet auf den Menschen-Test.
 9. **Zeitpunkt der Zusatzmodi:** Zombiemeister und Duell/Wettkampf vor oder nach 1.0.
 10. **Rennmodus (12.2):** Heimstrecken bestätigen (Vorschlag: Eiswagen Strand, Pizza-Roller Campingplatz, Mäher Kleingarten, Müllwagen Hafen, Feuerwehr Vulkan-Freizeitpark). Die Limousine bekommt die eigene Strecke „Standesamt-Allee“ (entschieden 07.12.2026). Offen ist noch, ob der Rennmodus zum EA-Start gehört und ob zu zweit auch in zwei getrennten Wagen gefahren wird (Splitscreen).
 

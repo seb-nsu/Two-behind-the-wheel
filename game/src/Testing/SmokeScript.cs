@@ -140,7 +140,7 @@ internal sealed class SmokeScript : RunScript
                         && _depotBefore == ZweiAmSteuer.Core.World.BeachLayout.Depots[0].Count - 1
                         && arena.DepotPresent(0) == ZweiAmSteuer.Core.World.BeachLayout.Depots[0].Count && m.Supply.MarkerVisible;
         }
-        if (t == 550) m.Combat.AddIceBallCharge(1f); // Eiskugel (Sonderwaffe des Eiswagens) voll laden, der Schütze feuert bei 565
+        if (t == 550) m.Combat.AddSpecialCharge(1f); // Eiskugel (Sonderwaffe des Eiswagens) voll laden, der Schütze feuert bei 565
         if (t == 564) _iceBallOk = m.Combat.IceBallReady && m.Hud.SpecialChargeText.Contains("BEREIT");
         if (t == 566)
         {
@@ -217,7 +217,8 @@ internal sealed class SmokeScript : RunScript
             var types = new[] { ZweiAmSteuer.Core.Combat.EnemyArchetype.Gull, ZweiAmSteuer.Core.Combat.EnemyArchetype.Crab,
                 ZweiAmSteuer.Core.Combat.EnemyArchetype.Spitter, ZweiAmSteuer.Core.Combat.EnemyArchetype.Kamikaze,
                 ZweiAmSteuer.Core.Combat.EnemyArchetype.Bucket, ZweiAmSteuer.Core.Combat.EnemyArchetype.Lifeguard,
-                ZweiAmSteuer.Core.Combat.EnemyArchetype.Mole };
+                ZweiAmSteuer.Core.Combat.EnemyArchetype.Mole, ZweiAmSteuer.Core.Combat.EnemyArchetype.Jelly,
+                ZweiAmSteuer.Core.Combat.EnemyArchetype.Octopus };
             for (int k = 0; k < types.Length; k++)
                 m.Combat.Enemies.Spawn(here + new System.Numerics.Vector2(-12f + k * 4f, -30f), types[k]);
             m.Combat.Projectiles.Fire(new ZweiAmSteuer.Core.Combat.Projectile
@@ -229,8 +230,8 @@ internal sealed class SmokeScript : RunScript
         if (t == 700)
         {
             int kinds = m.Combat.Enemies.Items.ToArray().Select(e => e.Type).Where(e => e >= ZweiAmSteuer.Core.Combat.EnemyArchetype.Gull).Distinct().Count();
-            _varietyOk = kinds >= 6 && m.Combat.CreamHits > 0 && Loc.Has("ENEMY_MOLE_HINT") && m.Renderer.EnemyModelsLoaded == 8;
-            GD.Print($"gegnertypen: arten={kinds} creme={m.Combat.CreamHits} text={Loc.Has("ENEMY_MOLE_HINT")} modelle={m.Renderer.EnemyModelsLoaded}");
+            _varietyOk = kinds >= 8 && m.Combat.CreamHits > 0 && Loc.Has("ENEMY_MOLE_HINT") && Loc.Has("ENEMY_OCTOPUS_HINT") && m.Renderer.EnemyModelsLoaded == 10;
+            GD.Print($"gegnertypen: arten={kinds} creme={m.Combat.CreamHits} text={Loc.Has("ENEMY_OCTOPUS_HINT")} modelle={m.Renderer.EnemyModelsLoaded}");
         }
         if (t == 750)
         {
@@ -269,12 +270,30 @@ internal sealed class SmokeScript : RunScript
         // Richtung A: drei Tagesaufträge, Kette und Punkte, Texte ohne offene Platzhalter, Rang im Endtext.
         bool shiftOk = Main.Shift.Goals[0] != ZweiAmSteuer.Core.Run.DailyGoal.None && Main.Shift.Score > 0
                        && Main.Hud.GoalsText.Length > 0 && !Main.Hud.GoalsText.Contains('{') && !Main.Hud.GoalsText.Contains("GOAL_");
-        bool ok = _driveLoadOk && _contactOk && feelOk && shiftOk && coreOk && tickOk && _turboOk && _jumpOk && _swapOk && _launchOk && _movedOk && smashOk && ramOk && killOk && hookOk && week3;
+        // Wagen als Unikat (07.12.2026): Anzeige folgt der Wertung; mit allen Trophäen und wenig HP alles sichtbar.
+        var dressing = v.Dressing;
+        bool dressSyncOk = dressing.Shown == Main.Shift.Trophies && end.Contains(Loc.T("REPORT_TROPHIES").Split(':')[0]);
+        var all = ZweiAmSteuer.Core.Run.TruckTrophy.None;
+        foreach (var tr in ZweiAmSteuer.Core.Run.ShiftScore.AllTrophies) all |= tr;
+        dressing.Show(all, 3, 0.1f, 10f, 1.0 / 60.0);
+        bool dressAllOk = dressing.Shown == all && dressing.StarsShown == 3 && dressing.SmokeOn && dressing.DentsOn && dressing.BumperLoose;
+        dressing.Show(ZweiAmSteuer.Core.Run.TruckTrophy.None, 0, 1f, 0f, 1.0 / 60.0);
+        bool dressCleanOk = !dressing.SmokeOn && !dressing.DentsOn && !dressing.BumperLoose && dressing.StarsShown == 0;
+        bool trophyText = !Loc.T("TROPHY_32").StartsWith("TROPHY_");
+        bool dressOk = dressSyncOk && dressAllOk && dressCleanOk && trophyText;
+        // Firmenzentrale (Plan 5.5): Runde ist einmal gebucht, Endtext nennt das Trinkgeld; Testprofil wird nicht gespeichert.
+        Main.EndTextForTest();
+        bool metaOk = Main.Profile.Runs == 1 && Main.Profile.Tips == Main.Director.Tips && end.Contains(Loc.T("REPORT_TIPS").Split('+')[0].Trim());
+        // Bimmel (Spielgefühl Maßnahme 5): Hupe bei t=490 hat die Melodie angestimmt, HUD-Zeile und Endtext ohne offene Platzhalter,
+        // Chefin spricht mit Platzhalter-Stimme.
+        bool chimeOk = combat.Report.Chimes >= 1 && Main.Hud.ChimeText.Length > 0 && !Main.Hud.ChimeText.Contains('{')
+                       && !Main.Hud.ChimeText.StartsWith("HUD_") && end.Contains(Loc.T("REPORT_CHIME").Split(':')[0]) && Main.Sounds.VoicesPlayed > 0;
+        bool ok = chimeOk && metaOk && dressOk && _driveLoadOk && _contactOk && feelOk && shiftOk && coreOk && tickOk && _turboOk && _jumpOk && _swapOk && _launchOk && _movedOk && smashOk && ramOk && killOk && hookOk && week3;
         string report = $"core={coreOk} takt60={tickOk} turbo={_turboOk} dachsprung={_jumpOk} tausch={_swapOk} " +
                         $"katapult={_launchOk} gefahren={_movedOk} zerlegt={v.PropsBroken} gerammt={combat.TotalRamHits} " +
                         $"haken-wurf={hookOk} erledigt={combat.Resources.Kills} level={combat.Resources.Level} hp={combat.Resources.Hp:0} gegner={combat.Enemies.Count} " +
                         $"karten={cardsOk} kartenwahl={_draftOpened} teamgeist={_teamSpiritOk} handgranate={_grenadeOk} lieferstopp-tausch={_stopSwapOk} " +
-                        $"texte-de-en={textOk} timer={timerOk} endstatistik={reportOk} chefin={chefOk} boss={_bossOk} flammenwaffel={_flameOk} kunden={_ordersOk} sfx={sfxOk} strand={_beachOk} gegnertypen={_varietyOk} nachschub={_supplyOk} eiskugel={_iceBallOk} platzen={Main.Renderer.TotalPops} kontaktmine={_contactOk} drueberfahren={_driveLoadOk} wertung={Main.Shift.Score} kette={Main.Shift.BestChain} rammanteil={combat.Report.RamShare:P0}";
+                        $"texte-de-en={textOk} timer={timerOk} endstatistik={reportOk} chefin={chefOk} boss={_bossOk} flammenwaffel={_flameOk} kunden={_ordersOk} sfx={sfxOk} strand={_beachOk} gegnertypen={_varietyOk} nachschub={_supplyOk} eiskugel={_iceBallOk} platzen={Main.Renderer.TotalPops} kontaktmine={_contactOk} drueberfahren={_driveLoadOk} wertung={Main.Shift.Score} kette={Main.Shift.BestChain} rammanteil={combat.Report.RamShare:P0} wagen-unikat={dressOk}({dressSyncOk},{dressAllOk},{dressCleanOk},{trophyText}) trophaeen={Main.Shift.TrophyCount} firmenzentrale={metaOk} bimmel={chimeOk}({combat.Report.Chimes},{combat.Report.ChimeServes},{Main.Sounds.VoicesPlayed})";
         if (ok) GD.Print($"SMOKE-TEST OK: {t} Physik-Frames. {report}");
         else GD.PrintErr($"SMOKE-TEST FEHLER: {report}");
         Main.GetTree().Quit(ok ? 0 : 1);

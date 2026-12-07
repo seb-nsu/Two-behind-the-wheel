@@ -18,6 +18,7 @@ public sealed class CardPool
 
     private readonly CardDefinition[] _cards;
     private readonly int[] _taken;
+    private readonly bool[] _excluded;
 
     public CardPool(IEnumerable<CardDefinition> cards)
     {
@@ -26,7 +27,24 @@ public sealed class CardPool
         var dup = _cards.GroupBy(c => c.Id).FirstOrDefault(g => g.Count() > 1);
         if (dup != null) throw new ArgumentException($"Karte '{dup.Key}' doppelt.");
         _taken = new int[_cards.Length];
+        _excluded = new bool[_cards.Length];
     }
+
+    /// <summary>
+    /// Karten aus dem Angebot nehmen (Firmenzentrale: noch nicht freigeschaltet oder auf der Sperrliste). Die Karten bleiben
+    /// im Pool, damit die Indizes auf Host und Gast gleich sind; nur der Host zieht. Unbekannte Ids werden übergangen.
+    /// </summary>
+    public void Exclude(IEnumerable<string> ids)
+    {
+        Array.Clear(_excluded);
+        foreach (string id in ids)
+        {
+            int i = IndexOf(id);
+            if (i >= 0) _excluded[i] = true;
+        }
+    }
+
+    public bool IsExcluded(int index) => _excluded[index];
 
     public int Count => _cards.Length;
     public CardDefinition this[int index] => _cards[index];
@@ -35,7 +53,7 @@ public sealed class CardPool
     public int IndexOf(string id) => Array.FindIndex(_cards, c => c.Id == id);
     public int TakenCount(int index) => _taken[index];
 
-    public bool IsAvailable(int index) =>
+    public bool IsAvailable(int index) => !_excluded[index] &&
         (_cards[index].Kind == CardKind.Special || _taken[index] < _cards[index].MaxStacks) && RequirementsMet(index);
 
     /// <summary>Alle Voraussetzungen erfüllt (z. B. Evolution: Waffe Stufe 5 + Passiv-Modul).</summary>
@@ -72,7 +90,7 @@ public sealed class CardPool
             candidates.RemoveAt(pick);
         }
 
-        var specials = Enumerable.Range(0, _cards.Length).Where(i => _cards[i].Kind == CardKind.Special).ToList();
+        var specials = Enumerable.Range(0, _cards.Length).Where(i => _cards[i].Kind == CardKind.Special && !_excluded[i]).ToList();
         if (specials.Count > 0 && rng.NextFloat() < SpecialChance)
         {
             int special = specials[WeightedPick(specials, rng)];
@@ -98,7 +116,7 @@ public sealed class CardPool
                 string id = colon < 0 ? req : req[..colon];
                 int need = colon < 0 ? 1 : int.Parse(req[(colon + 1)..], System.Globalization.CultureInfo.InvariantCulture);
                 int k = IndexOf(id);
-                if (k < 0 || _taken[k] >= need || offer.Contains(k) || !RequirementsMet(k)) continue;
+                if (k < 0 || _excluded[k] || _taken[k] >= need || offer.Contains(k) || !RequirementsMet(k)) continue;
                 offer.Add(k);
                 if (offer.Count == OfferSize) break;
             }

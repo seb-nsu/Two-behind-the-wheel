@@ -14,6 +14,8 @@ public enum HazardKind : byte
     Sunscreen,
     /// <summary>Stinkwolke aus einem Dixi-Klo (Campingplatz, GDD 10.2): Gegner darin stehen betäubt. Brennt nicht.</summary>
     Stink,
+    /// <summary>Glibber einer geplatzten Quallen-Pfütze: der Wagen rutscht, Gegner werden langsam. Brennt nicht.</summary>
+    Jelly,
 }
 
 public struct Hazard
@@ -61,7 +63,7 @@ public sealed class HazardField
             ref var h = ref _items[i];
             h.Life -= dt;
             if (h.Life <= 0f) { _items[i] = _items[--Count]; continue; }
-            if (h.Kind == HazardKind.Sunscreen)
+            if (h.Kind is HazardKind.Sunscreen or HazardKind.Jelly)
             {
                 enemies.QueryRadius(h.Pos, h.Radius, _query);
                 foreach (int e in _query)

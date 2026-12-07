@@ -100,7 +100,12 @@ public sealed partial class CombatWorld
 
     public int TargetEnemyCount => StressTest
         ? MaxEnemiesTarget
-        : Math.Min(EnemyField.Capacity - 10, (int)(Math.Min(NormalEnemyCap, SpawnBase + (int)(Time * SpawnPerSecond)) * Stats[StatId.EnemySpawnRate]));
+        : Math.Min(EnemyField.Capacity - 10, (int)(Math.Min(NormalEnemyCap * Rush, SpawnBase + (int)(Time * SpawnPerSecond)) * Stats[StatId.EnemySpawnRate]));
+
+    /// <summary>Final-Sprint: hebt die Obergrenze der Gegner an (1 = normal). Nur Host/lokal, der Gast sieht die Folgen.</summary>
+    public float Rush { get; set; } = 1f;
+    /// <summary>Gegner-Obergrenze, solange der Kunde der Schlusslieferung wartet (300 = gemessene 60-FPS-Grenze, 1.11).</summary>
+    public const float FinalRush = 1.25f;
 
     public int WheelCount => Math.Clamp((int)MathF.Round(Stats[StatId.WheelCount]), 0, 6);
     public bool SprinkleMounted => Stats[StatId.SprinkleMounted] >= 0.5f;
@@ -140,13 +145,15 @@ public sealed partial class CombatWorld
         Resources.SetMaxHp(Stats[StatId.MaxHp]);
         if (SpawningEnabled) SpawnToTarget(v.Pos);
 
-        Enemies.Move(v.Pos, dt);
+        TickChime(v, dt);
+        Enemies.Move(v.Pos, dt, v.Velocity);
+        TickSeaCreatures(v, dt);
         Enemies.RebuildGrid();
 
         TickOrders(v, aimWorldXZ, flavor, dt);
         FireWeapons(v, aimWorldXZ, fire, dt);
         Projectiles.Update(Enemies, dt, 1f, ProjectilePool.SoftServeSlowSeconds * Stats[StatId.SoftServeSlowTime],
-            Stats[StatId.BrainFreeze] >= 0.5f ? BrainFreezeSeconds : 0f, Customers, _serve ??= Serve);
+            Stats[StatId.BrainFreeze] >= 0.5f ? BrainFreezeSeconds : 0f, Customers, _serve ??= Serve, CapsMatter);
         TickArsenal(v, aimWorldXZ, dt);
         TickEnemyAttacks(v, dt);
         Ram(v);
@@ -167,7 +174,7 @@ public sealed partial class CombatWorld
     public void PracticeTick(in VehicleSnapshot v, Vector2 aimWorldXZ, bool fire, float dt)
     {
         FireWeapons(v, aimWorldXZ, fire, dt);
-        Projectiles.Update(Enemies, dt, 1f, ProjectilePool.SoftServeSlowSeconds * Stats[StatId.SoftServeSlowTime], 0f, Customers, _serve ??= Serve);
+        Projectiles.Update(Enemies, dt, 1f, ProjectilePool.SoftServeSlowSeconds * Stats[StatId.SoftServeSlowTime], 0f, Customers, _serve ??= Serve, CapsMatter);
     }
 
     private void SpawnToTarget(Vector2 center)
@@ -287,6 +294,7 @@ public sealed partial class CombatWorld
         {
             ref var e = ref Enemies[i];
             if (e.Has(EnemyTraits.Flying)) continue; // Möwen sind nicht rammbar (GDD 10.1)
+            if (e.Has(EnemyTraits.Flat) || e.Clinging) continue; // Qualle: der Wagen rollt drüber (BodyContact); Krake sitzt schon am Wagen
             Vector2 d = e.Pos - v.Pos;
             float f = Vector2.Dot(d, fwd);
             float l = Vector2.Dot(d, right);
@@ -326,9 +334,16 @@ public sealed partial class CombatWorld
         foreach (int i in _query)
         {
             ref var e = ref Enemies[i];
-            if (e.Aloft || e.Hp <= 0f) continue; // Möwe hoch in der Luft
+            if (e.Aloft || e.Hp <= 0f || e.Clinging) continue; // Möwe hoch in der Luft; Krake am Wagen saugt in TickSeaCreatures
             Vector2 d = e.Pos - v.Pos;
             float len = d.Length();
+            if (e.Has(EnemyTraits.Flat))
+            {
+                // Quallen-Pfütze: platzt unter dem Wagen. Wer gerade springt, fliegt drüber.
+                if (!v.Airborne && len < VehicleRadius + e.Radius * 0.5f) BurstJelly(ref e, v);
+                continue;
+            }
+            if (e.Has(EnemyTraits.Clings) && TryCling(ref e, v, len > 1e-3f ? d : v.Forward)) continue;
             float min = VehicleRadius + e.Radius;
             bool charging = e.Type == EnemyArchetype.Lifeguard && e.State == EnemyState.Attack;
             if (len > 1e-3f && len < min)
@@ -419,8 +434,10 @@ public sealed partial class CombatWorld
     {
         Resources.Kills++;
         Report.AddKill(d.Source);
+        OnSeaCreatureDied(d);
         if (d.Source == DamageSource.Ram) OnRamKill();
         ChargeIceBallFromKill(d);
+        FeedBand(d);
         if (d.Boss) { OnBossDied(d); return; }
         if (EnemyArchetypes.Has(d.Type, EnemyTraits.Explodes)) KamikazeBlast(d.Pos);
         if (d.Elite)

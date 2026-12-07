@@ -4,19 +4,21 @@
 #   . (Join-Path $PSScriptRoot 'godot-finden.ps1')
 #   $godot = Find-Godot -Konsole      # Konsolenfassung (für Tests), sonst die Fensterfassung
 #
-# Reihenfolge: GODOT_BIN, dann GODOT (CI), dann die Fassung laut .godot-version in der Spiele-Basis
+# Reihenfolge: GODOT_MONO_BIN, GODOT_BIN, dann GODOT (CI), dann die Fassung laut .godot-version in der Spiele-Basis
 # ($env:SPIELE_BASIS, Standard E:\Claude\Spiele-Basis, unter werkzeuge\godot\<Kennung>\), unter Linux zuletzt "godot" im PATH.
 # Bot-Test 05.12.2026: GODOT_BIN zeigte systemweit auf die normale Godot-Fassung (für die GDScript-Projekte wie Max).
 # Die lädt kein C#, Tests endeten mit "Failed to connect: Connection timeout". Ein Pfad ohne "mono" im Dateinamen
-# gilt deshalb nicht und wird mit Warnung übergangen.
+# gilt deshalb nicht und wird übergangen. Seit 07.12.2026 ohne Warnung: GODOT_BIN gehört auf Sebastians Rechner zu
+# Max against the World (dessen einrichten.ps1 setzt sie auf die Fassung ohne .NET). Für .NET-Projekte gibt es
+# GODOT_MONO_BIN, sonst reicht die Fassung laut .godot-version in der Spiele-Basis.
 
 function Find-Godot([switch]$Konsole) {
     $root = Split-Path -Parent $PSScriptRoot
-    foreach ($name in @('GODOT_BIN', 'GODOT')) {
+    foreach ($name in @('GODOT_MONO_BIN', 'GODOT_BIN', 'GODOT')) {
         $kandidat = [Environment]::GetEnvironmentVariable($name)
         if (-not $kandidat) { continue }
         if ((Split-Path -Leaf $kandidat) -notmatch 'mono') {
-            Write-Warning "$name ist keine .NET-Fassung von Godot ($kandidat), nehme die Fassung laut .godot-version."
+            Write-Verbose "$name ist keine .NET-Fassung von Godot ($kandidat), übergangen."
             continue
         }
         if (Test-Path $kandidat) { return (Resolve-Path $kandidat).Path }
@@ -41,6 +43,6 @@ function Find-Godot([switch]$Konsole) {
             if ($ziel) { return $ziel } else { return $cmd.Source }
         }
     }
-    Write-Error 'Godot .NET nicht gefunden (Version laut .godot-version). GODOT_BIN auf die Godot-.NET-Datei setzen oder SPIELE_BASIS prüfen.'
+    Write-Error 'Godot .NET nicht gefunden (Version laut .godot-version). GODOT_MONO_BIN auf die Godot-.NET-Datei setzen oder SPIELE_BASIS prüfen.'
     exit 1
 }

@@ -15,9 +15,13 @@ public partial class CombatRenderer : Node3D
     private static readonly Color GnomeRed = new(0.62f, 0.55f, 0.45f); // Gartenzwerg-Mob (Platzhalter: sandfarbene Kapseln, Mütze zeigt die Sorte)
     private static readonly Color CapGrey = new(0.5f, 0.5f, 0.52f);
 
-    /// <summary>Farbe einer Eissorte (Mütze, Softeis, Bestellung).</summary>
+    /// <summary>
+    /// Farbe einer Eissorte (Mütze, Softeis, Bestellung). Beim Müllwagen sind es die Tonnen: Erdbeere wird zur gelben
+    /// Tonne, Pistazie zum Glas (grün), Blaubeere zum Papier (blau).
+    /// </summary>
     public static Color FlavorColor(IceFlavor f) => f switch
     {
+        IceFlavor.Strawberry when ZweiAmSteuer.Net.NetSession.Vehicle == ZweiAmSteuer.Core.Vehicle.VehicleKind.GarbageTruck => new Color(1f, 0.85f, 0.15f),
         IceFlavor.Strawberry => new Color(1f, 0.3f, 0.45f),
         IceFlavor.Pistachio => new Color(0.45f, 0.85f, 0.3f),
         IceFlavor.Blueberry => new Color(0.3f, 0.45f, 1f),
@@ -39,6 +43,8 @@ public partial class CombatRenderer : Node3D
     private static readonly Color OilBrown = new(0.22f, 0.16f, 0.05f);
     private static readonly Color StinkGreen = new(0.55f, 0.7f, 0.15f, 0.45f);
     private static readonly Color SunscreenCream = new(1f, 0.97f, 0.85f);
+    private static readonly Color JellyBlue = new(0.45f, 0.78f, 0.95f, 0.7f);
+    private static readonly Color OctopusViolet = new(0.45f, 0.2f, 0.62f);
     private static readonly Color UmbrellaRed = new(0.95f, 0.35f, 0.35f);
     private static readonly Color FireOrange = new(1f, 0.45f, 0.05f);
     private static readonly Color[] SprinkleColors =
@@ -112,6 +118,12 @@ public partial class CombatRenderer : Node3D
             var bar = Greybox.Box(new Vector3(1.6f, 0.15f, 0.15f), new Color(0.3f, 0.9f, 0.3f), new Vector3(0f, 4.3f, 0f));
             bar.Name = "Geduld";
             c.AddChild(bar);
+            // Hat die Bimmel gehört: Noten über dem Kopf (Bimmel-Kunde, gibt Extra-Trinkgeld).
+            c.AddChild(new Label3D
+            {
+                Name = "Noten", Text = "♪♫", FontSize = 72, PixelSize = 0.02f, OutlineSize = 12, Visible = false,
+                Modulate = new Color(1f, 0.92f, 0.45f), Position = new Vector3(0f, 5.1f, 0f), Billboard = BaseMaterial3D.BillboardModeEnum.Enabled,
+            });
             AddChild(c);
             _customers[k] = c;
         }
@@ -202,6 +214,17 @@ public partial class CombatRenderer : Node3D
                 else if (e.State == EnemyState.Attack) basis = face * new Basis(Vector3.Right, -0.6f) * Basis.Identity.Scaled(Vector3.One * s / 1.4f);
                 else if (e.State == EnemyState.Dazed) basis = face * new Basis(Vector3.Forward, Mathf.Sin(_time * 6f) * 0.4f) * Basis.Identity.Scaled(Vector3.One * s / 1.4f);
                 break;
+            case EnemyArchetype.Jelly:
+            {
+                // Liegt flach und hoppelt nicht; der Schirm pulsiert langsam wie eine Qualle im Wasser.
+                float pulse = held ? 1f : 1f + 0.08f * Mathf.Sin(_time * 3f + e.Id);
+                basis = face * Basis.Identity.Scaled(new Vector3(s / 2f * pulse, s / 2f * (2f - pulse), s / 2f * pulse));
+                pos = new Vector3(e.Pos.X, 0.02f, e.Pos.Y);
+                break;
+            }
+            case EnemyArchetype.Octopus:
+                OctopusPose(e, s, ref basis, ref pos, ref tint);
+                break;
             case EnemyArchetype.Mole when e.Hidden:
             {
                 bool rising = e.State == EnemyState.WindUp;
@@ -209,6 +232,30 @@ public partial class CombatRenderer : Node3D
                 pos = new Vector3(e.Pos.X + (rising ? Mathf.Sin(_time * 50f) * 0.06f : 0f), 0f, e.Pos.Y);
                 break;
             }
+        }
+    }
+
+    /// <summary>
+    /// Klammer-Krake: am Wagen sitzt sie auf der Karosserie (Höhe des Aufbaus) und schaut nach außen, wackelt beim
+    /// Saugen; abgeschüttelt dreht sie sich benommen.
+    /// </summary>
+    private void OctopusPose(in Enemy e, float s, ref Basis basis, ref Vector3 pos, ref Color tint)
+    {
+        var scale = Basis.Identity.Scaled(Vector3.One * s);
+        if (e.Clinging)
+        {
+            Vector3 out3 = new Vector3(e.Pos.X, 0f, e.Pos.Y) - (_lastVehiclePos with { Y = 0f });
+            float outward = out3.LengthSquared() > 1e-4f ? Mathf.Atan2(-out3.X, -out3.Z) : 0f;
+            float squeeze = 1f + 0.12f * Mathf.Sin(_time * 9f + e.Id);
+            // Kopf nach außen gekippt, als klebe sie seitlich am Wagen.
+            basis = new Basis(Vector3.Up, outward + Mathf.Pi) * new Basis(Vector3.Right, -1.1f)
+                * Basis.Identity.Scaled(new Vector3(s * squeeze, s / squeeze, s * squeeze));
+            pos = new Vector3(e.Pos.X, 1.3f, e.Pos.Y);
+            tint = tint.Lerp(new Color(1f, 0.7f, 1f), 0.3f);
+        }
+        else if (e.State == EnemyState.Dazed)
+        {
+            basis = new Basis(Vector3.Up, _time * 8f + e.Id) * scale;
         }
     }
 
@@ -272,6 +319,21 @@ public partial class CombatRenderer : Node3D
                         color = LifeguardRed;
                         break;
                 }
+                break;
+            }
+            case EnemyArchetype.Jelly:
+            {
+                float pulse = held ? 1f : 1f + 0.08f * Mathf.Sin(_time * 3f + e.Id);
+                basis = Basis.Identity.Scaled(new Vector3(1.9f * pulse * s, 0.25f * s, 1.9f * pulse * s));
+                pos = new Vector3(e.Pos.X, 0.1f, e.Pos.Y);
+                color = JellyBlue;
+                break;
+            }
+            case EnemyArchetype.Octopus:
+            {
+                var tint = Colors.White;
+                OctopusPose(e, s, ref basis, ref pos, ref tint);
+                color = OctopusViolet * tint;
                 break;
             }
             case EnemyArchetype.Mole:
@@ -391,7 +453,12 @@ public partial class CombatRenderer : Node3D
             if (k >= items.Length) { node.Visible = false; continue; }
             var c = items[k];
             node.Visible = true;
-            float bob = c.State == CustomerState.Happy ? MathF.Abs(MathF.Sin(_time * 12f)) * 0.6f : 0f;
+            bool walking = c.Heard && c.State == CustomerState.Waiting && w.ChimeTime > 0f;
+            float bob = c.State == CustomerState.Happy ? MathF.Abs(MathF.Sin(_time * 12f)) * 0.6f
+                : walking ? MathF.Abs(MathF.Sin(_time * 9f + k)) * 0.3f : 0f;
+            var notes = node.GetNode<Label3D>("Noten");
+            notes.Visible = c.Heard && c.State != CustomerState.Gone;
+            notes.Position = new Vector3(MathF.Sin(_time * 3f + k) * 0.3f, 5.1f + MathF.Sin(_time * 4f + k) * 0.15f, 0f);
             node.Position = new Vector3(c.Pos.X, bob, c.Pos.Y);
             var scoop = node.GetNode<MeshInstance3D>("Kugel");
             Color want = c.State == CustomerState.Gone ? CapGrey : FlavorColor(c.Wants);
@@ -566,7 +633,7 @@ public partial class CombatRenderer : Node3D
             float fade = Mathf.Clamp(h.Life / 0.5f, 0.2f, 1f);
             var basis = Basis.Identity.Scaled(new Vector3(h.Radius * flicker, fire ? 6f : stink ? 40f + 5f * Mathf.Sin(_time * 3f + i) : 1f, h.Radius * flicker));
             _hazards.SetInstanceTransform(i, new Transform3D(basis, new Vector3(h.Pos.X, fire ? 0.12f : stink ? 0.8f : 0.03f, h.Pos.Y)));
-            var hc = h.Kind switch { HazardKind.Fire => FireOrange, HazardKind.Sunscreen => SunscreenCream, HazardKind.Stink => StinkGreen, _ => OilBrown };
+            var hc = h.Kind switch { HazardKind.Fire => FireOrange, HazardKind.Sunscreen => SunscreenCream, HazardKind.Stink => StinkGreen, HazardKind.Jelly => JellyBlue, _ => OilBrown };
             _hazards.SetInstanceColor(i, hc * new Color(1f, 1f, 1f, fade));
         }
         _hazards.VisibleInstanceCount = hz.Length;

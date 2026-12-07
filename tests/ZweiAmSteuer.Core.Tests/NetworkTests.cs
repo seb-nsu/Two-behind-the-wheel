@@ -105,7 +105,9 @@ public class NetworkTests
         host.Combat.Drops.Spawn(new Vector2(500f, 3f), DropKind.Fuel); // zu weit weg, nicht im Snapshot
         host.Combat.Projectiles.Fire(new Projectile { Pos = new Vector2(1f, 2f), Vel = new Vector2(28f, 0f), Kind = ProjectileKind.SoftServe, Life = 1f });
         host.Combat.Resources.AddXp(15);
-        host.Combat.AddIceBallCharge(0.5f);
+        host.Combat.AddSpecialCharge(0.5f);
+        host.Combat.Customers.Spawn(new Vector2(20f, 5f), IceFlavor.Blueberry, heard: true);
+        host.Combat.Chime(Vector2.Zero);
         host.Seats.Swap();
         host.Pool.Take(host.Pool.IndexOf("softeis_stufe"), host.Combat.Stats);
         host.Draft.Begin(new[] { 0, 1, 2 }, solo: false);
@@ -126,7 +128,14 @@ public class NetworkTests
         Assert.Equal(2, guest.Seats.DriverPeer);
         Assert.Equal(host.Combat.Resources.Level, guest.Combat.Resources.Level);
         Assert.Equal(host.Combat.Resources.Xp, guest.Combat.Resources.Xp);
-        Assert.Equal(0.5f, guest.Combat.IceBallCharge, 2); // Ladeanzeige der Eiskugel auch beim Gast
+        Assert.Equal(0.5f, guest.Combat.SpecialCharge, 2); // Ladeanzeige der Eiskugel auch beim Gast
+        // Bimmel: Zähler für den Ton, Pause für die Anzeige, Noten über dem Kunden.
+        Assert.Equal(host.Combat.ChimeSeq, guest.Combat.ChimeSeq);
+        Assert.Equal(CombatWorld.ChimeCooldown, guest.Combat.ChimeCooldownLeft, 1);
+        Assert.True(guest.Combat.ChimeTime > 0f);
+        Assert.True(guest.Combat.Customers[0].Heard);
+        Assert.Equal(IceFlavor.Blueberry, guest.Combat.Customers[0].Wants);
+        Assert.Equal(CustomerState.Waiting, guest.Combat.Customers[0].State);
         Assert.Equal(50, guest.Combat.Enemies.Count);
         Assert.Equal(host.Combat.Enemies[10].Id, guest.Combat.Enemies[10].Id);
         Assert.True(guest.Combat.Enemies[10].Elite);
