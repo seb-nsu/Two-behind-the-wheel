@@ -7,7 +7,7 @@
 #   powershell -ExecutionPolicy Bypass -File tools\spieltests.ps1 -Exe build\windows\ZweiAmSteuer.console.exe
 #
 # Tests: smoke, hof, hof-ramme, ende, ende-wrack, ende-kunde, menue, musik, camping, gamepad, renn, netz, netz-abbruch.
-# Godot findet tools\godot-finden.ps1: GODOT_BIN (nur .NET-Fassung) oder die Fassung laut .godot-version in der Spiele-Basis.
+# Godot findet tools\godot-finden.ps1: GODOT_MONO_BIN oder GODOT_BIN (nur .NET-Fassung) oder die Fassung laut .godot-version in der Spiele-Basis.
 # Logs landen in $env:SPIELTEST_LOGS (Standard spieltest-logs\).
 # Voraussetzung mit Editor: einmal "--import" und "dotnet build game\ZweiAmSteuer.sln".
 # PositionalBinding aus: sonst landet "smoke" in -Exe statt in der Testliste.
