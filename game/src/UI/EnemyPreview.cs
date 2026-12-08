@@ -63,10 +63,11 @@ public partial class EnemyPreview : SubViewportContainer
             _pivot.AddChild(_boss);
             return;
         }
-        string? file = EnemyModels.FileFor(type);
+        bool finalBoss = EnemyArchetypes.Get(type).IsBoss;
+        string? file = finalBoss ? CombatRenderer.BossPreviewFile(type) : EnemyModels.FileFor(type);
         if (file == null || EnemyModels.LoadMesh(file) is not { } mesh) return;
         _mesh.Mesh = mesh;
-        float scale = type switch
+        float scale = finalBoss ? 0.42f : type switch
         {
             EnemyArchetype.Elite => 1.6f,
             EnemyArchetype.Inspector => 2.2f,

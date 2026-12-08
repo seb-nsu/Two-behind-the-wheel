@@ -594,7 +594,8 @@ public partial class CombatRenderer : Node3D
             ref readonly var e = ref enemies[i];
             if (e.Boss)
             {
-                ShowBoss(e);
+                if (e.CrabBoss) ShowBoss(e);
+                else ShowFinalBoss(e, vehiclePos, dt);
                 continue;
             }
             float s = e.Radius / 0.45f;
@@ -659,6 +660,7 @@ public partial class CombatRenderer : Node3D
             BossPopsThisFrame++;
             _bosses[id].QueueFree();
             _bosses.Remove(id);
+            DropBossView(id);
         }
         _bossSeen.Clear();
 
@@ -724,6 +726,12 @@ public partial class CombatRenderer : Node3D
             float height = fire ? 6f : stink ? 40f + 5f * Mathf.Sin(_time * 3f + i) : acid ? 18f + 3f * Mathf.Sin(_time * 4f + i)
                 : spray ? 100f + 15f * Mathf.Sin(_time * 9f + i) : bait ? 3f : 1f;
             float radius = h.Radius * (spray ? 0.85f + 0.15f * Mathf.Sin(_time * 7f + i) : flicker);
+            if (BossHazardLook(h, i, out var bc, out float bh, out float by))
+            {
+                _hazards.SetInstanceTransform(i, new Transform3D(Basis.Identity.Scaled(new Vector3(h.Radius, bh, h.Radius)), new Vector3(h.Pos.X, by, h.Pos.Y)));
+                _hazards.SetInstanceColor(i, bc);
+                continue;
+            }
             var basis = Basis.Identity.Scaled(new Vector3(radius, height, radius));
             _hazards.SetInstanceTransform(i, new Transform3D(basis, new Vector3(h.Pos.X, fire ? 0.12f : stink ? 0.8f : acid ? 0.4f : spray ? 2f : 0.03f, h.Pos.Y)));
             var hc = h.Kind switch { HazardKind.Fire => FireOrange, HazardKind.Sunscreen => SunscreenCream, HazardKind.Stink => StinkGreen, HazardKind.Jelly => JellyBlue, HazardKind.Acid => AcidYellow, HazardKind.Spray => SprayBlue, HazardKind.FishBait => BaitSilver, HazardKind.Hose => SprayBlue, _ => OilBrown };

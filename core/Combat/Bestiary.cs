@@ -20,10 +20,13 @@ public static class Bestiary
         EnemyArchetype.Gnome, EnemyArchetype.Elite, EnemyArchetype.Bucket, EnemyArchetype.Gull, EnemyArchetype.Kamikaze,
         EnemyArchetype.Crab, EnemyArchetype.Spitter, EnemyArchetype.Mole, EnemyArchetype.Lifeguard, EnemyArchetype.Jelly,
         EnemyArchetype.Octopus, EnemyArchetype.Inspector, EnemyArchetype.CrabBoss,
+        EnemyArchetype.GullKing, EnemyArchetype.GrillKing, EnemyArchetype.GnomeKing, EnemyArchetype.Kraken, EnemyArchetype.MagmaMascot,
     };
 
     /// <summary>Erste Boss-Minute (Boss 1 bei 7:00, Boss 2 bei 14:00).</summary>
     public const float FirstBossAt = 7f * 60f;
+    /// <summary>Abschlussboss des Bioms (Minute 14).</summary>
+    public const float FinalBossAt = 14f * 60f;
 
     /// <summary>Gegner eines Bioms in Auftrittsreihenfolge: Zwerge, Sondergegner laut Spawn-Plan, Inspektor, Boss.</summary>
     public static IReadOnlyList<BestiaryEntry> ForBiome(BiomeId biome)
@@ -46,6 +49,7 @@ public static class Bestiary
         // Der Inspektor kommt nur nach einem verpassten Lieferstopp; im Briefing steht er deshalb ohne Zeit.
         list.Add(new BestiaryEntry(EnemyArchetype.Inspector, -1f));
         list.Add(new BestiaryEntry(EnemyArchetype.CrabBoss, FirstBossAt, Boss: true));
+        list.Add(new BestiaryEntry(CombatWorld.FinalBossFor(biome), FinalBossAt, Boss: true));
         return list;
     }
 

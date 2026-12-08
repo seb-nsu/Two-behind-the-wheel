@@ -146,7 +146,9 @@ public sealed partial class CombatWorld
         if (SpawningEnabled) SpawnToTarget(v.Pos);
 
         TickChime(v, dt);
+        TickBosses(v, dt);
         Enemies.Move(v.Pos, dt, v.Velocity);
+        TickBossesLate(dt);
         TickSeaCreatures(v, dt);
         Enemies.RebuildGrid();
 
@@ -366,7 +368,7 @@ public sealed partial class CombatWorld
             bool charging = e.Type == EnemyArchetype.Lifeguard && e.State == EnemyState.Attack;
             if (len > 1e-3f && len < min)
             {
-                if (e.Boss && e.FlipTimer <= 0f) VehiclePush -= d / len * BossPushSpeed; // die Krabbe schiebt das Fahrzeug (GDD 10.3)
+                if (e.Boss && e.FlipTimer <= 0f) VehiclePush -= d / len * BossPushSpeed; // Bosse schieben das Fahrzeug (GDD 10.3)
                 else if (charging) VehiclePush += e.Forward * LifeguardPushSpeed; // der Sprint stößt den Wagen weg
                 else e.Pos += d / len * (min - len); // aus dem Fahrzeug schieben
             }
@@ -381,7 +383,7 @@ public sealed partial class CombatWorld
             float damage = ContactDamage(e);
             e.ContactCooldown = 1f;
             if (charging) EnemyField.EndCharge(ref e);
-            if (e.Has(EnemyTraits.Flying)) { e.State = EnemyState.Idle; e.AttackTimer = 3.5f + e.Id % 5 * 0.4f; } // Möwe steigt nach dem Treffer wieder auf
+            if (e.Has(EnemyTraits.Flying) && !e.Boss) { e.State = EnemyState.Idle; e.AttackTimer = 3.5f + e.Id % 5 * 0.4f; } // Möwe steigt nach dem Treffer wieder auf
             if (!v.Invulnerable && !GodMode && InvulnerableTime <= 0f)
                 TakeHit(damage * Stats[StatId.CollisionDamageTaken]);
         }
