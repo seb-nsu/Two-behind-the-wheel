@@ -22,11 +22,13 @@ namespace ZweiAmSteuer.Testing;
 /// <item><c>--zombiemeister-test</c>: Zombiemeister kauft Trupp und Ölfleck, Wrack, Seitentausch (GDD 12.1)</item>
 /// <item><c>--texte-test</c>: alle Sprachen, jede Menüseite, HUD, Karten, Funk: Überlauf und Schriftabdeckung (Plan 5.9)</item>
 /// <item><c>--musik-test</c>: Musik-Spieler, Übergänge im Takt, Lautstärke (Aufgabe 3.14)</item>
+/// <item><c>--replay-test</c>: Replay-Taste, Clips hoch und quer (MP4 oder AVI), Streamer-Modus (Plan 5.8)</item>
 /// <item><c>--gegner-galerie=ordner</c>: alle Gegnertypen in einer Reihe, Bild speichern (braucht ein Fenster)</item>
 /// <item><c>--bilder=ordner</c>: Wagen an feste Orte der Arena stellen, je ein Bild speichern (braucht ein Fenster)</item>
 /// <item><c>--wagen-bilder=ordner</c>: Wagen mit Trophäen und Schäden, Schlusskunde (braucht ein Fenster)</item>
 /// <item><c>--menue-bilder=ordner</c>: Möwen, Werkzeugkasten, Hauptmenü, Briefing, Codex, Hilfe (braucht ein Fenster)</item>
 /// <item><c>--bimmel-bilder=ordner</c>: Bimmel mit Schallwelle, Kunden mit Noten, Funk der Chefin (braucht ein Fenster)</item>
+/// <item><c>--replay-clip=ordner</c>: Bot fährt 18 s, Replay-Taste, echter Beispiel-Clip hoch und quer (braucht ein Fenster)</item>
 /// <item><c>--net-smoke-host</c> / <c>--net-smoke-guest</c>: zwei Prozesse über ENet (mit <c>--net-drop=T</c>)</item>
 /// </list>
 /// </summary>
@@ -42,6 +44,7 @@ public static class RunScripts
         if (args.Contains("--menue-test")) return new MenuScript(main);
         if (args.Contains("--musik-test")) return new MusicScript(main);
         if (args.Contains("--texte-test")) return new TextScript(main);
+        if (args.Contains("--replay-test")) return new ReplayScript(main);
         if (args.Contains("--camping-test")) return new CampingScript(main);
         if (args.Contains("--muell-test")) return new MuellScript(main);
         if (args.Contains("--traktor-test")) return new TraktorScript(main);
@@ -58,6 +61,8 @@ public static class RunScripts
             return new BimmelBilderScript(main, bb.Contains('=') ? bb[(bb.IndexOf('=') + 1)..] : "user://bimmel");
         if (args.FirstOrDefault(a => a.StartsWith("--menue-bilder")) is { } mb)
             return new MenuBilderScript(main, mb.Contains('=') ? mb[(mb.IndexOf('=') + 1)..] : "user://menue");
+        if (args.FirstOrDefault(a => a.StartsWith("--replay-clip")) is { } rc)
+            return new ReplayLiveScript(main, rc.Contains('=') ? rc[(rc.IndexOf('=') + 1)..] : "user://replay-clip");
         if (args.FirstOrDefault(a => a.StartsWith("--bilder")) is { } b)
             return new BilderScript(main, b.Contains('=') ? b[(b.IndexOf('=') + 1)..] : "user://bilder");
         return NetSmoke.Create(main, args);
