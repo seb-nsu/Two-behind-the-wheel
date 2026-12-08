@@ -147,6 +147,13 @@ public partial class Main
             case MainMenu.Retro:
                 _ps1.Toggle();
                 break;
+            case MainMenu.Replay:
+                Clips.ClipSettings.ToggleReplay();
+                if (!Clips.ClipSettings.ReplayEnabled) Game.Current?.Replay.ClearBuffer();
+                break;
+            case MainMenu.Streamer:
+                Clips.ClipSettings.ToggleStreamer();
+                break;
             case MainMenu.Music:
             case MainMenu.Sfx:
                 OnMenuAdjusted(id, 0);
@@ -190,6 +197,8 @@ public partial class Main
         MainMenu.Music => Loc.F("MENU_MUSIC", AudioSettings.MusicPercent),
         MainMenu.Sfx => Loc.F("MENU_SFX", AudioSettings.SfxPercent),
         MainMenu.Retro => Loc.T(_ps1.Enabled ? "MENU_RETRO_ON" : "MENU_RETRO_OFF"),
+        MainMenu.Replay => Loc.T(Clips.ClipSettings.ReplayEnabled ? "MENU_REPLAY_ON" : "MENU_REPLAY_OFF"),
+        MainMenu.Streamer => Loc.T(Clips.ClipSettings.StreamerMode ? "MENU_STREAMER_ON" : "MENU_STREAMER_OFF"),
         MainMenu.Workshop => Loc.F("MENU_WORKSHOP", Profile.Tips),
         MainMenu.WorkshopHeader => WorkshopHeaderText(),
         MainMenu.CardsHeader => CardsHeaderText(),
