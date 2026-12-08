@@ -309,7 +309,7 @@ Das Tor fährt hoch, wer hindurchfährt, steht am Start der Strandpromenade und 
 
 - **Kette** oben rechts unter der Eiskugel: Zahl mit Multiplikator, darunter der rosa Schmelzbalken. Kunden, Drift-Turbos, Greifhaken-Würfe, Lieferstopps und Bosse verlängern sie; Treffer am Wagen lassen sie schneller schmelzen. Ab Kette 5 gibt es beim Reißen ein Banner.
 - **Tagesaufträge der Chefin:** drei pro Runde, sagt die Chefin nach dem Hof an; Liste mit Fortschritt rechts unter der Wertung.
-- **Endbildschirm:** Rang S bis D, Punkte, Sterne, beste Kette und die Bestenliste (Solo und Duo getrennt, `user://bestenliste.cfg`).
+- **Endbildschirm:** Rang S bis D, Punkte, Sterne, beste Kette und der Platz in der Bestenliste (Solo und Duo getrennt, je Biom, `user://bestenliste.txt`; seit 08.12.2026, siehe unten).
 - **Treffer-Gefühl:** Gegner platzen in Splitter, Kamerawackeln und Gamepad-Rütteln bei Ramm-Serien, Schaden, Explosionen und Bossen. Stärke in `Main.Feel.cs` und `KoopCameraRig` (Shake-Gruppe).
 
 ### Wagen als Unikat (07.12.2026)
@@ -461,3 +461,8 @@ Kartenwahl mit Teamgeist, Handgranate, Lieferstopp mit Rollentausch und die DE/E
 
 **Wiederverbinden (C-15):** Reißt die Verbindung ab, steht die Runde beim Host still („Mitspieler getrennt – warte noch … s“), und der Gast versucht 60 Sekunden lang, sich neu zu verbinden (ENet: gleiche Adresse; Steam: gleiche Lobby, die dafür wieder offen ist). Startet der Gast das Spiel ganz neu, kommt er über die Steam-Einladung bzw. `--join` zurück; der Host nimmt ihn ohne Neustart der Runde auf. Wer absichtlich beendet (F12, Spiel schließen), schickt `Bye`, dann wartet die Gegenseite nicht. Bekannte Lücke: Ein komplett neu gestarteter Gast sieht Props, die in seiner Abwesenheit zerbrochen sind, noch stehen.
 Mit Grafik und `--capture=<Ordner>` speichert er Bildschirmfotos. Die Logik ohne Engine testet `dotnet test tests/ZweiAmSteuer.Core.Tests`.
+
+### Bestenliste und Auto-Gas (08.12.2026, Plan 5.7)
+
+- **Bestenliste:** Firmenzentrale → „Bestenliste“. Zehn Tafeln: Solo und Duo, je Biom (Biome sind verschieden schwer). Links stehen die Tafeln mit Bestwert, rechts die zehn Plätze der gewählten: Punkte, Rang, Wagen, Dauer, Lieferstopps, beste Kette, Datum, ★ für ausgelieferte Schlussbestellung. Beim Öffnen steht der Fokus auf der Tafel zu Biom und Spielart. Der Endbildschirm nennt den Platz („Neuer Rekord!“ bei Platz 1). Datei `user://bestenliste.txt`; die alte `bestenliste.cfg` (nur Punkte) wird beim ersten Start übernommen und beim Strand einsortiert. Zombiemeister-Runden und Runden ohne Punkte zählen nicht, Testläufe schreiben nichts. Steam-Anschluss: [BESTENLISTE.md](BESTENLISTE.md).
+- **Auto-Gas solo (Gamepad):** Der linke Trigger hat jetzt zwei Zonen. Bis etwa ein Drittel Weg nimmt er nur Gas weg (stufenlos, ohne zu bremsen), für enge Kurven und Kundenzonen. Tiefer bremst er bis zur Vollbremsung, im Stand fährt der Wagen rückwärts. Vorher bremste jede Berührung sofort. Gilt auch im Duell (dort bremste der Trigger vorher schon bei leichtem Druck, während das Gas weiterlief).

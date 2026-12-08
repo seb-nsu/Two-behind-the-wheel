@@ -137,7 +137,7 @@ public partial class Main
         {
             _bestRecorded = true;
             // Testläufe schreiben nicht in die echte Bestenliste.
-            _bestLine = Highscores.Record(_seats.IsSolo, points, rank, save: _script == null);
+            _bestLine = RecordLeaderboard(points, rank, save: _script == null);
         }
         return Loc.F("REPORT_SHIFT", rank, points.ToString("N0"), _shift.Stars, _shift.BestChain) + "\n" + TrophyEndText() + "\n" + _bestLine
                + "\n" + BookProfile(points, rank);

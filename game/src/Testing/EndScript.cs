@@ -86,8 +86,12 @@ internal sealed class EndScript : RunScript
         bool bannerOk = banner.StartsWith(head) && banner == m.EndTextForTest();
         bool frozenOk = _endTick != 0 && m.Director.Time == _timeAtEnd; // Simulation steht nach dem Ende (gewollt)
         bool aliveOk = t > _endTick + 200; // Physik-Takt läuft weiter, kein Hänger
-        bool ok = endedOk && bannerOk && frozenOk && aliveOk;
-        string report = $"variante={(_wreck ? "wrack" : _deliver ? "kunde" : "feierabend")} ende={endedOk} schluss={m.Director.Final}/{m.Shift.FinalBonus} endtext={bannerOk} sim-steht={frozenOk} takt={aliveOk} " +
+        // Bestenliste (Plan 5.7): Runde mit Punkten bekommt einen Platz auf der Tafel ihres Bioms, ohne Platzhalter im Text.
+        var lb = m.LastLeaderboard;
+        bool boardOk = lb is { } r && r.Board.Biome == ZweiAmSteuer.Net.NetSession.Biome && (r.Place > 0 || m.Shift.FinalPoints(m.Director.Delivered) <= 0)
+                       && !banner.Contains("REPORT_BEST") && !banner.Contains('{');
+        bool ok = endedOk && bannerOk && frozenOk && aliveOk && boardOk;
+        string report = $"variante={(_wreck ? "wrack" : _deliver ? "kunde" : "feierabend")} ende={endedOk} schluss={m.Director.Final}/{m.Shift.FinalBonus} endtext={bannerOk} sim-steht={frozenOk} takt={aliveOk} bestenliste={(lb is { } b ? $"{b.Board.Id}/{b.Place}" : "keine")} " +
                         $"f7={_f7Sent} hp={m.Combat.Resources.Hp:0} zeit={m.Director.Time:0} banner=\"{banner.Split('\n')[0]}\"";
         if (ok) GD.Print($"ENDE-TEST OK: {t} Ticks. {report}");
         else GD.PrintErr($"ENDE-TEST FEHLER: {report}");

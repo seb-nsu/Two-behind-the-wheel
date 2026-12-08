@@ -408,8 +408,13 @@ public sealed class Run
         };
         if (_sc.Solo != SoloMode.None)
         {
-            // Auto-Gas: Solo gibt es nur Bremse (LT), kein dosiertes Gas.
-            c = c with { Throttle = c.Brake > 0.05f ? 0f : 1f };
+            // Auto-Gas: Solo gibt es nur den linken Trigger (lupfen, dann bremsen), kein dosiertes Gas.
+            if (c.Brake > ControlInterpreter.AutoThrottleDeadZone)
+            {
+                var (throttle, brake) = ControlInterpreter.AutoThrottle(ControlInterpreter.AutoThrottleLiftZone + c.Brake * (1f - ControlInterpreter.AutoThrottleLiftZone));
+                c = c with { Throttle = throttle, Brake = brake };
+            }
+            else c = c with { Throttle = 1f };
             // Linker Daumen auf dem Steuerkreuz (Sortenwechsel): kein Lenken in dieser Zeit.
             if (_thumbOff > 0f) { _thumbOff -= Dt; c = c with { Steer = 0f }; }
         }

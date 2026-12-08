@@ -119,6 +119,9 @@ public partial class Main
                 Game.DuelMode = true;
                 ReloadRun();
                 return;
+            case MainMenu.LeaderboardPage:
+                OpenLeaderboard();
+                return;
             case MainMenu.DuoImage:
                 SaveDuoImage();
                 break;
@@ -191,6 +194,8 @@ public partial class Main
         MainMenu.WorkshopHeader => WorkshopHeaderText(),
         MainMenu.CardsHeader => CardsHeaderText(),
         MainMenu.CodexHeader => CodexHeaderText(),
+        MainMenu.LeaderboardHeader => LeaderboardHeaderText(),
+        _ when BoardFromMenuId(id) is { } board => LeaderboardButtonText(board),
         MainMenu.BriefingTitle => BriefingTitleText(),
         MainMenu.BriefingHeader => BriefingHeaderText(),
         _ when CodexType(id) is { } enemy => CodexButtonText(enemy),
