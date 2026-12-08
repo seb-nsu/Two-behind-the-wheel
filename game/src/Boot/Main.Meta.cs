@@ -217,9 +217,10 @@ public partial class Main
     private string BiomeMenuText()
     {
         string text = Loc.F("MENU_BIOME", Loc.T(Biomes.NameKey(NetSession.Biome)));
+        // Nur das nächste gesperrte Biom nennen: alle zusammen passten in keiner Sprache auf den Knopf (Texte-Test, 08.12.2026).
         foreach (var b in Biomes.Playable)
             if (!Profile.IsBiomeUnlocked(b))
-                text += " · " + Loc.F("MENU_BIOME_LOCKED", Loc.T(Biomes.NameKey(b)), MetaProfile.StopsToUnlock(b), Profile.StopsMissing(b));
+                return text + " · " + Loc.F("MENU_BIOME_LOCKED", Loc.T(Biomes.NameKey(b)), MetaProfile.StopsToUnlock(b), Profile.StopsMissing(b));
         return text;
     }
 

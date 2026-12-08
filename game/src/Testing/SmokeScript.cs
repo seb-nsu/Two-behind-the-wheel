@@ -254,9 +254,10 @@ internal sealed class SmokeScript : RunScript
         bool killOk = combat.Resources.Kills > 0 && combat.Resources.Xp + combat.Resources.Level > 1;
         bool cardsOk = Main.Pool.Count == 29; // 07.12.2026: +Pannendienst
         string de = Loc.T("LANGUAGE");
+        string before = TranslationServer.GetLocale();
         Loc.Toggle();
         string en = Loc.T("LANGUAGE");
-        Loc.Toggle();
+        TranslationServer.SetLocale(before); // seit 08.12.2026 sieben Sprachen: Umschalten ist ein Kreis, nicht hin und her
         bool textOk = Loc.Loaded && de != en;
         bool timerOk = Main.Director.Time > 170f && Main.Director.TimeLeft < RunDirector.RunLength;
         string end = Main.EndTextForTest();

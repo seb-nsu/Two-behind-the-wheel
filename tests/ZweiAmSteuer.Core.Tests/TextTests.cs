@@ -99,4 +99,45 @@ public class TextTests
         var missing = needed.Where(k => !keys.Contains(k)).ToList();
         Assert.True(missing.Count == 0, "Fehlende Texte: " + string.Join(", ", missing));
     }
+
+    private static readonly string[] DraftLocales = { "es", "pt_BR", "ru", "ja", "zh_CN" };
+
+    /// <summary>Fingerabdruck des deutschen Textes wie in tools/entwurf.py (erste 8 Hex-Zeichen von SHA-256).</summary>
+    private static string Quelle(string de) =>
+        Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(System.Text.Encoding.UTF8.GetBytes(de)))[..8].ToLowerInvariant();
+
+    [Fact]
+    public void Uebersetzungsentwuerfe_sind_sauber()
+    {
+        // Plan 5.10: KI-Entwürfe stehen getrennt in entwurf.csv; fehlende oder veraltete Zeilen sind erlaubt
+        // (das Spiel zeigt dann Englisch, tools/entwurf.py status listet sie), kaputte nicht.
+        var lines = File.ReadAllLines(Path.Combine(Root(), "game", "locale", "entwurf.csv"));
+        Assert.Equal("keys," + string.Join(",", DraftLocales) + ",_quelle,_geprueft", lines[0]);
+        var texts = Rows().ToDictionary(r => r[0], r => r);
+        var drafts = lines.Skip(1).Where(l => l.Length > 0).Select(ParseCsv).ToArray();
+        Assert.Equal(drafts.Length, drafts.Select(d => d[0]).Distinct().Count());
+        var ph = new System.Text.RegularExpressions.Regex(@"\{\d+[^}]*\}");
+        int current = 0;
+        foreach (var d in drafts)
+        {
+            Assert.Equal(DraftLocales.Length + 3, d.Length);
+            Assert.True(texts.ContainsKey(d[0]), $"{d[0]} steht in entwurf.csv, aber nicht in texte.csv");
+            string de = texts[d[0]][1];
+            Assert.Matches("^[0-9a-f]{8}$", d[DraftLocales.Length + 1]);
+            if (d[DraftLocales.Length + 1] == Quelle(de)) current++;
+            Assert.All(d[DraftLocales.Length + 2].Split(' ', StringSplitOptions.RemoveEmptyEntries), l => Assert.Contains(l, DraftLocales));
+            for (int i = 0; i < DraftLocales.Length; i++)
+            {
+                string t = d[i + 1];
+                if (t.Length == 0) continue;
+                Assert.True(ph.Matches(de).Select(m => m.Value).OrderBy(x => x).SequenceEqual(ph.Matches(t).Select(m => m.Value).OrderBy(x => x)),
+                    $"{d[0]} ({DraftLocales[i]}): Platzhalter passen nicht zum deutschen Text");
+                // Gleiche Grenzen wie für DE/EN (Karte: 6 Zeilen à ~26 Zeichen).
+                if (d[0].StartsWith("CARD_") && d[0].EndsWith("_NAME")) Assert.True(t.Length <= 42, $"{d[0]} ({DraftLocales[i]}) zu lang");
+                if (d[0].StartsWith("CARD_") && d[0].EndsWith("_TEXT")) Assert.True(t.Length <= 150, $"{d[0]} ({DraftLocales[i]}) zu lang ({t.Length})");
+            }
+        }
+        // Der Fingerabdruck in C# muss zu tools/entwurf.py passen, sonst gälte alles als veraltet.
+        Assert.True(current > drafts.Length / 2, $"nur {current} von {drafts.Length} Entwürfen passen zum deutschen Text (Fingerabdruck falsch?)");
+    }
 }

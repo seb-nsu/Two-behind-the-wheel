@@ -144,7 +144,7 @@ public partial class Main
                 return;
             case MainMenu.Language:
                 Loc.Toggle();
-                s_language = Loc.IsGerman ? "de" : "en";
+                s_language = Loc.Current;
                 _hud.RefreshHelp();
                 break;
             case MainMenu.Retro:

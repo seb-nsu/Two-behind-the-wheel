@@ -107,7 +107,7 @@ public partial class Main : Node3D
         if (_script != null) ZweiAmSteuer.Audio.AudioSettings.Persist = false; // Tests ändern die Lautstärke, speichern sie aber nicht.
         string? lang = args.FirstOrDefault(a => a.StartsWith("--lang="))?.Substring("--lang=".Length);
         Loc.Init(lang ?? s_language ?? _script?.DefaultLanguage);
-        s_language = Loc.IsGerman ? "de" : "en";
+        s_language = Loc.Current;
         NetSession.Boot();
         _mode = NetSession.Mode;
 
@@ -526,7 +526,7 @@ public partial class Main : Node3D
         else if (InputActions.Pressed(e, InputActions.ToggleLanguage))
         {
             Loc.Toggle();
-            s_language = Loc.IsGerman ? "de" : "en";
+            s_language = Loc.Current;
             _hud.RefreshHelp();
             _hud.Flash(Loc.T("LANGUAGE"));
         }

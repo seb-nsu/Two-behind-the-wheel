@@ -13,7 +13,7 @@ dest_files=["res://locale/texte.de.translation", "res://locale/texte.en.translat
 
 [params]
 
-compress=1
+compress=0
 delimiter=0
 unescape_keys=false
 unescape_translations=true
