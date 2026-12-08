@@ -21,6 +21,8 @@ public enum VehicleSpecialWeapon : byte
     FamilyPizza,
     /// <summary>Feuerwehr: Löschschaum-Flut im Kegel, schiebt weg und lässt ausrutschen (CombatWorld.Fire.cs).</summary>
     Foam,
+    /// <summary>Fahrschulwagen: Pylonen-Parcours, eine Reihe Leitkegel hält Gegner auf; gerammte Kegel fliegen weiter (CombatWorld.DrivingSchool.cs).</summary>
+    Cones,
 }
 
 /// <summary>

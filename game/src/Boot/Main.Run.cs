@@ -29,6 +29,7 @@ public partial class Main
         _director.BossDue += n => { if (_zm == null) _combat.SpawnBoss(n, VehicleSnap(0f)); };
         _combat.CratePicked += () => _pendingCrates++;
         _combat.CustomerServed += tips => _director.Tips += tips;
+        _combat.SignPassed += tips => _director.Tips += tips;
         _director.StopEntered += _ =>
         {
             // GDD 5.3: Einfahren tauscht sofort die Rollen, mit Dachsprung, ohne Abklingzeit zu verbrauchen.

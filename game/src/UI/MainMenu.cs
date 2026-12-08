@@ -76,6 +76,8 @@ public partial class MainMenu : CanvasLayer
     /// <summary>Kopfzeile der Werkstatt-Seite (Konto, Statistik) über <see cref="StateText"/>.</summary>
     public const string WorkshopHeader = "ws_header";
     /// <summary>Firmenzentrale: Kartenpool öffnen.</summary>
+    /// <summary>Fuhrpark der Firmenzentrale: <c>fleet_</c> + Kurzname des Wagens (freischalten per Trinkgeld).</summary>
+    public const string FleetPrefix = "fleet_";
     public const string CardsPage = "hq_cards";
     /// <summary>Firmenzentrale und Pause: Gegner-Codex öffnen.</summary>
     public const string CodexPage = "hq_codex";
@@ -137,6 +139,8 @@ public partial class MainMenu : CanvasLayer
     {
         var ids = new List<string>();
         foreach (var u in ZweiAmSteuer.Core.Run.MetaProfile.All) ids.Add(WorkshopPrefix + u.ToString().ToLowerInvariant());
+        foreach (var k in ZweiAmSteuer.Core.Vehicle.Vehicles.Playable)
+            if (ZweiAmSteuer.Core.Run.MetaProfile.VehicleCost(k) > 0) ids.Add(FleetPrefix + ZweiAmSteuer.Core.Vehicle.Vehicles.Slug(k));
         ids.Add(CardsPage);
         ids.Add(CodexPage);
         ids.Add(DuoImage);

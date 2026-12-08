@@ -147,6 +147,7 @@ public sealed class HudPresenter
             VehicleSpecialWeapon.Bouquet => "BOUQUET",
             VehicleSpecialWeapon.FamilyPizza => "FAMILYPIZZA",
             VehicleSpecialWeapon.Foam => "FOAM",
+            VehicleSpecialWeapon.Cones => "CONES",
             _ => "ICEBALL",
         };
         string text = !mounted ? "" : ready ? Loc.T(id + "_READY") : Loc.F("HUD_" + id, $"{Combat.SpecialCharge * 100f:0} %");
@@ -184,6 +185,7 @@ public sealed class HudPresenter
     private string OrdersText()
     {
         var c = Combat;
+        if (c.IsDrivingSchool) return SignText(c);
         bool bins = c.IsGarbageTruck;
         string text = c.IsTractor
             ? (c.MowerClogged ? Loc.T("HUD_BASKET_CLOGGED") : Loc.F("HUD_BASKET", $"{c.Basket * 100f:0} %"))
@@ -225,6 +227,27 @@ public sealed class HudPresenter
         string pizzas = new string('●', c.OvenCount) + new string('○', CombatWorld.OvenCapacity - c.OvenCount);
         return Loc.F(c.OvenHeat >= CombatWorld.PizzaHotThreshold ? "HUD_OVEN_HOT" : "HUD_OVEN_COLD", pizzas);
     }
+
+    /// <summary>Fahrschulwagen: Prüfungsbogen (wartende Ansage) bzw. das hochgehaltene Schild, dazu der Punktestand.</summary>
+    private static string SignText(CombatWorld c)
+    {
+        string score = Loc.F("HUD_EXAM", c.SignsPassed, c.SignsFailed);
+        string sign = Loc.T(SignKey(c.Sign));
+        return c.SignPhase switch
+        {
+            SignPhase.Pending => Loc.F("HUD_SIGN_PENDING", sign, c.SignTimeLeft.ToString("0")) + "\n" + score,
+            SignPhase.Shown => Loc.F("HUD_SIGN_SHOWN", sign, c.SignTimeLeft.ToString("0.0")) + "\n" + score,
+            _ => score,
+        };
+    }
+
+    public static string SignKey(DrivingSign s) => s switch
+    {
+        DrivingSign.Left => "SIGN_LEFT",
+        DrivingSign.Right => "SIGN_RIGHT",
+        DrivingSign.Stop => "SIGN_STOP",
+        _ => "FLAVOR_NONE",
+    };
 
     /// <summary>Gaben der Limousine: Rosen, Reis, Konfetti.</summary>
     public static string GiftKey(IceFlavor f) => f switch
