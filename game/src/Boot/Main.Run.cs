@@ -373,8 +373,10 @@ public partial class Main
         }
 
         bool boss = _combat.BossAlive;
-        if (boss && !_wBoss) { _hud.Flash(Loc.T("BOSS_SPAWN"), 4.0); _sfx.Play(SfxId.Missed); }
+        // Abschlussbosse stellen sich mit ihrem eigenen Hinweis vor (HudPresenter), die Krabbe mit dem allgemeinen.
+        if (boss && !_wBoss) { if (_combat.MainBossIndex() is int bi && bi >= 0 && _combat.Enemies[bi].CrabBoss) _hud.Flash(Loc.T("BOSS_SPAWN"), 4.0); _sfx.Play(SfxId.Missed); }
         _wBoss = boss;
+        WatchFinalBoss();
         if (_combat.Report.BossesDefeated > _wBossesDefeated)
         {
             _hud.Flash(Loc.T(_combat.Report.BossesDefeated == 1 ? "BOSS_DOWN_CRATE" : "BOSS_DOWN"), 4.0);

@@ -1,0 +1,55 @@
+using ZweiAmSteuer.Core.Combat;
+using ZweiAmSteuer.Run;
+using ZweiAmSteuer.UI;
+
+namespace ZweiAmSteuer.Boot;
+
+/// <summary>
+/// Abschlussbosse je Biom (08.12.2026): kurze Ansagen, wenn der Boss seine Phase oder seinen Ablauf wechselt
+/// (gelandet, Deckel auf, Garde weg, gepackt, erkaltet). Liest nur die Gegnerliste und läuft deshalb auch beim Gast.
+/// </summary>
+public partial class Main
+{
+    private ushort _wBossId;
+    private BossMove _wBossMove;
+    private bool _wBossEnraged;
+
+    private void WatchFinalBoss()
+    {
+        int i = _combat.MainBossIndex();
+        if (i < 0 || _combat.Enemies[i].CrabBoss) { _wBossId = 0; return; }
+        var e = _combat.Enemies[i];
+        if (e.Id != _wBossId)
+        {
+            _wBossId = e.Id;
+            _wBossMove = e.Move;
+            _wBossEnraged = e.Enraged;
+            return;
+        }
+        if (e.Enraged && !_wBossEnraged)
+        {
+            _hud.Flash(Loc.T($"{e.Def.NameKey}_ENRAGED"), 3.0);
+            _sfx.Play(SfxId.Missed);
+        }
+        _wBossEnraged = e.Enraged;
+        if (e.Move == _wBossMove) return;
+        string? key = (_wBossMove, e.Move) switch
+        {
+            (BossMove.Diving, BossMove.Circling) => "BOSS_GULL_STOLE",
+            (_, BossMove.Grounded) => "BOSS_GULL_GROUNDED",
+            (_, BossMove.Overheated) => "BOSS_GRILL_OPEN",
+            (_, BossMove.Gagging) => "BOSS_GRILL_GAGGING",
+            (_, BossMove.Exposed) => "BOSS_KING_EXPOSED",
+            (_, BossMove.Summoning) => "BOSS_KING_SUMMON",
+            (_, BossMove.Grabbing) => "BOSS_KRAKEN_GRAB",
+            (BossMove.Grabbing, BossMove.Up) => "BOSS_KRAKEN_FREE",
+            (_, BossMove.Cooled) => "BOSS_MASCOT_COOLED",
+            (BossMove.Cooled, BossMove.Hot) => "BOSS_MASCOT_HOT",
+            _ => null,
+        };
+        _wBossMove = e.Move;
+        if (key == null) return;
+        _hud.Flash(Loc.T(key), 2.2);
+        _sfx.Play(key is "BOSS_GULL_STOLE" or "BOSS_KRAKEN_GRAB" ? SfxId.Missed : key == "BOSS_GULL_GROUNDED" ? SfxId.GullScreech : SfxId.Pop);
+    }
+}

@@ -55,6 +55,18 @@ public class FinalBossTests
     }
 
     [Fact]
+    public void Volles_Gegnerfeld_macht_Platz_fuer_Boss_und_Leibgarde()
+    {
+        var w = new CombatWorld { SpawningEnabled = false, Biome = BiomeId.Garden };
+        for (int k = 0; w.Enemies.Count < EnemyField.Capacity; k++) w.Enemies.Spawn(new Vector2(k % 40 - 20, 30f + k / 40), EnemyArchetype.Gnome);
+        w.SpawnBoss(2, At(Vector2.Zero));
+        int i = Boss(w);
+        Assert.Equal(EnemyArchetype.GnomeKing, w.Enemies[i].Type);
+        Assert.Equal(EnemyField.Capacity, w.Enemies.Count);
+        Assert.Equal(CombatWorld.GnomeKingGuards, w.Enemies.Items.ToArray().Count(e => e.Type == EnemyArchetype.Bucket));
+    }
+
+    [Fact]
     public void Ohne_Abschlussbosse_kommt_wieder_die_Krabbe()
     {
         var w = new CombatWorld { SpawningEnabled = false, Biome = BiomeId.Garden, FinalBosses = false };

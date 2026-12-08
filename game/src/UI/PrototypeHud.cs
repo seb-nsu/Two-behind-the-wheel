@@ -122,6 +122,58 @@ public partial class PrototypeHud : CanvasLayer
         RefreshHelp();
     }
 
+    // Lebensbalken des Bosses (08.12.2026): oben mittig, Name, Phase und ein zweiter Balken für Glut/Schild/Tauchzeit.
+    private Control? _boss;
+    private Label _bossName = null!;
+    private ColorRect _bossFill = null!;
+    private ColorRect _bossGauge = null!;
+    private Label _bossNote = null!;
+
+    /// <summary>Lebensbalken des stärksten Bosses. <paramref name="gauge"/> &lt; 0 blendet den zweiten Balken aus.</summary>
+    public void SetBoss(bool visible, string name, float hp01, bool enraged, float gauge, Color gaugeColor, string note, bool belowBand)
+    {
+        if (!visible) { if (_boss != null) _boss.Visible = false; return; }
+        if (_boss == null) BuildBoss();
+        _boss!.Visible = true;
+        _boss.Position = new Vector2(250, belowBand ? 126 : 74);
+        _bossName.Text = name;
+        _bossName.Modulate = enraged ? new Color(1f, 0.45f, 0.35f) : new Color(1f, 0.9f, 0.6f);
+        _bossFill.Size = new Vector2(456f * Mathf.Clamp(hp01, 0f, 1f), 10f);
+        _bossFill.Color = enraged ? new Color(1f, 0.2f + 0.15f * Mathf.Sin((float)_pulse * 8f), 0.15f) : new Color(0.95f, 0.3f, 0.25f);
+        _bossGauge.Visible = gauge >= 0f;
+        _bossGauge.Size = new Vector2(456f * Mathf.Clamp(gauge, 0f, 1f), 4f);
+        _bossGauge.Color = gaugeColor;
+        _bossNote.Text = note;
+    }
+
+    /// <summary>Für Tests: Name im Boss-Balken, leer wenn keiner zu sehen ist.</summary>
+    public string BossBarText => _boss is { Visible: true } ? _bossName.Text : "";
+
+    private void BuildBoss()
+    {
+        _boss = new Control { Position = new Vector2(250, 78), Size = new Vector2(460, 44), MouseFilter = Control.MouseFilterEnum.Ignore };
+        AddChild(_boss);
+        _bossName = new Label { Position = new Vector2(0, -2), Size = new Vector2(460, 18), HorizontalAlignment = HorizontalAlignment.Center };
+        _bossName.AddThemeFontSizeOverride("font_size", 14);
+        _bossName.AddThemeColorOverride("font_outline_color", Colors.Black);
+        _bossName.AddThemeConstantOverride("outline_size", 4);
+        _boss.AddChild(_bossName);
+        var frame = new StyleBoxFlat { BgColor = new Color(0f, 0f, 0f, 0.6f), BorderColor = new Color(1f, 0.85f, 0.5f) };
+        frame.SetBorderWidthAll(1);
+        var back = new Panel { Position = new Vector2(0, 17), Size = new Vector2(460, 14), MouseFilter = Control.MouseFilterEnum.Ignore };
+        back.AddThemeStyleboxOverride("panel", frame);
+        _boss.AddChild(back);
+        _bossFill = new ColorRect { Position = new Vector2(2, 2), Size = new Vector2(456, 10), MouseFilter = Control.MouseFilterEnum.Ignore };
+        back.AddChild(_bossFill);
+        _bossGauge = new ColorRect { Position = new Vector2(2, 32), Size = new Vector2(456, 4), MouseFilter = Control.MouseFilterEnum.Ignore };
+        _boss.AddChild(_bossGauge);
+        _bossNote = new Label { Position = new Vector2(0, 35), Size = new Vector2(460, 16), HorizontalAlignment = HorizontalAlignment.Center };
+        _bossNote.AddThemeFontSizeOverride("font_size", 11);
+        _bossNote.AddThemeColorOverride("font_outline_color", Colors.Black);
+        _bossNote.AddThemeConstantOverride("outline_size", 3);
+        _boss.AddChild(_bossNote);
+    }
+
     /// <summary>Ladebalken der eingebauten Sonderwaffe. Voll: Balken und Text pulsieren.</summary>
     public void SetSpecialCharge(bool visible, float charge, string text)
     {

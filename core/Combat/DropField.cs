@@ -49,6 +49,9 @@ public sealed class DropField
         _ => 0,
     };
 
+    /// <summary>Alle Drops entfernen (Testskripte).</summary>
+    public void Clear() => Count = 0;
+
     public bool Spawn(Vector2 pos, DropKind kind)
     {
         if (Count >= Capacity)

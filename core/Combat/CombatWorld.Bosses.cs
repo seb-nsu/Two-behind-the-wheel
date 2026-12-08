@@ -97,7 +97,7 @@ public sealed partial class CombatWorld
     public const float MascotHotScale = 0.3f;
     public const float MascotCooledScale = 2f;
     /// <summary>So viel Rohschaden kühlt ihn von voller Glut auf null.</summary>
-    public const float MascotCoolDamage = 500f;
+    public const float MascotCoolDamage = 400f;
     public const float MascotCooledSeconds = 6f;
     public const float MascotStompRadius = 11f;
     public const float MagmaVehicleDps = 10f;
@@ -152,11 +152,30 @@ public sealed partial class CombatWorld
         _ => EnemyArchetype.GullKing,
     };
 
+    private void MakeRoom(int slots, Vector2 near)
+    {
+        while (Enemies.Count > EnemyField.Capacity - slots)
+        {
+            int far = -1;
+            float best = -1f;
+            for (int i = 0; i < Enemies.Count; i++)
+            {
+                if (Enemies[i].Boss) continue;
+                float d = Vector2.DistanceSquared(Enemies[i].Pos, near);
+                if (d > best) { best = d; far = i; }
+            }
+            if (far < 0) return;
+            Enemies.Take(far);
+        }
+    }
+
     /// <summary>Abschlussboss erscheint (Minute 14 oder vom Zombiemeister gekauft). <paramref name="at"/> = fester Ort.</summary>
     public bool SpawnFinalBoss(EnemyArchetype type, in VehicleSnapshot v, Vector2? at = null)
     {
         if (!EnemyArchetypes.Get(type).IsBoss || type == EnemyArchetype.CrabBoss) return false;
         var p = ClampToArena(at ?? v.Pos + v.Forward * 36f, 10f);
+        // Volles Feld in Minute 14: die fernsten Kleingegner weichen (Boss plus Leibgarde des Zwergenkönigs).
+        MakeRoom(type == EnemyArchetype.GnomeKing ? 1 + GnomeKingGuards : 1, v.Pos);
         if (!Enemies.Spawn(p, type)) return false;
         int i = Enemies.Count - 1;
         var b = new BossBrain { LastHp = Enemies[i].Hp };
@@ -691,7 +710,7 @@ public sealed partial class CombatWorld
         {
             // Jeder Treffer kühlt, die Eiskugel sofort ganz; Lava heizt nach.
             e.Gauge -= raw / MascotCoolDamage;
-            e.Gauge += dt * (Biome == BiomeId.Volcano && VolcanoLayout.InLava(e.Pos) ? 0.2f : 0.02f);
+            e.Gauge += dt * (Biome == BiomeId.Volcano && VolcanoLayout.InLava(e.Pos) ? 0.08f : 0.02f);
             e.Gauge = Math.Clamp(e.Gauge, 0f, 1f);
             if (lost > 0f && e.LastHit == DamageSource.IceBall) e.Gauge = 0f;
             if (e.Gauge <= 0f)

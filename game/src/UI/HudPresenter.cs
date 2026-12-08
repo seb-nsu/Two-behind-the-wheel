@@ -50,10 +50,51 @@ public sealed class HudPresenter
             Hud.SetNet(net());
         }
         Hud.SetCreamSplat(Combat.CreamSplat / CombatWorld.CreamSplatSeconds);
+        UpdateBoss();
         AnnounceNewEnemies();
         DraftView.Show(Draft, Pool);
         _camera ??= Rig.GetNode<Camera3D>("Camera3D");
         ZoneView.Show(Director, _camera, Vehicle.GlobalPosition, dt);
+    }
+
+    /// <summary>Lebensbalken des stärksten Bosses mit Phase und Schwäche (läuft auf Host und Gast aus der Gegnerliste).</summary>
+    private void UpdateBoss()
+    {
+        int i = Combat.MainBossIndex();
+        if (i < 0) { Hud.SetBoss(false, "", 0f, false, -1f, Colors.White, "", false); return; }
+        ref readonly var e = ref Combat.Enemies[i];
+        string name = Loc.T(e.Def.NameKey) + (e.Enraged ? "  " + Loc.T("BOSS_PHASE2") : "");
+        float gauge = -1f;
+        var gc = Colors.White;
+        string note = "";
+        switch (e.Type)
+        {
+            case EnemyArchetype.CrabBoss:
+                note = e.FlipTimer > 0f ? Loc.T("BOSS_NOTE_FLIPPED") : "";
+                break;
+            case EnemyArchetype.GullKing:
+                note = e.Move == BossMove.Grounded ? Loc.T("BOSS_NOTE_GROUNDED") : e.Move is BossMove.DiveAim or BossMove.Diving ? Loc.T("BOSS_NOTE_DIVE") : "";
+                break;
+            case EnemyArchetype.GrillKing:
+                note = e.Move == BossMove.Gagging ? Loc.T("BOSS_NOTE_GAGGING") : e.Move == BossMove.Overheated ? Loc.T("BOSS_NOTE_OPEN") : Loc.T("BOSS_NOTE_LID");
+                break;
+            case EnemyArchetype.GnomeKing:
+                gauge = e.Gauge;
+                gc = new Color(1f, 0.85f, 0.3f);
+                note = e.Gauge > 0f ? Loc.T("BOSS_NOTE_GUARD") : Loc.T("BOSS_NOTE_EXPOSED");
+                break;
+            case EnemyArchetype.Kraken:
+                gauge = e.Gauge;
+                gc = new Color(0.6f, 0.45f, 1f);
+                note = e.Move == BossMove.Grabbing ? Loc.T("BOSS_NOTE_GRAB") : e.Hidden ? Loc.T("BOSS_NOTE_SUBMERGED") : "";
+                break;
+            case EnemyArchetype.MagmaMascot:
+                gauge = e.Gauge;
+                gc = new Color(1f, 0.5f, 0.1f);
+                note = e.Move == BossMove.Cooled ? Loc.T("BOSS_NOTE_COOLED") : Loc.T("BOSS_NOTE_HOT");
+                break;
+        }
+        Hud.SetBoss(true, name, e.Hp / System.Math.Max(1f, e.MaxHp), e.Enraged, gauge, gc, note, Hud.BandShown.Visible);
     }
 
     private readonly bool[] _announced = new bool[EnemyArchetypes.All.Length];

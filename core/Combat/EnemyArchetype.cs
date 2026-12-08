@@ -171,15 +171,15 @@ public static class EnemyArchetypes
             EnemyImmunity.None, EnemyTraits.Clings),
         // 08.12.2026: je Biom ein eigener Abschlussboss für Minute 14 (GDD 10.3), jeder mit Phasen und Spezialangriffen.
         // Die HP stehen in CombatWorld.BiomeBossHp, hier nur die Grundwerte.
-        new(EnemyArchetype.GullKing, "ENEMY_GULL_KING", Hp: 3200f, Radius: 1.6f, Speed: 9f, ContactDamage: 12f, Tough: true, EnemyMovement.Boss,
+        new(EnemyArchetype.GullKing, "ENEMY_GULL_KING", Hp: 4000f, Radius: 1.6f, Speed: 9f, ContactDamage: 12f, Tough: true, EnemyMovement.Boss,
             BossImmune, EnemyTraits.Flying, IsBoss: true),
-        new(EnemyArchetype.GrillKing, "ENEMY_GRILL_KING", Hp: 4200f, Radius: 2.2f, Speed: 3.2f, ContactDamage: 14f, Tough: true, EnemyMovement.Boss,
+        new(EnemyArchetype.GrillKing, "ENEMY_GRILL_KING", Hp: 5000f, Radius: 2.2f, Speed: 3.2f, ContactDamage: 14f, Tough: true, EnemyMovement.Boss,
             BossImmune, IsBoss: true),
-        new(EnemyArchetype.GnomeKing, "ENEMY_GNOME_KING", Hp: 3600f, Radius: 2.0f, Speed: 2.6f, ContactDamage: 12f, Tough: true, EnemyMovement.Boss,
+        new(EnemyArchetype.GnomeKing, "ENEMY_GNOME_KING", Hp: 5600f, Radius: 2.0f, Speed: 2.6f, ContactDamage: 12f, Tough: true, EnemyMovement.Boss,
             BossImmune, IsBoss: true),
-        new(EnemyArchetype.Kraken, "ENEMY_KRAKEN", Hp: 4000f, Radius: 2.8f, Speed: 9f, ContactDamage: 10f, Tough: true, EnemyMovement.Boss,
+        new(EnemyArchetype.Kraken, "ENEMY_KRAKEN", Hp: 5000f, Radius: 2.8f, Speed: 9f, ContactDamage: 10f, Tough: true, EnemyMovement.Boss,
             BossImmune, IsBoss: true),
-        new(EnemyArchetype.MagmaMascot, "ENEMY_MAGMA_MASCOT", Hp: 3800f, Radius: 2.4f, Speed: 3.4f, ContactDamage: 16f, Tough: true, EnemyMovement.Boss,
+        new(EnemyArchetype.MagmaMascot, "ENEMY_MAGMA_MASCOT", Hp: 4800f, Radius: 2.4f, Speed: 3.4f, ContactDamage: 16f, Tough: true, EnemyMovement.Boss,
             BossImmune, IsBoss: true),
     };
 
