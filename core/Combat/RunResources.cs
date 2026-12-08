@@ -42,6 +42,14 @@ public sealed class RunResources
         }
     }
 
+    /// <summary>Erfahrung abziehen (König der Möwen klaut Eis), höchstens bis zum Anfang der aktuellen Stufe. Gibt das Abgezogene zurück.</summary>
+    public int TakeXp(int amount)
+    {
+        int taken = Math.Clamp(amount, 0, Xp);
+        Xp -= taken;
+        return taken;
+    }
+
     public void AddFuel(float fraction) => Fuel = Math.Clamp(Fuel + fraction, 0f, 1f);
 
     /// <summary>Verbrauch: voll bei Gas, 20 % im Leerlauf.</summary>

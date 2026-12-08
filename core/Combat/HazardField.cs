@@ -26,6 +26,18 @@ public enum HazardKind : byte
     Slick,
     /// <summary>Gartenschlauch-Sperre des Zombiemeisters (GDD 12.1): Wasserwand, der Wagen fährt darin nur halb so schnell.</summary>
     Hose,
+    /// <summary>Vorwarnung eines Abschlussboss-Angriffs: hier schlägt es ein, wenn die Fläche abläuft. Wirkt selbst nicht.</summary>
+    BossWarning,
+    /// <summary>Möwenmist des Königs der Möwen: der Wagen rutscht.</summary>
+    Guano,
+    /// <summary>Glühende Kohle des Grillkönigs: schadet Wagen und Gegnern.</summary>
+    Embers,
+    /// <summary>Dornenranken des Zwergenkönigs: der Wagen wird langsam und zerkratzt.</summary>
+    Thorns,
+    /// <summary>Tintenwolke der Hafenkrake: verschmiert die Scheibe des Schützen.</summary>
+    Ink,
+    /// <summary>Lava-Pfütze des Magma-Maskottchens: wie Lava, entzündet die Stoßstange.</summary>
+    Magma,
 }
 
 public struct Hazard
@@ -41,6 +53,8 @@ public sealed class HazardField
 {
     public const int Capacity = 256;
     public const float FireDps = 14f;
+    /// <summary>Lava-Pfütze des Magma-Maskottchens: so schnell verbrennen Gegner am Boden darin.</summary>
+    public const float MagmaEnemyDps = 18f;
     public const float GreaseFireRadius = 4.5f;
     public const float GreaseFireDamage = 45f;
     /// <summary>So lange bleibt ein Gegner nach dem Ausrutschen langsam.</summary>
@@ -158,10 +172,26 @@ public sealed class HazardField
                 }
                 continue;
             }
-            if (h.Kind != HazardKind.Fire) continue;
+            if (h.Kind == HazardKind.Magma)
+            {
+                // Wie Lava: Gegner am Boden verbrennen, Bosse und Fliegendes nicht.
+                enemies.QueryRadius(h.Pos, h.Radius, _query);
+                foreach (int e in _query)
+                {
+                    ref var en = ref enemies[e];
+                    if (en.Boss || en.Aloft) continue;
+                    enemies.Damage(e, MagmaEnemyDps * dt, DamageSource.Fire);
+                }
+                continue;
+            }
+            if (h.Kind is not (HazardKind.Fire or HazardKind.Embers)) continue;
 
             enemies.QueryRadius(h.Pos, h.Radius, _query);
-            foreach (int e in _query) enemies.Damage(e, FireDps * dt, DamageSource.Fire);
+            foreach (int e in _query)
+            {
+                if (h.Kind == HazardKind.Embers && enemies[e].Boss) continue; // der Grillkönig steht in seiner eigenen Glut
+                enemies.Damage(e, FireDps * dt, DamageSource.Fire);
+            }
 
             for (int j = Count - 1; j >= 0; j--)
             {

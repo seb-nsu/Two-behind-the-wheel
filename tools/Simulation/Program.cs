@@ -57,6 +57,8 @@ public static class Program
         var biome = ZweiAmSteuer.Core.World.Biomes.Parse(args.FirstOrDefault(a => a.StartsWith("--biom="))?[7..]);
         // --wagen=muell|traktor|limo|pizza|feuerwehr: anderer Wagen statt Eiswagen (Fahrwerte, Schussfeld, Schützen-Aufgabe, Sonderwaffe).
         var vehicle = Vehicles.Parse(args.FirstOrDefault(a => a.StartsWith("--wagen="))?[8..]);
+        // --boss-ab=SEKUNDEN: der Abschlussboss des Bioms kommt schon zu dieser Zeit (Messung Kampfdauer, z. B. mit --unverwundbar).
+        Run.FinalBossAt = Arg(args, "--boss-ab", 0);
         var results = new List<RunResult>();
         foreach (var sc in scenarios)
         {
@@ -64,6 +66,12 @@ public static class Program
             Parallel.For(0, runs, i => batch[i] = new Run(sc, cards, (uint)(1000 + i * 7919), god, biome, workshop, vehicle, startPool).Play());
             results.AddRange(batch);
             Console.Error.WriteLine($"{sc.Name}: fertig");
+            if (Run.FinalBossAt > 0)
+            {
+                var killed = batch.Where(r => r.BossKill >= 0f).ToArray();
+                Console.Error.WriteLine($"  Abschlussboss {CombatWorld.FinalBossFor(biome)}: besiegt {killed.Length}/{batch.Length}, " +
+                    $"Dauer Ø {(killed.Length > 0 ? killed.Average(r => r.BossKill) : 0f):0} s, Treffer Zielkreise Ø {batch.Average(r => r.BossStrikeHits):0.0}, ausgewichen Ø {batch.Average(r => r.BossDodged):0.0}, Rest-HP {string.Join(" ", batch.Select(r => r.BossHpLeft.ToString("0.00")))}, Abstand {string.Join(" ", batch.Select(r => r.BossDist.ToString("0")))}, Zeit {string.Join(" ", batch.Select(r => r.BossWindow.ToString("0")))}");
+            }
         }
 
         string report = Report.Build(results, scenarios, runs, god, workshop, vehicle);
@@ -121,6 +129,10 @@ public sealed class RunResult
 {
     public required Scenario Scenario { get; init; }
     public uint Seed { get; init; }
+    /// <summary>Messung mit --boss-ab: Sekunden bis zum Sieg über den Abschlussboss (-1 = nicht geschafft), Treffer seiner Zielkreise.</summary>
+    public float BossKill = -1f;
+    public int BossStrikeHits, BossDodged;
+    public float BossHpLeft = -1f, BossDist, BossWindow;
     public float Seconds;
     public bool Wrecked;
     public int ShiftScore, BestChain, Stars, FinalPoints;
@@ -197,6 +209,8 @@ public sealed class Run
     private Vector2 _randomAim;
 
     private readonly ZweiAmSteuer.Core.World.BiomeId _biome;
+    public static int FinalBossAt;
+    private float _bossSpawnedAt = -1f;
 
     public Run(Scenario sc, List<CardDefinition> cards, uint seed, bool god = false, ZweiAmSteuer.Core.World.BiomeId biome = ZweiAmSteuer.Core.World.BiomeId.Beach, int workshop = 0,
         VehicleKind vehicle = VehicleKind.IceCreamTruck, bool startPool = false)
@@ -268,8 +282,8 @@ public sealed class Run
             Draft();
             ApplyStats();
             bool reserve = _combat.Resources.IsReserve;
-            _model.ExternalSpeedMultiplier = (reserve ? 0.5f : 1f) * _combat.ClingSpeedFactor;
-            _model.ExternalGripMultiplier = _combat.VehicleGripFactor(_pos);
+            _model.ExternalSpeedMultiplier = (reserve ? 0.5f : 1f) * _combat.ClingSpeedFactor * _combat.TrapSpeedFactor(_pos);
+            _model.ExternalGripMultiplier = _combat.VehicleGripFactor(_pos) * _combat.TrapGripFactor(_pos);
             _model.DriftTurboEnabled = !reserve;
 
             var drive = DriverControls();
@@ -290,6 +304,7 @@ public sealed class Run
                 else _r.LossOther += lost;
             }
             if (_combat.VehiclePush != Vector2.Zero) _model.Velocity += _combat.VehiclePush * Dt * 6f;
+            if (_combat.VehicleKick != Vector2.Zero) _model.Velocity += _combat.VehicleKick;
             if (_combat.VehicleGripFactor(_pos) < 1f) _r.SlipTime += Dt;
             if (_combat.ClingCount > 0) _r.ClingTime += Dt;
             Horn();
@@ -307,11 +322,30 @@ public sealed class Run
             });
             if (_shift.BonusTips > _bonusTipsBooked) { _director.Tips += _shift.BonusTips - _bonusTipsBooked; _bonusTipsBooked = _shift.BonusTips; }
             _combat.Report.Seconds += Dt;
+            if (FinalBossAt > 0) MeasureFinalBoss();
             if (fire) _r.FireTime += Dt;
             if (_combat.Resources.IsWrecked) { _r.Wrecked = true; break; }
         }
         Finish();
         return _r;
+    }
+
+    private void MeasureFinalBoss()
+    {
+        if (_bossSpawnedAt < 0f)
+        {
+            if (_director.Time < FinalBossAt) return;
+            _combat.SpawnFinalBoss(CombatWorld.FinalBossFor(_biome), Snap(0f));
+            _bossSpawnedAt = _director.Time;
+            return;
+        }
+        if (_r.BossKill >= 0f) return;
+        _r.BossWindow = _director.Time - _bossSpawnedAt;
+        _r.BossStrikeHits = _combat.BossStrikeHits;
+        _r.BossDodged = _combat.BossStrikesDodged;
+        var type = CombatWorld.FinalBossFor(_biome);
+        foreach (var e in _combat.Enemies.Items) if (e.Type == type) { _r.BossHpLeft = e.Hp / e.MaxHp; _r.BossDist = Vector2.Distance(e.Pos, _pos); }
+        if (!_combat.Enemies.Items.ToArray().Any(e => e.Type == type && e.Hp > 0f)) _r.BossKill = _director.Time - _bossSpawnedAt;
     }
 
     private void ClampToArena()
@@ -456,6 +490,8 @@ public sealed class Run
         float speed = _model.ForwardSpeed;
         bool drift = MathF.Abs(diff) > 0.7f && speed > _model.Tuning.DriftMinSpeed;
         if (_drift && MathF.Abs(diff) > 0.25f && speed > _model.Tuning.DriftMinSpeed * 0.6f) drift = true;
+        // Von der Hafenkrake gepackt: mit vollem Einschlag driften, bis sie loslässt.
+        if (Grabbed()) return new DriverControls(_grabSteer, 1f, 0f, true, false);
         float brake = careful && to.Length() < 6f && speed > 6f ? 1f : 0f;
         return new DriverControls(steer, brake > 0f ? 0f : 1f, brake, drift, false);
     }
@@ -505,10 +541,26 @@ public sealed class Run
             if (f >= 0) return _combat.Drops.Items[f].Pos;
         }
 
+        // Zielkreise der Abschlussbosse: raus aus dem Kreis, quer zur Fahrtrichtung.
+        foreach (var st in _combat.Strikes)
+        {
+            Vector2 away = _pos - st.Pos;
+            if (away.Length() > st.Radius + 3f) continue;
+            Vector2 side = new(-_model.Forward.Y, _model.Forward.X);
+            if (Vector2.Dot(side, away) < 0f) side = -side;
+            return _pos + (side + _model.Forward * 0.5f) * 20f;
+        }
+
         var enemies = _combat.Enemies.Items;
         for (int i = 0; i < enemies.Length; i++)
         {
-            if (!enemies[i].Boss || Vector2.Distance(enemies[i].Pos, _pos) > 40f) continue;
+            if (!enemies[i].Boss || enemies[i].CrabBoss) continue;
+            // Abschlussboss: nur rammen, wenn er gerade verwundbar ist, sonst Pulks räumen und der Schütze arbeitet.
+            if (Vector2.Distance(enemies[i].Pos, _pos) < 60f && BossOpen(enemies[i])) return enemies[i].Pos;
+        }
+        for (int i = 0; i < enemies.Length; i++)
+        {
+            if (!enemies[i].CrabBoss || Vector2.Distance(enemies[i].Pos, _pos) > 40f) continue;
             // Boss: von hinten angreifen (GDD 10.3), im Bogen um die Schere herum.
             var e = enemies[i];
             Vector2 back = e.Pos - e.Forward * 7f;
@@ -520,6 +572,27 @@ public sealed class Run
         // Müllwagen: rammt Kleingegner mit einem Stoß und füttert so das Band; er sucht Pulks.
         // Traktor: mäht Kleingegner und füllt so den Korb; sucht ebenfalls Pulks.
         return Steer(rammingAllowed: _model.IsTurbo || _garbage);
+    }
+
+    private static bool BossOpen(in Enemy e) => e.Move is BossMove.Grounded or BossMove.Overheated or BossMove.Gagging
+        or BossMove.Exposed or BossMove.Guarded or BossMove.Cooled or BossMove.Up;
+
+    private float _grabSteer = 1f;
+
+    private Vector2? HotMascot()
+    {
+        foreach (var e in _combat.Enemies.Items)
+            if (e.Type == EnemyArchetype.MagmaMascot && e.Move != BossMove.Cooled && e.Gauge > 0.5f
+                && Vector2.Distance(e.Pos, _pos) < CombatWorld.IceBallRange) return e.Pos;
+        return null;
+    }
+
+    private bool Grabbed()
+    {
+        foreach (var e in _combat.Enemies.Items)
+            if (e.Type == EnemyArchetype.Kraken && e.Move == BossMove.Grabbing) return true;
+        _grabSteer = -_grabSteer;
+        return false;
     }
 
     /// <summary>
@@ -696,7 +769,9 @@ public sealed class Run
                 EnemyArchetype.Spitter => 5f,
                 _ => 0f,
             };
-            float score = d - (e.Elite ? 6f : 0f) - (e.Boss ? 10f : 0f) - priority;
+            // Gepanzerter Abschlussboss (Zwergenkönig mit Leibgarde): erst die Garde, nicht den Boss.
+            bool shielded = e.Boss && e.DamageScale < 0.3f && e.Type != EnemyArchetype.MagmaMascot;
+            float score = d - (e.Elite ? 6f : 0f) - (e.Boss && !shielded ? 10f : 0f) + (shielded ? 15f : 0f) - priority;
             // Am alten Ziel bleiben, solange es nicht deutlich schlechter ist (wie ein Mensch).
             if (e.Id == _aimTargetId) score -= 3f;
             if (score < best) { best = score; target = i; }
@@ -834,6 +909,12 @@ public sealed class Run
         {
             // Pressladung, sobald genug in der Gasse vor dem Wagen stehen.
             if (CountInLane(CombatWorld.PressRange, CombatWorld.PressHalfWidth + 0.5f) >= 8) mortar = true;
+        }
+        else if (_combat.IceBallReady && HotMascot() is { } mascot)
+        {
+            // Vulki glüht: die Eiskugel kühlt ihn sofort ganz ab (Hinweis im Kodex).
+            mortar = true;
+            aim = mascot;
         }
         else if (_combat.IceBallReady)
         {

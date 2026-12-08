@@ -1,0 +1,269 @@
+using System.Collections.Generic;
+using Godot;
+using ZweiAmSteuer.Core.Combat;
+using ZweiAmSteuer.World;
+
+namespace ZweiAmSteuer.Combat;
+
+/// <summary>
+/// Abschlussbosse je Biom (08.12.2026): Blockbench-Modelle aus <c>tools/blockbench/boss_modelle.py</c>, bewegte Teile
+/// (Flügel, Grilldeckel, Tentakel) als eigene Meshes, Haltung und Farbe aus <see cref="Enemy.Move"/> und
+/// <see cref="Enemy.Gauge"/>. Läuft beim Gast genauso, weil beides im Snapshot steht.
+/// </summary>
+public partial class CombatRenderer
+{
+    private sealed class BossView
+    {
+        public required Node3D Root;
+        public required MultiMesh Body;
+        public readonly List<(Node3D Node, MultiMesh Mesh)> Parts = new();
+        public MeshInstance3D? Extra;
+        public MeshInstance3D? Grip;
+        public OmniLight3D? Light;
+        public float Height;
+        public float Sink;
+    }
+
+    private readonly Dictionary<ushort, BossView> _bossViews = new();
+
+    private static readonly Color ShieldGold = new(1f, 0.85f, 0.3f, 0.3f);
+    private static readonly Color RippleBlue = new(0.25f, 0.45f, 0.85f, 0.55f);
+    private static readonly Color KrakenViolet = new(0.45f, 0.2f, 0.62f);
+    private static readonly Color WarningRed = new(1f, 0.12f, 0.08f);
+    private static readonly Color GuanoWhite = new(0.95f, 0.95f, 0.85f, 0.85f);
+    private static readonly Color ThornGreen = new(0.18f, 0.38f, 0.16f, 0.9f);
+    private static readonly Color InkViolet = new(0.12f, 0.06f, 0.2f, 0.6f);
+    private static readonly Color MagmaGlow = new(1f, 0.55f, 0.08f, 0.95f);
+    private static readonly Color EmberRed = new(1f, 0.3f, 0.05f, 0.9f);
+
+    private static string BossFile(EnemyArchetype t) => t switch
+    {
+        EnemyArchetype.GullKing => "boss_moewenkoenig",
+        EnemyArchetype.GrillKing => "boss_grillkoenig",
+        EnemyArchetype.GnomeKing => "boss_zwergenkoenig",
+        EnemyArchetype.Kraken => "boss_hafenkrake",
+        _ => "boss_vulki",
+    };
+
+    /// <summary>Modell eines Abschlussbosses für die Codex-Vorschau.</summary>
+    public static string BossPreviewFile(EnemyArchetype t) => BossFile(t);
+
+    /// <summary>Knotenname des Bosses (Spieltest prüft ihn).</summary>
+    public static string BossNodeName(EnemyArchetype t, ushort id) => $"Boss_{t}_{id}";
+
+    private (Node3D Node, MultiMesh Mesh) Part(Node parent, string file, Color fallback, Vector3 fallbackSize, Vector3 fallbackOffset)
+    {
+        var mesh = (Mesh?)EnemyModels.LoadMesh(file);
+        if (mesh == null)
+        {
+            // Ohne Modell: Greybox-Kiste in der Grundfarbe, damit der Boss trotzdem lesbar ist.
+            var box = new BoxMesh { Size = fallbackSize };
+            box.SurfaceSetMaterial(0, Greybox.Mat(Colors.White, vertexColor: true));
+            mesh = box;
+        }
+        var mm = new MultiMesh { TransformFormat = MultiMesh.TransformFormatEnum.Transform3D, UseColors = true, Mesh = mesh, InstanceCount = 1, VisibleInstanceCount = 1 };
+        mm.SetInstanceTransform(0, mesh is BoxMesh ? new Transform3D(Basis.Identity, fallbackOffset) : Transform3D.Identity);
+        mm.SetInstanceColor(0, mesh is BoxMesh ? fallback : Colors.White);
+        var node = new Node3D { Name = file };
+        node.AddChild(new MultiMeshInstance3D { Multimesh = mm, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off });
+        parent.AddChild(node);
+        return (node, mm);
+    }
+
+    private BossView MakeBossView(in Enemy e)
+    {
+        var root = new Node3D { Name = BossNodeName(e.Type, e.Id) };
+        AddChild(root);
+        var body = Part(root, BossFile(e.Type), BossColor(e.Type), new Vector3(3.5f, 3.5f, 3.5f), new Vector3(0f, 1.75f, 0f));
+        var v = new BossView { Root = root, Body = body.Mesh };
+        switch (e.Type)
+        {
+            case EnemyArchetype.GullKing:
+                for (int k = 0; k < 2; k++)
+                    v.Parts.Add(Part(root, "boss_moewenkoenig_fluegel", BossColor(e.Type), new Vector3(3.8f, 0.2f, 1.6f), new Vector3(1.9f, 0f, 0f)));
+                break;
+            case EnemyArchetype.GrillKing:
+                v.Parts.Add(Part(root, "boss_grillkoenig_deckel", new Color(0.1f, 0.1f, 0.12f), new Vector3(2.1f, 0.6f, 1.7f), new Vector3(0f, 0.3f, -0.85f)));
+                v.Light = new OmniLight3D { LightColor = new Color(1f, 0.5f, 0.15f), OmniRange = 7f, LightEnergy = 0f, Position = new Vector3(0f, 2.6f, -1.7f) };
+                root.AddChild(v.Light);
+                break;
+            case EnemyArchetype.GnomeKing:
+                var shield = new MeshInstance3D { Mesh = new SphereMesh { Radius = 3.4f, Height = 6.8f, RadialSegments = 16, Rings = 8 }, Position = new Vector3(0f, 2.2f, 0f) };
+                shield.MaterialOverride = Greybox.Mat(ShieldGold, unshaded: true);
+                root.AddChild(shield);
+                v.Extra = shield;
+                break;
+            case EnemyArchetype.Kraken:
+                for (int k = 0; k < 6; k++)
+                    v.Parts.Add(Part(root, "boss_hafenkrake_tentakel", KrakenViolet, new Vector3(0.7f, 4.4f, 0.7f), new Vector3(0f, 2.2f, 0f)));
+                var ripple = new MeshInstance3D { Mesh = new CylinderMesh { TopRadius = 3.6f, BottomRadius = 3.6f, Height = 0.05f, RadialSegments = 20, Rings = 1 } };
+                ripple.MaterialOverride = Greybox.Mat(RippleBlue, unshaded: true);
+                AddChild(ripple);
+                v.Extra = ripple;
+                var grip = new MeshInstance3D { Mesh = new BoxMesh { Size = new Vector3(0.7f, 0.7f, 1f) }, Visible = false };
+                grip.MaterialOverride = Greybox.Mat(KrakenViolet);
+                AddChild(grip);
+                v.Grip = grip;
+                break;
+            case EnemyArchetype.MagmaMascot:
+                v.Light = new OmniLight3D { LightColor = new Color(1f, 0.45f, 0.1f), OmniRange = 9f, LightEnergy = 1.5f, Position = new Vector3(0f, 5.8f, 0f) };
+                root.AddChild(v.Light);
+                break;
+        }
+        return v;
+    }
+
+    private static Color BossColor(EnemyArchetype t) => t switch
+    {
+        EnemyArchetype.GullKing => GullWhite,
+        EnemyArchetype.GrillKing => new Color(0.55f, 0.15f, 0.2f),
+        EnemyArchetype.GnomeKing => new Color(0.4f, 0.2f, 0.55f),
+        EnemyArchetype.Kraken => KrakenViolet,
+        _ => FireOrange,
+    };
+
+    /// <summary>Abschlussboss zeichnen: Haltung je Ablauf, Teile bewegen, Farbe nach Glut, Schild, Phase und Treffer.</summary>
+    private void ShowFinalBoss(in Enemy e, Vector3 vehiclePos, float dt)
+    {
+        _bossSeen.Add(e.Id);
+        if (!_bossViews.TryGetValue(e.Id, out var v))
+        {
+            v = MakeBossView(e);
+            _bossViews[e.Id] = v;
+            _bosses[e.Id] = v.Root;
+        }
+        float t = _time + e.Id * 0.37f;
+        float targetHeight = 0f, pitch = 0f, roll = 0f, scale = 1f;
+        var tint = Colors.White;
+        switch (e.Type)
+        {
+            case EnemyArchetype.GullKing:
+                bool aloft = e.Move is BossMove.Circling or BossMove.DiveAim or BossMove.Calling;
+                targetHeight = e.Move == BossMove.Diving ? 1.2f : aloft ? 5f + 0.4f * Mathf.Sin(t * 2f) : 0f;
+                pitch = e.Move == BossMove.Diving ? 0.5f : e.Move == BossMove.Calling ? -0.45f : 0f;
+                if (e.Move == BossMove.Grounded) roll = 0.25f * Mathf.Sin(t * 5f); // benommen
+                float flap = e.Move switch
+                {
+                    BossMove.Grounded => -0.9f,
+                    BossMove.Diving => 0.15f,
+                    BossMove.Calling => 0.9f + 0.3f * Mathf.Sin(t * 14f),
+                    _ => 0.6f * Mathf.Sin(t * (e.Move == BossMove.DiveAim ? 11f : 6f)),
+                };
+                for (int k = 0; k < 2; k++)
+                {
+                    var (node, _) = v.Parts[k];
+                    float side = k == 0 ? 1f : -1f;
+                    node.Position = new Vector3(side * 0.85f, 1.9f, -0.2f);
+                    // Linker Flügel ist der rechte, um 180° gedreht; Schlag um die Längsachse.
+                    node.Basis = new Basis(Vector3.Up, k == 0 ? 0f : Mathf.Pi) * new Basis(Vector3.Forward, -flap * (k == 0 ? 1f : 1f))
+                        * (e.Move == BossMove.Diving ? new Basis(Vector3.Up, 0.5f) : Basis.Identity);
+                }
+                break;
+            case EnemyArchetype.GrillKing:
+                bool open = e.Move is BossMove.Overheated or BossMove.Gagging;
+                var (lid, _) = v.Parts[0];
+                lid.Position = new Vector3(0f, 35f / 16f, -13f / 16f);
+                float angle = open ? 1.25f + 0.08f * Mathf.Sin(t * 9f) : e.Move == BossMove.Lobbing ? 0.25f * Mathf.Abs(Mathf.Sin(t * 20f)) : 0f;
+                lid.Basis = new Basis(Vector3.Right, angle);
+                v.Light!.LightEnergy = open ? 3f + Mathf.Sin(t * 12f) : 0.6f;
+                if (e.Move == BossMove.Gagging) { tint = new Color(0.75f, 1f, 0.55f); roll = 0.18f * Mathf.Sin(t * 7f); }
+                else if (open) tint = new Color(1.25f, 0.95f, 0.85f);
+                targetHeight = e.Move == BossMove.Walking ? Mathf.Abs(Mathf.Sin(t * 4f)) * 0.25f : 0f;
+                break;
+            case EnemyArchetype.GnomeKing:
+                v.Extra!.Visible = e.Gauge > 0f;
+                v.Extra.Scale = Vector3.One * (0.95f + 0.05f * Mathf.Sin(t * 3f));
+                ((ShaderMaterial)v.Extra.MaterialOverride).SetShaderParameter("albedo", ShieldGold with { A = 0.12f + 0.3f * e.Gauge });
+                if (e.Move == BossMove.Exposed) { roll = 0.12f * Mathf.Sin(t * 9f); tint = new Color(1.2f, 0.9f, 0.9f); }
+                if (e.Move == BossMove.Summoning) scale = 1f + 0.08f * Mathf.Abs(Mathf.Sin(t * 10f));
+                targetHeight = Mathf.Abs(Mathf.Sin(t * 3f)) * 0.15f;
+                break;
+            case EnemyArchetype.Kraken:
+                ShowKraken(e, v, vehiclePos, t, dt);
+                break;
+            case EnemyArchetype.MagmaMascot:
+                float glow = e.Gauge;
+                tint = e.Move == BossMove.Cooled ? new Color(0.5f, 0.55f, 0.65f) : new Color(1f + 0.4f * glow, 1f + 0.1f * glow, 1f - 0.2f * glow);
+                v.Light!.LightEnergy = e.Move == BossMove.Cooled ? 0f : 0.5f + 2.5f * glow;
+                targetHeight = e.Move == BossMove.StompWindUp ? 1.6f : e.Move == BossMove.Hot ? Mathf.Abs(Mathf.Sin(t * 3.5f)) * 0.3f : 0f;
+                pitch = e.Move == BossMove.Throwing ? -0.3f : 0f;
+                if (e.Move == BossMove.Cooled) roll = 0.05f * Mathf.Sin(t * 13f);
+                break;
+        }
+        if (e.Enraged) { tint *= new Color(1.15f, 0.85f, 0.85f); scale *= 1.06f; }
+        if (e.HitFlash > 0f) tint = new Color(1.8f, 1.8f, 1.8f);
+        if (e.Type != EnemyArchetype.Kraken)
+        {
+            v.Height = Mathf.Lerp(v.Height, targetHeight, Mathf.Min(1f, dt * (e.Type == EnemyArchetype.GullKing ? 4f : 14f)));
+            var basis = new Basis(Vector3.Up, e.Heading) * new Basis(Vector3.Right, -pitch) * new Basis(Vector3.Forward, roll);
+            v.Root.Transform = new Transform3D(basis.Scaled(Vector3.One * scale), new Vector3(e.Pos.X, v.Height, e.Pos.Y));
+        }
+        v.Body.SetInstanceColor(0, tint);
+        foreach (var (_, mesh) in v.Parts) mesh.SetInstanceColor(0, tint);
+    }
+
+    private void ShowKraken(in Enemy e, BossView v, Vector3 vehiclePos, float t, float dt)
+    {
+        bool hidden = e.Move is BossMove.Submerged or BossMove.Surfacing;
+        float sink = e.Move switch { BossMove.Submerged => -5f, BossMove.Surfacing => -3.2f, _ => -0.4f + 0.2f * Mathf.Sin(t * 1.5f) };
+        v.Sink = Mathf.Lerp(v.Sink, sink, Mathf.Min(1f, dt * 5f));
+        v.Root.Transform = new Transform3D(new Basis(Vector3.Up, e.Heading), new Vector3(e.Pos.X, v.Sink, e.Pos.Y));
+        for (int k = 0; k < v.Parts.Count; k++)
+        {
+            var (node, _) = v.Parts[k];
+            float a = k * Mathf.Tau / v.Parts.Count + 0.5f;
+            node.Position = new Vector3(Mathf.Cos(a) * 3.2f, (hidden ? -1.5f : -0.6f) + 0.3f * Mathf.Sin(t * 2f + k), Mathf.Sin(a) * 3.2f);
+            float sway = 0.25f * Mathf.Sin(t * 2.4f + k * 1.3f);
+            // Tentakel biegen sich nach außen; beim Greifen lehnen sich alle nach vorn.
+            float lean = e.Move == BossMove.Grabbing ? 0.6f : e.Move == BossMove.GrabWindUp ? 0.9f : 0.15f;
+            node.Basis = new Basis(Vector3.Up, -a - Mathf.Pi / 2f) * new Basis(Vector3.Right, -lean + sway);
+        }
+        var ripple = v.Extra!;
+        ripple.Visible = hidden;
+        ripple.Position = new Vector3(e.Pos.X, 0.06f, e.Pos.Y);
+        ripple.Scale = Vector3.One * (0.85f + 0.15f * Mathf.Sin(t * 6f));
+        var grip = v.Grip!;
+        grip.Visible = e.Move == BossMove.Grabbing;
+        if (grip.Visible)
+        {
+            var from = new Vector3(e.Pos.X, 1.2f, e.Pos.Y);
+            var to = vehiclePos + new Vector3(0f, 0.8f, 0f);
+            var mid = (from + to) * 0.5f;
+            float len = Mathf.Max(0.5f, from.DistanceTo(to));
+            grip.GlobalTransform = new Transform3D(Basis.LookingAt((to - from).Normalized(), Vector3.Up) * Basis.FromScale(new Vector3(1f, 1f, len)), mid);
+        }
+    }
+
+    /// <summary>Abschlussboss weg: Zusatz-Knoten außerhalb des Bosses aufräumen.</summary>
+    private void DropBossView(ushort id)
+    {
+        if (!_bossViews.TryGetValue(id, out var v)) return;
+        v.Extra?.QueueFree();
+        v.Grip?.QueueFree();
+        _bossViews.Remove(id);
+    }
+
+    /// <summary>Farbe und Höhe der Boss-Flächen. Gibt false zurück, wenn die Fläche keine Boss-Fläche ist.</summary>
+    private bool BossHazardLook(in Hazard h, int i, out Color color, out float height, out float y)
+    {
+        color = default;
+        height = 1f;
+        y = 0.03f;
+        switch (h.Kind)
+        {
+            case HazardKind.BossWarning:
+                // Zielkreis: pulsiert immer schneller, je näher der Einschlag (beim Gast nur grob, dort fehlt die Restzeit).
+                float urgency = Mathf.Clamp(1f - h.Life / 1.6f, 0f, 1f);
+                float pulse = 0.5f + 0.5f * Mathf.Sin(_time * (8f + 18f * urgency) + i);
+                color = WarningRed with { A = 0.15f + 0.3f * urgency + 0.15f * pulse };
+                y = 0.07f;
+                return true;
+            case HazardKind.Guano: color = GuanoWhite; y = 0.05f; return true;
+            case HazardKind.Embers: color = EmberRed * new Color(1f, 0.8f + 0.2f * Mathf.Sin(_time * 18f + i), 1f, 1f); height = 4f; y = 0.08f; return true;
+            case HazardKind.Thorns: color = ThornGreen; height = 22f; y = 0.4f; return true;
+            case HazardKind.Ink: color = InkViolet; height = 45f + 5f * Mathf.Sin(_time * 2f + i); y = 0.9f; return true;
+            case HazardKind.Magma: color = MagmaGlow * new Color(1f, 0.85f + 0.15f * Mathf.Sin(_time * 6f + i), 1f, 1f); y = 0.05f; return true;
+        }
+        return false;
+    }
+}

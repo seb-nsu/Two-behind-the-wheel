@@ -30,8 +30,20 @@ public struct Enemy
     public readonly bool Elite => EnemyArchetypes.All[(int)Type].Tough;
     /// <summary>Ordnungsamt-Inspektor (ignorierter Lieferstopp, GDD 5.3).</summary>
     public readonly bool Inspector => Type == EnemyArchetype.Inspector;
-    /// <summary>Riesen-Strandkorb-Krabbe (GDD 10.3): dreht sich langsam, nur am Rücken verwundbar.</summary>
-    public readonly bool Boss => Type == EnemyArchetype.CrabBoss;
+    /// <summary>Boss: Riesen-Strandkorb-Krabbe oder ein Abschlussboss (GDD 10.3).</summary>
+    public readonly bool Boss => EnemyArchetypes.All[(int)Type].IsBoss;
+    /// <summary>Riesen-Strandkorb-Krabbe: dreht sich langsam, nur am Rücken verwundbar.</summary>
+    public readonly bool CrabBoss => Type == EnemyArchetype.CrabBoss;
+    /// <summary>Wunsch-Geschwindigkeit eines Abschlussbosses (setzt sein Ablauf, <see cref="EnemyMovement.Boss"/>).</summary>
+    public Vector2 Drive;
+    /// <summary>Schadens-Faktor (Abschlussbosse: Schild, Glut, Überhitzung). Nur Host.</summary>
+    public float DamageScale;
+    /// <summary>Was der Abschlussboss gerade tut (<see cref="BossMove"/>); geht ins Netz.</summary>
+    public BossMove Move;
+    /// <summary>Anzeige-Wert des Abschlussbosses 0..1 (Glut, Schild, Phase 2 im oberen Bit des Netz-Bytes).</summary>
+    public float Gauge;
+    /// <summary>Abschlussboss in Phase 2 (unter der Hälfte der HP): neue Angriffe.</summary>
+    public bool Enraged;
     public readonly EnemyArchetypeDef Def => EnemyArchetypes.All[(int)Type];
     public readonly bool Immune(EnemyImmunity i) => (EnemyArchetypes.All[(int)Type].Immune & i) != 0;
     /// <summary>Feste Nummer über die ganze Lebensdauer (Netz-Interpolation, Rewind). Indizes ändern sich dagegen.</summary>
@@ -58,11 +70,12 @@ public struct Enemy
     /// <summary>Möwe am Boden (Fisch-Köder im Hafen): frisst, kann überfahren werden.</summary>
     public readonly bool Grounded => Has(EnemyTraits.Flying) && State == EnemyState.Dazed;
     /// <summary>Maulwurf unter der Erde (gräbt oder wühlt sich hoch): nicht zu treffen, nicht zu berühren.</summary>
-    public readonly bool Hidden => Has(EnemyTraits.Burrowing) && State is EnemyState.Idle or EnemyState.WindUp;
+    public readonly bool Hidden => Has(EnemyTraits.Burrowing) && State is EnemyState.Idle or EnemyState.WindUp
+        || Move == BossMove.Submerged;
     /// <summary>Klammer-Krake hängt gerade am Wagen: die Lage bestimmt das Fahrzeug, nicht die eigene Bewegung.</summary>
     public readonly bool Clinging => Has(EnemyTraits.Clings) && State == EnemyState.Attack;
     /// <summary>Braucht die Blickrichtung im Snapshot (Boss, Strandkrabbe, Rettungsschwimmer).</summary>
-    public readonly bool HasHeading => Def.Movement is EnemyMovement.SlowTurn or EnemyMovement.Charge or EnemyMovement.Swoop;
+    public readonly bool HasHeading => Def.Movement is EnemyMovement.SlowTurn or EnemyMovement.Charge or EnemyMovement.Swoop or EnemyMovement.Boss;
 
     public readonly Vector2 Forward => new(-MathF.Sin(Heading), -MathF.Cos(Heading));
 }
@@ -132,6 +145,7 @@ public sealed class EnemyField
             Radius = def.Radius,
             Speed = def.Speed,
             Armor = def.Armor,
+            DamageScale = 1f,
             Id = NextId(),
         };
         ref var e = ref _items[Count - 1];
@@ -199,12 +213,12 @@ public sealed class EnemyField
     {
         if (e.FlipTimer > 0f || e.CorrodeTimer > 0f) return false;
         bool front = e.Has(EnemyTraits.FrontArmor);
-        if (!e.Boss && !front) return false;
+        if (!e.CrabBoss && !front) return false;
         Vector2 d = from - e.Pos;
         float len = d.Length();
         if (len < 1e-3f) return false;
         float dot = Vector2.Dot(d / len, e.Forward);
-        return e.Boss ? dot > -0.34f : dot > 0.34f;
+        return e.CrabBoss ? dot > -0.34f : dot > 0.34f;
     }
 
     /// <summary>Index eines Gegners nach <see cref="Enemy.Id"/>, -1 wenn nicht (mehr) da.</summary>
@@ -252,7 +266,7 @@ public sealed class EnemyField
                     // Dreht sich nur langsam: wer sie umrundet, kommt an den Rücken (GDD 10.3) bzw. an die Seite.
                     if (!held && dist > 0.5f)
                     {
-                        float rate = e.Boss ? BossTurnRate : CrabTurnRate;
+                        float rate = e.CrabBoss ? BossTurnRate : CrabTurnRate;
                         float want = MathF.Atan2(-to.X, -to.Y);
                         float diff = MathF.IEEERemainder(want - e.Heading, MathF.Tau);
                         e.Heading += Math.Clamp(diff, -rate * dt, rate * dt);
@@ -285,12 +299,16 @@ public sealed class EnemyField
                 case EnemyMovement.Cling:
                     move = Cling(ref e, to, dist, move, held);
                     break;
+                case EnemyMovement.Boss:
+                    move = held ? Vector2.Zero : e.Drive;
+                    break;
             }
             if (e.AttackTimer > 0f) e.AttackTimer -= dt;
 
             // Abstoßung von Nachbarn, damit der Mob eine Masse bildet statt eines Punkts.
             Grid.Query(e.Pos, 1.6f, _neighbors);
             Vector2 push = Vector2.Zero;
+            if (e.Def.Movement == EnemyMovement.Boss) _neighbors.Clear(); // ein Abschlussboss lässt sich von Zwergen nicht schieben
             foreach (int j in _neighbors)
             {
                 if (j == i || e.Hidden || _items[j].Hidden) continue; // unter der Erde schiebt niemand
@@ -456,6 +474,11 @@ public sealed class EnemyField
         {
             amount *= BossArmorFactor;
             ArmorHits++;
+        }
+        if (e.DamageScale > 0f && e.DamageScale != 1f)
+        {
+            if (e.DamageScale < 0.5f) ArmorHits++;
+            amount *= e.DamageScale;
         }
         if (e.Armor > 0f)
         {

@@ -195,7 +195,7 @@ BOSS_SPAWN,"BOSS: Riesen-Strandkorb-Krabbe! Nur hinten verwundbar: umrunden oder
 BOSS_ARMOR,Klonk! Der Panzer hält – von hinten treffen!,Clonk! The shell holds – hit it from behind!
 BOSS_FLIPPED,Umgedreht! Jetzt überall verwundbar!,Flipped! Vulnerable everywhere now!
 BOSS_DOWN_CRATE,Krabbe besiegt! Evolutions-Kiste einsammeln!,Crab defeated! Grab the evolution crate!
-BOSS_DOWN,Krabbe besiegt!,Crab defeated!
+BOSS_DOWN,Boss besiegt!,Boss defeated!
 CRATE_OPEN,"EVOLUTIONS-KISTE: Waffe sofort auf Stufe 5 oder das fehlende Passiv-Modul","EVOLUTION CRATE: weapon straight to level 5 or the missing passive module"
 SANDCASTLE_TIPS,"Sandburg geknackt! +{0} Trinkgeld","Sandcastle cracked! +{0} tips"
 HOF_SIGN_DRIFT,"DRIFTEN!\nA/LB · Leertaste","DRIFT!\nA/LB · Space"
@@ -717,6 +717,54 @@ CLIP_FAILED,"Clip nicht gespeichert: {0}","Clip not saved: {0}"
 CLIP_BUSY,"Der letzte Clip wird noch gespeichert …","Still saving the last clip …"
 CLIP_EMPTY,"Noch nichts aufgenommen.","Nothing recorded yet."
 CLIP_OFF,"Replay-Taste ist aus (Einstellungen).","Replay button is off (settings)."
+ENEMY_GULL_KING,König der Möwen,King of the Gulls
+ENEMY_GULL_KING_HINT,"ABSCHLUSSBOSS: König der Möwen! Sein Schatten zeigt, wo er zustößt: rausfahren, sonst klaut er Eis. Verfehlt er, sitzt er im Sand – rammen!","FINAL BOSS: King of the Gulls! His shadow shows where he strikes: get out or he steals ice. If he misses, he's stuck in the sand – ram him!"
+ENEMY_GULL_KING_ENRAGED,Der König tobt: Möwenmist von oben! Glatte Flecken umfahren.,The King is furious: gull droppings from above! Steer around the slippery spots.
+ENEMY_GULL_KING_HOOKED,Am Haken runtergeholt! Jetzt rammen!,Hooked out of the sky! Ram him now!
+CODEX_GULL_KING,"König der Möwen, Abschlussboss der Strandpromenade. Kreist hoch über dem Wagen und stößt herab, sein Schatten warnt vorher. Trifft er, klaut er Eis (Erfahrung). Verfehlt er, sitzt er benommen im Sand und nimmt mehr Schaden. Ruft Möwen-Schwärme, ab halben HP regnet Möwenmist. Haken, Fontänen und Fischköder holen ihn herunter. Besiegt gibt er alles Geklaute zurück.","King of the Gulls, final boss of the beach promenade. Circles high above the truck and dives, his shadow warns you first. If he hits, he steals ice (experience). If he misses, he sits dazed in the sand and takes more damage. Calls gull swarms; below half HP it rains droppings. The hook, fountains and fish bait bring him down. Beaten, he gives back everything he stole."
+ENEMY_GRILL_KING,Der Grillkönig,The Grill King
+ENEMY_GRILL_KING_HINT,"ABSCHLUSSBOSS: Der Grillkönig! Raus aus den roten Kreisen, da landen Gasflaschen. Danach klappt er den Deckel auf: dann draufhalten!","FINAL BOSS: The Grill King! Get out of the red circles, gas bottles land there. Afterwards he opens his lid: that's when you let him have it!"
+ENEMY_GRILL_KING_ENRAGED,Der Grillkönig kokelt: glühende Kohle hinter ihm!,The Grill King is smouldering: glowing coals behind him!
+ENEMY_GRILL_KING_HOOKED,Deckel aufgerissen! Jetzt draufhalten!,Lid ripped open! Let him have it!
+CODEX_GRILL_KING,"Der Grillkönig, Abschlussboss des Campingplatzes. Mit geschlossenem Deckel gepanzert. Wirft Gasflaschen auf rote Zielkreise und überhitzt danach: Deckel auf, doppelter Schaden. Der Greifhaken reißt den Deckel auf, die Stinkwolke der Dixi-Klos lässt ihn würgen. Ab halben HP legt er eine Spur aus glühender Kohle.","The Grill King, final boss of the campsite. Armoured while his lid is shut. Lobs gas bottles at red target circles and then overheats: lid open, double damage. The grappling hook rips the lid open, the portaloo stink cloud makes him gag. Below half HP he leaves a trail of glowing coals."
+ENEMY_GNOME_KING,Der Zwergenkönig,The Gnome King
+ENEMY_GNOME_KING_HINT,ABSCHLUSSBOSS: Der Zwergenkönig! Seine Eimer-Garde schützt ihn. Fahrer: Garde wegrammen. Schütze: dann auf den König!,FINAL BOSS: The Gnome King! His bucket guard protects him. Driver: ram the guard away. Gunner: then go for the King!
+ENEMY_GNOME_KING_ENRAGED,Der Zwergenkönig schießt mit Böller-Zwergen!,The Gnome King is firing firecracker gnomes!
+ENEMY_GNOME_KING_HOOKED,Krone runter! Der Schutz ist kurz weg!,Crown knocked off! His protection is down for a moment!
+CODEX_GNOME_KING,"Der Zwergenkönig, Abschlussboss der Kleingartenkolonie. Thront in einer Schubkarre, umkreist von seiner Leibgarde aus Eimer-Zwergen. Solange einer lebt, prallt fast alles ab. Dünger und der Greifhaken (Krone) nehmen den Schutz. Lässt Dornenringe um den Wagen wachsen: rechtzeitig raus! Ab halben HP feuert er Böller-Zwerge.","The Gnome King, final boss of the allotments. Sits in a wheelbarrow throne, circled by his bodyguard of bucket gnomes. While one of them lives, almost everything bounces off. Fertiliser and the grappling hook (crown) take his protection away. Grows rings of thorns around the truck: get out in time! Below half HP he fires firecracker gnomes."
+ENEMY_KRAKEN,Die Hafenkrake,The Harbour Kraken
+ENEMY_KRAKEN_HINT,"ABSCHLUSSBOSS: Die Hafenkrake! Sie taucht unter euch auf: raus aus dem Kreis! Packt sie den Wagen: driften, Turbo oder Haken.","FINAL BOSS: The Harbour Kraken! It surfaces beneath you: get out of the circle! If it grabs the truck: drift, turbo or hook."
+ENEMY_KRAKEN_ENRAGED,Die Krake spritzt Tinte! Der Schütze sieht nichts mehr.,The kraken squirts ink! The gunner can't see a thing.
+ENEMY_KRAKEN_HOOKED,Tentakel abgehakt! Wagen frei!,Tentacle unhooked! Truck free!
+CODEX_KRAKEN,"Die Hafenkrake, Abschlussboss des Hafens. Abgetaucht unverwundbar, taucht mit Vorwarnung unter dem Wagen auf. Schlägt mit Tentakeln in Linien und packt den Wagen: Drift, Turbo, Dachsprung, Haken oder 150 Schaden befreien. Ab halben HP blendet ihre Tinte den Schützen. Container vom Kran treffen sie besonders hart.","The Harbour Kraken, final boss of the harbour. Invulnerable while submerged, surfaces under the truck with a warning. Slams tentacles in lines and grabs the truck: drift, turbo, roof jump, hook or 150 damage break free. Below half HP its ink blinds the gunner. Crane containers hit it especially hard."
+ENEMY_MAGMA_MASCOT,"Vulki, das Magma-Maskottchen",Vulki the Magma Mascot
+ENEMY_MAGMA_MASCOT_HINT,"ABSCHLUSSBOSS: Vulki glüht! Jeder Treffer kühlt ihn, die Eiskugel sofort. Erkaltet nimmt er doppelten Schaden. Stampfer: springen!","FINAL BOSS: Vulki is glowing! Every hit cools him, the ice ball instantly. Cooled down he takes double damage. Stomp: jump!"
+ENEMY_MAGMA_MASCOT_ENRAGED,Vulki kocht über: doppelte Stampfer und mehr Lava!,Vulki boils over: double stomps and more lava!
+ENEMY_MAGMA_MASCOT_HOOKED,"Magma-Brocken abgerissen, Vulki kühlt ab!","Chunk of magma ripped off, Vulki cools down!"
+CODEX_MAGMA_MASCOT,"Vulki, das Magma-Maskottchen, Abschlussboss des Vulkan-Freizeitparks. Glühend prallt fast alles ab, aber jeder Treffer kühlt ihn, die Eiskugel sofort ganz. Erkaltet nimmt er doppelten Schaden und ist langsam. Wirft Lava-Pfützen, die die Stoßstange entzünden, und stampft Schockwellen: mit dem Dachsprung drüber.","Vulki the Magma Mascot, final boss of the volcano theme park. While glowing almost everything bounces off, but every hit cools him, the ice ball instantly. Cooled down he takes double damage and is slow. Throws lava puddles that set your bumper on fire and stomps shockwaves: roof-jump over them."
+BOSS_PHASE2,· WÜTEND,· ENRAGED
+BOSS_NOTE_FLIPPED,Auf dem Rücken: überall verwundbar,On its back: vulnerable everywhere
+BOSS_NOTE_GROUNDED,Sitzt im Sand: rammen!,Stuck in the sand: ram him!
+BOSS_NOTE_DIVE,Sturzflug: raus aus dem Schatten!,Diving: get out of the shadow!
+BOSS_NOTE_GAGGING,Würgt: doppelter Schaden,Gagging: double damage
+BOSS_NOTE_OPEN,Deckel offen: doppelter Schaden,Lid open: double damage
+BOSS_NOTE_LID,Deckel zu: gepanzert,Lid shut: armoured
+BOSS_NOTE_GUARD,Leibgarde schützt ihn: Garde wegrammen,Bodyguard protects him: ram the guard away
+BOSS_NOTE_EXPOSED,Ungeschützt: auf den König!,Unprotected: go for the King!
+BOSS_NOTE_GRAB,"Gepackt: driften, Turbo, springen oder Haken!","Grabbed: drift, turbo, jump or hook!"
+BOSS_NOTE_SUBMERGED,Abgetaucht: unverwundbar,Submerged: invulnerable
+BOSS_NOTE_COOLED,Erkaltet: doppelter Schaden,Cooled down: double damage
+BOSS_NOTE_HOT,Glut: Treffer kühlen ihn,Glowing: hits cool him down
+BOSS_GULL_STOLE,Der König hat Eis geklaut! Erfahrung weg!,The King stole ice! Experience lost!
+BOSS_GULL_GROUNDED,Daneben! Er sitzt im Sand – rammen!,Missed! He's stuck in the sand – ram him!
+BOSS_GRILL_OPEN,Deckel auf! Jetzt draufhalten!,Lid open! Let him have it!
+BOSS_GRILL_GAGGING,Der Grillkönig würgt im Gestank!,The Grill King is gagging on the stench!
+BOSS_KING_EXPOSED,Garde besiegt! Auf den König!,Guard beaten! Go for the King!
+BOSS_KING_SUMMON,Der König ruft eine neue Garde!,The King summons a new guard!
+BOSS_KRAKEN_GRAB,"Die Krake hat euch! Driften, Turbo, springen oder Haken!","The kraken has you! Drift, turbo, jump or hook!"
+BOSS_KRAKEN_FREE,Losgerissen!,Broke free!
+BOSS_MASCOT_COOLED,Vulki ist erkaltet! Jetzt draufhalten!,Vulki has cooled down! Let him have it!
+BOSS_MASCOT_HOT,Vulki glüht wieder!,Vulki is glowing again!
 VEHICLE_SCHOOL,Fahrschulwagen,Driving school car
 MENU_VEHICLE_LOCKED,{0}: {1} Trinkgeld in der Firmenzentrale,{0}: {1} tips at head office
 FLEET_OWNED,{0} · im Fuhrpark,{0} · in the fleet

@@ -243,7 +243,9 @@ public partial class HookSystem : Node3D
         if (kind == HookTargetKind.Enemy && _hook.WouldGrab(kind)
             && (_combat.Enemies[enemyIndex].Boss || _combat.Enemies[enemyIndex].Has(EnemyTraits.FrontArmor)))
         {
-            if (_combat.FlipBoss(enemyIndex)) Message?.Invoke(Loc.T("BOSS_FLIPPED"));
+            var hooked = _combat.Enemies[enemyIndex];
+            if (_combat.FlipBoss(enemyIndex))
+                Message?.Invoke(Loc.T(hooked.Boss && !hooked.CrabBoss ? $"{hooked.Def.NameKey}_HOOKED" : "BOSS_FLIPPED"));
             return;
         }
         _hook.OldestIsThrowable = _carried.Count == 0 || _carried[0].Kind != ThrowableKind.Enemy;
