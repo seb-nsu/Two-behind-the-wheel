@@ -66,6 +66,7 @@ public partial class VehicleController : CharacterBody3D
     public const string GarbageTuningPath = "res://data/vehicles/muellwagen_tuning.tres";
     public const string TractorTuningPath = "res://data/vehicles/traktor_tuning.tres";
     public const string LimoTuningPath = "res://data/vehicles/limousine_tuning.tres";
+    public const string SchoolTuningPath = "res://data/vehicles/fahrschule_tuning.tres";
     /// <summary>Welcher Wagen gebaut wird: steht in <see cref="ZweiAmSteuer.Net.NetSession.Vehicle"/> (Menü, <c>--wagen=</c>, online vom Host).</summary>
     public static VehicleKind Kind => ZweiAmSteuer.Net.NetSession.Vehicle;
 
@@ -79,11 +80,12 @@ public partial class VehicleController : CharacterBody3D
             VehicleKind.GarbageTruck => GarbageTuningPath,
             VehicleKind.LawnTractor => TractorTuningPath,
             VehicleKind.WeddingLimo => LimoTuningPath,
+            VehicleKind.DrivingSchool => SchoolTuningPath,
             _ => null,
         };
         if (tuningPath != null && ResourceLoader.Load<VehicleTuning>(tuningPath) is { } own) Tuning = own;
         _model = new ArcadeDriveModel((Tuning ?? new VehicleTuning()).ToCore(), bus);
-        RoofJump = new RoofJumpController(bus);
+        RoofJump = new RoofJumpController(bus) { CooldownSeconds = Vehicles.SwapCooldown(Kind) };
         RoofJump.JumpStarted += OnRoofJumpStarted;
         RoofJump.Landed += OnRoofJumpLanded;
     }
@@ -202,6 +204,7 @@ public partial class VehicleController : CharacterBody3D
             VehicleKind.GarbageTruck => ("muellwagen", new Vector3(0.75f, 2.5f, -1.9f), 3.3f),
             VehicleKind.LawnTractor => ("traktor", new Vector3(0f, 2.1f, 1.55f), 2.8f),
             VehicleKind.WeddingLimo => ("limousine", new Vector3(0f, 1.9f, 0.9f), 2.6f),
+            VehicleKind.DrivingSchool => ("fahrschule", new Vector3(0.45f, 1.75f, 0.1f), 2.4f),
             _ => ("", Vector3.Zero, 0f),
         };
         if (name.Length == 0) return false;
@@ -235,6 +238,19 @@ public partial class VehicleController : CharacterBody3D
             _turret.Position = new Vector3(0, 1.3f, 1.55f);
             _turret.AddChild(Greybox.Box(new Vector3(0.3f, 0.3f, 1.0f), new Color(1f, 0.48f, 0.18f), new Vector3(0, 0.2f, -0.5f)));
             _modelTop = 2.8f;
+            return;
+        }
+        if (kind == VehicleKind.DrivingSchool)
+        {
+            // Kleiner weißer Kompaktwagen mit Fahrschul-Schild auf dem Dach.
+            var paint = new Color(0.95f, 0.95f, 0.97f);
+            _visual.AddChild(Greybox.Box(new Vector3(2.1f, 0.75f, 4.4f), paint, new Vector3(0, -0.4f, 0)));
+            _visual.AddChild(Greybox.Box(new Vector3(1.9f, 0.8f, 2.4f), paint, new Vector3(0, 0.35f, 0.2f)));
+            _visual.AddChild(Greybox.Box(new Vector3(1.95f, 0.5f, 2.0f), new Color(0.1f, 0.12f, 0.16f), new Vector3(0, 0.4f, 0.2f)));
+            _visual.AddChild(Greybox.Box(new Vector3(1.0f, 0.45f, 0.25f), new Color(0.2f, 0.35f, 0.9f), new Vector3(0, 0.98f, 0.2f)));
+            _turret.Position = new Vector3(0.45f, 0.95f, 0.1f);
+            _turret.AddChild(Greybox.Box(new Vector3(0.22f, 0.22f, 0.8f), new Color(1f, 0.5f, 0.1f), new Vector3(0, 0.15f, -0.4f)));
+            _modelTop = 2.4f;
             return;
         }
         var white = new Color(1f, 0.98f, 0.94f);

@@ -295,6 +295,26 @@ Damit sind die vier Wagen des Early-Access-Starts (GDD 9) spielbar. Menü „Wag
 
 Tests: `--traktor-test --wagen=traktor` (Werte, Mähen, Korb im HUD, Wolke, Heuballen), `--limo-test --wagen=limo` (Schussfeld hinten, Dosenkette, Brautstrauß); mit Grafik und `--capture=<Ordner>` Bilder.
 
+### Fahrschulwagen und Fuhrpark (08.12.2026, Plan 6.9)
+
+Fünfter Wagen, `--wagen=fahrschule` (Protokoll Version 22). Im Menü erst nach dem Kauf in der Firmenzentrale wählbar.
+
+**Fuhrpark** (Firmenzentrale, `core/Run/Fleet.cs`): Eiswagen von Anfang an, Müllwagen 150, Traktor 200, Limousine 250, Fahrschulwagen 350 Trinkgeld. Der Eintrag „Wagen“ auf der Schicht-Seite springt nur zwischen gekauften Wagen und nennt die gesperrten mit Preis. Gespeichert in `user://profil.cfg` (`wagen_<kurzname>=1`). `--wagen=` auf der Kommandozeile umgeht die Sperre (Tests, Bots).
+
+**Fahrschulwagen** (`DriveTuning.DrivingSchool`, `fahrschule_tuning.tres`, Code `core/Combat/CombatWorld.DrivingSchool.cs`):
+
+- Fahrwerte brav und präzise: 15,5 m/s, Bremse 36, Haftung 24, volle Lenkung ab 6 m/s, 95 HP, 10 % weniger Sprit.
+- **Doppelpedal:** Der Schütze bremst mit seiner Drift-Taste (A/LB bzw. Leertaste/Shift) mit; der Wagen hält an, fährt aber nicht rückwärts. Solo aus.
+- **Rollentausch** alle 6 statt 12 s („Der Lehrer greift ein“).
+- **Fahrlehrer-Ansagen** statt Eissorten und Kunden: Der Prüfungsbogen im HUD nennt die nächste Ansage (Links, Rechts, Stopp). Der Schütze hält das Schild mit E / Mausrad / Steuerkreuz hoch (sonst verfällt sie nach 8 s); über dem Wagen erscheint dann die Tafel (←, →, STOP). Der Fahrer hat 4 s. Befolgt: 2 Trinkgeld, 10 XP, 12 % Ladung, zählt für die Kette. Stopp mit Lehrerbremse zählt nicht. Solo hält die Automatik das Schild sofort hoch.
+- **Schussfeld** vorn und rechts (±120° um vorn-rechts).
+- **Pylonen-Parcours** (Sondertaste Y/Q): sieben Leitkegel quer zur Wurfrichtung, halten Gegner 14 s auf; umgefahrene Kegel fliegen als Geschoss weiter.
+- Modell aus `tools/blockbench/fahrschule_modell.py` (weißer Kompaktwagen, blauer Streifen, Dachschild, Kelle des Fahrlehrers).
+
+**Bot-Abgleich** (`--wagen=fahrschule`, `out/bericht-fahrschule.md`, 16 Runden, „Beide spielen gut“; Eiswagen im selben Stand): Fahrschulwagen 7,6 min, 1.286 Kills, 6.456 Punkte, 125 Trinkgeld; Eiswagen 7,4 min, 3.196 Kills, 12.532 Punkte, 189 Trinkgeld. Der Bot befolgt jede Ansage (rund 40 je Runde) und verliert dabei Zeit zum Rammen. Ohne Ansagen als Kette lagen die Punkte bei 1.850, deshalb zählt ein Prüfungspunkt wie ein Kunde. Werte geschätzt, Menschen-Test steht aus.
+
+Test: `--fahrschule-test --wagen=fahrschule` (Werte, Fuhrpark-Kauf, Links/Stopp befolgt, Stopp mit Lehrerbremse zählt nicht, Doppelpedal hält an, sieben Kegel, umgefahrener Kegel fliegt); mit Grafik und `--capture=<Ordner>` Bilder.
+
 ### Onboarding im Hof (Phase 3: 3.12, 04.12.2026)
 
 Jede Runde beginnt im Innenhof von Speedy Späti (GDD 11.3), ohne Text-Tutorial. Die Uhr steht, es kommen keine Gegner. Der Softeis-Werfer schießt trotzdem schon (zum Üben, mit Überhitzung); Automatik-Waffen, Kunden und Sprit laufen erst in der Arena (seit 05.12.2026, vorher tat ein Klick im Hof nichts). Unten im Bild steht die nächste offene Aufgabe mit den Tasten; **Enter** überspringt den Hof. Den Schalter trifft man mit einem geworfenen Fass oder indem man mit einem Fass an der Stoßstange (Haken gedrückt halten) daraufzufährt.

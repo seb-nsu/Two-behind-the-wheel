@@ -195,7 +195,7 @@ public sealed partial class CombatWorld
     }
 
     /// <summary>Bedient der Hauptschuss Kunden? Beim Traktor nicht: Kleingärtner bekommen Mulch aus dem Korb.</summary>
-    private bool ShotsServe => !IsTractor;
+    private bool ShotsServe => !IsTractor && !IsDrivingSchool;
     /// <summary>Limousine: Reis lässt ausrutschen.</summary>
     private IceFlavor SlipGift => IsLimo ? RiceGift : IceFlavor.None;
 

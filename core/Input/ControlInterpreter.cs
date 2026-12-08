@@ -6,8 +6,8 @@ namespace ZweiAmSteuer.Core.Input;
 /// <summary>Was der Fahrer in diesem Tick will (GDD 4).</summary>
 public readonly record struct DriverControls(float Steer, float Throttle, float Brake, bool Drift, bool Horn);
 
-/// <summary>Was der Schütze in diesem Tick will (GDD 4). Waffen kommen in Woche 2.</summary>
-public readonly record struct GunnerControls(Vector2 AimWorldXZ, bool Fire, bool Hook, bool Special, bool Flavor = false);
+/// <summary>Was der Schütze in diesem Tick will (GDD 4). <see cref="Brake"/>: Doppelpedal im Fahrschulwagen (Drift-Taste).</summary>
+public readonly record struct GunnerControls(Vector2 AimWorldXZ, bool Fire, bool Hook, bool Special, bool Flavor = false, bool Brake = false);
 
 /// <summary>
 /// Übersetzt ein neutrales <see cref="PlayerInputPacket"/> in Fahrer- oder Schützen-Steuerung.
@@ -50,6 +50,14 @@ public static class ControlInterpreter
         // Koop: linker Trigger = Greifhaken. Solo-Gamepad: linker Trigger bremst, Greifhaken liegt auf RB.
         bool hookFromTrigger = !solo || kbm;
         bool hook = p.Has(InputButtons.Hook) || (hookFromTrigger && p.Secondary >= TriggerThreshold);
-        return new GunnerControls(p.AimWorldXZ, p.Primary >= TriggerThreshold, hook, p.Has(InputButtons.Special), p.Has(InputButtons.Flavor));
+        return new GunnerControls(p.AimWorldXZ, p.Primary >= TriggerThreshold, hook, p.Has(InputButtons.Special), p.Has(InputButtons.Flavor),
+            !solo && p.Has(InputButtons.Drift));
     }
+
+    /// <summary>
+    /// Doppelpedal (Fahrschulwagen, GDD 9): Tritt der Fahrlehrer auf seine Bremse, bremst der Wagen voll und das Gas ist
+    /// weg, egal was der Fahrer tut. Steht der Wagen, hält die Lehrerbremse ihn nur fest (kein Rückwärtsgang).
+    /// </summary>
+    public static DriverControls WithTeacherBrake(in DriverControls d, bool teacherBrakes, float forwardSpeed) =>
+        !teacherBrakes ? d : d with { Brake = forwardSpeed > 0.5f ? 1f : 0f, Throttle = 0f };
 }

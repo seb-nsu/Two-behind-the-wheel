@@ -17,6 +17,8 @@ public enum VehicleSpecialWeapon : byte
     HayBale,
     /// <summary>Limousine: Brautstrauß nach hinten, Gegner balgen sich darum (CombatWorld.Limo.cs).</summary>
     Bouquet,
+    /// <summary>Fahrschulwagen: Pylonen-Parcours, eine Reihe Leitkegel hält Gegner auf; gerammte Kegel fliegen weiter (CombatWorld.DrivingSchool.cs).</summary>
+    Cones,
 }
 
 /// <summary>

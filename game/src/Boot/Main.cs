@@ -740,6 +740,11 @@ public partial class Main : Node3D
             gunner = gunner with { AimWorldXZ = new System.Numerics.Vector2(aim.X, aim.Z) };
         }
 
+        // Doppelpedal (Fahrschulwagen): der Fahrlehrer bremst mit; ein Stopp unter seiner Bremse zählt nicht als Ansage.
+        bool teacherBrakes = !_seats.IsSolo && !_draft.Active && gunner.Brake && Vehicles.HasDualBrake(VehicleController.Kind);
+        driver = ControlInterpreter.WithTeacherBrake(driver, teacherBrakes, _vehicle.Model.ForwardSpeed);
+        _combat.TeacherBraking = teacherBrakes;
+
         // Reserve-Stottern (GDD 8.1): leerer Tank = 50 % Tempo, kein Drift-Turbo.
         ApplyStatsToTuning();
         bool reserve = _combat.Resources.IsReserve;
@@ -881,6 +886,7 @@ public partial class Main : Node3D
             if (_mode == SessionMode.Host) QueueBouquetEvent(target);
         }
         _combat.BouquetLaunches.Clear();
+        DrainSigns();
         _combat.ClippingClouds.Clear(); // kommen als Blast (Clippings) zur Optik
         if (_combat.ClogStarted)
         {
@@ -997,11 +1003,12 @@ public partial class Main : Node3D
             BlastKind.HayBale => new Color(0.96f, 0.84f, 0.42f, 0.85f),
             BlastKind.Clippings => new Color(0.55f, 0.85f, 0.35f, 0.55f),
             BlastKind.Bouquet => new Color(1f, 0.62f, 0.72f, 0.7f),
+            BlastKind.Cones => new Color(1f, 0.5f, 0.1f, 0.7f),
             _ => new Color(1f, 1f, 1f, 0.7f),
         };
         SpawnExplosion(new Vector3(p.X, 0.3f, p.Y), r, c);
         if (kind is BlastKind.Mortar or BlastKind.GreaseFire or BlastKind.IceBall or BlastKind.Press or BlastKind.HayBale) _sfx.Play(SfxId.Explosion);
-        else if (kind is BlastKind.Clippings or BlastKind.Bouquet) _sfx.Play(SfxId.Pop);
+        else if (kind is BlastKind.Clippings or BlastKind.Bouquet or BlastKind.Cones) _sfx.Play(SfxId.Pop);
     }
 
     private void SpawnExplosion(Vector3 center, float r) => SpawnExplosion(center, r, new Color(1f, 1f, 1f, 0.7f));

@@ -123,8 +123,11 @@ public partial class Main
                 SaveDuoImage();
                 break;
             case MainMenu.Vehicle:
-                // Wagenwahl (07.12.2026): neuer Run mit dem anderen Wagen, Menü kommt mit Fokus auf „Wagen“ wieder.
-                NetSession.Vehicle = ZweiAmSteuer.Core.Vehicle.Vehicles.Next(NetSession.Vehicle);
+                // Wagenwahl (07.12.2026): neuer Run mit dem nächsten freigeschalteten Wagen (Fuhrpark der Firmenzentrale,
+                // 08.12.2026), Menü kommt mit Fokus auf „Wagen“ wieder. Gesperrte nennt der Eintrag mit Preis.
+                var nextVehicle = Profile.NextUnlockedVehicle(NetSession.Vehicle);
+                if (nextVehicle == NetSession.Vehicle) { _sfx.Play(Run.SfxId.Missed); break; }
+                NetSession.Vehicle = nextVehicle;
                 s_menuFocus = MainMenu.Vehicle;
                 ReloadRun();
                 return;
@@ -167,6 +170,7 @@ public partial class Main
                 return;
             default:
                 if (id.StartsWith(MainMenu.WorkshopPrefix)) BuyUpgrade(id);
+                else if (id.StartsWith(MainMenu.FleetPrefix)) BuyVehicle(id[MainMenu.FleetPrefix.Length..]);
                 else if (id.StartsWith(MainMenu.CardPrefix)) ChoosePoolCard(id[MainMenu.CardPrefix.Length..]);
                 break;
         }
@@ -183,7 +187,7 @@ public partial class Main
     private string MenuStateText(string id) => id switch
     {
         MainMenu.Biome => BiomeMenuText(),
-        MainMenu.Vehicle => Loc.F("MENU_VEHICLE", Loc.T(ZweiAmSteuer.Core.Vehicle.Vehicles.NameKey(NetSession.Vehicle))),
+        MainMenu.Vehicle => VehicleMenuText(),
         MainMenu.Music => Loc.F("MENU_MUSIC", AudioSettings.MusicPercent),
         MainMenu.Sfx => Loc.F("MENU_SFX", AudioSettings.SfxPercent),
         MainMenu.Retro => Loc.T(_ps1.Enabled ? "MENU_RETRO_ON" : "MENU_RETRO_OFF"),
@@ -197,6 +201,7 @@ public partial class Main
         _ when ControlsButtonText(id) is { } role => role,
         MainMenu.DuoImage => _duoImageText ?? Loc.T("MENU_HQ_DUO_IMAGE"),
         _ when id.StartsWith(MainMenu.CardPrefix) => PoolCardText(id[MainMenu.CardPrefix.Length..]),
+        _ when id.StartsWith(MainMenu.FleetPrefix) => FleetText(id[MainMenu.FleetPrefix.Length..]),
         _ when UpgradeFromId(id) is { } u => WorkshopText(u),
         _ => Loc.T("MENU_" + id.ToUpperInvariant()),
     };

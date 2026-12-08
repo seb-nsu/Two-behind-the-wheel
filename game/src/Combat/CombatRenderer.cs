@@ -556,6 +556,7 @@ public partial class CombatRenderer : Node3D
         BossPopsThisFrame = 0;
         _time += (float)delta;
         float dt = (float)delta;
+        RenderDrivingSchool(w, vehiclePos);
 
         var enemies = w.Enemies.Items;
         _seenNext.Clear();

@@ -20,6 +20,12 @@ public readonly record struct FiringArc(float Center, float HalfWidth, float Bon
     /// <summary>Limousine: nur nach hinten aus dem Schiebedach (GDD 9), ±75°, damit die Kurvenfahrt nicht jedes Ziel verliert.</summary>
     public static FiringArc WeddingLimo => new(MathF.PI, MathF.PI * 5f / 12f, 0f, 0f, 1f);
 
+    /// <summary>
+    /// Fahrschulwagen: Der Fahrlehrer sitzt rechts und wirft aus dem Beifahrerfenster nach vorn und rechts, links hinten
+    /// verdeckt ihn der Fahrschüler (Mitte vorn-rechts, ±120°).
+    /// </summary>
+    public static FiringArc DrivingSchool => new(-MathF.PI / 4f, MathF.PI * 2f / 3f, 0f, 0f, 1f);
+
     public static FiringArc FrontOnly => new(0f, MathF.PI / 3f, 0f, 0f, 1f);
     public static FiringArc RearOnly => new(MathF.PI, MathF.PI / 3f, 0f, 0f, 1f);
 

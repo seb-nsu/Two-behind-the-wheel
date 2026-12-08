@@ -53,6 +53,9 @@ public partial class Main
     internal void UpdateSoloForTest() => UpdateSolo();
     internal void StartHofForTest() => StartHof();
     internal void RestartForTest() => Restart(notifyPeer: false);
+    internal void BuyVehicleForTest(string slug) => BuyVehicle(slug);
+    internal string FleetTextForTest(string slug) => FleetText(slug);
+    internal string VehicleMenuTextForTest() => VehicleMenuText();
 
     /// <summary>Menü für Bilder öffnen (Hauptmenü oder Pause), optional gleich auf einer Unterseite.</summary>
     internal void OpenMenuForTest(MenuPage root, MenuPage? page = null)
