@@ -255,9 +255,21 @@ internal sealed class MenuScript : RunScript
                 }
                 case 74:
                     if (m.Menu?.Focused != MainMenu.Controls) Fail($"Fokus {m.Menu?.Focused} statt Steuerung (zurück)");
+                    Ui("ui_down"); // Steuerung → Replay-Taste
+                    break;
+                case 75:
+                {
+                    // Replay-Taste (Plan 5.8): Erklärtext rechts, Enter schaltet aus. Danach zurück ins Hauptmenü.
+                    string detail = m.Menu?.DetailShown ?? "";
+                    if (m.Menu?.Focused != MainMenu.Replay || !detail.Contains("15") || detail.Contains("MENU_")) Fail($"Replay-Eintrag falsch (Fokus {m.Menu?.Focused}): {detail}");
+                    if (!ZweiAmSteuer.Clips.ClipSettings.ReplayEnabled) Fail("Replay-Taste ist schon aus");
+                    Ui("ui_accept");
                     Ui("ui_cancel");
                     break;
+                }
                 case 76:
+                    if (ZweiAmSteuer.Clips.ClipSettings.ReplayEnabled) Fail("Replay-Taste nicht ausgeschaltet");
+                    ZweiAmSteuer.Clips.ClipSettings.SetForTest(replay: true, streamer: false);
                     if (m.Menu is not { Page: MenuPage.Main } || m.Menu.Focused != MainMenu.Settings) Fail("Zurück aus den Einstellungen klappt nicht");
                     for (int i = 0; i < 3; i++) Ui("ui_up"); // Einstellungen → Firmenzentrale → Spielmodi → Schicht fahren
                     break;

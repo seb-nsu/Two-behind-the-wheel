@@ -86,7 +86,7 @@ public static class SessionSnapshot
         w.UShort((ushort)Math.Min(c.WrongSorts, ushort.MaxValue));
         // Grasfangkorb des Traktors (Protokoll 20).
         w.Byte((byte)(c.Basket * 255f));
-        // Pizza-Ofen des Rollers und Wasserdruck der Feuerwehr (Protokoll 21).
+        // Pizza-Ofen des Rollers und Wasserdruck der Feuerwehr (Protokoll 22).
         w.Byte((byte)c.OvenCount);
         w.Byte((byte)(c.OvenHeat * 255f));
         w.Byte((byte)(c.WaterPressure * 255f));

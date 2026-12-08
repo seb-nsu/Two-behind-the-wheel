@@ -129,6 +129,8 @@ public partial class Main : Node3D
         _rig.PhysicsInterpolationMode = PhysicsInterpolationModeEnum.On;
         if (args.Contains("--ohne-interpolation")) GetTree().PhysicsInterpolation = false;
         _rig.Attach(_vehicle, GetNode<Camera3D>("CameraRig/Camera3D"));
+        // Der Hochformat-Clip der Replay-Taste folgt dem Wagen.
+        Clips.ReplayRecorder.FocusTarget = _vehicle;
         _hud = GetNode<PrototypeHud>("Hud");
         // Retro-Look gehört zum bleibenden Teil (Game); ohne Game (Main.tscn direkt gestartet) eine eigene Ebene.
         if (Game.Current is { } game) _ps1 = game.Ps1;

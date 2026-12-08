@@ -286,7 +286,7 @@ public partial class Main
         _eventCount++;
     }
 
-    /// <summary>Familienpizza oder Löschschaum: Start und Richtung (Protokoll 21).</summary>
+    /// <summary>Familienpizza oder Löschschaum: Start und Richtung (Protokoll 22).</summary>
     private void QueueLaunchEvent(NetEvent kind, System.Numerics.Vector2 from, System.Numerics.Vector2 dir)
     {
         _events.Byte((byte)kind);

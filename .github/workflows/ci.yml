@@ -126,7 +126,7 @@ jobs:
           # Vom Test-Adapter erzeugter Ordner gehört nicht in den Export
           rm -rf game/gdunit4_testadapter_v5
 
-      - name: Spieltests headless (Smoke, Hof, Ende, Menü, Musik, Camping, Müllwagen, Traktor, Limousine, Pizza-Roller, Feuerwehr, Gamepad, Rennen, Zombiemeister, Duell, Netz; tools/spieltests.sh, C-06)
+      - name: Spieltests headless (Smoke, Hof, Ende, Menü, Musik, Replay, Camping, Müllwagen, Traktor, Limousine, Pizza-Roller, Feuerwehr, Gamepad, Rennen, Zombiemeister, Duell, Netz; tools/spieltests.sh, C-06)
         # Läuft der Export unten, prüft er dieselben Tests am exportierten Build; dann hier nicht doppelt.
         if: ${{ !(github.event_name == 'push' || inputs.export) }}
         run: SPIELTEST_LOGS=spieltest-logs bash tools/spieltests.sh
@@ -232,7 +232,7 @@ jobs:
         run: |
           exe=build/windows/ZweiAmSteuer.console.exe
           [ -f "$exe" ] || exe=build/windows/ZweiAmSteuer.exe
-          SPIELTEST_LOGS=spieltest-logs bash tools/spieltests.sh --exe "$exe" smoke hof hof-ramme ende ende-wrack ende-kunde menue musik camping garten hafen vulkan muell traktor limo pizza feuerwehr gamepad renn
+          SPIELTEST_LOGS=spieltest-logs bash tools/spieltests.sh --exe "$exe" smoke hof hof-ramme ende ende-wrack ende-kunde menue musik replay camping garten hafen vulkan muell traktor limo pizza feuerwehr gamepad renn
       - uses: actions/upload-artifact@v4
         with:
           name: ZweiAmSteuer-windows-wochenlauf-${{ github.sha }}

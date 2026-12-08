@@ -623,8 +623,8 @@ Jede Runde soll mindestens drei Momente liefern, die als 10-Sekunden-Clip funkti
 
 **Funktionen für Streamer und Clips**
 
-- **Replay-Taste:** speichert die letzten 15 Sekunden als Hochformat-Clip (1080 × 1920) für TikTok und Shorts.
-- **Streamer-Modus:** urheberrechtsfreie Musik, größere Schrift, optional Zuschauer-Voting über den nächsten Zusatzauftrag (Twitch-Chat-Anbindung, keine KI).
+- **Replay-Taste (gebaut 08.12.2026):** `R` oder die Teilen-/Aufnahme-Taste am Gamepad speichert die letzten 15 Sekunden zweimal: als Hochformat-Clip (1080 × 1920, der Ausschnitt folgt dem Wagen) für TikTok und Shorts und quer (1920 × 1080). Mit FFmpeg als MP4, sonst als AVI.
+- **Streamer-Modus (gebaut 08.12.2026):** blendet IP-Adressen und Steam-Namen von Mitspielern aus und schreibt Zeit, Abschnitt, Kette und Punkte in Textdateien für OBS. Die Musik ist ohnehin eigens erzeugt. Kein Konto nötig. Zuschauer-Voting über Twitch entfällt vorerst, weil es eine Twitch-Entwickler-App braucht; größere Schrift fehlt noch (das HUD wird ohnehin doppelt hochskaliert).
 - **Duo-Karte am Rundenende:** wer gefahren ist, Kills, Crashs und eine lustige Bilanz („3-mal die Chefin ignoriert“), teilbar als Bild.
 
 ---
@@ -674,7 +674,7 @@ Im fertigen Spiel läuft keine KI. KI beschleunigt nur die Entwicklung.
 - **Gameplay Event Bus:** zentrale C#-Events, z. B. `OnDriftStarted`, `OnEnemyRammed`, `OnPropHooked`, `OnRoleSwapped`, `OnDeliveryCompleted`.
 - **Daten:** Waffen, Evolutionen, Karten und Biom-Tabellen als Godot-`Resource` (`.tres`). Gegner-Archetypen liegen als Tabelle im Kern (`core/Combat/EnemyArchetype.cs`: Lebenspunkte, Radius, Tempo, Kontaktschaden, Bewegungsart, Immunitäten), weil der Kern ohne Godot läuft und die Bot-Simulation dieselben Werte braucht. Neue Gegner = neue Zeile, kein neues Feld im Struct.
 - **Blame-Tracker:** zählt Missgeschicke im Hintergrund, speist Chefin-Funksprüche und Duo-Statistik.
-- **Replay-Puffer (Kürzung empfohlen, Review 12/2026: Steam-Aufzeichnung reicht):** Ringpuffer der letzten 900 Frames (ca. 120 MB RAM), Export als 1080 × 1920 MP4.
+- **Replay-Puffer (gebaut 08.12.2026, Sebastian wollte ihn trotz Kürzungsvorschlag im Review):** Ringpuffer der letzten 15 Sekunden mit 30 Bildern je Sekunde, schon beim Aufnehmen als JPEG komprimiert (ca. 20 bis 40 MB statt 120 MB), dazu der Ton vom Master-Bus. Export als AVI (Motion-JPEG, ohne Encoder), mit FFmpeg weiter zu MP4 (H.264/AAC, 1080 × 1920 und 1920 × 1080, harte Pixel). Code `core/Clips/`, `game/src/Clips/`.
 
 ### 15.4 Balancing und QA
 
@@ -783,6 +783,7 @@ Die Schwellen sind eigene Zielwerte, keine Branchenstandards.
 | Early-Access-Termin (05.12.2026) | kein festes Datum; Sebastian startet den Early Access, wenn er das Spiel für fertig, ausgereift und gut hält. Messlatte ist die EA-Reife-Liste (Plan, M5) | 14, 16.2 |
 | Signatur „Lieferdienst mit Ketten“ (06.12.2026) | Trinkgeld-Kette, die wie Eis schmilzt, drei Tagesaufträge der Chefin pro Runde, Rang S bis D und Bestenliste getrennt nach Solo und Duo. Der Wagen als Unikat (Trophäen, sichtbare Schäden) ist die zweite Schicht, gebaut 07.12.2026 | 11.2.1, [SPIELGEFUEHL-2026-12.md](review/SPIELGEFUEHL-2026-12.md) |
 | Rennmodus (07.12.2026) | Zusätzlicher Spielmodus „Großer Preis“: Kart-Rennen mit den sechs Wagen auf Strecken aus den Biomen, Heimvorteil des Originalwagens, Sonderwaffen bleiben, eigene Sonderkarten und Hindernisse aus dem Setting. Alle sechs Strecken gebaut, je eine pro Biom plus die „Standesamt-Allee“ als Heimstrecke der Limousine, mit Abkürzungen (07.12.2026). Ziel: allein und zu zweit je Wagen, zu zweit mit Waffen, Schüssen, Abkürzungen und mehr Aktion; Ausbau erst, wenn Koop und Einzelspieler im Hauptmodus weiter sind (07.12.2026) | 12.2 |
+| Replay-Taste und Streamer-Modus (07.12.2026) | Replay-Export wird gebaut (gegen die Kürzung aus dem Review), Streamer-Modus nur mit dem, was ohne fremde Konten geht; Twitch-Voting entfällt vorerst. Gebaut 08.12.2026 | 13, 15.3 |
 | Eiswagen-Grafik (05.12.2026) | der Blockout aus Blockbench gefällt Sebastian als Grafik; Pixel-Textur und Feinschliff folgen | 3, [ART-BIBLE.md](ART-BIBLE.md) |
 
 Die Mechanik-Punkte hat Claude empfohlen, Sebastian hat sie am selben Tag bestätigt.
