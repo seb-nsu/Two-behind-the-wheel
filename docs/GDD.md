@@ -407,11 +407,16 @@ Je eine Arena (350 × 350 m), über Lieferungen freischaltbar. Zum **Early-Acces
 
 Bosse erscheinen in Minute 7 und 14 jeder Runde. Der 1. Boss gibt eine Evolutions-Kiste (siehe 7.1).
 
-- **Riesen-Strandkorb-Krabbe:** schiebt das Fahrzeug, nur am Rücken verwundbar. Der Fahrer muss sie umrunden, der Schütze die Schwachstelle treffen (oder sie per Greifhaken umdrehen).
-- **König der Möwen:** stiehlt Eis von der Ladefläche. Wer zu viel verliert, verliert Erfahrung.
-- **Der Kunde:** Finalboss im Vulkan-Freizeitpark (ab Version 1.0), ein riesiger Mutant, der seine Bestellung will. Phasen wechseln zwischen Verfolgungsjagd und Abwehr.
+- **Riesen-Strandkorb-Krabbe (Minute 7, alle Biome):** schiebt das Fahrzeug, nur am Rücken verwundbar. Der Fahrer muss sie umrunden, der Schütze die Schwachstelle treffen (oder sie per Greifhaken umdrehen).
+- **Abschlussboss je Biom (Minute 14, gebaut 08.12.2026):** Jedes Biom hat einen eigenen Boss mit Spezialangriffen, die mit einem roten Zielkreis am Boden vorwarnen, einer Schwäche, die Fahrer und Schütze zusammen ausnutzen, und einer zweiten Phase ab halben HP („wütend“, neue Angriffe). Die Boss-Leiste zeigt Name, Phase und den Zustand (Hitze, Garde, Deckel). Ist das Gegnerfeld voll, weichen die fernsten Kleingegner.
+  - **König der Möwen (Strand, 4000 HP):** kreist hoch und unerreichbar, stößt mit Schatten-Vorwarnung herab und klaut bei Treffer Eis (Erfahrung). Verfehlt er, sitzt er benommen im Sand (Rammen ×1,5). Ruft Möwen; Phase 2 Möwenmist (Wagen rutscht, Scheibe verschmiert). Haken, Fontänen und Fischköder holen ihn herunter. Stirbt er, fällt das Geklaute als Gold zurück.
+  - **Der Grillkönig (Camping, 5000 HP):** Deckel zu = Schaden ×0,6. Wirft Gasflaschen auf Zielkreise, danach überhitzt er 3,2 s mit offenem Deckel (×2). Stinkwolke lässt ihn würgen (×2), der Haken reißt den Deckel auf. Phase 2: Glut-Spur (8 Schaden/s).
+  - **Der Zwergenkönig (Kleingarten, 5600 HP):** acht Eimer-Zwerge umkreisen ihn; solange einer lebt, prallt fast alles ab (×0,15). Ohne Garde 12 s ungeschützt (×1,3), dann ruft er eine neue. Dünger und Haken (Krone) nehmen den Schutz kurz. Dornenringe bremsen den Wagen (55 %, 4 Schaden/s); Phase 2 schießt er Böller-Zwerge.
+  - **Die Hafenkrake (Hafen, 5000 HP):** abgetaucht unsichtbar und unverwundbar, taucht mit Warnkreis unter dem Wagen auf (20 Schaden und Stoß), bleibt 9 s oben, schlägt Tentakel-Linien und packt den Wagen (35 % Tempo, zieht heran). Drift, Turbo, Sprung, Haken oder 150 Schaden befreien. Phase 2: Tintenwolke blendet den Schützen.
+  - **Vulki, das Magma-Maskottchen (Vulkan, 4800 HP):** glühend nur ×0,3; jeder Treffer kühlt (400 Rohschaden = kalt), die Eiskugel sofort ganz. Erkaltet 6 s bei ×2 und langsam, Lava heizt ihn nach. Wirft Lava-Pfützen (10 Schaden/s, entzünden die Stoßstange) und stampft (11 m, Dachsprung weicht aus); Phase 2 stampft er doppelt.
+- **Der Kunde:** Finalboss im Vulkan-Freizeitpark (ab Version 1.0), ein riesiger Mutant, der seine Bestellung will. Phasen wechseln zwischen Verfolgungsjagd und Abwehr. Noch nicht gebaut.
 
-**(Vorschlag)** Im Early Access ist der 2. Boss (Minute 14) der Abschluss jeder Runde. Pro Biom braucht es deshalb einen eigenen Abschlussboss oder eine stärkere Variante der beiden vorhandenen Bosse.
+Der Zombiemeister kauft als zweiten Boss den Abschlussboss des Bioms. Bot-Messung (unverwundbar, Boss ab Minute 12): je nach Boss 45–90 s Kampf.
 
 ---
 
@@ -796,7 +801,7 @@ Die Mechanik-Punkte hat Claude empfohlen, Sebastian hat sie am selben Tag bestä
 4. **Sprachaufnahmen der Chefin:** selbst einsprechen oder Sprecherin buchen.
 5. **Eigenveröffentlichung oder Publisher?** Weiterhin offen (CloverPit hatte einen).
 6. **Konkurrenz anspielen:** RIGMAROLE und Co-Drive Chaos vor Produktionsstart anspielen. TerraTech Legion ist analysiert (Kapitel 2); kurz anspielen lohnt fürs Rammen-Gefühl, die Demo ist kostenlos.
-7. **Abschlussboss im Early Access:** Pro Biom einen eigenen Boss für Minute 14 bauen oder eine stärkere Variante der vorhandenen Bosse nutzen (siehe 10.3).
+7. **Abschlussboss im Early Access:** erledigt 08.12.2026, jedes Biom hat einen eigenen Abschlussboss (10.3). Offen bleibt das Urteil nach dem Menschen-Test.
 8. **Schützen-Aufgaben der anderen Fahrzeuge:** Vorschläge in 4.2 bestätigen oder ändern. Der Müllwagen ist seit 07.12.2026 als Greybox mit Förderband und Anwohnern spielbar und wartet auf den Menschen-Test.
 9. **Zeitpunkt der Zusatzmodi:** Zombiemeister und Duell/Wettkampf vor oder nach 1.0.
 10. **Rennmodus (12.2):** Heimstrecken bestätigen (so gebaut am 07.12.2026: Eiswagen Strand, Pizza-Roller Campingplatz, Mäher Kleingarten, Müllwagen Hafen, Feuerwehr Vulkan-Freizeitpark). Die Limousine bekommt die eigene Strecke „Standesamt-Allee“ (entschieden 07.12.2026). Offen ist noch, ob der Rennmodus zum EA-Start gehört und ob zu zweit auch in zwei getrennten Wagen gefahren wird (Splitscreen).
