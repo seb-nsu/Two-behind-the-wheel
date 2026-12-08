@@ -14,7 +14,7 @@ public enum MenuPage
     /// <summary>Rennen, Zombiemeister, Duell.</summary>
     Modes,
     Online,
-    /// <summary>Sprache, Retro-Look, Lautstärken, Steuerung.</summary>
+    /// <summary>Sprache, Retro-Look, Lautstärken, Steuerung, Replay-Taste, Streamer-Modus.</summary>
     Settings,
     /// <summary>Firmenzentrale: Werkstatt, Kartenpool, Gegner-Codex, Duo-Bild.</summary>
     Workshop,
@@ -59,6 +59,9 @@ public partial class MainMenu : CanvasLayer
     public const string Music = "music";
     public const string Sfx = "sfx";
     public const string Controls = "controls";
+    /// <summary>Replay-Puffer an/aus und Streamer-Modus an/aus (Plan 5.8).</summary>
+    public const string Replay = "replay";
+    public const string Streamer = "streamer";
     /// <summary>Steuerungs-Seite: je Rolle ein Eintrag, der Text dazu steht rechts.</summary>
     public const string ControlsDriver = "controls_driver";
     public const string ControlsGunner = "controls_gunner";
@@ -105,7 +108,7 @@ public partial class MainMenu : CanvasLayer
         [MenuPage.Play] = new[] { Single, Couch, Online, Vehicle, Biome, Back },
         [MenuPage.Modes] = new[] { Race, ZombieMaster, Duel, Back },
         [MenuPage.Online] = new[] { HostSteam, HostLan, JoinLan, Back },
-        [MenuPage.Settings] = new[] { Language, Retro, Music, Sfx, Controls, Back },
+        [MenuPage.Settings] = new[] { Language, Retro, Music, Sfx, Controls, Replay, Streamer, Back },
         [MenuPage.Workshop] = BuildWorkshopPage(),
         [MenuPage.Controls] = new[] { ControlsDriver, ControlsGunner, ControlsBoth, ControlsGame, Back },
         [MenuPage.Pause] = new[] { Resume, Controls, CodexPage, RestartRun, ToMainMenu },
@@ -185,6 +188,7 @@ public partial class MainMenu : CanvasLayer
     public override void _Ready()
     {
         Layer = 10;
+        AddToGroup(ZweiAmSteuer.Clips.ReplayRecorder.HoldGroup); // Menübilder gehören nicht in den Clip.
         var dim = new ColorRect { Color = new Color(0.10f, 0.08f, 0.14f, 0.82f) };
         dim.SetAnchorsPreset(Control.LayoutPreset.FullRect);
         AddChild(dim);

@@ -392,6 +392,14 @@ Tests: `--duell-test` (Bot gegen Bot, ganzes Duell), `--duell-test --zwei-gegen-
 
 Tests: `--menue-test` (alle Seiten, Codex, Briefing, Hilfe, Pause), Bilder `--menue-bilder=ordner` (Fenster). Kern: `CodexAndRepairTests`.
 
+### Replay-Taste und Streamer-Modus (08.12.2026, Plan 5.8)
+
+- **Replay-Taste:** `R` oder die Teilen-/Aufnahme-Taste am Gamepad (Xbox Series „Teilen“, PS5 Mikrofon, Switch Pro Aufnahme) speichert die letzten 15 Sekunden als zwei Clips: `…_hoch` (9:16, der Ausschnitt folgt dem Wagen ruhig) und `…_quer` (16:9 wie im Spiel). Ordner: `Videos/Zwei am Steuer`, sonst `user://clips`. Oben rechts steht, wenn er fertig ist. Mit FFmpeg (im PATH, neben der EXE oder per Umgebungsvariable `ZAS_FFMPEG`) werden es MP4 in 1080 × 1920 und 1920 × 1080, sonst AVI-Dateien (Motion-JPEG mit Ton, 608 × 1080 und 960 × 540; VLC und DaVinci Resolve lesen sie). Aufgenommen wird das Fensterbild mit HUD (intern 960 × 540), 30 Bilder je Sekunde, JPEG auf einem eigenen Thread, Ton vom Master-Bus; in Menüs und der Pause steht die Aufnahme. Läuft in allen Modi (Kampagne, Rennen, Duell, Hof). Einstellungen → „Replay-Taste: an/aus“.
+- **Streamer-Modus:** Einstellungen → „Streamer-Modus: an/aus“. Blendet IP-Adressen (auch mit Port, IPv6) und die Steam-Namen von Mitspielern in Status, Banner und Netzanzeige aus. Schreibt einmal je Sekunde `zeit.txt`, `abschnitt.txt`, `kette.txt`, `punkte.txt` nach `user://stream/` (in OBS: Text-Quelle, „Aus Datei lesen“). Kein Konto, keine Verbindung nach außen. Twitch-Voting fehlt bewusst (braucht ein Twitch-Konto).
+- **Grenzen:** Im Hochformat-Clip sind die HUD-Texte am Rand abgeschnitten. Auf schwachen Rechnern kostet das Auslesen des Bilds etwas Bildrate; dann die Replay-Taste ausschalten.
+
+Tests: `--replay-test` (künstliche Bilder und Ton, Taste R, beide Clips, AVI-Maße, Streamer-Modus, OBS-Datei), Beispiel-Clip mit echter Aufnahme `--replay-clip=ordner` (Fenster, in der Cloud `xvfb-run … --rendering-driver opengl3`). Kern: `ClipTests`.
+
 ## Starten
 
 Godot 4.7.2 .NET öffnen → `game/project.godot` → einmal **Build** → **F5**. Die Arena wird beim Start aus Code
@@ -427,7 +435,7 @@ Solo mit Gamepad: Auto-Gas, LT bremst, LB driftet, rechter Stick zielt, RB Greif
 
 Waffelrad und Streuselkanone feuern automatisch.
 
-Sonstige Tasten: `F6` Stresstest mit 300 Gegnern und `F7` eine Minute vorspulen (wie `F3`/`F4` nur im Debug-Build oder mit Startparameter `--testtasten`), `F8` Deutsch/Englisch, `F9`–`F12` online (siehe oben), `F1` Hilfe (Steuerung), `C` Kamera schräg/steil, `F3` Fahrwerte aus der `.tres` neu laden (im Editor ändern, speichern,
+Sonstige Tasten: `R` oder Teilen-/Aufnahme-Taste am Pad speichert die letzten 15 Sekunden als Clip; `F6` Stresstest mit 300 Gegnern und `F7` eine Minute vorspulen (wie `F3`/`F4` nur im Debug-Build oder mit Startparameter `--testtasten`), `F8` Deutsch/Englisch, `F9`–`F12` online (siehe oben), `F1` Hilfe (Steuerung), `C` Kamera schräg/steil, `F3` Fahrwerte aus der `.tres` neu laden (im Editor ändern, speichern,
 im laufenden Spiel F3 drücken), Rücktaste oder Select: Neustart, im laufenden Run erst nach zweitem Druck innerhalb von 3 s (aus der Pause und nach Rundenende sofort); Esc oder Start: Pausenmenü mit Steuerung und Codex (nur lokal; online gibt es keine Pause, dort zeigt F1 die Steuerung im Banner; nach Rundenende startet Start neu). In der Pause führt M oder Y zurück ins Hauptmenü.
 
 **Hauptmenü (C-06, 05.12.2026):** Beim Start (lokal) erscheint ein kleines Menü vor dem Hof. Die erste Seite wählt die Spielart: Einzelspieler (Solo-Doppelsteuerung), zu zweit an einem Rechner, online zu zweit (zweite Seite: über Steam hosten, im LAN hosten oder beitreten, zurück). Dazu Sprache, Retro-Look, Beenden. Weitere Spielarten wie der Zombiemeister (GDD 12.1) kommen als eigene Einträge auf die erste Seite. Bedienung mit Maus, Pfeiltasten, Enter und Esc oder Steuerkreuz/Stick, A und B. Ein Neustart zeigt das Menü nicht wieder und lädt die Szene nicht mehr neu (die Hauptszene `Game` tauscht nur den Run aus); Solo, Geräte-Tausch, Sprache und Retro-Look bleiben über den Neustart erhalten. Tests, Benchmark und `--ohne-hof` überspringen das Menü.
