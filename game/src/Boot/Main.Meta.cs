@@ -56,6 +56,7 @@ public partial class Main
     private static bool AnyAffordable(MetaProfile p)
     {
         foreach (var u in MetaProfile.All) if (p.CanBuy(u)) return true;
+        foreach (var k in p.LockedVehicles()) if (p.Tips >= MetaProfile.VehicleCost(k)) return true;
         return false;
     }
 
@@ -167,6 +168,49 @@ public partial class Main
         if (ok && _script == null) ProfileStore.Save(Profile);
         _sfx.Play(ok ? SfxId.CardLock : SfxId.Missed);
     }
+
+    // ---------- Fuhrpark (08.12.2026) ----------
+
+    /// <summary>Wagen-Eintrag der Schicht-Seite: gewählter Wagen, dahinter die gesperrten mit Preis.</summary>
+    private string VehicleMenuText()
+    {
+        string text = Loc.F("MENU_VEHICLE", Loc.T(ZweiAmSteuer.Core.Vehicle.Vehicles.NameKey(NetSession.Vehicle)));
+        foreach (var k in Profile.LockedVehicles())
+            text += " · " + Loc.F("MENU_VEHICLE_LOCKED", Loc.T(ZweiAmSteuer.Core.Vehicle.Vehicles.NameKey(k)), MetaProfile.VehicleCost(k));
+        return text;
+    }
+
+    private static ZweiAmSteuer.Core.Vehicle.VehicleKind? FleetVehicle(string slug)
+    {
+        foreach (var k in ZweiAmSteuer.Core.Vehicle.Vehicles.Playable)
+            if (ZweiAmSteuer.Core.Vehicle.Vehicles.Slug(k) == slug) return k;
+        return null;
+    }
+
+    /// <summary>Fuhrpark-Eintrag der Firmenzentrale: Name und Preis oder „im Fuhrpark“.</summary>
+    private string FleetText(string slug)
+    {
+        if (FleetVehicle(slug) is not { } k) return slug;
+        string name = Loc.T(ZweiAmSteuer.Core.Vehicle.Vehicles.NameKey(k));
+        if (Profile.IsVehicleUnlocked(k)) return Loc.F("FLEET_OWNED", name);
+        int cost = MetaProfile.VehicleCost(k);
+        return Loc.F(Profile.Tips >= cost ? "FLEET_LOCKED" : "FLEET_LOCKED_TOO_EXPENSIVE", name, cost);
+    }
+
+    /// <summary>Fuhrpark-Eintrag gewählt: Wagen kaufen, speichern, Ton.</summary>
+    private void BuyVehicle(string slug)
+    {
+        if (FleetVehicle(slug) is { } k && Profile.TryUnlockVehicle(k))
+        {
+            if (_script == null) ProfileStore.Save(Profile);
+            _sfx.Play(SfxId.LevelUp);
+            LastBoughtVehicle = k;
+        }
+        else _sfx.Play(SfxId.Missed);
+    }
+
+    /// <summary>Zuletzt im Fuhrpark gekaufter Wagen (Tests).</summary>
+    internal ZweiAmSteuer.Core.Vehicle.VehicleKind? LastBoughtVehicle { get; private set; }
 
     // ---------- Biome ----------
 

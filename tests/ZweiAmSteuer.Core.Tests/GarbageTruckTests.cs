@@ -78,7 +78,8 @@ public class GarbageTruckTests
         Assert.Equal(VehicleKind.WeddingLimo, Vehicles.Next(VehicleKind.LawnTractor));
         Assert.Equal(VehicleKind.PizzaScooter, Vehicles.Next(VehicleKind.WeddingLimo));
         Assert.Equal(VehicleKind.FireEngine, Vehicles.Next(VehicleKind.PizzaScooter));
-        Assert.Equal(VehicleKind.IceCreamTruck, Vehicles.Next(VehicleKind.FireEngine));
+        Assert.Equal(VehicleKind.DrivingSchool, Vehicles.Next(VehicleKind.FireEngine));
+        Assert.Equal(VehicleKind.IceCreamTruck, Vehicles.Next(VehicleKind.DrivingSchool));
         Assert.Equal(VehicleKind.GarbageTruck, Vehicles.FromByte(2));
         Assert.Equal(VehicleKind.IceCreamTruck, Vehicles.FromByte(99));
         Assert.Equal("VEHICLE_GARBAGE", Vehicles.NameKey(VehicleKind.GarbageTruck));

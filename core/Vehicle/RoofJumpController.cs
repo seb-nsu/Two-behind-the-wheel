@@ -30,6 +30,9 @@ public sealed class RoofJumpController
 
     public RoofJumpController(GameplayEventBus? bus = null) => _bus = bus;
 
+    /// <summary>Abklingzeit dieses Wagens (Fahrschulwagen kürzer: „Der Lehrer greift ein“, <see cref="Vehicles.SwapCooldown"/>).</summary>
+    public float CooldownSeconds { get; init; } = Cooldown;
+
     public RoofJumpState State { get; private set; } = RoofJumpState.Ready;
     public SeatRole? Requester { get; private set; }
     public float RequestTimeLeft { get; private set; }
@@ -89,7 +92,7 @@ public sealed class RoofJumpController
         RequestTimeLeft = 0f;
         JumpTime = 0f;
         SwapsRoles = swap;
-        CooldownLeft = Cooldown;
+        CooldownLeft = CooldownSeconds;
         JumpStarted?.Invoke();
     }
 

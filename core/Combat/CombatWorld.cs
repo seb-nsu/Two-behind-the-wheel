@@ -199,7 +199,7 @@ public sealed partial class CombatWorld
     }
 
     /// <summary>Bedient der Hauptschuss Kunden? Beim Traktor nicht: Kleingärtner bekommen Mulch aus dem Korb.</summary>
-    private bool ShotsServe => !IsTractor;
+    private bool ShotsServe => !IsTractor && !IsDrivingSchool;
     /// <summary>Welche Geschosse Kunden bedienen: Pizza-Roller die Lieferpizza, Feuerwehr der Wasserstrahl, sonst Softeis.</summary>
     private ProjectileKind ServeKind => IsPizza ? ProjectileKind.Pizza : IsFireEngine ? ProjectileKind.Water : ProjectileKind.SoftServe;
     /// <summary>Limousine: Reis lässt ausrutschen.</summary>

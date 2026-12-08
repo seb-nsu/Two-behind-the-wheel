@@ -765,3 +765,20 @@ BOSS_KRAKEN_GRAB,"Die Krake hat euch! Driften, Turbo, springen oder Haken!","The
 BOSS_KRAKEN_FREE,Losgerissen!,Broke free!
 BOSS_MASCOT_COOLED,Vulki ist erkaltet! Jetzt draufhalten!,Vulki has cooled down! Let him have it!
 BOSS_MASCOT_HOT,Vulki glüht wieder!,Vulki is glowing again!
+VEHICLE_SCHOOL,Fahrschulwagen,Driving school car
+MENU_VEHICLE_LOCKED,{0}: {1} Trinkgeld in der Firmenzentrale,{0}: {1} tips at head office
+FLEET_OWNED,{0} · im Fuhrpark,{0} · in the fleet
+FLEET_LOCKED,{0} · freischalten für {1} Trinkgeld,{0} · unlock for {1} tips
+FLEET_LOCKED_TOO_EXPENSIVE,{0} · {1} Trinkgeld (zu teuer),{0} · {1} tips (too expensive)
+HUD_EXAM,"Prüfungspunkte: {0} · daneben: {1}","Exam points: {0} · missed: {1}"
+HUD_SIGN_PENDING,"Prüfungsbogen: {0} (E / Mausrad / Steuerkreuz hält das Schild hoch, noch {1} s)","Exam sheet: {0} (E / mouse wheel / D-pad raises the sign, {1} s left)"
+HUD_SIGN_SHOWN,"SCHILD OBEN: {0}! Fahrer, {1} s","SIGN UP: {0}! Driver, {1} s"
+SIGN_LEFT,Links abbiegen,Turn left
+SIGN_RIGHT,Rechts abbiegen,Turn right
+SIGN_STOP,Stopp,Stop
+SIGN_PASSED,"{0}: bestanden! +{1} Trinkgeld","{0}: passed! +{1} tips"
+SIGN_FAILED,"{0}: nicht befolgt","{0}: not followed"
+SIGN_TEACHER_BRAKED,"Der Fahrlehrer musste bremsen. Zählt nicht!","The instructor had to brake. Doesn't count!"
+HUD_CONES,Pylonen-Parcours: {0},Cone course: {0}
+CONES_READY,PYLONEN BEREIT (Schütze: Y/Q),CONES READY (gunner: Y/Q)
+CONES_READY_FLASH,"Pylonen bereit! Reihe legen, dann die Kegel in die Menge fahren!","Cones ready! Lay the line, then drive the cones into the crowd!"

@@ -742,6 +742,11 @@ public partial class Main : Node3D
             gunner = gunner with { AimWorldXZ = new System.Numerics.Vector2(aim.X, aim.Z) };
         }
 
+        // Doppelpedal (Fahrschulwagen): der Fahrlehrer bremst mit; ein Stopp unter seiner Bremse zählt nicht als Ansage.
+        bool teacherBrakes = !_seats.IsSolo && !_draft.Active && gunner.Brake && Vehicles.HasDualBrake(VehicleController.Kind);
+        driver = ControlInterpreter.WithTeacherBrake(driver, teacherBrakes, _vehicle.Model.ForwardSpeed);
+        _combat.TeacherBraking = teacherBrakes;
+
         // Reserve-Stottern (GDD 8.1): leerer Tank = 50 % Tempo, kein Drift-Turbo.
         ApplyStatsToTuning();
         bool reserve = _combat.Resources.IsReserve;
@@ -896,6 +901,7 @@ public partial class Main : Node3D
             if (_mode == SessionMode.Host) QueueLaunchEvent(NetEvent.FoamLaunch, from, dir);
         }
         _combat.FoamLaunches.Clear();
+        DrainSigns();
         _combat.ClippingClouds.Clear(); // kommen als Blast (Clippings) zur Optik
         if (_combat.ClogStarted)
         {
@@ -1077,13 +1083,14 @@ public partial class Main : Node3D
             BlastKind.Foam => new Color(0.95f, 0.98f, 1f, 0.6f),
             BlastKind.Fire => new Color(1f, 0.45f, 0.08f, 0.85f),
             BlastKind.Extinguish => new Color(0.8f, 0.85f, 0.9f, 0.6f),
+            BlastKind.Cones => new Color(1f, 0.5f, 0.1f, 0.7f),
             _ => new Color(1f, 1f, 1f, 0.7f),
         };
         // Familienpizza: jeder Abpraller lenkt die fliegende Pizza zur Trefferstelle.
         if (kind == BlastKind.Pizza) MoveFamilyPizza(new Vector3(p.X, 1.2f, p.Y), 0.08f);
         SpawnExplosion(new Vector3(p.X, 0.3f, p.Y), r, c);
         if (kind is BlastKind.Mortar or BlastKind.GreaseFire or BlastKind.IceBall or BlastKind.Press or BlastKind.HayBale) _sfx.Play(SfxId.Explosion);
-        else if (kind is BlastKind.Clippings or BlastKind.Bouquet or BlastKind.Pizza or BlastKind.Extinguish) _sfx.Play(SfxId.Pop);
+        else if (kind is BlastKind.Clippings or BlastKind.Bouquet or BlastKind.Pizza or BlastKind.Extinguish or BlastKind.Cones) _sfx.Play(SfxId.Pop);
         else if (kind == BlastKind.Fire) _sfx.Play(SfxId.Explosion);
     }
 

@@ -94,7 +94,7 @@ Der Kondensator hängt im Prototyp an der Streuselkanone (1 % Tank pro Salve), w
 die Rollen mit Dachsprung (ohne Abklingzeit). 15 s in der Zone bleiben (bis 06.12.2026: 20 s) = geliefert: voller Tank, +25 % Reparatur und eine Gratis-Kartenwahl.
 Verpasst ihr den Stopp, kommt der Ordnungsamt-Inspektor (große orange Kapsel, 900 HP). `F7` spult eine Minute vor.
 
-**Abschlussbosse je Biom (08.12.2026).** In Minute 14 kommt statt der zweiten Krabbe der Boss des Bioms: König der Möwen (Strand), Grillkönig (Camping), Zwergenkönig (Kleingarten), Hafenkrake (Hafen), Vulki (Vulkan). Werte und Schwächen in GDD 10.3, Code `core/Combat/CombatWorld.Bosses.cs`, Darstellung `game/src/Combat/CombatRenderer.Bosses.cs`, Meldungen `game/src/Boot/Main.Bosses.cs`. Angriffe warnen mit rotem Zielkreis vor, ab halben HP Phase 2 („WÜTEND“ in der Leiste). Die Boss-Leiste oben zeigt Name, Phase, eine Anzeige (Hitze, Garde, Deckel) und den Hinweis, was gerade hilft. Online rechnet der Host, der Gast bekommt Ablauf und Anzeige im Snapshot (Protokoll 23). Spieltest `--boss-test` (alle fünf nacheinander, `--capture=ORDNER` speichert Bilder). Bot-Simulation: `--boss-ab=SEKUNDEN` holt den Boss früher, z. B. `--unverwundbar --boss-ab=720` misst die Kampfdauer.
+**Abschlussbosse je Biom (08.12.2026).** In Minute 14 kommt statt der zweiten Krabbe der Boss des Bioms: König der Möwen (Strand), Grillkönig (Camping), Zwergenkönig (Kleingarten), Hafenkrake (Hafen), Vulki (Vulkan). Werte und Schwächen in GDD 10.3, Code `core/Combat/CombatWorld.Bosses.cs`, Darstellung `game/src/Combat/CombatRenderer.Bosses.cs`, Meldungen `game/src/Boot/Main.Bosses.cs`. Angriffe warnen mit rotem Zielkreis vor, ab halben HP Phase 2 („WÜTEND“ in der Leiste). Die Boss-Leiste oben zeigt Name, Phase, eine Anzeige (Hitze, Garde, Deckel) und den Hinweis, was gerade hilft. Online rechnet der Host, der Gast bekommt Ablauf und Anzeige im Snapshot (Protokoll 24). Spieltest `--boss-test` (alle fünf nacheinander, `--capture=ORDNER` speichert Bilder). Bot-Simulation: `--boss-ab=SEKUNDEN` holt den Boss früher, z. B. `--unverwundbar --boss-ab=720` misst die Kampfdauer.
 
 **Final-Sprint und Schlussbestellung (07.12.2026).** In Minute 14 kommt mit dem zweiten Boss der Anruf des Kunden: Ein rosa Ziel mit Riesenwaffel liegt 120–180 m entfernt, rosa Pfeil am Bildrand und rosa Ring auf der Minikarte. 10 s in seinem Ring (12 m) liefern aus, die Runde endet sofort mit „AUSGELIEFERT!“. Bis zum Ende gibt es bis zu 25 % mehr Gegner. Schlusswertung: 1.500 Punkte plus 10 pro Sekunde vor 15:00, mal Ketten-Multiplikator, also lohnt es sich, die Kette bis zum Kunden zu halten. Ab 15:00 läuft 60 s Nachspielzeit (Timer rot, „Nachspielzeit“), in der die Wertung bis auf 40 % schmilzt; danach ist der Kunde weg. Ob ihr erst den Boss erledigt (Kettenglieder, Punkte) oder gleich losfahrt, entscheidet ihr. Der Endbildschirm zeigt die Schlusswertung als eigene Zeile.
 
@@ -299,7 +299,7 @@ Tests: `--traktor-test --wagen=traktor` (Werte, Mähen, Korb im HUD, Wolke, Heub
 
 ### Pizza-Roller und Feuerwehr-Oldtimer (08.12.2026, Plan 6.8)
 
-Die beiden Wagen, die laut GDD 9 während des Early Access dazukommen, sind spielbar. Menü „Wagen“ schaltet reihum weiter: … → Limousine → Pizza-Roller → Feuerwehr → Eiswagen, Kommandozeile `--wagen=pizza` bzw. `--wagen=feuerwehr`. Online gilt der Wagen des Hosts (Protokoll Version 22: Ofen und Wasserdruck im Snapshot, Ereignisse für Familienpizza und Löschschaum).
+Die beiden Wagen, die laut GDD 9 während des Early Access dazukommen, sind spielbar. Menü „Wagen“ schaltet reihum weiter (nur gekaufte Wagen, siehe Fuhrpark unten): … → Limousine → Pizza-Roller → Feuerwehr → Fahrschulwagen → Eiswagen, Kommandozeile `--wagen=pizza` bzw. `--wagen=feuerwehr`. Online gilt der Wagen des Hosts (Protokoll Version 22: Ofen und Wasserdruck im Snapshot, Ereignisse für Familienpizza und Löschschaum).
 
 **Pizza-Roller mit Beiwagen** (`DriveTuning.PizzaScooter`, `pizzaroller_tuning.tres`):
 - **Fahren:** schnellster Wagen (20,5 m/s), zieht kräftig an (13), lenkt flink (2,5, voll ab 6 m/s), wenig Haftung (12, „kippt leicht“), schmale Ramm-Front. 110 HP, 10 % weniger Kontaktschaden, 25 % weniger Sprit.
@@ -321,6 +321,26 @@ Die beiden Wagen, die laut GDD 9 während des Early Access dazukommen, sind spie
 **Bot-Abgleich** (`tools/Simulation`, `--wagen=pizza|feuerwehr`, Berichte `out/bericht-pizza.md`, `out/bericht-feuerwehr.md`, je 16 Runden; „Beide spielen gut“): Pizza-Roller 5,7 min, Feuerwehr 7,3 min (Eiswagen 7,4, Müllwagen 5,8, Limousine 5,5). Familienpizza etwa alle 100 s, Löschschaum alle 70 s. Lehren: Mit 75 HP, schwachem Rammen und mehr Kontaktschaden hielt der Roller nur 3,5 min, mit ±70° Schussfeld traf der Schütze zu selten. Ein Schütze, der die Lauben ignoriert, holt rund 60 Feuer-Zwerge je Runde in den Pulk. Werte geschätzt, Menschen-Test steht aus.
 
 Tests: `--pizza-test --wagen=pizza` (Schussfeld rechts, Ofen im HUD, heiße Lieferung, Familienpizza), `--feuerwehr-test --wagen=feuerwehr` (Schussfeld, Druck, Pumpen im Takt, Laube löschen, Löschschaum); mit Grafik und `--capture=<Ordner>` Bilder.
+
+### Fahrschulwagen und Fuhrpark (08.12.2026, Plan 6.9)
+
+Siebter Wagen, `--wagen=fahrschule` (Protokoll Version 23). Im Menü erst nach dem Kauf in der Firmenzentrale wählbar.
+
+**Fuhrpark** (Firmenzentrale, `core/Run/Fleet.cs`): Eiswagen von Anfang an, Müllwagen 150, Traktor 200, Limousine 250, Fahrschulwagen 350 Trinkgeld. Der Eintrag „Wagen“ auf der Schicht-Seite springt nur zwischen gekauften Wagen und nennt die gesperrten mit Preis. Gespeichert in `user://profil.cfg` (`wagen_<kurzname>=1`). `--wagen=` auf der Kommandozeile umgeht die Sperre (Tests, Bots).
+
+**Fahrschulwagen** (`DriveTuning.DrivingSchool`, `fahrschule_tuning.tres`, Code `core/Combat/CombatWorld.DrivingSchool.cs`):
+
+- Fahrwerte brav und präzise: 15,5 m/s, Bremse 36, Haftung 24, volle Lenkung ab 6 m/s, 95 HP, 10 % weniger Sprit.
+- **Doppelpedal:** Der Schütze bremst mit seiner Drift-Taste (A/LB bzw. Leertaste/Shift) mit; der Wagen hält an, fährt aber nicht rückwärts. Solo aus.
+- **Rollentausch** alle 6 statt 12 s („Der Lehrer greift ein“).
+- **Fahrlehrer-Ansagen** statt Eissorten und Kunden: Der Prüfungsbogen im HUD nennt die nächste Ansage (Links, Rechts, Stopp). Der Schütze hält das Schild mit E / Mausrad / Steuerkreuz hoch (sonst verfällt sie nach 8 s); über dem Wagen erscheint dann die Tafel (←, →, STOP). Der Fahrer hat 4 s. Befolgt: 2 Trinkgeld, 10 XP, 12 % Ladung, zählt für die Kette. Stopp mit Lehrerbremse zählt nicht. Solo hält die Automatik das Schild sofort hoch.
+- **Schussfeld** vorn und rechts (±120° um vorn-rechts).
+- **Pylonen-Parcours** (Sondertaste Y/Q): sieben Leitkegel quer zur Wurfrichtung, halten Gegner 14 s auf; umgefahrene Kegel fliegen als Geschoss weiter.
+- Modell aus `tools/blockbench/fahrschule_modell.py` (weißer Kompaktwagen, blauer Streifen, Dachschild, Kelle des Fahrlehrers).
+
+**Bot-Abgleich** (`--wagen=fahrschule`, `out/bericht-fahrschule.md`, 16 Runden, „Beide spielen gut“; Eiswagen im selben Stand): Fahrschulwagen 7,6 min, 1.286 Kills, 6.456 Punkte, 125 Trinkgeld; Eiswagen 7,4 min, 3.196 Kills, 12.532 Punkte, 189 Trinkgeld. Der Bot befolgt jede Ansage (rund 40 je Runde) und verliert dabei Zeit zum Rammen. Ohne Ansagen als Kette lagen die Punkte bei 1.850, deshalb zählt ein Prüfungspunkt wie ein Kunde. Werte geschätzt, Menschen-Test steht aus.
+
+Test: `--fahrschule-test --wagen=fahrschule` (Werte, Fuhrpark-Kauf, Links/Stopp befolgt, Stopp mit Lehrerbremse zählt nicht, Doppelpedal hält an, sieben Kegel, umgefahrener Kegel fliegt); mit Grafik und `--capture=<Ordner>` Bilder.
 
 ### Onboarding im Hof (Phase 3: 3.12, 04.12.2026)
 
