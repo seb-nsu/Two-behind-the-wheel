@@ -21,6 +21,7 @@ namespace ZweiAmSteuer.Testing;
 /// <item><c>--limo-test --wagen=limo</c>: Limousine, Schussfeld hinten, Dosenkette, Brautstrauß (07.12.2026)</item>
 /// <item><c>--pizza-test --wagen=pizza</c>: Pizza-Roller, Schussfeld rechts, Ofen, Lieferpizza, Familienpizza (08.12.2026)</item>
 /// <item><c>--feuerwehr-test --wagen=feuerwehr</c>: Feuerwehr, Wasserdruck, Pumpen im Takt, Laube löschen, Löschschaum (08.12.2026)</item>
+/// <item><c>--fahrschule-test --wagen=fahrschule</c>: Fahrschulwagen, Fuhrpark, Ansagen, Doppelpedal, Pylonen (08.12.2026)</item>
 /// <item><c>--zombiemeister-test</c>: Zombiemeister kauft Trupp und Ölfleck, Wrack, Seitentausch (GDD 12.1)</item>
 /// <item><c>--musik-test</c>: Musik-Spieler, Übergänge im Takt, Lautstärke (Aufgabe 3.14)</item>
 /// <item><c>--replay-test</c>: Replay-Taste, Clips hoch und quer (MP4 oder AVI), Streamer-Modus (Plan 5.8)</item>
@@ -51,6 +52,7 @@ public static class RunScripts
         if (args.Contains("--limo-test")) return new LimoScript(main);
         if (args.Contains("--pizza-test")) return new PizzaScript(main);
         if (args.Contains("--feuerwehr-test")) return new FeuerwehrScript(main);
+        if (args.Contains("--fahrschule-test")) return new FahrschuleScript(main);
         if (args.Contains("--zombiemeister-test")) return new ZombieMasterScript(main);
         if (args.Contains("--garten-test")) return new GardenScript(main);
         if (args.Contains("--hafen-test")) return new HarbourScript(main);

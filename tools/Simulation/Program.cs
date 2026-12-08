@@ -140,7 +140,7 @@ public sealed class RunResult
     /// <summary>Müllwagen: Pressladungen, richtig / falsch sortiert, Überlauf, Ordnungsamt wegen Fehlwürfen.</summary>
     public int PressShots, Sorted, WrongSorts, Overflow, SortInspectors;
     /// <summary>Traktor: Heuballen, gemäht, Körbe geleert, Sekunden verstopft. Limousine: Sträuße, Dosenketten-Kills, bediente Gäste.</summary>
-    public int HayBaleShots, MowKills, BasketsEmptied, ClogSeconds, BouquetShots, CansKills, GuestsServed;
+    public int HayBaleShots, MowKills, BasketsEmptied, ClogSeconds, BouquetShots, CansKills, GuestsServed, SignsPassed, SignsFailed, ConeShots, ConesKicked;
     /// <summary>Pizza-Roller: Familienpizzen, Abpraller, heiß / kalt geliefert. Feuerwehr: Schaumfluten, gelöschte Lauben, Feuer-Zwerge, Pumpstöße im Takt / gesamt.</summary>
     public int FamilyPizzaShots, FamilyPizzaHits, PizzasHot, PizzasCold, FoamShots, FiresOut, FireGnomes, PumpsInBeat, Pumps;
     public float DamageTaken;
@@ -182,7 +182,7 @@ public sealed class Run
     private readonly SpecialSlot _special = new();
     private readonly ArcadeDriveModel _model;
     private readonly DriveTuning _base;
-    private readonly bool _garbage, _tractor, _limo, _pizza, _fire;
+    private readonly bool _garbage, _tractor, _limo, _pizza, _fire, _school;
     private readonly DeterministicRandom _rng;
     private readonly DeterministicRandom _botRng;
     private readonly RunResult _r;
@@ -211,6 +211,7 @@ public sealed class Run
         _limo = vehicle == VehicleKind.WeddingLimo;
         _pizza = vehicle == VehicleKind.PizzaScooter;
         _fire = vehicle == VehicleKind.FireEngine;
+        _school = vehicle == VehicleKind.DrivingSchool;
         _base = Vehicles.Tuning(vehicle);
         _model = new ArcadeDriveModel(_base);
         _pool = new CardPool(cards);
@@ -245,6 +246,7 @@ public sealed class Run
         _shift.PickGoals(new DeterministicRandom(seed ^ 0xA11CEu));
         // Trinkgeld wie im Spiel (Main.Run.cs, Main.Shift.cs), für die Schätzung „Trinkgeld je Runde“ der Werkstatt.
         _combat.CustomerServed += tips => _director.Tips += tips;
+        _combat.SignPassed += tips => _director.Tips += tips;
         _shift.GoalCompleted += _ => _director.Tips += ShiftScore.TipsPerStar;
         if (workshop > 0)
         {
@@ -411,6 +413,15 @@ public sealed class Run
             DriverBot.Circle => new DriverControls(0.6f, 1f, 0f, false, false),
             _ => SmartDriver(),
         };
+        // Fahrschulwagen: der Fahrer-Bot befolgt das hochgehaltene Schild (bester Fall, Menschen verpassen auch mal eins).
+        if (_school && _sc.Driver != DriverBot.Idle && _combat.SignPhase == SignPhase.Shown)
+            c = _combat.Sign switch
+            {
+                DrivingSign.Left => c with { Steer = -1f, Throttle = 1f, Brake = 0f },
+                DrivingSign.Right => c with { Steer = 1f, Throttle = 1f, Brake = 0f },
+                DrivingSign.Stop => c with { Throttle = 0f, Brake = _model.ForwardSpeed > 0.5f ? 1f : 0f },
+                _ => c,
+            };
         if (_sc.Solo != SoloMode.None)
         {
             // Auto-Gas: Solo gibt es nur den linken Trigger (lupfen, dann bremsen), kein dosiertes Gas.
@@ -774,6 +785,8 @@ public sealed class Run
                 flavor = true;
             }
         }
+        // Fahrschulwagen: Schild hoch, sobald der Prüfungsbogen eine Ansage nennt (solo macht das die Automatik).
+        if (_school) flavor = useFlavors && _combat.SignPhase == SignPhase.Pending && !_lastFlavorBtn;
 
         bool mortar = false;
         if (_combat.FamilyPizzaReady)
@@ -788,6 +801,16 @@ public sealed class Run
         else if (_combat.FoamReady)
         {
             if (CountInLane(CombatWorld.FoamRange, 5f) >= 6) mortar = true;
+        }
+        else if (_combat.ConesReady)
+        {
+            // Pylonen quer vor den dichtesten Pulk in Fahrtrichtung, der Fahrer fährt sie dann hinein.
+            Vector2 cluster = DensestPoint(CombatWorld.ConeRange, 5f, out int count);
+            if (count >= 5 && InArc(cluster))
+            {
+                mortar = true;
+                aim = cluster;
+            }
         }
         else if (_combat.HayBaleReady)
         {
@@ -949,6 +972,10 @@ public sealed class Run
         _r.FireGnomes = _combat.FireGnomes;
         _r.PumpsInBeat = _combat.PumpsInBeat;
         _r.Pumps = _combat.Pumps;
+        _r.SignsPassed = _combat.SignsPassed;
+        _r.SignsFailed = _combat.SignsFailed;
+        _r.ConeShots = _combat.ConeShots;
+        _r.ConesKicked = _combat.ConesKicked;
         _r.ShiftScore = _shift.Score;
         _r.BestChain = _shift.BestChain;
         _r.Stars = _shift.Stars;
@@ -979,6 +1006,7 @@ public static class Report
             VehicleKind.WeddingLimo => ", Hochzeitslimousine",
             VehicleKind.PizzaScooter => ", Pizza-Roller",
             VehicleKind.FireEngine => ", Feuerwehr-Oldtimer",
+            VehicleKind.DrivingSchool => ", Fahrschulwagen",
             _ => "",
         };
         sb.AppendLine($"# Bot-Simulation: Fahrer gegen Schütze ({runs} Runden je Szenario{wagen}{(god ? ", Fahrzeug unverwundbar" : "")}{(workshop > 0 ? $", Werkstatt Stufe {workshop}" : "")})");
@@ -1156,6 +1184,20 @@ public static class Report
                 float shots = rs.Sum(r => (float)r.FoamShots);
                 string every = shots == 0 ? "–" : (rs.Sum(r => r.Seconds) / shots).ToString("0", ci);
                 sb.AppendLine($"- {sc.Label}: {rs.Average(r => r.FoamShots):0.0} / {rs.Average(r => r.FiresOut):0.0} / {rs.Average(r => r.FireGnomes):0.0} / {rs.Average(r => r.PumpsInBeat):0} von {rs.Average(r => r.Pumps):0}, alle {every} s");
+            }
+            sb.AppendLine();
+        }
+        if (vehicle == VehicleKind.DrivingSchool)
+        {
+            sb.AppendLine("Fahrschulwagen: Ansagen befolgt / daneben / Pylonen-Parcours / umgefahrene Kegel (Mittel je Runde), Sonderwaffe alle … s:");
+            sb.AppendLine();
+            foreach (var sc in scenarios)
+            {
+                var rs = all.Where(r => r.Scenario == sc).ToList();
+                if (rs.Count == 0) continue;
+                float shots = rs.Sum(r => (float)r.ConeShots);
+                string every = shots == 0 ? "–" : (rs.Sum(r => r.Seconds) / shots).ToString("0", ci);
+                sb.AppendLine($"- {sc.Label}: {rs.Average(r => r.SignsPassed):0.0} / {rs.Average(r => r.SignsFailed):0.0} / {rs.Average(r => r.ConeShots):0.0} / {rs.Average(r => r.ConesKicked):0}, alle {every} s");
             }
             sb.AppendLine();
         }

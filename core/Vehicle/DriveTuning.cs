@@ -128,6 +128,33 @@ public sealed record DriveTuning
     };
 
     /// <summary>
+    /// Fahrschulwagen (GDD 9: brav, präzise): mittleres Tempo, zieht sauber an, lenkt genau und schon langsam voll, klebt,
+    /// bremst am stärksten von allen (Doppelpedal) und driftet nur widerwillig. Gleiche Werte stehen in <c>fahrschule_tuning.tres</c>.
+    /// </summary>
+    public static DriveTuning DrivingSchool { get; } = new()
+    {
+        MaxSpeed = 15.5f,
+        MaxReverseSpeed = 7f,
+        Acceleration = 10f,
+        BrakeDeceleration = 36f,
+        ReverseAcceleration = 9f,
+        CoastDeceleration = 5.5f,
+        TurnRate = 2.3f,
+        FullTurnSpeed = 6f,
+        Grip = 24f,
+        DriftGrip = 3f,
+        MaxDriftAngle = 0.6f,
+        DriftTurnMultiplier = 1.3f,
+        DriftDrag = 0.14f,
+        DriftMinSpeed = 7.5f,
+        DriftChargeTime = 1.6f,
+        TurboDuration = 2f,
+        TurboSpeedMultiplier = 1.65f,
+        RamWidth = 2.1f,
+        RamWidthDrifting = 4.3f,
+    };
+
+    /// <summary>
     /// Pizza-Roller mit Beiwagen (GDD 9: schnell, kippt leicht): höchste Spitze, zieht kräftig an, lenkt flink, hat aber
     /// wenig Haftung und bricht schnell aus. Gleiche Werte stehen in <c>pizzaroller_tuning.tres</c>.
     /// </summary>

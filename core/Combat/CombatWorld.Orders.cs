@@ -61,7 +61,13 @@ public sealed partial class CombatWorld
     {
         bool pressed = flavorButton && !_flavorWasDown;
         _flavorWasDown = flavorButton;
-        if (pressed && IsTractor)
+        if (IsDrivingSchool)
+        {
+            // Fahrschulwagen: die Taste hält das Schild des Fahrlehrers hoch (solo hält die Automatik es sofort hoch).
+            if (pressed) RaiseSign();
+            TickInstructor(v, dt);
+        }
+        else if (pressed && IsTractor)
         {
             // Traktor: die Taste leert den Grasfangkorb auf den Zielpunkt statt die Sorte zu wechseln.
             EmptyBasket(v.Pos, aim);
@@ -119,7 +125,8 @@ public sealed partial class CombatWorld
             CustomerLost?.Invoke();
         }
 
-        if (!CustomersEnabled || !SpawningEnabled) return;
+        // Fahrschulwagen: keine Kunden, die Ansagen des Fahrlehrers ersetzen sie.
+        if (!CustomersEnabled || !SpawningEnabled || IsDrivingSchool) return;
         _customerTimer -= dt;
         if (_customerTimer > 0f) return;
         _customerTimer = Rng.Range(CustomerIntervalMin, CustomerIntervalMax);

@@ -90,6 +90,16 @@ public static class SessionSnapshot
         w.Byte((byte)c.OvenCount);
         w.Byte((byte)(c.OvenHeat * 255f));
         w.Byte((byte)(c.WaterPressure * 255f));
+        // Fahrschulwagen (Protokoll 23): Ansage (Schild, Phase), Restzeit in Zehntelsekunden, Leitkegel (Bit 0: fliegt).
+        w.Byte((byte)((byte)c.Sign | (byte)c.SignPhase << 4));
+        w.Byte((byte)Math.Clamp(c.SignTimeLeft * 10f, 0f, 255f));
+        var cones = c.Cones;
+        w.Byte((byte)Math.Min(cones.Length, 255));
+        for (int i = 0; i < cones.Length && i < 255; i++)
+        {
+            w.Pos(cones[i].Pos);
+            w.Byte((byte)(cones[i].Flying ? 1 : 0));
+        }
         var customers = c.Customers.Items;
         w.Byte((byte)customers.Length);
         foreach (ref readonly var k in customers)
@@ -240,6 +250,17 @@ public sealed class CombatReplica
         int oven = r.Byte();
         w.SetReplicaOven(oven, r.Byte() / 255f);
         w.SetReplicaPressure(r.Byte() / 255f);
+        byte sign = r.Byte();
+        w.SetReplicaSign((DrivingSign)(sign & 0x0F), (SignPhase)(sign >> 4 & 3), r.Byte() / 10f);
+        int coneCount = r.Byte();
+        Span<Cone> cones = stackalloc Cone[coneCount];
+        for (int i = 0; i < coneCount; i++)
+        {
+            var pos = r.Pos();
+            // Fliegende Kegel nur als Markierung (Richtung egal, die Optik interpoliert die Lage).
+            cones[i] = new Cone { Pos = pos, Vel = (r.Byte() & 1) != 0 ? Vector2.UnitX : Vector2.Zero, Life = 1f, Hp = 1f };
+        }
+        w.SetReplicaCones(cones);
         int customers = r.Byte();
         for (int i = 0; i < customers; i++)
         {

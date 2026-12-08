@@ -17,6 +17,11 @@ public enum VehicleKind : byte
     PizzaScooter = 5,
     /// <summary>Feuerwehr-Oldtimer (08.12.2026): mittel, starke Bremse, Wasserwerfer schiebt, Wasserdruck, Löschschaum.</summary>
     FireEngine = 6,
+    /// <summary>
+    /// Fahrschulwagen (08.12.2026, GDD 9, Plan 6.9): brav und präzise, Doppelpedal (der Fahrlehrer bremst mit),
+    /// Fahrlehrer-Ansagen als Schützen-Aufgabe, Pylonen-Parcours als Sonderwaffe. Muss in der Firmenzentrale freigeschaltet werden.
+    /// </summary>
+    DrivingSchool = 7,
 }
 
 /// <summary>
@@ -26,11 +31,11 @@ public enum VehicleKind : byte
 /// </summary>
 public static class Vehicles
 {
-    /// <summary>Spielbare Wagen in Menü-Reihenfolge (GDD 9: die vier Wagen des Early-Access-Starts, dann Pizza-Roller und Feuerwehr).</summary>
+    /// <summary>Spielbare Wagen in Menü-Reihenfolge (GDD 9: die vier Wagen des Early-Access-Starts, dann Pizza-Roller, Feuerwehr und der Fahrschulwagen).</summary>
     public static readonly VehicleKind[] Playable =
     {
         VehicleKind.IceCreamTruck, VehicleKind.GarbageTruck, VehicleKind.LawnTractor, VehicleKind.WeddingLimo,
-        VehicleKind.PizzaScooter, VehicleKind.FireEngine,
+        VehicleKind.PizzaScooter, VehicleKind.FireEngine, VehicleKind.DrivingSchool,
     };
 
     /// <summary>Quelle der Wagen-Grundwerte in <see cref="RunStats"/>.</summary>
@@ -52,6 +57,7 @@ public static class Vehicles
         "limo" or "limousine" or "hochzeit" or "hochzeitslimousine" or "wedding" or "4" => VehicleKind.WeddingLimo,
         "pizza" or "roller" or "pizzaroller" or "pizza-roller" or "scooter" or "5" => VehicleKind.PizzaScooter,
         "feuerwehr" or "feuerwehrauto" or "oldtimer" or "fire" or "6" => VehicleKind.FireEngine,
+        "fahrschule" or "fahrschulwagen" or "schule" or "drivingschool" or "school" or "7" => VehicleKind.DrivingSchool,
         _ => VehicleKind.IceCreamTruck,
     };
 
@@ -63,6 +69,7 @@ public static class Vehicles
         VehicleKind.WeddingLimo => "limo",
         VehicleKind.PizzaScooter => "pizza",
         VehicleKind.FireEngine => "feuerwehr",
+        VehicleKind.DrivingSchool => "fahrschule",
         _ => "eis",
     };
 
@@ -74,6 +81,7 @@ public static class Vehicles
         VehicleKind.WeddingLimo => "VEHICLE_LIMO",
         VehicleKind.PizzaScooter => "VEHICLE_PIZZA",
         VehicleKind.FireEngine => "VEHICLE_FIRE",
+        VehicleKind.DrivingSchool => "VEHICLE_SCHOOL",
         _ => "VEHICLE_ICECREAM",
     };
 
@@ -85,6 +93,7 @@ public static class Vehicles
         VehicleKind.WeddingLimo => DriveTuning.WeddingLimo,
         VehicleKind.PizzaScooter => DriveTuning.PizzaScooter,
         VehicleKind.FireEngine => DriveTuning.FireEngine,
+        VehicleKind.DrivingSchool => DriveTuning.DrivingSchool,
         _ => DriveTuning.IceCreamTruck,
     };
 
@@ -96,6 +105,7 @@ public static class Vehicles
         VehicleKind.WeddingLimo => FiringArc.WeddingLimo,
         VehicleKind.PizzaScooter => FiringArc.PizzaScooter,
         VehicleKind.FireEngine => FiringArc.FireEngine,
+        VehicleKind.DrivingSchool => FiringArc.DrivingSchool,
         _ => FiringArc.IceCreamTruck,
     };
 
@@ -106,6 +116,7 @@ public static class Vehicles
         VehicleKind.WeddingLimo => VehicleSpecialWeapon.Bouquet,
         VehicleKind.PizzaScooter => VehicleSpecialWeapon.FamilyPizza,
         VehicleKind.FireEngine => VehicleSpecialWeapon.Foam,
+        VehicleKind.DrivingSchool => VehicleSpecialWeapon.Cones,
         _ => VehicleSpecialWeapon.IceBall,
     };
 
@@ -153,6 +164,20 @@ public static class Vehicles
     public const float FireCollisionTaken = 0.85f;
     public const float FireFuel = 1.05f;
     public const float FireShotDamage = 0.6f;
+    /// <summary>Fahrschulwagen: sparsamer Kleinwagen ohne Panzerung (Werte geschätzt, per Bot-Simulation abgeglichen).</summary>
+    public const float SchoolHpBonus = -5f;
+    public const float SchoolFuel = 0.9f;
+    public const float SchoolCollisionTaken = 1.0f;
+
+    /// <summary>
+    /// Abklingzeit des Rollentauschs (GDD 5.2: 12 s). Fahrschulwagen 6 s: „Der Lehrer greift ein“ (GDD 9), der Titel
+    /// „Zwei am Steuer“ als Wagen.
+    /// </summary>
+    public static float SwapCooldown(VehicleKind k) => k == VehicleKind.DrivingSchool ? SchoolSwapCooldown : RoofJumpController.Cooldown;
+    public const float SchoolSwapCooldown = 6f;
+
+    /// <summary>Doppelpedal: Nur im Fahrschulwagen bremst der Schütze mit (Drift-Taste: A/LB bzw. Leertaste/Shift).</summary>
+    public static bool HasDualBrake(VehicleKind k) => k == VehicleKind.DrivingSchool;
 
     /// <summary>Grundwerte des Wagens auf die Werte der Runde legen (einmal zu Rundenbeginn, vor Werkstatt und Karten).</summary>
     public static void Apply(VehicleKind k, RunStats stats)
@@ -190,6 +215,11 @@ public static class Vehicles
                 Mul(stats, StatId.CollisionDamageTaken, FireCollisionTaken);
                 Mul(stats, StatId.FuelConsumption, FireFuel);
                 Mul(stats, StatId.SoftServeDamage, FireShotDamage);
+                break;
+            case VehicleKind.DrivingSchool:
+                Flat(stats, StatId.MaxHp, SchoolHpBonus);
+                Mul(stats, StatId.FuelConsumption, SchoolFuel);
+                Mul(stats, StatId.CollisionDamageTaken, SchoolCollisionTaken);
                 break;
         }
     }

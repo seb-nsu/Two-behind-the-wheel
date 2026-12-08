@@ -52,7 +52,8 @@ public static class Protocol
 {
     /// <summary>Bei jeder inkompatiblen Änderung erhöhen; Host lehnt fremde Versionen ab.</summary>
     /// <summary>21: Werkzeugkasten-Abwurf (DropKind.RepairKit) und Sonderkarte Pannendienst (07.12.2026).</summary>
-    public const ushort Version = 22;
+    /// <summary>22: Pizza-Ofen und Wasserdruck (Pizza-Roller, Feuerwehr). 23: Fahrschulwagen, Ansage und Leitkegel im Snapshot (08.12.2026).</summary>
+    public const ushort Version = 23;
     /// <summary>GDD 15.2: Snapshots mit 30 Hz (jeder zweite 60-Hz-Tick).</summary>
     public const int SnapshotEveryTicks = 2;
     /// <summary>So viele der letzten Eingaben schickt der Gast in jedem Paket mit.</summary>
