@@ -344,7 +344,8 @@ TROPHY_32,Möwenfeder-Wimpel,Seagull feather pennant
 TROPHY_FLASH,Neu am Wagen: {0}!,New on the truck: {0}!
 REPORT_TROPHIES,Am Wagen: {0},On the truck: {0}
 REPORT_TROPHIES_NONE,Am Wagen: noch nichts. Lange Ketten und viele Kunden schmücken ihn.,On the truck: nothing yet. Long chains and many customers decorate it.
-REPORT_BEST,"Bestenliste {0}: {1}","High scores {0}: {1}"
+REPORT_BEST_PLACE,"Bestenliste {0}: Platz {1}","High scores {0}: place {1}"
+REPORT_BEST_OUT,"Bestenliste {0}: nicht unter den besten {1}","High scores {0}: not in the top {1}"
 REPORT_NEW_BEST,Neuer Rekord!,New record!
 MODE_SOLO,Solo,Solo
 MODE_DUO,Duo,Duo
@@ -533,6 +534,21 @@ GIFT_CONFETTI,Konfetti,Confetti
 HUD_BOUQUET,Brautstrauß: {0},Bridal bouquet: {0}
 BOUQUET_READY,BRAUTSTRAUSS BEREIT (Schütze: Y/Q),BOUQUET READY (gunner: Y/Q)
 BOUQUET_READY_FLASH,"Brautstrauß bereit! Nach hinten werfen, dann wenden und abräumen!","Bouquet ready! Toss it back, then turn and clear them out!"
+VEHICLE_PIZZA,Pizza-Roller,Pizza scooter
+VEHICLE_FIRE,Feuerwehr-Oldtimer,Vintage fire engine
+HUD_OVEN_HOT,Ofen: {0} heiß (E / Mausrad / Steuerkreuz: Pizza nach rechts werfen),Oven: {0} hot (E / mouse wheel / D-pad: throw a pizza to the right)
+HUD_OVEN_COLD,"Ofen: {0} kalt (E: wirf sie trotzdem, Zwerge fangen sie ab)","Oven: {0} cold (E: throw it anyway, gnomes will catch it)"
+HUD_OVEN_EMPTY,Ofen backt … {0},Oven baking … {0}
+HUD_PIZZA_ORDER,"Bestellung an der Haustür, {0} m (heiß gibt Trinkgeld)","Order at the front door, {0} m (hot pays a tip)"
+HUD_FAMILYPIZZA,Familienpizza: {0},Family pizza: {0}
+FAMILYPIZZA_READY,FAMILIENPIZZA BEREIT (Schütze: Y/Q),FAMILY PIZZA READY (gunner: Y/Q)
+FAMILYPIZZA_READY_FLASH,"Familienpizza fertig! Fahrer, Beiwagen zur Menge!","Family pizza ready! Driver, sidecar towards the crowd!"
+HUD_PRESSURE,Wasserdruck {0} {1} (E / Mausrad / Steuerkreuz im Takt pumpen),Water pressure {0} {1} (E / mouse wheel / D-pad: pump in rhythm)
+HUD_PRESSURE_BEAT,Wasserdruck {0} {1} · im Takt!,Water pressure {0} {1} · in rhythm!
+HUD_FIRE,"Gartenlaube brennt, {0} m (Feuer-Zwerge!)","Garden shed on fire, {0} m (fire gnomes!)"
+HUD_FOAM,Löschschaum: {0},Foam flood: {0}
+FOAM_READY,LÖSCHSCHAUM BEREIT (Schütze: Y/Q),FOAM FLOOD READY (gunner: Y/Q)
+FOAM_READY_FLASH,"Löschschaum bereit! Nase in die Menge, dann rutschen sie!","Foam flood ready! Point the nose at the crowd and watch them slide!"
 MENU_ZOMBIEMASTER,Zombiemeister (einer fährt …),Zombie master (one drives …)
 MENU_DUEL,Duell 1:1 / 2:2 …,Duel 1v1 / 2v2 …
 ZM_ORDER_SQUAD,Zwergentrupp,Gnome squad
@@ -620,6 +636,16 @@ MENU_CONTROLS_TITLE,Steuerung,Controls
 MENU_CONTROLS_SUBTITLE,Im Spiel jederzeit: F1 oder Pause (Esc/Start),In game any time: F1 or pause (Esc/Start)
 MENU_HQ_CODEX,Gegner-Codex …,Enemy codex …
 MENU_CODEX_TITLE,Gegner-Codex,Enemy codex
+MENU_HQ_LEADERBOARD,Bestenliste …,High scores …
+MENU_LEADERBOARD_TITLE,Bestenliste,High scores
+LB_HEADER,"Zehn Plätze je Tafel, getrennt nach Solo und Duo und nach Biom. {0} Tafeln haben Einträge.","Ten places per board, split by solo and duo and by biome. {0} boards have entries."
+LB_HEADER_EMPTY,"Noch keine Schicht beendet. Jede Schicht mit Punkten landet hier, getrennt nach Solo und Duo und nach Biom.","No shift finished yet. Every shift with points lands here, split by solo and duo and by biome."
+LB_BOARD_BEST,{0}: {1},{0}: {1}
+LB_BOARD_EMPTY,{0}: –,{0}: –
+LB_EMPTY,"Noch leer. Die erste Schicht hier setzt den Rekord.","Still empty. The first shift here sets the record."
+LB_ROW,"{0}. {1} ({2}) · {3} · {4}:{5} · {6} Stopps · Kette {7} · {8}","{0}. {1} ({2}) · {3} · {4}:{5} · {6} stops · chain {7} · {8}"
+LB_FINAL_MARK,★,★
+LB_LEGEND,"★ = Schlussbestellung ausgeliefert","★ = final order delivered"
 MENU_CODEX_HEADER,Bekannt: {0} von {1} · Neue Gegner tragen sich beim ersten Treffen ein,Known: {0} of {1} · new enemies are added when you first meet them
 MENU_PAUSE_TITLE,Pause,Paused
 MENU_PAUSE_SUBTITLE,Esc / Start: weiter,Esc / Start: resume
@@ -659,7 +685,7 @@ CODEX_JELLY,"Quallen-Pfütze. Legt sich flach in die Fahrspur. Drüberfahren mac
 CODEX_OCTOPUS,"Klammer-Krake. Springt an und bremst den Wagen. Abdriften, Dachsprung oder Turbo werfen sie ab, der Haken reißt sie herunter.","Clinging octopus. Jumps on and slows the truck. Drifting, roof jump or turbo throw it off, the hook rips it off."
 CONTROLS_DRIVER,"FAHRER","DRIVER"
 CONTROLS_DRIVE,"Lenken: linker Stick · A/D","Steer: left stick · A/D"
-CONTROLS_GAS,"Gas / Bremse: RT / LT · W / S","Throttle / brake: RT / LT · W / S"
+CONTROLS_GAS,"Gas / Bremse: RT / LT · W / S. Solo am Pad Auto-Gas: LT leicht = Gas weg, tief = Bremse","Throttle / brake: RT / LT · W / S. Solo on pad auto throttle: LT light = ease off, deep = brake"
 CONTROLS_DRIFT,"Drift (lädt Turbo): A oder LB · Leertaste","Drift (charges turbo): A or LB · Space"
 CONTROLS_HORN,"Hupe / Bimmel (lockt Kunden): X · H","Horn / chime (draws customers): X · H"
 CONTROLS_GUNNER,"SCHÜTZE","GUNNER"

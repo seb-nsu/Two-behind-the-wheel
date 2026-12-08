@@ -36,6 +36,7 @@ public partial class Main
     {
         MenuPage.Cards => PoolCardIds().Select(id => MainMenu.CardPrefix + id),
         MenuPage.Codex => Bestiary.CodexOrder.Select(CodexId),
+        MenuPage.Leaderboard => LeaderboardEntries(),
         MenuPage.Briefing => new[] { MainMenu.StartShift }.Concat(Bestiary.ForBiome(NetSession.Biome).Select(e => CodexId(e.Type))),
         _ => Array.Empty<string>(),
     };
@@ -71,6 +72,7 @@ public partial class Main
             return $"{Loc.T("BRIEF_GOALS")}\n\n{Loc.F("BRIEF_ENEMIES", list.Count, fresh)}";
         }
         if (_menu?.Page == MenuPage.Controls) return ControlsText(id == MainMenu.Back ? null : id);
+        if (BoardFromMenuId(id) is { } board) return LeaderboardDetail(board);
         if (id == MainMenu.Replay)
             return Loc.F("MENU_REPLAY_DETAIL", Clips.ClipSettings.Clean(Clips.ReplayRecorder.OutputDir()),
                 Loc.T(Clips.ReplayRecorder.FindFfmpeg() != null ? "MENU_REPLAY_MP4" : "MENU_REPLAY_AVI"));

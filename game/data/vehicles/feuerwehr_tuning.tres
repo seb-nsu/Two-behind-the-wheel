@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="VehicleTuning" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/Vehicle/VehicleTuning.cs" id="1_tuning"]
+
+[resource]
+script = ExtResource("1_tuning")
+MaxSpeed = 16.0
+MaxReverseSpeed = 7.0
+Acceleration = 8.0
+BrakeDeceleration = 52.0
+ReverseAcceleration = 8.0
+CoastDeceleration = 5.0
+TurnRate = 1.9
+FullTurnSpeed = 7.0
+Grip = 21.0
+AirControl = 0.15
+DriftGrip = 2.4
+MaxDriftAngle = 0.65
+DriftTurnMultiplier = 1.3
+DriftDrag = 0.13
+DriftMinSpeed = 7.0
+DriftMinSteer = 0.3
+DriftChargeTime = 1.5
+TurboDuration = 2.0
+TurboSpeedMultiplier = 1.65
+TurboAccelerationMultiplier = 4.0
+RamWidth = 2.8
+RamWidthDrifting = 4.8
+RamKnockback = 1.2

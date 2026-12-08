@@ -83,6 +83,8 @@ public sealed partial class CombatWorld
     public bool IsIceCreamTruck => _vehicleKind == VehicleKind.IceCreamTruck;
     public bool IsTractor => _vehicleKind == VehicleKind.LawnTractor;
     public bool IsLimo => _vehicleKind == VehicleKind.WeddingLimo;
+    public bool IsPizza => _vehicleKind == VehicleKind.PizzaScooter;
+    public bool IsFireEngine => _vehicleKind == VehicleKind.FireEngine;
 
     /// <summary>Eissorten treffen passende Mützen doppelt; nur der Eiswagen hat Sorten-Munition.</summary>
     public bool CapsMatter => IsIceCreamTruck;

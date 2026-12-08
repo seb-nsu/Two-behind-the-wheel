@@ -385,8 +385,9 @@ public partial class DuelMain : Node3D
             float steer = Pads.Source.Axis(id, JoyAxis.LeftX);
             if (Mathf.Abs(steer) < 0.15f) steer = 0f;
             float brake = Pads.Source.Axis(id, JoyAxis.TriggerLeft);
-            // Solo (GDD 12): Auto-Gas, der rechte Trigger feuert.
-            float gas = solo ? (brake > 0.3f ? 0f : 1f) : Pads.Source.Axis(id, JoyAxis.TriggerRight);
+            // Solo (GDD 12): Auto-Gas wie in der Schicht (LT lupft erst, dann bremst er), der rechte Trigger feuert.
+            float gas = Pads.Source.Axis(id, JoyAxis.TriggerRight);
+            if (solo) (gas, brake) = ZweiAmSteuer.Core.Input.ControlInterpreter.AutoThrottle(brake);
             bool drift = Pads.Source.Button(id, JoyButton.LeftShoulder) || (!solo && Pads.Source.Button(id, JoyButton.A));
             return new DriverControls(steer, gas, brake, drift, false);
         }

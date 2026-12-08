@@ -213,32 +213,57 @@ internal sealed class MenuScript : RunScript
                         Fail($"Duo-Bild meldet nichts: {duo}");
                     if (window && m.LastDuoImage != null) GD.Print("DUO-BILD: " + ProjectSettings.GlobalizePath(m.LastDuoImage));
                     if (m.DuoCardLines().Any(l => l.Contains('{') || l.Contains("DUO_"))) Fail("Duo-Bild-Text falsch");
+                    Ui("ui_down"); // Duo-Bild → Bestenliste
+                    break;
+                case 60:
+                    if (m.Menu?.Focused != MainMenu.LeaderboardPage) Fail($"Fokus {m.Menu?.Focused} statt Bestenliste");
+                    Ui("ui_accept");
+                    break;
+                case 62:
+                {
+                    // Bestenliste (Plan 5.7): alle Tafeln da, Fokus auf der zum Biom passenden Tafel, Liste rechts ohne Platzhalter.
+                    string beach = m.Menu?.Focused ?? "";
+                    if (!beach.StartsWith(MainMenu.LeaderboardPrefix) || !beach.EndsWith("_beach")) Fail($"Bestenliste: Fokus {beach} statt Strand-Tafel");
+                    if (m.Menu is not { Page: MenuPage.Leaderboard }) Fail($"Bestenliste nicht offen ({m.Menu?.Page})");
+                    else
+                    {
+                        if (m.Menu.Entries.Count(e => e.StartsWith(MainMenu.LeaderboardPrefix)) != LeaderboardBoard.All().Count()) Fail("Bestenliste zeigt nicht alle Tafeln");
+                        string detail = m.Menu.DetailShown;
+                        string button = m.Menu.ButtonText(beach) ?? "";
+                        if (detail.Length == 0 || detail.Contains('{') || detail.Contains("LB_") || button.Contains("LB_") || button.Contains('{'))
+                            Fail($"Bestenliste-Text falsch: {button} / {detail}");
+                    }
                     Ui("ui_cancel");
                     break;
-                case 61:
+                }
+                case 64:
+                    if (m.Menu is not { WorkshopOpen: true } || m.Menu.Focused != MainMenu.LeaderboardPage) Fail("Zurück aus der Bestenliste klappt nicht");
+                    Ui("ui_cancel");
+                    break;
+                case 69:
                     if (m.Menu is not { Page: MenuPage.Main } || m.Menu.Focused != MainMenu.Workshop) Fail("Zurück aus der Werkstatt klappt nicht");
                     Ui("ui_down"); // Firmenzentrale → Einstellungen
                     break;
-                case 62:
+                case 70:
                     if (m.Menu?.Focused != MainMenu.Settings) Fail($"Fokus {m.Menu?.Focused} statt Einstellungen");
                     Ui("ui_accept");
                     break;
-                case 64:
+                case 72:
                     if (m.Menu is not { Page: MenuPage.Settings } || m.Menu.Focused != MainMenu.Language) Fail($"Einstellungen nicht offen (Fokus {m.Menu?.Focused})");
                     _langBefore = TranslationServer.GetLocale();
                     Ui("ui_accept");
                     break;
-                case 69:
+                case 77:
                     s_langAfterToggle = TranslationServer.GetLocale();
                     if (s_langAfterToggle == _langBefore) Fail("Sprache nicht umgeschaltet");
                     if (m.Tick != 0) Fail($"Simulation lief im Menü ({m.Tick} Ticks)");
                     for (int i = 0; i < 4; i++) Ui("ui_down"); // Sprache → Retro → Musik → Effekte → Steuerung
                     break;
-                case 70:
+                case 78:
                     if (m.Menu?.Focused != MainMenu.Controls) Fail($"Fokus {m.Menu?.Focused} statt Steuerung");
                     Ui("ui_accept");
                     break;
-                case 72:
+                case 80:
                 {
                     string help = m.Menu?.DetailShown ?? "";
                     if (m.Menu is not { Page: MenuPage.Controls } || m.Menu.Focused != MainMenu.ControlsDriver) Fail($"Steuerung nicht offen (Fokus {m.Menu?.Focused})");
@@ -246,18 +271,18 @@ internal sealed class MenuScript : RunScript
                     Ui("ui_down"); // Fahrer → Schütze
                     break;
                 }
-                case 73:
+                case 81:
                 {
                     string help = m.Menu?.DetailShown ?? "";
                     if (m.Menu?.Focused != MainMenu.ControlsGunner || !help.Contains(Loc.T("CONTROLS_HOOK")) || help.Contains("CONTROLS_")) Fail($"Steuerungstext Schütze falsch: {help}");
                     Ui("ui_cancel");
                     break;
                 }
-                case 74:
+                case 82:
                     if (m.Menu?.Focused != MainMenu.Controls) Fail($"Fokus {m.Menu?.Focused} statt Steuerung (zurück)");
                     Ui("ui_down"); // Steuerung → Replay-Taste
                     break;
-                case 75:
+                case 83:
                 {
                     // Replay-Taste (Plan 5.8): Erklärtext rechts, Enter schaltet aus. Danach zurück ins Hauptmenü.
                     string detail = m.Menu?.DetailShown ?? "";
@@ -267,21 +292,21 @@ internal sealed class MenuScript : RunScript
                     Ui("ui_cancel");
                     break;
                 }
-                case 76:
+                case 84:
                     if (ZweiAmSteuer.Clips.ClipSettings.ReplayEnabled) Fail("Replay-Taste nicht ausgeschaltet");
                     ZweiAmSteuer.Clips.ClipSettings.SetForTest(replay: true, streamer: false);
                     if (m.Menu is not { Page: MenuPage.Main } || m.Menu.Focused != MainMenu.Settings) Fail("Zurück aus den Einstellungen klappt nicht");
                     for (int i = 0; i < 3; i++) Ui("ui_up"); // Einstellungen → Firmenzentrale → Spielmodi → Schicht fahren
                     break;
-                case 77:
+                case 85:
                     if (m.Menu?.Focused != MainMenu.Play) Fail($"Fokus {m.Menu?.Focused} statt Schicht fahren (zurück)");
                     Ui("ui_accept");
                     break;
-                case 79:
+                case 87:
                     if (m.Menu?.Focused != MainMenu.Single) Fail($"Fokus {m.Menu?.Focused} statt Einzelspieler");
                     Ui("ui_accept");
                     break;
-                case 81:
+                case 89:
                 {
                     // Einsatz-Briefing vor der Schicht: Auftrag, alle Gegner des Bioms, neue markiert, Hof wartet.
                     var entries = m.Menu?.Entries.ToList() ?? new();
@@ -295,23 +320,23 @@ internal sealed class MenuScript : RunScript
                     Ui("ui_accept");
                     break;
                 }
-                case 91:
+                case 99:
                     if (m.Menu != null) Fail("Menü nach dem Briefing noch offen");
                     if (!m.Solo) Fail("Einzelspieler startet nicht solo");
                     if (!m.Director.Hof.Active) Fail("Hof nicht gestartet");
                     if (m.Tick == 0) Fail("Simulation läuft nicht");
                     Ui(InputActions.Help); // F1: Pause mit der Steuerung
                     break;
-                case 93:
+                case 101:
                     if (m.Menu is not { RootPage: MenuPage.Pause, Page: MenuPage.Controls } || !m.Paused) Fail($"F1 öffnet die Hilfe nicht (Seite {m.Menu?.Page})");
                     Ui("ui_cancel");
                     break;
-                case 95:
+                case 103:
                     if (m.Menu is not { Page: MenuPage.Pause } || m.Menu.Focused != MainMenu.Controls) Fail($"Zurück aus der Hilfe in die Pause klappt nicht (Fokus {m.Menu?.Focused})");
                     _ticksPaused = m.Tick;
                     Ui("ui_cancel"); // in der Pause: weiter
                     break;
-                case 99:
+                case 107:
                     if (m.Menu != null || m.Paused) Fail("Pause schließt nicht");
                     if (m.Tick <= _ticksPaused) Fail("Simulation läuft nach der Pause nicht weiter");
                     if (_error.Length > 0)
@@ -341,7 +366,7 @@ internal sealed class MenuScript : RunScript
     private void Finish()
     {
         bool ok = _error.Length == 0;
-        if (ok) GD.Print($"MENUE-TEST OK: Hauptseite mit Unterseiten, Online-Seite und zurück, Werkstatt (Kauf), Kartenpool (Freischalten, Sperrliste), Gegner-Codex, Duo-Bild, Biom gesperrt, Sprache ({s_langAfterToggle}), Steuerung, Einsatz-Briefing, Einzelspieler, Hilfe und Pause, Neustart ohne Menü und ohne Szenen-Neuladen");
+        if (ok) GD.Print($"MENUE-TEST OK: Hauptseite mit Unterseiten, Online-Seite und zurück, Werkstatt (Kauf), Kartenpool (Freischalten, Sperrliste), Gegner-Codex, Duo-Bild, Bestenliste, Biom gesperrt, Sprache ({s_langAfterToggle}), Steuerung, Einsatz-Briefing, Einzelspieler, Hilfe und Pause, Neustart ohne Menü und ohne Szenen-Neuladen");
         else GD.PrintErr($"MENUE-TEST FEHLER: {_error}");
         Main.GetTree().Quit(ok ? 0 : 1);
     }
