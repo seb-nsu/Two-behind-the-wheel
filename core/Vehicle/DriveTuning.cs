@@ -126,4 +126,58 @@ public sealed record DriveTuning
         RamWidth = 2.1f,
         RamWidthDrifting = 4.6f,
     };
+
+    /// <summary>
+    /// Pizza-Roller mit Beiwagen (GDD 9: schnell, kippt leicht): höchste Spitze, zieht kräftig an, lenkt flink, hat aber
+    /// wenig Haftung und bricht schnell aus. Gleiche Werte stehen in <c>pizzaroller_tuning.tres</c>.
+    /// </summary>
+    public static DriveTuning PizzaScooter { get; } = new()
+    {
+        MaxSpeed = 20.5f,
+        MaxReverseSpeed = 6f,
+        Acceleration = 13f,
+        BrakeDeceleration = 30f,
+        ReverseAcceleration = 9f,
+        CoastDeceleration = 5f,
+        TurnRate = 2.5f,
+        FullTurnSpeed = 6f,
+        Grip = 12f,
+        DriftGrip = 1.9f,
+        MaxDriftAngle = 0.85f,
+        DriftTurnMultiplier = 1.45f,
+        DriftDrag = 0.1f,
+        DriftMinSpeed = 7f,
+        DriftChargeTime = 1.3f,
+        TurboDuration = 2f,
+        TurboSpeedMultiplier = 1.7f,
+        RamWidth = 1.8f,
+        RamWidthDrifting = 4f,
+    };
+
+    /// <summary>
+    /// Feuerwehr-Oldtimer (GDD 9: mittel, starke Bremse): Tempo wie der Eiswagen, etwas zäher beim Anfahren, bremst fast
+    /// doppelt so hart und klebt. Gleiche Werte stehen in <c>feuerwehr_tuning.tres</c>.
+    /// </summary>
+    public static DriveTuning FireEngine { get; } = new()
+    {
+        MaxSpeed = 16f,
+        MaxReverseSpeed = 7f,
+        Acceleration = 8f,
+        BrakeDeceleration = 52f,
+        ReverseAcceleration = 8f,
+        CoastDeceleration = 5f,
+        TurnRate = 1.9f,
+        FullTurnSpeed = 7f,
+        Grip = 21f,
+        DriftGrip = 2.4f,
+        MaxDriftAngle = 0.65f,
+        DriftTurnMultiplier = 1.3f,
+        DriftDrag = 0.13f,
+        DriftMinSpeed = 7f,
+        DriftChargeTime = 1.5f,
+        TurboDuration = 2f,
+        TurboSpeedMultiplier = 1.65f,
+        RamWidth = 2.8f,
+        RamWidthDrifting = 4.8f,
+    };
 }

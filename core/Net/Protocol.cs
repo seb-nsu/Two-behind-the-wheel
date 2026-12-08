@@ -42,6 +42,10 @@ public enum NetEvent : byte
     HayBaleLaunch = 8,
     /// <summary>Brautstrauß geworfen: Zielstelle (seit Version 20, Limousine). Die Schnittgut-Wolke des Traktors kommt als Blast.</summary>
     BouquetLaunch = 9,
+    /// <summary>Familienpizza geworfen: Start und Richtung (seit Version 21, Pizza-Roller). Die Abpraller kommen als Blast.</summary>
+    FamilyPizzaLaunch = 10,
+    /// <summary>Löschschaum-Flut: Start und Richtung (seit Version 21, Feuerwehr).</summary>
+    FoamLaunch = 11,
 }
 
 public static class Protocol

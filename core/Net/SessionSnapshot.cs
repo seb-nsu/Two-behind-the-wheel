@@ -86,6 +86,10 @@ public static class SessionSnapshot
         w.UShort((ushort)Math.Min(c.WrongSorts, ushort.MaxValue));
         // Grasfangkorb des Traktors (Protokoll 20).
         w.Byte((byte)(c.Basket * 255f));
+        // Pizza-Ofen des Rollers und Wasserdruck der Feuerwehr (Protokoll 21).
+        w.Byte((byte)c.OvenCount);
+        w.Byte((byte)(c.OvenHeat * 255f));
+        w.Byte((byte)(c.WaterPressure * 255f));
         var customers = c.Customers.Items;
         w.Byte((byte)customers.Length);
         foreach (ref readonly var k in customers)
@@ -233,6 +237,9 @@ public sealed class CombatReplica
         int sorted = r.UShort();
         w.SetReplicaBand(band[..bandCount], sorted, r.UShort());
         w.SetReplicaBasket(r.Byte() / 255f);
+        int oven = r.Byte();
+        w.SetReplicaOven(oven, r.Byte() / 255f);
+        w.SetReplicaPressure(r.Byte() / 255f);
         int customers = r.Byte();
         for (int i = 0; i < customers; i++)
         {
