@@ -533,6 +533,21 @@ GIFT_CONFETTI,Konfetti,Confetti
 HUD_BOUQUET,Brautstrauß: {0},Bridal bouquet: {0}
 BOUQUET_READY,BRAUTSTRAUSS BEREIT (Schütze: Y/Q),BOUQUET READY (gunner: Y/Q)
 BOUQUET_READY_FLASH,"Brautstrauß bereit! Nach hinten werfen, dann wenden und abräumen!","Bouquet ready! Toss it back, then turn and clear them out!"
+VEHICLE_PIZZA,Pizza-Roller,Pizza scooter
+VEHICLE_FIRE,Feuerwehr-Oldtimer,Vintage fire engine
+HUD_OVEN_HOT,Ofen: {0} heiß (E / Mausrad / Steuerkreuz: Pizza nach rechts werfen),Oven: {0} hot (E / mouse wheel / D-pad: throw a pizza to the right)
+HUD_OVEN_COLD,"Ofen: {0} kalt (E: wirf sie trotzdem, Zwerge fangen sie ab)","Oven: {0} cold (E: throw it anyway, gnomes will catch it)"
+HUD_OVEN_EMPTY,Ofen backt … {0},Oven baking … {0}
+HUD_PIZZA_ORDER,"Bestellung an der Haustür, {0} m (heiß gibt Trinkgeld)","Order at the front door, {0} m (hot pays a tip)"
+HUD_FAMILYPIZZA,Familienpizza: {0},Family pizza: {0}
+FAMILYPIZZA_READY,FAMILIENPIZZA BEREIT (Schütze: Y/Q),FAMILY PIZZA READY (gunner: Y/Q)
+FAMILYPIZZA_READY_FLASH,"Familienpizza fertig! Fahrer, Beiwagen zur Menge!","Family pizza ready! Driver, sidecar towards the crowd!"
+HUD_PRESSURE,Wasserdruck {0} {1} (E / Mausrad / Steuerkreuz im Takt pumpen),Water pressure {0} {1} (E / mouse wheel / D-pad: pump in rhythm)
+HUD_PRESSURE_BEAT,Wasserdruck {0} {1} · im Takt!,Water pressure {0} {1} · in rhythm!
+HUD_FIRE,"Gartenlaube brennt, {0} m (Feuer-Zwerge!)","Garden shed on fire, {0} m (fire gnomes!)"
+HUD_FOAM,Löschschaum: {0},Foam flood: {0}
+FOAM_READY,LÖSCHSCHAUM BEREIT (Schütze: Y/Q),FOAM FLOOD READY (gunner: Y/Q)
+FOAM_READY_FLASH,"Löschschaum bereit! Nase in die Menge, dann rutschen sie!","Foam flood ready! Point the nose at the crowd and watch them slide!"
 MENU_ZOMBIEMASTER,Zombiemeister (einer fährt …),Zombie master (one drives …)
 MENU_DUEL,Duell 1:1 / 2:2 …,Duel 1v1 / 2v2 …
 ZM_ORDER_SQUAD,Zwergentrupp,Gnome squad

@@ -881,6 +881,18 @@ public partial class Main : Node3D
             if (_mode == SessionMode.Host) QueueBouquetEvent(target);
         }
         _combat.BouquetLaunches.Clear();
+        foreach (var (from, dir) in _combat.FamilyPizzaLaunches)
+        {
+            SpawnFamilyPizza(from, dir);
+            if (_mode == SessionMode.Host) QueueLaunchEvent(NetEvent.FamilyPizzaLaunch, from, dir);
+        }
+        _combat.FamilyPizzaLaunches.Clear();
+        foreach (var (from, dir) in _combat.FoamLaunches)
+        {
+            SpawnFoam(from, dir);
+            if (_mode == SessionMode.Host) QueueLaunchEvent(NetEvent.FoamLaunch, from, dir);
+        }
+        _combat.FoamLaunches.Clear();
         _combat.ClippingClouds.Clear(); // kommen als Blast (Clippings) zur Optik
         if (_combat.ClogStarted)
         {
@@ -895,6 +907,67 @@ public partial class Main : Node3D
             if (_mode == SessionMode.Host) QueueBlastEvent(b);
         }
         _combat.Blasts.Clear();
+    }
+
+    private Node3D? _familyPizza;
+    private Tween? _familyPizzaTween;
+
+    /// <summary>Familienpizza fliegt zur Seite los (nur Optik). Jeder Abpraller kommt als Blast und lenkt sie dorthin um.</summary>
+    private void SpawnFamilyPizza(System.Numerics.Vector2 from, System.Numerics.Vector2 dir)
+    {
+        if (_familyPizza != null && IsInstanceValid(_familyPizza)) _familyPizza.QueueFree();
+        var pizza = new Node3D { Name = "Familienpizza" };
+        pizza.AddChild(Greybox.Cylinder(1.3f, 0.18f, new Color(0.98f, 0.72f, 0.3f), Vector3.Zero));
+        pizza.AddChild(Greybox.Cylinder(1.1f, 0.2f, new Color(0.85f, 0.22f, 0.15f), new Vector3(0, 0.02f, 0)));
+        foreach (var (x, z) in new[] { (0.5f, 0.2f), (-0.4f, 0.45f), (-0.2f, -0.5f), (0.35f, -0.35f) })
+            pizza.AddChild(Greybox.Cylinder(0.18f, 0.22f, new Color(0.6f, 0.1f, 0.08f), new Vector3(x, 0.04f, z)));
+        AddChild(pizza);
+        var start = new Vector3(from.X, 1.2f, from.Y);
+        pizza.GlobalPosition = start;
+        _familyPizza = pizza;
+        MoveFamilyPizza(start + new Vector3(dir.X, 0f, dir.Y) * CombatWorld.FamilyPizzaRange, CombatWorld.FamilyPizzaRange / CombatWorld.FamilyPizzaSpeed);
+        _sfx.Play(SfxId.Special);
+    }
+
+    /// <summary>Familienpizza zur Stelle gleiten lassen und danach verschwinden, falls kein weiterer Abpraller kommt.</summary>
+    private void MoveFamilyPizza(Vector3 to, float seconds)
+    {
+        if (_familyPizza == null || !IsInstanceValid(_familyPizza)) return;
+        var pizza = _familyPizza;
+        _familyPizzaTween?.Kill();
+        var tween = pizza.CreateTween();
+        tween.SetParallel(false);
+        tween.TweenProperty(pizza, "global_position", to, seconds);
+        tween.Parallel().TweenProperty(pizza, "rotation:y", pizza.Rotation.Y + seconds * 25f, seconds);
+        tween.TweenInterval(0.6f);
+        tween.TweenCallback(Callable.From(pizza.QueueFree));
+        _familyPizzaTween = tween;
+    }
+
+    /// <summary>Löschschaum-Flut: weiße Schaumballen quellen im Kegel auf und zerfallen (nur Optik; Wirkung rechnet der Kampf).</summary>
+    private void SpawnFoam(System.Numerics.Vector2 from, System.Numerics.Vector2 dir)
+    {
+        var side = new System.Numerics.Vector2(-dir.Y, dir.X);
+        for (int k = 0; k < 12; k++)
+        {
+            float along = 3f + (k / 11f) * (CombatWorld.FoamRange - 3f);
+            float spread = ((k % 3) - 1) * along * 0.45f;
+            var p = from + dir * along + side * spread;
+            float size = 0.8f + along * 0.12f;
+            var puff = new MeshInstance3D
+            {
+                Mesh = new SphereMesh { Radius = 1f, Height = 1.2f, RadialSegments = 10, Rings = 5, Material = Greybox.Mat(new Color(0.96f, 0.98f, 1f)) },
+                Scale = Vector3.One * 0.2f,
+            };
+            AddChild(puff);
+            puff.GlobalPosition = new Vector3(p.X, 0.4f, p.Y);
+            var tween = puff.CreateTween();
+            tween.TweenProperty(puff, "scale", Vector3.One * size, 0.15f + k * 0.02f);
+            tween.TweenInterval(0.9f);
+            tween.TweenProperty(puff, "scale", Vector3.One * 0.05f, 0.5f);
+            tween.TweenCallback(Callable.From(puff.QueueFree));
+        }
+        _sfx.Play(SfxId.Special);
     }
 
     /// <summary>Brautstrauß fliegt im hohen Bogen aus dem Schiebedach zur Zielstelle (nur Optik; das Balgen kommt als Blast).</summary>
@@ -997,11 +1070,18 @@ public partial class Main : Node3D
             BlastKind.HayBale => new Color(0.96f, 0.84f, 0.42f, 0.85f),
             BlastKind.Clippings => new Color(0.55f, 0.85f, 0.35f, 0.55f),
             BlastKind.Bouquet => new Color(1f, 0.62f, 0.72f, 0.7f),
+            BlastKind.Pizza => new Color(0.98f, 0.72f, 0.3f, 0.8f),
+            BlastKind.Foam => new Color(0.95f, 0.98f, 1f, 0.6f),
+            BlastKind.Fire => new Color(1f, 0.45f, 0.08f, 0.85f),
+            BlastKind.Extinguish => new Color(0.8f, 0.85f, 0.9f, 0.6f),
             _ => new Color(1f, 1f, 1f, 0.7f),
         };
+        // Familienpizza: jeder Abpraller lenkt die fliegende Pizza zur Trefferstelle.
+        if (kind == BlastKind.Pizza) MoveFamilyPizza(new Vector3(p.X, 1.2f, p.Y), 0.08f);
         SpawnExplosion(new Vector3(p.X, 0.3f, p.Y), r, c);
         if (kind is BlastKind.Mortar or BlastKind.GreaseFire or BlastKind.IceBall or BlastKind.Press or BlastKind.HayBale) _sfx.Play(SfxId.Explosion);
-        else if (kind is BlastKind.Clippings or BlastKind.Bouquet) _sfx.Play(SfxId.Pop);
+        else if (kind is BlastKind.Clippings or BlastKind.Bouquet or BlastKind.Pizza or BlastKind.Extinguish) _sfx.Play(SfxId.Pop);
+        else if (kind == BlastKind.Fire) _sfx.Play(SfxId.Explosion);
     }
 
     private void SpawnExplosion(Vector3 center, float r) => SpawnExplosion(center, r, new Color(1f, 1f, 1f, 0.7f));

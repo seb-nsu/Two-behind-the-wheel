@@ -51,7 +51,6 @@ public sealed partial class CombatWorld
     public const int FamilyPizzaBounces = 14;
     public const float FamilyPizzaBounceRange = 10f;
     public const float FamilyPizzaHitRadius = 1.4f;
-    public const float FamilyPizzaLife = 4f;
 
     /// <summary>Hitze der fertigen Pizzen im Ofen (0..1), älteste zuerst.</summary>
     private readonly List<float> _oven = new(OvenCapacity);
@@ -159,7 +158,7 @@ public sealed partial class CombatWorld
         if (dir.LengthSquared() < 0.01f || !Arc.Allows(FiringArc.Wrap(MathF.Atan2(-dir.X, -dir.Y) - v.Heading))) dir = v.Right;
         else dir = Vector2.Normalize(dir);
         var from = v.Pos + dir * 1.8f;
-        _familyPizzas.Add(new FamilyPizzaDisc { Pos = from, Dir = dir, Life = FamilyPizzaLife, Hit = new List<ushort>(FamilyPizzaBounces) });
+        _familyPizzas.Add(new FamilyPizzaDisc { Pos = from, Dir = dir, Life = FamilyPizzaRange / FamilyPizzaSpeed, Hit = new List<ushort>(FamilyPizzaBounces) });
         FamilyPizzaLaunches.Add((from, dir));
         SpecialCharge = 0f;
         FamilyPizzaShots++;
@@ -196,7 +195,7 @@ public sealed partial class CombatWorld
                 if (next is { } n && p.Bounces < FamilyPizzaBounces)
                 {
                     p.Dir = Vector2.Normalize(n - p.Pos + new Vector2(1e-4f));
-                    p.Life = MathF.Max(p.Life, 0.8f);
+                    p.Life = FamilyPizzaBounceRange / FamilyPizzaSpeed + 0.15f;
                 }
                 else p.Life = 0f;
             }

@@ -286,6 +286,16 @@ public partial class Main
         _eventCount++;
     }
 
+    /// <summary>Familienpizza oder Löschschaum: Start und Richtung (Protokoll 21).</summary>
+    private void QueueLaunchEvent(NetEvent kind, System.Numerics.Vector2 from, System.Numerics.Vector2 dir)
+    {
+        _events.Byte((byte)kind);
+        _events.Pos(from);
+        _events.Half(dir.X);
+        _events.Half(dir.Y);
+        _eventCount++;
+    }
+
     private void QueuePressEvent(PressLaunch p)
     {
         _events.Byte((byte)(p.Kind == RollKind.HayBale ? NetEvent.HayBaleLaunch : NetEvent.PressLaunch));
@@ -501,6 +511,14 @@ public partial class Main
                     break;
                 case NetEvent.BouquetLaunch:
                     SpawnBouquetFlight(r.Pos());
+                    break;
+                case NetEvent.FamilyPizzaLaunch:
+                case NetEvent.FoamLaunch:
+                    var lf = r.Pos();
+                    float lx = r.Half();
+                    var ld = new System.Numerics.Vector2(lx, r.Half());
+                    if (ev == NetEvent.FoamLaunch) SpawnFoam(lf, ld);
+                    else SpawnFamilyPizza(lf, ld);
                     break;
                 default:
                     return;
