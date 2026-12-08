@@ -43,7 +43,7 @@ public class PizzaScooterTests
         Assert.False(w.CapsMatter);
         Assert.False(w.HasChime);
         Assert.Equal(100f + Vehicles.PizzaHpBonus, w.Stats[StatId.MaxHp]);
-        Assert.True(w.Stats[StatId.RamDamage] < 1f);
+        Assert.True(w.Stats[StatId.SoftServeDamage] > 1f, "Peperoni treffen kräftig");
         var p = Vehicles.Tuning(VehicleKind.PizzaScooter);
         var e = Vehicles.Tuning(VehicleKind.IceCreamTruck);
         Assert.True(p.MaxSpeed > Vehicles.Tuning(VehicleKind.WeddingLimo).MaxSpeed, "schnellster Wagen");

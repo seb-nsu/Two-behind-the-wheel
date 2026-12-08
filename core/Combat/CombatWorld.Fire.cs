@@ -41,7 +41,7 @@ public sealed partial class CombatWorld
     /// <summary>Löschfortschritt je Treffer bei vollem Druck (etwa 12 Treffer = knapp 2 s Strahl).</summary>
     public const float DousePerHit = 0.085f;
     /// <summary>Zusätzliche Ladung je gelöschter Laube (zur allgemeinen <see cref="SpecialChargePerOrder"/>).</summary>
-    public const float FoamChargePerFire = 0.12f;
+    public const float FoamChargePerFire = 0.2f;
 
     public const float FoamRange = 15f;
     public const float FoamHalfAngle = 0.6f;

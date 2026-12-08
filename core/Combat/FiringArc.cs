@@ -20,8 +20,8 @@ public readonly record struct FiringArc(float Center, float HalfWidth, float Bon
     /// <summary>Limousine: nur nach hinten aus dem Schiebedach (GDD 9), ±75°, damit die Kurvenfahrt nicht jedes Ziel verliert.</summary>
     public static FiringArc WeddingLimo => new(MathF.PI, MathF.PI * 5f / 12f, 0f, 0f, 1f);
 
-    /// <summary>Pizza-Roller: der Schütze sitzt im Beiwagen rechts und wirft nur zur Seite (GDD 9), ±70°.</summary>
-    public static FiringArc PizzaScooter => new(-MathF.PI / 2f, MathF.PI * 7f / 18f, 0f, 0f, 1f);
+    /// <summary>Pizza-Roller: der Schütze sitzt im Beiwagen rechts und wirft nur zur Seite (GDD 9), ±80°.</summary>
+    public static FiringArc PizzaScooter => new(-MathF.PI / 2f, MathF.PI * 4f / 9f, 0f, 0f, 1f);
 
     /// <summary>Feuerwehr: Wasserwerfer auf dem Dach hinter der Kabine, nach hinten versperrt die Leiter (±120° um vorn).</summary>
     public static FiringArc FireEngine => new(0f, MathF.PI * 2f / 3f, 0f, 0f, 1f);

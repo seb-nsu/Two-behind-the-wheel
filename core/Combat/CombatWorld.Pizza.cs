@@ -42,8 +42,8 @@ public sealed partial class CombatWorld
     public const float PizzaPush = 6f;
     /// <summary>Heiß geliefert: zusätzliches Trinkgeld und zusätzliche Ladung (zur allgemeinen <see cref="SpecialChargePerOrder"/>).</summary>
     public const int PizzaHotTips = 2;
-    public const float PizzaHotCharge = 0.12f;
-    public const float PizzaColdCharge = 0.02f;
+    public const float PizzaHotCharge = 0.2f;
+    public const float PizzaColdCharge = 0.05f;
 
     public const float FamilyPizzaSpeed = 26f;
     public const float FamilyPizzaRange = 26f;

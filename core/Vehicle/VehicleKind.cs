@@ -136,13 +136,14 @@ public static class Vehicles
     public const float LimoCollisionTaken = 1.0f;
 
     /// <summary>
-    /// Pizza-Roller (GDD 9: schnell, kippt leicht): wenig Blech, der leichte Roller rammt schwach und nimmt bei Kontakt
-    /// mehr Schaden, fährt dafür fast mit dem Duft der Pizza.
+    /// Pizza-Roller (GDD 9: schnell, kippt leicht): sparsam, der Peperoni-Schuss trifft kräftig, weil er nur zur Seite geht.
+    /// Bot-Abgleich 08.12.2026: mit weniger HP, schwachem Rammen und mehr Kontaktschaden hielt er nur 3,5 statt gut 5,5 min.
     /// </summary>
-    public const float PizzaHpBonus = -25f;
-    public const float PizzaCollisionTaken = 1.15f;
-    public const float PizzaRamDamage = 0.6f;
+    public const float PizzaHpBonus = 10f;
+    public const float PizzaCollisionTaken = 0.9f;
+    public const float PizzaRamDamage = 1.0f;
     public const float PizzaFuel = 0.75f;
+    public const float PizzaShotDamage = 1.25f;
 
     /// <summary>
     /// Feuerwehr-Oldtimer (GDD 9: mittel, starke Bremse): schweres Blech, der Wasserwerfer schadet wenig und schiebt
@@ -182,6 +183,7 @@ public static class Vehicles
                 Mul(stats, StatId.CollisionDamageTaken, PizzaCollisionTaken);
                 Mul(stats, StatId.RamDamage, PizzaRamDamage);
                 Mul(stats, StatId.FuelConsumption, PizzaFuel);
+                Mul(stats, StatId.SoftServeDamage, PizzaShotDamage);
                 break;
             case VehicleKind.FireEngine:
                 Flat(stats, StatId.MaxHp, FireHpBonus);
