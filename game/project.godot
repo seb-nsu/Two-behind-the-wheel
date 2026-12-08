@@ -31,6 +31,10 @@ window/size/window_width_override=1920
 window/size/window_height_override=1080
 window/stretch/mode="viewport"
 
+[gui]
+
+theme/custom_font="res://assets/schriften/schrift.tres"
+
 [dotnet]
 
 project/assembly_name="ZweiAmSteuer"
@@ -63,4 +67,4 @@ ps1_jitter={
 
 [internationalization]
 
-locale/translations=PackedStringArray("res://locale/texte.de.translation", "res://locale/texte.en.translation")
+locale/translations=PackedStringArray("res://locale/texte.de.translation", "res://locale/texte.en.translation", "res://locale/entwurf.es.translation", "res://locale/entwurf.pt_BR.translation", "res://locale/entwurf.ru.translation", "res://locale/entwurf.ja.translation", "res://locale/entwurf.zh_CN.translation")

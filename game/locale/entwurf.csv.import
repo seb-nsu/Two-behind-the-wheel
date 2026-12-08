@@ -1,0 +1,19 @@
+[remap]
+
+importer="csv_translation"
+type="Translation"
+uid="uid://c2mbothbruyld"
+
+[deps]
+
+files=["res://locale/entwurf.es.translation", "res://locale/entwurf.pt_BR.translation", "res://locale/entwurf.ru.translation", "res://locale/entwurf.ja.translation", "res://locale/entwurf.zh_CN.translation"]
+
+source_file="res://locale/entwurf.csv"
+dest_files=["res://locale/entwurf.es.translation", "res://locale/entwurf.pt_BR.translation", "res://locale/entwurf.ru.translation", "res://locale/entwurf.ja.translation", "res://locale/entwurf.zh_CN.translation"]
+
+[params]
+
+compress=0
+delimiter=0
+unescape_keys=false
+unescape_translations=true

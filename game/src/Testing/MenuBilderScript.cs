@@ -8,7 +8,8 @@ namespace ZweiAmSteuer.Testing;
 
 /// <summary>
 /// Bilder zur Testrunde vom 07.12.2026 (<c>--menue-bilder=ordner</c>): Mutanten-Möwen im Anflug und im Sturzflug,
-/// Werkzeugkasten am Boden, Hauptmenü, Einsatz-Briefing, Gegner-Codex (bekannt und Schattenriss) und Hilfe in der Pause.
+/// Werkzeugkasten am Boden, Hauptmenü, Einsatz-Briefing, Gegner-Codex (bekannt und Schattenriss), Hilfe in der Pause,
+/// Firmenzentrale und Kartenpool. Mit <c>--lang=ja</c> usw. in jeder Sprache.
 /// Braucht ein Fenster (Cloud: <c>xvfb-run</c>, <c>--rendering-driver opengl3</c>).
 /// </summary>
 internal sealed class MenuBilderScript : RunScript
@@ -71,8 +72,10 @@ internal sealed class MenuBilderScript : RunScript
             case 40: Save("05_codex_moewe"); Down(1); break;
             case 48: Save("06_codex_unbekannt"); Main.OpenMenuForTest(MenuPage.Pause, MenuPage.Controls); break;
             case 56: Save("07_hilfe"); Main.OpenMenuForTest(MenuPage.Pause); break;
-            case 64:
-                Save("08_pause");
+            case 64: Save("08_pause"); Main.OpenMenuForTest(MenuPage.Main, MenuPage.Workshop); break;
+            case 72: Save("09_firmenzentrale"); Main.OpenMenuForTest(MenuPage.Main, MenuPage.Cards); break;
+            case 80:
+                Save("10_kartenpool");
                 GD.Print($"MENUE-BILDER OK: ordner={ProjectSettings.GlobalizePath(_dir)}");
                 Main.GetTree().Quit();
                 break;

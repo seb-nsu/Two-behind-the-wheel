@@ -307,8 +307,8 @@ Am 04.12.2026 in die nächste Phase übernommen (Entscheidung Sebastian), am 05.
 | 5.6 | Steam-Cloud-Speicherstände, Steam-Errungenschaften (inkl. Icons **S**) | **C + S** | Steamworks-Konfiguration durch **S** | Woche 3 |
 | 5.7 | Solo-Doppelsteuerung mit Auto-Gas und eigener Bestenliste (Steam Leaderboard) | **C** | Leaderboard in Steamworks anlegen (**S**) | Woche 3 |
 | 5.8 | Replay-Taste (15 s, Hochformat) final, Streamer-Modus | **C** | Twitch-Chat-Voting: Twitch-Entwickler-App mit Client-ID (**S + E**, kostenlos) | Woche 4 |
-| 5.9 | Lokalisierungs-Pipeline: Godot-`.csv`, Überlauf-Check, Schriftarten mit CJK- und Kyrillisch-Abdeckung (z. B. Noto, freie Lizenz) | **C** | – | Woche 1 |
-| 5.10 | KI-Übersetzungsentwürfe für EN, zh-Hans, ja, es, pt-BR, ru | **C** | finale deutsche Texte von **S** als Quelle | Woche 3 |
+| 5.9 | Lokalisierungs-Pipeline: Godot-`.csv`, Überlauf-Check, Schriftarten mit CJK- und Kyrillisch-Abdeckung (z. B. Noto, freie Lizenz) | **C** | – | Woche 1. **Gebaut (08.12.2026):** Noto Sans + CJK-Teilmenge (`tools/schriften.*`), Sprachwahl über sieben Sprachen, Überlauf-Check `--texte-test` für Menü, HUD, Karten, Funk ([PROTOTYP.md](PROTOTYP.md)). Offen: Rennen und Duell im Check |
+| 5.10 | KI-Übersetzungsentwürfe für EN, zh-Hans, ja, es, pt-BR, ru | **C** | finale deutsche Texte von **S** als Quelle | Woche 3. **Erster Entwurf (08.12.2026)** aller 676 Texte in `game/locale/entwurf.csv`; jede Zeile kennt ihren deutschen Ausgangstext, `tools/entwurf.py offen` liefert nur Geändertes zum Nachübersetzen. Bleibt Entwurf, bis die deutschen Texte stehen und 5.11 prüft |
 | 5.11 | **Muttersprachler-Prüfung** der sechs Fremdsprachen | **S + E** | sechs Prüfer oder eine Agentur; Textmenge wird aus der `.csv` gezählt (**C**, Schätzung 6.000–10.000 Wörter); Budget je nach Anbieter | Beauftragung Woche 2, Lieferung bis Woche 5 |
 | 5.12 | Chefin-Sprachaufnahmen komplett (DE, ggf. EN) | **S + E** | wie 3.15 | Woche 3–5 |
 | 5.13 | Store-Seite in allen sieben Sprachen | **C** (Entwurf) + **E** (Prüfung, mit 5.11) | – | Woche 5 |

@@ -25,6 +25,8 @@ Eine Zeile pro Asset, das ins Spiel oder auf die Steam-Seite kommt. Zweck: Beleg
 
 | Datei | Quelle | Werkzeug und Tarif | Bearbeitung von Hand | Lizenz und Namensnennung | Referenzen | Datum |
 | :--- | :--- | :--- | :--- | :--- | :--- | :--- |
+| `game/assets/schriften/NotoSans.ttf` | Noto Sans Regular (Google, Ubuntu-Paket fonts-noto-core 20201225), unverändert | – | keine | SIL Open Font License 1.1, frei auch kommerziell; Lizenztext `OFL.txt` mitliefern (Credits) | – | 08.12.2026 |
+| `game/assets/schriften/NotoSansCJK-Teilmenge.otf` | Noto Sans CJK SC 2.004 (Adobe/Google), auf die Zeichen der Spieltexte geschnitten | `tools/schriften.py` (fontTools) | keine | SIL Open Font License 1.1 (reservierter Name nur „Source“, die Teilmenge heißt weiter Noto); Lizenz in `game/assets/schriften/OFL.txt` | – | 08.12.2026 |
 | `game/assets/sfx/*.wav` (23 Töne, Bimmel und Möwen-Kreischen seit 07.12.2026) | synthetisch erzeugt | `tools/sfx/sfx.py` (Python, fester Seed) | keine | eigene Rechte | – | 04.12.2026 |
 | `docs/art/two-palette-32.*` | eigene Palette | Aseprite | von Sebastian bestätigt | eigene Rechte | Art-Bible | 04.12.2026 |
 | `game/assets/modelle/fahrzeug_eiswagen.glb`, `fahrzeug_eiswagen_tuete.glb` (+ extrahierte Farb-PNGs) | eigenes Modell, Blockout von Claude per Blockbench-MCP; Quelle `art/blockbench/fahrzeug_eiswagen.bbmodel` (Kopie in `Spiele-Basis\assets\two\quelle\`) | Blockbench 5.2.4 + Blockbench-MCP 1.10.1, gltfpack 1.3 | noch keine (Textur folgt in S-09) | eigene Rechte | generischer Eiswagen, kein Vorbild; Art-Bible Kapitel 3 | 05.12.2026 |

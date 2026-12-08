@@ -20,6 +20,7 @@ namespace ZweiAmSteuer.Testing;
 /// <item><c>--traktor-test --wagen=traktor</c>: Traktor, Mähwerk, Grasfangkorb, Heuballen-Walze (07.12.2026)</item>
 /// <item><c>--limo-test --wagen=limo</c>: Limousine, Schussfeld hinten, Dosenkette, Brautstrauß (07.12.2026)</item>
 /// <item><c>--zombiemeister-test</c>: Zombiemeister kauft Trupp und Ölfleck, Wrack, Seitentausch (GDD 12.1)</item>
+/// <item><c>--texte-test</c>: alle Sprachen, jede Menüseite, HUD, Karten, Funk: Überlauf und Schriftabdeckung (Plan 5.9)</item>
 /// <item><c>--musik-test</c>: Musik-Spieler, Übergänge im Takt, Lautstärke (Aufgabe 3.14)</item>
 /// <item><c>--gegner-galerie=ordner</c>: alle Gegnertypen in einer Reihe, Bild speichern (braucht ein Fenster)</item>
 /// <item><c>--bilder=ordner</c>: Wagen an feste Orte der Arena stellen, je ein Bild speichern (braucht ein Fenster)</item>
@@ -40,6 +41,7 @@ public static class RunScripts
         if (args.Contains("--gamepad-test")) return new GamepadScript(main);
         if (args.Contains("--menue-test")) return new MenuScript(main);
         if (args.Contains("--musik-test")) return new MusicScript(main);
+        if (args.Contains("--texte-test")) return new TextScript(main);
         if (args.Contains("--camping-test")) return new CampingScript(main);
         if (args.Contains("--muell-test")) return new MuellScript(main);
         if (args.Contains("--traktor-test")) return new TraktorScript(main);

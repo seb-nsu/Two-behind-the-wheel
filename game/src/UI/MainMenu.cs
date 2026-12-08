@@ -294,7 +294,8 @@ public partial class MainMenu : CanvasLayer
         }
         foreach (string id in ids)
         {
-            var b = new Button { Name = id, FocusMode = Control.FocusModeEnum.All, ClipText = true, CustomMinimumSize = new Vector2(ListWidth, 0) };
+            // Lange Einträge (Werkstatt, Kartenpool, Briefing, andere Sprachen) brechen um statt abgeschnitten zu werden (Plan 5.9).
+            var b = new Button { Name = id, FocusMode = Control.FocusModeEnum.All, AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = new Vector2(ListWidth, 0) };
             b.AddThemeFontSizeOverride("font_size", 16);
             b.Pressed += () => Press(id);
             b.FocusEntered += () => UpdateSide(id);
