@@ -31,6 +31,8 @@ public static class InputActions
     public const string DebugDevices = "zas_debug_devices";
     public const string DebugStress = "zas_debug_stress";
     public const string DebugSkipMinute = "zas_debug_skip_minute";
+    /// <summary>Replay-Taste (Plan 5.8): letzte 15 Sekunden als Clip speichern. Am Pad die Teilen-/Aufnahme-Taste.</summary>
+    public const string Replay = "zas_replay";
 
     /// <summary>Testtasten erlaubt (Debug-Build oder <c>--testtasten</c>).</summary>
     public static bool TestKeys { get; private set; }
@@ -56,6 +58,7 @@ public static class InputActions
         Add(DebugDevices, Key.F4);
         Add(DebugStress, Key.F6);
         Add(DebugSkipMinute, Key.F7);
+        Add(Replay, Key.R, JoyButton.Misc1);
     }
 
     private static void Add(string action, Key key, JoyButton? pad = null)

@@ -151,7 +151,7 @@ public sealed class SteamTransport : INetTransport
             _cb = Callback<GameLobbyJoinRequested_t>.Create(r =>
             {
                 AcceptedLobby = r.m_steamIDLobby.m_SteamID;
-                FromFriend = SteamFriends.GetFriendPersonaName(r.m_steamIDFriend);
+                FromFriend = FriendName(r.m_steamIDFriend);
             });
         }
 
@@ -199,7 +199,15 @@ public sealed class SteamTransport : INetTransport
         var identity = new SteamNetworkingIdentity();
         identity.SetSteamID(owner);
         _conn = SteamNetworkingSockets.ConnectP2P(ref identity, VirtualPort, 0, null);
-        Status = $"Verbinde mit {SteamFriends.GetFriendPersonaName(owner)} über Steam-Relay …";
+        Status = $"Verbinde mit {FriendName(owner)} über Steam-Relay …";
+    }
+
+    /// <summary>Steam-Name eines Freundes; der Streamer-Modus blendet ihn im Bild aus (<see cref="Clips.ClipSettings.PrivateNames"/>).</summary>
+    private static string FriendName(CSteamID id)
+    {
+        string name = SteamFriends.GetFriendPersonaName(id);
+        Clips.ClipSettings.PrivateNames.Add(name);
+        return name;
     }
 
     private void OnStatusChanged(SteamNetConnectionStatusChangedCallback_t cb)
@@ -223,7 +231,7 @@ public sealed class SteamTransport : INetTransport
                 State = TransportState.Connected;
                 // Lobby zu, sobald der Partner da ist: kein Dritter kann mehr beitreten (Review C-14).
                 if (_isHost && _lobby != CSteamID.Nil) SteamMatchmaking.SetLobbyJoinable(_lobby, false);
-                Status = $"Verbunden mit {SteamFriends.GetFriendPersonaName(info.m_identityRemote.GetSteamID())}";
+                Status = $"Verbunden mit {FriendName(info.m_identityRemote.GetSteamID())}";
                 break;
             case ESteamNetworkingConnectionState.k_ESteamNetworkingConnectionState_ClosedByPeer:
             case ESteamNetworkingConnectionState.k_ESteamNetworkingConnectionState_ProblemDetectedLocally:

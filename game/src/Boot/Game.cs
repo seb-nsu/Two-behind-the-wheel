@@ -28,6 +28,9 @@ public partial class Game : Node
     /// <summary>Musik (Aufgabe 3.14), läuft über Neustarts weiter.</summary>
     public MusicPlayer Music { get; private set; } = null!;
 
+    /// <summary>Replay-Taste (Plan 5.8): Puffer der letzten 15 Sekunden, überdauert Neustarts.</summary>
+    public Clips.ReplayRecorder Replay { get; private set; } = null!;
+
     /// <summary>
     /// Rennmodus (GDD 12.2) statt Kampagne: Der nächste Run ist dann <see cref="Race.RaceMain"/> statt <c>Main.tscn</c>.
     /// Das Hauptmenü setzt es, „Zum Hauptmenü“ im Rennen nimmt es zurück.
@@ -54,6 +57,8 @@ public partial class Game : Node
         AudioSettings.Init();
         Music = new MusicPlayer { Name = "Musik" };
         AddChild(Music);
+        Replay = new Clips.ReplayRecorder { Name = "Replay" };
+        AddChild(Replay);
         _runScene = GD.Load<PackedScene>(RunScene);
         if (System.Linq.Enumerable.Any(OS.GetCmdlineUserArgs(), a => a == "--renn-test" || a.StartsWith("--renn-bilder"))) RaceMode = true;
         if (System.Linq.Enumerable.Any(OS.GetCmdlineUserArgs(), a => a == "--duell-test" || a.StartsWith("--duell-bilder"))) DuelMode = true;
