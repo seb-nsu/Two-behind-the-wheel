@@ -17,6 +17,10 @@ public enum VehicleSpecialWeapon : byte
     HayBale,
     /// <summary>Limousine: Brautstrauß nach hinten, Gegner balgen sich darum (CombatWorld.Limo.cs).</summary>
     Bouquet,
+    /// <summary>Pizza-Roller: Familienpizza, prallt von Gegner zu Gegner (CombatWorld.Pizza.cs).</summary>
+    FamilyPizza,
+    /// <summary>Feuerwehr: Löschschaum-Flut im Kegel, schiebt weg und lässt ausrutschen (CombatWorld.Fire.cs).</summary>
+    Foam,
 }
 
 /// <summary>

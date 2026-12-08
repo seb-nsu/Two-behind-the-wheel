@@ -339,7 +339,7 @@ Am 04.12.2026 in die nächste Phase übernommen (Entscheidung Sebastian), am 05.
 | 6.5 | **Start-Knopf drücken** | **S** | – | EA-Start |
 | 6.6 | Wöchentliche Fehlerbehebung: Bug-Triage aus Discord und Steam-Foren, Fixes, Patchnotes | **C** (Triage, Fix, Notes) + **S** (Freigabe, Upload) | Sebastian leitet Berichte weiter oder gibt Lesezugriff; Upload über CI (4.6) | ab Start, wöchentlich |
 | 6.7 | Inhalts-Update „Seebrücke und Hafen“ | **C + S** | wie Phase 5 | 2–3 Wochen nach Start. **Vorgezogen gebaut (07.12.2026):** Stege mit Sturz ins Wasser und Rettungsring, Containerterminal, Fischereihafen, Fischköder für Möwen, Container vom Ladekran, eigener Gegnermix, 14 Modelle, öffnet nach 15 Lieferstopps. Offen: eigener Boss, Texturen, ob zum EA-Start oder als Update |
-| 6.8 | Inhalts-Updates Pizza-Roller (eigenes Balancing für Seiten-Schussfeld) und Feuerwehr-Oldtimer | **C + S** | wie Phase 5 | alle 2–3 Wochen |
+| 6.8 | Inhalts-Updates Pizza-Roller (eigenes Balancing für Seiten-Schussfeld) und Feuerwehr-Oldtimer. **Spielbar seit 08.12.2026** (Greybox-Werte nach Bot-Abgleich, Blockout-Modelle, PROTOTYP.md); offen: Menschen-Test, Feinschliff Modelle (S), Freischaltung | **C + S** | wie Phase 5 | alle 2–3 Wochen |
 | 6.9 | Fahrschulwagen freischaltbar (Zeitpunkt offen; Vorschlag: mit dem Hafen-Update) | **C + S** | Entscheidung zum Zeitpunkt (**S**) | EA |
 | 6.10 | Kennzahlen-Bericht nach Woche 1 und monatlich (Reviews, Verkäufe, Spielzeit, Koop-Anteil) | **C** (Auswertung) | Sebastian exportiert Steamworks-Zahlen (**S**) | ab Start |
 
