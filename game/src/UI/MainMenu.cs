@@ -23,6 +23,8 @@ public enum MenuPage
     Codex,
     /// <summary>Einsatz-Briefing vor der Schicht: Auftrag und die Gegner des Bioms.</summary>
     Briefing,
+    /// <summary>Bestenliste (Plan 5.7): je Tafel ein Eintrag, die Plätze stehen rechts.</summary>
+    Leaderboard,
     /// <summary>Steuerung (Hilfe): nur Text.</summary>
     Controls,
     /// <summary>Pause im Spiel: weiter, Steuerung, Codex, Neustart, Hauptmenü.</summary>
@@ -79,6 +81,12 @@ public partial class MainMenu : CanvasLayer
     public const string CodexPage = "hq_codex";
     /// <summary>Firmenzentrale: Duo-Statistik als Bild speichern.</summary>
     public const string DuoImage = "hq_duo_image";
+    /// <summary>Firmenzentrale: Bestenliste öffnen (Fokus auf der passenden Tafel, deshalb nicht über <c>Links</c>).</summary>
+    public const string LeaderboardPage = "hq_leaderboard";
+    /// <summary>Bestenlisten-Einträge: Präfix plus Tafel (z. B. „lb_solo_beach“).</summary>
+    public const string LeaderboardPrefix = "lb_";
+    /// <summary>Kopfzeile der Bestenliste über <see cref="StateText"/>.</summary>
+    public const string LeaderboardHeader = "lb_header";
     /// <summary>Kartenpool-Einträge: Präfix plus Karten-Id (z. B. „card_magnet“).</summary>
     public const string CardPrefix = "card_";
     /// <summary>Codex- und Briefing-Einträge: Präfix plus Gegnertyp (z. B. „codex_gull“).</summary>
@@ -132,6 +140,7 @@ public partial class MainMenu : CanvasLayer
         ids.Add(CardsPage);
         ids.Add(CodexPage);
         ids.Add(DuoImage);
+        ids.Add(LeaderboardPage);
         ids.Add(Back);
         return ids.ToArray();
     }
@@ -370,6 +379,7 @@ public partial class MainMenu : CanvasLayer
             MenuPage.Workshop => StateText?.Invoke(WorkshopHeader) ?? "",
             MenuPage.Cards => StateText?.Invoke(CardsHeader) ?? "",
             MenuPage.Codex => StateText?.Invoke(CodexHeader) ?? "",
+            MenuPage.Leaderboard => StateText?.Invoke(LeaderboardHeader) ?? "",
             MenuPage.Briefing => StateText?.Invoke(BriefingHeader) ?? "",
             MenuPage.Main => Loc.T("MENU_SUBTITLE"),
             _ => Loc.T("MENU_" + Page.ToString().ToUpperInvariant() + "_SUBTITLE"),

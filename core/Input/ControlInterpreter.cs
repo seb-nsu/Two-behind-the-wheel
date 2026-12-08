@@ -31,9 +31,8 @@ public static class ControlInterpreter
         }
         else if (solo)
         {
-            // Solo-Gamepad: Auto-Gas, linker Trigger bremst (rechter Trigger feuert).
-            brake = Math.Clamp(p.Secondary, 0f, 1f);
-            throttle = brake > 0.05f ? 0f : 1f;
+            // Solo-Gamepad: Auto-Gas, linker Trigger lupft erst das Gas und bremst dann (rechter Trigger feuert).
+            (throttle, brake) = AutoThrottle(p.Secondary);
         }
         else
         {
@@ -41,6 +40,26 @@ public static class ControlInterpreter
             brake = Math.Clamp(p.Secondary, 0f, 1f);
         }
         return new DriverControls(steer, throttle, brake, p.Has(InputButtons.Drift), p.Has(InputButtons.Horn));
+    }
+
+    /// <summary>Unterhalb davon gilt der linke Trigger als losgelassen (Rauschen alter Pads).</summary>
+    public const float AutoThrottleDeadZone = 0.05f;
+
+    /// <summary>Bis zu diesem Trigger-Weg nimmt der linke Trigger nur Gas weg, erst danach bremst er.</summary>
+    public const float AutoThrottleLiftZone = 0.35f;
+
+    /// <summary>
+    /// Auto-Gas der Solo-Doppelsteuerung (GDD 12, Plan 5.7). Der Wagen rollt immer vorwärts. Der linke Trigger hat zwei
+    /// Zonen: im ersten Drittel lupft er das Gas stufenlos (für enge Kurven und Kundenzonen, ohne abzubremsen), im Rest
+    /// bremst er bis zur Vollbremsung und fährt im Stand rückwärts. Bis 08.12.2026 bremste jede Berührung sofort.
+    /// </summary>
+    public static (float Throttle, float Brake) AutoThrottle(float trigger)
+    {
+        float t = Math.Clamp(trigger, 0f, 1f);
+        if (t <= AutoThrottleDeadZone) return (1f, 0f);
+        if (t < AutoThrottleLiftZone)
+            return (1f - (t - AutoThrottleDeadZone) / (AutoThrottleLiftZone - AutoThrottleDeadZone), 0f);
+        return (0f, (t - AutoThrottleLiftZone) / (1f - AutoThrottleLiftZone));
     }
 
     public static GunnerControls AsGunner(in PlayerInputPacket p)
