@@ -134,7 +134,12 @@ internal sealed class MenuScript : RunScript
                     if (m.Profile.Level(WorkshopUpgrade.Bumper) != 1 || m.Profile.Tips != 7) Fail($"Kauf klappt nicht (Stufe {m.Profile.Level(WorkshopUpgrade.Bumper)}, Konto {m.Profile.Tips})");
                     string text = m.Menu?.ButtonText(WsBumper) ?? "";
                     if (!text.Contains("1/3") || text.Contains('{') || text.Contains("WS_")) Fail($"Werkstatt-Text falsch: {text}");
-                    for (int i = 0; i < 4; i++) Ui("ui_down"); // Stoßstange → … → Kartenpool
+                    // Fuhrpark (08.12.2026): gesperrte Wagen mit Preis zwischen Werkstatt und Kartenpool.
+                    string fleet = m.Menu?.ButtonText(MainMenu.FleetPrefix + "fahrschule") ?? "";
+                    if (!fleet.Contains(Loc.T("VEHICLE_SCHOOL")) || !fleet.Contains(MetaProfile.VehicleCost(ZweiAmSteuer.Core.Vehicle.VehicleKind.DrivingSchool).ToString()) || fleet.Contains('{'))
+                        Fail($"Fuhrpark-Text falsch: {fleet}");
+                    int fleetEntries = ZweiAmSteuer.Core.Vehicle.Vehicles.Playable.Count(k => MetaProfile.VehicleCost(k) > 0);
+                    for (int i = 0; i < 4 + fleetEntries; i++) Ui("ui_down"); // Stoßstange → … → Fuhrpark → Kartenpool
                     break;
                 case 38:
                     if (m.Menu?.Focused != MainMenu.CardsPage) Fail($"Fokus {m.Menu?.Focused} statt Kartenpool");
