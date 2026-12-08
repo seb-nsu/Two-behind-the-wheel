@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """
 Fahrzeug-Modelle (07.12.2026): Müllwagen, Rasenmäher-Traktor und Hochzeitslimousine als Blockbench-Dateien und glb,
+seit 08.12.2026 auch Pizza-Roller mit Beiwagen und Feuerwehr-Oldtimer,
 gleiche Technik wie strand_modelle.py: eine Textur (32-Farben-Palette), ein Palettenpixel je Fläche, 16 Einheiten =
 1 Meter, Boden bei y = 0, Front nach -Z, Beifahrerseite nach +X (wie fahrzeug_eiswagen).
 
@@ -15,17 +16,20 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from gegner_blockouts import (ROOT, cube, sym, model, glb, TINTE, SCHATTEN, ASPHALT, BETON, SAHNE, SCHOKO, HOLZ,
+from gegner_blockouts import (ROOT, cube, sym, model, glb, TINTE, SCHATTEN, ASPHALT, BETON, SAHNE, SCHOKO, HOLZ, HAUT,
                               ERDBEERE, ERDBEERE_D, ERDBEERE_H, GOLD, ZITRONE, SIGNAL, HIMMEL, HIMMEL_H)
 
 BLAU, DUNKELGRUEN, GRUEN, HELLGRUEN, HELLGRAU = "3f6fe0", "2f5d2e", "6fae3a", "b8e07a", "e3dfe8"
 TANNE = "145a63"
+B_DUNKEL = "23306e"
 
 # Drehpunkt des Schützen-Aufsatzes je Wagen in Metern (x, y über Boden, z), für VehicleController.
 TURM = {
     "muellwagen": (0.75, 2.5, -1.9),
     "traktor": (0.0, 2.1, 1.55),
     "limousine": (0.0, 1.9, 0.9),
+    "pizzaroller": (1.05, 1.15, 0.2),
+    "feuerwehr": (0.0, 2.65, -0.5),
 }
 
 
@@ -180,6 +184,119 @@ def limousine_turret():
     ]
 
 
+def pizza_scooter():
+    """Pizza-Roller mit Beiwagen (2,3 x 3,6 m): roter Roller links der Mitte mit Lieferbox, Beiwagen rechts mit Pizza-Ofen."""
+    c = [
+        # Roller (Mitte bei x = -0,5 m)
+        cube("trittbrett", SAHNE, [-13, 6, -14], [-3, 9, 10]),
+        cube("beinschild", ERDBEERE, [-13, 6, -20], [-3, 26, -14]),
+        cube("beinschild_kante", SAHNE, [-13.3, 24, -20.3], [-2.7, 26.3, -14]),
+        cube("lenksaeule", SAHNE, [-10, 26, -20], [-6, 34, -16]),
+        cube("lenker", TINTE, [-18, 33, -19], [2, 35, -17]),
+        cube("scheinwerfer", ZITRONE, [-10.5, 28, -21], [-5.5, 32, -20]),
+        cube("spiegel", BETON, [-17, 35, -19], [-15, 39, -18]),
+        cube("kotfluegel_v", ERDBEERE, [-11, 10, -29], [-5, 13, -18]),
+        cube("rad_v", TINTE, [-10, 0, -28], [-6, 10, -18]),
+        cube("nabe_v", BETON, [-10.4, 3, -25], [-5.6, 7, -21]),
+        cube("heck", ERDBEERE, [-14, 8, 6], [-2, 22, 26]),
+        cube("heck_streifen", SAHNE, [-14.3, 14, 6], [-1.7, 16, 26]),
+        cube("sitz", TINTE, [-13, 22, 2], [-3, 25, 19]),
+        cube("rad_h", TINTE, [-11, 0, 15], [-5, 10, 25]),
+        cube("auspuff", BETON, [-3, 4, 14], [0, 7, 28]),
+        cube("rueckleuchte", ERDBEERE_H, [-11, 18, 26], [-5, 21, 26.5]),
+        # Lieferbox auf dem Gepäckträger
+        cube("lieferbox", SAHNE, [-15, 25, 12], [-1, 37, 27]),
+        cube("lieferbox_deckel", ERDBEERE, [-15.3, 37, 11.7], [-0.7, 39, 27.3]),
+        cube("lieferbox_logo_l", ZITRONE, [-15.4, 28, 15], [-15, 34, 24]),
+        cube("lieferbox_logo_r", ZITRONE, [-1, 28, 15], [-0.6, 34, 24]),
+        # Beiwagen rechts (+X), Mitte bei x = 1,05 m
+        cube("strebe_v", ASPHALT, [-3, 6, -8], [8, 8, -5]),
+        cube("strebe_h", ASPHALT, [-3, 6, 10], [8, 8, 13]),
+        cube("beiwagen", SAHNE, [6, 5, -14], [28, 17, 20]),
+        cube("beiwagen_nase", SAHNE, [8, 5, -22], [26, 13, -14]),
+        cube("beiwagen_streifen", ERDBEERE, [27.8, 10, -14], [28.3, 13, 20]),
+        cube("beiwagen_kante", ERDBEERE, [5.7, 16, -14.3], [28.3, 18, 20.3]),
+        cube("windschild", HIMMEL_H, [9, 17, -13], [25, 23, -12]),
+        cube("rad_b", TINTE, [28, 0, -2], [32, 9, 7]),
+        cube("kotfluegel_b", ERDBEERE, [27.5, 9, -3], [32.5, 11, 8]),
+        # Pizza-Ofen hinten im Beiwagen, Glut leuchtet nach vorn zum Schützen
+        cube("ofen", BETON, [9, 17, 9], [25, 29, 19]),
+        cube("ofen_kuppel", ASPHALT, [11, 29, 10], [23, 32, 18]),
+        cube("ofentuer", TINTE, [12, 19, 8.6], [22, 26, 9]),
+        cube("glut", SIGNAL, [13, 20, 8.4], [21, 23, 8.6]),
+        cube("schornstein", ASPHALT, [20, 32, 13], [23, 40, 16]),
+        cube("pizzen", GOLD, [10, 17, -4], [18, 20, 4]),
+    ]
+    return c
+
+
+def pizza_turret():
+    """Koch im Beiwagen: Mütze und Pizzaschieber (nach -Z, im Spiel meist zur rechten Seite)."""
+    return [
+        cube("ring", ASPHALT, [-5, -1, -5], [5, 1, 5]),
+        cube("koch", SAHNE, [-3.5, 1, -2], [3.5, 9, 4]),
+        cube("schuerze", ERDBEERE, [-3.6, 1, -2.4], [3.6, 6, -2]),
+        cube("kopf", HAUT, [-2.5, 9, -1.5], [2.5, 13, 3.5]),
+        cube("muetze", SAHNE, [-3, 13, -2], [3, 18, 4]),
+        cube("stiel", HOLZ, [-0.8, 5, -16], [0.8, 6.5, -2]),
+        cube("schieber", HOLZ, [-5, 4.5, -24], [5, 6, -16]),
+        cube("pizza", GOLD, [-4, 6, -23], [4, 7, -17]),
+        cube("peperoni", ERDBEERE_D, [-2, 7, -21], [1, 7.4, -18]),
+    ]
+
+
+def fire_engine():
+    """Feuerwehr-Oldtimer (2,4 x 6,6 m): rote Haube mit Messingkühler, offene Kabine mit Glocke, Aufbau, Holzleiter."""
+    c = [
+        cube("rahmen", SCHATTEN, [-16, 6, -52], [16, 10, 52]),
+        cube("haube", ERDBEERE, [-12, 10, -52], [12, 26, -30]),
+        cube("haube_falz", ERDBEERE_D, [-0.5, 26, -52], [0.5, 26.4, -30]),
+        cube("kuehler", GOLD, [-11, 11, -52.6], [11, 26, -52]),
+        cube("kuehlergrill", B_DUNKEL, [-9, 13, -53], [9, 24, -52.6]),
+        *sym(cube("scheinwerfer_r", ZITRONE, [12, 20, -51], [17, 25, -46]),
+             cube("kotfluegel_v_r", ERDBEERE_D, [12, 12, -50], [20, 15, -28]),
+             cube("trittbrett_r", BETON, [17, 8, -28], [21, 10, -12])),
+        # Offene Kabine mit Windschutzscheibe, Glocke und Blaulicht
+        cube("kabine", ERDBEERE, [-17, 10, -30], [17, 24, -14]),
+        cube("scheibe", HIMMEL_H, [-15, 26, -30.5], [15, 36, -29.5]),
+        cube("scheiben_rahmen", GOLD, [-15.5, 36, -31], [15.5, 37, -29]),
+        cube("sitzbank", TINTE, [-15, 24, -22], [15, 28, -15]),
+        cube("lenkrad", TINTE, [-11, 28, -28], [-3, 30, -25]),
+        cube("glocke", GOLD, [12, 30, -34], [17, 35, -31]),
+        cube("glocke_halter", ASPHALT, [14, 26, -32.5], [15, 30, -31.5]),
+        cube("blaulicht", BLAU, [-2.5, 37, -31], [2.5, 41, -28]),
+        # Aufbau mit Rollläden und Messing-Zierlinie
+        cube("aufbau", ERDBEERE, [-18, 10, -14], [18, 32, 50]),
+        cube("aufbau_dach", ERDBEERE_D, [-17, 32, -14], [17, 34, 50]),
+        *sym(cube("rolladen_r", BETON, [18, 13, -10], [18.4, 29, 44]),
+             cube("zierlinie_r", GOLD, [18.3, 29.5, -14], [18.7, 31, 50]),
+             cube("schlauch_r", SAHNE, [18.2, 16, 46], [21, 26, 49])),
+        *[x for k in range(4) for x in sym(cube(f"lade{k}_r", ASPHALT, [18.2, 13, -2 + k * 12], [18.6, 29, -1 + k * 12]))],
+        # Plattform für den Wasserwerfer hinter der Kabine
+        cube("plattform", ASPHALT, [-10, 34, -14], [10, 36, -2]),
+        # Holzleiter auf dem Dach (versperrt den Wasserwerfer nach hinten)
+        *sym(cube("leiter_holm_r", HOLZ, [7, 36, 2], [9, 38, 58])),
+        *[cube(f"sprosse{k}", HOLZ, [-7, 36.3, 5 + k * 7], [7, 37.5, 6.5 + k * 7]) for k in range(8)],
+        cube("leiter_bock", ASPHALT, [-10, 34, 40], [10, 36, 44]),
+        cube("trittbrett_h", BETON, [-16, 6, 50], [16, 8, 56]),
+        *sym(cube("rueckleuchte_r", ERDBEERE_H, [13, 14, 50], [17, 19, 50.6])),
+    ]
+    c += wheel("rad_v", 14, 19, -38, 8, hub=GOLD) + wheel("rad_h", 14, 19, 36, 8, hub=GOLD)
+    return c
+
+
+def fire_turret():
+    """Wasserwerfer: Drehteller, rotes Gehäuse, Messingrohr nach -Z, Handrad."""
+    return [
+        cube("teller", ASPHALT, [-5, -2, -5], [5, 2, 5]),
+        cube("gehaeuse", ERDBEERE, [-3.5, 2, -3], [3.5, 9, 4]),
+        cube("rohr", GOLD, [-1.5, 4.5, -20], [1.5, 7.5, -3]),
+        cube("duese", GOLD, [-2.5, 4, -23], [2.5, 8, -20]),
+        cube("handrad", TINTE, [3.5, 3.5, -1], [4.5, 8.5, 4]),
+        cube("manometer", SAHNE, [-1.5, 9, 0], [1.5, 11, 2]),
+    ]
+
+
 MODELS = {
     "fahrzeug_muellwagen": garbage_truck(),
     "fahrzeug_muellwagen_turm": garbage_turret(),
@@ -187,6 +304,10 @@ MODELS = {
     "fahrzeug_traktor_turm": tractor_turret(),
     "fahrzeug_limousine": limousine(),
     "fahrzeug_limousine_turm": limousine_turret(),
+    "fahrzeug_pizzaroller": pizza_scooter(),
+    "fahrzeug_pizzaroller_turm": pizza_turret(),
+    "fahrzeug_feuerwehr": fire_engine(),
+    "fahrzeug_feuerwehr_turm": fire_turret(),
 }
 
 
