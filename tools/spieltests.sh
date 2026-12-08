@@ -8,7 +8,7 @@
 #   bash tools/spieltests.sh --exe build/linux/ZweiAmSteuer.x86_64  # gegen den exportierten Build
 #   bash tools/spieltests.sh --exe build/linux/ZweiAmSteuer.x86_64 smoke
 #
-# Tests: smoke, hof, hof-ramme, ende, ende-wrack, ende-kunde, menue, musik, camping, garten, hafen, vulkan, boss, muell, traktor, limo, gamepad, renn, zombiemeister, duell, duell-2v2, netz, netz-abbruch.
+# Tests: smoke, hof, hof-ramme, ende, ende-wrack, ende-kunde, menue, musik, replay, camping, garten, hafen, vulkan, boss, muell, traktor, limo, pizza, feuerwehr, gamepad, renn, zombiemeister, duell, duell-2v2, netz, netz-abbruch.
 # Godot findet tools/godot-finden.sh (GODOT_BIN, GODOT wie in der CI, sonst "godot" im PATH). Logs landen in $SPIELTEST_LOGS (Standard spieltest-logs/).
 # Voraussetzung mit Editor: einmal "godot --headless --path game --import" und "dotnet build game/ZweiAmSteuer.sln".
 # Ein Build mit Testskripte=false enthält die Skripte nicht; dort schlägt jeder Test fehl.
@@ -25,7 +25,7 @@ while [ $# -gt 0 ]; do
     *) tests+=("$1"); shift ;;
   esac
 done
-[ ${#tests[@]} -eq 0 ] && tests=(smoke hof hof-ramme ende ende-wrack ende-kunde menue musik camping garten hafen vulkan boss muell traktor limo gamepad renn zombiemeister duell duell-2v2 netz netz-abbruch)
+[ ${#tests[@]} -eq 0 ] && tests=(smoke hof hof-ramme ende ende-wrack ende-kunde menue musik replay camping garten hafen vulkan boss muell traktor limo pizza feuerwehr gamepad renn zombiemeister duell duell-2v2 netz netz-abbruch)
 
 if [ -n "$exe" ]; then
   [ -x "$exe" ] || { echo "Build nicht gefunden oder nicht ausführbar: $exe" >&2; exit 1; }
@@ -110,6 +110,7 @@ for t in "${tests[@]}"; do
     ende-kunde)   einzeln ende-kunde 120 "ENDE-TEST OK" --ende-test --ende-kunde --testtasten ;;
     menue)        einzeln menue 120 "MENUE-TEST OK" --menue-test ;;
     musik)        einzeln musik 120 "MUSIK-TEST OK" --musik-test ;;
+    replay)       einzeln replay 180 "REPLAY-TEST OK" --replay-test ;;
     camping)      einzeln camping 120 "CAMPING-TEST OK" --camping-test --biom=camping ;;
     garten)       einzeln garten 120 "GARTEN-TEST OK" --garten-test --biom=garten ;;
     hafen)        einzeln hafen 120 "HAFEN-TEST OK" --hafen-test --biom=hafen ;;
@@ -118,6 +119,8 @@ for t in "${tests[@]}"; do
     muell)        einzeln muell 120 "MUELL-TEST OK" --muell-test --wagen=muell ;;
     traktor)      einzeln traktor 120 "TRAKTOR-TEST OK" --traktor-test --wagen=traktor ;;
     limo)         einzeln limo 120 "LIMO-TEST OK" --limo-test --wagen=limo ;;
+    pizza)        einzeln pizza 120 "PIZZA-TEST OK" --pizza-test --wagen=pizza ;;
+    feuerwehr)    einzeln feuerwehr 120 "FEUERWEHR-TEST OK" --feuerwehr-test --wagen=feuerwehr ;;
     gamepad)      einzeln gamepad 120 "GAMEPAD-TEST OK" --gamepad-test ;;
     renn)         einzeln renn 180 "RENN-TEST OK" --renn-test ;;
     zombiemeister) einzeln zombiemeister 120 "ZOMBIEMEISTER-TEST OK" --zombiemeister-test ;;

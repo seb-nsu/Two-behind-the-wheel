@@ -12,6 +12,10 @@ public enum ProjectileKind : byte
     Umbrella,
     /// <summary>Sonnencreme vom Spucker (C-08): trifft nur das Fahrzeug, nie Gegner oder Kunden.</summary>
     Cream,
+    /// <summary>Lieferpizza des Pizza-Rollers: fliegt flach wie ein Frisbee, bedient Besteller, Gegner auf der Bahn fangen sie ab.</summary>
+    Pizza,
+    /// <summary>Wasserstrahl der Feuerwehr: schadet wenig, schiebt weit weg, löscht brennende Gartenlauben.</summary>
+    Water,
 }
 
 public struct Projectile
@@ -23,6 +27,10 @@ public struct Projectile
     public float Radius;
     public ProjectileKind Kind;
     public IceFlavor Flavor;
+    /// <summary>Rückstoß beim Treffer (0 = Standard je Art). Wasserstrahl: je nach Wasserdruck.</summary>
+    public float Push;
+    /// <summary>Lieferpizza: wie heiß sie noch ist (0..1).</summary>
+    public float Heat;
 }
 
 /// <summary>Projektil-Pool mit fester Größe 600 (GDD 15.1, keine GC-Spitzen).</summary>
@@ -51,7 +59,8 @@ public sealed class ProjectilePool
 
     /// <summary>Bewegt Projektile und trifft Gegner (Gitter muss aktuell sein). Gibt die Anzahl Treffer zurück.</summary>
     public int Update(EnemyField enemies, float dt, float damageMultiplier = 1f, float slowSeconds = SoftServeSlowSeconds, float freezeSeconds = 0f,
-        CustomerField? customers = null, Action<int, IceFlavor>? serve = null, bool capsMatter = true, IceFlavor slipFlavor = IceFlavor.None)
+        CustomerField? customers = null, Action<int, Projectile>? serve = null, bool capsMatter = true, IceFlavor slipFlavor = IceFlavor.None,
+        ProjectileKind serveKind = ProjectileKind.SoftServe)
     {
         int hitCount = 0;
         for (int i = Count - 1; i >= 0; i--)
@@ -65,12 +74,12 @@ public sealed class ProjectilePool
                 if (remove) _items[i] = _items[--Count];
                 continue;
             }
-            if (!remove && customers != null && p.Kind == ProjectileKind.SoftServe)
+            if (!remove && customers != null && p.Kind == serveKind)
             {
                 int c = customers.HitTest(p.Pos, p.Radius);
                 if (c >= 0)
                 {
-                    serve?.Invoke(c, p.Flavor);
+                    serve?.Invoke(c, p);
                     remove = true;
                 }
             }
@@ -92,7 +101,14 @@ public sealed class ProjectilePool
                 else if (_hits.Count > 0)
                 {
                     int target = _hits[0];
-                    enemies.DamageFrom(target, p.Damage * damageMultiplier * (capsMatter ? IceFlavors.Multiplier(p.Flavor, enemies[target].Cap) : 1f), p.Kind == ProjectileKind.SoftServe ? DamageSource.SoftServe : DamageSource.Sprinkle,
+                    var source = p.Kind switch
+                    {
+                        ProjectileKind.SoftServe => DamageSource.SoftServe,
+                        ProjectileKind.Pizza => DamageSource.Pizza,
+                        ProjectileKind.Water => DamageSource.Water,
+                        _ => DamageSource.Sprinkle,
+                    };
+                    enemies.DamageFrom(target, p.Damage * damageMultiplier * (capsMatter ? IceFlavors.Multiplier(p.Flavor, enemies[target].Cap) : 1f), source,
                         p.Pos - Vector2.Normalize(p.Vel) * 3f);
                     if (p.Kind == ProjectileKind.SoftServe)
                     {
@@ -106,7 +122,9 @@ public sealed class ProjectilePool
                         }
                         if (freezeSeconds > 0f && !enemies[target].Immune(EnemyImmunity.Freeze)) enemies[target].FrozenTimer = freezeSeconds;
                     }
-                    if (!enemies[target].Immune(EnemyImmunity.Knockback)) enemies[target].Knock += Vector2.Normalize(p.Vel) * (p.Kind == ProjectileKind.SoftServe ? 2f : 1f);
+                    if (p.Kind == ProjectileKind.Water && !enemies[target].Immune(EnemyImmunity.Slow)) enemies[target].SlowTimer = MathF.Max(enemies[target].SlowTimer, 0.6f);
+                    float push = p.Push > 0f ? p.Push : p.Kind == ProjectileKind.SoftServe ? 2f : 1f;
+                    if (!enemies[target].Immune(EnemyImmunity.Knockback)) enemies[target].Knock += Vector2.Normalize(p.Vel) * push;
                     hitCount++;
                     remove = true;
                 }

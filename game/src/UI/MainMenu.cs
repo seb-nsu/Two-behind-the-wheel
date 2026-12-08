@@ -14,7 +14,7 @@ public enum MenuPage
     /// <summary>Rennen, Zombiemeister, Duell.</summary>
     Modes,
     Online,
-    /// <summary>Sprache, Retro-Look, Lautstärken, Steuerung.</summary>
+    /// <summary>Sprache, Retro-Look, Lautstärken, Steuerung, Replay-Taste, Streamer-Modus.</summary>
     Settings,
     /// <summary>Firmenzentrale: Werkstatt, Kartenpool, Gegner-Codex, Duo-Bild.</summary>
     Workshop,
@@ -23,6 +23,8 @@ public enum MenuPage
     Codex,
     /// <summary>Einsatz-Briefing vor der Schicht: Auftrag und die Gegner des Bioms.</summary>
     Briefing,
+    /// <summary>Bestenliste (Plan 5.7): je Tafel ein Eintrag, die Plätze stehen rechts.</summary>
+    Leaderboard,
     /// <summary>Steuerung (Hilfe): nur Text.</summary>
     Controls,
     /// <summary>Pause im Spiel: weiter, Steuerung, Codex, Neustart, Hauptmenü.</summary>
@@ -59,6 +61,9 @@ public partial class MainMenu : CanvasLayer
     public const string Music = "music";
     public const string Sfx = "sfx";
     public const string Controls = "controls";
+    /// <summary>Replay-Puffer an/aus und Streamer-Modus an/aus (Plan 5.8).</summary>
+    public const string Replay = "replay";
+    public const string Streamer = "streamer";
     /// <summary>Steuerungs-Seite: je Rolle ein Eintrag, der Text dazu steht rechts.</summary>
     public const string ControlsDriver = "controls_driver";
     public const string ControlsGunner = "controls_gunner";
@@ -76,6 +81,12 @@ public partial class MainMenu : CanvasLayer
     public const string CodexPage = "hq_codex";
     /// <summary>Firmenzentrale: Duo-Statistik als Bild speichern.</summary>
     public const string DuoImage = "hq_duo_image";
+    /// <summary>Firmenzentrale: Bestenliste öffnen (Fokus auf der passenden Tafel, deshalb nicht über <c>Links</c>).</summary>
+    public const string LeaderboardPage = "hq_leaderboard";
+    /// <summary>Bestenlisten-Einträge: Präfix plus Tafel (z. B. „lb_solo_beach“).</summary>
+    public const string LeaderboardPrefix = "lb_";
+    /// <summary>Kopfzeile der Bestenliste über <see cref="StateText"/>.</summary>
+    public const string LeaderboardHeader = "lb_header";
     /// <summary>Kartenpool-Einträge: Präfix plus Karten-Id (z. B. „card_magnet“).</summary>
     public const string CardPrefix = "card_";
     /// <summary>Codex- und Briefing-Einträge: Präfix plus Gegnertyp (z. B. „codex_gull“).</summary>
@@ -103,7 +114,7 @@ public partial class MainMenu : CanvasLayer
         [MenuPage.Play] = new[] { Single, Couch, Online, Vehicle, Biome, Back },
         [MenuPage.Modes] = new[] { Race, ZombieMaster, Duel, Back },
         [MenuPage.Online] = new[] { HostSteam, HostLan, JoinLan, Back },
-        [MenuPage.Settings] = new[] { Language, Retro, Music, Sfx, Controls, Back },
+        [MenuPage.Settings] = new[] { Language, Retro, Music, Sfx, Controls, Replay, Streamer, Back },
         [MenuPage.Workshop] = BuildWorkshopPage(),
         [MenuPage.Controls] = new[] { ControlsDriver, ControlsGunner, ControlsBoth, ControlsGame, Back },
         [MenuPage.Pause] = new[] { Resume, Controls, CodexPage, RestartRun, ToMainMenu },
@@ -129,6 +140,7 @@ public partial class MainMenu : CanvasLayer
         ids.Add(CardsPage);
         ids.Add(CodexPage);
         ids.Add(DuoImage);
+        ids.Add(LeaderboardPage);
         ids.Add(Back);
         return ids.ToArray();
     }
@@ -181,6 +193,7 @@ public partial class MainMenu : CanvasLayer
     public override void _Ready()
     {
         Layer = 10;
+        AddToGroup(ZweiAmSteuer.Clips.ReplayRecorder.HoldGroup); // Menübilder gehören nicht in den Clip.
         var dim = new ColorRect { Color = new Color(0.10f, 0.08f, 0.14f, 0.82f) };
         dim.SetAnchorsPreset(Control.LayoutPreset.FullRect);
         AddChild(dim);
@@ -366,6 +379,7 @@ public partial class MainMenu : CanvasLayer
             MenuPage.Workshop => StateText?.Invoke(WorkshopHeader) ?? "",
             MenuPage.Cards => StateText?.Invoke(CardsHeader) ?? "",
             MenuPage.Codex => StateText?.Invoke(CodexHeader) ?? "",
+            MenuPage.Leaderboard => StateText?.Invoke(LeaderboardHeader) ?? "",
             MenuPage.Briefing => StateText?.Invoke(BriefingHeader) ?? "",
             MenuPage.Main => Loc.T("MENU_SUBTITLE"),
             _ => Loc.T("MENU_" + Page.ToString().ToUpperInvariant() + "_SUBTITLE"),

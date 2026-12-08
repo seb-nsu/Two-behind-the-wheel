@@ -258,6 +258,8 @@ public partial class PrototypeHud : CanvasLayer
         _meltFill.Size = new Vector2(198f * f, 6f);
         _meltFill.Color = new Color(0.55f, 0.55f, 0.6f).Lerp(new Color(1f, 0.6f, 0.75f), f);
         _score.Text = Loc.F("HUD_SCORE", score.ToString("N0"));
+        Clips.StreamOverlay.Set("punkte", score.ToString("N0"));
+        Clips.StreamOverlay.Set("kette", on ? _chain.Text : "");
         _goals.Text = goals;
     }
 
@@ -317,20 +319,22 @@ public partial class PrototypeHud : CanvasLayer
     /// <summary>Unten nur noch der Hinweis auf Pause und Hilfe plus Funktionstasten; die volle Steuerung steht auf der Hilfe-Seite (F1).</summary>
     public void RefreshHelp() => _help.Text = $"\n{Loc.T("HELP_SHORT")}\n{Loc.T("HELP_3")}";
 
-    public void SetStatus(string text) => _status.Text = text;
+    public void SetStatus(string text) => _status.Text = Clips.ClipSettings.Clean(text);
 
     public void SetTimer(string time, string stage, bool urgent)
     {
         _timer.Text = time;
         _timer.Modulate = urgent ? new Color(1f, 0.4f, 0.3f) : Colors.White;
         _stage.Text = stage;
+        Clips.StreamOverlay.Set("zeit", time);
+        Clips.StreamOverlay.Set("abschnitt", stage);
     }
 
     public void SetSpecial(string text) => _special.Text = text;
     /// <summary>Für Tests: Sondertext mit Sorte, Korb oder Gabe und dem nächsten Kunden.</summary>
     public string SpecialText => _special.Text;
 
-    public void SetNet(string text) => _net.Text = text;
+    public void SetNet(string text) => _net.Text = Clips.ClipSettings.Clean(text);
 
     public string BannerText => _banner.Text;
 
@@ -339,7 +343,7 @@ public partial class PrototypeHud : CanvasLayer
         // Nach Rundenende bleibt der Endbildschirm stehen. Vorher überschrieben spätere Banner
         // (Level, Bestellung, Final-Sprint, F7) den Endtext, und nach ihrer Zeit war das Banner leer (Bot-Test 05.12.2026).
         if (EndShown) return;
-        _banner.Text = text;
+        _banner.Text = Clips.ClipSettings.Clean(text);
         _bannerTime = seconds;
     }
 

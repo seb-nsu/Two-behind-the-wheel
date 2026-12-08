@@ -42,14 +42,18 @@ public enum NetEvent : byte
     HayBaleLaunch = 8,
     /// <summary>Brautstrauß geworfen: Zielstelle (seit Version 20, Limousine). Die Schnittgut-Wolke des Traktors kommt als Blast.</summary>
     BouquetLaunch = 9,
+    /// <summary>Familienpizza geworfen: Start und Richtung (seit Version 22, Pizza-Roller). Die Abpraller kommen als Blast.</summary>
+    FamilyPizzaLaunch = 10,
+    /// <summary>Löschschaum-Flut: Start und Richtung (seit Version 22, Feuerwehr).</summary>
+    FoamLaunch = 11,
 }
 
 public static class Protocol
 {
     /// <summary>Bei jeder inkompatiblen Änderung erhöhen; Host lehnt fremde Versionen ab.</summary>
     /// <summary>21: Werkzeugkasten-Abwurf (DropKind.RepairKit) und Sonderkarte Pannendienst (07.12.2026).</summary>
-    /// <summary>22: Abschlussbosse je Biom (08.12.2026): Gegnertyp ab 15 mit Zusatzbyte, Boss-Ablauf und Anzeige-Wert.</summary>
-    public const ushort Version = 22;
+    /// <summary>23: Abschlussbosse je Biom (08.12.2026): Gegnertyp ab 15 mit Zusatzbyte, Boss-Ablauf und Anzeige-Wert.</summary>
+    public const ushort Version = 23;
     /// <summary>GDD 15.2: Snapshots mit 30 Hz (jeder zweite 60-Hz-Tick).</summary>
     public const int SnapshotEveryTicks = 2;
     /// <summary>So viele der letzten Eingaben schickt der Gast in jedem Paket mit.</summary>
