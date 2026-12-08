@@ -66,6 +66,8 @@ public partial class VehicleController : CharacterBody3D
     public const string GarbageTuningPath = "res://data/vehicles/muellwagen_tuning.tres";
     public const string TractorTuningPath = "res://data/vehicles/traktor_tuning.tres";
     public const string LimoTuningPath = "res://data/vehicles/limousine_tuning.tres";
+    public const string PizzaTuningPath = "res://data/vehicles/pizzaroller_tuning.tres";
+    public const string FireTuningPath = "res://data/vehicles/feuerwehr_tuning.tres";
     public const string SchoolTuningPath = "res://data/vehicles/fahrschule_tuning.tres";
     /// <summary>Welcher Wagen gebaut wird: steht in <see cref="ZweiAmSteuer.Net.NetSession.Vehicle"/> (Menü, <c>--wagen=</c>, online vom Host).</summary>
     public static VehicleKind Kind => ZweiAmSteuer.Net.NetSession.Vehicle;
@@ -80,6 +82,8 @@ public partial class VehicleController : CharacterBody3D
             VehicleKind.GarbageTruck => GarbageTuningPath,
             VehicleKind.LawnTractor => TractorTuningPath,
             VehicleKind.WeddingLimo => LimoTuningPath,
+            VehicleKind.PizzaScooter => PizzaTuningPath,
+            VehicleKind.FireEngine => FireTuningPath,
             VehicleKind.DrivingSchool => SchoolTuningPath,
             _ => null,
         };
@@ -204,6 +208,8 @@ public partial class VehicleController : CharacterBody3D
             VehicleKind.GarbageTruck => ("muellwagen", new Vector3(0.75f, 2.5f, -1.9f), 3.3f),
             VehicleKind.LawnTractor => ("traktor", new Vector3(0f, 2.1f, 1.55f), 2.8f),
             VehicleKind.WeddingLimo => ("limousine", new Vector3(0f, 1.9f, 0.9f), 2.6f),
+            VehicleKind.PizzaScooter => ("pizzaroller", new Vector3(1.05f, 1.15f, 0.2f), 2.2f),
+            VehicleKind.FireEngine => ("feuerwehr", new Vector3(0f, 2.65f, -0.5f), 3.3f),
             VehicleKind.DrivingSchool => ("fahrschule", new Vector3(0.45f, 1.75f, 0.1f), 2.4f),
             _ => ("", Vector3.Zero, 0f),
         };
@@ -225,9 +231,33 @@ public partial class VehicleController : CharacterBody3D
         return true;
     }
 
-    /// <summary>Greybox für Traktor und Limousine, falls die Modelle fehlen.</summary>
+    /// <summary>Greybox für Traktor, Limousine, Pizza-Roller und Feuerwehr, falls die Modelle fehlen.</summary>
     private void BuildGreyboxFor(VehicleKind kind)
     {
+        if (kind == VehicleKind.PizzaScooter)
+        {
+            // Roller links der Mitte, Beiwagen mit Ofen rechts (+X), dort sitzt der Schütze.
+            var red = new Color(0.86f, 0.2f, 0.18f);
+            _visual.AddChild(Greybox.Box(new Vector3(0.6f, 0.7f, 2.0f), red, new Vector3(-0.45f, -0.35f, 0f)));
+            _visual.AddChild(Greybox.Box(new Vector3(0.5f, 0.9f, 0.3f), new Color(0.95f, 0.92f, 0.85f), new Vector3(-0.45f, 0.35f, -0.85f)));
+            _visual.AddChild(Greybox.Box(new Vector3(0.9f, 0.6f, 0.7f), new Color(0.95f, 0.55f, 0.15f), new Vector3(-0.45f, 0.1f, 0.75f)));
+            _visual.AddChild(Greybox.Box(new Vector3(1.0f, 0.6f, 1.8f), new Color(0.95f, 0.92f, 0.85f), new Vector3(0.75f, -0.45f, 0.1f)));
+            _turret.Position = new Vector3(0.75f, 0.35f, 0.2f);
+            _turret.AddChild(Greybox.Cylinder(0.45f, 0.12f, new Color(0.95f, 0.7f, 0.3f), new Vector3(0, 0.2f, -0.5f)));
+            _modelTop = 2.2f;
+            return;
+        }
+        if (kind == VehicleKind.FireEngine)
+        {
+            var red = new Color(0.82f, 0.12f, 0.1f);
+            _visual.AddChild(Greybox.Box(new Vector3(2.2f, 1.2f, 4.6f), red, new Vector3(0, 0f, 0.2f)));
+            _visual.AddChild(Greybox.Box(new Vector3(2.0f, 0.9f, 1.4f), red, new Vector3(0, 0.6f, -1.6f)));
+            _visual.AddChild(Greybox.Box(new Vector3(0.6f, 0.15f, 3.8f), new Color(0.85f, 0.85f, 0.88f), new Vector3(0, 0.75f, 0.9f)));
+            _turret.Position = new Vector3(0, 0.95f, -0.5f);
+            _turret.AddChild(Greybox.Box(new Vector3(0.25f, 0.25f, 1.1f), new Color(0.85f, 0.7f, 0.25f), new Vector3(0, 0.2f, -0.55f)));
+            _modelTop = 3.2f;
+            return;
+        }
         if (kind == VehicleKind.LawnTractor)
         {
             var green = new Color(0.43f, 0.68f, 0.23f);

@@ -55,7 +55,7 @@ public static class Program
         bool startPool = args.Contains("--startpool");
         // --biom=camping: Gegnermix des Campingplatzes (Hindernisse simuliert der Bot nicht).
         var biome = ZweiAmSteuer.Core.World.Biomes.Parse(args.FirstOrDefault(a => a.StartsWith("--biom="))?[7..]);
-        // --wagen=muell|traktor|limo: anderer Wagen statt Eiswagen (Fahrwerte, Schussfeld, Schützen-Aufgabe, Sonderwaffe).
+        // --wagen=muell|traktor|limo|pizza|feuerwehr: anderer Wagen statt Eiswagen (Fahrwerte, Schussfeld, Schützen-Aufgabe, Sonderwaffe).
         var vehicle = Vehicles.Parse(args.FirstOrDefault(a => a.StartsWith("--wagen="))?[8..]);
         var results = new List<RunResult>();
         foreach (var sc in scenarios)
@@ -141,6 +141,8 @@ public sealed class RunResult
     public int PressShots, Sorted, WrongSorts, Overflow, SortInspectors;
     /// <summary>Traktor: Heuballen, gemäht, Körbe geleert, Sekunden verstopft. Limousine: Sträuße, Dosenketten-Kills, bediente Gäste.</summary>
     public int HayBaleShots, MowKills, BasketsEmptied, ClogSeconds, BouquetShots, CansKills, GuestsServed, SignsPassed, SignsFailed, ConeShots, ConesKicked;
+    /// <summary>Pizza-Roller: Familienpizzen, Abpraller, heiß / kalt geliefert. Feuerwehr: Schaumfluten, gelöschte Lauben, Feuer-Zwerge, Pumpstöße im Takt / gesamt.</summary>
+    public int FamilyPizzaShots, FamilyPizzaHits, PizzasHot, PizzasCold, FoamShots, FiresOut, FireGnomes, PumpsInBeat, Pumps;
     public float DamageTaken;
     public readonly int[] KillsBy = new int[RunReport.SourceCount];
     /// <summary>Eingabe-Wechsel pro Rolle (Lenkstufe, Gas/Bremse, Drift; Zielwechsel, Feuer, Mörser, Hupe).</summary>
@@ -157,7 +159,8 @@ public sealed class RunResult
 
     public int DriverKills => KillsBy[(int)DamageSource.Ram] + KillsBy[(int)DamageSource.Mower] + KillsBy[(int)DamageSource.Cans];
     public int GunnerKills => KillsBy[(int)DamageSource.SoftServe] + KillsBy[(int)DamageSource.Mortar] + KillsBy[(int)DamageSource.IceBall] + KillsBy[(int)DamageSource.Press]
-        + KillsBy[(int)DamageSource.HayBale] + KillsBy[(int)DamageSource.Bouquet];
+        + KillsBy[(int)DamageSource.HayBale] + KillsBy[(int)DamageSource.Bouquet] + KillsBy[(int)DamageSource.Pizza] + KillsBy[(int)DamageSource.Water]
+        + KillsBy[(int)DamageSource.FamilyPizza] + KillsBy[(int)DamageSource.Foam];
     public int AutoKills => Kills - DriverKills - GunnerKills;
 }
 
@@ -179,7 +182,7 @@ public sealed class Run
     private readonly SpecialSlot _special = new();
     private readonly ArcadeDriveModel _model;
     private readonly DriveTuning _base;
-    private readonly bool _garbage, _tractor, _limo, _school;
+    private readonly bool _garbage, _tractor, _limo, _pizza, _fire, _school;
     private readonly DeterministicRandom _rng;
     private readonly DeterministicRandom _botRng;
     private readonly RunResult _r;
@@ -206,6 +209,8 @@ public sealed class Run
         _garbage = vehicle == VehicleKind.GarbageTruck;
         _tractor = vehicle == VehicleKind.LawnTractor;
         _limo = vehicle == VehicleKind.WeddingLimo;
+        _pizza = vehicle == VehicleKind.PizzaScooter;
+        _fire = vehicle == VehicleKind.FireEngine;
         _school = vehicle == VehicleKind.DrivingSchool;
         _base = Vehicles.Tuning(vehicle);
         _model = new ArcadeDriveModel(_base);
@@ -419,8 +424,13 @@ public sealed class Run
             };
         if (_sc.Solo != SoloMode.None)
         {
-            // Auto-Gas: Solo gibt es nur Bremse (LT), kein dosiertes Gas.
-            c = c with { Throttle = c.Brake > 0.05f ? 0f : 1f };
+            // Auto-Gas: Solo gibt es nur den linken Trigger (lupfen, dann bremsen), kein dosiertes Gas.
+            if (c.Brake > ControlInterpreter.AutoThrottleDeadZone)
+            {
+                var (throttle, brake) = ControlInterpreter.AutoThrottle(ControlInterpreter.AutoThrottleLiftZone + c.Brake * (1f - ControlInterpreter.AutoThrottleLiftZone));
+                c = c with { Throttle = throttle, Brake = brake };
+            }
+            else c = c with { Throttle = 1f };
             // Linker Daumen auf dem Steuerkreuz (Sortenwechsel): kein Lenken in dieser Zeit.
             if (_thumbOff > 0f) { _thumbOff -= Dt; c = c with { Steer = 0f }; }
         }
@@ -486,7 +496,8 @@ public sealed class Run
             }
             // Müllwagen: Schussfeld nur vorn, also mit der Nase auf den Anwohner zu.
             // Limousine: wirft nur nach hinten, also dicht vorbei und weiter.
-            if (customer is { } cp && bestC > (_garbage ? 6f : _limo ? 4f : 14f)) return cp;
+            // Pizza-Roller: wirft nur nach rechts, also dicht vorbei. Feuerwehr: Strahl vorn, auf Spritzweite heran.
+            if (customer is { } cp && bestC > (_garbage ? 6f : _limo || _pizza ? 4f : _fire ? 12f : 14f)) return cp;
         }
         if (res.Fuel < 0.25f)
         {
@@ -713,13 +724,13 @@ public sealed class Run
         {
             foreach (var c in _combat.Customers.Items)
             {
-                if (_tractor) break; // Kleingärtner bekommen Mulch aus dem Korb, nicht Softeis
+                if (_tractor || _pizza) break; // Kleingärtner bekommen Mulch aus dem Korb, Besteller eine Pizza, nicht Softeis
                 if (c.State != CustomerState.Waiting || Vector2.Distance(c.Pos, _pos) > GunRange - 1f || !InArc(c.Pos)) continue;
                 want = c.Wants;
                 _customerAimed = true;
                 float flight = Vector2.Distance(c.Pos, _pos) / CombatWorld.SoftServeSpeed;
                 aim = c.Pos - _model.Velocity * 0.5f * flight;
-                fire = !_combat.Overheated && _combat.Flavor == c.Wants;
+                fire = !_combat.Overheated && (_fire || _combat.Flavor == c.Wants); // Feuerwehr: Strahl auf die Laube
                 break;
             }
         }
@@ -727,6 +738,7 @@ public sealed class Run
         if (_garbage && useFlavors && !_customerAimed) want = _combat.BandCount > 0 ? _combat.Band[0] : IceFlavor.None;
         // Limousine: ohne Gast Reis (lässt ausrutschen).
         if (_limo && useFlavors && !_customerAimed) want = CombatWorld.RiceGift;
+        if (_pizza || _fire) want = IceFlavor.None; // keine Sorten
         bool flavor = !_tractor && useFlavors && want != IceFlavor.None && want != _combat.Flavor && !_lastFlavorBtn;
         // Traktor: Korb leeren, wenn ein Kleingärtner in Wurfweite wartet oder der Korb fast voll ist (in den Pulk).
         if (_tractor && useFlavors && !_lastFlavorBtn && _combat.Basket >= CombatWorld.BasketMinEmpty)
@@ -749,11 +761,48 @@ public sealed class Run
             }
         }
 
+        // Pizza-Roller: Pizza zum Besteller rechts; ist der Ofen voll und die älteste kalt, fliegt sie in den Pulk.
+        if (_pizza && useFlavors && !_lastFlavorBtn && _combat.OvenCount > 0)
+        {
+            foreach (var c in _combat.Customers.Items)
+            {
+                float dc = Vector2.Distance(c.Pos, _pos);
+                if (c.State != CustomerState.Waiting || dc > CombatWorld.PizzaRange - 2f || !InArc(c.Pos)) continue;
+                aim = c.Pos - _model.Velocity * 0.5f * (dc / CombatWorld.PizzaSpeed);
+                flavor = true;
+                break;
+            }
+            if (!flavor && _combat.OvenCount >= CombatWorld.OvenCapacity && _combat.OvenHeat < CombatWorld.PizzaHotThreshold && target >= 0)
+                flavor = true;
+        }
+        // Feuerwehr: im Takt pumpen (alle 0,5 s), solange der Druck nicht voll ist.
+        if (_fire && useFlavors)
+        {
+            _pumpTimer -= Dt;
+            if (_pumpTimer <= 0f && _combat.WaterPressure < 0.9f && !_lastFlavorBtn)
+            {
+                _pumpTimer = 0.5f;
+                flavor = true;
+            }
+        }
         // Fahrschulwagen: Schild hoch, sobald der Prüfungsbogen eine Ansage nennt (solo macht das die Automatik).
         if (_school) flavor = useFlavors && _combat.SignPhase == SignPhase.Pending && !_lastFlavorBtn;
 
         bool mortar = false;
-        if (_combat.ConesReady)
+        if (_combat.FamilyPizzaReady)
+        {
+            Vector2 cluster = DensestPoint(CombatWorld.FamilyPizzaRange * 0.7f, CombatWorld.FamilyPizzaBounceRange * 0.6f, out int count);
+            if (count >= 4 && InArc(cluster))
+            {
+                mortar = true;
+                aim = cluster;
+            }
+        }
+        else if (_combat.FoamReady)
+        {
+            if (CountInLane(CombatWorld.FoamRange, 5f) >= 6) mortar = true;
+        }
+        else if (_combat.ConesReady)
         {
             // Pylonen quer vor den dichtesten Pulk in Fahrtrichtung, der Fahrer fährt sie dann hinein.
             Vector2 cluster = DensestPoint(CombatWorld.ConeRange, 5f, out int count);
@@ -808,6 +857,7 @@ public sealed class Run
     }
 
     private ushort _aimTargetId;
+    private float _pumpTimer;
     private bool _customerAimed;
 
     private bool InArc(Vector2 p)
@@ -913,6 +963,15 @@ public sealed class Run
         _r.BouquetShots = _combat.BouquetShots;
         _r.CansKills = _combat.CansKills;
         _r.GuestsServed = _combat.GuestsServed;
+        _r.FamilyPizzaShots = _combat.FamilyPizzaShots;
+        _r.FamilyPizzaHits = _combat.FamilyPizzaHits;
+        _r.PizzasHot = _combat.PizzasHot;
+        _r.PizzasCold = _combat.PizzasCold;
+        _r.FoamShots = _combat.FoamShots;
+        _r.FiresOut = _combat.FiresOut;
+        _r.FireGnomes = _combat.FireGnomes;
+        _r.PumpsInBeat = _combat.PumpsInBeat;
+        _r.Pumps = _combat.Pumps;
         _r.SignsPassed = _combat.SignsPassed;
         _r.SignsFailed = _combat.SignsFailed;
         _r.ConeShots = _combat.ConeShots;
@@ -945,6 +1004,8 @@ public static class Report
             VehicleKind.GarbageTruck => ", Müllwagen",
             VehicleKind.LawnTractor => ", Rasenmäher-Traktor",
             VehicleKind.WeddingLimo => ", Hochzeitslimousine",
+            VehicleKind.PizzaScooter => ", Pizza-Roller",
+            VehicleKind.FireEngine => ", Feuerwehr-Oldtimer",
             VehicleKind.DrivingSchool => ", Fahrschulwagen",
             _ => "",
         };
@@ -1095,6 +1156,34 @@ public static class Report
                 float shots = rs.Sum(r => (float)r.BouquetShots);
                 string every = shots == 0 ? "–" : (rs.Sum(r => r.Seconds) / shots).ToString("0", ci);
                 sb.AppendLine($"- {sc.Label}: {rs.Average(r => r.BouquetShots):0.0} / {rs.Average(r => r.CansKills):0} / {rs.Average(r => r.GuestsServed):0.0}, alle {every} s");
+            }
+            sb.AppendLine();
+        }
+        if (vehicle == VehicleKind.PizzaScooter)
+        {
+            sb.AppendLine("Pizza-Roller: Familienpizzen / Abpraller / heiß geliefert / kalt geliefert (Mittel je Runde), Sonderwaffe alle … s:");
+            sb.AppendLine();
+            foreach (var sc in scenarios)
+            {
+                var rs = all.Where(r => r.Scenario == sc).ToList();
+                if (rs.Count == 0) continue;
+                float shots = rs.Sum(r => (float)r.FamilyPizzaShots);
+                string every = shots == 0 ? "–" : (rs.Sum(r => r.Seconds) / shots).ToString("0", ci);
+                sb.AppendLine($"- {sc.Label}: {rs.Average(r => r.FamilyPizzaShots):0.0} / {rs.Average(r => r.FamilyPizzaHits):0} / {rs.Average(r => r.PizzasHot):0.0} / {rs.Average(r => r.PizzasCold):0.0}, alle {every} s");
+            }
+            sb.AppendLine();
+        }
+        if (vehicle == VehicleKind.FireEngine)
+        {
+            sb.AppendLine("Feuerwehr: Schaumfluten / gelöschte Lauben / Feuer-Zwerge / Pumpstöße im Takt von allen (Mittel je Runde), Sonderwaffe alle … s:");
+            sb.AppendLine();
+            foreach (var sc in scenarios)
+            {
+                var rs = all.Where(r => r.Scenario == sc).ToList();
+                if (rs.Count == 0) continue;
+                float shots = rs.Sum(r => (float)r.FoamShots);
+                string every = shots == 0 ? "–" : (rs.Sum(r => r.Seconds) / shots).ToString("0", ci);
+                sb.AppendLine($"- {sc.Label}: {rs.Average(r => r.FoamShots):0.0} / {rs.Average(r => r.FiresOut):0.0} / {rs.Average(r => r.FireGnomes):0.0} / {rs.Average(r => r.PumpsInBeat):0} von {rs.Average(r => r.Pumps):0}, alle {every} s");
             }
             sb.AppendLine();
         }

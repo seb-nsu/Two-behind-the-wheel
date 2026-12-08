@@ -19,8 +19,15 @@ public partial class CombatRenderer : Node3D
     /// Farbe einer Eissorte (Mütze, Softeis, Bestellung). Beim Müllwagen sind es die Tonnen: Erdbeere wird zur gelben
     /// Tonne, Pistazie zum Glas (grün), Blaubeere zum Papier (blau).
     /// </summary>
+    private static readonly Color PizzaGold = new(0.98f, 0.72f, 0.3f);
+    private static readonly Color WaterBlue = new(0.55f, 0.8f, 1f);
+    private static readonly Color FlameA = new(1f, 0.45f, 0.08f);
+    private static readonly Color FlameB = new(1f, 0.82f, 0.2f);
+
     public static Color FlavorColor(IceFlavor f) => f switch
     {
+        // Pizza-Roller: der Hauptschuss sind Peperoni-Scheiben.
+        _ when ZweiAmSteuer.Net.NetSession.Vehicle == ZweiAmSteuer.Core.Vehicle.VehicleKind.PizzaScooter => new Color(0.78f, 0.16f, 0.12f),
         IceFlavor.Strawberry when ZweiAmSteuer.Net.NetSession.Vehicle == ZweiAmSteuer.Core.Vehicle.VehicleKind.GarbageTruck => new Color(1f, 0.85f, 0.15f),
         // Limousine: Reis ist weiß, Rosen rot, Konfetti bleibt blau.
         IceFlavor.Pistachio when ZweiAmSteuer.Net.NetSession.Vehicle == ZweiAmSteuer.Core.Vehicle.VehicleKind.WeddingLimo => new Color(1f, 0.98f, 0.9f),
@@ -126,7 +133,15 @@ public partial class CombatRenderer : Node3D
         for (int k = 0; k < _customers.Length; k++)
         {
             var c = new Node3D { Name = $"Kunde{k}", Visible = false };
-            c.AddChild(Greybox.Cylinder(0.45f, 1.7f, new Color(0.95f, 0.85f, 0.7f), new Vector3(0f, 0.85f, 0f)));
+            var person = Greybox.Cylinder(0.45f, 1.7f, new Color(0.95f, 0.85f, 0.7f), new Vector3(0f, 0.85f, 0f));
+            person.Name = "Person";
+            c.AddChild(person);
+            // Feuerwehr: statt Kunden brennende Gartenlauben (Holzhütte mit Dach, die Kugel wird zur Flamme).
+            var shed = new Node3D { Name = "Laube", Visible = false };
+            shed.AddChild(Greybox.Box(new Vector3(2.4f, 1.9f, 2.2f), new Color(0.55f, 0.38f, 0.22f), new Vector3(0f, 0.95f, 0f)));
+            var roof = Greybox.Box(new Vector3(2.8f, 0.25f, 2.6f), new Color(0.35f, 0.22f, 0.15f), new Vector3(0f, 2.05f, 0f));
+            shed.AddChild(roof);
+            c.AddChild(shed);
             var cone = Greybox.Cylinder(0.5f, 0.9f, Colors.White, new Vector3(0f, 2.9f, 0f), topRadius: 0f);
             cone.RotationDegrees = new Vector3(180f, 0f, 0f); // Waffel steht auf der Spitze
             cone.Name = "Waffel";
@@ -516,9 +531,21 @@ public partial class CombatRenderer : Node3D
             notes.Position = new Vector3(MathF.Sin(_time * 3f + k) * 0.3f, 5.1f + MathF.Sin(_time * 4f + k) * 0.15f, 0f);
             node.Position = new Vector3(c.Pos.X, bob, c.Pos.Y);
             var scoop = node.GetNode<MeshInstance3D>("Kugel");
-            Color want = c.State == CustomerState.Gone ? CapGrey : w.IsTractor ? new Color(0.72f, 0.88f, 0.48f) : FlavorColor(c.Wants);
+            bool fire = w.IsFireEngine;
+            node.GetNode<Node3D>("Laube").Visible = fire;
+            node.GetNode<Node3D>("Person").Visible = !fire;
+            node.GetNode<Node3D>("Waffel").Visible = !fire;
+            Color want = c.State == CustomerState.Gone ? CapGrey
+                : w.IsTractor ? new Color(0.72f, 0.88f, 0.48f)
+                : w.IsPizza ? PizzaGold
+                : fire ? (c.State == CustomerState.Waiting ? (MathF.Sin(_time * 18f + k) > 0f ? FlameA : FlameB) : new Color(0.85f, 0.88f, 0.92f))
+                : FlavorColor(c.Wants);
             bool blink = c.State == CustomerState.Waiting && c.Patience < 6f && MathF.Sin(_time * 14f) > 0f;
             scoop.MaterialOverride = CachedMat(blink ? Colors.White : want);
+            // Flamme über dem Dach: flackert, wird beim Löschen zum Dampf.
+            float flame = fire && c.State == CustomerState.Waiting ? 2.2f + 0.25f * MathF.Sin(_time * 11f + k) : 1f;
+            scoop.Scale = new Vector3(flame, flame * (fire ? 1.4f : 1f), flame);
+            scoop.Position = new Vector3(0f, fire ? 3.0f : 3.5f, 0f);
             var bar = node.GetNode<MeshInstance3D>("Geduld");
             float frac = c.State == CustomerState.Waiting ? Math.Clamp(c.Patience / MathF.Max(1f, c.MaxPatience), 0f, 1f) : 0f;
             bar.Visible = c.State == CustomerState.Waiting;
@@ -668,13 +695,17 @@ public partial class CombatRenderer : Node3D
         for (int i = 0; i < shots.Length; i++)
         {
             ref readonly var p = ref shots[i];
-            float s = p.Kind switch { ProjectileKind.SoftServe => 1.2f, ProjectileKind.Umbrella => 1.8f, ProjectileKind.Cream => 1.5f, _ => 0.6f };
-            _projectiles.SetInstanceTransform(i, new Transform3D(Basis.Identity.Scaled(new Vector3(s, s, s)), new Vector3(p.Pos.X, p.Kind == ProjectileKind.Umbrella ? 1.6f : 1.0f, p.Pos.Y)));
+            float s = p.Kind switch { ProjectileKind.SoftServe => 1.2f, ProjectileKind.Umbrella => 1.8f, ProjectileKind.Cream => 1.5f, ProjectileKind.Pizza => 2.4f, ProjectileKind.Water => 0.9f, _ => 0.6f };
+            // Lieferpizza fliegt flach wie ein Frisbee.
+            var scale = p.Kind == ProjectileKind.Pizza ? new Vector3(s, 0.25f, s) : new Vector3(s, s, s);
+            _projectiles.SetInstanceTransform(i, new Transform3D(Basis.Identity.Scaled(scale), new Vector3(p.Pos.X, p.Kind == ProjectileKind.Umbrella ? 1.6f : 1.0f, p.Pos.Y)));
             _projectiles.SetInstanceColor(i, p.Kind switch
             {
                 ProjectileKind.SoftServe => FlavorColor(p.Flavor),
                 ProjectileKind.Umbrella => UmbrellaRed,
                 ProjectileKind.Cream => SunscreenCream,
+                ProjectileKind.Pizza => PizzaGold,
+                ProjectileKind.Water => WaterBlue,
                 _ => SprinkleColors[i % SprinkleColors.Length],
             });
         }

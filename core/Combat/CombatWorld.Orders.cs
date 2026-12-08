@@ -73,6 +73,18 @@ public sealed partial class CombatWorld
             EmptyBasket(v.Pos, aim);
             if (AutoFlavor) ManualFlavorTimer = ManualFlavorHold;
         }
+        else if (pressed && IsPizza)
+        {
+            // Pizza-Roller: die Taste wirft die älteste Pizza aus dem Ofen als Frisbee auf den Zielpunkt.
+            ThrowPizza(v, aim);
+            if (AutoFlavor) ManualFlavorTimer = ManualFlavorHold;
+        }
+        else if (pressed && IsFireEngine)
+        {
+            // Feuerwehr: die Taste pumpt Wasserdruck, im Takt am meisten.
+            Pump();
+            if (AutoFlavor) ManualFlavorTimer = ManualFlavorHold;
+        }
         else if (pressed)
         {
             // Von Hand geht immer, auch solo (GDD 12: „automatisch, zusätzlich von Hand per Mausrad“).
@@ -86,7 +98,9 @@ public sealed partial class CombatWorld
             else
             {
                 if (IsTractor) AutoEmptyBasket(v.Pos, aim);
-                var want = IsTractor ? IceFlavor.None : IsGarbageTruck ? AutoBinFor(v.Pos, aim) : IsLimo ? AutoGiftFor(v.Pos, aim) : AutoFlavorFor(v.Pos, aim);
+                if (IsPizza) AutoThrowPizza(v);
+                if (IsFireEngine) AutoPump(dt);
+                var want = IsTractor || IsPizza || IsFireEngine ? IceFlavor.None : IsGarbageTruck ? AutoBinFor(v.Pos, aim) : IsLimo ? AutoGiftFor(v.Pos, aim) : AutoFlavorFor(v.Pos, aim);
                 if (want != IceFlavor.None && want != Flavor)
                 {
                     Flavor = want;
@@ -124,7 +138,8 @@ public sealed partial class CombatWorld
         var p = v.Pos + new Vector2(MathF.Cos(a), MathF.Sin(a)) * r;
         float lim = ArenaHalfExtent - 6f;
         p = Vector2.Clamp(p, new Vector2(-lim), new Vector2(lim));
-        Customers.Spawn(p, IceFlavors.FromIndex((int)Rng.Range(0f, IceFlavors.Count)), heard: called);
+        // Feuerwehr: statt Kunden fangen Gartenlauben Feuer und brennen länger.
+        Customers.Spawn(p, IceFlavors.FromIndex((int)Rng.Range(0f, IceFlavors.Count)), IsFireEngine ? FirePatience : CustomerField.Patience, heard: called);
     }
 
     /// <summary>
@@ -180,7 +195,15 @@ public sealed partial class CombatWorld
         return IceFlavors.FromIndex((int)Rng.Range(0f, IceFlavors.Count));
     }
 
-    /// <summary>Ein Softeis hat einen Kunden getroffen.</summary>
+    /// <summary>Ein Geschoss hat einen Kunden getroffen: Softeis, Lieferpizza (Pizza-Roller) oder Wasser (Feuerwehr).</summary>
+    private void Serve(int i, Projectile p)
+    {
+        if (IsPizza) { DeliverPizza(i, p.Heat); return; }
+        if (IsFireEngine) { Douse(i, p.Push / WaterPush); return; }
+        Serve(i, p.Flavor);
+    }
+
+    /// <summary>Kunde bekommt diese Sorte (Softeis, Gabe, Tonne, Mulch).</summary>
     private void Serve(int i, IceFlavor flavor)
     {
         ref var c = ref Customers[i];
@@ -202,7 +225,7 @@ public sealed partial class CombatWorld
         _xpRemainder -= whole;
         if (whole > 0) Resources.AddXp(whole);
         if (c.Heard) OnChimeCustomerServed();
-        CustomerServed?.Invoke(CustomerTips + (c.Heard ? ChimeBonusTips : 0));
+        CustomerServed?.Invoke(CustomerTips + (c.Heard ? ChimeBonusTips : 0) + _serveBonusTips);
     }
 
 }

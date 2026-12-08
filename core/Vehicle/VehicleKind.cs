@@ -13,10 +13,13 @@ public enum VehicleKind : byte
     LawnTractor = 3,
     /// <summary>Hochzeitslimousine (07.12.2026): lang, schnell, lenkt schwer, Schussfeld nur hinten, Dosenkette, Brautstrauß.</summary>
     WeddingLimo = 4,
+    /// <summary>Pizza-Roller mit Beiwagen (08.12.2026): schnell, leicht, Schussfeld nur rechts, Pizza-Ofen, Familienpizza.</summary>
+    PizzaScooter = 5,
+    /// <summary>Feuerwehr-Oldtimer (08.12.2026): mittel, starke Bremse, Wasserwerfer schiebt, Wasserdruck, Löschschaum.</summary>
+    FireEngine = 6,
     /// <summary>
     /// Fahrschulwagen (08.12.2026, GDD 9, Plan 6.9): brav und präzise, Doppelpedal (der Fahrlehrer bremst mit),
-    /// Fahrlehrer-Ansagen als Schützen-Aufgabe, Pylonen-Parcours als Sonderwaffe. Zahl 7 hält 5 und 6 für Pizza-Roller
-    /// und Feuerwehr frei. Muss in der Firmenzentrale freigeschaltet werden.
+    /// Fahrlehrer-Ansagen als Schützen-Aufgabe, Pylonen-Parcours als Sonderwaffe. Muss in der Firmenzentrale freigeschaltet werden.
     /// </summary>
     DrivingSchool = 7,
 }
@@ -28,8 +31,12 @@ public enum VehicleKind : byte
 /// </summary>
 public static class Vehicles
 {
-    /// <summary>Spielbare Wagen in Menü-Reihenfolge (GDD 9: die vier Wagen des Early-Access-Starts, dazu der freischaltbare Fahrschulwagen).</summary>
-    public static readonly VehicleKind[] Playable = { VehicleKind.IceCreamTruck, VehicleKind.GarbageTruck, VehicleKind.LawnTractor, VehicleKind.WeddingLimo, VehicleKind.DrivingSchool };
+    /// <summary>Spielbare Wagen in Menü-Reihenfolge (GDD 9: die vier Wagen des Early-Access-Starts, dann Pizza-Roller, Feuerwehr und der Fahrschulwagen).</summary>
+    public static readonly VehicleKind[] Playable =
+    {
+        VehicleKind.IceCreamTruck, VehicleKind.GarbageTruck, VehicleKind.LawnTractor, VehicleKind.WeddingLimo,
+        VehicleKind.PizzaScooter, VehicleKind.FireEngine, VehicleKind.DrivingSchool,
+    };
 
     /// <summary>Quelle der Wagen-Grundwerte in <see cref="RunStats"/>.</summary>
     public const string StatSource = "wagen";
@@ -48,6 +55,8 @@ public static class Vehicles
         "muell" or "müll" or "muellwagen" or "müllwagen" or "garbage" or "2" => VehicleKind.GarbageTruck,
         "traktor" or "trecker" or "maeher" or "mäher" or "rasenmaeher" or "rasenmäher" or "tractor" or "3" => VehicleKind.LawnTractor,
         "limo" or "limousine" or "hochzeit" or "hochzeitslimousine" or "wedding" or "4" => VehicleKind.WeddingLimo,
+        "pizza" or "roller" or "pizzaroller" or "pizza-roller" or "scooter" or "5" => VehicleKind.PizzaScooter,
+        "feuerwehr" or "feuerwehrauto" or "oldtimer" or "fire" or "6" => VehicleKind.FireEngine,
         "fahrschule" or "fahrschulwagen" or "schule" or "drivingschool" or "school" or "7" => VehicleKind.DrivingSchool,
         _ => VehicleKind.IceCreamTruck,
     };
@@ -58,6 +67,8 @@ public static class Vehicles
         VehicleKind.GarbageTruck => "muell",
         VehicleKind.LawnTractor => "traktor",
         VehicleKind.WeddingLimo => "limo",
+        VehicleKind.PizzaScooter => "pizza",
+        VehicleKind.FireEngine => "feuerwehr",
         VehicleKind.DrivingSchool => "fahrschule",
         _ => "eis",
     };
@@ -68,6 +79,8 @@ public static class Vehicles
         VehicleKind.GarbageTruck => "VEHICLE_GARBAGE",
         VehicleKind.LawnTractor => "VEHICLE_TRACTOR",
         VehicleKind.WeddingLimo => "VEHICLE_LIMO",
+        VehicleKind.PizzaScooter => "VEHICLE_PIZZA",
+        VehicleKind.FireEngine => "VEHICLE_FIRE",
         VehicleKind.DrivingSchool => "VEHICLE_SCHOOL",
         _ => "VEHICLE_ICECREAM",
     };
@@ -78,6 +91,8 @@ public static class Vehicles
         VehicleKind.GarbageTruck => DriveTuning.GarbageTruck,
         VehicleKind.LawnTractor => DriveTuning.LawnTractor,
         VehicleKind.WeddingLimo => DriveTuning.WeddingLimo,
+        VehicleKind.PizzaScooter => DriveTuning.PizzaScooter,
+        VehicleKind.FireEngine => DriveTuning.FireEngine,
         VehicleKind.DrivingSchool => DriveTuning.DrivingSchool,
         _ => DriveTuning.IceCreamTruck,
     };
@@ -88,6 +103,8 @@ public static class Vehicles
         VehicleKind.GarbageTruck => FiringArc.GarbageTruck,
         VehicleKind.LawnTractor => FiringArc.LawnTractor,
         VehicleKind.WeddingLimo => FiringArc.WeddingLimo,
+        VehicleKind.PizzaScooter => FiringArc.PizzaScooter,
+        VehicleKind.FireEngine => FiringArc.FireEngine,
         VehicleKind.DrivingSchool => FiringArc.DrivingSchool,
         _ => FiringArc.IceCreamTruck,
     };
@@ -97,6 +114,8 @@ public static class Vehicles
         VehicleKind.GarbageTruck => VehicleSpecialWeapon.Press,
         VehicleKind.LawnTractor => VehicleSpecialWeapon.HayBale,
         VehicleKind.WeddingLimo => VehicleSpecialWeapon.Bouquet,
+        VehicleKind.PizzaScooter => VehicleSpecialWeapon.FamilyPizza,
+        VehicleKind.FireEngine => VehicleSpecialWeapon.Foam,
         VehicleKind.DrivingSchool => VehicleSpecialWeapon.Cones,
         _ => VehicleSpecialWeapon.IceBall,
     };
@@ -127,6 +146,24 @@ public static class Vehicles
     public const float LimoFuel = 1.05f;
     public const float LimoCollisionTaken = 1.0f;
 
+    /// <summary>
+    /// Pizza-Roller (GDD 9: schnell, kippt leicht): sparsam, der Peperoni-Schuss trifft kräftig, weil er nur zur Seite geht.
+    /// Bot-Abgleich 08.12.2026: mit weniger HP, schwachem Rammen und mehr Kontaktschaden hielt er nur 3,5 statt gut 5,5 min.
+    /// </summary>
+    public const float PizzaHpBonus = 10f;
+    public const float PizzaCollisionTaken = 0.9f;
+    public const float PizzaRamDamage = 1.0f;
+    public const float PizzaFuel = 0.75f;
+    public const float PizzaShotDamage = 1.25f;
+
+    /// <summary>
+    /// Feuerwehr-Oldtimer (GDD 9: mittel, starke Bremse): schweres Blech, der Wasserwerfer schadet wenig und schiebt
+    /// dafür weit (<see cref="CombatWorld.WaterPush"/>).
+    /// </summary>
+    public const float FireHpBonus = 40f;
+    public const float FireCollisionTaken = 0.85f;
+    public const float FireFuel = 1.05f;
+    public const float FireShotDamage = 0.6f;
     /// <summary>Fahrschulwagen: sparsamer Kleinwagen ohne Panzerung (Werte geschätzt, per Bot-Simulation abgeglichen).</summary>
     public const float SchoolHpBonus = -5f;
     public const float SchoolFuel = 0.9f;
@@ -165,6 +202,19 @@ public static class Vehicles
                 Flat(stats, StatId.MaxHp, LimoHpBonus);
                 Mul(stats, StatId.FuelConsumption, LimoFuel);
                 Mul(stats, StatId.CollisionDamageTaken, LimoCollisionTaken);
+                break;
+            case VehicleKind.PizzaScooter:
+                Flat(stats, StatId.MaxHp, PizzaHpBonus);
+                Mul(stats, StatId.CollisionDamageTaken, PizzaCollisionTaken);
+                Mul(stats, StatId.RamDamage, PizzaRamDamage);
+                Mul(stats, StatId.FuelConsumption, PizzaFuel);
+                Mul(stats, StatId.SoftServeDamage, PizzaShotDamage);
+                break;
+            case VehicleKind.FireEngine:
+                Flat(stats, StatId.MaxHp, FireHpBonus);
+                Mul(stats, StatId.CollisionDamageTaken, FireCollisionTaken);
+                Mul(stats, StatId.FuelConsumption, FireFuel);
+                Mul(stats, StatId.SoftServeDamage, FireShotDamage);
                 break;
             case VehicleKind.DrivingSchool:
                 Flat(stats, StatId.MaxHp, SchoolHpBonus);

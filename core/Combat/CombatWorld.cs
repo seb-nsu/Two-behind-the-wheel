@@ -51,7 +51,7 @@ public sealed partial class CombatWorld
     private readonly List<int> _query = new(128);
     private readonly List<EnemyDeath> _deaths = new(64);
     private float _softCooldown;
-    private Action<int, IceFlavor>? _serve;
+    private Action<int, Projectile>? _serve;
     private bool _wasDrifting;
     private float _sprinkleCooldown;
     private int _spawned;
@@ -153,11 +153,13 @@ public sealed partial class CombatWorld
         TickOrders(v, aimWorldXZ, flavor, dt);
         FireWeapons(v, aimWorldXZ, fire, dt);
         Projectiles.Update(Enemies, dt, 1f, ProjectilePool.SoftServeSlowSeconds * Stats[StatId.SoftServeSlowTime],
-            Stats[StatId.BrainFreeze] >= 0.5f ? BrainFreezeSeconds : 0f, ShotsServe ? Customers : null, _serve ??= Serve, CapsMatter, SlipGift);
+            Stats[StatId.BrainFreeze] >= 0.5f ? BrainFreezeSeconds : 0f, ShotsServe ? Customers : null, _serve ??= Serve, CapsMatter, SlipGift, ServeKind);
         TickArsenal(v, aimWorldXZ, dt);
         TickEnemyAttacks(v, dt);
         TickVolcano(v, dt);
         TickMower(v, dt); // vor dem Rammen: Gemähtes fliegt nicht erst weg
+        TickOven(dt);
+        TickFires(dt);
         Ram(v);
         TickCans(v);
         BodyContact(v);
@@ -177,7 +179,7 @@ public sealed partial class CombatWorld
     public void PracticeTick(in VehicleSnapshot v, Vector2 aimWorldXZ, bool fire, float dt)
     {
         FireWeapons(v, aimWorldXZ, fire, dt);
-        Projectiles.Update(Enemies, dt, 1f, ProjectilePool.SoftServeSlowSeconds * Stats[StatId.SoftServeSlowTime], 0f, ShotsServe ? Customers : null, _serve ??= Serve, CapsMatter, SlipGift);
+        Projectiles.Update(Enemies, dt, 1f, ProjectilePool.SoftServeSlowSeconds * Stats[StatId.SoftServeSlowTime], 0f, ShotsServe ? Customers : null, _serve ??= Serve, CapsMatter, SlipGift, ServeKind);
     }
 
     private void SpawnToTarget(Vector2 center)
@@ -196,6 +198,8 @@ public sealed partial class CombatWorld
 
     /// <summary>Bedient der Hauptschuss Kunden? Beim Traktor nicht: Kleingärtner bekommen Mulch aus dem Korb.</summary>
     private bool ShotsServe => !IsTractor && !IsDrivingSchool;
+    /// <summary>Welche Geschosse Kunden bedienen: Pizza-Roller die Lieferpizza, Feuerwehr der Wasserstrahl, sonst Softeis.</summary>
+    private ProjectileKind ServeKind => IsPizza ? ProjectileKind.Pizza : IsFireEngine ? ProjectileKind.Water : ProjectileKind.SoftServe;
     /// <summary>Limousine: Reis lässt ausrutschen.</summary>
     private IceFlavor SlipGift => IsLimo ? RiceGift : IceFlavor.None;
 
@@ -216,6 +220,9 @@ public sealed partial class CombatWorld
                     LastSoftServeMultiplier = Arc.DamageMultiplier(rel);
                     float damage = SoftServeDamage * LastSoftServeMultiplier * Stats[StatId.SoftServeDamage]
                         * (HotStreak > 0f ? PerfectReloadDamage : 1f);
+                    // Feuerwehr: der Strahl hängt am Wasserdruck, den der Schütze pumpt.
+                    float jet = IsFireEngine ? TakeWaterPressure() : 1f;
+                    damage *= jet;
                     if (Rng.NextFloat() < Stats[StatId.CritChance])
                     {
                         damage *= Stats[StatId.CritDamage] + (v.Drifting ? Stats[StatId.DriftCritDamage] : 0f);
@@ -228,8 +235,9 @@ public sealed partial class CombatWorld
                         Life = 0.8f * ShotRangeFactor,
                         Damage = damage,
                         Radius = 0.35f,
-                        Kind = ProjectileKind.SoftServe,
+                        Kind = IsFireEngine ? ProjectileKind.Water : ProjectileKind.SoftServe,
                         Flavor = Flavor,
+                        Push = IsFireEngine ? WaterPush * jet : 0f,
                     });
                     AddShotHeat();
                     SoftServeShots++;

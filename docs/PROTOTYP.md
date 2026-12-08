@@ -295,9 +295,34 @@ Damit sind die vier Wagen des Early-Access-Starts (GDD 9) spielbar. Menü „Wag
 
 Tests: `--traktor-test --wagen=traktor` (Werte, Mähen, Korb im HUD, Wolke, Heuballen), `--limo-test --wagen=limo` (Schussfeld hinten, Dosenkette, Brautstrauß); mit Grafik und `--capture=<Ordner>` Bilder.
 
+### Pizza-Roller und Feuerwehr-Oldtimer (08.12.2026, Plan 6.8)
+
+Die beiden Wagen, die laut GDD 9 während des Early Access dazukommen, sind spielbar. Menü „Wagen“ schaltet reihum weiter (nur gekaufte Wagen, siehe Fuhrpark unten): … → Limousine → Pizza-Roller → Feuerwehr → Fahrschulwagen → Eiswagen, Kommandozeile `--wagen=pizza` bzw. `--wagen=feuerwehr`. Online gilt der Wagen des Hosts (Protokoll Version 22: Ofen und Wasserdruck im Snapshot, Ereignisse für Familienpizza und Löschschaum).
+
+**Pizza-Roller mit Beiwagen** (`DriveTuning.PizzaScooter`, `pizzaroller_tuning.tres`):
+- **Fahren:** schnellster Wagen (20,5 m/s), zieht kräftig an (13), lenkt flink (2,5, voll ab 6 m/s), wenig Haftung (12, „kippt leicht“), schmale Ramm-Front. 110 HP, 10 % weniger Kontaktschaden, 25 % weniger Sprit.
+- **Schussfeld nur rechts** aus dem Beiwagen (±80°). Der Hauptschuss sind Peperoni (+25 % Schaden), Mützen zählen nicht.
+- **Pizza-Ofen** (Schützen-Aufgabe, ersetzt Eissorten): backt alle 4,5 s eine Pizza, höchstens 3. Fertige Pizzen kühlen in 28 s ab, die älteste fliegt zuerst. Die Sortentaste (E, Mausrad, Steuerkreuz) wirft sie als **Frisbee** auf den Zielpunkt (24 m/s, 24 m weit). Gegner auf der Bahn fangen sie ab (45 Schaden), kalte Pizzen taugen also als Wurfgeschoss, wenn der Ofen voll ist.
+- **Besteller an der Haustür** statt Eiskunden: wollen irgendeine Pizza, Peperoni bedienen nicht. **Heiß** geliefert (über 50 %) gibt es 2 Trinkgeld und 20 % Ladung extra. Solo wirft die Automatik zum Besteller, sobald er rechts in Wurfweite steht.
+- **Familienpizza** (Sonderwaffe, Y/Q): riesige Pizza zur Seite (nach vorn gezielt geht sie gerade nach rechts), prallt bis zu 14-mal von Gegner zu Gegner (60 Schaden, nächster Gegner in 10 m). Lädt über Lieferungen (heiß 28 %, kalt 13 %), Lieferstopps (50 %); Kills laden nicht.
+
+**Feuerwehr-Oldtimer** (`DriveTuning.FireEngine`, `feuerwehr_tuning.tres`):
+- **Fahren:** Tempo wie der Eiswagen (16 m/s), etwas zäher beim Anfahren, **bremst fast doppelt so hart** (52 statt 30), klebt. 140 HP, 15 % weniger Kontaktschaden, 5 % mehr Sprit.
+- **Schussfeld ±120° um vorn:** Der Wasserwerfer steht hinter der Kabine, nach hinten versperrt die Leiter.
+- **Wasserwerfer** statt Softeis: 60 % Schaden, aber 3,5-facher Rückstoß und kurz gebremst. Stärke und Schub hängen am **Wasserdruck**: jeder Strahl kostet 2,5 % (voller Druck reicht für knapp 6 s Dauerfeuer), ohne Druck spritzt ein Rinnsal (35 %).
+- **Pumpen im Takt** (Schützen-Aufgabe, gleiche Taste): Ein Stoß 0,3 bis 0,8 s nach dem letzten bringt 14 % Druck, hektisch oder verschleppt nur 5 %. Das HUD zeigt „im Takt!“. Solo pumpt die Automatik gleichmäßig bis 75 % (7 % alle 0,6 s).
+- **Brennende Gartenlauben** statt Eiskunden: brennen 40 s. Alle 7 s springt ein **Feuer-Zwerg** (Böller-Zwerg) heraus. Der Strahl löscht sie (etwa 12 Treffer bei vollem Druck), abgebrannt zählt wie ein verpasster Kunde.
+- **Löschschaum-Flut** (Sonderwaffe, Y/Q): Kegel 15 m in Zielrichtung (±34°), 20 Schaden, schiebt kräftig weg, 4 s rutschig gebremst, löscht alle Lauben im Kegel und füllt den Druck. Lädt über gelöschte Lauben (28 %), Lieferstopps (50 %).
+
+**Modelle:** Blockbench-Blockouts aus `tools/blockbench/fahrzeug_modelle.py` (`fahrzeug_pizzaroller`, `fahrzeug_feuerwehr`, je mit `_turm`). Roller links, Beiwagen mit Ofen und Koch rechts; Feuerwehr rot mit Messingkühler, Glocke, Holzleiter und Wasserwerfer.
+
+**Bot-Abgleich** (`tools/Simulation`, `--wagen=pizza|feuerwehr`, Berichte `out/bericht-pizza.md`, `out/bericht-feuerwehr.md`, je 16 Runden; „Beide spielen gut“): Pizza-Roller 5,7 min, Feuerwehr 7,3 min (Eiswagen 7,4, Müllwagen 5,8, Limousine 5,5). Familienpizza etwa alle 100 s, Löschschaum alle 70 s. Lehren: Mit 75 HP, schwachem Rammen und mehr Kontaktschaden hielt der Roller nur 3,5 min, mit ±70° Schussfeld traf der Schütze zu selten. Ein Schütze, der die Lauben ignoriert, holt rund 60 Feuer-Zwerge je Runde in den Pulk. Werte geschätzt, Menschen-Test steht aus.
+
+Tests: `--pizza-test --wagen=pizza` (Schussfeld rechts, Ofen im HUD, heiße Lieferung, Familienpizza), `--feuerwehr-test --wagen=feuerwehr` (Schussfeld, Druck, Pumpen im Takt, Laube löschen, Löschschaum); mit Grafik und `--capture=<Ordner>` Bilder.
+
 ### Fahrschulwagen und Fuhrpark (08.12.2026, Plan 6.9)
 
-Fünfter Wagen, `--wagen=fahrschule` (Protokoll Version 22). Im Menü erst nach dem Kauf in der Firmenzentrale wählbar.
+Siebter Wagen, `--wagen=fahrschule` (Protokoll Version 23). Im Menü erst nach dem Kauf in der Firmenzentrale wählbar.
 
 **Fuhrpark** (Firmenzentrale, `core/Run/Fleet.cs`): Eiswagen von Anfang an, Müllwagen 150, Traktor 200, Limousine 250, Fahrschulwagen 350 Trinkgeld. Der Eintrag „Wagen“ auf der Schicht-Seite springt nur zwischen gekauften Wagen und nennt die gesperrten mit Preis. Gespeichert in `user://profil.cfg` (`wagen_<kurzname>=1`). `--wagen=` auf der Kommandozeile umgeht die Sperre (Tests, Bots).
 
@@ -329,7 +354,7 @@ Das Tor fährt hoch, wer hindurchfährt, steht am Start der Strandpromenade und 
 
 - **Kette** oben rechts unter der Eiskugel: Zahl mit Multiplikator, darunter der rosa Schmelzbalken. Kunden, Drift-Turbos, Greifhaken-Würfe, Lieferstopps und Bosse verlängern sie; Treffer am Wagen lassen sie schneller schmelzen. Ab Kette 5 gibt es beim Reißen ein Banner.
 - **Tagesaufträge der Chefin:** drei pro Runde, sagt die Chefin nach dem Hof an; Liste mit Fortschritt rechts unter der Wertung.
-- **Endbildschirm:** Rang S bis D, Punkte, Sterne, beste Kette und die Bestenliste (Solo und Duo getrennt, `user://bestenliste.cfg`).
+- **Endbildschirm:** Rang S bis D, Punkte, Sterne, beste Kette und der Platz in der Bestenliste (Solo und Duo getrennt, je Biom, `user://bestenliste.txt`; seit 08.12.2026, siehe unten).
 - **Treffer-Gefühl:** Gegner platzen in Splitter, Kamerawackeln und Gamepad-Rütteln bei Ramm-Serien, Schaden, Explosionen und Bossen. Stärke in `Main.Feel.cs` und `KoopCameraRig` (Shake-Gruppe).
 
 ### Wagen als Unikat (07.12.2026)
@@ -489,3 +514,8 @@ Kartenwahl mit Teamgeist, Handgranate, Lieferstopp mit Rollentausch und die DE/E
 
 **Wiederverbinden (C-15):** Reißt die Verbindung ab, steht die Runde beim Host still („Mitspieler getrennt – warte noch … s“), und der Gast versucht 60 Sekunden lang, sich neu zu verbinden (ENet: gleiche Adresse; Steam: gleiche Lobby, die dafür wieder offen ist). Startet der Gast das Spiel ganz neu, kommt er über die Steam-Einladung bzw. `--join` zurück; der Host nimmt ihn ohne Neustart der Runde auf. Wer absichtlich beendet (F12, Spiel schließen), schickt `Bye`, dann wartet die Gegenseite nicht. Bekannte Lücke: Ein komplett neu gestarteter Gast sieht Props, die in seiner Abwesenheit zerbrochen sind, noch stehen.
 Mit Grafik und `--capture=<Ordner>` speichert er Bildschirmfotos. Die Logik ohne Engine testet `dotnet test tests/ZweiAmSteuer.Core.Tests`.
+
+### Bestenliste und Auto-Gas (08.12.2026, Plan 5.7)
+
+- **Bestenliste:** Firmenzentrale → „Bestenliste“. Zehn Tafeln: Solo und Duo, je Biom (Biome sind verschieden schwer). Links stehen die Tafeln mit Bestwert, rechts die zehn Plätze der gewählten: Punkte, Rang, Wagen, Dauer, Lieferstopps, beste Kette, Datum, ★ für ausgelieferte Schlussbestellung. Beim Öffnen steht der Fokus auf der Tafel zu Biom und Spielart. Der Endbildschirm nennt den Platz („Neuer Rekord!“ bei Platz 1). Datei `user://bestenliste.txt`; die alte `bestenliste.cfg` (nur Punkte) wird beim ersten Start übernommen und beim Strand einsortiert. Zombiemeister-Runden und Runden ohne Punkte zählen nicht, Testläufe schreiben nichts. Steam-Anschluss: [BESTENLISTE.md](BESTENLISTE.md).
+- **Auto-Gas solo (Gamepad):** Der linke Trigger hat jetzt zwei Zonen. Bis etwa ein Drittel Weg nimmt er nur Gas weg (stufenlos, ohne zu bremsen), für enge Kurven und Kundenzonen. Tiefer bremst er bis zur Vollbremsung, im Stand fährt der Wagen rückwärts. Vorher bremste jede Berührung sofort. Gilt auch im Duell (dort bremste der Trigger vorher schon bei leichtem Druck, während das Gas weiterlief).

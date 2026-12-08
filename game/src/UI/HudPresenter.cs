@@ -145,6 +145,8 @@ public sealed class HudPresenter
             VehicleSpecialWeapon.Press => "PRESS",
             VehicleSpecialWeapon.HayBale => "HAYBALE",
             VehicleSpecialWeapon.Bouquet => "BOUQUET",
+            VehicleSpecialWeapon.FamilyPizza => "FAMILYPIZZA",
+            VehicleSpecialWeapon.Foam => "FOAM",
             VehicleSpecialWeapon.Cones => "CONES",
             _ => "ICEBALL",
         };
@@ -187,6 +189,8 @@ public sealed class HudPresenter
         bool bins = c.IsGarbageTruck;
         string text = c.IsTractor
             ? (c.MowerClogged ? Loc.T("HUD_BASKET_CLOGGED") : Loc.F("HUD_BASKET", $"{c.Basket * 100f:0} %"))
+            : c.IsPizza ? OvenText(c)
+            : c.IsFireEngine ? Loc.F(c.LastPumpInBeat ? "HUD_PRESSURE_BEAT" : "HUD_PRESSURE", HeatBar(c.WaterPressure), $"{c.WaterPressure * 100f:0} %")
             : c.IsLimo ? Loc.F("HUD_GIFT", Loc.T(GiftKey(c.Flavor)))
             : bins ? Loc.F("HUD_BIN", Loc.T(BinKey(c.Flavor))) : Loc.F("HUD_FLAVOR", Loc.T(FlavorKey(c.Flavor)));
         var pos = new System.Numerics.Vector2(Vehicle.GlobalPosition.X, Vehicle.GlobalPosition.Z);
@@ -200,6 +204,8 @@ public sealed class HudPresenter
         }
         if (wants != IceFlavor.None)
             text += "\n" + (c.IsTractor ? Loc.F("HUD_GARDENER", best.ToString("0"))
+                : c.IsPizza ? Loc.F("HUD_PIZZA_ORDER", best.ToString("0"))
+                : c.IsFireEngine ? Loc.F("HUD_FIRE", best.ToString("0"))
                 : c.IsLimo ? Loc.F("HUD_GUEST", Loc.T(GiftKey(wants)), best.ToString("0"))
                 : bins ? Loc.F("HUD_RESIDENT", Loc.T(BinKey(wants)), best.ToString("0")) : Loc.F("HUD_ORDER", Loc.T(FlavorKey(wants)), best.ToString("0")));
         return text;
@@ -213,6 +219,14 @@ public sealed class HudPresenter
         IceFlavor.Blueberry => "BIN_BLUE",
         _ => "FLAVOR_NONE",
     };
+
+    /// <summary>Pizza-Ofen des Rollers: fertige Pizzen, ob die nächste noch heiß ist, und wie weit die nächste gebacken ist.</summary>
+    private static string OvenText(CombatWorld c)
+    {
+        if (c.OvenCount == 0) return Loc.F("HUD_OVEN_EMPTY", $"{c.OvenBake * 100f:0} %");
+        string pizzas = new string('●', c.OvenCount) + new string('○', CombatWorld.OvenCapacity - c.OvenCount);
+        return Loc.F(c.OvenHeat >= CombatWorld.PizzaHotThreshold ? "HUD_OVEN_HOT" : "HUD_OVEN_COLD", pizzas);
+    }
 
     /// <summary>Fahrschulwagen: Prüfungsbogen (wartende Ansage) bzw. das hochgehaltene Schild, dazu der Punktestand.</summary>
     private static string SignText(CombatWorld c)

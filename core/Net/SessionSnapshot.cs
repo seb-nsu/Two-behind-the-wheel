@@ -86,7 +86,11 @@ public static class SessionSnapshot
         w.UShort((ushort)Math.Min(c.WrongSorts, ushort.MaxValue));
         // Grasfangkorb des Traktors (Protokoll 20).
         w.Byte((byte)(c.Basket * 255f));
-        // Fahrschulwagen (Protokoll 21): Ansage (Schild, Phase), Restzeit in Zehntelsekunden, Leitkegel (Bit 0: fliegt).
+        // Pizza-Ofen des Rollers und Wasserdruck der Feuerwehr (Protokoll 22).
+        w.Byte((byte)c.OvenCount);
+        w.Byte((byte)(c.OvenHeat * 255f));
+        w.Byte((byte)(c.WaterPressure * 255f));
+        // Fahrschulwagen (Protokoll 23): Ansage (Schild, Phase), Restzeit in Zehntelsekunden, Leitkegel (Bit 0: fliegt).
         w.Byte((byte)((byte)c.Sign | (byte)c.SignPhase << 4));
         w.Byte((byte)Math.Clamp(c.SignTimeLeft * 10f, 0f, 255f));
         var cones = c.Cones;
@@ -243,6 +247,9 @@ public sealed class CombatReplica
         int sorted = r.UShort();
         w.SetReplicaBand(band[..bandCount], sorted, r.UShort());
         w.SetReplicaBasket(r.Byte() / 255f);
+        int oven = r.Byte();
+        w.SetReplicaOven(oven, r.Byte() / 255f);
+        w.SetReplicaPressure(r.Byte() / 255f);
         byte sign = r.Byte();
         w.SetReplicaSign((DrivingSign)(sign & 0x0F), (SignPhase)(sign >> 4 & 3), r.Byte() / 10f);
         int coneCount = r.Byte();
