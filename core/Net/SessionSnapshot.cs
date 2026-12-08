@@ -106,9 +106,17 @@ public static class SessionSnapshot
                 | (e.FrozenTimer > 0f ? 16 : 0) | (e.StunTimer > 0f ? 32 : 0) | (e.Armor > 0f ? 64 : 0) | (e.FlipTimer > 0f ? 128 : 0)));
             w.Byte((byte)Math.Clamp(e.Hp / Math.Max(1f, e.MaxHp) * 255f, 0f, 255f));
             // Typ im oberen, Mützenfarbe im unteren Halbbyte (C-07, Protokoll 10).
-            w.Byte((byte)((byte)e.Type << 4 | (byte)e.Cap & 0x0F));
+            // Typ ab 15 (Abschlussbosse, Protokoll 22): 15 im Halbbyte, der echte Typ im nächsten Byte.
+            bool wide = (byte)e.Type >= 15;
+            w.Byte((byte)((wide ? 15 : (byte)e.Type) << 4 | (byte)e.Cap & 0x0F));
+            if (wide) w.Byte((byte)e.Type);
             if (e.HasHeading) w.Half(e.Heading);
             if (e.Boss) w.UShort((ushort)Math.Min(e.MaxHp, ushort.MaxValue));
+            if (e.Boss && !e.CrabBoss)
+            {
+                w.Byte((byte)((byte)e.Move & 0x7F | (e.Enraged ? 0x80 : 0)));
+                w.Byte((byte)Math.Clamp(e.Gauge * 255f, 0f, 255f));
+            }
         }
 
         var shots = c.Projectiles.Items;
@@ -259,13 +267,24 @@ public sealed class CombatReplica
             byte tc = r.Byte();
             var cap = (IceFlavor)(tc & 0x0F);
             var type = (EnemyArchetype)(tc >> 4);
+            if ((int)type == 15) type = (EnemyArchetype)r.Byte();
             if ((int)type >= EnemyArchetypes.All.Length) type = EnemyArchetype.Gnome;
             var def = EnemyArchetypes.Get(type);
-            bool boss = type == EnemyArchetype.CrabBoss;
+            bool boss = def.IsBoss;
             float heading = 0f;
             float maxHp = def.Hp;
-            if (def.Movement is EnemyMovement.SlowTurn or EnemyMovement.Charge or EnemyMovement.Swoop) heading = r.Half(); // wie Enemy.HasHeading
+            if (def.Movement is EnemyMovement.SlowTurn or EnemyMovement.Charge or EnemyMovement.Swoop or EnemyMovement.Boss) heading = r.Half(); // wie Enemy.HasHeading
             if (boss) maxHp = r.UShort();
+            var move = BossMove.None;
+            bool enraged = false;
+            float gauge = 0f;
+            if (boss && type != EnemyArchetype.CrabBoss)
+            {
+                byte mb = r.Byte();
+                move = (BossMove)(mb & 0x7F);
+                enraged = (mb & 0x80) != 0;
+                gauge = r.Byte() / 255f;
+            }
             if (i >= _enemies.Length) continue;
             _enemies[i] = new Enemy
             {
@@ -282,6 +301,9 @@ public sealed class CombatReplica
                 Armor = (flags & 64) != 0 ? 1f : 0f,
                 MaxHp = maxHp,
                 Cap = cap,
+                Move = move,
+                Enraged = enraged,
+                Gauge = gauge,
                 Hp = Math.Max(0.01f, hpFrac * maxHp),
                 Radius = def.Radius,
             };

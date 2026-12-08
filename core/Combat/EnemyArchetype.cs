@@ -31,6 +31,16 @@ public enum EnemyArchetype : byte
     Jelly,
     /// <summary>Klammer-Krake: saugt sich am Wagen fest und bremst; Drift oder Dachsprung schüttelt ab, der Haken reißt ab (beide).</summary>
     Octopus,
+    /// <summary>König der Möwen (Abschlussboss Strand): kreist hoch, stößt mit Schatten-Vorwarnung herab und klaut Eis.</summary>
+    GullKing,
+    /// <summary>Der Grillkönig (Abschlussboss Campingplatz): wirft Gasflaschen, überhitzt danach, Glut-Spur in Phase 2.</summary>
+    GrillKing,
+    /// <summary>Der Zwergenkönig (Abschlussboss Kleingarten): Leibgarde aus Eimer-Zwergen schützt ihn, Dornenringe.</summary>
+    GnomeKing,
+    /// <summary>Die Hafenkrake (Abschlussboss Hafen): taucht unter dem Wagen auf, Tentakelschläge, packt den Wagen.</summary>
+    Kraken,
+    /// <summary>Vulki, das Magma-Maskottchen (Abschlussboss Vulkan): glüht und ist dann fast unverwundbar, Treffer kühlen ihn.</summary>
+    MagmaMascot,
 }
 
 /// <summary>Wie sich ein Typ bewegt. Eine schlichte Zustandsmaschine pro Verhalten statt eines Baums je Gegner.</summary>
@@ -52,6 +62,8 @@ public enum EnemyMovement : byte
     Lurk,
     /// <summary>Läuft heran und hält sich am Fahrzeug fest, bis es abgeschüttelt wird (Klammer-Krake).</summary>
     Cling,
+    /// <summary>Abschlussboss: die Bewegung setzt sein Boss-Ablauf (<see cref="Enemy.Drive"/>), kein Gedränge.</summary>
+    Boss,
 }
 
 /// <summary>Zustand eines Gegners mit Angriffsablauf (Möwe, Rettungsschwimmer). Zwei Bit im Netz-Snapshot.</summary>
@@ -121,7 +133,9 @@ public sealed record EnemyArchetypeDef(
     EnemyImmunity Immune,
     EnemyTraits Traits = EnemyTraits.None,
     /// <summary>Panzer, der zuerst Schaden schluckt (Sandeimer). Rammen schlägt ihn sofort ab.</summary>
-    float Armor = 0f);
+    float Armor = 0f,
+    /// <summary>Boss: eigene Nodes im Renderer, Lebensbalken, Kette und Belohnung (Krabbe und Abschlussbosse).</summary>
+    bool IsBoss = false);
 
 /// <summary>Tabelle aller Gegnertypen. Index = <see cref="EnemyArchetype"/>.</summary>
 public static class EnemyArchetypes
@@ -133,7 +147,7 @@ public static class EnemyArchetypes
         new(EnemyArchetype.Inspector, "ENEMY_INSPECTOR", Hp: 900f, Radius: 1.3f, Speed: 3.2f, ContactDamage: 18f, Tough: true, EnemyMovement.Chase,
             EnemyImmunity.Freeze | EnemyImmunity.Stun | EnemyImmunity.Convert | EnemyImmunity.Shatter),
         new(EnemyArchetype.CrabBoss, "ENEMY_CRAB_BOSS", Hp: 3000f, Radius: 2.6f, Speed: 3.4f, ContactDamage: 10f, Tough: true, EnemyMovement.SlowTurn,
-            EnemyImmunity.Knockback | EnemyImmunity.Freeze | EnemyImmunity.Slow | EnemyImmunity.Shatter),
+            EnemyImmunity.Knockback | EnemyImmunity.Freeze | EnemyImmunity.Slow | EnemyImmunity.Shatter, IsBoss: true),
         // C-08 (05.12.2026): Gegner-Vielfalt nach dem Muster „jeder Typ hat eine Antwort“ (Plants vs. Zombies)
         // und „jeder Typ ist an Form und Bewegung sofort erkennbar“ (Serious Sam). Übersicht in GDD 10.1.
         new(EnemyArchetype.Gull, "ENEMY_GULL", Hp: 14f, Radius: 0.4f, Speed: 7f, ContactDamage: 3f, Tough: false, EnemyMovement.Swoop,
@@ -155,7 +169,23 @@ public static class EnemyArchetypes
             EnemyImmunity.Knockback, EnemyTraits.Flat),
         new(EnemyArchetype.Octopus, "ENEMY_OCTOPUS", Hp: 45f, Radius: 0.6f, Speed: 7f, ContactDamage: 2f, Tough: false, EnemyMovement.Cling,
             EnemyImmunity.None, EnemyTraits.Clings),
+        // 08.12.2026: je Biom ein eigener Abschlussboss für Minute 14 (GDD 10.3), jeder mit Phasen und Spezialangriffen.
+        // Die HP stehen in CombatWorld.BiomeBossHp, hier nur die Grundwerte.
+        new(EnemyArchetype.GullKing, "ENEMY_GULL_KING", Hp: 3200f, Radius: 1.6f, Speed: 9f, ContactDamage: 12f, Tough: true, EnemyMovement.Boss,
+            BossImmune, EnemyTraits.Flying, IsBoss: true),
+        new(EnemyArchetype.GrillKing, "ENEMY_GRILL_KING", Hp: 4200f, Radius: 2.2f, Speed: 3.2f, ContactDamage: 14f, Tough: true, EnemyMovement.Boss,
+            BossImmune, IsBoss: true),
+        new(EnemyArchetype.GnomeKing, "ENEMY_GNOME_KING", Hp: 3600f, Radius: 2.0f, Speed: 2.6f, ContactDamage: 12f, Tough: true, EnemyMovement.Boss,
+            BossImmune, IsBoss: true),
+        new(EnemyArchetype.Kraken, "ENEMY_KRAKEN", Hp: 4000f, Radius: 2.8f, Speed: 9f, ContactDamage: 10f, Tough: true, EnemyMovement.Boss,
+            BossImmune, IsBoss: true),
+        new(EnemyArchetype.MagmaMascot, "ENEMY_MAGMA_MASCOT", Hp: 3800f, Radius: 2.4f, Speed: 3.4f, ContactDamage: 16f, Tough: true, EnemyMovement.Boss,
+            BossImmune, IsBoss: true),
     };
+
+    /// <summary>Abschlussbosse lassen sich nicht wegstoßen, einfrieren, betäuben, bremsen, verwandeln oder zersplittern.</summary>
+    private const EnemyImmunity BossImmune = EnemyImmunity.Knockback | EnemyImmunity.Freeze | EnemyImmunity.Stun | EnemyImmunity.Slow
+        | EnemyImmunity.Convert | EnemyImmunity.Shatter;
 
     public static EnemyArchetypeDef Get(EnemyArchetype t) => All[(int)t];
 
