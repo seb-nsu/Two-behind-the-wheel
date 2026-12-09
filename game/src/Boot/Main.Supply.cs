@@ -30,6 +30,7 @@ public partial class Main
         _supplyRng = new DeterministicRandom(NetSession.Seed ^ 0xD20Bu);
         _arena = GetChildren().OfType<ArenaBuilder>().FirstOrDefault();
         _depotRefill = new DepotRefill(_arena?.DepotDefs ?? BeachLayout.Depots);
+        InitFlow();
     }
 
     /// <summary>Host bzw. lokal, nur in der laufenden Runde (nicht im Hof, nicht in Testskripten).</summary>

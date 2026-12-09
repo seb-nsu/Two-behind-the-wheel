@@ -248,6 +248,7 @@ public partial class Main
 
     private void OnPropRemoved(BreakableProp prop)
     {
+        ForgetFlowObstacle(prop);
         if (_mode != SessionMode.Host || prop.PropId < 0) return;
         _events.Byte((byte)NetEvent.PropBroken);
         _events.UShort((ushort)prop.PropId);
