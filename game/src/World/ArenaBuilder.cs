@@ -76,6 +76,12 @@ public partial class ArenaBuilder : Node3D
             BuildProps(rng);
         }
         BuildTestCourse();
+
+        // Grafikplan Schritt 2 (09.12.2026): Pixelmuster auf flachen Flächen, Licht und Umland je Biom.
+        SurfaceLook.Apply(this, SurfaceFor);
+        AddChild(BiomeLook.BuildSurroundings(Biome, Half, Seed));
+        if (GetParent() is { } main)
+            BiomeLook.ApplyLight(main, Biome);
     }
 
     private void BuildEdges()

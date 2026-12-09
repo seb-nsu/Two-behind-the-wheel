@@ -77,7 +77,7 @@ public partial class ArenaBuilder
             float len = l.To - l.From, mid = (l.From + l.To) / 2f, w = l.HalfWidth * 2f;
             var size3 = l.AlongZ ? new Vector3(w, 0.04f, len) : new Vector3(len, 0.045f, w);
             var at = l.AlongZ ? new Vector3(l.Center, 0.02f, mid) : new Vector3(mid, 0.022f, l.Center);
-            AddChild(Greybox.Box(size3 + (l.AlongZ ? new Vector3(0.8f, 0, 0) : new Vector3(0, 0, 0.8f)), GravelEdge, at - new Vector3(0, 0.003f, 0)));
+            AddChild(Greybox.Box(size3 + (l.AlongZ ? new Vector3(0.8f, 0, 0) : new Vector3(0, 0, 0.8f)), GravelEdge, at - new Vector3(0, 0.012f, 0))); // tiefer, sonst flimmern die Muster gegeneinander
             AddChild(Greybox.Box(size3, Gravel, at));
         }
 
