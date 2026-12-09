@@ -28,6 +28,7 @@ public partial class ArenaBuilder
     private static readonly Color Rust = new(0.45f, 0.25f, 0.15f);
     private static readonly Color[] TentColors = { new(0.95f, 0.55f, 0.15f), new(0.2f, 0.65f, 0.35f), new(0.85f, 0.25f, 0.3f), new(0.3f, 0.45f, 0.85f) };
     private static readonly string[] TentModels = { "camping_zelt_orange", "camping_zelt_gruen", "camping_zelt_rot", "camping_zelt_blau" };
+    private static readonly string[] AwningNames = { "blau", "orange", "gruen", "beige" }; // Blockbench-Varianten zu AwningColors
     private static readonly Color[] AwningColors = { new(0.3f, 0.55f, 0.85f), new(0.95f, 0.55f, 0.15f), new(0.2f, 0.6f, 0.4f), new(0.9f, 0.85f, 0.75f) };
     private static readonly Color Table = new(0.55f, 0.38f, 0.22f);
     private static readonly Color PropaneGrey = new(0.75f, 0.77f, 0.8f);
@@ -77,7 +78,7 @@ public partial class ArenaBuilder
             float len = l.To - l.From, mid = (l.From + l.To) / 2f, w = l.HalfWidth * 2f;
             var size3 = l.AlongZ ? new Vector3(w, 0.04f, len) : new Vector3(len, 0.045f, w);
             var at = l.AlongZ ? new Vector3(l.Center, 0.02f, mid) : new Vector3(mid, 0.022f, l.Center);
-            AddChild(Greybox.Box(size3 + (l.AlongZ ? new Vector3(0.8f, 0, 0) : new Vector3(0, 0, 0.8f)), GravelEdge, at - new Vector3(0, 0.003f, 0)));
+            AddChild(Greybox.Box(size3 + (l.AlongZ ? new Vector3(0.8f, 0, 0) : new Vector3(0, 0, 0.8f)), GravelEdge, at - new Vector3(0, 0.012f, 0))); // tiefer, sonst flimmern die Muster gegeneinander
             AddChild(Greybox.Box(size3, Gravel, at));
         }
 
@@ -174,14 +175,17 @@ public partial class ArenaBuilder
         float s = rng.Randf() < 0.5f ? -1f : 1f;
         Place(Caravan(alongX, burnt: false), at - side * s * 1.5f);
         var awningSize = alongX ? new Vector3(4.5f, 2.2f, 2.6f) : new Vector3(2.6f, 2.2f, 4.5f);
-        Place(BreakableProp.Create(CollisionTier.Light, awningSize, AwningColors[rng.RandiRange(0, AwningColors.Length - 1)]), at + side * s * 1.4f);
+        int awning = rng.RandiRange(0, AwningColors.Length - 1);
+        // Tür des Vorzelts zeigt vom Wohnwagen weg (Modell-Vorderseite ist -Z).
+        float awningYaw = alongX ? (s > 0f ? 180f : 0f) : (s > 0f ? -90f : 90f);
+        Place(WithModel(BreakableProp.Create(CollisionTier.Light, awningSize, AwningColors[awning]), $"camping_vorzelt_{AwningNames[awning]}", awningYaw), at + side * s * 1.4f);
         Place(PicnicTable(alongX), at + side * s * 4.2f + along * 1.5f);
         // Gartenzaun vor dem Vorzelt mit Tor-Lücke.
         for (int k = -3; k <= 3; k++)
         {
             if (k == 0) continue;
             var size = alongX ? new Vector3(1.4f, 0.8f, 0.15f) : new Vector3(0.15f, 0.8f, 1.4f);
-            Place(BreakableProp.Create(CollisionTier.Light, size, Picket), at + side * s * 5.3f + along * (k * 1.5f));
+            Place(WithModel(BreakableProp.Create(CollisionTier.Light, size, Picket), "camping_gartenzaun", alongX ? 0f : 90f), at + side * s * 5.3f + along * (k * 1.5f));
         }
         if (rng.Randf() < 0.4f) PropaneGroup(rng, at - along * 4.2f + side * s * 2.5f, 2);
     }
@@ -199,7 +203,7 @@ public partial class ArenaBuilder
             Place(Tent(rng.RandiRange(0, TentColors.Length - 1), -Mathf.RadToDeg(a) - 90f), p);
         }
         float b = a0 + Mathf.Tau / tents / 2f;
-        var log = BreakableProp.Create(CollisionTier.Light, new Vector3(2.2f, 0.5f, 0.5f), Log, cylinder: false);
+        var log = WithModel(BreakableProp.Create(CollisionTier.Light, new Vector3(2.2f, 0.5f, 0.5f), Log, cylinder: false), "camping_baumstamm");
         log.RotationDegrees = new Vector3(0, -Mathf.RadToDeg(b), 0);
         Place(log, at + new Vector3(Mathf.Cos(b), 0, Mathf.Sin(b)) * 2.6f);
     }
@@ -233,8 +237,8 @@ public partial class ArenaBuilder
         AddChild(Greybox.Cylinder(1.3f, 0.35f, PoolBlue, at + side * 3.2f - along * 2.6f + new Vector3(0, 0.17f, 0)));
         for (int k = -1; k <= 1; k += 2)
             Place(BreakableProp.Create(CollisionTier.Light, new Vector3(0.15f, 1.8f, 0.15f), FencePost), at - side * 5f + along * (k * 2.5f));
-        var line = Greybox.Box(alongX ? new Vector3(5f, 0.03f, 0.03f) : new Vector3(0.03f, 0.03f, 5f), Colors.White, at - side * 5f + new Vector3(0, 1.7f, 0));
-        AddChild(line);
+        if (!Decor("camping_waescheleine", at - side * 5f, alongX ? 0f : 90f))
+            AddChild(Greybox.Box(alongX ? new Vector3(5f, 0.03f, 0.03f) : new Vector3(0.03f, 0.03f, 5f), Colors.White, at - side * 5f + new Vector3(0, 1.7f, 0)));
         if (rng.Randf() < 0.5f) Place(PicnicTable(alongX), at + side * 4.5f - along * 0.5f);
     }
 
@@ -257,15 +261,7 @@ public partial class ArenaBuilder
         // Spielplatz: Sandkasten, Schaukelgerüst (schwer, Anker), Rutsche, Wippe.
         var pg = new Vector3(CampingLayout.Playground.X, 0, CampingLayout.Playground.Y);
         AddChild(Greybox.Box(new Vector3(18f, 0.05f, 14f), LakeSand, pg + new Vector3(0, 0.025f, 0)));
-        Place(BreakableProp.Create(CollisionTier.Heavy, new Vector3(0.3f, 2.6f, 0.3f), PlayRed), pg + new Vector3(-6f, 0, -3f));
-        Place(BreakableProp.Create(CollisionTier.Heavy, new Vector3(0.3f, 2.6f, 0.3f), PlayRed), pg + new Vector3(-1f, 0, -3f));
-        AddChild(Greybox.Box(new Vector3(5.3f, 0.25f, 0.25f), PlayRed, pg + new Vector3(-3.5f, 2.6f, -3f)));
-        for (int k = 0; k < 2; k++) AddChild(Greybox.Box(new Vector3(0.8f, 0.1f, 0.4f), PlayYellow, pg + new Vector3(-4.7f + k * 2.4f, 0.7f, -3f)));
-        Place(BreakableProp.Create(CollisionTier.Medium, new Vector3(1.4f, 2.2f, 1.4f), PlayYellow), pg + new Vector3(4f, 0, -3f));
-        var slide = Greybox.Box(new Vector3(1f, 0.15f, 4f), PlayRed, pg + new Vector3(4f, 1.1f, 0.4f));
-        slide.RotationDegrees = new Vector3(-30f, 0, 0);
-        AddChild(slide);
-        Place(BreakableProp.Create(CollisionTier.Light, new Vector3(4f, 0.5f, 0.4f), PlayYellow), pg + new Vector3(0f, 0, 4f));
+        PlaygroundSet(pg);
 
         // Grillplatz: großer Grill, Feuerstelle, Bierbänke.
         var bbq = new Vector3(CampingLayout.BarbecueSite.X, 0, CampingLayout.BarbecueSite.Y);
@@ -302,7 +298,7 @@ public partial class ArenaBuilder
         {
             var p = new Vector3(lc.X - 14f + rng.RandfRange(-6f, 10f), 0, lc.Y - 40f + i * 18f);
             if (!CampingLayout.InLake(new CVec2(p.X, p.Z))) continue;
-            Place(Boat(BoatColors[i % BoatColors.Length], rng.RandfRange(0f, 360f)), p);
+            Place(Boat(BoatColors[i % BoatColors.Length], rng.RandfRange(0f, 360f), bob: true), p);
         }
         for (int i = 0; i < 4; i++)
         {
@@ -345,6 +341,9 @@ public partial class ArenaBuilder
 
     private void CampFire(Vector3 at)
     {
+        AddChild(Ambience.Smoke(at + new Vector3(0, 0.8f, 0)));
+        AddChild(Ambience.Embers(at + new Vector3(0, 0.4f, 0), new Vector3(0.4f, 0.1f, 0.4f), 6));
+        if (Decor("camping_lagerfeuer", at, 0f)) return;
         for (int k = 0; k < 8; k++)
         {
             float a = k * Mathf.Tau / 8f;
@@ -381,8 +380,9 @@ public partial class ArenaBuilder
         var cab = alongX ? new Vector3(1.2f, 0.9f, 2.52f) : new Vector3(2.52f, 0.9f, 1.2f);
         prop.AddChild(Greybox.Box(cab, WindowDark, (alongX ? new Vector3(3f, 0, 0) : new Vector3(0, 0, 3f)) + new Vector3(0, 1.9f, 0)));
         var stripe = alongX ? new Vector3(7.05f, 0.3f, 2.55f) : new Vector3(2.55f, 0.3f, 7.05f);
-        prop.AddChild(Greybox.Box(stripe, AwningColors[rng.RandiRange(0, 2)], new Vector3(0, 1.1f, 0)));
-        return prop;
+        int color = rng.RandiRange(0, 2);
+        prop.AddChild(Greybox.Box(stripe, AwningColors[color], new Vector3(0, 1.1f, 0)));
+        return WithModel(prop, $"camping_wohnmobil_{AwningNames[color]}", alongX ? 0f : -90f); // Fahrerhaus bei +X bzw. +Z
     }
 
     /// <summary>Zelt mit Eingang in Richtung <paramref name="yaw"/>; Kollision als flache Box (leicht).</summary>
@@ -413,12 +413,12 @@ public partial class ArenaBuilder
     private static BreakableProp PicnicTable(bool alongX)
     {
         var size = alongX ? new Vector3(2.2f, 0.8f, 1.2f) : new Vector3(1.2f, 0.8f, 2.2f);
-        return BreakableProp.Create(CollisionTier.Light, size, Table);
+        return WithModel(BreakableProp.Create(CollisionTier.Light, size, Table), "camping_picknicktisch", alongX ? 0f : 90f);
     }
 
     private static BreakableProp Propane() =>
-        BreakableProp.Create(CollisionTier.Light, new Vector3(0.6f, 1.1f, 0.6f), PropaneGrey, cylinder: true, explosive: true, kind: PropKind.Propane)
-            .With(Greybox.Cylinder(0.2f, 0.2f, PropaneRed, new Vector3(0, 1.2f, 0)));
+        WithModel(BreakableProp.Create(CollisionTier.Light, new Vector3(0.6f, 1.1f, 0.6f), PropaneGrey, cylinder: true, explosive: true, kind: PropKind.Propane)
+            .With(Greybox.Cylinder(0.2f, 0.2f, PropaneRed, new Vector3(0, 1.2f, 0))), "camping_gasflasche");
 
     private static BreakableProp Toilet() =>
         WithModel(BreakableProp.Create(CollisionTier.Medium, new Vector3(1.4f, 2.4f, 1.4f), ToiletBlue, kind: PropKind.Toilet)

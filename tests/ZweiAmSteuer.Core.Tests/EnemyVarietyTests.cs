@@ -319,4 +319,48 @@ public class EnemyVarietyTests
         Assert.Equal(EnemyState.Idle, w.Enemies[0].State);
         Assert.True(w.Enemies[0].Hidden);
     }
+
+    [Fact]
+    public void Spucker_blaeht_sich_vor_jedem_Schuss_und_steht_dabei()
+    {
+        var w = Empty();
+        w.Enemies.Spawn(new Vector2(0f, -10f), EnemyArchetype.Spitter);
+        int warn = 0;
+        bool firedAfterWarn = false;
+        for (int i = 0; i < 300 && !firedAfterWarn; i++)
+        {
+            int shots = w.Projectiles.Items.Length;
+            bool wasWarning = w.Enemies[0].State == EnemyState.WindUp;
+            var before = w.Enemies[0].Pos;
+            w.Tick(At(Vector2.Zero), Vector2.Zero, false, Dt);
+            if (w.Enemies[0].State == EnemyState.WindUp)
+            {
+                warn++;
+                if (wasWarning) Assert.True(Vector2.Distance(before, w.Enemies[0].Pos) < 0.05f);
+            }
+            if (w.Projectiles.Items.Length > shots) firedAfterWarn = wasWarning && warn >= 17;
+        }
+        Assert.True(firedAfterWarn, $"Schuss ohne volle Vorwarnung ({warn} Ticks)");
+    }
+
+    [Fact]
+    public void Moewe_kuendigt_den_Sturzflug_an()
+    {
+        var w = Empty();
+        w.Enemies.Spawn(new Vector2(0f, -6f), EnemyArchetype.Gull);
+        w.Enemies[0].AttackTimer = 0f;
+        int warn = 0;
+        bool dived = false;
+        for (int i = 0; i < 200 && !dived; i++)
+        {
+            var before = w.Enemies[0].Pos;
+            w.Tick(At(Vector2.Zero), Vector2.Zero, false, Dt);
+            ref var e = ref w.Enemies[0];
+            if (e.State != EnemyState.WindUp) continue;
+            if (e.AttackTimer > EnemyField.GullDiveSeconds) warn++;
+            else dived = Vector2.Distance(before, e.Pos) > 0.05f;
+        }
+        Assert.True(dived);
+        Assert.True(warn >= 17, $"Vorwarnung nur {warn} Ticks");
+    }
 }

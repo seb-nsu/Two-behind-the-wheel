@@ -9,6 +9,10 @@ uniform sampler2D albedo_texture : source_color, filter_nearest, repeat_enable, 
 uniform vec2 uv_scale = vec2(1.0);
 /// Rastergröße fürs Einrasten (halbe interne Auflösung 960 × 540 wackelt sichtbar, aber nicht unruhig).
 uniform vec2 snap_grid = vec2(480.0, 270.0);
+/// Wiegen im Wind (0 = still): Palmen, Tannen, Schirme, Fahnen. Ausschlag wächst mit der Höhe im Modell, die Phase
+/// hängt vom Ort ab, damit nicht alles im Gleichtakt schwingt. Bewusst eine Material-Uniform und keine
+/// instance uniform: Die Arenen haben Tausende Meshes, der Puffer für Instanz-Werte (4096) wäre sofort voll.
+uniform float ps1_sway = 0.0;
 
 varying vec3 affine_uv;
 varying vec4 vcol;
@@ -20,6 +24,11 @@ const float BAYER[16] = float[16](
 	15.0 / 16.0, 7.0 / 16.0, 13.0 / 16.0, 5.0 / 16.0);
 
 void vertex() {
+	if (ps1_sway > 0.0) {
+		float ph = TIME * 1.6 + dot(NODE_POSITION_WORLD.xz, vec2(0.37, 0.21));
+		float h = max(VERTEX.y, 0.0);
+		VERTEX.xz += vec2(sin(ph), sin(ph * 0.77 + 1.3) * 0.6) * ps1_sway * h * h * 0.012;
+	}
 	vec4 clip = PROJECTION_MATRIX * (MODELVIEW_MATRIX * vec4(VERTEX, 1.0));
 	if (ps1_jitter > 0.5 && clip.w > 0.0) {
 		vec2 ndc = clip.xy / clip.w;

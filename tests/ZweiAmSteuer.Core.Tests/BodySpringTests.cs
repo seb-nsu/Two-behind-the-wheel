@@ -60,4 +60,22 @@ public class BodySpringTests
         Assert.True(overshoot); // federt über die Ruhelage hinaus
         Assert.True(MathF.Abs(s.Squash) < 0.05f);
     }
+
+    [Fact]
+    public void Stauchen_ist_schneller_als_Neigen_und_neigen_schwingt_kaum_nach()
+    {
+        var s = new BodySpring();
+        Assert.True(s.SquashStiffness > s.Stiffness * 4f);
+        // Neigen nach einem seitlichen Stoß: höchstens ein kleiner Überschwinger (z 0,65).
+        s.Kick(0f, 1f);
+        float max = 0f, min = 0f;
+        for (int i = 0; i < 120; i++)
+        {
+            s.Step(Vector2.Zero, Fwd, Right, Dt);
+            max = Math.Max(max, s.Roll);
+            min = Math.Min(min, s.Roll);
+        }
+        Assert.True(max > 0.02f);
+        Assert.True(-min < max * 0.15f);
+    }
 }

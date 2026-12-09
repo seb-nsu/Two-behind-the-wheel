@@ -123,11 +123,11 @@ public class SeaCreatureTests
         var w = Empty();
         w.Enemies.Spawn(new Vector2(0f, 6f), EnemyArchetype.Octopus);
         w.Enemies[0].AttackTimer = 0f;
-        // Wagen fährt mit 10 m/s davon: zu Fuß (7 m/s) holt sie ihn nicht ein, mit dem Satz schon.
-        var vel = new Vector2(0f, -10f);
+        // Wagen fährt mit 8 m/s davon: zu Fuß (7 m/s) holt sie ihn nicht ein, mit dem Satz (nach 0,35 s Ducken) schon.
+        var vel = new Vector2(0f, -8f);
         var pos = Vector2.Zero;
         bool lunged = false;
-        for (int i = 0; i < 40 && w.ClingCount == 0; i++)
+        for (int i = 0; i < 80 && w.ClingCount == 0; i++)
         {
             pos += vel * Dt;
             w.Tick(At(pos, vel), Away, false, Dt);
@@ -147,7 +147,7 @@ public class SeaCreatureTests
         var vel = new Vector2(0f, -40f);
         var pos = Vector2.Zero;
         bool lunged = false;
-        for (int i = 0; i < (int)(EnemyField.OctopusLungeSeconds * 60) + 3; i++)
+        for (int i = 0; i < (int)((EnemyField.OctopusWarnSeconds + EnemyField.OctopusLungeSeconds) * 60) + 3; i++)
         {
             pos += vel * Dt;
             w.Tick(At(pos, vel), Away, false, Dt);
@@ -301,5 +301,27 @@ public class SeaCreatureTests
         Assert.True(g.SlipTimer > 0f);
         Assert.Contains(g.Hazards.Items.ToArray(), h => h.Kind == HazardKind.Jelly);
         Assert.Equal(CombatWorld.JellyGripFactor, g.VehicleGripFactor(Vector2.Zero));
+    }
+
+    [Fact]
+    public void Krake_duckt_sich_vor_dem_Satz_und_bleibt_dabei_stehen()
+    {
+        var w = Empty();
+        w.Enemies.Spawn(new Vector2(0f, 5f), EnemyArchetype.Octopus);
+        w.Enemies[0].AttackTimer = 0f;
+        var start = w.Enemies[0].Pos;
+        int warnTicks = 0;
+        for (int i = 0; i < 40; i++)
+        {
+            w.Tick(At(Vector2.Zero, Vector2.Zero), Away, false, Dt);
+            ref var e = ref w.Enemies[0];
+            if (e.State == EnemyState.WindUp && e.AttackTimer > EnemyField.OctopusLungeSeconds)
+            {
+                warnTicks++;
+                Assert.True(Vector2.Distance(start, e.Pos) < 0.6f); // steht (nur Schieben durch Nachbarn wäre erlaubt)
+            }
+            else if (e.State != EnemyState.WindUp) start = e.Pos;
+        }
+        Assert.True(warnTicks >= 18, $"Vorwarnung nur {warnTicks} Ticks");
     }
 }

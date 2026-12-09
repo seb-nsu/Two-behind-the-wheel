@@ -320,7 +320,7 @@ public sealed class CombatReplica
                 Pos = pos,
                 Type = type,
                 SlowTimer = (flags & 4) != 0 ? 0.1f : 0f,
-                HitFlash = (flags & 8) != 0 ? 0.05f : 0f,
+                HitFlash = (flags & 8) != 0 ? 0.1f : 0f, // wie beim Host (EnemyField: 0,1 s), sonst blitzt es beim Gast schwächer
                 FrozenTimer = (flags & 16) != 0 ? 0.1f : 0f,
                 StunTimer = (flags & 32) != 0 ? 0.1f : 0f,
                 Heading = heading,

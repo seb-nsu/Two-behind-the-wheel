@@ -93,6 +93,11 @@ public partial class ArenaBuilder
             var q = new CVec2(HarbourLayout.QuayX - 1.6f, z);
             if (HarbourLayout.OnPier(q, 2.5f) || HarbourLayout.IsReserved(q)) continue;
             Place(QuayBollard(), new Vector3(q.X, 0, q.Y));
+            // Zwischen den Pollern ab und zu Netz oder Boje (Deko ohne Kollision).
+            var d = new CVec2(q.X - 0.6f, z + 5f);
+            int pick = (int)Mathf.PosMod(z * 0.37f, 3f);
+            if (pick < 2 && !HarbourLayout.OnPier(d, 3f) && !HarbourLayout.IsReserved(d))
+                Decor(pick == 0 ? "hafen_netz" : "hafen_boje", new Vector3(d.X, 0, d.Y), z * 7f);
         }
         foreach (var p in HarbourLayout.Piers)
         {
@@ -147,7 +152,7 @@ public partial class ArenaBuilder
             {
                 var at = new Vector3(fm.X - 12f + k * 8f, 0, fm.Y - 5f + row * 10f);
                 Place(WithModel(BreakableProp.Create(CollisionTier.Medium, new Vector3(4f, 2.6f, 3f), FishBlue), "hafen_fischstand", row == 0 ? 0f : 180f), at);
-                Place(BreakableProp.Create(CollisionTier.Light, new Vector3(1.2f, 0.5f, 0.8f), PierWood), at + new Vector3(0, 0, row == 0 ? -2.4f : 2.4f));
+                Place(WithModel(BreakableProp.Create(CollisionTier.Light, new Vector3(1.2f, 0.5f, 0.8f), PierWood), "hafen_fischkiste", row == 0 ? 0f : 180f), at + new Vector3(0, 0, row == 0 ? -2.4f : 2.4f));
             }
         AddChild(new Label3D { Text = "FISCHMARKT", FontSize = 72, PixelSize = 0.03f, OutlineSize = 12, Modulate = Paint, Position = new Vector3(fm.X, 5f, fm.Y), Billboard = BaseMaterial3D.BillboardModeEnum.Enabled });
 
@@ -167,7 +172,7 @@ public partial class ArenaBuilder
 
         // Kutter im Becken zwischen den Stegen (Deko-Hindernis, mittel) und Bojen-Reihe.
         foreach (float z in new[] { -95f, -30f, 40f, 100f })
-            Place(WithModel(BreakableProp.Create(CollisionTier.Medium, new Vector3(10f, 2.4f, 4f), BoatColors[(int)Mathf.Abs(z) % BoatColors.Length]), "hafen_kutter", 90f), new Vector3(100f + rng.RandfRange(-15f, 15f), 0, z));
+            Place(WithModel(BreakableProp.Create(CollisionTier.Medium, new Vector3(10f, 2.4f, 4f), BoatColors[(int)Mathf.Abs(z) % BoatColors.Length]), "hafen_kutter", 90f, bob: true), new Vector3(100f + rng.RandfRange(-15f, 15f), 0, z));
         for (float z = -150f; z <= 150f; z += 10f)
         {
             if (HarbourLayout.OnPier(new CVec2(162f, z), 3f)) continue;

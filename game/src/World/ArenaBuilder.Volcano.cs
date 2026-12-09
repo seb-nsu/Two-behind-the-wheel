@@ -79,6 +79,9 @@ public partial class ArenaBuilder
                 l.AlongZ ? new Vector3(l.Center, 0.27f, mid) : new Vector3(mid, 0.27f, l.Center));
             lava.MaterialOverride = Greybox.Mat(LavaOrange, unshaded: true);
             AddChild(lava);
+            // Warnschild am Anfang jedes Lavabachs, neben der Kruste (Deko ohne Kollision).
+            float signOff = l.HalfWidth + 1.6f;
+            Decor("vulkan_warnschild", l.AlongZ ? new Vector3(l.Center + signOff, 0, l.From + 2f) : new Vector3(l.From + 2f, 0, l.Center + signOff), l.AlongZ ? 90f : 0f);
             AddChild(Greybox.Box(l.AlongZ ? new Vector3(wd + 1.4f, 0.3f, len) : new Vector3(len, 0.3f, wd + 1.4f), LavaCrust,
                 l.AlongZ ? new Vector3(l.Center, 0.1f, mid) : new Vector3(mid, 0.1f, l.Center)));
             for (float t = l.From + 3f; t < l.To - 2f; t += rng.RandfRange(4f, 9f))
@@ -93,6 +96,7 @@ public partial class ArenaBuilder
         var lakeC = VolcanoLayout.LavaLake;
         AddChild(Ellipse(VolcanoLayout.LavaLakeRadius + 1.5f, VolcanoLayout.LavaLakeRadius + 1.5f, LavaCrust, new Vector3(lakeC.X, 0.1f, lakeC.Y), false));
         AddChild(Ellipse(VolcanoLayout.LavaLakeRadius, VolcanoLayout.LavaLakeRadius, LavaOrange, new Vector3(lakeC.X, 0.3f, lakeC.Y), true));
+        AddChild(Ambience.Embers(new Vector3(lakeC.X, 0.4f, lakeC.Y), new Vector3(VolcanoLayout.LavaLakeRadius * 0.6f, 0.1f, VolcanoLayout.LavaLakeRadius * 0.6f), 16));
         // Tunnel-Gitter, wo der Nordbach unter dem Start-Korridor verschwindet.
         foreach (float x in new[] { -36f, 36f })
             AddChild(Greybox.Box(new Vector3(1.2f, 0.5f, VolcanoLayout.LavaHalfWidth * 2f + 1.4f), Basalt, new Vector3(x, 0.25f, -78f)));
@@ -120,6 +124,8 @@ public partial class ArenaBuilder
         mountain.AddChild(Greybox.Cylinder(r, 14f, VolcanoBrown, new Vector3(0, 7f, 0), topRadius: r * 0.62f));
         mountain.AddChild(Greybox.Cylinder(r * 0.62f, 14f, Basalt, new Vector3(0, 21f, 0), topRadius: r * 0.3f));
         var crater = Greybox.Cylinder(r * 0.27f, 0.4f, LavaOrange, new Vector3(0, 28.1f, 0));
+        mountain.AddChild(Ambience.Smoke(new Vector3(0, 29f, 0), 5f, 24));
+        mountain.AddChild(Ambience.Embers(new Vector3(0, 28.5f, 0), new Vector3(r * 0.2f, 0.2f, r * 0.2f), 18));
         crater.MaterialOverride = Greybox.Mat(LavaOrange, unshaded: true);
         mountain.AddChild(crater);
         for (int k = 0; k < 5; k++)

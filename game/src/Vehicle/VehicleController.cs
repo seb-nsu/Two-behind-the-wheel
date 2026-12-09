@@ -651,4 +651,26 @@ public partial class VehicleController : CharacterBody3D
         Velocity = Vector3.Zero;
         ResetPhysicsInterpolation(); // nicht vom alten Ort hergleiten
     }
+
+    private bool _ghostOn;
+
+    /// <summary>
+    /// Geister-Überzug bei Unverwundbarkeit (Prüfbericht 09.12.2026): an, solange sie gilt, ohne Blinken und ohne den
+    /// Wagen auszublenden. Rein Anzeige; Host und Gast rufen es mit ihrem eigenen Zustand.
+    /// </summary>
+    public void UpdateGhost(bool invulnerable)
+    {
+        if (invulnerable == _ghostOn) return;
+        _ghostOn = invulnerable;
+        Apply(_visual);
+
+        void Apply(Node n)
+        {
+            foreach (var c in n.GetChildren())
+            {
+                if (c is MeshInstance3D mi) mi.MaterialOverlay = invulnerable ? World.Ambience.GhostOverlay() : null;
+                Apply(c);
+            }
+        }
+    }
 }

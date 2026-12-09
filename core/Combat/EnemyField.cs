@@ -168,6 +168,14 @@ public sealed class EnemyField
     // Möwe: Kreisbahn und Sturzflug.
     public const float GullOrbitRadius = 8f;
     public const float GullDiveSeconds = 1.0f;
+    /// <summary>
+    /// Vorwarnung vor Sturzflug, Satz und Spucken (Prüfbericht 09.12.2026: mindestens 18 Ticks): Der Gegner hält an und
+    /// zeigt den Angriff an (Möwe steht in der Luft und kreischt, Krake duckt sich, Spucker bläht sich), erst dann folgt
+    /// der Angriff. Der Angriff selbst ist so lang wie vorher.
+    /// </summary>
+    public const float GullWarnSeconds = 0.3f;
+    public const float OctopusWarnSeconds = 0.35f;
+    public const float SpitWarnSeconds = 0.3f;
     public const float GullDiveSpeedFactor = 2f;
     // Spucker: Wohlfühlabstand.
     public const float SpitterMinRange = 9f;
@@ -246,9 +254,13 @@ public sealed class EnemyField
     public float LureRadius { get; set; }
 
     /// <summary>Bewegt alle Gegner auf das Ziel zu, mit Abstoßung untereinander. Die Ziel-Geschwindigkeit nutzt die Quallen-Pfütze.</summary>
+    /// <summary>Wegfindung um Hindernisse (setzt das Spiel aus den Props der Arena); null = alle laufen Luftlinie.</summary>
+    public FlowField? Flow { get; set; }
+
     public void Move(Vector2 target, float dt, Vector2 targetVelocity = default)
     {
         RebuildGrid();
+        Flow?.Update(target, dt);
         float knockDecay = MathF.Exp(-4f * dt);
         for (int i = 0; i < Count; i++)
         {
@@ -258,7 +270,12 @@ public sealed class EnemyField
             float speed = e.Speed * (e.SlowTimer > 0f ? SlowFactor : 1f);
             if (LureFactor != 1f && dist <= LureRadius) speed *= LureFactor;
             bool held = e.FrozenTimer > 0f || e.StunTimer > 0f || e.FlipTimer > 0f;
-            Vector2 move = dist > 0.5f && !held ? to / dist * speed : Vector2.Zero;
+            // Laufende Gegner folgen dem Flow-Field (um Hecken, Container, Buden herum); Flieger, Quallen, Maulwürfe
+            // und Bosse haben eigene Wege und nehmen die Luftlinie.
+            bool walks = e.Def.Movement is EnemyMovement.Chase or EnemyMovement.SlowTurn or EnemyMovement.Ranged
+                or EnemyMovement.Charge or EnemyMovement.Cling;
+            Vector2 way = dist <= 0.5f ? Vector2.Zero : walks && Flow != null ? Flow.Steer(e.Pos, to, dist) : to / dist;
+            Vector2 move = dist > 0.5f && !held ? way * speed : Vector2.Zero;
             switch (e.Def.Movement)
             {
                 case EnemyMovement.SlowTurn:
@@ -267,7 +284,7 @@ public sealed class EnemyField
                     if (!held && dist > 0.5f)
                     {
                         float rate = e.CrabBoss ? BossTurnRate : CrabTurnRate;
-                        float want = MathF.Atan2(-to.X, -to.Y);
+                        float want = MathF.Atan2(-way.X, -way.Y);
                         float diff = MathF.IEEERemainder(want - e.Heading, MathF.Tau);
                         e.Heading += Math.Clamp(diff, -rate * dt, rate * dt);
                         move = e.Forward * speed * MathF.Max(0f, MathF.Cos(diff));
@@ -277,18 +294,23 @@ public sealed class EnemyField
                     move = held ? Vector2.Zero : Swoop(ref e, to, dist, speed);
                     break;
                 case EnemyMovement.Ranged:
-                    if (!held && dist > 0.5f)
+                    if (e.State == EnemyState.WindUp)
+                    {
+                        move = Vector2.Zero; // bläht sich, steht
+                        if (dist > 0.5f) e.Heading = MathF.Atan2(-to.X, -to.Y);
+                    }
+                    else if (!held && dist > 0.5f)
                     {
                         Vector2 dir = to / dist;
                         float side = e.Id % 2 == 0 ? 1f : -1f;
-                        move = dist > SpitterMaxRange ? dir * speed
+                        move = dist > SpitterMaxRange ? way * speed
                             : dist < SpitterMinRange ? -dir * speed
                             : new Vector2(-dir.Y, dir.X) * side * speed * 0.5f;
                         e.Heading = MathF.Atan2(-to.X, -to.Y);
                     }
                     break;
                 case EnemyMovement.Charge:
-                    move = Charge(ref e, to, dist, speed, held);
+                    move = Charge(ref e, to, dist, speed, held, way);
                     break;
                 case EnemyMovement.Burrow:
                     move = Burrow(ref e, to, dist, speed, held);
@@ -350,6 +372,12 @@ public sealed class EnemyField
                 e.State = EnemyState.Idle;
                 e.AttackTimer = 3.5f + e.Id % 5 * 0.4f;
             }
+            if (e.AttackTimer > GullDiveSeconds)
+            {
+                // Vorwarnung: steht in der Luft und richtet sich aufs Ziel aus; die Sturzrichtung gilt ab dem Absprung.
+                if (dist > 0.5f) e.Heading = MathF.Atan2(-to.X, -to.Y);
+                return Vector2.Zero;
+            }
             return e.Forward * speed * GullDiveSpeedFactor;
         }
         if (dist < 0.5f) return Vector2.Zero;
@@ -359,14 +387,14 @@ public sealed class EnemyField
         if (e.AttackTimer <= 0f && dist < GullOrbitRadius * 2f)
         {
             e.State = EnemyState.WindUp;
-            e.AttackTimer = GullDiveSeconds;
+            e.AttackTimer = GullWarnSeconds + GullDiveSeconds;
             e.Heading = MathF.Atan2(-to.X, -to.Y);
         }
         return tangent * speed + radial * Math.Clamp((dist - GullOrbitRadius) * 0.8f, -speed, speed);
     }
 
     /// <summary>Rettungsschwimmer: Anlauf (Richtung folgt dem Ziel), dann Sprint mit fester Richtung, danach benommen.</summary>
-    private static Vector2 Charge(ref Enemy e, Vector2 to, float dist, float speed, bool held)
+    private static Vector2 Charge(ref Enemy e, Vector2 to, float dist, float speed, bool held, Vector2 way)
     {
         if (held) return Vector2.Zero; // eingefroren oder betäubt: Zustand wartet
         float want = dist > 1e-3f ? MathF.Atan2(-to.X, -to.Y) : e.Heading;
@@ -391,7 +419,7 @@ public sealed class EnemyField
                     e.AttackTimer = ChargeWindUpSeconds;
                     return Vector2.Zero;
                 }
-                return to / dist * speed;
+                return way * speed;
         }
     }
 
@@ -440,6 +468,7 @@ public sealed class EnemyField
             case EnemyState.WindUp:
                 if (held) return Vector2.Zero;
                 if (e.AttackTimer <= 0f) { e.State = EnemyState.Idle; e.AttackTimer = OctopusLungeRest; return chase; }
+                if (e.AttackTimer > OctopusLungeSeconds) return Vector2.Zero; // duckt sich vor dem Satz
                 return dist > 0.3f ? to / dist * OctopusLungeSpeed : Vector2.Zero;
             case EnemyState.Attack:
                 return Vector2.Zero;
@@ -450,7 +479,7 @@ public sealed class EnemyField
                 if (!held && e.AttackTimer <= 0f && dist < OctopusLungeRange)
                 {
                     e.State = EnemyState.WindUp;
-                    e.AttackTimer = OctopusLungeSeconds;
+                    e.AttackTimer = OctopusWarnSeconds + OctopusLungeSeconds;
                 }
                 return chase;
         }
