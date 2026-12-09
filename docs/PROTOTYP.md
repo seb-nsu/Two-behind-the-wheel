@@ -529,3 +529,22 @@ Mit Grafik und `--capture=<Ordner>` speichert er Bildschirmfotos. Die Logik ohne
 
 - **Bestenliste:** Firmenzentrale → „Bestenliste“. Zehn Tafeln: Solo und Duo, je Biom (Biome sind verschieden schwer). Links stehen die Tafeln mit Bestwert, rechts die zehn Plätze der gewählten: Punkte, Rang, Wagen, Dauer, Lieferstopps, beste Kette, Datum, ★ für ausgelieferte Schlussbestellung. Beim Öffnen steht der Fokus auf der Tafel zu Biom und Spielart. Der Endbildschirm nennt den Platz („Neuer Rekord!“ bei Platz 1). Datei `user://bestenliste.txt`; die alte `bestenliste.cfg` (nur Punkte) wird beim ersten Start übernommen und beim Strand einsortiert. Zombiemeister-Runden und Runden ohne Punkte zählen nicht, Testläufe schreiben nichts. Steam-Anschluss: [BESTENLISTE.md](BESTENLISTE.md).
 - **Auto-Gas solo (Gamepad):** Der linke Trigger hat jetzt zwei Zonen. Bis etwa ein Drittel Weg nimmt er nur Gas weg (stufenlos, ohne zu bremsen), für enge Kurven und Kundenzonen. Tiefer bremst er bis zur Vollbremsung, im Stand fährt der Wagen rückwärts. Vorher bremste jede Berührung sofort. Gilt auch im Duell (dort bremste der Trigger vorher schon bei leichtem Druck, während das Gas weiterlief).
+
+### Grafik und Gegnerverhalten (09.12.2026)
+
+- **Umgebung und Licht:** Böden mit Pixelmustern aus `spatial_welt_boden.gdshader` (Sand, Gras, Planken, Pflaster,
+  Asphalt, Kies, Basalt, Wasser und Lava bewegt); je Biom Himmel, Sonne, Nebel (`BiomeLook`); Umland hinter dem Rand.
+- **Requisiten:** Strand-Teile und 24 Füllobjekte der anderen Biome als Blockbench-Modelle
+  (`tools/blockbench/strand_requisiten.py`, `fueller_requisiten.py`), Deko ohne Kollision über `ArenaBuilder.Decor`.
+- **Lebendigkeit:** Wiegen im Wind, schaukelnde Boote, Rauch und Funken (`Ambience`).
+- **Treffer-Gefühl (Prüfbericht):** Federn getrennt (Neigen 2,5 Hz / z 0,65, Stauchen 7 Hz / z 0,35), getaktetes
+  Aufblitzen, beim Gast gleich lang wie beim Host. Hit-Stop nur an einem Rechner (Solo, Couch): zäher Gegner 6 Ticks
+  (höchstens alle 1,5 s), Boss wütend 12, Boss besiegt oder Wrack 20; online bleibt die Zeit gleichmäßig.
+  Unverwundbarkeit als Geister-Überzug. Möwe, Klammer-Krake (0,35 s) und Spucker (0,3 s) kündigen Angriffe an und
+  stehen dabei still; der Angriff selbst ist so lang wie vorher.
+- **Flow-Field** (`core/Combat/FlowField.cs`): Laufende Gegner (Zwerge, Krabben, Spucker, Rettungsschwimmer, Kraken)
+  gehen um mittlere und schwere Props herum (Hecken, Buden, Wohnwagen, Container, Gebäude). Raster 1,5 m, 60 m um das
+  Ziel, alle 0,25 s neu; auf freier Strecke Luftlinie. Zerbricht ein Prop, ist der Weg frei. Flieger, Quallen,
+  Maulwürfe und Bosse laufen wie bisher.
+- **Pixeltexturen:** `python3 tools/blockbench/pixeltexturen.py --eiswagen` schreibt alle Wagen, Gegner und Bosse
+  mit Atlas neu, danach `godot --headless --path game --import`.
