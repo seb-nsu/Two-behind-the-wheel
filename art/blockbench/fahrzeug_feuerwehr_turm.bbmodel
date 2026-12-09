@@ -16,8 +16,8 @@
  "timeline_setups": [],
  "unhandled_root_fields": {},
  "resolution": {
-  "width": 32,
-  "height": 1
+  "width": 256,
+  "height": 32
  },
  "elements": [
   {
@@ -48,61 +48,61 @@
    "faces": {
     "north": {
      "uv": [
-      2.25,
-      0.25,
-      2.75,
-      0.75
+      1,
+      1,
+      11,
+      5
      ],
      "texture": 0
     },
     "east": {
      "uv": [
-      2.25,
-      0.25,
-      2.75,
-      0.75
+      25,
+      1,
+      35,
+      5
      ],
      "texture": 0
     },
     "south": {
      "uv": [
-      2.25,
-      0.25,
-      2.75,
-      0.75
+      13,
+      1,
+      23,
+      5
      ],
      "texture": 0
     },
     "west": {
      "uv": [
-      2.25,
-      0.25,
-      2.75,
-      0.75
+      37,
+      1,
+      47,
+      5
      ],
      "texture": 0
     },
     "up": {
      "uv": [
-      2.25,
-      0.25,
-      2.75,
-      0.75
+      49,
+      1,
+      59,
+      11
      ],
      "texture": 0
     },
     "down": {
      "uv": [
-      2.25,
-      0.25,
-      2.75,
-      0.75
+      61,
+      1,
+      71,
+      11
      ],
      "texture": 0
     }
    },
    "type": "cube",
-   "uuid": "beb7b43a-a2e2-45ce-944e-647eb5d66153"
+   "uuid": "3274e02f-62ba-48f6-b37b-54a964421f2f"
   },
   {
    "name": "gehaeuse",
@@ -132,61 +132,61 @@
    "faces": {
     "north": {
      "uv": [
-      13.25,
-      0.25,
-      13.75,
-      0.75
+      73,
+      1,
+      80,
+      8
      ],
      "texture": 0
     },
     "east": {
      "uv": [
-      13.25,
-      0.25,
-      13.75,
-      0.75
+      91,
+      1,
+      98,
+      8
      ],
      "texture": 0
     },
     "south": {
      "uv": [
-      13.25,
-      0.25,
-      13.75,
-      0.75
+      82,
+      1,
+      89,
+      8
      ],
      "texture": 0
     },
     "west": {
      "uv": [
-      13.25,
-      0.25,
-      13.75,
-      0.75
+      100,
+      1,
+      107,
+      8
      ],
      "texture": 0
     },
     "up": {
      "uv": [
-      13.25,
-      0.25,
-      13.75,
-      0.75
+      109,
+      1,
+      116,
+      8
      ],
      "texture": 0
     },
     "down": {
      "uv": [
-      13.25,
-      0.25,
-      13.75,
-      0.75
+      118,
+      1,
+      125,
+      8
      ],
      "texture": 0
     }
    },
    "type": "cube",
-   "uuid": "4a414a41-7447-4880-ba22-8309341fad3d"
+   "uuid": "e4147032-cc23-4588-8d96-d06e14e81475"
   },
   {
    "name": "rohr",
@@ -216,61 +216,61 @@
    "faces": {
     "north": {
      "uv": [
-      27.25,
-      0.25,
-      27.75,
-      0.75
+      127,
+      1,
+      130,
+      4
      ],
      "texture": 0
     },
     "east": {
      "uv": [
-      27.25,
-      0.25,
-      27.75,
-      0.75
+      137,
+      1,
+      154,
+      4
      ],
      "texture": 0
     },
     "south": {
      "uv": [
-      27.25,
-      0.25,
-      27.75,
-      0.75
+      132,
+      1,
+      135,
+      4
      ],
      "texture": 0
     },
     "west": {
      "uv": [
-      27.25,
-      0.25,
-      27.75,
-      0.75
+      156,
+      1,
+      173,
+      4
      ],
      "texture": 0
     },
     "up": {
      "uv": [
-      27.25,
-      0.25,
-      27.75,
-      0.75
+      175,
+      1,
+      178,
+      18
      ],
      "texture": 0
     },
     "down": {
      "uv": [
-      27.25,
-      0.25,
-      27.75,
-      0.75
+      180,
+      1,
+      183,
+      18
      ],
      "texture": 0
     }
    },
    "type": "cube",
-   "uuid": "69538f63-d6cc-40b4-8cb8-5df55af8b083"
+   "uuid": "cd933497-580d-4fc7-b681-d45bf883712a"
   },
   {
    "name": "duese",
@@ -300,61 +300,61 @@
    "faces": {
     "north": {
      "uv": [
-      27.25,
-      0.25,
-      27.75,
-      0.75
+      185,
+      1,
+      190,
+      5
      ],
      "texture": 0
     },
     "east": {
      "uv": [
-      27.25,
-      0.25,
-      27.75,
-      0.75
+      199,
+      1,
+      202,
+      5
      ],
      "texture": 0
     },
     "south": {
      "uv": [
-      27.25,
-      0.25,
-      27.75,
-      0.75
+      192,
+      1,
+      197,
+      5
      ],
      "texture": 0
     },
     "west": {
      "uv": [
-      27.25,
-      0.25,
-      27.75,
-      0.75
+      204,
+      1,
+      207,
+      5
      ],
      "texture": 0
     },
     "up": {
      "uv": [
-      27.25,
-      0.25,
-      27.75,
-      0.75
+      209,
+      1,
+      214,
+      4
      ],
      "texture": 0
     },
     "down": {
      "uv": [
-      27.25,
-      0.25,
-      27.75,
-      0.75
+      216,
+      1,
+      221,
+      4
      ],
      "texture": 0
     }
    },
    "type": "cube",
-   "uuid": "9ff5b27a-86bd-461f-bbde-2901f13cc2ba"
+   "uuid": "466a8841-3fdb-45a8-b9a8-6d4bb2a010ba"
   },
   {
    "name": "handrad",
@@ -384,61 +384,61 @@
    "faces": {
     "north": {
      "uv": [
-      0.25,
-      0.25,
-      0.75,
-      0.75
+      223,
+      1,
+      224,
+      6
      ],
      "texture": 0
     },
     "east": {
      "uv": [
-      0.25,
-      0.25,
-      0.75,
-      0.75
+      229,
+      1,
+      234,
+      6
      ],
      "texture": 0
     },
     "south": {
      "uv": [
-      0.25,
-      0.25,
-      0.75,
-      0.75
+      226,
+      1,
+      227,
+      6
      ],
      "texture": 0
     },
     "west": {
      "uv": [
-      0.25,
-      0.25,
-      0.75,
-      0.75
+      236,
+      1,
+      241,
+      6
      ],
      "texture": 0
     },
     "up": {
      "uv": [
-      0.25,
-      0.25,
-      0.75,
-      0.75
+      243,
+      1,
+      244,
+      6
      ],
      "texture": 0
     },
     "down": {
      "uv": [
-      0.25,
-      0.25,
-      0.75,
-      0.75
+      246,
+      1,
+      247,
+      6
      ],
      "texture": 0
     }
    },
    "type": "cube",
-   "uuid": "4cabc391-ee46-43e9-9d61-895dea8eb13d"
+   "uuid": "25b58d1c-5552-4d62-bda1-6e3c2c24ee4f"
   },
   {
    "name": "manometer",
@@ -468,85 +468,85 @@
    "faces": {
     "north": {
      "uv": [
-      5.25,
-      0.25,
-      5.75,
-      0.75
+      249,
+      1,
+      252,
+      3
      ],
      "texture": 0
     },
     "east": {
      "uv": [
-      5.25,
-      0.25,
-      5.75,
-      0.75
+      6,
+      20,
+      8,
+      22
      ],
      "texture": 0
     },
     "south": {
      "uv": [
-      5.25,
-      0.25,
-      5.75,
-      0.75
+      1,
+      20,
+      4,
+      22
      ],
      "texture": 0
     },
     "west": {
      "uv": [
-      5.25,
-      0.25,
-      5.75,
-      0.75
+      10,
+      20,
+      12,
+      22
      ],
      "texture": 0
     },
     "up": {
      "uv": [
-      5.25,
-      0.25,
-      5.75,
-      0.75
+      14,
+      20,
+      17,
+      22
      ],
      "texture": 0
     },
     "down": {
      "uv": [
-      5.25,
-      0.25,
-      5.75,
-      0.75
+      19,
+      20,
+      22,
+      22
      ],
      "texture": 0
     }
    },
    "type": "cube",
-   "uuid": "24b43d15-61b8-4027-8a74-df498def8338"
+   "uuid": "4bd7056c-3792-405b-abab-1f2d046d8512"
   }
  ],
  "groups": [],
  "outliner": [
-  "beb7b43a-a2e2-45ce-944e-647eb5d66153",
-  "4a414a41-7447-4880-ba22-8309341fad3d",
-  "69538f63-d6cc-40b4-8cb8-5df55af8b083",
-  "9ff5b27a-86bd-461f-bbde-2901f13cc2ba",
-  "4cabc391-ee46-43e9-9d61-895dea8eb13d",
-  "24b43d15-61b8-4027-8a74-df498def8338"
+  "3274e02f-62ba-48f6-b37b-54a964421f2f",
+  "e4147032-cc23-4588-8d96-d06e14e81475",
+  "cd933497-580d-4fc7-b681-d45bf883712a",
+  "466a8841-3fdb-45a8-b9a8-6d4bb2a010ba",
+  "25b58d1c-5552-4d62-bda1-6e3c2c24ee4f",
+  "4bd7056c-3792-405b-abab-1f2d046d8512"
  ],
  "textures": [
   {
-   "name": "two-palette-32",
+   "name": "fahrzeug_feuerwehr_turm_pixel",
    "path": "",
    "folder": "",
    "namespace": "",
    "id": "0",
    "group": "",
    "scope": 0,
-   "width": 32,
-   "height": 1,
-   "uv_width": 32,
-   "uv_height": 1,
+   "width": 256,
+   "height": 32,
+   "uv_width": 256,
+   "uv_height": 32,
    "particle": false,
    "use_as_default": false,
    "layers_enabled": false,
@@ -565,8 +565,8 @@
    "visible": true,
    "internal": true,
    "saved": true,
-   "uuid": "60000947-cf15-4210-b8c5-6dd392b3b071",
-   "source": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAABCAIAAAAw6DswAAAAaklEQVR4nGOUElFWlFc2MDSytbO2tjWVkeaIdrAyUhCy0JdTsTbglVL7e+PDnMxZQSqG8jG+BvvKHAJ5PI0csgO+yNgXJQTLl85IkfZ0SLA1vvtEKkaD/22XtqO3AKd+AEPXkpgNER6mUQDe9Rzknvv8SQAAAABJRU5ErkJggg=="
+   "uuid": "99276bcd-8470-4567-be7b-246ebd8f356f",
+   "source": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAQAAAAAgCAYAAAD9qabkAAABwElEQVR42u2cPU4DMRBGfQgqGgo6WrqkROIkdOkRZ6DgCkip6BESLTfhCKkoaBZtJK/Mxh7v+kcZ774nfRLBk41leV6cHzDb2/uuz9v+XYyt01pfKy9Xm2O618+T2LFz1OSmOzw3nZ+vzTEfjzf/fg7Fve+Usbnz8EWaz+XFtTd23+0enoaM96RvLHS97vdwEuOCABAAAkAAwwVtg7kPIk1CW30ouQL4vtsNsbfHTaWtRoq0cWObulRtyWvFGk6q842lrk8pAfh+J40VEUCo2UINp60+lJwTg6/h3MYLNaWGmhoCSG1eqb7UtRBAhgBaj9T8NQTgO5Zrq0EA6dEggNCejEnBjYmxZAG4J4iSAuibLfasrKFGimkcLQJInX9MAHOTLIDWCQlg/PIhVwC26WyzhRpOW81SBTDlaN9H6/wRQEUB+N47KCGAJWVJJwDpmdzAugQw9VMDBLCOlwB0yIoEMOdTg6lhhREANCCAWmGFEQAgAEAAAKBNALGvArNSAJwAAAABAAACAAAEAACN0vpXgQEAAZwf398Lp8T3X3tYXQAEAAAIAAAQAAAAAAAAAAAAAAAAAAAAAAAAAACU4w8vY4u6/NMZewAAAABJRU5ErkJggg=="
   }
  ]
 }
