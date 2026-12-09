@@ -135,6 +135,8 @@ public partial class ArenaBuilder
     /// <summary>Inhalt je Parzelle nach Viertel; Beete liegen schon am Boden.</summary>
     private void BuildParcels(RandomNumberGenerator rng)
     {
+        // Kleinkram (Deko ohne Kollision) mit eigenem Zufall, damit die Spiel-Aufstellung gleich bleibt.
+        var deco = new RandomNumberGenerator { Seed = Seed + 7 };
         foreach (var pc in GardenLayout.Parcels())
         {
             var r = pc.Area;
@@ -147,6 +149,10 @@ public partial class ArenaBuilder
             var back = c + inward * (depth - 3.2f);
             var side = gateOnZ ? new Vector3(1f, 0, 0) : new Vector3(0, 0, 1f);
             float yaw = Mathf.RadToDeg(Mathf.Atan2(-inward.X, -inward.Z)) + 180f; // Tür zum Tor
+            Decor("garten_blumenkuebel", gate + inward * 1.6f + side * (deco.Randf() < 0.5f ? -2.6f : 2.6f), deco.RandfRange(0f, 360f));
+            if (deco.Randf() < 0.6f)
+                Decor(pc.Quarter == GardenLayout.Quarter.Vegetables ? "garten_schubkarre" : "garten_giesskanne",
+                    c - inward * deco.RandfRange(-2f, 2f) + side * deco.RandfRange(-6f, 6f), deco.RandfRange(0f, 360f));
             switch (pc.Quarter)
             {
                 case GardenLayout.Quarter.OldColony:
@@ -190,7 +196,7 @@ public partial class ArenaBuilder
         Place(WithModel(Building(new Vector3(14f, 4f, 9f), Wall, new Color(0.55f, 0.2f, 0.15f), "VEREINSHEIM"), "garten_vereinsheim"), club);
         for (int k = 0; k < 3; k++)
         {
-            Place(BreakableProp.Create(CollisionTier.Light, new Vector3(4f, 0.8f, 0.8f), Table), club + new Vector3(-4f + k * 5f, 0, -9f));
+            Place(BeerBench(), club + new Vector3(-4f + k * 5f, 0, -9f));
             Place(Umbrella(UmbrellaColors[k % UmbrellaColors.Length]), club + new Vector3(-4f + k * 5f, 0, -11f));
         }
         // Fahnenmast (schwer, Anker) und Eingangstor über dem Hauptweg (Pfosten neben dem Weg).
@@ -210,17 +216,13 @@ public partial class ArenaBuilder
         Place(WithModel(tent, "garten_festzelt"), fest);
         for (int row = 0; row < 2; row++)
             for (int k = -1; k <= 1; k++)
-                Place(BreakableProp.Create(CollisionTier.Light, new Vector3(4f, 0.8f, 0.8f), Table), fest + new Vector3(k * 5.5f, 0, 8f + row * 3.5f));
+                Place(BeerBench(), fest + new Vector3(k * 5.5f, 0, 8f + row * 3.5f));
         AddChild(Greybox.Box(new Vector3(10f, 0.08f, 6f), Plank, fest + new Vector3(0, 0.04f, -9f)));
 
         // Spielplatz.
         var pg = new Vector3(GardenLayout.Playground.X, 0, GardenLayout.Playground.Y);
         AddChild(Greybox.Box(new Vector3(18f, 0.06f, 14f), LakeSand, pg + new Vector3(0, 0.03f, 0)));
-        Place(BreakableProp.Create(CollisionTier.Heavy, new Vector3(0.3f, 2.6f, 0.3f), PlayRed), pg + new Vector3(-6f, 0, -3f));
-        Place(BreakableProp.Create(CollisionTier.Heavy, new Vector3(0.3f, 2.6f, 0.3f), PlayRed), pg + new Vector3(-1f, 0, -3f));
-        AddChild(Greybox.Box(new Vector3(5.3f, 0.25f, 0.25f), PlayRed, pg + new Vector3(-3.5f, 2.6f, -3f)));
-        Place(BreakableProp.Create(CollisionTier.Medium, new Vector3(1.4f, 2.2f, 1.4f), PlayYellow), pg + new Vector3(4f, 0, -3f));
-        Place(BreakableProp.Create(CollisionTier.Light, new Vector3(4f, 0.5f, 0.4f), PlayYellow), pg + new Vector3(0f, 0, 4f));
+        PlaygroundSet(pg);
         for (int k = 0; k < 4; k++) Place(Sprinkler(), pg + new Vector3(-12f + k * 8f, 0, 10f));
 
         // Teich: Zwergen-Ausstellung am Ufer, Seerosen, Hinweisschild.

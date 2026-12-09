@@ -79,6 +79,9 @@ public partial class ArenaBuilder
                 l.AlongZ ? new Vector3(l.Center, 0.27f, mid) : new Vector3(mid, 0.27f, l.Center));
             lava.MaterialOverride = Greybox.Mat(LavaOrange, unshaded: true);
             AddChild(lava);
+            // Warnschild am Anfang jedes Lavabachs, neben der Kruste (Deko ohne Kollision).
+            float signOff = l.HalfWidth + 1.6f;
+            Decor("vulkan_warnschild", l.AlongZ ? new Vector3(l.Center + signOff, 0, l.From + 2f) : new Vector3(l.From + 2f, 0, l.Center + signOff), l.AlongZ ? 90f : 0f);
             AddChild(Greybox.Box(l.AlongZ ? new Vector3(wd + 1.4f, 0.3f, len) : new Vector3(len, 0.3f, wd + 1.4f), LavaCrust,
                 l.AlongZ ? new Vector3(l.Center, 0.1f, mid) : new Vector3(mid, 0.1f, l.Center)));
             for (float t = l.From + 3f; t < l.To - 2f; t += rng.RandfRange(4f, 9f))

@@ -549,6 +549,36 @@ public partial class ArenaBuilder
     /// Blockbench-Modell statt Greybox zeigen, wenn die Datei da ist (<c>tools/blockbench/strand_modelle.py</c>).
     /// Die Kollision bleibt, alle Greybox-Meshes werden ausgeblendet. <paramref name="yaw"/> dreht die Modell-Vorderseite (−Z).
     /// </summary>
+    /// <summary>Reine Kulisse aus einem Blockbench-Modell (keine Kollision). Gibt false zurück, wenn das Modell fehlt.</summary>
+    private bool Decor(string name, Vector3 at, float yaw)
+    {
+        var m = Ps1Model.Load($"res://assets/modelle/{name}.glb");
+        if (m == null) return false;
+        m.Position = at;
+        m.RotationDegrees = new Vector3(0, yaw, 0);
+        AddChild(m);
+        return true;
+    }
+
+    /// <summary>Spielplatz (Camping und Kleingarten): Schaukel (Pfosten schwer, Anker), Spielturm mit Rutsche, Wippe.</summary>
+    private void PlaygroundSet(Vector3 pg)
+    {
+        bool swing = Decor("spielplatz_schaukel", pg + new Vector3(-3.5f, 0, -3f), 0f);
+        foreach (float x in new[] { -6f, -1f })
+        {
+            var post = BreakableProp.Create(CollisionTier.Heavy, new Vector3(0.3f, 2.6f, 0.3f), PlayRed);
+            if (swing) foreach (var child in post.GetChildren()) if (child is MeshInstance3D mi) mi.Visible = false;
+            Place(post, pg + new Vector3(x, 0, -3f));
+        }
+        if (!swing)
+            AddChild(Greybox.Box(new Vector3(5.3f, 0.25f, 0.25f), PlayRed, pg + new Vector3(-3.5f, 2.6f, -3f)));
+        Place(WithModel(BreakableProp.Create(CollisionTier.Medium, new Vector3(1.4f, 2.2f, 1.4f), PlayYellow), "spielplatz_turm"), pg + new Vector3(4f, 0, -3f));
+        Place(WithModel(BreakableProp.Create(CollisionTier.Light, new Vector3(4f, 0.5f, 0.4f), PlayYellow), "spielplatz_wippe"), pg + new Vector3(0f, 0, 4f));
+    }
+
+    private static BreakableProp BeerBench() =>
+        WithModel(BreakableProp.Create(CollisionTier.Light, new Vector3(4f, 0.8f, 0.8f), Table), "garten_bierbank");
+
     private static BreakableProp WithModel(BreakableProp prop, string name, float yaw = 0f, float scale = 1f)
     {
         var m = Ps1Model.Load($"res://assets/modelle/{name}.glb");
