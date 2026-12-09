@@ -172,7 +172,7 @@ public partial class ArenaBuilder
 
         // Kutter im Becken zwischen den Stegen (Deko-Hindernis, mittel) und Bojen-Reihe.
         foreach (float z in new[] { -95f, -30f, 40f, 100f })
-            Place(WithModel(BreakableProp.Create(CollisionTier.Medium, new Vector3(10f, 2.4f, 4f), BoatColors[(int)Mathf.Abs(z) % BoatColors.Length]), "hafen_kutter", 90f), new Vector3(100f + rng.RandfRange(-15f, 15f), 0, z));
+            Place(WithModel(BreakableProp.Create(CollisionTier.Medium, new Vector3(10f, 2.4f, 4f), BoatColors[(int)Mathf.Abs(z) % BoatColors.Length]), "hafen_kutter", 90f, bob: true), new Vector3(100f + rng.RandfRange(-15f, 15f), 0, z));
         for (float z = -150f; z <= 150f; z += 10f)
         {
             if (HarbourLayout.OnPier(new CVec2(162f, z), 3f)) continue;

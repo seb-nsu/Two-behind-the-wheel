@@ -1,5 +1,6 @@
 using Godot;
 using ZweiAmSteuer.Controls;
+using ZweiAmSteuer.Core.Cards;
 using ZweiAmSteuer.Net;
 using ZweiAmSteuer.Run;
 
@@ -18,11 +19,43 @@ public partial class Main
     private float _popSoundCooldown;
     private float _screechCooldown;
 
+    // Hit-Stop (Prüfbericht 09.12.2026): nur für seltene, große Momente, nur an einem Rechner (Solo und Couch-Koop).
+    // Online bleibt die Zeit gleichmäßig, sonst liefen Host und Gast auseinander. Kein Einfrieren bei jedem Treffer.
+    internal const int HitStopElite = 6, HitStopEnrage = 12, HitStopBig = 20;
+    private const float HitStopScale = 0.05f;   // fast stehend; 0 würde Teile mit dt-Teilung stolpern lassen
+    private const float EliteHitStopCooldown = 1.5f;
+    private int _hitStopTicks;
+    private float _eliteHitStopCooldown;
+    private int _feelEnrages;
+    private bool _feelWrecked;
+    /// <summary>Hit-Stops dieser Runde (Spieltest).</summary>
+    internal int HitStops { get; private set; }
+
+    private void HitStop(int ticks)
+    {
+        if (_mode != SessionMode.Local) return;
+        if (ticks > _hitStopTicks) _hitStopTicks = ticks;
+        HitStops++;
+    }
+
+    /// <summary>Zeitfaktor dieses Ticks: 1, Kartenwahl-Zeitlupe oder Hit-Stop. Zählt den Hit-Stop herunter.</summary>
+    private float TickTimeScale()
+    {
+        if (_draft.Active) return CardDraft.TimeScale;
+        if (_hitStopTicks > 0)
+        {
+            _hitStopTicks--;
+            return HitStopScale;
+        }
+        return 1f;
+    }
+
     /// <summary>Ramm-Kette (für Tests und spätere Anzeige): Abschüsse durch Rammen ohne Pause über 0,6 s.</summary>
     internal int RamChain => _ramChainCount;
 
     private void TickFeel(float dt)
     {
+        _vehicle.UpdateGhost(_vehicle.RoofJump.IsInvulnerable || _combat.InvulnerableTime > 0f);
         int rams = _renderer.RamFlyersThisFrame;
         int pops = _renderer.PopsThisFrame;
         int bosses = _renderer.BossPopsThisFrame;
@@ -62,8 +95,21 @@ public partial class Main
             _screechCooldown = 0.5f;
         }
 
+        _eliteHitStopCooldown -= dt;
+        if (_renderer.ElitePopsThisFrame > 0 && _eliteHitStopCooldown <= 0f)
+        {
+            HitStop(HitStopElite);
+            _eliteHitStopCooldown = EliteHitStopCooldown;
+        }
+        if (_combat.BossEnrages > _feelEnrages) HitStop(HitStopEnrage);
+        _feelEnrages = _combat.BossEnrages;
+        bool wrecked = _combat.Resources.IsWrecked;
+        if (wrecked && !_feelWrecked) HitStop(HitStopBig);
+        _feelWrecked = wrecked;
+
         if (bosses > 0)
         {
+            HitStop(HitStopBig);
             _rig.AddTrauma(0.85f);
             Rumble(0.9f, 1f, 0.6f);
             _sfx.Play(SfxId.Explosion);

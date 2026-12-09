@@ -554,6 +554,7 @@ public partial class ArenaBuilder
     {
         var m = Ps1Model.Load($"res://assets/modelle/{name}.glb");
         if (m == null) return false;
+        if (Ambience.SwayFor(name) is var sway and > 0f) Ambience.Sway(m, sway);
         m.Position = at;
         m.RotationDegrees = new Vector3(0, yaw, 0);
         AddChild(m);
@@ -579,10 +580,12 @@ public partial class ArenaBuilder
     private static BreakableProp BeerBench() =>
         WithModel(BreakableProp.Create(CollisionTier.Light, new Vector3(4f, 0.8f, 0.8f), Table), "garten_bierbank");
 
-    private static BreakableProp WithModel(BreakableProp prop, string name, float yaw = 0f, float scale = 1f)
+    private static BreakableProp WithModel(BreakableProp prop, string name, float yaw = 0f, float scale = 1f, bool bob = false)
     {
         var m = Ps1Model.Load($"res://assets/modelle/{name}.glb");
         if (m == null) return prop;
+        if (Ambience.SwayFor(name) is var sway and > 0f) Ambience.Sway(m, sway);
+        if (bob) m.AddChild(new Bobber());
         foreach (var child in prop.GetChildren())
             if (child is MeshInstance3D mi) mi.Visible = false;
             else if (child is Label3D) { } // Schilder bleiben
@@ -731,14 +734,14 @@ public partial class ArenaBuilder
         return t;
     }
 
-    private static BreakableProp Boat(Color c, float yaw)
+    private static BreakableProp Boat(Color c, float yaw, bool bob = false)
     {
         var b = BreakableProp.Create(CollisionTier.Medium, new Vector3(1.8f, 0.8f, 4.2f), c);
         b.AddChild(Greybox.Box(new Vector3(1.9f, 0.15f, 4.3f), PlankDark, new Vector3(0, 0.85f, 0)));
         b.AddChild(Greybox.Cylinder(0.9f, 0.8f, c, new Vector3(0, 0.4f, 2.3f), topRadius: 0.2f));
         b.AddChild(Greybox.Box(new Vector3(1.6f, 0.1f, 0.4f), Plank, new Vector3(0, 0.75f, 0)));
         b.RotationDegrees = new Vector3(0, yaw, 0);
-        return WithModel(b, Variant("strand_boot", c, BoatVariants));
+        return WithModel(b, Variant("strand_boot", c, BoatVariants), bob: bob);
     }
 
     private static BreakableProp BeachFlag(Color c)

@@ -722,7 +722,7 @@ public partial class Main : Node3D
         // Kartenwahl (Aufgabe 1.16): Eingaben gehen an die Wahl, das Spiel läuft in 90 % Zeitlupe.
         if (!_draft.Active) TryBeginDraft();
         if (_draft.Active) DraftTick(realDt);
-        _timeScale = _draft.Active ? CardDraft.TimeScale : 1f;
+        _timeScale = TickTimeScale();
         float dt = realDt * _timeScale;
 
         HandleHorns(dt);

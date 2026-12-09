@@ -279,6 +279,7 @@ public partial class ArenaBuilder
     {
         var m = Ps1Model.Load($"res://assets/modelle/{name}.glb");
         if (m == null) return prop;
+        if (Ambience.SwayFor(name) is var sway and > 0f) Ambience.Sway(m, sway);
         foreach (var child in prop.GetChildren())
             if (child is MeshInstance3D mi) mi.Visible = false;
         m.RotationDegrees = new Vector3(0, yaw, 0);

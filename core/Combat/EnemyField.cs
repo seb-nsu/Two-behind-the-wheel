@@ -168,6 +168,14 @@ public sealed class EnemyField
     // Möwe: Kreisbahn und Sturzflug.
     public const float GullOrbitRadius = 8f;
     public const float GullDiveSeconds = 1.0f;
+    /// <summary>
+    /// Vorwarnung vor Sturzflug, Satz und Spucken (Prüfbericht 09.12.2026: mindestens 18 Ticks): Der Gegner hält an und
+    /// zeigt den Angriff an (Möwe steht in der Luft und kreischt, Krake duckt sich, Spucker bläht sich), erst dann folgt
+    /// der Angriff. Der Angriff selbst ist so lang wie vorher.
+    /// </summary>
+    public const float GullWarnSeconds = 0.3f;
+    public const float OctopusWarnSeconds = 0.35f;
+    public const float SpitWarnSeconds = 0.3f;
     public const float GullDiveSpeedFactor = 2f;
     // Spucker: Wohlfühlabstand.
     public const float SpitterMinRange = 9f;
@@ -277,7 +285,12 @@ public sealed class EnemyField
                     move = held ? Vector2.Zero : Swoop(ref e, to, dist, speed);
                     break;
                 case EnemyMovement.Ranged:
-                    if (!held && dist > 0.5f)
+                    if (e.State == EnemyState.WindUp)
+                    {
+                        move = Vector2.Zero; // bläht sich, steht
+                        if (dist > 0.5f) e.Heading = MathF.Atan2(-to.X, -to.Y);
+                    }
+                    else if (!held && dist > 0.5f)
                     {
                         Vector2 dir = to / dist;
                         float side = e.Id % 2 == 0 ? 1f : -1f;
@@ -350,6 +363,12 @@ public sealed class EnemyField
                 e.State = EnemyState.Idle;
                 e.AttackTimer = 3.5f + e.Id % 5 * 0.4f;
             }
+            if (e.AttackTimer > GullDiveSeconds)
+            {
+                // Vorwarnung: steht in der Luft und richtet sich aufs Ziel aus; die Sturzrichtung gilt ab dem Absprung.
+                if (dist > 0.5f) e.Heading = MathF.Atan2(-to.X, -to.Y);
+                return Vector2.Zero;
+            }
             return e.Forward * speed * GullDiveSpeedFactor;
         }
         if (dist < 0.5f) return Vector2.Zero;
@@ -359,7 +378,7 @@ public sealed class EnemyField
         if (e.AttackTimer <= 0f && dist < GullOrbitRadius * 2f)
         {
             e.State = EnemyState.WindUp;
-            e.AttackTimer = GullDiveSeconds;
+            e.AttackTimer = GullWarnSeconds + GullDiveSeconds;
             e.Heading = MathF.Atan2(-to.X, -to.Y);
         }
         return tangent * speed + radial * Math.Clamp((dist - GullOrbitRadius) * 0.8f, -speed, speed);
@@ -440,6 +459,7 @@ public sealed class EnemyField
             case EnemyState.WindUp:
                 if (held) return Vector2.Zero;
                 if (e.AttackTimer <= 0f) { e.State = EnemyState.Idle; e.AttackTimer = OctopusLungeRest; return chase; }
+                if (e.AttackTimer > OctopusLungeSeconds) return Vector2.Zero; // duckt sich vor dem Satz
                 return dist > 0.3f ? to / dist * OctopusLungeSpeed : Vector2.Zero;
             case EnemyState.Attack:
                 return Vector2.Zero;
@@ -450,7 +470,7 @@ public sealed class EnemyField
                 if (!held && e.AttackTimer <= 0f && dist < OctopusLungeRange)
                 {
                     e.State = EnemyState.WindUp;
-                    e.AttackTimer = OctopusLungeSeconds;
+                    e.AttackTimer = OctopusWarnSeconds + OctopusLungeSeconds;
                 }
                 return chase;
         }

@@ -298,7 +298,7 @@ public partial class ArenaBuilder
         {
             var p = new Vector3(lc.X - 14f + rng.RandfRange(-6f, 10f), 0, lc.Y - 40f + i * 18f);
             if (!CampingLayout.InLake(new CVec2(p.X, p.Z))) continue;
-            Place(Boat(BoatColors[i % BoatColors.Length], rng.RandfRange(0f, 360f)), p);
+            Place(Boat(BoatColors[i % BoatColors.Length], rng.RandfRange(0f, 360f), bob: true), p);
         }
         for (int i = 0; i < 4; i++)
         {
@@ -341,6 +341,8 @@ public partial class ArenaBuilder
 
     private void CampFire(Vector3 at)
     {
+        AddChild(Ambience.Smoke(at + new Vector3(0, 0.8f, 0)));
+        AddChild(Ambience.Embers(at + new Vector3(0, 0.4f, 0), new Vector3(0.4f, 0.1f, 0.4f), 6));
         if (Decor("camping_lagerfeuer", at, 0f)) return;
         for (int k = 0; k < 8; k++)
         {

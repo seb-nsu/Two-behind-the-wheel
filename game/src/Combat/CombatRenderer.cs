@@ -96,7 +96,7 @@ public partial class CombatRenderer : Node3D
     private struct Flyer { public Vector3 Pos, Vel, Axis; public float Angle, Spin, Life, Scale; public Color Color; }
     private readonly List<Flyer> _flyers = new(MaxFlyers);
     private MultiMesh _flying = null!;
-    private Dictionary<ushort, (Vector3 Pos, float Scale, Color Color, Color Accent)> _seen = new(), _seenNext = new();
+    private Dictionary<ushort, (Vector3 Pos, float Scale, Color Color, Color Accent, bool Elite)> _seen = new(), _seenNext = new();
 
     // Treffer-Gefühl: Abschüsse platzen in Splitter in Körper- und Mützenfarbe, statt einfach zu verschwinden.
     private const int MaxShards = 480;
@@ -111,6 +111,8 @@ public partial class CombatRenderer : Node3D
     public int RamFlyersThisFrame { get; private set; }
     /// <summary>Bosse, die in diesem Bild besiegt wurden.</summary>
     public int BossPopsThisFrame { get; private set; }
+    /// <summary>Zähe Gegner (Elite, Inspektor), die in diesem Bild besiegt wurden (für den Hit-Stop).</summary>
+    public int ElitePopsThisFrame { get; private set; }
     /// <summary>Gesamtzahl geplatzter Gegner (Smoke-Test).</summary>
     public int TotalPops { get; private set; }
     private Vector3 _lastVehiclePos;
@@ -199,7 +201,7 @@ public partial class CombatRenderer : Node3D
         // Vorn = -Z wie beim Fahrzeug; Heading ist um Y gedreht.
         var basis = new Basis(Vector3.Up, e.Heading);
         if (flipped) basis = basis * new Basis(Vector3.Forward, Mathf.Pi);
-        float flash = e.HitFlash > 0f ? 1.06f : 1f;
+        float flash = Flashing(e.HitFlash) ? 1.06f : 1f;
         node.Transform = new Transform3D(basis.Scaled(Vector3.One * flash), new Vector3(e.Pos.X, flipped ? 3.0f : 0f, e.Pos.Y));
     }
 
@@ -208,8 +210,46 @@ public partial class CombatRenderer : Node3D
         if (e.SlowTimer > 0f) c = c.Lerp(SlowedBlue, 0.6f);
         if (e.StunTimer > 0f) c = c.Lerp(StunnedYellow, 0.6f);
         if (e.FrozenTimer > 0f) c = FrozenIce;
-        if (e.HitFlash > 0f) c = new Color(2f, 2f, 2f); // Modell: Textur kurz überstrahlen
+        if (Flashing(e.HitFlash)) c = new Color(2f, 2f, 2f); // Modell: Textur kurz überstrahlen
         return c;
+    }
+
+    /// <summary>
+    /// Getaktetes Aufblitzen (Prüfbericht 09.12.2026): von den 6 Ticks eines Treffers sind 2 hell, 2 normal, 2 hell,
+    /// statt 6 Ticks durchgehend weiß. So liest sich ein Treffer als Blitz und nicht als Farbwechsel.
+    /// </summary>
+    internal static bool Flashing(float hitFlash)
+    {
+        if (hitFlash <= 0f) return false;
+        int ticksLeft = Mathf.CeilToInt(hitFlash * 60f - 0.01f);
+        return (ticksLeft - 1) / 2 % 2 == 0;
+    }
+
+    // Vorwarnung (Prüfbericht 09.12.2026): Seit wann steht ein Gegner im Anlauf? Wird hier gemessen statt übertragen,
+    // damit Host und Gast dieselbe Ansage zeigen, ohne dass das Netzprotokoll den Angriffs-Timer kennen muss.
+    private readonly Dictionary<ushort, float> _windUpSince = new();
+
+    /// <summary>Sekunden seit Beginn des Anlaufs, oder -1, wenn der Gegner nicht im Anlauf ist.</summary>
+    private float WindUpAge(in Enemy e)
+    {
+        if (e.State != EnemyState.WindUp)
+        {
+            _windUpSince.Remove(e.Id);
+            return -1f;
+        }
+        if (!_windUpSince.TryGetValue(e.Id, out float since))
+        {
+            if (_windUpSince.Count > 512) _windUpSince.Clear(); // Reste besiegter Gegner
+            _windUpSince[e.Id] = since = _time;
+        }
+        return _time - since;
+    }
+
+    /// <summary>Im Ansage-Teil des Anlaufs (vor Sturzflug, Satz oder Spucken)?</summary>
+    private bool Warning(in Enemy e, float warnSeconds)
+    {
+        float age = WindUpAge(e);
+        return age >= 0f && age < warnSeconds;
     }
 
     /// <summary>Haltung der Blockbench-Modelle je Typ und Zustand (Flughöhe, Anlauf, umgedreht, Erdhügel).</summary>
@@ -220,10 +260,12 @@ public partial class CombatRenderer : Node3D
         {
             case EnemyArchetype.Gull:
             {
-                bool diving = e.State == EnemyState.WindUp;
-                float flap = held ? 0f : Mathf.Sin(_time * 14f + e.Id) * 0.35f;
-                s *= GullScale;
-                tint = diving && Mathf.Sin(_time * 24f) > 0f ? new Color(1f, 0.2f, 0.15f) : GullMutant;
+                bool warn = Warning(e, EnemyField.GullWarnSeconds);
+                bool diving = e.State == EnemyState.WindUp && !warn;
+                // Ansage: steht in der Luft, schlägt hektisch mit den Flügeln und blinkt rot, dann stößt sie herab.
+                float flap = held ? 0f : Mathf.Sin(_time * (warn ? 30f : 14f) + e.Id) * (warn ? 0.6f : 0.35f);
+                s *= GullScale * (warn ? 1.15f : 1f);
+                tint = (diving || warn) && Mathf.Sin(_time * 24f) > 0f ? new Color(1f, 0.2f, 0.15f) : GullMutant;
                 basis = face * new Basis(Vector3.Right, diving ? -0.6f : 0f) * new Basis(Vector3.Forward, flap * 0.3f) * Basis.Identity.Scaled(Vector3.One * s);
                 pos = new Vector3(e.Pos.X, diving ? 1.2f : 4.5f + 0.3f * Mathf.Sin(_time * 2f + e.Id), e.Pos.Y);
                 if (e.State == EnemyState.Dazed)
@@ -267,6 +309,9 @@ public partial class CombatRenderer : Node3D
             case EnemyArchetype.Octopus:
                 OctopusPose(e, s, ref basis, ref pos, ref tint);
                 break;
+            case EnemyArchetype.Spitter:
+                SpitterPose(e, ref basis, ref tint);
+                break;
             case EnemyArchetype.Mole when e.Hidden:
             {
                 bool rising = e.State == EnemyState.WindUp;
@@ -299,6 +344,24 @@ public partial class CombatRenderer : Node3D
         {
             basis = new Basis(Vector3.Up, _time * 8f + e.Id) * scale;
         }
+        else if (Warning(e, EnemyField.OctopusWarnSeconds))
+        {
+            // Ansage: duckt sich flach und breit, zittert und färbt sich heller, dann der Satz.
+            float shake = Mathf.Sin(_time * 55f + e.Id) * 0.05f;
+            basis = basis * Basis.Identity.Scaled(new Vector3(1.3f, 0.6f, 1.3f));
+            pos += new Vector3(shake, 0f, 0f);
+            tint = tint.Lerp(new Color(1f, 0.6f, 0.9f), 0.5f);
+        }
+    }
+
+    /// <summary>Spucker: bläht sich vor dem Schuss auf (Backen voll Creme), wird heller und zittert.</summary>
+    private void SpitterPose(in Enemy e, ref Basis basis, ref Color tint)
+    {
+        float age = WindUpAge(e);
+        if (age < 0f) return;
+        float k = Mathf.Clamp(age / EnemyField.SpitWarnSeconds, 0f, 1f);
+        basis = basis * Basis.Identity.Scaled(new Vector3(1f + 0.35f * k, 1f + 0.12f * k, 1f + 0.35f * k));
+        tint = tint.Lerp(new Color(1.4f, 1.4f, 1.3f), 0.5f * k);
     }
 
     /// <summary>
@@ -359,6 +422,7 @@ public partial class CombatRenderer : Node3D
                 basis = basis * Basis.Identity.Scaled(new Vector3(0.9f, 1.35f, 0.9f));
                 pos.Y *= 1.35f;
                 color = SpitterCream;
+                SpitterPose(e, ref basis, ref color);
                 break;
             case EnemyArchetype.Kamikaze:
             {
@@ -581,6 +645,7 @@ public partial class CombatRenderer : Node3D
         PopsThisFrame = 0;
         RamFlyersThisFrame = 0;
         BossPopsThisFrame = 0;
+        ElitePopsThisFrame = 0;
         _time += (float)delta;
         float dt = (float)delta;
         RenderDrivingSchool(w, vehiclePos);
@@ -646,7 +711,7 @@ public partial class CombatRenderer : Node3D
                 _caps.SetInstanceColor(caps++, e.Cap == IceFlavor.None ? CapGrey : FlavorColor(e.Cap));
             }
             Color accent = e.Armor > 0f ? BucketBlue : e.Has(EnemyTraits.Cap) && e.Cap != IceFlavor.None ? FlavorColor(e.Cap) : Colors.White;
-            _seenNext[e.Id] = (pos + new Vector3(0f, model != null ? 0.75f * s : 0f, 0f), s, baseColor, accent);
+            _seenNext[e.Id] = (pos + new Vector3(0f, model != null ? 0.75f * s : 0f, 0f), s, baseColor, accent, e.Elite);
         }
         _enemies.VisibleInstanceCount = capsules;
         _caps.VisibleInstanceCount = caps;
@@ -681,12 +746,14 @@ public partial class CombatRenderer : Node3D
             {
                 LaunchFlyer(old.Pos, old.Scale, old.Color, away, vehVel);
                 RamFlyersThisFrame++;
+                if (old.Elite) ElitePopsThisFrame++;
             }
             else if (dist <= PopRange)
             {
                 Burst(old.Pos, old.Scale, old.Color, old.Accent, 7);
                 PopsThisFrame++;
                 TotalPops++;
+                if (old.Elite) ElitePopsThisFrame++;
             }
         }
         (_seen, _seenNext) = (_seenNext, _seen);

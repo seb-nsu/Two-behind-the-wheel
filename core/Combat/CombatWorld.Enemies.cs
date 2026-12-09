@@ -124,7 +124,16 @@ public sealed partial class CombatWorld
             if (e.Def.Movement != EnemyMovement.Ranged || e.AttackTimer > 0f || e.FrozenTimer > 0f || e.StunTimer > 0f) continue;
             Vector2 to = v.Pos - e.Pos;
             float dist = to.Length();
-            if (dist > EnemyField.SpitterMaxRange + 3f || dist < 1f) continue;
+            if (e.State != EnemyState.WindUp)
+            {
+                // Erst ansagen (aufblähen), dann spucken: im nächsten Durchlauf nach SpitWarnSeconds.
+                if (dist > EnemyField.SpitterMaxRange + 3f || dist < 1f) continue;
+                e.State = EnemyState.WindUp;
+                e.AttackTimer = EnemyField.SpitWarnSeconds;
+                continue;
+            }
+            e.State = EnemyState.Idle;
+            if (dist < 1f) { e.AttackTimer = SpitInterval; continue; }
             // Vorhalt: wer geradeaus fährt, wird getroffen; wer lenkt, weicht aus.
             Vector2 aim = v.Pos + v.Velocity * (dist / SpitSpeed) - e.Pos;
             Vector2 dir = aim.LengthSquared() > 1e-4f ? Vector2.Normalize(aim) : to / dist;
