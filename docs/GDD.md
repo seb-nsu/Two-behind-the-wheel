@@ -123,7 +123,7 @@ Zwei Aushilfen eines Lieferdienstes müssen ihre Ware durch eine Ferienregion br
 - **Der Kunde:** Finalboss, ein riesiger Mutant, der seine Bestellung will.
 - **Der Ordnungsamt-Inspektor:** Elite-Gegner, der erscheint, wenn ihr einen Lieferstopp ignoriert.
 
-**Look:** Low-Poly im Stil der PlayStation 1 mit kräftigen Farben und gut lesbaren Silhouetten: günstig zu produzieren und auf schwacher Hardware lauffähig. Gemeinsame 32-Farben-Master-Palette, Texturen in 64×64 bzw. 128×128 px. Der finale Feinschliff aller Modelle ist Handarbeit, damit der Stil eigen bleibt (zur Rolle von KI im Blockout siehe 15.5).
+**Look:** Voxel-Low-Poly aus Blockbench mit kräftigen Farben der 32er-Palette und gut lesbaren Silhouetten, dazu die PS1-Effekte (Vertex-Wackeln, 15-Bit-Farbe, niedrige Auflösung): günstig zu produzieren und auf schwacher Hardware lauffähig (entschieden 08.12.2026). Gemeinsame 32-Farben-Master-Palette, Texturen in 64×64 bzw. 128×128 px. Der finale Feinschliff aller Modelle ist Handarbeit, damit der Stil eigen bleibt (zur Rolle von KI im Blockout siehe 15.5).
 
 **Sound:** Surf-Rock und Schlager-Parodien, die mit der Gefahr lauter werden. Hupen, Bimmeln und das Funkgerät der Chefin (Walkie-Talkie-Filter). Retro-SFX werden synthetisch erzeugt. Trackliste, Stilrahmen pro Biom und ACE-Step-Prompts: [MUSIKLISTE.md](MUSIKLISTE.md).
 
@@ -790,6 +790,7 @@ Die Schwellen sind eigene Zielwerte, keine Branchenstandards.
 | Rennmodus (07.12.2026) | Zusätzlicher Spielmodus „Großer Preis“: Kart-Rennen mit den sechs Wagen auf Strecken aus den Biomen, Heimvorteil des Originalwagens, Sonderwaffen bleiben, eigene Sonderkarten und Hindernisse aus dem Setting. Alle sechs Strecken gebaut, je eine pro Biom plus die „Standesamt-Allee“ als Heimstrecke der Limousine, mit Abkürzungen (07.12.2026). Ziel: allein und zu zweit je Wagen, zu zweit mit Waffen, Schüssen, Abkürzungen und mehr Aktion; Ausbau erst, wenn Koop und Einzelspieler im Hauptmodus weiter sind (07.12.2026) | 12.2 |
 | Replay-Taste und Streamer-Modus (07.12.2026) | Replay-Export wird gebaut (gegen die Kürzung aus dem Review), Streamer-Modus nur mit dem, was ohne fremde Konten geht; Twitch-Voting entfällt vorerst. Gebaut 08.12.2026 | 13, 15.3 |
 | Eiswagen-Grafik (05.12.2026) | der Blockout aus Blockbench gefällt Sebastian als Grafik; Pixel-Textur und Feinschliff folgen | 3, [ART-BIBLE.md](ART-BIBLE.md) |
+| Voxel-Paletten-Look (08.12.2026) | Der Look ist offiziell Voxel aus Blockbench mit den Farben der 32er-Palette (statt glatter PS1-Modelle mit Pixeltexturen). Böden bekommen Pixelmuster aus dem Boden-Shader, jedes Biom eigenes Licht, Himmel, Nebel und Umland. Meshy und Asset-Packs sind kein Hauptweg (Stilbruch). Reihenfolge des Grafikplans: Umgebung und Licht, Requisiten per Blockbench-Skript, Lebendigkeit, zuletzt Pixeltexturen | 3, [ART-BIBLE.md](ART-BIBLE.md) |
 
 Die Mechanik-Punkte hat Claude empfohlen, Sebastian hat sie am selben Tag bestätigt.
 
