@@ -31,8 +31,8 @@ public static class BiomeLook
         BiomeId.Volcano => new(new Color(0.3f, 0.22f, 0.42f), new Color(0.98f, 0.62f, 0.42f), new Color(1f, 0.72f, 0.5f), 0.95f,
             new Color(0.75f, 0.62f, 0.62f), 0.6f, new Color(0.7f, 0.45f, 0.38f), 190f, 540f, new Color(0.3f, 0.27f, 0.27f), SurfacePattern.Basalt, 1.05f),
         // Strand: kräftiges Blau, warme Sonne, Meer bis zum Horizont.
-        _ => new(new Color(0.3f, 0.6f, 0.95f), new Color(0.85f, 0.93f, 1f), new Color(1f, 0.95f, 0.84f), 1.0f,
-            new Color(0.75f, 0.8f, 0.9f), 0.55f, new Color(0.86f, 0.92f, 0.98f), 240f, 600f, new Color(0.86f, 0.7f, 0.44f), SurfacePattern.Sand, 1.08f),
+        _ => new(new Color(0.3f, 0.6f, 0.95f), new Color(0.85f, 0.93f, 1f), new Color(1f, 0.97f, 0.9f), 1.0f,
+            new Color(0.75f, 0.8f, 0.9f), 0.55f, new Color(0.86f, 0.92f, 0.98f), 240f, 600f, new Color(0.86f, 0.7f, 0.44f), SurfacePattern.Sand, 1.0f),
     };
 
     /// <summary>Licht und Himmel der Szene umstellen (Knoten <c>WorldEnvironment</c> und <c>Sun</c> neben der Arena).</summary>
@@ -84,14 +84,24 @@ public static class BiomeLook
         var root = new Node3D { Name = "Umland" };
         const float size = 2400f;
         float rim = arenaHalf + 20f; // so weit reicht der Arena-Boden
-        root.AddChild(Plane("UmlandBoden", size, size, SurfaceLook.Mat(mood.OuterPattern == SurfacePattern.Water ? SurfacePattern.Paving : mood.OuterPattern,
-            biome == BiomeId.Harbour ? new Color(0.62f, 0.62f, 0.6f) : mood.OuterGround), new Vector3(0, -0.04f, 0)));
-        if (biome is BiomeId.Beach or BiomeId.Harbour)
+        // Ring aus vier Streifen außerhalb des Arena-Bodens statt einer Riesenfläche: Eine 2400-m-Ebene aus vier
+        // Eckpunkten bekommt durch das PS1-Vertex-Einrasten (Ecken hinter der Kamera) kaputte Tiefenwerte und
+        // überdeckte die Promenade. Unterteilt und etwas tiefer gelegt bleibt die Tiefe stabil.
+        var ground = SurfaceLook.Mat(mood.OuterPattern == SurfacePattern.Water ? SurfacePattern.Paving : mood.OuterPattern,
+            biome == BiomeId.Harbour ? new Color(0.62f, 0.62f, 0.6f) : mood.OuterGround);
+        float half = size / 2f, band = half - rim;
+        const float y = -0.25f;
+        bool sea = biome is BiomeId.Beach or BiomeId.Harbour;
+        root.AddChild(Plane("UmlandNord", size, band, ground, new Vector3(0, y, -(rim + band / 2f))));
+        root.AddChild(Plane("UmlandSued", size, band, ground, new Vector3(0, y, rim + band / 2f)));
+        root.AddChild(Plane("UmlandWest", band, rim * 2f, ground, new Vector3(-(rim + band / 2f), y, 0)));
+        if (sea)
         {
-            float w = size / 2f - rim;
-            var sea = SurfaceLook.Mat(SurfacePattern.Water, biome == BiomeId.Harbour ? new Color(0.12f, 0.38f, 0.55f) : new Color(0.1f, 0.4f, 0.7f), unshaded: true);
-            root.AddChild(Plane("Meer", w, size, sea, new Vector3(rim + w / 2f, 0.02f, 0)));
+            var water = SurfaceLook.Mat(SurfacePattern.Water, biome == BiomeId.Harbour ? new Color(0.12f, 0.38f, 0.55f) : new Color(0.1f, 0.4f, 0.7f), unshaded: true);
+            root.AddChild(Plane("Meer", band, size, water, new Vector3(rim + band / 2f, y + 0.05f, 0)));
         }
+        else
+            root.AddChild(Plane("UmlandOst", band, rim * 2f, ground, new Vector3(rim + band / 2f, y, 0)));
 
         var rng = new RandomNumberGenerator { Seed = seed + 99 };
         Color fade(Color c, float k) => c.Lerp(mood.Fog, k);
@@ -144,7 +154,11 @@ public static class BiomeLook
     private static MeshInstance3D Plane(string name, float w, float d, Material m, Vector3 pos) => new()
     {
         Name = name,
-        Mesh = new PlaneMesh { Size = new Vector2(w, d), Material = m },
+        Mesh = new PlaneMesh
+        {
+            Size = new Vector2(w, d), Material = m,
+            SubdivideWidth = Mathf.Max(0, (int)(w / 60f) - 1), SubdivideDepth = Mathf.Max(0, (int)(d / 60f) - 1),
+        },
         Position = pos,
         CastShadow = GeometryInstance3D.ShadowCastingSetting.Off,
     };

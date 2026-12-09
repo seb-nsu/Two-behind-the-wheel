@@ -193,15 +193,15 @@ public partial class ArenaBuilder
         {
             int side = ((int)((z + inner) / 16f)) % 2 == 0 ? -1 : 1;
             if (rng.Randf() < 0.75f) Place(Booth(rng), new Vector3(x + side * (w - 2.2f), 0, z));
-            Place(BreakableProp.Create(CollisionTier.Heavy, new Vector3(0.35f, 4f, 0.35f), Lantern, cylinder: true)
-                .With(Greybox.Cylinder(0.45f, 0.5f, LanternLight, new Vector3(0, 4.1f, 0))), new Vector3(x - side * 3.5f, 0, z + 8f));
+            Place(WithModel(BreakableProp.Create(CollisionTier.Heavy, new Vector3(0.35f, 4f, 0.35f), Lantern, cylinder: true)
+                .With(Greybox.Cylinder(0.45f, 0.5f, LanternLight, new Vector3(0, 4.1f, 0))), "strand_laterne"), new Vector3(x - side * 3.5f, 0, z + 8f));
             if (rng.Randf() < 0.7f) Place(Bench(), new Vector3(x - side * (w - 1.5f), 0, z + 4f));
             if (rng.Randf() < 0.6f)
-                Place(BreakableProp.Create(CollisionTier.Light, new Vector3(0.8f, 1.1f, 0.8f), BinGreen, cylinder: true), new Vector3(x + side * 2.5f, 0, z + 4f));
+                Place(WithModel(BreakableProp.Create(CollisionTier.Light, new Vector3(0.8f, 1.1f, 0.8f), BinGreen, cylinder: true), "strand_muelleimer"), new Vector3(x + side * 2.5f, 0, z + 4f));
         }
         for (float z = -inner + 20f; z < inner - 20f; z += 45f)
             for (int k = 0; k < 4; k++)
-                Place(BreakableProp.Create(CollisionTier.Heavy, new Vector3(0.6f, 1.2f, 0.6f), Bollard, cylinder: true), new Vector3(x + w + 2f, 0, z + k * 3f));
+                Place(WithModel(BreakableProp.Create(CollisionTier.Heavy, new Vector3(0.6f, 1.2f, 0.6f), Bollard, cylinder: true), "strand_poller"), new Vector3(x + w + 2f, 0, z + k * 3f));
     }
 
     private void BuildDunes(RandomNumberGenerator rng, float inner)
@@ -562,6 +562,32 @@ public partial class ArenaBuilder
         return prop;
     }
 
+    // Farbvarianten der Blockbench-Requisiten (tools/blockbench/strand_requisiten.py), in Reihenfolge der Farbtabellen oben.
+    private static readonly string[] UmbrellaVariants = { "rot", "blau", "gelb", "gruen" };
+    private static readonly string[] LoungerVariants = { "weiss", "blau" };
+    private static readonly string[] BoothVariants = { "holz", "rosa", "tuerkis" };
+    private static readonly string[] BoatVariants = { "weiss", "rot", "blau" };
+    private static readonly string[] StripeVariants = { "blau", "rot", "tuerkis", "gelb" };
+    private static readonly string[] TowelNames = { "rosa", "blau", "gelb", "gruen", "orange" };
+
+    /// <summary>
+    /// Modellname zur Greybox-Farbe: nächste Farbe aus der passenden Farbtabelle (Schirme, Liegen, Buden, Boote, Streifen).
+    /// Beachflags an Depots haben eigene Farben (Rot, Orange, Grau); dann gilt die nächstliegende Variante.
+    /// </summary>
+    private static string Variant(string prefix, Color c, string[] names)
+    {
+        Color[] table = names == UmbrellaVariants ? UmbrellaColors : names == LoungerVariants ? LoungerColors
+            : names == BoothVariants ? BoothColors : names == BoatVariants ? BoatColors : StripeColors;
+        int best = 0;
+        float bd = float.MaxValue;
+        for (int i = 0; i < table.Length && i < names.Length; i++)
+        {
+            float d = (table[i].R - c.R) * (table[i].R - c.R) + (table[i].G - c.G) * (table[i].G - c.G) + (table[i].B - c.B) * (table[i].B - c.B);
+            if (d < bd) { bd = d; best = i; }
+        }
+        return $"{prefix}_{names[best]}";
+    }
+
     private static BreakableProp Palm(RandomNumberGenerator rng)
     {
         float h = rng.RandfRange(5.5f, 7.5f);
@@ -586,14 +612,14 @@ public partial class ArenaBuilder
         var booth = BreakableProp.Create(CollisionTier.Medium, new Vector3(3f, 2.4f, 4f), c);
         booth.AddChild(Greybox.Box(new Vector3(3.6f, 0.2f, 4.6f), StripeColors[rng.RandiRange(0, StripeColors.Length - 1)], new Vector3(0, 2.9f, 0)));
         booth.AddChild(Greybox.Box(new Vector3(0.1f, 0.9f, 3f), WindowDark, new Vector3(1.52f, 1.6f, 0)));
-        return booth;
+        return WithModel(booth, Variant("strand_bude", c, BoothVariants));
     }
 
     private static BreakableProp Bench()
     {
         var bench = BreakableProp.Create(CollisionTier.Light, new Vector3(0.7f, 0.5f, 2.2f), Plank);
         bench.AddChild(Greybox.Box(new Vector3(0.12f, 0.6f, 2.2f), Plank, new Vector3(-0.32f, 0.8f, 0)));
-        return bench;
+        return WithModel(bench, "strand_bank");
     }
 
     private static BreakableProp BeachBasket(Color stripe)
@@ -614,13 +640,22 @@ public partial class ArenaBuilder
         var back = Greybox.Box(new Vector3(0.8f, 0.08f, 0.8f), c, new Vector3(0, 0.6f, -0.9f));
         back.RotationDegrees = new Vector3(40f, 0, 0);
         l.AddChild(back);
-        return l;
+        return WithModel(l, Variant("strand_liege", c, LoungerVariants));
     }
 
-    private static MeshInstance3D Towel(RandomNumberGenerator rng, Vector3 p)
+    private static Node3D Towel(RandomNumberGenerator rng, Vector3 p)
     {
-        var t = Greybox.Box(new Vector3(1f, 0.02f, 2f), TowelColors[rng.RandiRange(0, TowelColors.Length - 1)], p + new Vector3(0, 0.03f, 0));
-        t.RotationDegrees = new Vector3(0, rng.RandfRange(-30f, 30f), 0);
+        int k = rng.RandiRange(0, TowelColors.Length - 1);
+        float yaw = rng.RandfRange(-30f, 30f);
+        // Blockbench-Handtuch mit Streifen und Fransen; ohne Datei die alte flache Box.
+        if (Ps1Model.Load($"res://assets/modelle/strand_handtuch_{TowelNames[k]}.glb") is { } m)
+        {
+            m.Position = p + new Vector3(0, 0.025f, 0);
+            m.RotationDegrees = new Vector3(0, yaw, 0);
+            return m;
+        }
+        var t = Greybox.Box(new Vector3(1f, 0.02f, 2f), TowelColors[k], p + new Vector3(0, 0.03f, 0));
+        t.RotationDegrees = new Vector3(0, yaw, 0);
         return t;
     }
 
@@ -632,7 +667,7 @@ public partial class ArenaBuilder
         prop.AddChild(Greybox.Cylinder(0.06f, 2.3f, FenceWhite, new Vector3(0, 1.15f, 0)));
         prop.AddChild(Greybox.Cylinder(1.6f, 0.6f, color, new Vector3(0, 2.4f, 0), topRadius: 0.05f));
         prop.AddChild(Greybox.Cylinder(1.62f, 0.12f, FenceWhite, new Vector3(0, 2.12f, 0)));
-        return prop;
+        return WithModel(prop, Variant("strand_schirm", color, UmbrellaVariants));
     }
 
     private static BreakableProp Sandcastle()
@@ -645,7 +680,7 @@ public partial class ArenaBuilder
         }
         prop.AddChild(Greybox.Cylinder(1.0f, 2.2f, SandCastle, new Vector3(0, 2.7f, 0), topRadius: 0.2f));
         prop.AddChild(Greybox.Box(new Vector3(0.05f, 0.5f, 0.7f), Umbrella0, new Vector3(0.1f, 4.0f, 0.3f)));
-        return prop;
+        return WithModel(prop, "strand_sandburg");
     }
 
     private static BreakableProp LifeguardTower()
@@ -673,7 +708,7 @@ public partial class ArenaBuilder
         b.AddChild(Greybox.Cylinder(0.9f, 0.8f, c, new Vector3(0, 0.4f, 2.3f), topRadius: 0.2f));
         b.AddChild(Greybox.Box(new Vector3(1.6f, 0.1f, 0.4f), Plank, new Vector3(0, 0.75f, 0)));
         b.RotationDegrees = new Vector3(0, yaw, 0);
-        return b;
+        return WithModel(b, Variant("strand_boot", c, BoatVariants));
     }
 
     private static BreakableProp BeachFlag(Color c)
@@ -683,7 +718,7 @@ public partial class ArenaBuilder
         f.GetChild<MeshInstance3D>(0).Visible = false;
         f.AddChild(Greybox.Cylinder(0.05f, 4.5f, FenceWhite, new Vector3(0, 2.25f, 0)));
         f.AddChild(Greybox.Box(new Vector3(0.04f, 3f, 0.9f), c, new Vector3(0, 2.9f, 0.48f)));
-        return f;
+        return WithModel(f, Variant("strand_flagge", c, StripeVariants));
     }
 
     private static BreakableProp Pavilion(Color c)
@@ -693,7 +728,7 @@ public partial class ArenaBuilder
         for (int k = 0; k < 4; k++)
             p.AddChild(Greybox.Cylinder(0.08f, 2.6f, FenceWhite, new Vector3(k % 2 == 0 ? -1.9f : 1.9f, 1.3f, k < 2 ? -1.9f : 1.9f)));
         p.AddChild(Greybox.Cylinder(2.9f, 0.9f, c, new Vector3(0, 3f, 0), topRadius: 0.1f));
-        return p;
+        return WithModel(p, Variant("strand_pavillon", c, StripeVariants));
     }
 
     private static BreakableProp Cooler()
@@ -701,7 +736,7 @@ public partial class ArenaBuilder
         var c = BreakableProp.Create(CollisionTier.Light, new Vector3(1.1f, 0.8f, 0.7f), CoolerBlue, kind: PropKind.Cooler);
         c.AddChild(Greybox.Box(new Vector3(1.15f, 0.2f, 0.75f), FenceWhite, new Vector3(0, 0.9f, 0)));
         c.AddChild(Greybox.Box(new Vector3(0.5f, 0.1f, 0.12f), FenceWhite, new Vector3(0, 1.05f, 0)));
-        return c;
+        return WithModel(c, "strand_kuehlbox");
     }
 
     private static BreakableProp BeachBall()
@@ -715,7 +750,7 @@ public partial class ArenaBuilder
             band.RotationDegrees = new Vector3(90f, k * 60f, 0);
             ball.AddChild(band);
         }
-        return ball;
+        return WithModel(ball, "strand_wasserball");
     }
 }
 
