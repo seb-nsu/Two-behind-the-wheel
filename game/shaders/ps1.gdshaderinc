@@ -14,6 +14,9 @@ uniform vec2 snap_grid = vec2(480.0, 270.0);
 /// instance uniform: Die Arenen haben Tausende Meshes, der Puffer für Instanz-Werte (4096) wäre sofort voll.
 uniform float ps1_sway = 0.0;
 
+/// Bis zu dieser Höhe (m) rasten Ecken nicht ein: Bodenschichten bleiben tiefengleich, siehe vertex().
+const float GROUND_NO_SNAP = 0.3;
+
 varying vec3 affine_uv;
 varying vec4 vcol;
 
@@ -30,7 +33,11 @@ void vertex() {
 		VERTEX.xz += vec2(sin(ph), sin(ph * 0.77 + 1.3) * 0.6) * ps1_sway * h * h * 0.012;
 	}
 	vec4 clip = PROJECTION_MATRIX * (MODELVIEW_MATRIX * vec4(VERTEX, 1.0));
-	if (ps1_jitter > 0.5 && clip.w > 0.0) {
+	// Bodennahe Ecken (unter GROUND_NO_SNAP über dem Boden) rasten nicht ein (10.12.2026): Wege, Beete und Flecken liegen
+	// nur Millimeter übereinander. Rastet jede Schicht ihre Ecken anders ein, kippt die Tiefe um einen halben Bildpunkt,
+	// das sind am Boden mehrere Zentimeter, und die Schichten flackern gegeneinander (Z-Fighting, auch im Stand).
+	float world_y = (MODEL_MATRIX * vec4(VERTEX, 1.0)).y;
+	if (ps1_jitter > 0.5 && clip.w > 0.0 && world_y > GROUND_NO_SNAP) {
 		vec2 ndc = clip.xy / clip.w;
 		ndc = round(ndc * snap_grid) / snap_grid;
 		clip.xy = ndc * clip.w;

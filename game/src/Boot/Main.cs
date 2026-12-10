@@ -219,6 +219,7 @@ public partial class Main : Node3D
         }
         InitZombieMaster(args.Any(a => a.StartsWith("--zombiemeister")));
         InitShiftLevel();
+        InitHints();
         _script?.Prepare();
         if (_mode != SessionMode.Local) { _solo = false; _seats.Set(PeerOne, PeerTwo); }
         if (_zm != null && _mode != SessionMode.Local) UpdateZombieMasterSeats();
@@ -228,6 +229,8 @@ public partial class Main : Node3D
         _hofView = new CourtyardBuilder { Name = "Hof" };
         _hofView.Init(_director.Hof);
         AddChild(_hofView);
+        // Schatten nach Einstellung (Leistungsrunde 10.12.2026): erst jetzt, wenn Arena und Hof stehen.
+        World.GraphicsSettings.ApplyShadows(this);
         // Zombiemeister startet direkt in der Arena: der Hof ist ein Koop-Tutorial.
         bool skipHof = _script is { SkipsHof: true } || args.Contains("--ohne-hof") || _zm != null;
         bool showMenu = _mode == SessionMode.Local && !skipHof && !s_menuDone && NetSession.Transport == null;
@@ -688,6 +691,16 @@ public partial class Main : Node3D
 
     public override void _PhysicsProcess(double delta)
     {
+        long tMain = Stopwatch.GetTimestamp();
+        PhysicsProcessInner(delta);
+        MainMs = Stopwatch.GetElapsedTime(tMain).TotalMilliseconds;
+    }
+
+    /// <summary>Rechenzeit des ganzen Main-Ticks (Benchmark): Rest vom Physik-Frame sind Engine-Physik und andere Nodes.</summary>
+    public double MainMs { get; private set; }
+
+    private void PhysicsProcessInner(double delta)
+    {
         if (_restarting) return;
         SteamTransport.RunCallbacks();
         if (_mode == SessionMode.Guest)
@@ -806,7 +819,9 @@ public partial class Main : Node3D
         _combatMsAvg = _combatMsAvg * 0.95 + ms * 0.05;
         _script?.Record(ms);
         if (_mode == SessionMode.Host) _lag.Record(_tick, _combat.Enemies);
+        long t0 = Stopwatch.GetTimestamp();
         _renderer.Render(_combat, _vehicle.GlobalPosition, delta);
+        RenderMs = Stopwatch.GetElapsedTime(t0).TotalMilliseconds;
 
         _rig.SetGunnerAimWorld(aim);
         _rig.TurboActive = _vehicle.Model.IsTurbo;
@@ -815,11 +830,18 @@ public partial class Main : Node3D
         _aimMarker.Scale = new Vector3(s, 1f, s);
         _lastAim = gunner.AimWorldXZ;
 
+        t0 = Stopwatch.GetTimestamp();
         if (_mode == SessionMode.Host) HostSend();
         WatchState();
         UpdateHud();
+        HudMs = Stopwatch.GetElapsedTime(t0).TotalMilliseconds;
         _script?.Check(_tick);
     }
+
+    /// <summary>Rechenzeit fürs Zeichnen der Gegner und Effekte im letzten Tick (Benchmark, Leistungsrunde 10.12.2026).</summary>
+    public double RenderMs { get; private set; }
+    /// <summary>Rechenzeit für Netz-Senden, Zustandswechsel und HUD im letzten Tick (Benchmark).</summary>
+    public double HudMs { get; private set; }
 
     private System.Numerics.Vector2 _lastAim;
 
@@ -1127,6 +1149,7 @@ public partial class Main : Node3D
     {
         _hudPresenter.Update(SeatsText, NetHudText, _combatMsAvg, Dt);
         UpdateFireRam();
+        TickHints();
     }
 
     private HudPresenter.Seats SeatsText()

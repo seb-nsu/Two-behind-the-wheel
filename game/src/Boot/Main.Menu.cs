@@ -3,6 +3,7 @@ using ZweiAmSteuer.Audio;
 using ZweiAmSteuer.Core.Net;
 using ZweiAmSteuer.Core.World;
 using ZweiAmSteuer.Net;
+using ZweiAmSteuer.Run;
 using ZweiAmSteuer.UI;
 
 namespace ZweiAmSteuer.Boot;
@@ -160,6 +161,15 @@ public partial class Main
             case MainMenu.Streamer:
                 Clips.ClipSettings.ToggleStreamer();
                 break;
+            case MainMenu.Hints:
+                Profile.ToggleHints();
+                _hints.Enabled = !Profile.HintsOff && _zm == null;
+                if (_script == null) ProfileStore.Save(Profile);
+                break;
+            case MainMenu.Shadows:
+                World.GraphicsSettings.CycleShadows();
+                World.GraphicsSettings.ApplyShadows(this);
+                break;
             case MainMenu.Music:
             case MainMenu.Sfx:
                 OnMenuAdjusted(id, 0);
@@ -210,6 +220,8 @@ public partial class Main
         MainMenu.Retro => Loc.T(_ps1.Enabled ? "MENU_RETRO_ON" : "MENU_RETRO_OFF"),
         MainMenu.Replay => Loc.T(Clips.ClipSettings.ReplayEnabled ? "MENU_REPLAY_ON" : "MENU_REPLAY_OFF"),
         MainMenu.Streamer => Loc.T(Clips.ClipSettings.StreamerMode ? "MENU_STREAMER_ON" : "MENU_STREAMER_OFF"),
+        MainMenu.Hints => Loc.T(Profile.HintsOff ? "MENU_HINTS_OFF" : "MENU_HINTS_ON"),
+        MainMenu.Shadows => Loc.T("MENU_SHADOWS_" + World.GraphicsSettings.Shadows.ToString().ToUpperInvariant()),
         MainMenu.Workshop => Loc.F("MENU_WORKSHOP", Profile.Tips),
         MainMenu.WorkshopHeader => WorkshopHeaderText(),
         MainMenu.CardsHeader => CardsHeaderText(),

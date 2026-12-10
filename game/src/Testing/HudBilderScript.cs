@@ -52,6 +52,9 @@ internal sealed class HudBilderScript : RunScript
             }
         }
         if (t == 150) Save("01_hud");
+        // Einsteiger-Tipp im Tafel-Stil (PR 63), sonst kämen sie nur zu ihrer Zeit.
+        if (t is >= 170 and <= 180) m.Hud.SetHint(ZweiAmSteuer.UI.Loc.T("HINT_CHAIN"), 3f);
+        if (t == 180) Save("05_tipp");
         if (t == 200)
         {
             int[] offer =

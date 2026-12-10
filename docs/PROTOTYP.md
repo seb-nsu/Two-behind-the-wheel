@@ -141,6 +141,48 @@ Gemessen mit `--benchmark` (300 Gegner, 20 s), je zwei Läufe:
 
 Jolt ist rund 18 % schneller und hat kleinere Ausreißer. Smoke-Test und Netz-Smoke-Test laufen mit beiden gleich.
 
+### Leistungsrunde (10.12.2026)
+
+`tools/leistung.sh` bzw. `tools\leistung.ps1` misst `--benchmark` (300 Gegner, 20 s) nacheinander in allen fünf Biomen, im Fenster
+(unter Windows mit `--disable-vsync`, sonst misst man nur die Bildwiederholrate) und schreibt `leistung-<datum>.csv`. Neu in der
+Ausgabe (`LEISTUNG …`): Teilzeiten des Ticks (Gegner zeichnen, HUD und Zustand, Main gesamt), Bildzeit Ø und p99, Zeichenaufrufe,
+Objekte und Dreiecke pro Bild sowie die Szene (Nodes, Meshes, davon mit Schatten, Physikkörper). `--ohne-props` und
+`--ohne-interpolation` sind Gegenproben, `--knoten` listet Nodes mit eigenem Process.
+
+Befund: Die Sonne warf mit vier Schattenstufen bis 120 m Schatten, und 1.250 bis 2.500 Mesh-Instanzen je Biom warfen welche, auch
+Kiesel und Blumen. Jede Stufe zeichnet ihre Werfer neu. Die Kamera sieht nur etwa 60 m weit. Jetzt: zwei Stufen bis 80 m, Teile unter
+0,7 m ohne Schatten (`game/src/World/GraphicsSettings.cs`), dazu die Einstellung **Schatten: hoch / niedrig / aus** (niedrig: eine
+Stufe bis 50 m, nur Teile ab 2,5 m; für Steam Deck und schwache Grafik).
+
+| Cloud, lavapipe (Software), 300 Gegner | Zeichenaufrufe vorher | nachher | Dreiecke vorher | nachher |
+| :--- | ---: | ---: | ---: | ---: |
+| Strand | 754 | 375 | 151k | 108k |
+| Campingplatz | 664 | 403 | 140k | 106k |
+| Kleingarten | 711 | 398 | 628k | 397k |
+| Hafen | 777 | 365 | 143k | 107k |
+| Vulkan | 859 | 378 | 128k | 97k |
+
+Auf Sebastians Rechner (Radeon RX 7900 XT, Ryzen 7 7700X, 2560×1440, ohne VSync, 10.12.2026), alt (main) → neu (PR-Stand vor dem
+Abschalten flacher Bodenschatten):
+
+| Biom | Zeichenaufrufe | FPS Ø | Bildzeit p99 | Physik-Frame Ø |
+| :--- | ---: | ---: | ---: | ---: |
+| Strand | 754 → 375 | 691 → 732 | 2,0 → 2,3 ms | 3,6 → 3,2 ms |
+| Campingplatz | 664 → 402 | 473 → 468 | 3,8 → 3,4 ms | 3,7 → 3,6 ms |
+| Kleingarten | 711 → 398 | 846 → 943 | 1,9 → 1,6 ms | 2,9 → 3,0 ms |
+| Hafen | 777 → 365 | 781 → 903 | 2,1 → 1,8 ms | 3,8 → 4,1 ms |
+| Vulkan | 859 → 377 | 743 → 883 | 2,1 → 1,4 ms | 3,7 → 3,3 ms |
+
+Auf dem PC ist also reichlich Luft (Budget 16,7 ms); die Einsparung zählt vor allem fürs Steam Deck. Camping bleibt mit gut 2 ms
+Bildzeit das teuerste Biom. Main gesamt liegt auf dem PC bei 1,2 ms, der Physik-Frame bei 3–4 ms. Seitdem werfen auch flache
+Bodenteile (unter 0,2 m, Wege, Beete) keinen Schatten mehr: weniger Schatten-Flimmern auf Wegen, Cloud-Zeichenaufrufe Kleingarten 398 → 308.
+
+Rechenzeit im Tick (Cloud, headless, Kleingarten): Kampf 0,9–1,2 ms, Gegner zeichnen 0,6 ms, HUD 0,3–0,4 ms, Main gesamt 2,5 ms
+von 16,7 ms. Der Physik-Frame liegt in der Cloud bei 8–10 ms, auch ohne alle Props und mit nur 55 Körpern; ein leeres Projekt
+braucht 0,2 ms. Die Ursache liegt also nicht in den Props, sondern in Engine-Physik oder Wagen und ist nur mit einem Profiler auf
+dem PC sauber zu finden. Bildzeiten sind in der Cloud nicht aussagekräftig (Software-Rendering, 7 FPS); die echte Messung ist
+`tools\leistung.ps1` auf Sebastians Rechner.
+
 ## Bot-Simulation (Aufgabe 3.16, vorgezogen am 03.12.2026)
 
 `tools/Simulation` spielt ganze Runden ohne Godot: gleiche Kampf-, Karten-, Lieferstopp- und Boss-Logik wie im Spiel, mit Bots auf beiden Plätzen. Nicht simuliert sind Greifhaken, Dachsprung und Hindernisse.
@@ -359,6 +401,15 @@ Jede Runde beginnt im Innenhof von Speedy Späti (GDD 11.3), ohne Text-Tutorial.
 3. **Beide:** wenn zwei Lampen über dem Tor grün sind, erscheint „Zusammen hupen!“. Beide drücken die Hupe innerhalb von 0,6 s (solo reicht eine).
 
 Das Tor fährt hoch, wer hindurchfährt, steht am Start der Strandpromenade und die 15 Minuten laufen. Der Hof liegt außerhalb der Arena (`game/src/World/CourtyardBuilder.cs`), die Regeln stehen in `core/Run/Courtyard.cs` und laufen online mit (Protokoll Version 9). `--ohne-hof` startet direkt in der Arena.
+
+**Einsteiger-Tipps nach dem Hof (10.12.2026):** In der Arena erklärt je ein kurzer Tipp (Kasten oben mittig, 9 s) jede Mechanik in dem
+Moment, in dem sie zum ersten Mal auftaucht: Rollen (gleich nach dem Tor, solo eigener Text), die Schützen-Aufgabe des Wagens (mit dem
+ersten Kunden, spätestens nach 55 s; je Wagen eigener Text), Kette, bunte Mützen (Eiswagen zu zweit), Kartenwahl (zu zweit), Lieferstopp,
+Sonderwaffe, schwerer Schaden, Tank, Greifhaken (ab 75 s), Bimmel (ab 90 s mit wartender Kundschaft), Boss, Schlusskunde und Rollentausch.
+Höchstens einer gleichzeitig, 10 s Pause dazwischen; Kartenwahl, Lieferstopp, Boss und Schlusskunde kommen sofort. Jeder Tipp kommt einmal
+je Profil (`tipps_gesehen`), der Wagen-Tipp einmal je Wagen. Einstellungen: **Einsteiger-Tipps an/aus**, Einschalten zeigt alle noch
+einmal. Nicht im Zombiemeister; Testskripte nur mit `--tipps`. Code: `core/Run/ShiftHints.cs`, `game/src/Boot/Main.Hints.cs`, Texte
+`HINT_*`. Test: `--tipps-test`.
 
 ### Trinkgeld-Kette und Treffer-Gefühl (06.12.2026)
 
