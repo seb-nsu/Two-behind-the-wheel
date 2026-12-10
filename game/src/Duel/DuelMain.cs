@@ -114,7 +114,7 @@ public partial class DuelMain : Node3D
         Input.JoyConnectionChanged += OnJoyChanged;
         if (Game.Current?.Music is { } music)
         {
-            music.Biome = MusicCatalog.ForBiome(1);
+            music.Biome = MusicCatalog.Duel;
             music.Source = MusicNow;
         }
 
