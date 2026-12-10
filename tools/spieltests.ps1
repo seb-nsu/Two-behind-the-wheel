@@ -114,9 +114,9 @@ foreach ($t in $Tests) {
         'feuerwehr'    { Einzeln 'feuerwehr' 120 'FEUERWEHR-TEST OK' @('--feuerwehr-test', '--wagen=feuerwehr') }
         'fahrschule'   { Einzeln 'fahrschule' 120 'FAHRSCHULE-TEST OK' @('--fahrschule-test', '--wagen=fahrschule') }
         'gamepad'      { Einzeln 'gamepad' 120 'GAMEPAD-TEST OK' @('--gamepad-test') }
-        'renn'         { Einzeln 'renn' 180 'RENN-TEST OK' @('--renn-test') }
+        'renn'         { Einzeln 'renn' 240 'RENN-TEST OK' @('--renn-test', '--texte') }
         'zombiemeister' { Einzeln 'zombiemeister' 120 'ZOMBIEMEISTER-TEST OK' @('--zombiemeister-test') }
-        'duell'        { Einzeln 'duell' 180 'DUELL-TEST OK' @('--duell-test') }
+        'duell'        { Einzeln 'duell' 240 'DUELL-TEST OK' @('--duell-test', '--texte') }
         'duell-2v2'    { Einzeln 'duell-2v2' 180 'DUELL-TEST OK' @('--duell-test', '--zwei-gegen-zwei', '--wagen=limo', '--wagen-b=fahrschule') }
         'netz'         { Netz 'netz' 24690 @() }
         'netz-abbruch' { Netz 'netz-abbruch' 24691 @('--net-drop=300') }

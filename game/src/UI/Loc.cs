@@ -22,6 +22,13 @@ public static class Loc
         catch (FormatException) { return $"{key} {string.Join(" ", args)}"; } // veralteter Import: nicht abstürzen
     }
 
+    /// <summary>Aufzählung in der Spielsprache: Japanisch und Chinesisch trennen mit „、“, die anderen mit Komma.</summary>
+    public static string List(System.Collections.Generic.IEnumerable<string> items)
+    {
+        string locale = TranslationServer.GetLocale();
+        return string.Join(locale.StartsWith("ja") || locale.StartsWith("zh") ? "、" : ", ", items);
+    }
+
     /// <summary>Gibt es eine Übersetzung für den Schlüssel?</summary>
     public static bool Has(string key) => T(key) != key;
 

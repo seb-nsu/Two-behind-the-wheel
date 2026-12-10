@@ -450,7 +450,7 @@ public partial class Main : Node3D
         LocalInputReader.Reset();
         AssignDevices();
         if (InMenu) { _menu!.Refresh(); return; }
-        string head = connected ? $"Gamepad {device + 1} verbunden" : $"Gamepad {device + 1} getrennt";
+        string head = Loc.F(connected ? "PAD_CONNECTED" : "PAD_DISCONNECTED", device + 1);
         if (_mode == SessionMode.Local && !_endAnnounced)
         {
             _paused = true;

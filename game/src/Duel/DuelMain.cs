@@ -82,6 +82,7 @@ public partial class DuelMain : Node3D
         var args = OS.GetCmdlineUserArgs();
         InputActions.Register(args.Contains("--testtasten"));
         _test = args.Contains("--duell-test");
+        _texte = _test && args.Contains("--texte");
         // --wagen=NAME und --wagen-b=NAME wählen die Wagen für Test und Bilder (sonst Eiswagen gegen Müllwagen).
         if (args.FirstOrDefault(a => a.StartsWith("--wagen=")) is { } wa) s_carA = Vehicles.Parse(wa["--wagen=".Length..]);
         if (args.FirstOrDefault(a => a.StartsWith("--wagen-b=")) is { } wb) s_carB = Vehicles.Parse(wb["--wagen-b=".Length..]);
@@ -364,6 +365,7 @@ public partial class DuelMain : Node3D
     public override void _PhysicsProcess(double delta)
     {
         if (_shotDir != null) Shots();
+        if (_sweep != null) SweepFrame();
         if (_screen == Screen.Select || _sim == null) return;
         var sim = _sim;
         if (!_paused && _screen == Screen.Duel)
@@ -566,7 +568,7 @@ public partial class DuelMain : Node3D
     {
         var c = sim.Cars[t];
         string Cd(float v) => v <= 0f ? "✓" : $"{Mathf.CeilToInt(v)}";
-        return $"{TeamTag(t)} · {Loc.T(Vehicles.NameKey(c.Kind))}\n" +
+        return $"{TeamTag(t)}\n{Loc.T(Vehicles.NameKey(c.Kind))}\n" +
                Loc.F("DUEL_HUD_CAR", Mathf.CeilToInt(c.Hp), Mathf.RoundToInt(c.Fuel * 100f), Loc.T(HudPresenter.FlavorKey(c.Flavor))) + "\n" +
                Loc.F("DUEL_HUD_TOOLS", Cd(c.OilCooldown), Cd(c.BellCooldown), Cd(c.HookCooldown)) + "\n" +
                Loc.F("HUD_" + SpecialId(c.Special), c.SpecialReady ? Loc.T("DUEL_SPECIAL_READY") : $"{c.SpecialCharge * 100f:0} %");
@@ -602,6 +604,7 @@ public partial class DuelMain : Node3D
                          $"Dauer {sim.Time - DuelSimulation.CountdownLength:0} s, Zwerge {sim.TotalKills}, Kunden {sim.Cars.Sum(c => c.Served)}, " +
                          $"Öl {sim.Cars.Sum(c => c.OilDrops)}, Bimmel {sim.Cars.Sum(c => c.Bells)}, geklaut {sim.Cars.Sum(c => c.Steals)}, " +
                          $"Wagen {sim.Cars[0].Kind}/{sim.Cars[1].Kind}, Sonderwaffen {sim.Cars.Sum(c => c.Specials)}";
+        if (errors.Count == 0 && _texte) { _test = false; StartTextSweep(summary); return; }
         if (errors.Count == 0) GD.Print("DUELL-TEST OK: " + summary);
         else GD.PrintErr("DUELL-TEST FEHLER: " + string.Join("; ", errors) + " (" + summary + ")");
         GetTree().Quit(errors.Count == 0 ? 0 : 1);

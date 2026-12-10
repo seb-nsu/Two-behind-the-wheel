@@ -2,7 +2,8 @@
 """Schriften für alle Sprachen bauen (Umsetzungsplan 5.9).
 
 Lateinisch, Griechisch und Kyrillisch deckt Noto Sans ab (ganz übernommen). Für Chinesisch (vereinfacht) und
-Japanisch wird aus Noto Sans CJK genau die Zeichenmenge geschnitten, die in game/locale/*.csv vorkommt, dazu Kana,
+Japanisch wird aus Noto Sans CJK genau die Zeichenmenge geschnitten, die in game/locale/*.csv vorkommt (dazu Sonderzeichen
+aus Zeichenketten in game/src wie ▶ ✓ und Pfeile), dazu Kana,
 CJK-Satzzeichen und Vollbreiten-Formen. Eine Schrift reicht für beide Sprachen: Die japanischen Zeichenformen
 stecken als OpenType-Merkmal „locl“ in derselben Datei, Godot wählt sie über die Sprache des Textes.
 
@@ -15,6 +16,7 @@ import argparse
 import csv
 import glob
 import os
+import re
 import shutil
 import sys
 
@@ -41,6 +43,19 @@ def zeichen_aus_texten():
     return zeichen
 
 
+def zeichen_aus_code():
+    """Sonderzeichen aus Zeichenketten im Code (▶ ◀ ✓ ★ Pfeile …): Menümarken und HUD-Symbole stehen nicht in den CSVs."""
+    zeichen = set()
+    for pfad in glob.glob(os.path.join(WURZEL, "game", "src", "**", "*.cs"), recursive=True):
+        with open(pfad, encoding="utf-8") as f:
+            for zeile in f:
+                if zeile.lstrip().startswith("//"):
+                    continue
+                for lit in re.findall(r'"((?:[^"\\]|\\.)*)"', zeile):
+                    zeichen.update(c for c in lit if ord(c) > 0x7F and not c.isalpha())
+    return zeichen
+
+
 def ist_cjk(c):
     o = ord(c)
     return (0x2E80 <= o <= 0x9FFF or 0xF900 <= o <= 0xFAFF or 0xFF00 <= o <= 0xFFEF
@@ -63,7 +78,7 @@ def main():
         shutil.copyfile(latein, os.path.join(ZIEL, "NotoSans.ttf"))
     latein_cmap = TTFont(os.path.join(ZIEL, "NotoSans.ttf")).getBestCmap()
 
-    zeichen = zeichen_aus_texten()
+    zeichen = zeichen_aus_texten() | zeichen_aus_code()
     feste = set(chr(c) for r in ((0x20, 0x7E), (0x3000, 0x303F), (0x3040, 0x30FF), (0xFF01, 0xFF5E)) for c in range(r[0], r[1] + 1))
     # Alles, was Noto Sans nicht hat (CJK, aber auch ♪ oder −), kommt aus der CJK-Schrift.
     cjk_zeichen = {c for c in zeichen if not c.isspace() and (ist_cjk(c) or ord(c) not in latein_cmap)} | feste

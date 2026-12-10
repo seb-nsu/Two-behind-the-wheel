@@ -785,3 +785,7 @@ SIGN_TEACHER_BRAKED,"Der Fahrlehrer musste bremsen. Zählt nicht!","The instruct
 HUD_CONES,Pylonen-Parcours: {0},Cone course: {0}
 CONES_READY,PYLONEN BEREIT (Schütze: Y/Q),CONES READY (gunner: Y/Q)
 CONES_READY_FLASH,"Pylonen bereit! Reihe legen, dann die Kegel in die Menge fahren!","Cones ready! Lay the line, then drive the cones into the crowd!"
+DEVICE_KEYBOARD_MOUSE,Maus + Tastatur,Mouse + keyboard
+DEVICE_GAMEPAD,Gamepad {0},Gamepad {0}
+PAD_CONNECTED,Gamepad {0} verbunden,Gamepad {0} connected
+PAD_DISCONNECTED,Gamepad {0} getrennt,Gamepad {0} disconnected

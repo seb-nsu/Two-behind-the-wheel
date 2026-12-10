@@ -79,7 +79,7 @@ public partial class Main
         if (id == MainMenu.Streamer) return Loc.F("MENU_STREAMER_DETAIL", Clips.StreamOverlay.GlobalDir);
         if (CodexType(id) is not { } t) return null;
         bool briefing = _menu?.Page == MenuPage.Briefing;
-        string where = Loc.F("CODEX_WHERE", string.Join(", ", Bestiary.BiomesOf(t).Select(b => Loc.T(Biomes.NameKey(b)))));
+        string where = Loc.F("CODEX_WHERE", Loc.List(Bestiary.BiomesOf(t).Select(b => Loc.T(Biomes.NameKey(b)))));
         if (!briefing && !Profile.HasSeen(t)) return $"{Loc.T("CODEX_NOT_MET")}\n\n{where}";
         var def = EnemyArchetypes.Get(t);
         float hp = t == EnemyArchetype.CrabBoss ? CombatWorld.Boss1Hp : def.Hp;

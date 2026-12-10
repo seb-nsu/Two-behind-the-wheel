@@ -124,9 +124,9 @@ for t in "${tests[@]}"; do
     feuerwehr)    einzeln feuerwehr 120 "FEUERWEHR-TEST OK" --feuerwehr-test --wagen=feuerwehr ;;
     fahrschule)   einzeln fahrschule 120 "FAHRSCHULE-TEST OK" --fahrschule-test --wagen=fahrschule ;;
     gamepad)      einzeln gamepad 120 "GAMEPAD-TEST OK" --gamepad-test ;;
-    renn)         einzeln renn 180 "RENN-TEST OK" --renn-test ;;
+    renn)         einzeln renn 240 "RENN-TEST OK" --renn-test --texte ;;
     zombiemeister) einzeln zombiemeister 120 "ZOMBIEMEISTER-TEST OK" --zombiemeister-test ;;
-    duell)        einzeln duell 180 "DUELL-TEST OK" --duell-test ;;
+    duell)        einzeln duell 240 "DUELL-TEST OK" --duell-test --texte ;;
     duell-2v2)    einzeln duell-2v2 180 "DUELL-TEST OK" --duell-test --zwei-gegen-zwei --wagen=limo --wagen-b=fahrschule ;;
     netz)         netz netz 24690 ;;
     netz-abbruch) netz netz-abbruch 24691 --net-drop=300 ;;

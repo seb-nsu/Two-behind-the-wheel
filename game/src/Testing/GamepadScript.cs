@@ -83,14 +83,14 @@ internal sealed class GamepadScript : RunScript
             _pads.Disconnect(1);
             m.JoyChangedForTest(1, false);
             _unplugOk = m.Devices[0] == InputDevice.Pad(0) && m.Devices[1] == InputDevice.KeyboardMouse
-                        && m.Hud.BannerText.StartsWith("Gamepad 2 getrennt") && m.Paused;
+                        && m.Hud.BannerText.StartsWith(Loc.F("PAD_DISCONNECTED", 2)) && m.Paused;
             Resume(m);
         }
         if (t == 360)
         {
             _pads.Connect(1);
             m.JoyChangedForTest(1, true);
-            _replugOk = m.Devices[1] == InputDevice.Pad(1) && !m.Solo && m.Hud.BannerText.StartsWith("Gamepad 2 verbunden")
+            _replugOk = m.Devices[1] == InputDevice.Pad(1) && !m.Solo && m.Hud.BannerText.StartsWith(Loc.F("PAD_CONNECTED", 2))
                         && m.Paused;
             Resume(m);
         }
