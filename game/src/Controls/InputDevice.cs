@@ -1,3 +1,5 @@
+using ZweiAmSteuer.UI;
+
 namespace ZweiAmSteuer.Controls;
 
 public enum InputDeviceKind
@@ -12,6 +14,7 @@ public readonly record struct InputDevice(InputDeviceKind Kind, int JoyId = -1)
     public static InputDevice KeyboardMouse => new(InputDeviceKind.KeyboardMouse);
     public static InputDevice Pad(int id) => new(InputDeviceKind.Gamepad, id);
 
+    /// <summary>Anzeigename in der Spielsprache (Menü, Pause bei Gerätewechsel).</summary>
     public override string ToString() =>
-        Kind == InputDeviceKind.KeyboardMouse ? "Maus + Tastatur" : $"Gamepad {JoyId + 1}";
+        Kind == InputDeviceKind.KeyboardMouse ? Loc.T("DEVICE_KEYBOARD_MOUSE") : Loc.F("DEVICE_GAMEPAD", JoyId + 1);
 }

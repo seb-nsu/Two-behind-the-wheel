@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Numerics;
 using ZweiAmSteuer.Core.Combat;
 using ZweiAmSteuer.Core.Input;
+using ZweiAmSteuer.Core.Net;
 
 namespace ZweiAmSteuer.Core.Run;
 
@@ -200,6 +201,36 @@ public sealed class ZombieMaster
         return true;
     }
 
+    /// <summary>
+    /// Anzeige-Zustand für den Gast (online, Protokoll 27): Budget, Uhr, Auswahl, Mütze, Zeiger, Käufe, Sperrzeit.
+    /// Der Gast rechnet nicht selbst, er zeigt Zeiger und Tafel mit diesen Werten an.
+    /// </summary>
+    public void WriteView(ByteWriter w)
+    {
+        w.Float(Budget);
+        w.Float(Time);
+        w.Byte((byte)Selected);
+        w.Byte((byte)Cap);
+        w.Pos(Cursor);
+        w.Byte((byte)BossesBought);
+        w.UShort((ushort)Math.Min(Purchases, ushort.MaxValue));
+        w.Float(Spent);
+        w.Half(_cooldown);
+    }
+
+    public void ReadView(ref ByteReader r)
+    {
+        Budget = r.Float();
+        Time = r.Float();
+        Selected = Math.Clamp((int)r.Byte(), 0, Catalog.Length - 1);
+        Cap = (IceFlavor)r.Byte();
+        Cursor = r.Pos();
+        BossesBought = r.Byte();
+        Purchases = r.UShort();
+        Spent = r.Float();
+        _cooldown = r.Half();
+    }
+
     /// <summary>Abstand zum Wagen auf [Min, Max] begrenzen; genau auf dem Wagen gilt „vor dem Wagen“.</summary>
     public static Vector2 ClampOffset(Vector2 offset)
     {
@@ -259,7 +290,19 @@ public sealed class MasterBot
 }
 
 /// <summary>Ergebnis einer Zombiemeister-Runde aus Sicht des Fahrers.</summary>
-public readonly record struct MasterRound(int DriverPlayer, float Seconds, bool Survived, int Score);
+public readonly record struct MasterRound(int DriverPlayer, float Seconds, bool Survived, int Score)
+{
+    /// <summary>Ergebnis der ersten Runde für den Gast (Endbildschirm der zweiten Runde).</summary>
+    public void Write(ByteWriter w)
+    {
+        w.Byte((byte)DriverPlayer);
+        w.Float(Seconds);
+        w.Bool(Survived);
+        w.Int(Score);
+    }
+
+    public static MasterRound Read(ref ByteReader r) => new(r.Byte(), r.Float(), r.Bool(), r.Int());
+}
 
 /// <summary>
 /// Wertung über beide Runden (GDD 12.1): Nach der ersten Runde werden die Seiten getauscht. Es gewinnt, wer als Fahrer

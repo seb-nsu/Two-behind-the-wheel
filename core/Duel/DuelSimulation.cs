@@ -17,13 +17,15 @@ public enum DuelPhase : byte { Countdown, Running, Finished }
 /// <see cref="Aim"/> ist der Zielpunkt in der Welt (X, Z). <see cref="Oil"/> legt die Ölspur, <see cref="Bell"/> läutet
 /// die Lockvogel-Bimmel, <see cref="Hook"/> wirft den Greifhaken (Kanister holen oder beim Gegner klauen).
 /// </summary>
-public readonly record struct DuelControls(DriverControls Drive, Vector2 Aim, bool Fire, bool Hook, bool Oil, bool Bell, bool Flavor);
+public readonly record struct DuelControls(DriverControls Drive, Vector2 Aim, bool Fire, bool Hook, bool Oil, bool Bell, bool Flavor, bool Special = false);
 
 /// <summary>Was im Duell passiert, für Töne, Banner und Tests.</summary>
 public enum DuelEventKind : byte
 {
     CountdownTick, Go, Kill, Served, Stolen, CustomerLost, ShotHit, RamHit, OilDropped, OilSlip, BellRung, Lured,
     CanisterTaken, CanisterStolen, ZoneOpened, ZoneBlocked, Delivered, ZoneClosed, Wrecked, TimeUp, FinalMinute,
+    /// <summary>Sonderwaffe abgefeuert (Other = <see cref="VehicleSpecialWeapon"/>) bzw. hat den Gegner erwischt.</summary>
+    SpecialFired, SpecialHit,
 }
 
 public readonly record struct DuelEvent(DuelEventKind Kind, int Team, int Other = -1, int Points = 0, Vector2 Pos = default);
@@ -37,7 +39,7 @@ public sealed class DuelCar
         Kind = kind;
         Model = new ArcadeDriveModel(Vehicles.Tuning(kind)) { SuppressEvents = true };
         Arc = Vehicles.Arc(kind);
-        MaxHp = DuelSimulation.CarHp + (kind == VehicleKind.GarbageTruck ? Vehicles.GarbageHpBonus : 0f);
+        MaxHp = DuelSimulation.CarHp + Vehicles.HpBonus(kind) + DuelSimulation.DuelHpAdjust(kind);
         Hp = MaxHp;
     }
 
@@ -61,6 +63,14 @@ public sealed class DuelCar
     public float OilCooldown { get; internal set; }
     public float BellCooldown { get; internal set; }
     public float HookCooldown { get; internal set; }
+    /// <summary>Sonderwaffe 0..1, lädt über die eigenen Punkte (DuelSimulation.Special.cs). Setzbar für Tests.</summary>
+    public float SpecialCharge { get; set; } = DuelSimulation.SpecialStartCharge;
+    public bool SpecialReady => SpecialCharge >= 1f;
+    public VehicleSpecialWeapon Special => Vehicles.Special(Kind);
+    /// <summary>Gebremst durch Eiskugel, Brautstrauß-Gedränge oder Leitkegel.</summary>
+    public float SlowTime { get; internal set; }
+    public float SlowFactor { get; internal set; } = 1f;
+    internal int ScoreSeen;
     internal float ShotCooldown;
     internal float RamCooldown;
     internal float ManualFlavorTime;
@@ -75,6 +85,7 @@ public sealed class DuelCar
     public int Steals { get; internal set; }
     public int OilDrops { get; internal set; }
     public int Bells { get; internal set; }
+    public int Specials { get; internal set; }
     public float DamageDealt { get; internal set; }
 }
 
@@ -120,11 +131,28 @@ public struct DuelSlick
 /// Lockvogel-Bimmel (Zwerge laufen dem Gegner nach), Greifhaken klaut Sprit, Lieferzone blockieren (stehen beide drin,
 /// zählt keiner). Enginefrei und deterministisch: Tests und Bots fahren es ohne Godot, später kann der Host es rechnen.
 /// </summary>
-public sealed class DuelSimulation
+public sealed partial class DuelSimulation
 {
     public const float ArenaHalf = 62f;
     public const float CarRadius = 2.1f;
-    public const float CarHp = 220f;
+    public const float CarHp = 260f;
+
+    /// <summary>
+    /// Ausgleich nur fürs Duell (10.12.2026, Bot-Abgleich aller Paarungen): Schussfeld und Wendigkeit wiegen Wagen gegen
+    /// Wagen schwerer als gegen die Horde. Rundum-Schützen (Traktor) und schnelle Seitenschützen (Pizza-Roller) gewannen
+    /// ohne Ausgleich 70–90 %, die Limousine mit Schussfeld nur nach hinten 15 %. Mit Ausgleich liegen alle
+    /// sieben Wagen mit Sonderwaffen bei 41–56 % Siegen (24 Duelle je Paarung, CarHp 260).
+    /// </summary>
+    public static float DuelHpAdjust(VehicleKind k) => k switch
+    {
+        VehicleKind.GarbageTruck => 65f,
+        VehicleKind.LawnTractor => -90f,
+        VehicleKind.WeddingLimo => 180f,
+        VehicleKind.PizzaScooter => -50f,
+        VehicleKind.FireEngine => 15f,
+        VehicleKind.DrivingSchool => -20f,
+        _ => 0f,
+    };
     public const float MatchLength = 4f * 60f;
     public const float CountdownLength = 3f;
 
@@ -279,6 +307,7 @@ public sealed class DuelSimulation
         for (int i = 0; i < Cars.Length; i++) DriveCar(Cars[i], controls[i], dt);
         CarCollisions();
         for (int i = 0; i < Cars.Length; i++) CarActions(Cars[i], controls[i], dt);
+        TickSpecials(dt);
         SpawnGnomes(dt);
         MoveGnomes(dt);
         MoveShots(dt);
@@ -286,6 +315,7 @@ public sealed class DuelSimulation
         TickCanisters(dt);
         TickZone(dt);
         TickSlicks(dt);
+        for (int i = 0; i < Cars.Length; i++) TickSpecialCharge(Cars[i], dt);
         for (int i = 0; i < Cars.Length; i++) Cars[i].Prev = controls[i];
 
         if (!_finalMinuteSaid && TimeLeft <= 60f)
@@ -309,11 +339,11 @@ public sealed class DuelSimulation
             c.SlipTime = OilSlipTime;
         }
         c.Model.ExternalGripMultiplier = c.SlipTime > 0f ? SlipGrip : 1f;
-        c.Model.ExternalSpeedMultiplier = c.Fuel <= 0f ? EmptySpeedFactor : 1f;
+        c.Model.ExternalSpeedMultiplier = (c.Fuel <= 0f ? EmptySpeedFactor : 1f) * (c.SlowTime > 0f ? c.SlowFactor : 1f);
         c.Model.DriftTurboEnabled = c.Fuel > 0f;
         c.Model.Step(ctl.Drive, dt);
         c.Position += c.Model.Velocity * dt;
-        c.Fuel = Math.Max(0f, c.Fuel - FuelPerSecond * Math.Clamp(MathF.Abs(ctl.Drive.Throttle), 0.25f, 1f) * dt);
+        c.Fuel = Math.Max(0f, c.Fuel - FuelPerSecond * Vehicles.Fuel(c.Kind) * Math.Clamp(MathF.Abs(ctl.Drive.Throttle), 0.25f, 1f) * dt);
 
         // Bande und Strandkörbe
         float lim = ArenaHalf - CarRadius;
@@ -364,8 +394,7 @@ public sealed class DuelSimulation
         if (speedInto < RamMinSpeed || from.RamCooldown > 0f || from.Wrecked || to.Wrecked || Phase != DuelPhase.Running) return;
         from.RamCooldown = RamCooldown;
         float dmg = speedInto * RamDamagePerSpeed * (from.Model.IsDrifting || from.Model.IsTurbo ? 1.3f : 1f)
-                    * (from.Kind == VehicleKind.GarbageTruck ? Vehicles.GarbageRamDamage : 1f)
-                    * (to.Kind == VehicleKind.GarbageTruck ? Vehicles.GarbageCollisionTaken : 1f);
+                    * Vehicles.RamDamage(from.Kind) * Vehicles.CollisionTaken(to.Kind);
         Damage(to, dmg, from);
         from.RamHits++;
         from.Score += PointsRamHit;
@@ -418,7 +447,7 @@ public sealed class DuelSimulation
                     {
                         Pos = c.Position + dir * (CarRadius + 0.4f),
                         Vel = dir * ShotSpeed + c.Model.Velocity * 0.5f,
-                        Life = ShotLife,
+                        Life = ShotLife * Vehicles.ShotRange(c.Kind),
                         Team = c.Team,
                         Flavor = c.Flavor,
                     });
@@ -426,6 +455,8 @@ public sealed class DuelSimulation
                 c.ShotCooldown = ShotInterval;
             }
         }
+
+        if (ctl.Special && !c.Prev.Special && c.SpecialReady) FireSpecial(c, ctl.Aim);
 
         if (ctl.Oil && !c.Prev.Oil && c.OilCooldown <= 0f)
         {
@@ -578,7 +609,7 @@ public sealed class DuelSimulation
                 {
                     g.ContactCooldown = 1.5f;
                     g.Knock = (d.LengthSquared() > 1e-4f ? Vector2.Normalize(d) : Vector2.UnitX) * 7f; // prallt ab, statt sich festzubeißen
-                    Damage(c, GnomeContactDamage * (c.Kind == VehicleKind.GarbageTruck ? Vehicles.GarbageCollisionTaken : 1f), null);
+                    Damage(c, GnomeContactDamage * Vehicles.CollisionTaken(c.Kind), null);
                 }
                 float dl = d.Length();
                 g.Pos = c.Position + (dl > 1e-3f ? d / dl : Vector2.UnitX) * min;
@@ -642,8 +673,7 @@ public sealed class DuelSimulation
         var foe = Cars[1 - s.Team];
         if (!foe.Wrecked && Vector2.DistanceSquared(foe.Position, s.Pos) < CarRadius * CarRadius)
         {
-            Damage(foe, ShotDamageCar * (shooter.Kind == VehicleKind.GarbageTruck ? Vehicles.GarbageShotDamage : 1f)
-                        * (foe.Kind == VehicleKind.GarbageTruck ? Vehicles.GarbageCollisionTaken : 1f), shooter);
+            Damage(foe, ShotDamageCar * Vehicles.ShotDamage(shooter.Kind) * Vehicles.CollisionTaken(foe.Kind), shooter);
             shooter.ShotHits++;
             Raise(DuelEventKind.ShotHit, s.Team, foe.Team, 0, s.Pos);
             return true;
