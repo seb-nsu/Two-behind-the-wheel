@@ -39,3 +39,5 @@ game/assets/sfx/*.wav -filter -diff -merge binary
 game/audio/voice/**/*.ogg -filter -diff -merge binary
 # Ebenso die Geräusche aus dem SFX-Modell (kurz, mono, 22 kHz).
 game/assets/sfx/ki/*.ogg -filter -diff -merge binary
+# Musik-Loops der Demo (12 Stück, ~20 MB): ohne LFS, Entscheidung Sebastian 10.12.2026.
+game/audio/music/*.ogg -filter -diff -merge binary
