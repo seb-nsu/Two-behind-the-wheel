@@ -54,7 +54,7 @@ public static class Protocol
     /// <summary>21: Werkzeugkasten-Abwurf (DropKind.RepairKit) und Sonderkarte Pannendienst (07.12.2026).</summary>
     /// <summary>22: Pizza-Ofen und Wasserdruck (Pizza-Roller, Feuerwehr). 23: Fahrschulwagen, Ansage und Leitkegel im Snapshot (08.12.2026).</summary>
     /// <summary>24: Abschlussbosse je Biom (08.12.2026): Gegnertyp ab 15 mit Zusatzbyte, Boss-Ablauf und Anzeige-Wert.</summary>
-    public const ushort Version = 24;
+    public const ushort Version = 25;
     /// <summary>GDD 15.2: Snapshots mit 30 Hz (jeder zweite 60-Hz-Tick).</summary>
     public const int SnapshotEveryTicks = 2;
     /// <summary>So viele der letzten Eingaben schickt der Gast in jedem Paket mit.</summary>
@@ -69,8 +69,11 @@ public static class Protocol
         w.UShort(Version);
     }
 
-    /// <summary>Welcome: Version, Seed, Peer-Nummer des Gasts, Biom (seit Version 12, Campingplatz C-38) und Wagen (seit Version 18, Müllwagen).</summary>
-    public static void WriteWelcome(ByteWriter w, uint seed, byte biome = 1, byte vehicle = 1)
+    /// <summary>
+    /// Welcome: Version, Seed, Peer-Nummer des Gasts, Biom (seit Version 12, Campingplatz C-38), Wagen (seit Version 18,
+    /// Müllwagen) und Schicht (seit Version 25, Schwierigkeitsstufen 7.3: online gilt die Schicht des Hosts).
+    /// </summary>
+    public static void WriteWelcome(ByteWriter w, uint seed, byte biome = 1, byte vehicle = 1, byte shift = 0)
     {
         w.Clear();
         w.Byte((byte)NetMessage.Welcome);
@@ -79,15 +82,17 @@ public static class Protocol
         w.Byte(GuestPeer);
         w.Byte(biome);
         w.Byte(vehicle);
+        w.Byte(shift);
     }
 
-    /// <summary>Liest ein Welcome nach dem Typ-Byte und der Version: Seed, Biom und Wagen.</summary>
-    public static (uint Seed, byte Biome, byte Vehicle) ReadWelcome(scoped ref ByteReader r)
+    /// <summary>Liest ein Welcome nach dem Typ-Byte und der Version: Seed, Biom, Wagen und Schicht.</summary>
+    public static (uint Seed, byte Biome, byte Vehicle, byte Shift) ReadWelcome(scoped ref ByteReader r)
     {
         uint seed = r.UInt();
         r.Byte(); // Peer-Nummer des Gasts, heute immer 2
         byte biome = r.Byte();
-        return (seed, biome, r.Byte());
+        byte vehicle = r.Byte();
+        return (seed, biome, vehicle, r.Byte());
     }
 
     /// <summary>Schreibt die letzten bis zu <see cref="InputRedundancy"/> Pakete, ältestes zuerst.</summary>

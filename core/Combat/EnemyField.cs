@@ -127,6 +127,9 @@ public sealed class EnemyField
         return _nextId;
     }
 
+    /// <summary>Faktor auf die Lebenspunkte neuer Gegner und Bosse (Schicht „Doppelschicht“, Plan 7.3). 1 = normal.</summary>
+    public float HpScale { get; set; } = 1f;
+
     public bool Spawn(Vector2 pos, bool elite = false, IceFlavor cap = IceFlavor.None) =>
         Spawn(pos, elite ? EnemyArchetype.Elite : EnemyArchetype.Gnome, cap);
 
@@ -140,8 +143,8 @@ public sealed class EnemyField
             Pos = pos,
             Cap = cap,
             Type = type,
-            Hp = def.Hp,
-            MaxHp = def.Hp,
+            Hp = def.Hp * HpScale,
+            MaxHp = def.Hp * HpScale,
             Radius = def.Radius,
             Speed = def.Speed,
             Armor = def.Armor,
@@ -208,7 +211,7 @@ public sealed class EnemyField
     {
         if (!Spawn(pos, EnemyArchetype.CrabBoss)) return false;
         ref var e = ref _items[Count - 1];
-        e.Hp = e.MaxHp = hp;
+        e.Hp = e.MaxHp = hp * HpScale;
         e.Heading = heading;
         return true;
     }

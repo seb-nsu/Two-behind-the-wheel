@@ -42,9 +42,13 @@ public sealed class CustomerField
         get { int n = 0; for (int i = 0; i < Count; i++) if (_items[i].State == CustomerState.Waiting) n++; return n; }
     }
 
+    /// <summary>Faktor auf die Geduld neuer Kunden (Schicht „Wochenendschicht“, Plan 7.3). 1 = normal.</summary>
+    public float PatienceScale { get; set; } = 1f;
+
     public bool Spawn(Vector2 pos, IceFlavor wants, float patience = Patience, bool heard = false)
     {
         if (Count >= Capacity) return false;
+        patience *= PatienceScale;
         _items[Count++] = new Customer { Pos = pos, Wants = wants, Patience = patience, MaxPatience = patience, Id = ++_nextId, Heard = heard };
         return true;
     }

@@ -16,6 +16,7 @@ namespace ZweiAmSteuer.Testing;
 /// <item><c>--garten-test --biom=garten</c>: Kleingartenkolonie, Hecken, Zwergen-Splitter, Dünger-Wolke, Fontäne (07.12.2026)</item>
 /// <item><c>--hafen-test --biom=hafen</c>: Hafen, Containerstapel, Kräne, Fischköder für Möwen, Sturz ins Becken mit Rettungsring (07.12.2026)</item>
 /// <item><c>--vulkan-test --biom=vulkan</c>: Vulkan-Freizeitpark, Feuer-Rammbock, Piñata-Sonderkarte, Lava, Booster-Pad auf den Achterbahn-Damm (07.12.2026)</item>
+/// <item><c>--schicht-test --schicht=5</c>: Schwierigkeitsstufen, Regeln der Feiertagsschicht, Nacht, Menütexte, zurück zur Frühschicht (Plan 7.3)</item>
 /// <item><c>--boss-test</c>: die fünf Abschlussbosse nacheinander, Modell, Lebensbalken, Vorwarnung, Sieg (08.12.2026)</item>
 /// <item><c>--muell-test --wagen=muell</c>: Müllwagen, Förderband, Pressladung (07.12.2026)</item>
 /// <item><c>--traktor-test --wagen=traktor</c>: Traktor, Mähwerk, Grasfangkorb, Heuballen-Walze (07.12.2026)</item>
@@ -61,6 +62,7 @@ public static class RunScripts
         if (args.Contains("--hafen-test")) return new HarbourScript(main);
         if (args.Contains("--vulkan-test")) return new VolcanoScript(main);
         if (args.Contains("--boss-test")) return new BossScript(main);
+        if (args.Contains("--schicht-test")) return new SchichtScript(main);
         if (args.FirstOrDefault(a => a.StartsWith("--gegner-galerie")) is { } g)
             return new GalleryScript(main, g.Contains('=') ? g[(g.IndexOf('=') + 1)..] : "user://galerie");
         if (args.FirstOrDefault(a => a.StartsWith("--wagen-bilder")) is { } wb)

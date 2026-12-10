@@ -213,6 +213,7 @@ public partial class Main : Node3D
             _joyHooked = true;
         }
         InitZombieMaster(args.Any(a => a.StartsWith("--zombiemeister")));
+        InitShiftLevel();
         _script?.Prepare();
         if (_mode != SessionMode.Local) { _solo = false; _seats.Set(PeerOne, PeerTwo); }
         if (_mode == SessionMode.Guest) InitGuest();
@@ -269,6 +270,7 @@ public partial class Main : Node3D
             _vehicle.Teleport(new Vector3(0f, 0.3f, 0f), 0f, Mathf.Max(0f, _vehicle.Model.ForwardSpeed));
             _rig.Snap();
             _sfx.Play(SfxId.StopOpen);
+            AnnounceShift();
         };
         _hookSystem.BarrelLanded += p => hof.OnBlast(new System.Numerics.Vector2(p.X, p.Z));
         // Ein Fass, das am Schalter vorbeifliegt, prallt dort ab und zündet (Mauern bremsen Flugobjekte sonst nicht).

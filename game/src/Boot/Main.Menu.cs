@@ -142,6 +142,9 @@ public partial class Main
                 s_menuFocus = MainMenu.Biome;
                 ReloadRun();
                 return;
+            case MainMenu.Shift:
+                ChooseNextShift();
+                break;
             case MainMenu.Language:
                 Loc.Toggle();
                 s_language = Loc.Current;
@@ -198,6 +201,7 @@ public partial class Main
     {
         MainMenu.Biome => BiomeMenuText(),
         MainMenu.Vehicle => VehicleMenuText(),
+        MainMenu.Shift => ShiftMenuText(),
         MainMenu.Music => Loc.F("MENU_MUSIC", AudioSettings.MusicPercent),
         MainMenu.Sfx => Loc.F("MENU_SFX", AudioSettings.SfxPercent),
         MainMenu.Retro => Loc.T(_ps1.Enabled ? "MENU_RETRO_ON" : "MENU_RETRO_OFF"),
