@@ -162,6 +162,21 @@ Stufe bis 50 m, nur Teile ab 2,5 m; für Steam Deck und schwache Grafik).
 | Hafen | 777 | 365 | 143k | 107k |
 | Vulkan | 859 | 378 | 128k | 97k |
 
+Auf Sebastians Rechner (Radeon RX 7900 XT, Ryzen 7 7700X, 2560×1440, ohne VSync, 10.12.2026), alt (main) → neu (PR-Stand vor dem
+Abschalten flacher Bodenschatten):
+
+| Biom | Zeichenaufrufe | FPS Ø | Bildzeit p99 | Physik-Frame Ø |
+| :--- | ---: | ---: | ---: | ---: |
+| Strand | 754 → 375 | 691 → 732 | 2,0 → 2,3 ms | 3,6 → 3,2 ms |
+| Campingplatz | 664 → 402 | 473 → 468 | 3,8 → 3,4 ms | 3,7 → 3,6 ms |
+| Kleingarten | 711 → 398 | 846 → 943 | 1,9 → 1,6 ms | 2,9 → 3,0 ms |
+| Hafen | 777 → 365 | 781 → 903 | 2,1 → 1,8 ms | 3,8 → 4,1 ms |
+| Vulkan | 859 → 377 | 743 → 883 | 2,1 → 1,4 ms | 3,7 → 3,3 ms |
+
+Auf dem PC ist also reichlich Luft (Budget 16,7 ms); die Einsparung zählt vor allem fürs Steam Deck. Camping bleibt mit gut 2 ms
+Bildzeit das teuerste Biom. Main gesamt liegt auf dem PC bei 1,2 ms, der Physik-Frame bei 3–4 ms. Seitdem werfen auch flache
+Bodenteile (unter 0,2 m, Wege, Beete) keinen Schatten mehr: weniger Schatten-Flimmern auf Wegen, Cloud-Zeichenaufrufe Kleingarten 398 → 308.
+
 Rechenzeit im Tick (Cloud, headless, Kleingarten): Kampf 0,9–1,2 ms, Gegner zeichnen 0,6 ms, HUD 0,3–0,4 ms, Main gesamt 2,5 ms
 von 16,7 ms. Der Physik-Frame liegt in der Cloud bei 8–10 ms, auch ohne alle Props und mit nur 55 Körpern; ein leeres Projekt
 braucht 0,2 ms. Die Ursache liegt also nicht in den Props, sondern in Engine-Physik oder Wagen und ist nur mit einem Profiler auf

@@ -17,7 +17,11 @@ foreach ($b in $Biome) {
     $argumente = @('--path', (Join-Path $root 'game'))
     if (-not $VSync) { $argumente += @('--disable-vsync') }
     $argumente += @('--', '--benchmark', "--biom=$b", "--csv=$csv")
+    # Godot schreibt Warnungen auf stderr; mit 'Stop' bricht Windows PowerShell 5.1 sonst beim ersten Biom ab.
+    $ErrorActionPreference = 'Continue'
     & $godot @argumente 2>&1 | ForEach-Object { "$_" } | Where-Object { $_ -match '^(BENCHMARK|LEISTUNG)' }
+    $ErrorActionPreference = 'Stop'
+
 }
 Write-Host "Tabelle: $csv"
 if (Test-Path $csv) { Import-Csv $csv -Delimiter ';' | Format-Table -AutoSize }
