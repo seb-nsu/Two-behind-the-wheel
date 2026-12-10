@@ -97,6 +97,41 @@ public class ArsenalTests
     }
 
     [Fact]
+    public void Lautsprecher_wartet_auf_den_Takt()
+    {
+        var w = new CombatWorld { SpawningEnabled = false };
+        w.Stats.Add(StatId.SpeakerMounted, new StatModifier(StatModifierKind.Flat, 1f, "t"));
+        w.Stats.Add(StatId.WheelCount, new StatModifier(StatModifierKind.Flat, -2f, "t"));
+        w.Enemies.Spawn(new Vector2(6f, 0f));
+        w.Enemies[0].Hp = 1000f;
+        w.Enemies[0].MaxHp = 1000f;
+        w.Tick(Still(), Vector2.Zero, false, Dt);
+        var turbo = new VehicleSnapshot(Vector2.Zero, 0f, Vector2.Zero, 2.2f, false, false, false, 0f, Turbo: true);
+        w.SpeakerBeatWait = 0.1f; // nächste Achtel in 0,1 s
+        w.Tick(turbo, Vector2.Zero, false, Dt);
+        Assert.True(w.SpeakerPending);
+        Assert.Equal(0f, w.Enemies[0].StunTimer);
+        int ticks = 1;
+        while (w.SpeakerPending && ticks < 60) { w.Tick(turbo, Vector2.Zero, false, Dt); ticks++; }
+        Assert.InRange(ticks, 6, 8); // 0,1 s bei 60 Hz
+        Assert.True(w.Enemies[0].StunTimer > 0f);
+        Assert.Contains(w.Blasts, b => b.Kind == BlastKind.Speaker);
+    }
+
+    [Fact]
+    public void Lautsprecher_wartet_hoechstens_kurz()
+    {
+        var w = new CombatWorld { SpawningEnabled = false };
+        w.Stats.Add(StatId.SpeakerMounted, new StatModifier(StatModifierKind.Flat, 1f, "t"));
+        w.Tick(Still(), Vector2.Zero, false, Dt);
+        var turbo = new VehicleSnapshot(Vector2.Zero, 0f, Vector2.Zero, 2.2f, false, false, false, 0f, Turbo: true);
+        w.SpeakerBeatWait = 5f;
+        int ticks = 0;
+        do { w.Tick(turbo, Vector2.Zero, false, Dt); ticks++; } while (w.SpeakerPending && ticks < 600);
+        Assert.True(ticks <= (int)(CombatWorld.SpeakerBeatWaitMax / Dt) + 2, $"ticks={ticks}");
+    }
+
+    [Fact]
     public void Streusel_spruehen_nur_im_Drift()
     {
         var w = new CombatWorld { SpawningEnabled = false };

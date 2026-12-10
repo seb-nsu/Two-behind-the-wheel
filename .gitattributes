@@ -37,3 +37,5 @@
 game/assets/sfx/*.wav -filter -diff -merge binary
 # Ausnahme: Funksprüche der Chefin (tools/funk) sind kurz, mono, 22 kHz (zusammen wenige MB). Ohne LFS wie die SFX.
 game/audio/voice/**/*.ogg -filter -diff -merge binary
+# Ebenso die Geräusche aus dem SFX-Modell (kurz, mono, 22 kHz).
+game/assets/sfx/ki/*.ogg -filter -diff -merge binary
