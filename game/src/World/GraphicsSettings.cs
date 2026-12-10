@@ -93,13 +93,25 @@ public static class GraphicsSettings
             {
                 if (!g.HasMeta(NoShadowMeta)) g.SetMeta(NoShadowMeta, g.CastShadow == GeometryInstance3D.ShadowCastingSetting.Off);
                 bool builtOff = g.GetMeta(NoShadowMeta).AsBool();
-                bool cast = !builtOff && Size(g) >= minSize;
+                bool cast = !builtOff && Size(g) >= minSize && !FlatOnGround(g);
                 g.CastShadow = cast ? GeometryInstance3D.ShadowCastingSetting.On : GeometryInstance3D.ShadowCastingSetting.Off;
                 if (cast) casters++;
             }
             foreach (var c in n.GetChildren()) stack.Push(c);
         }
         return casters;
+    }
+
+    /// <summary>
+    /// Flache Bodenteile (Wege, Beete, Rasenflecken, Pflaster: unter 0,2 m hoch und knapp über dem Boden) werfen keinen
+    /// Schatten. Ihr Schatten fällt nur auf den Boden direkt darunter, ist also unsichtbar, kostet aber Zeichenaufrufe.
+    /// Schlimmer: Die übereinanderliegenden Schichten (wenige Millimeter Abstand) beschatten sich selbst, und dieses
+    /// Schatten-Flimmern wandert mit der Kamera (Sebastian, 10.12.2026: „manche Wege/Texturen flackern“).
+    /// </summary>
+    private static bool FlatOnGround(GeometryInstance3D g)
+    {
+        var box = g.GlobalTransform * g.GetAabb();
+        return box.Size.Y < 0.2f && box.Position.Y < 0.5f;
     }
 
     /// <summary>Längste Seite in Metern (mit Skalierung).</summary>
