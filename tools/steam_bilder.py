@@ -17,6 +17,10 @@ import re
 import struct
 import sys
 
+# Windows-Konsole (cp1252) kann ≥ und Pfeile nicht ausgeben, deshalb immer UTF-8.
+if hasattr(sys.stdout, "reconfigure"):
+    sys.stdout.reconfigure(encoding="utf-8")
+
 # name: (breite, höhe, pflicht, regel). Regel: "genau", "logo" (1280 breit und/oder 720 hoch), "mind" (mindestens).
 ASSETS = {
     "header_capsule": (920, 430, True, "genau", "Store: oben auf der Seite, Empfehlungen, Angebote"),
