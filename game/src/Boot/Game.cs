@@ -1,5 +1,6 @@
 using Godot;
 using ZweiAmSteuer.Audio;
+using ZweiAmSteuer.Net;
 using ZweiAmSteuer.World;
 
 namespace ZweiAmSteuer.Boot;
@@ -62,6 +63,11 @@ public partial class Game : Node
         _runScene = GD.Load<PackedScene>(RunScene);
         if (System.Linq.Enumerable.Any(OS.GetCmdlineUserArgs(), a => a == "--renn-test" || a.StartsWith("--renn-bilder"))) RaceMode = true;
         if (System.Linq.Enumerable.Any(OS.GetCmdlineUserArgs(), a => a == "--duell-test" || a.StartsWith("--duell-bilder") || a.StartsWith("--duell-netz"))) DuelMode = true;
+        // Build-Variante (Plan 4.1): Die Demo kennt nur Strand und Eiswagen, auch wenn --biom= etwas anderes sagt.
+        var variant = BuildInfo.Variant;
+        NetSession.Biome = Core.Release.BuildRules.Clamp(variant, NetSession.Biome);
+        NetSession.Vehicle = Core.Release.BuildRules.Clamp(variant, NetSession.Vehicle);
+        if (!BuildInfo.IsFull) GD.Print($"Build-Variante: {Core.Release.BuildRules.Slug(variant)}");
         StartRun();
     }
 

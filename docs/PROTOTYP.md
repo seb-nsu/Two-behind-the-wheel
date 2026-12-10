@@ -435,6 +435,13 @@ Tests: `--replay-test` (künstliche Bilder und Ton, Taste R, beide Clips, AVI-Ma
 - **Überlauf-Check `--texte-test`** (8 s, in `tools/spieltests`): öffnet je Sprache jede Menüseite und das HUD und prüft jeden sichtbaren Text (nicht abgeschnitten, nicht aus dem Bild, jedes Zeichen hat eine Schrift); dazu Platzproben für jede Karte der Kartenwahl, jeden Funkspruch und die langen Banner. Er fand gleich zu Beginn Fehler, die es auch auf Deutsch gab: Werkstatt- und Kartenpool-Einträge waren abgeschnitten, der Biom-Eintrag brauchte 1.800 px. Menüeinträge brechen jetzt um, der Biom-Eintrag nennt nur noch das nächste gesperrte Biom.
 - **Rennen und Duell (10.12.2026):** `--renn-test --texte` und `--duell-test --texte` prüfen nach dem Testlauf jede Ansicht in allen Sprachen und machen Platzproben für Banner, Karten und Wagenwahl (`ModeTextSweep`). Sonderzeichen aus dem Code (▶ ✓ Pfeile) schneidet `tools/schriften.py` jetzt mit in die Schrift. Gerätenamen und Aufzählungen kommen aus `texte.csv` bzw. `Loc.List`.
 
+### Steam-Vorarbeit: Fotomodus, Build-Varianten, Demo-Ende (10.12.2026, Plan 3.23, 4.1, 4.10)
+
+- **Fotomodus:** **P** friert das Spiel ein, blendet HUD, Kartenwahl und Zielmarke aus und gibt eine eigene Kamera. Pfeile, U/O, J/L, I/K und rechte Maustaste fliegen; 1–6 oder V wählt eine Kamerafahrt (frei, Kreisfahrt, Verfolger, Kran, Vorbeiflug, von oben); T lässt das Spiel weiterlaufen; Z Zeitlupe; F speichert ein Foto in 1920 × 1080 (`user://bilder/`); F1 Tastenhilfe; P/Esc zurück. Nur ohne Online-Partner. Alles Weitere: [steam/TRAILER.md](steam/TRAILER.md).
+- **Build-Varianten:** Export-Presets „Windows/Linux Demo“ (Feature-Tag `demo`) und „Windows/Linux Friend's Pass“ (`friendspass`); zum Ausprobieren ohne Export `--variante=demo` bzw. `--variante=friendspass`. Die Demo fährt nur Strand und Eiswagen, das Menü zeigt keine weiteren Modi, keinen Wagen- und Biom-Wechsel und keinen Fuhrpark; Fortschritt geht ins selbe Profil wie die Vollversion. Der Friend's Pass zeigt nur „Online → beitreten“ und speichert nichts. Beide haben im Hauptmenü „Vollversion auf die Wunschliste“.
+- **Demo-Ende:** Unter dem Endbericht stehen Wunschlisten-Hinweis und Tasten: Enter/X öffnet die Store-Seite (Steam-Overlay, sonst Browser; ohne App-ID nur ein Hinweis), B/LB speichert die Duo-Karte. Die Tasten zählen erst 1,5 s nach dem Ende.
+- Tests: `--foto-test`, `--varianten-test` (mit `--variante=demo`, `--variante=friendspass` oder ohne), Kern: `ReleaseTests`. Screenshot-Serie: `--foto-bilder=ordner` (Fenster nötig).
+
 ## Starten
 
 Godot 4.7.2 .NET öffnen → `game/project.godot` → einmal **Build** → **F5**. Die Arena wird beim Start aus Code

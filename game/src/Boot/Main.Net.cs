@@ -391,6 +391,7 @@ public partial class Main
 
         if ((_combat.Resources.IsWrecked || (_zm != null && _director.Finished)) && !_endAnnounced)
         {
+            MarkEnd();
             _hud.ShowEnd(_zm != null ? ZombieMasterEnd() + "\n\n" + EndText() : EndText());
             _endAnnounced = true;
         }

@@ -33,6 +33,12 @@ public static class InputActions
     public const string DebugSkipMinute = "zas_debug_skip_minute";
     /// <summary>Replay-Taste (Plan 5.8): letzte 15 Sekunden als Clip speichern. Am Pad die Teilen-/Aufnahme-Taste.</summary>
     public const string Replay = "zas_replay";
+    /// <summary>Fotomodus mit Kamerafahrten (Plan 3.23). Die Tasten im Fotomodus liest <c>PhotoMode</c> selbst.</summary>
+    public const string PhotoMode = "zas_photo_mode";
+    /// <summary>Endbildschirm von Demo und Friend's Pass (Plan 4.10): Vollversion auf die Wunschliste.</summary>
+    public const string Wishlist = "zas_wishlist";
+    /// <summary>Endbildschirm von Demo und Friend's Pass (Plan 4.10): Duo-Karte als Bild speichern.</summary>
+    public const string ShareCard = "zas_share_card";
 
     /// <summary>Testtasten erlaubt (Debug-Build oder <c>--testtasten</c>).</summary>
     public static bool TestKeys { get; private set; }
@@ -59,6 +65,10 @@ public static class InputActions
         Add(DebugStress, Key.F6);
         Add(DebugSkipMinute, Key.F7);
         Add(Replay, Key.R, JoyButton.Misc1);
+        Add(PhotoMode, Key.P);
+        // Nur auf dem Endbildschirm ausgewertet; Enter überspringt sonst den Hof, X und LB sind im Spiel Waffen.
+        Add(Wishlist, Key.Enter, JoyButton.X);
+        Add(ShareCard, Key.B, JoyButton.LeftShoulder);
     }
 
     private static void Add(string action, Key key, JoyButton? pad = null)

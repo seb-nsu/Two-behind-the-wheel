@@ -59,6 +59,7 @@ public partial class Main
     internal void BuyVehicleForTest(string slug) => BuyVehicle(slug);
     internal string FleetTextForTest(string slug) => FleetText(slug);
     internal string VehicleMenuTextForTest() => VehicleMenuText();
+    internal bool MenuEntryVisibleForTest(string id) => MenuEntryVisible(id);
 
     /// <summary>Menü für Bilder öffnen (Hauptmenü oder Pause), optional gleich auf einer Unterseite.</summary>
     internal void OpenMenuForTest(MenuPage root, MenuPage? page = null)
