@@ -450,7 +450,7 @@ Hauptmenü → „Schicht fahren …“ → „Schicht: …“ schaltet mit Ente
 
 - Freischalten: Schlussbestellung auf der höchsten offenen Stufe öffnet die nächste (Solo oder zu zweit, jedes Biom, höchstens eine Stufe pro Runde). Gespeichert in `user://profil.cfg` (`schicht_geschafft`, `schicht_wahl`).
 - Zulage: Trinkgeld der Runde × (1 + 0,15 × Stufe), aufgerundet; der Endbildschirm nennt sie und eine neu geöffnete Schicht. Briefing und Ansage beim Verlassen des Hofs nennen die Schicht.
-- Online gilt die Schicht des Gastgebers (Welcome, Protokoll Version 25). Zombiemeister läuft immer als Frühschicht, Rennen und Duell kennen keine Schichten.
+- Online gilt die Schicht des Gastgebers (Welcome, Protokoll Version 25). Zombiemeister und Demo laufen immer als Frühschicht (die Demo zeigt den Eintrag nicht), Rennen und Duell kennen keine Schichten.
 - Bestenliste: Einträge merken sich die Schicht (Spalte 12 im Textformat, 13. Wert der Steam-Details); alte Einträge gelten als Frühschicht.
 - Testen: `--schicht=N` überschreibt die Wahl (auch ohne Freischaltung), `--schicht-test --schicht=5`. Bilder der Nacht: `xvfb-run godot --path game --rendering-driver opengl3 -- --schicht-test --schicht=5 --capture=ordner`.
 
@@ -466,6 +466,13 @@ Bot-Messung (48 Runden je Stufe, Werkstatt Stufe 3, Strand, Eiswagen; die Nacht 
 | 5 Feiertag | 5,5 min, 1/48 | 4,6 min, 0/48 | 239 / 193 |
 
 Ohne den Erfahrungs-Ausgleich hielten die Bots in der Spätschicht länger durch als in der Frühschicht (8,8 gegen 8,0 min), weil mehr Gegner schneller hochleveln. Die Wochenendschicht trifft vor allem das Trinkgeld aus Kunden, kaum die Überlebenszeit. Werte geschätzt, nach dem Menschen-Test nachstellen.
+
+### Steam-Vorarbeit: Fotomodus, Build-Varianten, Demo-Ende (10.12.2026, Plan 3.23, 4.1, 4.10)
+
+- **Fotomodus:** **P** friert das Spiel ein, blendet HUD, Kartenwahl und Zielmarke aus und gibt eine eigene Kamera. Pfeile, U/O, J/L, I/K und rechte Maustaste fliegen; 1–6 oder V wählt eine Kamerafahrt (frei, Kreisfahrt, Verfolger, Kran, Vorbeiflug, von oben); T lässt das Spiel weiterlaufen; Z Zeitlupe; F speichert ein Foto in 1920 × 1080 (`user://bilder/`); F1 Tastenhilfe; P/Esc zurück. Nur ohne Online-Partner. Alles Weitere: [steam/TRAILER.md](steam/TRAILER.md).
+- **Build-Varianten:** Export-Presets „Windows/Linux Demo“ (Feature-Tag `demo`) und „Windows/Linux Friend's Pass“ (`friendspass`); zum Ausprobieren ohne Export `--variante=demo` bzw. `--variante=friendspass`. Die Demo fährt nur Strand und Eiswagen, das Menü zeigt keine weiteren Modi, keinen Wagen- und Biom-Wechsel und keinen Fuhrpark; Fortschritt geht ins selbe Profil wie die Vollversion. Der Friend's Pass zeigt nur „Online → beitreten“ und speichert nichts. Beide haben im Hauptmenü „Vollversion auf die Wunschliste“.
+- **Demo-Ende:** Unter dem Endbericht stehen Wunschlisten-Hinweis und Tasten: Enter/X öffnet die Store-Seite (Steam-Overlay, sonst Browser; ohne App-ID nur ein Hinweis), B/LB speichert die Duo-Karte. Die Tasten zählen erst 1,5 s nach dem Ende.
+- Tests: `--foto-test`, `--varianten-test` (mit `--variante=demo`, `--variante=friendspass` oder ohne), Kern: `ReleaseTests`. Screenshot-Serie: `--foto-bilder=ordner` (Fenster nötig).
 
 ## Starten
 

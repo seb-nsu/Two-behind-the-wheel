@@ -35,7 +35,7 @@ public partial class Main
         {
             Name = root == MenuPage.Pause ? "Pausenmenue" : "Hauptmenue", RootPage = root,
             StateText = MenuStateText, DeviceText = MenuDeviceText, DetailText = MenuDetail, PreviewFor = MenuPreview,
-            DynamicEntries = MenuEntries, InitialFocus = s_menuFocus,
+            DynamicEntries = MenuEntries, InitialFocus = s_menuFocus, EntryVisible = MenuEntryVisible,
         };
         s_menuFocus = null;
         _menu.Chosen += OnMenuChosen;
@@ -178,6 +178,9 @@ public partial class Main
                     _ => JoinLanMessage(),
                 }, 4.0);
                 return;
+            case MainMenu.Wishlist:
+                OpenWishlist();
+                break;
             case MainMenu.Quit:
                 GetTree().Quit();
                 return;

@@ -385,6 +385,7 @@ public partial class Main
 
         if ((_combat.Resources.IsWrecked) && !_endAnnounced)
         {
+            MarkEnd();
             _hud.ShowEnd(EndText());
             _endAnnounced = true;
         }

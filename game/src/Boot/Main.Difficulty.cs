@@ -1,4 +1,5 @@
 using System.Linq;
+using ZweiAmSteuer.Core.Release;
 using ZweiAmSteuer.Core.Run;
 using ZweiAmSteuer.Net;
 using ZweiAmSteuer.Run;
@@ -19,7 +20,7 @@ public partial class Main
     private NightShade? _night;
 
     /// <summary>Regeln der laufenden Runde.</summary>
-    internal ShiftRules ShiftRules => new(_zm != null ? ShiftLevel.Early : NetSession.Shift);
+    internal ShiftRules ShiftRules => new(_zm != null || BuildInfo.Variant == BuildVariant.Demo ? ShiftLevel.Early : NetSession.Shift);
 
     /// <summary>Nach dem Aufbau von Kampf, Profil und Zombiemeister: Schicht bestimmen und anwenden.</summary>
     private void InitShiftLevel()

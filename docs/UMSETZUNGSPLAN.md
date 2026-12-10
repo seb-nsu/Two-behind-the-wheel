@@ -243,14 +243,14 @@ Am 04.12.2026 in die nächste Phase übernommen (Entscheidung Sebastian), am 05.
 | :--- | :--- | :--- | :--- | :--- |
 | 3.19 | **App-ID anlegen** (Hauptspiel) | **S + E** | freigeschaltetes Partnerkonto (1.20), 100 $ App-Credit | sobald das Partnerkonto freigeschaltet ist (1.20, S-01) |
 | 3.20 | **Steam-KI-Regeln prüfen** und Offenlegungs-Fragebogen ausfüllen (offener Punkt 17.2/3) | **S** (Ton bestätigen, Fragebogen absenden) + **C** (Regeln und Texte) | Zugriff auf Steamworks-Dokumentation | Texte und Regel-Zusammenfassung erledigt 05.12.2026 ([KI-OFFENLEGUNG.md](KI-OFFENLEGUNG.md), C-22); Absenden mit S-13 |
-| 3.21 | Store-Texte DE/EN (Kurz- und Langbeschreibung, Tags inkl. „Bullet Heaven“, Koop-Kennzeichnung) | **C** (Entwurf) + **S** (final) | – | Woche 3 |
-| 3.22 | Capsule-Grafiken (Header, Small, Main, Vertical, Library Hero, Logo) in den von Steam verlangten Formaten | **S** oder **E** | Grafik-Programm oder Capsule-Künstler (bezahlt); Claude liefert Maßtabelle und Prüfskript für Formate (**C**) | Woche 3–5 |
-| 3.23 | Screenshots (mind. 5) und Trailer (30–60 s, Hook in den ersten Sekunden) | **S** (Aufnahme, Schnitt) + **C** (Kamerafahrten/Debug-Modus für schöne Aufnahmen, Drehbuch) | OBS, Schnittprogramm | Woche 4–6 |
+| 3.21 | Store-Texte DE/EN (Kurz- und Langbeschreibung, Tags inkl. „Bullet Heaven“, Koop-Kennzeichnung) | **C** (Entwurf) + **S** (final) | – | Entwurf erledigt 10.12.2026 ([steam/STORE-TEXTE.md](steam/STORE-TEXTE.md), mit EA-Fragen, Tags, Sprachen, Systemanforderungen und Inhaltsfragebogen als Vorlage für 3.24); Endfassung S |
+| 3.22 | Capsule-Grafiken (Header, Small, Main, Vertical, Library Hero, Logo) in den von Steam verlangten Formaten | **S** oder **E** | Grafik-Programm oder Capsule-Künstler (bezahlt); Claude liefert Maßtabelle und Prüfskript für Formate (**C**) | C-Teil erledigt 10.12.2026: [steam/CAPSULES.md](steam/CAPSULES.md), `tools/steam-bilder.sh/.ps1` |
+| 3.23 | Screenshots (mind. 5) und Trailer (30–60 s, Hook in den ersten Sekunden) | **S** (Aufnahme, Schnitt) + **C** (Kamerafahrten/Debug-Modus für schöne Aufnahmen, Drehbuch) | OBS, Schnittprogramm | C-Teil erledigt 10.12.2026: Fotomodus (P) mit sechs Kamerafahrten, Zeitlupe und Fotos in 1920 × 1080, Screenshot-Serie `--foto-bilder`, Drehbuch in [steam/TRAILER.md](steam/TRAILER.md) |
 | 3.24 | Inhaltsfragebogen (Altersfreigabe-Angaben), Systemanforderungen, Sprachen | **S** (Ausfüllen) + **C** (Vorlage) | Steamworks | Woche 5 |
 | 3.25 | **Store-Seite zur Prüfung einreichen und als „Demnächst“ veröffentlichen** | **S + E** | Valve-Prüfung (7 Werktage einplanen) | sobald App-ID, Capsules und Screenshots stehen; je früher, desto länger sammeln sich Wunschlisten |
 | 3.26 | ~~Next-Fest-Termin prüfen und anmelden~~ **gestrichen 05.12.2026** (kein Next Fest). Andere Steam-Aktionen (z. B. Themen-Festivals) bei Bedarf einzeln prüfen | – | – | – |
 | 3.27 | Discord-Server einrichten (Regeln, Kanäle, Bug-Report-Vorlage) | **S + E** (Server anlegen) + **C** (Struktur, Texte, Vorlagen) | Discord-Account | Woche 6 |
-| 3.28 | Presskit-Seite (Fakten, Screenshots, Logo, Kontakt) | **C** (statische Seite im Repo) + **S** (Hosting, Impressum) | z. B. GitHub Pages oder eigene Domain; deutsches Impressum nötig | Woche 6 |
+| 3.28 | Presskit-Seite (Fakten, Screenshots, Logo, Kontakt) | **C** (statische Seite im Repo) + **S** (Hosting, Impressum) | z. B. GitHub Pages oder eigene Domain; deutsches Impressum nötig | C-Teil erledigt 10.12.2026: `presskit/` (DE/EN, Platzhalter markiert) |
 
 **Abnahme M3 (Go/No-Go)**
 
@@ -270,7 +270,7 @@ Am 04.12.2026 in die nächste Phase übernommen (Entscheidung Sebastian), am 05.
 
 | # | Aufgabe | Wer | Was genau wird benötigt | Ab wann |
 | :--- | :--- | :--- | :--- | :--- |
-| 4.1 | Build-Varianten: Vollversion, Demo, Friend's Pass aus einem Code-Stand (Feature-Flags, getrennte Export-Presets) | **C** | – | Woche 1 |
+| 4.1 | Build-Varianten: Vollversion, Demo, Friend's Pass aus einem Code-Stand (Feature-Flags, getrennte Export-Presets) | **C** | – | erledigt 10.12.2026: Feature-Tags `demo`/`friendspass` in eigenen Export-Presets, Regeln in `core/Release/BuildVariant.cs`, Test `--varianten-test`. Besitzprüfung des Friend's Pass folgt mit 4.3 |
 | 4.2 | **Friend's-Pass-Konzept bei Valve klären:** ob als Demo-App mit Lobby-Beitritt zulässig ist und wie die Besitzprüfung des Hosts laufen soll | **S + E** | Anfrage über den Steamworks-Support; frühzeitig, da Freigabe nicht sicher ist | sobald das Partnerkonto steht (S-02), also deutlich vor Phase 4 |
 | 4.3 | Friend's-Pass-Logik: nur Lobby-Beitritt bei Host mit Vollversion, kein Hosten, kein eigener Meta-Fortschritt | **C** | Ergebnis aus 4.2 | Woche 1–2 |
 | 4.4 | **Demo-App-ID und ggf. Friend's-Pass-App-ID anlegen** | **S + E** | Steamworks (Demos haben keine eigene App-Credit-Gebühr) | Woche 1 |
@@ -279,7 +279,7 @@ Am 04.12.2026 in die nächste Phase übernommen (Entscheidung Sebastian), am 05.
 | 4.7 | Steam Deck: Steuerung, Lesbarkeit, 60 FPS, Linux-Build | **C** (Optimierung) + **S + E** (Test auf echtem Gerät) | Steam Deck (eigenes oder geliehenes); die Verifizierung selbst macht Valve nach Einreichung | Woche 2–3 |
 | 4.8 | Absturzberichte und Telemetrie (nur anonym, Opt-in) | **C** | Entscheidung **S**, ob ein externer Dienst (z. B. Sentry) genutzt wird; Datenschutzerklärung | Woche 2 |
 | 4.9 | Datenschutzerklärung und Impressum (DSGVO), falls Telemetrie oder Website | **S + E** | Generator oder Anwalt | Woche 2 |
-| 4.10 | Demo-Feinschliff: Ende-Bildschirm mit Wunschlisten-Hinweis, Duo-Karte zum Teilen | **C** | – | Woche 3 |
+| 4.10 | Demo-Feinschliff: Ende-Bildschirm mit Wunschlisten-Hinweis, Duo-Karte zum Teilen | **C** | – | erledigt 10.12.2026 (Enter/X öffnet die Store-Seite im Overlay oder Browser, B/LB speichert die Duo-Karte); App-ID der Vollversion fehlt noch in `core/Release/StoreLinks.cs` (S-01) |
 | 4.11 | **Demo-Builds zur Prüfung einreichen** | **S + E** | Valve-Prüfung (mehrere Werktage) | wenn Sebastian die Demo freigibt |
 | 4.12 | Streamer- und Presse-Liste (Koop- und Survivors-Kanäle), Anschreiben-Vorlagen DE/EN | **C** (Liste aus öffentlichen Quellen, Vorlagen) + **S** (Versand, Kontakt) | ggf. Keymailer oder Lurkit für Keys | ab Woche 3, Versand 2–3 Wochen vor Demo-Start bzw. EA-Start |
 | 4.13 | **Demo-Start begleiten** (ersetzt „Next Fest durchführen“, gestrichen 05.12.2026): Discord betreuen, Feedback sammeln, optional Livestream auf der Store-Seite | **S** + **C** (Auswertung) | Zeit in der ersten Woche nach dem Demo-Start | Demo-Start |
