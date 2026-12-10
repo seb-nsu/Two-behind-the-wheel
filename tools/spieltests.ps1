@@ -6,7 +6,7 @@
 #   powershell -ExecutionPolicy Bypass -File tools\spieltests.ps1 smoke menue         # nur einzelne Tests
 #   powershell -ExecutionPolicy Bypass -File tools\spieltests.ps1 -Exe build\windows\ZweiAmSteuer.console.exe
 #
-# Tests: smoke, hof, hof-ramme, ende, ende-wrack, ende-kunde, menue, texte, musik, replay, camping, garten, hafen, vulkan, boss, muell, traktor, limo, pizza, feuerwehr, fahrschule, gamepad, renn, zombiemeister, duell, duell-2v2, netz, netz-abbruch.
+# Tests: smoke, hof, hof-ramme, ende, ende-wrack, ende-kunde, ende-finalboss, menue, texte, musik, replay, camping, garten, hafen, vulkan, boss, muell, traktor, limo, pizza, feuerwehr, fahrschule, gamepad, renn, zombiemeister, duell, duell-2v2, netz, netz-abbruch.
 # Godot findet tools\godot-finden.ps1: GODOT_MONO_BIN oder GODOT_BIN (nur .NET-Fassung) oder die Fassung laut .godot-version in der Spiele-Basis.
 # Logs landen in $env:SPIELTEST_LOGS (Standard spieltest-logs\).
 # Voraussetzung mit Editor: einmal "--import" und "dotnet build game\ZweiAmSteuer.sln".
@@ -22,7 +22,7 @@ $ErrorActionPreference = 'Stop'
 try { [Console]::OutputEncoding = [System.Text.Encoding]::UTF8 } catch { }
 $root = Split-Path -Parent $PSScriptRoot
 if (-not $Tests -or $Tests.Count -eq 0) {
-    $Tests = @('smoke', 'hof', 'hof-ramme', 'ende', 'ende-wrack', 'ende-kunde', 'menue', 'texte', 'musik', 'replay', 'camping', 'garten', 'hafen', 'vulkan', 'boss', 'muell', 'traktor', 'limo', 'pizza', 'feuerwehr', 'fahrschule', 'gamepad', 'renn', 'zombiemeister', 'duell', 'duell-2v2', 'netz', 'netz-abbruch')
+    $Tests = @('smoke', 'hof', 'hof-ramme', 'ende', 'ende-wrack', 'ende-kunde', 'ende-finalboss', 'menue', 'texte', 'musik', 'replay', 'camping', 'garten', 'hafen', 'vulkan', 'boss', 'muell', 'traktor', 'limo', 'pizza', 'feuerwehr', 'fahrschule', 'gamepad', 'renn', 'zombiemeister', 'duell', 'duell-2v2', 'netz', 'netz-abbruch')
 }
 
 if ($Exe) {
@@ -98,6 +98,7 @@ foreach ($t in $Tests) {
         'ende'         { Einzeln 'ende' 120 'ENDE-TEST OK' @('--ende-test', '--testtasten') }
         'ende-wrack'   { Einzeln 'ende-wrack' 120 'ENDE-TEST OK' @('--ende-test', '--ende-wrack', '--testtasten') }
         'ende-kunde'   { Einzeln 'ende-kunde' 120 'ENDE-TEST OK' @('--ende-test', '--ende-kunde', '--testtasten') }
+        'ende-finalboss' { Einzeln 'ende-finalboss' 120 'ENDE-TEST OK' @('--ende-test', '--ende-kunde', '--testtasten', '--biom=vulkan') }
         'menue'        { Einzeln 'menue' 120 'MENUE-TEST OK' @('--menue-test') }
         'texte'        { Einzeln 'texte' 120 'TEXTE-TEST OK' @('--texte-test') }
         'musik'        { Einzeln 'musik' 120 'MUSIK-TEST OK' @('--musik-test') }

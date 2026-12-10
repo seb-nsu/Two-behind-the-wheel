@@ -41,6 +41,8 @@ public enum EnemyArchetype : byte
     Kraken,
     /// <summary>Vulki, das Magma-Maskottchen (Abschlussboss Vulkan): glüht und ist dann fast unverwundbar, Treffer kühlen ihn.</summary>
     MagmaMascot,
+    /// <summary>Der Kunde (Finalboss im Vulkan-Freizeitpark, 7.2): ist die Schlussbestellung. Wechselt zwischen Verfolgung und Abwehr.</summary>
+    Customer,
 }
 
 /// <summary>Wie sich ein Typ bewegt. Eine schlichte Zustandsmaschine pro Verhalten statt eines Baums je Gegner.</summary>
@@ -180,6 +182,9 @@ public static class EnemyArchetypes
         new(EnemyArchetype.Kraken, "ENEMY_KRAKEN", Hp: 5000f, Radius: 2.8f, Speed: 9f, ContactDamage: 10f, Tough: true, EnemyMovement.Boss,
             BossImmune, IsBoss: true),
         new(EnemyArchetype.MagmaMascot, "ENEMY_MAGMA_MASCOT", Hp: 4800f, Radius: 2.4f, Speed: 3.4f, ContactDamage: 16f, Tough: true, EnemyMovement.Boss,
+            BossImmune, IsBoss: true),
+        // 10.12.2026: Finalboss „Der Kunde“ (Plan 7.2). Kein Biom-Boss für Minute 14, sondern die Schlussbestellung im Vulkan.
+        new(EnemyArchetype.Customer, "ENEMY_CUSTOMER", Hp: 12000f, Radius: 3.0f, Speed: 9.5f, ContactDamage: 14f, Tough: true, EnemyMovement.Boss,
             BossImmune, IsBoss: true),
     };
 

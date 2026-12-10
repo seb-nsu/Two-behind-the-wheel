@@ -16,6 +16,8 @@ namespace ZweiAmSteuer.Testing;
 /// Endbildschirm-Test (Bot-Test 05.12.2026): <c>--ende-test</c> spult wie der Fenster-Bot mit F7 bis zum Rundenende,
 /// <c>--ende-test --ende-wrack</c> zerlegt den Wagen im Final-Sprint, <c>--ende-test --ende-kunde</c> stellt den Wagen
 /// zum Schlusskunden und liefert aus (Final-Sprint, 07.12.2026). Danach kommen weitere F7-Drücke und Banner.
+/// Im Vulkan (<c>--biom=vulkan</c>, 10.12.2026) erscheint dort der Finalboss „Der Kunde“: Der Test prüft Modell und
+/// Lebensbalken, macht ihn satt und erwartet dann die Auslieferung mit der Zeile „Der Kunde satt“.
 /// Ohne Variante fährt niemand zum Kunden: Die Runde endet nach der Nachspielzeit mit „Kunde ist weg“.
 /// Erwartet: Der Endtext steht auch Sekunden später noch, die Simulation steht, die Physik läuft weiter.
 /// </summary>
@@ -27,6 +29,8 @@ internal sealed class EndScript : RunScript
     private uint _endTick;
     private float _timeAtEnd;
     private int _f7Sent;
+    private int _bossTicks;
+    private bool _customerSeen;
 
     public EndScript(Main main, bool wreck, bool deliver = false) : base(main)
     {
@@ -65,6 +69,22 @@ internal sealed class EndScript : RunScript
         // Variante Kunde: sobald der Kunde ruft, steht der Wagen in seiner Zone (niemand fährt, also festhalten).
         if (_deliver && m.Director.Final == FinalPhase.Open)
             m.Vehicle.Teleport(new Vector3(m.Director.FinalPos.X, 0.3f, m.Director.FinalPos.Y), 0f, 0f);
+        // Vulkan: Der Kunde erscheint am Ziel; kurz zeigen lassen, dann satt machen.
+        if (_deliver && m.Director.Final == FinalPhase.Boss && ++_bossTicks == 60)
+        {
+            var c = m.Combat;
+            int i = c.MainBossIndex();
+            if (i >= 0 && c.Enemies[i].Type == ZweiAmSteuer.Core.Combat.EnemyArchetype.Customer
+                && m.Renderer.GetChildren().Any(n => n.Name.ToString().StartsWith("Boss_Customer_"))
+                && m.Hud.BossBarText.StartsWith(Loc.T("ENEMY_CUSTOMER")))
+                _customerSeen = true;
+            if (i >= 0)
+            {
+                c.Enemies[i].DamageScale = 1f;
+                c.Enemies.DamageFrom(i, 1e6f, ZweiAmSteuer.Core.Combat.DamageSource.Special, null);
+                c.FlushDeaths();
+            }
+        }
         if (_endTick == 0 && m.EndAnnounced)
         {
             _endTick = t;
@@ -79,8 +99,10 @@ internal sealed class EndScript : RunScript
 
         string head = _wreck ? Loc.T("WRECK") : Loc.F(_deliver ? "FINAL_DONE" : "FINAL_GONE", m.Director.Delivered);
         string banner = m.Hud.BannerText;
+        bool vulkan = ZweiAmSteuer.Core.Combat.CombatWorld.HasCustomerBoss(ZweiAmSteuer.Net.NetSession.Biome);
+        bool customerOk = !vulkan || (_customerSeen && m.Director.CustomerArrivedAt > 0f && banner.Contains(Loc.F("REPORT_CUSTOMER", (int)(m.Director.DeliveredAt - m.Director.CustomerArrivedAt))));
         bool finalOk = _wreck || (_deliver
-            ? m.Director.Final == FinalPhase.Delivered && m.Shift.FinalBonus > 0 && banner.Contains(m.Shift.FinalBonus.ToString("N0"))
+            ? m.Director.Final == FinalPhase.Delivered && m.Shift.FinalBonus > 0 && banner.Contains(m.Shift.FinalBonus.ToString("N0")) && customerOk
             : m.Director.Final == FinalPhase.Missed && m.Director.Time >= RunDirector.RunLength + RunDirector.OvertimeLength);
         bool endedOk = _endTick != 0 && finalOk && (_wreck ? m.Combat.Resources.IsWrecked : m.Director.Finished);
         bool bannerOk = banner.StartsWith(head) && banner == m.EndTextForTest();
@@ -91,7 +113,7 @@ internal sealed class EndScript : RunScript
         bool boardOk = lb is { } r && r.Board.Biome == ZweiAmSteuer.Net.NetSession.Biome && (r.Place > 0 || m.Shift.FinalPoints(m.Director.Delivered) <= 0)
                        && !banner.Contains("REPORT_BEST") && !banner.Contains('{');
         bool ok = endedOk && bannerOk && frozenOk && aliveOk && boardOk;
-        string report = $"variante={(_wreck ? "wrack" : _deliver ? "kunde" : "feierabend")} ende={endedOk} schluss={m.Director.Final}/{m.Shift.FinalBonus} endtext={bannerOk} sim-steht={frozenOk} takt={aliveOk} bestenliste={(lb is { } b ? $"{b.Board.Id}/{b.Place}" : "keine")} " +
+        string report = $"variante={(_wreck ? "wrack" : _deliver ? (vulkan ? "finalboss" : "kunde") : "feierabend")} finalboss={_customerSeen} ende={endedOk} schluss={m.Director.Final}/{m.Shift.FinalBonus} endtext={bannerOk} sim-steht={frozenOk} takt={aliveOk} bestenliste={(lb is { } b ? $"{b.Board.Id}/{b.Place}" : "keine")} " +
                         $"f7={_f7Sent} hp={m.Combat.Resources.Hp:0} zeit={m.Director.Time:0} banner=\"{banner.Split('\n')[0]}\"";
         if (ok) GD.Print($"ENDE-TEST OK: {t} Ticks. {report}");
         else GD.PrintErr($"ENDE-TEST FEHLER: {report}");

@@ -59,6 +59,8 @@ public static class Program
         var vehicle = Vehicles.Parse(args.FirstOrDefault(a => a.StartsWith("--wagen="))?[8..]);
         // --boss-ab=SEKUNDEN: der Abschlussboss des Bioms kommt schon zu dieser Zeit (Messung Kampfdauer, z. B. mit --unverwundbar).
         Run.FinalBossAt = Arg(args, "--boss-ab", 0);
+        // --ohne-finalboss: Im Vulkan bleibt die Schlussbestellung ein normaler Schlusskunde (Vergleich zum Finalboss „Der Kunde“).
+        Run.CustomerBossEnabled = !args.Contains("--ohne-finalboss");
         var results = new List<RunResult>();
         foreach (var sc in scenarios)
         {
@@ -71,6 +73,15 @@ public static class Program
                 var killed = batch.Where(r => r.BossKill >= 0f).ToArray();
                 Console.Error.WriteLine($"  Abschlussboss {CombatWorld.FinalBossFor(biome)}: besiegt {killed.Length}/{batch.Length}, " +
                     $"Dauer Ø {(killed.Length > 0 ? killed.Average(r => r.BossKill) : 0f):0} s, Treffer Zielkreise Ø {batch.Average(r => r.BossStrikeHits):0.0}, ausgewichen Ø {batch.Average(r => r.BossDodged):0.0}, Rest-HP {string.Join(" ", batch.Select(r => r.BossHpLeft.ToString("0.00")))}, Abstand {string.Join(" ", batch.Select(r => r.BossDist.ToString("0")))}, Zeit {string.Join(" ", batch.Select(r => r.BossWindow.ToString("0")))}");
+            }
+            var met = batch.Where(r => r.CustomerAt >= 0f).ToArray();
+            if (met.Length > 0)
+            {
+                var fed = met.Where(r => r.CustomerSecs >= 0f).ToArray();
+                Console.Error.WriteLine($"  Finalboss Der Kunde: erreicht {met.Length}/{batch.Length}, satt {fed.Length}/{met.Length}, " +
+                    $"Dauer Ø {(fed.Length > 0 ? fed.Average(r => r.CustomerSecs) : 0f):0} s ({string.Join(" ", met.Select(r => r.CustomerSecs.ToString("0")))}), " +
+                    $"Schmollen Ø {met.Average(r => r.CustomerSulks):0.0}, Schlingen Ø {met.Average(r => r.CustomerGobbles):0.0}, Grapscher Ø {met.Average(r => r.CustomerSnatches):0.0}, " +
+                    $"Rest-HP {string.Join(" ", met.Select(r => r.CustomerHpLeft.ToString("0.00")))}, Schaden im Kampf Ø {met.Average(r => r.CustomerDamage):0}, Wrack im Kampf {met.Count(r => r.Wrecked && r.CustomerSecs < 0f)}");
             }
         }
 
@@ -133,6 +144,9 @@ public sealed class RunResult
     public float BossKill = -1f;
     public int BossStrikeHits, BossDodged;
     public float BossHpLeft = -1f, BossDist, BossWindow;
+    /// <summary>Finalboss „Der Kunde“: Ankunft (Rundenzeit), Kampfdauer bis satt (-1 = nicht satt), Rest-HP, Schaden am Wagen.</summary>
+    public float CustomerAt = -1f, CustomerSecs = -1f, CustomerHpLeft = 1f, CustomerDamage;
+    public int CustomerSulks, CustomerGobbles, CustomerSnatches;
     public float Seconds;
     public bool Wrecked;
     public int ShiftScore, BestChain, Stars, FinalPoints;
@@ -210,6 +224,7 @@ public sealed class Run
 
     private readonly ZweiAmSteuer.Core.World.BiomeId _biome;
     public static int FinalBossAt;
+    public static bool CustomerBossEnabled = true;
     private float _bossSpawnedAt = -1f;
 
     public Run(Scenario sc, List<CardDefinition> cards, uint seed, bool god = false, ZweiAmSteuer.Core.World.BiomeId biome = ZweiAmSteuer.Core.World.BiomeId.Beach, int workshop = 0,
@@ -256,6 +271,21 @@ public sealed class Run
         _director.FinalOpened += () => _combat.Rush = CombatWorld.FinalRush;
         _director.FinalDelivered += t => { _shift.DeliverFinal(t); _combat.Rush = 1f; };
         _director.FinalMissed += () => _combat.Rush = 1f;
+        // Finalboss „Der Kunde“ (Vulkan) wie im Spiel (Main.Customer.cs).
+        _director.FinalOpened += () => _director.CustomerBoss = CustomerBossEnabled && CombatWorld.HasCustomerBoss(biome);
+        _director.CustomerArrived += () =>
+        {
+            var away = _director.FinalPos - _pos;
+            if (away.LengthSquared() < 0.01f) away = _model.Forward;
+            if (!_combat.SpawnCustomer(Snap(0f), _director.FinalPos + Vector2.Normalize(away) * 16f)) _director.SatisfyCustomer();
+            _r.CustomerAt = _director.Time;
+            _customerDamageAt = _combat.Report.DamageTaken;
+        };
+        _combat.CustomerSatisfied += () =>
+        {
+            _r.CustomerSecs = _director.Time - _r.CustomerAt;
+            _director.SatisfyCustomer();
+        };
         _special.Fired += _ => _r.Specials++;
         _shift.PickGoals(new DeterministicRandom(seed ^ 0xA11CEu));
         // Trinkgeld wie im Spiel (Main.Run.cs, Main.Shift.cs), für die Schätzung „Trinkgeld je Runde“ der Werkstatt.
@@ -277,7 +307,7 @@ public sealed class Run
 
     public RunResult Play()
     {
-        while (!_director.Finished && _director.Time < RunDirector.RunLength + RunDirector.OvertimeLength + 1f)
+        while (!_director.Finished && (_director.Time < RunDirector.RunLength + RunDirector.OvertimeLength + 1f || _director.CustomerBossActive))
         {
             Draft();
             ApplyStats();
@@ -323,11 +353,24 @@ public sealed class Run
             if (_shift.BonusTips > _bonusTipsBooked) { _director.Tips += _shift.BonusTips - _bonusTipsBooked; _bonusTipsBooked = _shift.BonusTips; }
             _combat.Report.Seconds += Dt;
             if (FinalBossAt > 0) MeasureFinalBoss();
+            if (_director.CustomerBossActive) MeasureCustomer();
             if (fire) _r.FireTime += Dt;
             if (_combat.Resources.IsWrecked) { _r.Wrecked = true; break; }
         }
         Finish();
         return _r;
+    }
+
+    private float _customerDamageAt;
+
+    private void MeasureCustomer()
+    {
+        foreach (var e in _combat.Enemies.Items)
+            if (e.Type == EnemyArchetype.Customer) _r.CustomerHpLeft = e.Hp / e.MaxHp;
+        _r.CustomerSulks = _combat.CustomerSulks;
+        _r.CustomerGobbles = _combat.CustomerGobbles;
+        _r.CustomerSnatches = _combat.CustomerSnatches;
+        _r.CustomerDamage = _combat.Report.DamageTaken - _customerDamageAt;
     }
 
     private void MeasureFinalBoss()
@@ -413,7 +456,15 @@ public sealed class Run
     /// </summary>
     private void Chime()
     {
-        if (!ChimeEnabled || !_combat.ChimeReady || _sc.Gunner != GunnerBot.Smart) return;
+        if (_sc.Gunner != GunnerBot.Smart) return;
+        // Finalboss schmollt: Bimmel (Eiswagen) bzw. Hupe (andere Wagen) bringt ihn zum Schlingen.
+        if (Sulking() is { } sulk && Vector2.Distance(sulk, _pos) < CombatWorld.ChimeRadius - 5f)
+        {
+            if (!_combat.HasChime ? _combat.Honk(_pos) : ChimeEnabled && _combat.ChimeReady && _combat.Chime(_pos) == ChimeResult.Rung)
+                _r.DriverActions++;
+            return;
+        }
+        if (!ChimeEnabled || !_combat.ChimeReady) return;
         if (_combat.Resources.Hp < _combat.Resources.MaxHp * 0.35f) return;
         bool far = false;
         foreach (var c in _combat.Customers.Items)
@@ -551,6 +602,8 @@ public sealed class Run
             return _pos + (side + _model.Forward * 0.5f) * 20f;
         }
 
+        if (KiteCustomer() is { } kite) { careful = true; return kite; }
+
         var enemies = _combat.Enemies.Items;
         for (int i = 0; i < enemies.Length; i++)
         {
@@ -575,7 +628,32 @@ public sealed class Run
     }
 
     private static bool BossOpen(in Enemy e) => e.Move is BossMove.Grounded or BossMove.Overheated or BossMove.Gagging
-        or BossMove.Exposed or BossMove.Guarded or BossMove.Cooled or BossMove.Up;
+        or BossMove.Exposed or BossMove.Guarded or BossMove.Cooled or BossMove.Up or BossMove.Gobbling or BossMove.Tripped;
+
+    private Vector2? Sulking()
+    {
+        foreach (var e in _combat.Enemies.Items)
+            if (e.Type == EnemyArchetype.Customer && e.Move == BossMove.Sulking) return e.Pos;
+        return null;
+    }
+
+    /// <summary>Der Kunde verfolgt: Abstand halten und im Kreis um ihn fahren, damit der Schütze füttern kann.</summary>
+    private Vector2? KiteCustomer()
+    {
+        foreach (var e in _combat.Enemies.Items)
+        {
+            if (e.Type != EnemyArchetype.Customer || e.Move is not (BossMove.Chasing or BossMove.Snatching or BossMove.Arriving or BossMove.Sulking)) continue;
+            Vector2 from = _pos - e.Pos;
+            float d = from.Length();
+            if (d > 45f) return e.Pos;
+            Vector2 radial = d > 0.5f ? from / d : _model.Forward;
+            Vector2 tangent = new(-radial.Y, radial.X);
+            if (Vector2.Dot(tangent, _model.Forward) < 0f) tangent = -tangent;
+            float want = e.Move == BossMove.Sulking ? 26f : 20f;
+            return e.Pos + radial * want + tangent * 14f;
+        }
+        return null;
+    }
 
     private float _grabSteer = 1f;
 
@@ -909,6 +987,12 @@ public sealed class Run
         {
             // Pressladung, sobald genug in der Gasse vor dem Wagen stehen.
             if (CountInLane(CombatWorld.PressRange, CombatWorld.PressHalfWidth + 0.5f) >= 8) mortar = true;
+        }
+        else if (_combat.IceBallReady && Sulking() is { } sulk && Vector2.Distance(sulk, _pos) < CombatWorld.IceBallRange)
+        {
+            // Der Kunde schmollt: Eiskugel in den Mund, dann schlingt er.
+            mortar = true;
+            aim = sulk;
         }
         else if (_combat.IceBallReady && HotMascot() is { } mascot)
         {

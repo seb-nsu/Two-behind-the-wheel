@@ -18,6 +18,7 @@ public partial class Main
     {
         _combat.Resources.LevelUp += _ => _pendingLevelUps++;
         HookShiftEvents();
+        HookCustomerBoss();
         _chef.OrderCompleted += _ =>
         {
             // Belohnung (GDD 11.2): Trinkgeld und eine Bonus-Kartenwahl.
@@ -222,6 +223,8 @@ public partial class Main
         int at = (int)_director.DeliveredAt;
         string final = _director.Final switch
         {
+            FinalPhase.Delivered when _director.CustomerArrivedAt > 0f => Loc.F("REPORT_FINAL", _shift.FinalBonus.ToString("N0"), at / 60, (at % 60).ToString("00"))
+                + "\n" + Loc.F("REPORT_CUSTOMER", (int)(_director.DeliveredAt - _director.CustomerArrivedAt)),
             FinalPhase.Delivered => Loc.F("REPORT_FINAL", _shift.FinalBonus.ToString("N0"), at / 60, (at % 60).ToString("00")),
             FinalPhase.None => "",
             _ => Loc.T("REPORT_FINAL_MISSED"),
@@ -442,7 +445,8 @@ public partial class Main
             switch (_director.Final)
             {
                 case FinalPhase.Open:
-                    _hud.Flash(Loc.T("FINAL_CALL"), 4.0);
+                    bool boss = _zm == null && CombatWorld.HasCustomerBoss(NetSession.Biome);
+                    _hud.Flash(Loc.T(boss ? "FINAL_CALL_BOSS" : "FINAL_CALL"), 4.0);
                     _hud.Radio(Loc.F("CHEF_PREFIX", Loc.T("CHEF_FINAL_CALL")), ChefRadio.LineShowTime);
                     _sfx.Play(SfxId.StopOpen);
                     break;
@@ -453,6 +457,9 @@ public partial class Main
                     break;
                 case FinalPhase.Missed:
                     _sfx.Play(SfxId.Missed);
+                    break;
+                case FinalPhase.Boss:
+                    AnnounceCustomer();
                     break;
             }
             _wFinal = _director.Final;
