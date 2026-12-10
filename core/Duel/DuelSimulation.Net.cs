@@ -4,11 +4,12 @@ using System.Numerics;
 using ZweiAmSteuer.Core.Combat;
 using ZweiAmSteuer.Core.Input;
 using ZweiAmSteuer.Core.Net;
+using ZweiAmSteuer.Core.Vehicle;
 
 namespace ZweiAmSteuer.Core.Duel;
 
 /// <summary>
-/// Duell online (Protokoll 27, 10.12.2026): Der Host rechnet die <see cref="DuelSimulation"/>, der Gast schickt seine
+/// Duell online (Protokoll 27, 10.12.2026; 2:2 seit Protokoll 28): Der Host rechnet die <see cref="DuelSimulation"/>, der Gast schickt seine
 /// Steuerung als <see cref="PlayerInputPacket"/> (gleicher Weg und Puffer wie im Koop) und zeigt eine Kopie an, die er
 /// aus dem Snapshot füllt. Ereignisse (Treffer, Wrack, Lieferzone …) gehen verlässlich hinterher, damit Einblendungen
 /// und Töne beim Gast nicht verloren gehen.
@@ -19,11 +20,24 @@ public sealed partial class DuelSimulation
     private const InputButtons FireBit = (InputButtons)(1 << 7);
     private const InputButtons OilBit = (InputButtons)(1 << 8);
     private const InputButtons BellBit = (InputButtons)(1 << 9);
+    /// <summary>2:2 online: Am Gast-Rechner schießt der Computer, also wechselt die Sorte von selbst (wie lokal).</summary>
+    private const InputButtons AutoFlavorBit = (InputButtons)(1 << 10);
+    private const byte TwoVsTwoFlag = 0x80;
+
+    /// <summary>Zusatzwert im Welcome: Wagen des Gasts (Bits 0–6) und 2:2 (Bit 7, seit Protokoll 28).</summary>
+    public static byte NetArg(DuelFormat format, VehicleKind guestCar) =>
+        (byte)(((byte)guestCar & 0x7F) | (format == DuelFormat.TwoVsTwo ? TwoVsTwoFlag : 0));
+
+    public static (DuelFormat Format, VehicleKind GuestCar) ParseNetArg(byte arg) =>
+        ((arg & TwoVsTwoFlag) != 0 ? DuelFormat.TwoVsTwo : DuelFormat.OneVsOne, (VehicleKind)(arg & 0x7F));
+
+    /// <summary>Wünscht der Gast automatischen Sortenwechsel für seinen Wagen (2:2 ohne zweites Gerät)?</summary>
+    public static bool WantsAutoFlavor(in PlayerInputPacket p) => p.Has(AutoFlavorBit);
 
     /// <summary>Steuerung eines Duell-Wagens als Netzpaket: Lenken, Gas, Bremse, Ziel und alle Tasten.</summary>
-    public static PlayerInputPacket Pack(in DuelControls c, uint tick)
+    public static PlayerInputPacket Pack(in DuelControls c, uint tick, bool autoFlavor = false)
     {
-        var b = InputButtons.None;
+        var b = autoFlavor ? AutoFlavorBit : InputButtons.None;
         if (c.Drive.Drift) b |= InputButtons.Drift;
         if (c.Drive.Horn) b |= InputButtons.Horn;
         if (c.Hook) b |= InputButtons.Hook;

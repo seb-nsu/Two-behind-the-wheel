@@ -13,11 +13,15 @@ using NVec2 = System.Numerics.Vector2;
 namespace ZweiAmSteuer.Duel;
 
 /// <summary>
-/// Duell online, 1:1 (Protokoll 27, 10.12.2026). Der Host wählt in der Duell-Auswahl „Gegner: online“ und beide Wagen
-/// und wartet dann auf einen Mitspieler (Steam, sonst LAN). Der Gast tritt wie im Koop bei (Steam-Einladung oder
-/// „Beitreten“ im Online-Menü). Das Welcome nennt Modus Duell, Wagen A und als Zusatz Wagen B; beide starten das
-/// Duell. Der Host fährt Team Rosa und rechnet alles, der Gast fährt Team Blau: Er schickt seine Steuerung jeden Tick
-/// (wie im Koop mit den letzten vier Paketen), bekommt 30-mal je Sekunde den Zustand und die Ereignisse verlässlich.
+/// Duell online, 1:1 (Protokoll 27) und 2:2 (Protokoll 28, 10.12.2026). Der Host wählt in der Duell-Auswahl „Gegner:
+/// online“, Format und beide Wagen und wartet dann auf die Gegenseite (Steam, sonst LAN). Der Gast tritt wie im Koop bei
+/// (Steam-Einladung oder „Beitreten“ im Online-Menü). Das Welcome nennt Modus Duell, Wagen A und als Zusatz Wagen B samt
+/// Format; beide starten das Duell. Der Host spielt Team Rosa und rechnet alles, der Gast spielt Team Blau: Er schickt
+/// die Steuerung seines Wagens jeden Tick (wie im Koop mit den letzten vier Paketen), bekommt 30-mal je Sekunde den
+/// Zustand und die Ereignisse verlässlich.
+/// <para>2:2 online heißt: An jedem Rechner sitzt ein Koop-Paar, Gerät 1 fährt, Gerät 2 schießt. Der Gast setzt beide
+/// Hälften zu einem Paket zusammen, der Host braucht also nichts Neues. Fehlt am Gast das zweite Gerät, schießt dort der
+/// Computer, und das Paket bittet um automatischen Sortenwechsel (wie lokal bei Computer-Schützen).</para>
 /// </summary>
 public partial class DuelMain
 {
@@ -61,9 +65,8 @@ public partial class DuelMain
     /// <summary>Auswahl „online“ und Start: lauschen und warten (Steam, sonst LAN-Port).</summary>
     private void StartHosting()
     {
-        s_format = DuelFormat.OneVsOne;
         NetSession.GameMode = NetGameMode.Duel;
-        NetSession.ModeArg = (byte)s_carB;
+        NetSession.ModeArg = DuelSimulation.NetArg(s_format, s_carB);
         NetSession.Vehicle = s_carA;
         string? error = SteamTransport.Available ? NetSession.HostSteam() : NetSession.HostEnet();
         if (error != null) { Flash(error, 3.0); return; }
@@ -127,7 +130,8 @@ public partial class DuelMain
                     return true;
                 case NetMessage.Hello when _net == NetRole.Host:
                     // Gast kam zurück: nochmal begrüßen, er baut die Runde neu auf.
-                    Protocol.WriteWelcome(_netWriter, NetSession.Seed, (byte)NetSession.Biome, (byte)s_carA, 0, NetGameMode.Duel, (byte)s_carB);
+                    Protocol.WriteWelcome(_netWriter, NetSession.Seed, (byte)NetSession.Biome, (byte)s_carA, 0, NetGameMode.Duel,
+                        DuelSimulation.NetArg(s_format, s_carB));
                     t.Send(_netWriter.Written, reliable: true);
                     _remote.Reset();
                     break;
@@ -143,8 +147,8 @@ public partial class DuelMain
         var sim = _sim;
         if (sim == null) return;
         _netTick++;
-        var controls = _netTest ? (_netBot ??= new DuelBot(77)).Decide(sim, 1, Dt) : LocalControls(sim.Cars[1]);
-        var packet = DuelSimulation.Pack(controls, _netTick);
+        var (controls, autoFlavor) = GuestControls(sim);
+        var packet = DuelSimulation.Pack(controls, _netTick, autoFlavor);
         packet.ViewTick = _lastHostTick;
         _netSent.Add(packet);
         if (_netSent.Count > Protocol.InputRedundancy) _netSent.RemoveAt(0);
@@ -173,15 +177,29 @@ public partial class DuelMain
         if (_netTest) NetTestCheck(sim);
     }
 
-    /// <summary>Steuerung vom ersten Gerät dieses Rechners (Solo wie im 1:1).</summary>
-    private DuelControls LocalControls(DuelCar car)
+    /// <summary>
+    /// Gast: Steuerung für Team Blau. 1:1 macht Gerät 1 alles (Solo). 2:2: Gerät 1 fährt, Gerät 2 schießt; ohne zweites
+    /// Gerät schießt der Computer (dann mit automatischem Sortenwechsel). Im Netztest fährt der Computer.
+    /// </summary>
+    private (DuelControls Controls, bool AutoFlavor) GuestControls(DuelSimulation sim)
     {
-        var dev = _devices.Count > 0 ? _devices[0] : InputDevice.KeyboardMouse;
-        return ReadGunner(dev, car, true) with { Drive = ReadDriver(dev, true) };
+        var car = sim.Cars[1];
+        if (_netTest) return ((_netBot ??= new DuelBot(77)).Decide(sim, 1, Dt), true);
+        var first = _devices.Count > 0 ? _devices[0] : InputDevice.KeyboardMouse;
+        if (s_format == DuelFormat.OneVsOne) return (ReadGunner(first, car, true) with { Drive = ReadDriver(first, true) }, true);
+        var drive = ReadDriver(first, false);
+        if (_devices.Count > 1) return (ReadGunner(_devices[1], car, false) with { Drive = drive }, false);
+        _netBot ??= new DuelBot(77) { Drives = false };
+        return (_netBot.Decide(sim, 1, Dt) with { Drive = drive }, true);
     }
 
-    /// <summary>Host: Steuerung des Gasts für Team Blau (eine je Simulationsschritt).</summary>
-    private DuelControls RemoteControls() => DuelSimulation.Unpack(_remote.Next());
+    /// <summary>Host: Steuerung des Gasts für Team Blau (eine je Simulationsschritt), samt Wunsch nach Sortenautomatik.</summary>
+    private DuelControls RemoteControls(DuelCar car)
+    {
+        var packet = _remote.Next();
+        car.AutoFlavor = s_format == DuelFormat.OneVsOne || DuelSimulation.WantsAutoFlavor(packet);
+        return DuelSimulation.Unpack(packet);
+    }
 
     /// <summary>Host nach den Simulationsschritten: Ereignisse verlässlich, jedes zweite Bild den Zustand.</summary>
     private void HostSend()
@@ -207,10 +225,10 @@ public partial class DuelMain
     /// <summary>Gast: Kopie des Duells mit den Wagen aus dem Welcome; sie rechnet nicht selbst.</summary>
     private void StartGuestDuel()
     {
-        s_format = DuelFormat.OneVsOne;
+        (s_format, s_carB) = DuelSimulation.ParseNetArg(NetSession.ModeArg);
         s_carA = NetSession.Vehicle;
-        s_carB = (VehicleKind)NetSession.ModeArg;
         _net = NetRole.Guest;
+        _netBot = null;
         _netSent.Clear();
         _latestState = null;
         _lastHostTick = 0;
@@ -250,23 +268,29 @@ public partial class DuelMain
     private NVec2 _netStartB;
     private float _netMovedB;
     private const uint NetTestTicks = 60 * 20;
+    private DuelFormat _netTestFormat;
 
-    /// <summary>Zwei Prozesse über ENet: Host wählt online und lauscht, der Gast verbindet. Beide Wagen fährt ein Bot.</summary>
+    /// <summary>
+    /// Zwei Prozesse über ENet: Host wählt online und lauscht, der Gast verbindet. Beide Wagen fährt ein Bot. Mit
+    /// <c>--zwei-gegen-zwei</c> läuft 2:2: Der Host wählt es, der Gast erwartet es und muss es aus dem Welcome übernehmen.
+    /// </summary>
     private void StartNetTest(string[] args)
     {
         string? portArg = System.Linq.Enumerable.FirstOrDefault(args, a => a.StartsWith("--port="));
         int port = portArg != null && int.TryParse(portArg["--port=".Length..], out int p) ? p : EnetTransport.DefaultPort;
         string? lat = System.Linq.Enumerable.FirstOrDefault(args, a => a.StartsWith("--net-latency="));
         if (lat != null && double.TryParse(lat["--net-latency=".Length..], out double ms)) NetSession.SimulatedLatencyMs = ms;
+        _netTestFormat = System.Linq.Enumerable.Contains(args, "--zwei-gegen-zwei") ? DuelFormat.TwoVsTwo : DuelFormat.OneVsOne;
         if (System.Linq.Enumerable.Contains(args, "--duell-netz-host"))
         {
             s_online = true;
             s_carA = VehicleKind.FireEngine;
             s_carB = VehicleKind.LawnTractor;
+            s_format = _netTestFormat;
             string? error = NetSession.HostEnet(port);
             if (error != null) { GD.PrintErr("DUELL-NETZ FEHLER [Host] " + error); GetTree().Quit(1); return; }
             NetSession.GameMode = NetGameMode.Duel;
-            NetSession.ModeArg = (byte)s_carB;
+            NetSession.ModeArg = DuelSimulation.NetArg(s_format, s_carB);
             NetSession.Vehicle = s_carA;
             _hosting = true;
         }
@@ -288,10 +312,12 @@ public partial class DuelMain
             GD.Print($"  [{(NetHost ? "Host" : "Gast")}] t={_netTick} phase={sim.Phase} punkte={sim.Cars[0].Score}:{sim.Cars[1].Score} " +
                      $"blau={b.X:0},{b.Y:0} eingaben={InputsReceived} zustaende={StatesReceived} go={_eventCounts.GetValueOrDefault(DuelEventKind.Go)}");
         if (!gone && _netTick < NetTestTicks) return;
-        bool ok = sim.Phase == DuelPhase.Running && _netMovedB > 10f && sim.Cars[1].Kind == VehicleKind.LawnTractor
-                  && _eventCounts.GetValueOrDefault(DuelEventKind.Go) == 1
+        // Gast-Bot schießt selbst, also muss der Host für Team Blau die Sortenautomatik eingeschaltet haben.
+        bool flavorOk = !NetHost || sim.Cars[1].AutoFlavor;
+        bool ok = sim.Phase == DuelPhase.Running && _netMovedB > 10f && sim.Format == _netTestFormat && s_format == _netTestFormat && sim.Cars[1].Kind == VehicleKind.LawnTractor
+                  && _eventCounts.GetValueOrDefault(DuelEventKind.Go) == 1 && flavorOk
                   && (NetHost ? InputsReceived > 600 : StatesReceived > 250);
-        NetTestFinish(ok, $"{(gone ? "Gegenseite weg" : "Ende")} t={_netTick} blau-faehrt={_netMovedB:0.0} m wagen={sim.Cars[0].Kind}/{sim.Cars[1].Kind} " +
+        NetTestFinish(ok, $"{(gone ? "Gegenseite weg" : "Ende")} t={_netTick} format={s_format} blau-faehrt={_netMovedB:0.0} m wagen={sim.Cars[0].Kind}/{sim.Cars[1].Kind} " +
                           $"eingaben={InputsReceived} zustaende={StatesReceived} go={_eventCounts.GetValueOrDefault(DuelEventKind.Go)} punkte={sim.Cars[0].Score}:{sim.Cars[1].Score}");
     }
 

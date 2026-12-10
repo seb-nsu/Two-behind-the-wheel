@@ -9,7 +9,7 @@ using ZweiAmSteuer.Core.Vehicle;
 
 namespace ZweiAmSteuer.Core.Tests;
 
-/// <summary>Duell online (Protokoll 27): Steuerung als Netzpaket, Snapshot und Ereignisse.</summary>
+/// <summary>Duell online (Protokoll 27, 2:2 seit 28): Steuerung als Netzpaket, Snapshot und Ereignisse.</summary>
 public class DuelNetTests
 {
     private const float Dt = 1f / 60f;
@@ -33,9 +33,53 @@ public class DuelNetTests
     }
 
     [Fact]
-    public void Snapshot_CopiesWhatTheGuestShows()
+    public void AutoFlavorWish_RidesInTheFreeBit()
     {
-        var host = new DuelSimulation(DuelFormat.OneVsOne, VehicleKind.PizzaScooter, VehicleKind.WeddingLimo, 7);
+        var c = new DuelControls(new DriverControls(0.3f, 1f, 0f, false, false), new Vector2(1f, 2f),
+            Fire: true, Hook: true, Oil: true, Bell: true, Flavor: true, Special: true);
+        var with = DuelSimulation.Pack(c, 5, autoFlavor: true);
+        var without = DuelSimulation.Pack(c, 5);
+        Assert.True(DuelSimulation.WantsAutoFlavor(with));
+        Assert.False(DuelSimulation.WantsAutoFlavor(without));
+        // Das Zusatzbit ändert nichts an der Steuerung selbst.
+        Assert.Equal(DuelSimulation.Unpack(without), DuelSimulation.Unpack(with));
+    }
+
+    [Theory]
+    [InlineData(DuelFormat.OneVsOne)]
+    [InlineData(DuelFormat.TwoVsTwo)]
+    public void NetArg_CarriesFormatAndGuestCar(DuelFormat format)
+    {
+        foreach (var car in Vehicles.All)
+        {
+            var (f, back) = DuelSimulation.ParseNetArg(DuelSimulation.NetArg(format, car));
+            Assert.Equal(format, f);
+            Assert.Equal(car, back);
+        }
+        // 1:1 bleibt der bloße Wagen wie in Protokoll 27.
+        Assert.Equal((byte)VehicleKind.FireEngine, DuelSimulation.NetArg(DuelFormat.OneVsOne, VehicleKind.FireEngine));
+    }
+
+    [Fact]
+    public void Welcome_CarriesTheTwoVsTwoDuel()
+    {
+        var w = new ByteWriter(64);
+        Protocol.WriteWelcome(w, 99, 0, (byte)VehicleKind.WeddingLimo, 0, NetGameMode.Duel,
+            DuelSimulation.NetArg(DuelFormat.TwoVsTwo, VehicleKind.PizzaScooter));
+        var r = new ByteReader(w.Written);
+        r.Byte();
+        Assert.Equal(Protocol.Version, r.UShort());
+        var welcome = Protocol.ReadWelcome(ref r);
+        Assert.Equal(NetGameMode.Duel, welcome.Mode);
+        Assert.Equal((DuelFormat.TwoVsTwo, VehicleKind.PizzaScooter), DuelSimulation.ParseNetArg(welcome.ModeArg));
+    }
+
+    [Theory]
+    [InlineData(DuelFormat.OneVsOne)]
+    [InlineData(DuelFormat.TwoVsTwo)]
+    public void Snapshot_CopiesWhatTheGuestShows(DuelFormat format)
+    {
+        var host = new DuelSimulation(format, VehicleKind.PizzaScooter, VehicleKind.WeddingLimo, 7);
         var bots = new[] { new DuelBot(1), new DuelBot(2) };
         var controls = new DuelControls[2];
         var events = new List<DuelEvent>();
@@ -50,7 +94,7 @@ public class DuelNetTests
         var w = new ByteWriter(4096);
         host.WriteState(w);
         Assert.InRange(w.Length, 200, 2500);
-        var guest = new DuelSimulation(DuelFormat.OneVsOne, VehicleKind.PizzaScooter, VehicleKind.WeddingLimo, 999);
+        var guest = new DuelSimulation(format, VehicleKind.PizzaScooter, VehicleKind.WeddingLimo, 999);
         var r = new ByteReader(w.Written);
         guest.ReadState(ref r);
         Assert.Equal(0, r.Remaining);
