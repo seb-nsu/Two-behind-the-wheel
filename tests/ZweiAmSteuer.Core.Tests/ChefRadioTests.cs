@@ -258,6 +258,21 @@ public class ChefRadioTests
         }
     }
 
+    [Theory]
+    [InlineData("de")]
+    [InlineData("en")]
+    public void SprechskriptInSprache_JedeAufnahmeLiegtAlsDateiVor(string lang)
+    {
+        var dir = new System.IO.DirectoryInfo(System.AppContext.BaseDirectory);
+        while (dir != null && !System.IO.File.Exists(System.IO.Path.Combine(dir.FullName, "tools", "funk", "chefin_skript.csv"))) dir = dir.Parent;
+        Assert.NotNull(dir);
+        var ids = System.IO.File.ReadAllLines(System.IO.Path.Combine(dir!.FullName, "tools", "funk", "chefin_skript.csv"))
+            .Skip(1).Select(l => l.Split(',')[0]);
+        string voiceDir = System.IO.Path.Combine(dir.FullName, "game", "audio", "voice", lang);
+        var missing = ids.Where(id => !System.IO.File.Exists(System.IO.Path.Combine(voiceDir, id + ".ogg"))).ToList();
+        Assert.True(missing.Count == 0, $"{lang}: Aufnahmen fehlen: {string.Join(", ", missing)}");
+    }
+
     [Fact]
     public void Sprachaufnahme_nennt_Spieler_und_Kette_wenn_moeglich()
     {
