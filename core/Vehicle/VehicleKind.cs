@@ -145,6 +145,7 @@ public static class Vehicles
     public const float LimoHpBonus = 20f;
     public const float LimoFuel = 1.05f;
     public const float LimoCollisionTaken = 1.0f;
+    public const float LimoShotDamage = 1.3f;
 
     /// <summary>
     /// Pizza-Roller (GDD 9: schnell, kippt leicht): sparsam, der Peperoni-Schuss trifft kräftig, weil er nur zur Seite geht.
@@ -154,7 +155,7 @@ public static class Vehicles
     public const float PizzaCollisionTaken = 0.9f;
     public const float PizzaRamDamage = 1.0f;
     public const float PizzaFuel = 0.75f;
-    public const float PizzaShotDamage = 1.25f;
+    public const float PizzaShotDamage = 1.5f;
 
     /// <summary>
     /// Feuerwehr-Oldtimer (GDD 9: mittel, starke Bremse): schweres Blech, der Wasserwerfer schadet wenig und schiebt
@@ -216,6 +217,7 @@ public static class Vehicles
     {
         VehicleKind.GarbageTruck => GarbageShotDamage,
         VehicleKind.LawnTractor => TractorShotDamage,
+        VehicleKind.WeddingLimo => LimoShotDamage,
         VehicleKind.PizzaScooter => PizzaShotDamage,
         VehicleKind.FireEngine => FireShotDamage,
         _ => 1f,
@@ -263,6 +265,7 @@ public static class Vehicles
                 Flat(stats, StatId.MaxHp, LimoHpBonus);
                 Mul(stats, StatId.FuelConsumption, LimoFuel);
                 Mul(stats, StatId.CollisionDamageTaken, LimoCollisionTaken);
+                Mul(stats, StatId.SoftServeDamage, LimoShotDamage);
                 break;
             case VehicleKind.PizzaScooter:
                 Flat(stats, StatId.MaxHp, PizzaHpBonus);
