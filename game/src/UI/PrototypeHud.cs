@@ -11,7 +11,7 @@ public partial class PrototypeHud : CanvasLayer
     private VehicleGauges _gauges = null!;
     // Tafeln hinter den Texten (10.12.2026): passen sich der Textgröße an.
     private Panel _timerPlate = null!, _stagePlate = null!, _orderPlate = null!, _chargePlate = null!, _chainPlate = null!;
-    private Panel _bannerPlate = null!, _goalsPlate = null!, _radioPlate = null!, _specialPlate = null!, _chimePlate = null!;
+    private Panel _bannerPlate = null!, _goalsPlate = null!, _specialPlate = null!, _chimePlate = null!;
     private TextureRect _radioIcon = null!, _chimeIcon = null!, _chargeIcon = null!, _chainIcon = null!, _scoreIcon = null!;
     private Label _help = null!;
     private Label _banner = null!;
@@ -69,7 +69,6 @@ public partial class PrototypeHud : CanvasLayer
         _bannerPlate = Plate(HudStyle.PlateBox(HudStyle.Gold, new Color(0.11f, 0.08f, 0.17f, 0.86f)));
         _chainPlate = Plate(HudStyle.PlateBox(HudStyle.Pink));
         _goalsPlate = Plate(HudStyle.PlateBox(HudStyle.Dim, border: 1, shadow: 2));
-        _radioPlate = Plate(HudStyle.PlateBox(HudStyle.Orange));
         _specialPlate = Plate(HudStyle.PlateBox(HudStyle.Violet));
         _chimePlate = Plate(HudStyle.PlateBox(HudStyle.Gold, border: 1, shadow: 2));
         _gauges = new VehicleGauges { Position = new Vector2(6, 6) };
@@ -101,11 +100,13 @@ public partial class PrototypeHud : CanvasLayer
         _chimeIcon = Icon("bell", 1, new Vector2(10, 283));
         _chime = MakeLabel(new Vector2(26, 280), 13);
         _chime.Size = new Vector2(402, 18);
-        _radioIcon = Icon("radio", 2, new Vector2(10, 304));
-        _radio = MakeLabel(new Vector2(40, 302), 14);
-        _radio.Size = new Vector2(388, 80);
+        _radioIcon = Icon("radio", 1, new Vector2(10, 302));
+        _radio = MakeLabel(new Vector2(26, 298), 13);
+        // Sebastian 10.12.2026: Funk ohne Tafel, damit Gegner dahinter sichtbar bleiben; dicker dunkler Rand für Kontrast.
+        _radio.AddThemeConstantOverride("outline_size", 5);
+        _radio.AddThemeColorOverride("font_outline_color", HudStyle.Ink);
+        _radio.Size = new Vector2(388, 80); // Funk: unverkleinert und ohne Glätten, damit die Schrift scharf bleibt
         _radio.AutowrapMode = TextServer.AutowrapMode.WordSmart;
-        _radio.Modulate = new Color(1f, 0.75f, 0.45f);
         _order = MakeLabel(new Vector2(0, 56), 13);
         _order.HorizontalAlignment = HorizontalAlignment.Center;
         _order.Size = new Vector2(960, 20);
@@ -178,7 +179,7 @@ public partial class PrototypeHud : CanvasLayer
         Group(new Vector2(480, 2), TopScale, _timerPlate, _stagePlate, _orderPlate, _clock, _timer, _stage, _order);
         Group(new Vector2(956, 4), SideScale, _chargePlate, _chainPlate, _goalsPlate, _chargeIcon, _chainIcon, _scoreIcon,
             _chargeBack, _meltBack, _charge, _chain, _score, _goals, _net);
-        Group(new Vector2(6, 280), SideScale, _chimePlate, _radioPlate, _chimeIcon, _radioIcon, _chime, _radio);
+        Group(new Vector2(6, 280), SideScale, _chimePlate, _chimeIcon, _chime);
         Group(new Vector2(480, 478), SideScale, _specialPlate, _special);
         Group(new Vector2(480, 138), TopScale, _bannerPlate, _banner);
         RefreshHelp();
@@ -384,12 +385,13 @@ public partial class PrototypeHud : CanvasLayer
     {
         _radio.Text = text;
         _radioTime = seconds;
-        _radio.Modulate = mood switch
+        // Helle Schrift mit reinem dunklem Rand (nicht Modulate, das würde den Rand mitfärben).
+        _radio.AddThemeColorOverride("font_color", mood switch
         {
-            ZweiAmSteuer.Core.Run.ChefMood.Pleased => new Color(0.85f, 1f, 0.55f),
-            ZweiAmSteuer.Core.Run.ChefMood.Angry => new Color(1f, 0.5f, 0.4f),
-            _ => new Color(1f, 0.75f, 0.45f),
-        };
+            ZweiAmSteuer.Core.Run.ChefMood.Pleased => new Color(0.82f, 1f, 0.6f),
+            ZweiAmSteuer.Core.Run.ChefMood.Angry => new Color(1f, 0.62f, 0.55f),
+            _ => new Color(1f, 0.9f, 0.62f),
+        });
     }
 
     /// <summary>Bimmel-Zeile über dem Funk: bereit (pulsiert), spielt, oder Sekunden bis bereit.</summary>
@@ -453,8 +455,16 @@ public partial class PrototypeHud : CanvasLayer
         var font = l.GetThemeFont("font");
         int size = l.GetThemeFontSize("font_size");
         bool wrap = l.AutowrapMode != TextServer.AutowrapMode.Off;
-        var need = font.GetMultilineStringSize(l.Text, l.HorizontalAlignment, wrap ? l.Size.X : -1, size);
-        float w = Mathf.Min(need.X, l.Size.X), h = Mathf.Min(need.Y, Mathf.Max(l.Size.Y, need.Y));
+        // Breite: längste Zeile; Höhe: so, wie das Label die Zeilen setzt (Zeilenhöhe × Zeilen), dazu der Umriss.
+        float outline = l.GetThemeConstant("outline_size");
+        float w = 0f;
+        if (wrap)
+            w = font.GetMultilineStringSize(l.Text, HorizontalAlignment.Left, l.Size.X, size, -1, TextServer.LineBreakFlag.Mandatory | TextServer.LineBreakFlag.WordBound).X;
+        else
+            foreach (var line in l.Text.Split('\n')) w = Mathf.Max(w, font.GetStringSize(line, HorizontalAlignment.Left, -1, size).X);
+        int lines = Mathf.Max(1, l.GetLineCount());
+        float h = lines * l.GetLineHeight() + (lines - 1) * l.GetThemeConstant("line_spacing");
+        w = Mathf.Min(w + outline, l.Size.X);
         float x = l.HorizontalAlignment switch
         {
             HorizontalAlignment.Center => l.Position.X + (l.Size.X - w) / 2f,
@@ -496,7 +506,7 @@ public partial class PrototypeHud : CanvasLayer
         FitPlate(_bannerPlate, _banner, null, 14f, 4f);
         FitPlate(_stagePlate, _stage, null, 8f, 0f);
         FitPlate(_orderPlate, _order, null, 8f, 1f);
-        FitPlate(_radioPlate, _radio, _radioIcon, 8f, 6f);
+        _radioIcon.Visible = _radio.Text.Length > 0;
         FitPlate(_chimePlate, _chime, _chimeIcon, 6f, 1f);
         FitPlate(_specialPlate, _special, null, 10f, 4f);
         FitPlate(_goalsPlate, _goals, null, 6f, 2f);

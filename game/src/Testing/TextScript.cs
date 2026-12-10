@@ -105,9 +105,9 @@ internal sealed class TextScript : RunScript
         if (keys.Count < 600) _errors.Add($"{locale}: nur {keys.Count} Schlüssel aus texte.csv gelesen");
         foreach (var key in keys)
         {
-            // Funk der Chefin: PrototypeHud._radio, 388 × 80 bei 14 pt (links davon das Funkgerät); Platzhalter mit einem typischen Namen.
+            // Funk der Chefin: PrototypeHud._radio, 388 × 80 bei 13 pt (links davon das Funkgerät); Platzhalter mit einem typischen Namen.
             if (key.StartsWith("CHEF_") && key != "CHEF_PREFIX")
-                Fit(locale, key, Loc.F("CHEF_PREFIX", Fill(Loc.T(key))), 388, 14, 80);
+                Fit(locale, key, Loc.F("CHEF_PREFIX", Fill(Loc.T(key))), 388, 13, 80);
             if (BannerPrefixes.Any(key.StartsWith) && !key.EndsWith("_ARROW") && !key.EndsWith("_LABEL") && key != "FINAL_SPRINT")
                 Fit(locale, key, Fill(Loc.T(key)), 900, 22, 92);
         }
