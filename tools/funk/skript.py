@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Sprechskript der Chefin aus game/locale/texte.csv bauen (Aufgaben 3.15 und 5.12).
+r"""Sprechskript der Chefin aus game/locale/texte.csv bauen (Aufgaben 3.15 und 5.12).
 
 Jeder Funkspruch (CHEF_*) wird zu einer oder mehreren Aufnahmen. Sprüche mit Platzhalter {0} bekommen Varianten,
 weil eine Aufnahme keinen Platzhalter kennt:
@@ -17,6 +17,15 @@ gesprochen und kostet nur ihre Bytes.
 
     python3 tools/funk/skript.py            # schreibt tools/funk/chefin_skript.csv
     python3 tools/funk/skript.py --bytes    # zählt nur die Bytes je Sprache (Kostenschätzung)
+    python3 tools/funk/skript.py --fish de  # Zeilenliste für Spiele-Basis\werkzeuge\skripte\fish_tts.py
+                                            # (id;text;anweisung) nach tools/funk/chefin_<sprache>_fish.csv
+
+Ablauf auf Sebastians Rechner (Stimme „Two-Chefin“, Fish-ID 88d6add38a27435ba382858521b966de, Modell drama-3):
+
+    py tools/funk/skript.py --fish de
+    py E:\Claude\Spiele-Basis\werkzeuge\skripte\fish_tts.py --stimme 88d6add38a27435ba382858521b966de ^
+        --zeilen tools/funk/chefin_de_fish.csv --ordner E:\Claude\Spiele-Basis\assets\two\generiert\funk\de
+    bash tools/sfx/funkfilter.sh E:/Claude/Spiele-Basis/assets/two/generiert/funk/de game/audio/voice/de
 """
 from __future__ import annotations
 
@@ -157,6 +166,17 @@ def build() -> list[dict[str, str]]:
 
 def main() -> None:
     rows = build()
+    if "--fish" in sys.argv:
+        lang = sys.argv[sys.argv.index("--fish") + 1]
+        out = OUT.with_name(f"chefin_{lang}_fish.csv")
+        with out.open("w", encoding="utf-8", newline="\n") as f:
+            f.write("id;text;anweisung\n")
+            for r in rows:
+                # Regie steht schon vorn im Text; Semikolon trennt die Spalten und kommt in den Sprüchen nicht vor.
+                assert ";" not in r[lang], r["id"]
+                f.write(f"{r['id']};{r[lang]};\n")
+        print(f"{out.relative_to(ROOT)}: {len(rows)} Zeilen")
+        return
     if "--bytes" in sys.argv:
         for lang in ("de", "en"):
             print(lang, len(rows), "Aufnahmen,", sum(len(r[lang].encode("utf-8")) for r in rows), "Bytes")

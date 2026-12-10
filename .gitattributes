@@ -35,3 +35,5 @@
 # Ausnahme: Retro-SFX sind klein (zusammen ~0,3 MB) und per tools/sfx/sfx.py erzeugt. Ohne LFS, damit sie
 # auch per Git-Bundle (lokaler Klon) und aus der Cloud-Umgebung (kein LFS-Zugang) mitkommen.
 game/assets/sfx/*.wav -filter -diff -merge binary
+# Ausnahme: Funksprüche der Chefin (tools/funk) sind kurz, mono, 22 kHz (zusammen wenige MB). Ohne LFS wie die SFX.
+game/audio/voice/**/*.ogg -filter -diff -merge binary

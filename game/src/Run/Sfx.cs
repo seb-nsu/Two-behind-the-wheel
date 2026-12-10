@@ -208,15 +208,55 @@ public partial class Sfx : Node
     /// <summary>Zählt gespielte Stimm-Platzhalter (für Tests).</summary>
     public int VoicesPlayed { get; private set; }
 
-    /// <summary>Platzhalter-Stimme zum Funkspruch: kurz oder lang je nach Textlänge.</summary>
-    public void ChefVoice(ZweiAmSteuer.Core.Run.ChefMood mood, int textLength)
+    /// <summary>Ordner der Sprachaufnahmen der Chefin, je Sprache ein Unterordner (Aufgaben 3.15, 5.12).</summary>
+    public const string VoiceDir = "res://audio/voice/";
+
+    /// <summary>Gespielte echte Sprachaufnahmen (für Tests).</summary>
+    public int VoiceFilesPlayed { get; private set; }
+
+    /// <summary>Die Chefin funkt gerade hörbar (Aufnahme oder Platzhalter): Musik duckt sich.</summary>
+    public bool ChefTalking => _voicePlayer is { Playing: true };
+
+    /// <summary>
+    /// Stimme zum Funkspruch: die erste vorhandene Aufnahme aus <paramref name="voiceIds"/> in der Spielsprache, sonst
+    /// das Platzhalter-Geplapper, kurz oder lang je nach Textlänge. Eine deutsche Aufnahme läuft nicht unter einem
+    /// englischen Text: Ohne Aufnahme in der Spielsprache bleibt es beim Geplapper.
+    /// </summary>
+    public void ChefVoice(ZweiAmSteuer.Core.Run.ChefMood mood, int textLength, IReadOnlyList<string>? voiceIds = null)
     {
-        if (_voicePlayer == null || !_voices.TryGetValue(mood, out var set)) return;
+        if (_voicePlayer == null) return;
+        if (voiceIds != null && LoadVoice(voiceIds) is { } file)
+        {
+            _voicePlayer.Stream = file;
+            _voicePlayer.PitchScale = 1f;
+            _voicePlayer.VolumeDb = VoiceFileDb;
+            _voicePlayer.Play();
+            VoiceFilesPlayed++;
+            VoicesPlayed++;
+            return;
+        }
+        if (!_voices.TryGetValue(mood, out var set)) return;
         int v = (textLength > 70 ? 2 : 0) + (_voiceNext++ & 1);
         _voicePlayer.Stream = set[v];
         _voicePlayer.PitchScale = 0.95f + 0.1f * _rng.Randf();
+        _voicePlayer.VolumeDb = -16f;
         _voicePlayer.Play();
         VoicesPlayed++;
+    }
+
+    /// <summary>Lautstärke der Aufnahmen (dB): sie sind auf −16 LUFS gebracht und sollen über der Musik liegen.</summary>
+    private const float VoiceFileDb = -2f;
+
+    private static AudioStream? LoadVoice(IReadOnlyList<string> ids)
+    {
+        string lang = ZweiAmSteuer.UI.Loc.Current;
+        foreach (var id in ids)
+        {
+            string path = $"{VoiceDir}{lang}/{id}.ogg";
+            if (ResourceLoader.Exists(path)) return GD.Load<AudioStream>(path);
+            if (FileAccess.FileExists(path)) return AudioStreamOggVorbis.LoadFromFile(path);
+        }
+        return null;
     }
 
     private static AudioStreamWav Tones(params (float hz, float sec)[] notes)
