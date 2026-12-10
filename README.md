@@ -13,25 +13,20 @@ Koop-Survivors-like für genau zwei Spieler in einem Fahrzeug: einer fährt, ein
 - **Review 12/2026 und Arbeitspakete:** [docs/review/](docs/review/) (Pakete C-xx für Claude, S-xx für Sebastian)
 - **Quellen:** [docs/quellen/](docs/quellen/) (ursprüngliches Konzept-PDF und ausgearbeitete Tech-Spec)
 
-## Stand (5. Dezember 2026)
+## Stand (10. Dezember 2026)
 
-Spielbarer Prototyp (Phase 1) mit Online-Koop über Steam und LAN, Hof-Onboarding, Strandpromenade, Kartenwahl und 15-Minuten-Runde. Neu am 05.12.:
+Spielbarer Prototyp (Phase 1) mit Online-Koop über Steam und LAN. Alle reinen Code-Aufgaben aus Phase 3 und große Teile des Early-Access-Inhalts (Phase 5) sind vorgezogen. Tasten, Tests und Einzelheiten je Baustein stehen in [docs/PROTOTYP.md](docs/PROTOTYP.md), der Stand je Phase im [Umsetzungsplan](docs/UMSETZUNGSPLAN.md).
 
-- **Hauptmenü** nach Spielart: Einzelspieler, zu zweit an einem Rechner, online zu zweit (Steam, LAN), dazu Sprache, Retro-Look und Lautstärke.
-- **Neustart ohne Szenen-Neuladen:** Hauptszene `game/scenes/Game.tscn` bleibt bestehen und tauscht je Run `Main.tscn` aus.
-- **Eiswagen-Modell** aus Blockbench im Spiel (Blockout, gefällt als Grafik; Pixel-Textur folgt), Quelle in `art/blockbench/`.
-- **ACE-Step-Musik** eingerichtet, drei Probe-Tracks erzeugt, Musikrichtung passt. **Musik im Spiel:** Stücke wechseln im Takt mit Etappe, Lieferzone, Boss und Rundenende, Fanfaren und Effekte laufen im Takt, Musik- und Effekt-Lautstärke im Hauptmenü.
-- **Sieben neue Gegnertypen** (Eimer-Zwerg, Möwe, Böller-Zwerg, Strandkrabbe, Maulwurf, Sonnencreme-Spucker, Rettungsschwimmer) mit Blockbench-Modellen für alle Gegner; Übersicht in GDD 10.1, Bildtest `--gegner-galerie=<ordner>`.
-- **Biom 2 Campingplatz als Greybox:** im Hauptmenü wählbar, Kies-Gassen zwischen Parzellen, Gasflaschen mit Kettenreaktion, Dixi-Klos mit Stinkwolke, eigener Gegnermix.
-- **Biom 5 Vulkan-Freizeitpark** (07.12.2026, ohne Finalboss): Lava-Bäche (HP-Verlust, Stoßstange brennt) mit Steinbrücken und Achterbahn-Dämmen samt Booster-Pads, Vulkan, Kirmes, Dino-Land; Magma-Fässer als Feuer-Rammbock, Piñatas mit Sonderkarte; 11 Blockbench-Modelle.
-- **Biom 4 Seebrücke und Hafen** (07.12.2026): Holzstege über tiefem Becken (danebenfahren kostet 15 % HP, Rettungsring setzt an Land), Containerterminal, Fischereihafen, Leuchtturm; Fischfässer locken Möwen auf den Boden, Container vom Ladekran gegen Bosse; 14 Blockbench-Modelle.
-- **Biom 3 Kleingartenkolonie** (07.12.2026): Ringweg und Gartenwege, Parzellen hinter Hecken (im Drift oder Turbo durchbrechen = eigene Abkürzung), weiche Beete, Teich, Vereinsheim; Gartenzwerg-Statuen mit Splittern, Düngersäcke mit Ätzwolke, Rasensprenger und Hydranten gegen Möwen; 15 Blockbench-Modelle.
-- **KI-Offenlegung für Steam** entworfen (`docs/KI-OFFENLEGUNG.md`, Linie „offen“).
-- **Testskripte ausgelagert:** alle Headless-Spieltests liegen in `game/src/Testing/` und laufen mit `tools/spieltests.sh`, auch gegen den exportierten Build.
+- **Spielarten:** Einzelspieler, zu zweit an einem Rechner, online zu zweit (Steam, LAN). Dazu der Rennmodus „Großer Preis“, Zombiemeister und Duell 1:1 oder 2:2 (Zombiemeister und Duell 1:1 auch online) sowie Schwierigkeitsstufen („Schichten“).
+- **Inhalt:** fünf Biome (Strandpromenade, Campingplatz, Kleingartenkolonie, Seebrücke und Hafen, Vulkan-Freizeitpark) mit einem Abschlussboss je Biom und dem Finalboss „Der Kunde“ im Vulkan. Sieben Wagen (Eiswagen, Müllwagen, Rasenmäher-Traktor, Hochzeitslimousine, Pizza-Roller, Feuerwehr-Oldtimer, Fahrschulwagen), Fuhrpark und lokale Bestenliste in der Firmenzentrale, Replay-Taste und Streamer-Modus.
+- **Grafik:** Blockbench-Modelle mit Pixeltexturen in der Palette für alle Wagen, Gegner und Bosse, per Skript erzeugt; der Handfeinschliff ist offen ([Art-Bible](docs/ART-BIBLE.md)).
+- **Ton:** Musik mit ACE-Step, die im Takt von Etappe, Lieferzone, Boss und Rundenende wechselt; KI-Geräusche aus Stable Audio; Funksprüche der Chefin mit Fish Audio. Herkunft in [docs/ASSETS.md](docs/ASSETS.md).
+- **Sprachen:** sieben, als Entwurf; die Sprachprüfung ist offen.
+- **Steam-Vorarbeit:** Store-Texte, Capsule-Maße, Trailer-Drehbuch und Fotomodus ([docs/steam/](docs/steam/)), Presseseite ([presskit/](presskit/)), Build-Varianten Demo und Friend's Pass, [KI-Offenlegung](docs/KI-OFFENLEGUNG.md).
 
-**Planung ohne Festtermine (05.12.2026):** Kein Steam Next Fest. Der Early Access startet, wenn das Spiel fertig, ausgereift und gut ist; der Umsetzungsplan ordnet die Arbeit nach Abhängigkeiten.
+**Planung ohne Festtermine (seit 05.12.2026):** Kein Steam Next Fest. Der Early Access startet, wenn das Spiel fertig, ausgereift und gut ist; der Umsetzungsplan ordnet die Arbeit nach Abhängigkeiten.
 
-Nächste Schritte: Partnerkonto beantragen, Duo-Tests und Steam-Test (Sebastian), Eiswagen-Textur mit Zeitmessung. Nach dem Go: Auswertung, Rammen-Balance sowie Fahrzeug 2 und Biom 2 als Greybox.
+**Offen:** Partnerkonto und Formalien (S-01), Duo-Tests und Steam-Test mit Menschen, Eiswagen-Textur mit Zeitmessung (S-09); danach Steam-Seite, Balancing, Sprachprüfung und der Early-Access-Test. Arbeitspakete in [docs/review/](docs/review/).
 
 ## Starten und testen
 
