@@ -190,6 +190,9 @@ def tabelle():
 
 
 def main(argv):
+    # Windows-Konsole (cp1252) kennt „≥“ nicht: Ausgabe immer als UTF-8.
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8")
     if not argv or argv[0] in ("-h", "--help"):
         print(__doc__)
         return 2 if not argv else 0
