@@ -229,7 +229,7 @@ public partial class Main
             FinalPhase.None => "",
             _ => Loc.T("REPORT_FINAL_MISSED"),
         };
-        return string.Join("\n",
+        string text = string.Join("\n",
             head,
             final.Length > 0 ? ShiftEndText() + "\n" + final : ShiftEndText(),
             Loc.F("REPORT_KILLS", rep.TotalKills, rep.KillsBy(DamageSource.Ram), rep.KillsBy(DamageSource.SoftServe),
@@ -244,6 +244,7 @@ public partial class Main
             _chef.WorstDriver > 0
                 ? Loc.F("REPORT_BLAME", _chef.WorstDriver, (int)_chef.DamageWhileDriving[_chef.WorstDriver])
                 : Loc.T("REPORT_BLAME_EVEN"));
+        return text + DemoEndText();
     }
 
     // ---------- Banner und Töne aus Zustandswechseln (gleich auf Host, lokal und Gast) ----------

@@ -73,6 +73,10 @@ python3 tools/blockbench/gegner_blockouts.py art/blockbench --glb=game/assets/mo
 - **Feinschliff von Hand:** `.bbmodel` aus `art/blockbench/` (Kopie in `Spiele-Basis\assets\two\quelle\gegner\`) in Blockbench öffnen, ändern, als glTF exportieren, mit `tools/gltfpack.sh` bzw. `.ps1` nach `game/assets/modelle/` schreiben. Das Spiel verschmilzt beim Laden alle Meshes einer Datei, ein Export mit einem Mesh je Würfel geht also auch. Danach das Skript nicht mehr über die Datei laufen lassen, sonst ist die Handarbeit weg.
 - **Prüfen:** `godot --path game -- --gegner-galerie=<ordner>` stellt alle Gegner in eine Reihe vor den Wagen und speichert `gegner_galerie.png` (braucht ein Fenster, in der Cloud `xvfb-run … --rendering-driver opengl3`).
 
+## Steam-Grafiken prüfen (Plan 3.22)
+
+`bash tools/steam-bilder.sh ordner/` bzw. `tools\steam-bilder.ps1 ordner\` prüft Capsules, Bibliotheks-Grafiken und Screenshots gegen die Maßtabelle in [steam/CAPSULES.md](steam/CAPSULES.md) (Maße, PNG/JPEG, Logo mit Transparenz, mindestens fünf Screenshots in 16:9, Dateigröße). `--texte docs/steam/STORE-TEXTE.md` prüft die Länge der Kurzbeschreibungen. Reines Python ohne Zusatzpakete.
+
 ## gdUnit4Net: Godot-Tests in C#
 
 Zwei Testebenen:

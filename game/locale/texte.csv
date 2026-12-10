@@ -800,3 +800,23 @@ SIGN_TEACHER_BRAKED,"Der Fahrlehrer musste bremsen. Zählt nicht!","The instruct
 HUD_CONES,Pylonen-Parcours: {0},Cone course: {0}
 CONES_READY,PYLONEN BEREIT (Schütze: Y/Q),CONES READY (gunner: Y/Q)
 CONES_READY_FLASH,"Pylonen bereit! Reihe legen, dann die Kegel in die Menge fahren!","Cones ready! Lay the line, then drive the cones into the crowd!"
+CONTROLS_PHOTO,"Fotomodus mit Kamerafahrten: P (Tasten im Fotomodus: F1)","Photo mode with camera moves: P (keys in photo mode: F1)"
+PHOTO_STATUS,"FOTOMODUS · {0} · {1} · Tempo {2} %","PHOTO MODE · {0} · {1} · speed {2}%"
+PHOTO_MOVE_FREE,1 Freie Kamera,1 Free camera
+PHOTO_MOVE_ORBIT,2 Kreisfahrt,2 Orbit
+PHOTO_MOVE_CHASE,3 Verfolger,3 Chase
+PHOTO_MOVE_CRANE,4 Kran,4 Crane
+PHOTO_MOVE_FLYBY,5 Vorbeiflug,5 Fly-by
+PHOTO_MOVE_TOPDOWN,6 Von oben,6 Top-down
+PHOTO_LIVE,Spiel läuft (T),game running (T)
+PHOTO_FROZEN,Spiel steht (T),game frozen (T)
+PHOTO_HELP,"Pfeile fliegen · U/O runter/hoch · J/L drehen · I/K neigen · rechte Maustaste ziehen schaut · Mausrad oder +/− zoomt · Umschalt schnell · 1–6 oder V Kamerafahrt · T Spiel laufen lassen · Z Zeitlupe · F Foto · F1 Hilfe aus · P oder Esc zurück","Arrows fly · U/O down/up · J/L turn · I/K tilt · drag right mouse to look · wheel or +/− zooms · Shift fast · 1–6 or V camera move · T let the game run · Z slow motion · F photo · F1 hide help · P or Esc back"
+PHOTO_SAVED,Foto gespeichert: {0},Photo saved: {0}
+PHOTO_FAILED,Foto ging nicht (kein Fenster?),Photo failed (no window?)
+PHOTO_LOCAL_ONLY,Fotomodus gibt es nur ohne Online-Partner.,Photo mode is only available without an online partner.
+MENU_WISHLIST,Vollversion auf die Wunschliste,Wishlist the full game
+MENU_WISHLIST_DETAIL,"Die Demo zeigt den Strand und den Eiswagen. Die Vollversion bringt weitere Biome, Wagen und Spielmodi. Euer Trinkgeld und eure Lieferstopps aus der Demo bleiben erhalten.","The demo shows the beach and the ice cream truck. The full game adds more biomes, vehicles and game modes. Your tips and delivery stops from the demo carry over."
+MENU_WISHLIST_DETAIL_PASS,"Mit dem Friend's Pass spielst du bei jemandem mit, der Zwei am Steuer besitzt. Eigene Runden und eigener Fortschritt gibt es mit der Vollversion.","With the Friend's Pass you join someone who owns Two Behind The Wheel. Your own runs and progress come with the full game."
+WISHLIST_SOON,Die Steam-Seite kommt bald. Danke fürs Spielen!,The Steam page is coming soon. Thanks for playing!
+DEMO_END,"Hat euch die Schicht gefallen? Setzt Zwei am Steuer auf eure Wunschliste, dann sagt euch Steam, wann es losgeht.","Enjoyed the shift? Wishlist Two Behind The Wheel and Steam will tell you when it launches."
+DEMO_END_KEYS,"Enter / X: Wunschliste · B / LB: Duo-Karte speichern · Start / Esc: noch eine Schicht","Enter / X: wishlist · B / LB: save duo card · Start / Esc: one more shift"
