@@ -61,6 +61,8 @@ public static class Program
         Run.FinalBossAt = Arg(args, "--boss-ab", 0);
         // --ohne-finalboss: Im Vulkan bleibt die Schlussbestellung ein normaler Schlusskunde (Vergleich zum Finalboss „Der Kunde“).
         Run.CustomerBossEnabled = !args.Contains("--ohne-finalboss");
+        // --schicht=N: Schwierigkeitsstufe (Plan 7.3). Die Nachtschicht wirkt nur auf die Darstellung, Bots merken sie nicht.
+        Run.Shift = ZweiAmSteuer.Core.Run.ShiftRules.Clamp(Arg(args, "--schicht", 0));
         var results = new List<RunResult>();
         foreach (var sc in scenarios)
         {
@@ -90,7 +92,7 @@ public static class Program
         // --out=ORDNER: z. B. für CI-Artefakte. Ohne Angabe der eingecheckte Referenzbericht unter tools/Simulation/out.
         string outDir = args.FirstOrDefault(a => a.StartsWith("--out="))?[6..] ?? Path.Combine(root, "tools/Simulation/out");
         Directory.CreateDirectory(outDir);
-        string suffix = (vehicle == VehicleKind.IceCreamTruck ? "" : "-" + Vehicles.Slug(vehicle)) + (god ? "-unverwundbar" : "") + (workshop > 0 ? $"-werkstatt{workshop}" : "") + (Run.ChimeEnabled ? "" : "-ohne-bimmel") + (startPool ? "-startpool" : "");
+        string suffix = (vehicle == VehicleKind.IceCreamTruck ? "" : "-" + Vehicles.Slug(vehicle)) + (god ? "-unverwundbar" : "") + (workshop > 0 ? $"-werkstatt{workshop}" : "") + (Run.ChimeEnabled ? "" : "-ohne-bimmel") + (startPool ? "-startpool" : "") + (Run.Shift > 0 ? $"-schicht{(int)Run.Shift}" : "");
         File.WriteAllText(Path.Combine(outDir, $"bericht{suffix}.md"), report);
         File.WriteAllText(Path.Combine(outDir, $"runs{suffix}.csv"), Report.Csv(results));
         return 0;
@@ -225,6 +227,8 @@ public sealed class Run
     private readonly ZweiAmSteuer.Core.World.BiomeId _biome;
     public static int FinalBossAt;
     public static bool CustomerBossEnabled = true;
+    public static ZweiAmSteuer.Core.Run.ShiftLevel Shift;
+    private readonly ZweiAmSteuer.Core.Run.ShiftRules _rules = new(Shift);
     private float _bossSpawnedAt = -1f;
 
     public Run(Scenario sc, List<CardDefinition> cards, uint seed, bool god = false, ZweiAmSteuer.Core.World.BiomeId biome = ZweiAmSteuer.Core.World.BiomeId.Beach, int workshop = 0,
@@ -258,7 +262,7 @@ public sealed class Run
         _director.StopCompleted += _ =>
         {
             _combat.Resources.Refuel();
-            _combat.Resources.Repair(RunDirector.RepairOnDelivery);
+            _combat.Resources.Repair(_rules.RepairOnDelivery);
             _combat.Report.Delivered++;
             _combat.AddSpecialCharge(CombatWorld.SpecialChargePerDelivery);
             _pendingDrafts++;
@@ -300,6 +304,7 @@ public sealed class Run
             _combat.Resources.SetMaxHp(_combat.Stats[StatId.MaxHp]);
             _shift.WindowBonus = profile.CoolingBonus;
         }
+        _rules.Apply(_combat);
     }
 
     private VehicleSnapshot Snap(float throttle) =>
@@ -1151,7 +1156,7 @@ public sealed class Run
         _r.FinalBonus = _shift.FinalBonus;
         _r.FinalAt = _director.DeliveredAt;
         _r.Trophies = _shift.TrophyCount;
-        _r.Tips = _director.Tips;
+        _r.Tips = _rules.TipsWithBonus(_director.Tips); // mit Schichtzulage wie im Spiel
         _r.TrophyMask = _shift.Trophies;
         _r.JellyBursts = _combat.JellyBursts;
         _r.OctopusShakes = _combat.OctopusShakes;
@@ -1174,7 +1179,7 @@ public static class Report
             VehicleKind.DrivingSchool => ", Fahrschulwagen",
             _ => "",
         };
-        sb.AppendLine($"# Bot-Simulation: Fahrer gegen Schütze ({runs} Runden je Szenario{wagen}{(god ? ", Fahrzeug unverwundbar" : "")}{(workshop > 0 ? $", Werkstatt Stufe {workshop}" : "")})");
+        sb.AppendLine($"# Bot-Simulation: Fahrer gegen Schütze ({runs} Runden je Szenario{wagen}{(god ? ", Fahrzeug unverwundbar" : "")}{(workshop > 0 ? $", Werkstatt Stufe {workshop}" : "")}{(Run.Shift > 0 ? $", Schicht {(int)Run.Shift} ({Run.Shift})" : "")})");
         sb.AppendLine();
         sb.AppendLine("| Szenario | überlebt | Zeit | Kills | Level | Lieferungen | Bosse | Schaden genommen | Kills Fahrer | Kills Schütze | Kills automatisch | Aktionen/min Fahrer | Aktionen/min Schütze | Zielbewegung °/s | Feuer an |");
         sb.AppendLine("|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|");

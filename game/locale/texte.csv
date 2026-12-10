@@ -800,6 +800,27 @@ SIGN_TEACHER_BRAKED,"Der Fahrlehrer musste bremsen. Zählt nicht!","The instruct
 HUD_CONES,Pylonen-Parcours: {0},Cone course: {0}
 CONES_READY,PYLONEN BEREIT (Schütze: Y/Q),CONES READY (gunner: Y/Q)
 CONES_READY_FLASH,"Pylonen bereit! Reihe legen, dann die Kegel in die Menge fahren!","Cones ready! Lay the line, then drive the cones into the crowd!"
+MENU_SHIFT,Schicht: {0} ({1}/{2}),Shift: {0} ({1}/{2})
+SHIFT_0,Frühschicht,Early shift
+SHIFT_1,Spätschicht,Late shift
+SHIFT_2,Nachtschicht,Night shift
+SHIFT_3,Doppelschicht,Double shift
+SHIFT_4,Wochenendschicht,Weekend shift
+SHIFT_5,Feiertagsschicht,Holiday shift
+SHIFT_RULE_0,Keine Zusatzregel: das normale Spiel.,No extra rule: the normal game.
+SHIFT_RULE_1,Feierabendverkehr: {0} % mehr Gegner.,Rush hour: {0}% more enemies.
+SHIFT_RULE_2,"Halbe Sicht: Es ist dunkel, nur eure Scheinwerfer leuchten.","Half visibility: it's dark, only your headlights shine."
+SHIFT_RULE_3,Zähe Kundschaft: Gegner und Bosse haben {0} % mehr Lebenspunkte.,Tough crowd: enemies and bosses have {0}% more HP.
+SHIFT_RULE_4,Ungeduldige Kunden: Sie warten nur {0} statt {1} Sekunden.,Impatient customers: they wait only {0} instead of {1} seconds.
+SHIFT_RULE_5,"Werkstatt zu: {0} % mehr Schaden am Wagen, Lieferstopps reparieren nur halb so viel.","Garage closed: the truck takes {0}% more damage, delivery stops repair only half as much."
+SHIFT_TIP_BONUS,Schichtzulage +{0} % Trinkgeld,Shift bonus +{0}% tips
+SHIFT_ALL_OPEN,Alle Schichten sind offen.,All shifts are open.
+SHIFT_NEXT_OPENS,"{0} öffnet, wenn ihr in der {1} die Schlussbestellung ausliefert.","{0} opens once you deliver the final order on the {1}."
+SHIFT_ONLINE,Online gilt die Schicht des Gastgebers.,Online the host's shift applies.
+SHIFT_START,{0}! {1},{0}! {1}
+BRIEF_SHIFT,{0} (Schichtzulage +{1} % Trinkgeld):,{0} (shift bonus +{1}% tips):
+REPORT_SHIFT_BONUS,(mit Schichtzulage {0} +{1} %),(incl. {0} bonus +{1}%)
+REPORT_SHIFT_UNLOCKED,Neue Schicht frei: {0}! (Hauptmenü: „Schicht fahren …“),"New shift unlocked: {0}! (main menu: ""Start a shift …"")"
 CONTROLS_PHOTO,"Fotomodus mit Kamerafahrten: P (Tasten im Fotomodus: F1)","Photo mode with camera moves: P (keys in photo mode: F1)"
 PHOTO_STATUS,"FOTOMODUS · {0} · {1} · Tempo {2} %","PHOTO MODE · {0} · {1} · speed {2}%"
 PHOTO_MOVE_FREE,1 Freie Kamera,1 Free camera

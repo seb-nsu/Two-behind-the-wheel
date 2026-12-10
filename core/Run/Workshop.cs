@@ -23,7 +23,7 @@ public enum WorkshopUpgrade : byte
 /// <summary>Was eine Runde zum Profil beiträgt.</summary>
 public readonly record struct RunSummary(
     bool Solo, int Tips, int Stops, bool FinalDelivered, bool Wrecked, int Points, char Rank, TruckTrophy Trophies, float Seconds,
-    float DriveSecondsP1 = 0f, float DriveSecondsP2 = 0f, int WreckDriver = 0, int Swaps = 0);
+    float DriveSecondsP1 = 0f, float DriveSecondsP2 = 0f, int WreckDriver = 0, int Swaps = 0, ShiftLevel Shift = ShiftLevel.Early);
 
 /// <summary>
 /// Firmenzentrale, erste Stufe (Plan 5.5): Trinkgeld-Konto über Runden, Werkstatt mit vier Verbesserungen zu je drei
@@ -105,6 +105,7 @@ public sealed partial class MetaProfile
         Minutes += (int)(s.Seconds / 60f);
         TrophiesEver |= s.Trophies;
         if (!s.Solo) BookDuo(s);
+        ShiftUnlockedByLastRun = BookShift(s.Shift, s.FinalDelivered);
         bool best = s.Points > (s.Solo ? BestSolo : BestDuo);
         if (s.Solo) BestSolo = Math.Max(BestSolo, s.Points);
         else BestDuo = Math.Max(BestDuo, s.Points);
@@ -143,6 +144,7 @@ public sealed partial class MetaProfile
         AddDuoValues(v);
         AddFleetValues(v);
         WriteCodex(v);
+        AddShiftValues(v);
         return v;
     }
 
@@ -168,6 +170,7 @@ public sealed partial class MetaProfile
         p.ReadDuoValues(Get);
         p.ReadFleetValues(Get);
         p.ReadCodex(Get);
+        p.ReadShiftValues(Get);
         return p;
     }
 }

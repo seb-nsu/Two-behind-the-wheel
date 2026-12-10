@@ -39,7 +39,7 @@ public partial class Main
         _director.StopCompleted += stop =>
         {
             _combat.Resources.Refuel();
-            _combat.Resources.Repair(RunDirector.RepairOnDelivery);
+            _combat.Resources.Repair(ShiftRules.RepairOnDelivery); // Feiertagsschicht: nur halb so viel
             _combat.Report.Delivered++;
             _combat.AddSpecialCharge(CombatWorld.SpecialChargePerDelivery);
             _chef.OnDelivered();

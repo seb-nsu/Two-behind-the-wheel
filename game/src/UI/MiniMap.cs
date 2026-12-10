@@ -37,6 +37,12 @@ public partial class MiniMap : Control
     /// <summary>Nachschub-Abwürfe: der letzte blinkt eine Weile gelb.</summary>
     public ZweiAmSteuer.Core.World.SupplyDrops? Supply { get; set; }
 
+    /// <summary>
+    /// Nachtschicht (Plan 7.3): Kleingegner nur so weit um den Wagen zeigen (Meter), 0 = alle. Bosse und Inspektoren
+    /// bleiben sichtbar, sonst wäre die Karte in der Nacht der Ausweg aus der halben Sicht.
+    /// </summary>
+    public float EnemyRange { get; set; }
+
     public void Init(CombatWorld combat, RunDirector director, Func<(Vector3, float)> vehicle, BiomeId biome)
     {
         _combat = combat;
@@ -105,10 +111,13 @@ public partial class MiniMap : Control
         }
 
         // Gegner.
+        var (car3, _) = _vehicle();
+        var car = new System.Numerics.Vector2(car3.X, car3.Z);
         foreach (ref readonly var e in _combat.Enemies.Items)
         {
             var p = M(e.Pos.X, e.Pos.Y);
             if (e.Boss || e.Inspector) { DrawArc(p, 4.5f, 0, Mathf.Tau, 12, EnemyC, 2f); continue; }
+            if (EnemyRange > 0f && System.Numerics.Vector2.DistanceSquared(e.Pos, car) > EnemyRange * EnemyRange) continue;
             float r = e.Def.Tough || e.Type != EnemyArchetype.Gnome ? 1.6f : 1.1f;
             DrawRect(new Rect2(p - new Vector2(r, r), new Vector2(r * 2f, r * 2f)), EnemyC);
         }
