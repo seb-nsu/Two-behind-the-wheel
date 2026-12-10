@@ -228,6 +228,7 @@ public partial class Main
         s_menuDone = false;
         s_zombieMaster = false;
         s_zmRound = 1;
+        NetSession.GameMode = Core.Net.NetGameMode.Coop;
         if (NetSession.Transport != null) NetSession.Close(silent: false);
         ReloadRun();
     }

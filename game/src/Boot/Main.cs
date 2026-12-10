@@ -215,6 +215,7 @@ public partial class Main : Node3D
         InitZombieMaster(args.Any(a => a.StartsWith("--zombiemeister")));
         _script?.Prepare();
         if (_mode != SessionMode.Local) { _solo = false; _seats.Set(PeerOne, PeerTwo); }
+        if (_zm != null && _mode != SessionMode.Local) UpdateZombieMasterSeats();
         if (_mode == SessionMode.Guest) InitGuest();
 
         // Onboarding im Hof (Aufgabe 3.12). Tests und Benchmark starten direkt in der Arena.
@@ -471,7 +472,7 @@ public partial class Main : Node3D
         else if (pads.Length == 1) { _devices[0] = InputDevice.Pad(pads[0]); _devices[1] = InputDevice.KeyboardMouse; }
         else { _devices[0] = InputDevice.KeyboardMouse; _devices[1] = InputDevice.KeyboardMouse; }
         if (s_devicesSwapped) (_devices[0], _devices[1]) = (_devices[1], _devices[0]);
-        if (ZombieMasterSwapsDevices) (_devices[0], _devices[1]) = (_devices[1], _devices[0]);
+        if (ZombieMasterSwapsDevices && _mode == SessionMode.Local) (_devices[0], _devices[1]) = (_devices[1], _devices[0]);
         UpdateSolo();
     }
 
@@ -837,7 +838,7 @@ public partial class Main : Node3D
                 _packets[1] = _solo ? _packets[0] : LocalInputReader.Read(_devices[1], false, _rig, viewport, _tick);
         }
         ReadMasterPacket(scripted);
-        if (_mode == SessionMode.Host) _packets[1] = _remote.Next();
+        if (_mode == SessionMode.Host) HostPackets(scripted);
     }
 
     private void HandleSwapButtons()

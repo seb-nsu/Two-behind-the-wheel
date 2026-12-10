@@ -73,6 +73,7 @@ public static class RunScripts
             return new ReplayLiveScript(main, rc.Contains('=') ? rc[(rc.IndexOf('=') + 1)..] : "user://replay-clip");
         if (args.FirstOrDefault(a => a.StartsWith("--bilder")) is { } b)
             return new BilderScript(main, b.Contains('=') ? b[(b.IndexOf('=') + 1)..] : "user://bilder");
+        if (NetZombieMasterSmoke.Create(main, args) is { } zm) return zm;
         return NetSmoke.Create(main, args);
     }
 }

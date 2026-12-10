@@ -53,6 +53,9 @@ public partial class Main
     internal void UpdateSoloForTest() => UpdateSolo();
     internal void StartHofForTest() => StartHof();
     internal void RestartForTest() => Restart(notifyPeer: false);
+    /// <summary>Online neu starten wie mit der Taste: die Gegenseite lädt mit (Seitentausch im Zombiemeister).</summary>
+    internal void RestartOnlineForTest() => Restart(notifyPeer: true);
+    internal int ZombieMasterRoundForTest => _zmRunRound;
     internal void BuyVehicleForTest(string slug) => BuyVehicle(slug);
     internal string FleetTextForTest(string slug) => FleetText(slug);
     internal string VehicleMenuTextForTest() => VehicleMenuText();

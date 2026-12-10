@@ -15,7 +15,8 @@ namespace ZweiAmSteuer.Boot;
 /// Zombiemeister (GDD 12.1, 07.12.2026): Spieler am ersten Gerät fährt mit der Solo-Doppelsteuerung, der am zweiten
 /// Gerät ist der Meister und schickt Trupps, Fallen und Bosse (<see cref="ZombieMaster"/>). Hat der Rechner nur ein Gerät,
 /// übernimmt ein Computer-Meister. Nach der Runde tauschen die Seiten (Start), nach der zweiten steht der Sieger fest:
-/// wer als Fahrer länger durchhielt. Nur lokal; online folgt, wenn der Meister im Snapshot steht.
+/// wer als Fahrer länger durchhielt. Online (Protokoll 27, 10.12.2026): Runde 1 fährt der Host, der Gast ist Meister;
+/// Runde 2 umgekehrt. Der Host rechnet alles, der Gast bekommt Zeiger, Budget und Runde im Snapshot.
 /// </summary>
 public partial class Main
 {
@@ -31,6 +32,8 @@ public partial class Main
     private Label3D? _zmCursorLabel;
     private Label? _zmPanel;
     private string _zmMessage = "";
+    /// <summary>Runde dieses Runs (bleibt stehen, auch wenn das Rundenende <see cref="s_zmRound"/> schon weiterzählt).</summary>
+    private int _zmRunRound = 1;
     private double _zmMessageTime;
 
     /// <summary>Zombiemeister läuft in diesem Run.</summary>
@@ -45,14 +48,20 @@ public partial class Main
         s_zmRound = 1;
         s_zmFirst = default;
         s_menuDone = true;
+        NetSession.GameMode = NetGameMode.ZombieMaster;
         ReloadRun();
     }
 
     private void InitZombieMaster(bool forced)
     {
-        if (forced) s_zombieMaster = true;
-        if (!s_zombieMaster || _mode != SessionMode.Local) return;
+        if (forced) { s_zombieMaster = true; NetSession.GameMode = NetGameMode.ZombieMaster; }
+        // Gast: Modus kommt aus dem Welcome des Hosts, nicht aus der eigenen Menüwahl.
+        if (_mode == SessionMode.Guest) s_zombieMaster = NetSession.GameMode == NetGameMode.ZombieMaster;
+        if (!s_zombieMaster) return;
+        if (_mode == SessionMode.Host) NetSession.GameMode = NetGameMode.ZombieMaster;
         _zm = new ZombieMaster();
+        _zmRunRound = s_zmRound;
+        NetSession.ModeArg = (byte)s_zmRound;
         _combat.AmbientSpawnFactor = ZombieMaster.AmbientSpawnFactor;
 
         _zmCursor = new MeshInstance3D
@@ -82,6 +91,14 @@ public partial class Main
         if (_zm == null) return;
         _solo = true;
         _combat.AutoFlavor = true;
+        if (_mode != SessionMode.Local)
+        {
+            // Online: Runde 1 fährt der Host (Peer 1), Runde 2 der Gast (Peer 2); kein Computer-Meister.
+            int driver = ZmHostDrives ? PeerOne : PeerTwo;
+            _seats.Set(driver, driver);
+            _zmBot = null;
+            return;
+        }
         _seats.Set(PeerOne, PeerOne);
         bool oneDevice = _devices[0] == _devices[1];
         _zmBot = oneDevice && _script == null ? _zmBot ?? new MasterBot(NetSession.Seed ^ 0x2EEu) : null;
@@ -93,9 +110,54 @@ public partial class Main
     /// <summary>Eingabe des Meisters für diesen Tick (vom zweiten Gerät; das Testskript setzt Paket 2).</summary>
     private void ReadMasterPacket(bool scripted)
     {
-        if (_zm == null) return;
+        if (_zm == null || _mode != SessionMode.Local) return;
         _masterPacket = scripted ? _packets[1] : LocalInputReader.Read(_devices[1], false, _rig, GetViewport(), _tick);
         _packets[1] = _packets[0];
+    }
+
+    /// <summary>Online: fährt in dieser Runde der Host?</summary>
+    private bool ZmHostDrives => _zmRunRound != 2;
+
+    /// <summary>
+    /// Host: Eingabe des Gasts abholen (genau einmal je Tick) und verteilen. Fährt der Host, steuert der Gast den
+    /// Meister; fährt der Gast, ist er Fahrer und Schütze zugleich und der Host lenkt mit seinem Gerät den Meister.
+    /// </summary>
+    private void HostPackets(bool scripted)
+    {
+        var remote = _remote.Next();
+        if (_zm == null) { _packets[1] = remote; return; }
+        if (ZmHostDrives)
+        {
+            _masterPacket = remote;
+            _packets[1] = _packets[0];
+            return;
+        }
+        _masterPacket = scripted ? _packets[0] : LocalInputReader.Read(_devices[0], false, _rig, GetViewport(), _tick);
+        _packets[0] = remote;
+        _packets[1] = remote;
+    }
+
+    /// <summary>Snapshot-Anhang für den Gast: 1 = Zombiemeister, dann Runde, Meister-Anzeige, Ergebnis der ersten Runde.</summary>
+    private void WriteMasterBlock(ByteWriter w)
+    {
+        if (_zm == null) { w.Byte(0); return; }
+        w.Byte(1);
+        w.Byte((byte)_zmRunRound);
+        _zm.WriteView(w);
+        s_zmFirst.Write(w);
+    }
+
+    private void ReadMasterBlock(ref ByteReader r)
+    {
+        if (r.Byte() != 1) return;
+        int round = r.Byte();
+        var target = _zm ?? new ZombieMaster(); // Modus passt nicht (alter Stand): lesen und verwerfen.
+        target.ReadView(ref r);
+        var first = MasterRound.Read(ref r);
+        if (_zm == null) return;
+        _zmRunRound = round;
+        s_zmRound = round;
+        s_zmFirst = first;
     }
 
     private void TickZombieMaster(float dt, in VehicleSnapshot v)
@@ -155,10 +217,11 @@ public partial class Main
         string time = $"{sec / 60}:{sec % 60:00}";
         string head = survived ? Loc.F("ZM_DRIVER_WINS", round.DriverPlayer, time) : Loc.F("ZM_MASTER_WINS", ZmMasterPlayer, time);
         string spent = Loc.F("ZM_SPENT", (int)_zm.Spent, _zm.Purchases);
-        if (s_zmRound == 1 && _zmBot == null)
+        if (_zmRunRound == 1 && _zmBot == null)
         {
             s_zmFirst = round;
             s_zmRound = 2;
+            NetSession.ModeArg = 2;
             return $"{head}\n{spent}\n{Loc.T("ZM_SWAP_NEXT")}";
         }
         if (_zmBot != null) return $"{head}\n{spent}";
@@ -166,6 +229,7 @@ public partial class Main
         int s1 = (int)s_zmFirst.Seconds;
         string first = $"{s1 / 60}:{s1 % 60:00}";
         s_zmRound = 1;
+        NetSession.ModeArg = 1;
         string verdict = winner == 0 ? Loc.T("ZM_MATCH_DRAW") : Loc.F("ZM_MATCH_WINNER", winner);
         return $"{head}\n{spent}\n{Loc.F("ZM_MATCH", s_zmFirst.DriverPlayer, first, round.DriverPlayer, time)}\n{verdict}";
     }

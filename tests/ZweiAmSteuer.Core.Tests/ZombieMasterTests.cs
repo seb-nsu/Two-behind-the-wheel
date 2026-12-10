@@ -4,6 +4,7 @@ using System.Numerics;
 using Xunit;
 using ZweiAmSteuer.Core.Combat;
 using ZweiAmSteuer.Core.Input;
+using ZweiAmSteuer.Core.Net;
 using ZweiAmSteuer.Core.Run;
 
 namespace ZweiAmSteuer.Core.Tests;
@@ -189,5 +190,50 @@ public class ZombieMasterTests
         Assert.Equal(1, MasterMatch.Winner(new MasterRound(1, 900f, true, 10), new MasterRound(2, 890f, false, 99999)));
         Assert.Equal(2, MasterMatch.Winner(new MasterRound(1, 900f, true, 10), new MasterRound(2, 880f, true, 20)));
         Assert.Equal(0, MasterMatch.Winner(new MasterRound(1, 500f, false, 50), new MasterRound(2, 500.4f, false, 50)));
+    }
+
+    [Fact]
+    public void View_RoundTrips_ForTheGuest()
+    {
+        var m = new ZombieMaster();
+        for (int i = 0; i < 600; i++) m.Advance(Dt);
+        m.Control(Mouse(new Vector2(20f, -25f)), Vector2.Zero, 0f, Dt);
+        m.Cycle(2);
+        m.NextCap();
+        Assert.True(m.Control(Mouse(new Vector2(20f, -25f), fire: true), Vector2.Zero, 0f, Dt) || m.Purchases == 0);
+        var w = new ByteWriter(64);
+        m.WriteView(w);
+        new MasterRound(2, 612.5f, false, 4321).Write(w);
+
+        var copy = new ZombieMaster();
+        var r = new ByteReader(w.Written);
+        copy.ReadView(ref r);
+        var round = MasterRound.Read(ref r);
+        Assert.Equal(0, r.Remaining);
+        Assert.Equal(m.Budget, copy.Budget, 3);
+        Assert.Equal(m.Time, copy.Time, 3);
+        Assert.Equal(m.Selected, copy.Selected);
+        Assert.Equal(m.Cap, copy.Cap);
+        Assert.Equal(m.Cursor.X, copy.Cursor.X, 1);
+        Assert.Equal(m.Cursor.Y, copy.Cursor.Y, 1);
+        Assert.Equal(m.Purchases, copy.Purchases);
+        Assert.Equal(m.Spent, copy.Spent, 3);
+        // Sperrzeit nach dem Kauf kommt mit: der Gast zeigt denselben Grund wie der Host.
+        m.CanBuy(m.Selected, out string? hostWhy);
+        copy.CanBuy(copy.Selected, out string? guestWhy);
+        Assert.Equal(hostWhy, guestWhy);
+        Assert.Equal(new MasterRound(2, 612.5f, false, 4321), round);
+    }
+
+    [Fact]
+    public void Welcome_CarriesModeAndRound()
+    {
+        var w = new ByteWriter(32);
+        Protocol.WriteWelcome(w, 99u, 3, 2, NetGameMode.ZombieMaster, 2);
+        var r = new ByteReader(w.Written);
+        Assert.Equal(NetMessage.Welcome, (NetMessage)r.Byte());
+        Assert.Equal(Protocol.Version, r.UShort());
+        var (seed, biome, vehicle, mode, arg) = Protocol.ReadWelcome(ref r);
+        Assert.Equal((99u, (byte)3, (byte)2, NetGameMode.ZombieMaster, (byte)2), (seed, biome, vehicle, mode, arg));
     }
 }
