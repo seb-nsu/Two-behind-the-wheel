@@ -52,8 +52,8 @@ public class DuelTests
     public void GarbageTruck_HasMoreHp_AndFrontOnlyArc()
     {
         var sim = new DuelSimulation(DuelFormat.TwoVsTwo, VehicleKind.IceCreamTruck, VehicleKind.GarbageTruck);
-        Assert.Equal(DuelSimulation.CarHp, sim.Cars[0].MaxHp);
-        Assert.Equal(DuelSimulation.CarHp + Vehicles.GarbageHpBonus, sim.Cars[1].MaxHp);
+        Assert.Equal(DuelSimulation.CarHp + DuelSimulation.DuelHpAdjust(VehicleKind.IceCreamTruck), sim.Cars[0].MaxHp);
+        Assert.Equal(DuelSimulation.CarHp + Vehicles.GarbageHpBonus + DuelSimulation.DuelHpAdjust(VehicleKind.GarbageTruck), sim.Cars[1].MaxHp);
         Assert.False(sim.Cars[1].Arc.Allows(MathF.PI / 2f));
         Assert.True(sim.Cars[0].Arc.Allows(MathF.PI / 2f));
     }

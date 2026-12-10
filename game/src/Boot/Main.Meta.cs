@@ -44,12 +44,13 @@ public partial class Main
         _profileBooked = true;
         var p = Profile;
         bool wrecked = _combat.Resources.IsWrecked;
-        p.BookRun(new RunSummary(_seats.IsSolo, _director.Tips, _director.Delivered, _director.Final == FinalPhase.Delivered,
+        int tips = TipsWithShiftBonus(); // Schichtzulage (Plan 7.3)
+        p.BookRun(new RunSummary(_seats.IsSolo, tips, _director.Delivered, _director.Final == FinalPhase.Delivered,
             wrecked, points, rank, _shift.Trophies, _combat.Report.Seconds,
-            _duoDrive[0], _duoDrive[1], wrecked ? _seats.DriverPeer : 0, _duoSwaps));
+            _duoDrive[0], _duoDrive[1], wrecked ? _seats.DriverPeer : 0, _duoSwaps, ShiftRules.Level));
         if (_script == null) ProfileStore.Save(p);
         string hint = AnyAffordable(p) ? " " + Loc.T("REPORT_TIPS_SHOP") : "";
-        _profileLine = Loc.F("REPORT_TIPS", _director.Tips, p.Tips) + hint;
+        _profileLine = Loc.F("REPORT_TIPS", tips, p.Tips) + ShiftReportText(p) + hint;
         return _profileLine;
     }
 
@@ -260,7 +261,7 @@ public partial class Main
             Loc.F("DUO_DRIVE", share, 100 - share, DuoCard.Bar(share)),
             Loc.F("DUO_WRECKS", p.DriverWrecks(0), p.DriverWrecks(1), p.Swaps),
             Loc.F("DUO_TROPHIES", p.TrophiesEverCount, ShiftScore.AllTrophies.Length,
-                trophies.Count > 0 ? string.Join(", ", trophies) : Loc.T("DUO_TROPHIES_NONE")),
+                trophies.Count > 0 ? Loc.List(trophies) : Loc.T("DUO_TROPHIES_NONE")),
         };
     }
 }

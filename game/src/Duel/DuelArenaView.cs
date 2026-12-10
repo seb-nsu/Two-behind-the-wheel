@@ -19,6 +19,8 @@ public partial class DuelArenaView : Node3D
     private MultiMeshInstance3D _canisters = null!;
     private MultiMeshInstance3D _shots = null!;
     private MultiMeshInstance3D _slicks = null!;
+    private MultiMeshInstance3D _specials = null!;
+    private MultiMeshInstance3D _marks = null!;
     private MeshInstance3D _zone = null!;
     private Label3D _zoneLabel = null!;
     private float _time;
@@ -93,6 +95,9 @@ public partial class DuelArenaView : Node3D
         _canisters = Multi("Kanister", new BoxMesh { Size = new Vector3(0.7f, 0.9f, 0.45f), Material = shaded }, DuelSimulation.MaxCanisters + 8);
         _shots = Multi("Schuesse", new SphereMesh { Radius = 0.3f, Height = 0.6f, RadialSegments = 6, Rings = 3, Material = unshaded }, 256);
         _slicks = Multi("Oel", new CylinderMesh { TopRadius = 1f, BottomRadius = 1f, Height = 0.04f, RadialSegments = 14, Material = unshaded }, 32);
+        // Sonderwaffen (10.12.2026): Geschosse als Kugeln, Kegel/Strauß/Schaum als Kegel bzw. flache Scheiben.
+        _specials = Multi("Sonderwaffen", new SphereMesh { Radius = 1f, Height = 2f, RadialSegments = 10, Rings = 5, Material = shaded }, 16);
+        _marks = Multi("Spuren", new CylinderMesh { TopRadius = 0.15f, BottomRadius = 1f, Height = 1f, RadialSegments = 8, Material = shaded }, 48);
 
         _zone = new MeshInstance3D
         {
@@ -174,6 +179,40 @@ public partial class DuelArenaView : Node3D
             _slicks.Multimesh.SetInstanceColor(i, new Color(0.12f, 0.1f, 0.08f) * new Color(1, 1, 1, fade) + new Color(0.1f * (o[i].Team == 0 ? 1 : 0), 0f, 0.1f * o[i].Team, 0f));
         }
         _slicks.Multimesh.VisibleInstanceCount = on;
+
+        var sp = sim.SpecialShots;
+        int spn = Mathf.Min(sp.Count, _specials.Multimesh.InstanceCount);
+        for (int i = 0; i < spn; i++)
+        {
+            var (r, col) = sp[i].Kind switch
+            {
+                VehicleSpecialWeapon.Press => (1.6f, new Color(0.45f, 0.5f, 0.4f)),
+                VehicleSpecialWeapon.HayBale => (1.5f, new Color(0.9f, 0.78f, 0.35f)),
+                VehicleSpecialWeapon.FamilyPizza => (1.1f, new Color(0.95f, 0.55f, 0.2f)),
+                _ => (1.3f, new Color(0.75f, 0.92f, 1f)),
+            };
+            var basis = new Basis(Vector3.Right, _time * 8f).Scaled(Vector3.One * r);
+            _specials.Multimesh.SetInstanceTransform(i, new Transform3D(basis, new Vector3(sp[i].Pos.X, r, sp[i].Pos.Y)));
+            _specials.Multimesh.SetInstanceColor(i, col);
+        }
+        _specials.Multimesh.VisibleInstanceCount = spn;
+
+        var mk = sim.Marks;
+        int mkn = Mathf.Min(mk.Count, _marks.Multimesh.InstanceCount);
+        for (int i = 0; i < mkn; i++)
+        {
+            var m = mk[i];
+            var (size, col) = m.Kind switch
+            {
+                VehicleSpecialWeapon.Cones => (new Vector3(0.6f, 1.1f, 0.6f), new Color(1f, 0.45f, 0.1f)),
+                VehicleSpecialWeapon.Bouquet => (new Vector3(DuelSimulation.BouquetRadius, 0.15f, DuelSimulation.BouquetRadius), new Color(1f, 0.8f, 0.9f)),
+                VehicleSpecialWeapon.Foam => (new Vector3(DuelSimulation.FoamRange * 0.5f, 0.3f, DuelSimulation.FoamRange * 0.5f), new Color(0.95f, 0.98f, 1f)),
+                _ => (new Vector3(DuelSimulation.IceBallBlast, 0.4f, DuelSimulation.IceBallBlast), new Color(0.7f, 0.9f, 1f)),
+            };
+            _marks.Multimesh.SetInstanceTransform(i, new Transform3D(Basis.Identity.Scaled(size), new Vector3(m.Pos.X, size.Y * 0.5f, m.Pos.Y)));
+            _marks.Multimesh.SetInstanceColor(i, col);
+        }
+        _marks.Multimesh.VisibleInstanceCount = mkn;
 
         _zone.Visible = sim.ZoneOpen;
         if (sim.ZoneOpen)

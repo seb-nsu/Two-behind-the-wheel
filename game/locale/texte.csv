@@ -593,10 +593,13 @@ DUEL_DEVICES,"Geräte: {0}, gebraucht: {1}","Devices: {0}, needed: {1}"
 DUEL_BOTS_FILL,Fehlende Plätze übernimmt der Computer.,The computer takes the missing seats.
 DUEL_RULES_1V1,"1:1: Gerät 1 ist Team Rosa, Gerät 2 Team Blau. Solo-Steuerung: Auto-Gas am Gamepad, RT feuert.","1v1: device 1 is Team Pink, device 2 Team Blue. Solo controls: auto throttle on gamepad, RT fires."
 DUEL_RULES_2V2,"2:2: Geräte 1 und 2 fahren und schießen für Team Rosa, Geräte 3 und 4 für Team Blau.","2v2: devices 1 and 2 drive and shoot for Team Pink, devices 3 and 4 for Team Blue."
-DUEL_RULES,"Wrack gewinnt sofort, sonst nach 4 Minuten die Punkte. Punkte: Zwerge, Kunden mit der richtigen Sorte, Lieferzone, Treffer am Gegner, geklauter Sprit. Lieferzone: stehen beide drin, zählt keiner.","A wreck wins at once, otherwise points after 4 minutes. Points: gnomes, customers with the right flavor, delivery zone, hits on the rival, stolen fuel. Delivery zone: if both are inside, nobody scores."
+DUEL_RULES,"Wrack gewinnt sofort, sonst nach 4 Minuten die Punkte. Punkte: Zwerge, Kunden mit der richtigen Sorte, Lieferzone, Treffer am Gegner, geklauter Sprit. Lieferzone: stehen beide drin, zählt keiner. Jeder Wagen hat seine Sonderwaffe, sie lädt über die eigenen Punkte.","A wreck wins at once, otherwise points after 4 minutes. Points: gnomes, customers with the right flavor, delivery zone, hits on the rival, stolen fuel. Delivery zone: if both are inside, nobody scores. Every car has its special weapon, charged by your own points."
 DUEL_SELECT_KEYS,Hoch/Runter wählen · Links/Rechts ändern · Enter starten · Esc zurück,Up/Down select · Left/Right change · Enter start · Esc back
-DUEL_HELP_1V1,"Fahren WASD/Stick · Zielen Maus/rechter Stick · Feuern Klick/RT · Haken RMT/RB · Öl Q/Y · Bimmel H/X · Sorte E","Drive WASD/stick · aim mouse/right stick · fire click/RT · hook RMB/RB · oil Q/Y · chime H/X · flavor E"
-DUEL_HELP_2V2,"Fahrer: WASD/Stick, Gas RT · Schütze: Zielen, Feuern, Haken, Öl Q/Y, Bimmel H/X, Sorte E/Steuerkreuz","Driver: WASD/stick, throttle RT · gunner: aim, fire, hook, oil Q/Y, chime H/X, flavor E/D-pad"
+DUEL_HELP_1V1,"Fahren WASD/Stick · Zielen Maus/rechter Stick · Feuern Klick/RT · Haken RMT/RB · Öl Q/Y · Bimmel H/X · Sonderwaffe F/B · Sorte E","Drive WASD/stick · aim mouse/right stick · fire click/RT · hook RMB/RB · oil Q/Y · chime H/X · special F/B · flavor E"
+DUEL_HELP_2V2,"Fahrer: WASD/Stick, Gas RT · Schütze: Zielen, Feuern, Haken, Öl Q/Y, Bimmel H/X, Sonderwaffe F/B, Sorte E/Steuerkreuz","Driver: WASD/stick, throttle RT · gunner: aim, fire, hook, oil Q/Y, chime H/X, special F/B, flavor E/D-pad"
+DUEL_SPECIAL_READY,BEREIT (F/B),READY (F/B)
+DUEL_SPECIAL_FIRED,{0} zündet die Sonderwaffe!,{0} fires the special!
+DUEL_SPECIAL_HIT,Volltreffer für {0}!,Direct hit for {0}!
 DUEL_TEAM_A,Team Rosa,Team Pink
 DUEL_TEAM_B,Team Blau,Team Blue
 DUEL_RESULT_DRAW,UNENTSCHIEDEN!,DRAW!
@@ -782,3 +785,50 @@ SIGN_TEACHER_BRAKED,"Der Fahrlehrer musste bremsen. Zählt nicht!","The instruct
 HUD_CONES,Pylonen-Parcours: {0},Cone course: {0}
 CONES_READY,PYLONEN BEREIT (Schütze: Y/Q),CONES READY (gunner: Y/Q)
 CONES_READY_FLASH,"Pylonen bereit! Reihe legen, dann die Kegel in die Menge fahren!","Cones ready! Lay the line, then drive the cones into the crowd!"
+DEVICE_KEYBOARD_MOUSE,Maus + Tastatur,Mouse + keyboard
+DEVICE_GAMEPAD,Gamepad {0},Gamepad {0}
+PAD_CONNECTED,Gamepad {0} verbunden,Gamepad {0} connected
+PAD_DISCONNECTED,Gamepad {0} getrennt,Gamepad {0} disconnected
+DUEL_OPP_ONLINE,online (du hostest),online (you host)
+DUEL_ONLINE_CANCEL,"Dein Mitspieler tritt über „Online → Beitreten“ oder eine Steam-Einladung bei. Esc/B: abbrechen","Your partner joins via “Online → Join” or a Steam invite. Esc/B: cancel"
+MENU_SHIFT,Schicht: {0} ({1}/{2}),Shift: {0} ({1}/{2})
+SHIFT_0,Frühschicht,Early shift
+SHIFT_1,Spätschicht,Late shift
+SHIFT_2,Nachtschicht,Night shift
+SHIFT_3,Doppelschicht,Double shift
+SHIFT_4,Wochenendschicht,Weekend shift
+SHIFT_5,Feiertagsschicht,Holiday shift
+SHIFT_RULE_0,Keine Zusatzregel: das normale Spiel.,No extra rule: the normal game.
+SHIFT_RULE_1,Feierabendverkehr: {0} % mehr Gegner.,Rush hour: {0}% more enemies.
+SHIFT_RULE_2,"Halbe Sicht: Es ist dunkel, nur eure Scheinwerfer leuchten.","Half visibility: it's dark, only your headlights shine."
+SHIFT_RULE_3,Zähe Kundschaft: Gegner und Bosse haben {0} % mehr Lebenspunkte.,Tough crowd: enemies and bosses have {0}% more HP.
+SHIFT_RULE_4,Ungeduldige Kunden: Sie warten nur {0} statt {1} Sekunden.,Impatient customers: they wait only {0} instead of {1} seconds.
+SHIFT_RULE_5,"Werkstatt zu: {0} % mehr Schaden am Wagen, Lieferstopps reparieren nur halb so viel.","Garage closed: the truck takes {0}% more damage, delivery stops repair only half as much."
+SHIFT_TIP_BONUS,Schichtzulage +{0} % Trinkgeld,Shift bonus +{0}% tips
+SHIFT_ALL_OPEN,Alle Schichten sind offen.,All shifts are open.
+SHIFT_NEXT_OPENS,"{0} öffnet, wenn ihr in der {1} die Schlussbestellung ausliefert.","{0} opens once you deliver the final order on the {1}."
+SHIFT_ONLINE,Online gilt die Schicht des Gastgebers.,Online the host's shift applies.
+SHIFT_START,{0}! {1},{0}! {1}
+BRIEF_SHIFT,{0} (Schichtzulage +{1} % Trinkgeld):,{0} (shift bonus +{1}% tips):
+REPORT_SHIFT_BONUS,(mit Schichtzulage {0} +{1} %),(incl. {0} bonus +{1}%)
+REPORT_SHIFT_UNLOCKED,Neue Schicht frei: {0}! (Hauptmenü: „Schicht fahren …“),"New shift unlocked: {0}! (main menu: ""Start a shift …"")"
+CONTROLS_PHOTO,"Fotomodus mit Kamerafahrten: P (Tasten im Fotomodus: F1)","Photo mode with camera moves: P (keys in photo mode: F1)"
+PHOTO_STATUS,"FOTOMODUS · {0} · {1} · Tempo {2} %","PHOTO MODE · {0} · {1} · speed {2}%"
+PHOTO_MOVE_FREE,1 Freie Kamera,1 Free camera
+PHOTO_MOVE_ORBIT,2 Kreisfahrt,2 Orbit
+PHOTO_MOVE_CHASE,3 Verfolger,3 Chase
+PHOTO_MOVE_CRANE,4 Kran,4 Crane
+PHOTO_MOVE_FLYBY,5 Vorbeiflug,5 Fly-by
+PHOTO_MOVE_TOPDOWN,6 Von oben,6 Top-down
+PHOTO_LIVE,Spiel läuft (T),game running (T)
+PHOTO_FROZEN,Spiel steht (T),game frozen (T)
+PHOTO_HELP,"Pfeile fliegen · U/O runter/hoch · J/L drehen · I/K neigen · rechte Maustaste ziehen schaut · Mausrad oder +/− zoomt · Umschalt schnell · 1–6 oder V Kamerafahrt · T Spiel laufen lassen · Z Zeitlupe · F Foto · F1 Hilfe aus · P oder Esc zurück","Arrows fly · U/O down/up · J/L turn · I/K tilt · drag right mouse to look · wheel or +/− zooms · Shift fast · 1–6 or V camera move · T let the game run · Z slow motion · F photo · F1 hide help · P or Esc back"
+PHOTO_SAVED,Foto gespeichert: {0},Photo saved: {0}
+PHOTO_FAILED,Foto ging nicht (kein Fenster?),Photo failed (no window?)
+PHOTO_LOCAL_ONLY,Fotomodus gibt es nur ohne Online-Partner.,Photo mode is only available without an online partner.
+MENU_WISHLIST,Vollversion auf die Wunschliste,Wishlist the full game
+MENU_WISHLIST_DETAIL,"Die Demo zeigt den Strand und den Eiswagen. Die Vollversion bringt weitere Biome, Wagen und Spielmodi. Euer Trinkgeld und eure Lieferstopps aus der Demo bleiben erhalten.","The demo shows the beach and the ice cream truck. The full game adds more biomes, vehicles and game modes. Your tips and delivery stops from the demo carry over."
+MENU_WISHLIST_DETAIL_PASS,"Mit dem Friend's Pass spielst du bei jemandem mit, der Zwei am Steuer besitzt. Eigene Runden und eigener Fortschritt gibt es mit der Vollversion.","With the Friend's Pass you join someone who owns Two Behind The Wheel. Your own runs and progress come with the full game."
+WISHLIST_SOON,Die Steam-Seite kommt bald. Danke fürs Spielen!,The Steam page is coming soon. Thanks for playing!
+DEMO_END,"Hat euch die Schicht gefallen? Setzt Zwei am Steuer auf eure Wunschliste, dann sagt euch Steam, wann es losgeht.","Enjoyed the shift? Wishlist Two Behind The Wheel and Steam will tell you when it launches."
+DEMO_END_KEYS,"Enter / X: Wunschliste · B / LB: Duo-Karte speichern · Start / Esc: noch eine Schicht","Enter / X: wishlist · B / LB: save duo card · Start / Esc: one more shift"

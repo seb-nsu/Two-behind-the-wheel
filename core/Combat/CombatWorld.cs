@@ -491,6 +491,12 @@ public sealed partial class CombatWorld
 
     /// <summary>Werkzeugkasten repariert so viel der Höchst-HP (Testrunde 07.12.2026: Heil-Items unter den Extras).</summary>
     public const float RepairKitFraction = 0.2f;
+    /// <summary>
+    /// Der Werkzeugkasten heilt einen festen Betrag (20 % von 100 HP), nicht 20 % der Höchst-HP (Stabilitätsrunde
+    /// 10.12.2026): Bei Bruchteilen heilte der Müllwagen mit +50 HP und 0,7 Kontaktschaden doppelt so wirksam und
+    /// hielt im Bot-Duo 10,5 statt 5,8 min durch.
+    /// </summary>
+    public const float RepairKitBaseHp = 100f;
     /// <summary>Unter diesem HP-Anteil fallen Werkzeugkästen viermal so oft (Gummiband wie beim Reserve-Kanister).</summary>
     public const float RepairKitLowHp = 0.35f;
     public int RepairKitsPicked { get; private set; }
@@ -513,7 +519,7 @@ public sealed partial class CombatWorld
         {
             case DropKind.Fuel: Resources.AddFuel(0.30f); break;
             case DropKind.ReserveFuel: Resources.AddFuel(0.10f); break;
-            case DropKind.RepairKit: Resources.Repair(RepairKitFraction); RepairKitsPicked++; break;
+            case DropKind.RepairKit: Resources.Repair(RepairKitFraction * RepairKitBaseHp / Resources.MaxHp); RepairKitsPicked++; break;
             case DropKind.EvolutionCrate: CratesPicked++; CratePicked?.Invoke(); break;
             default:
                 // XP-Faktor aus Karten (Lockvogel-Bimmel): Bruchteile sammeln, damit +50 % auch bei 1-XP-Würfeln wirkt.

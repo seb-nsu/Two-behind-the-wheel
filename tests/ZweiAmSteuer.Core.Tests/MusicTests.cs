@@ -144,4 +144,35 @@ public class MusicTests
         Assert.Equal(MusicDirector.DuckDb, MusicDirector.GainDb(new MusicState(InHof: true, ChefTalking: true)));
         Assert.True(MusicDirector.GainRate(0f, -6f) > MusicDirector.GainRate(0f, 2f)); // ducken schnell, anheben langsam
     }
+
+    [Fact]
+    public void Duell_hat_eigene_Stuecke_und_faellt_auf_den_Strand_zurueck()
+    {
+        var set = MusicCatalog.Duel;
+        var kampf = MusicCatalog.Track(MusicCue.Stage1, set)!;
+        Assert.Equal("duell_kampf", kampf.Id);
+        Assert.Equal(156, kampf.Bpm);
+        Assert.Equal("b1_strand_stufe1", MusicCatalog.FallbackOf(kampf, set)!.Id);
+        Assert.Equal("duell_lobby", MusicCatalog.Track(MusicCue.Menu, set)!.Id);
+        Assert.Equal("menu_titel", MusicCatalog.FallbackOf(MusicCatalog.Track(MusicCue.Menu, set)!, set)!.Id);
+        var schluss = MusicCatalog.Track(MusicCue.Stage3, set)!;
+        Assert.Equal("duell_schlussminute", schluss.Id);
+        var s3 = MusicCatalog.FallbackOf(schluss, set)!;
+        Assert.Equal("b1_strand_stufe3", s3.Id);
+        Assert.Equal("b1_strand_stufe2", MusicCatalog.FallbackOf(s3, set)!.Id);
+        Assert.Equal("duell_sieg", MusicCatalog.Track(MusicCue.ResultDelivered, set)!.Id);
+        // Ohne eigenes Stück: der Cue des Strands.
+        Assert.Equal("boss_krabbe", MusicCatalog.Track(MusicCue.Boss, set)!.Id);
+    }
+
+    [Fact]
+    public void Zombiemeister_legt_Schurkenmusik_ueber_das_Biom()
+    {
+        var set = MusicCatalog.ZombieMaster(MusicCatalog.ForBiome(3));
+        Assert.Equal("zm_meister_planung", MusicCatalog.Track(MusicCue.Stage1, set)!.Id);
+        Assert.Equal("zm_meister_angriff", MusicCatalog.Track(MusicCue.Boss, set)!.Id);
+        Assert.Equal("b3_garten_stufe1", MusicCatalog.FallbackOf(MusicCatalog.Track(MusicCue.Stage1, set)!, set)!.Id);
+        Assert.Equal("boss_b3", MusicCatalog.FallbackOf(MusicCatalog.Track(MusicCue.Boss, set)!, set)!.Id);
+        Assert.Equal("b3_garten_lieferstopp", MusicCatalog.Track(MusicCue.DeliveryStop, set)!.Id);
+    }
 }
