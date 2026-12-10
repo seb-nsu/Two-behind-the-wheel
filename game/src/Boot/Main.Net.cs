@@ -141,7 +141,7 @@ public partial class Main
 
     private void GreetReturningGuest(INetTransport t)
     {
-        Protocol.WriteWelcome(_writer, NetSession.Seed, (byte)NetSession.Biome, (byte)NetSession.Vehicle);
+        Protocol.WriteWelcome(_writer, NetSession.Seed, (byte)NetSession.Biome, (byte)NetSession.Vehicle, (byte)NetSession.Shift);
         t.Send(_writer.Written, reliable: true);
         _remote.Reset();
         NetSession.PeerBack();

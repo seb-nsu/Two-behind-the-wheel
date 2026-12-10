@@ -69,10 +69,11 @@ public partial class Main
         {
             var list = Bestiary.ForBiome(NetSession.Biome);
             int fresh = Bestiary.NewCount(NetSession.Biome, Profile.HasSeen);
-            return $"{Loc.T("BRIEF_GOALS")}\n\n{Loc.F("BRIEF_ENEMIES", list.Count, fresh)}";
+            return $"{Loc.T("BRIEF_GOALS")}\n\n{Loc.F("BRIEF_ENEMIES", list.Count, fresh)}{ShiftBriefingText()}";
         }
         if (_menu?.Page == MenuPage.Controls) return ControlsText(id == MainMenu.Back ? null : id);
         if (BoardFromMenuId(id) is { } board) return LeaderboardDetail(board);
+        if (id == MainMenu.Shift) return ShiftDetail();
         if (id == MainMenu.Replay)
             return Loc.F("MENU_REPLAY_DETAIL", Clips.ClipSettings.Clean(Clips.ReplayRecorder.OutputDir()),
                 Loc.T(Clips.ReplayRecorder.FindFfmpeg() != null ? "MENU_REPLAY_MP4" : "MENU_REPLAY_AVI"));

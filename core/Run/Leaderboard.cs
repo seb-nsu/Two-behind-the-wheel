@@ -23,7 +23,8 @@ public sealed record LeaderboardEntry(
     int Stars,
     int Kills,
     bool FinalDelivered,
-    long UnixTime)
+    long UnixTime,
+    ShiftLevel Shift = ShiftLevel.Early)
 {
     /// <summary>Version des Details-Formats, steht als erster Wert im Array.</summary>
     public const int DetailsVersion = 1;
@@ -32,7 +33,7 @@ public sealed record LeaderboardEntry(
     public int[] ToDetails() => new[]
     {
         DetailsVersion, Rank, (int)Biome, (int)Vehicle, Seconds, Delivered, BestChain, Stars, Kills, FinalDelivered ? 1 : 0,
-        (int)(UnixTime & 0xFFFFFFFF), (int)(UnixTime >> 32),
+        (int)(UnixTime & 0xFFFFFFFF), (int)(UnixTime >> 32), (int)Shift,
     };
 
     /// <summary>Gegenstück zu <see cref="ToDetails"/>; null, wenn die Werte nicht passen.</summary>
@@ -40,7 +41,9 @@ public sealed record LeaderboardEntry(
     {
         if (d.Count < 12 || d[0] != DetailsVersion) return null;
         long time = (uint)d[10] | ((long)d[11] << 32);
-        return new LeaderboardEntry(points, (char)d[1], (BiomeId)d[2], (VehicleKind)d[3], d[4], d[5], d[6], d[7], d[8], d[9] != 0, time);
+        // Schicht (Plan 7.3) steht seit 10.12.2026 als 13. Wert dahinter; ältere Einträge sind Frühschicht.
+        var shift = d.Count > 12 ? ShiftRules.Clamp(d[12]) : ShiftLevel.Early;
+        return new LeaderboardEntry(points, (char)d[1], (BiomeId)d[2], (VehicleKind)d[3], d[4], d[5], d[6], d[7], d[8], d[9] != 0, time, shift);
     }
 }
 
@@ -144,7 +147,8 @@ public sealed class LocalLeaderboard
     }
 
     // ---------- Speicherformat ----------
-    // Kopfzeile, dann je Eintrag eine Zeile: Tafel;Punkte;Rang;Wagen;Sekunden;Lieferungen;Kette;Sterne;Kills;Schluss;Zeit
+    // Kopfzeile, dann je Eintrag eine Zeile: Tafel;Punkte;Rang;Wagen;Sekunden;Lieferungen;Kette;Sterne;Kills;Schluss;Zeit;Schicht
+    // (Schicht seit 10.12.2026; Zeilen ohne sie gelten als Frühschicht.)
 
     public string Serialize()
     {
@@ -152,7 +156,7 @@ public sealed class LocalLeaderboard
         foreach (var board in LeaderboardBoard.All())
             foreach (var e in Top(board))
                 sb.Append(string.Join(";", board.Id, I(e.Points), e.Rank.ToString(), I((int)e.Vehicle), I(e.Seconds), I(e.Delivered),
-                    I(e.BestChain), I(e.Stars), I(e.Kills), e.FinalDelivered ? "1" : "0", e.UnixTime.ToString(CultureInfo.InvariantCulture))).Append('\n');
+                    I(e.BestChain), I(e.Stars), I(e.Kills), e.FinalDelivered ? "1" : "0", e.UnixTime.ToString(CultureInfo.InvariantCulture), I((int)e.Shift))).Append('\n');
         return sb.ToString();
     }
 
@@ -169,7 +173,8 @@ public sealed class LocalLeaderboard
             if (f.Length < 11 || !LeaderboardBoard.TryParse(f[0], out var board)) continue;
             if (!TryInts(f, out var n) || f[2].Length != 1 || !long.TryParse(f[10], NumberStyles.Integer, CultureInfo.InvariantCulture, out long time)) continue;
             if (!Enum.IsDefined(typeof(VehicleKind), (byte)n[3])) continue;
-            lb.Insert(board, new LeaderboardEntry(n[1], f[2][0], board.Biome, (VehicleKind)n[3], n[4], n[5], n[6], n[7], n[8], n[9] != 0, time));
+            var shift = f.Length > 11 && int.TryParse(f[11], NumberStyles.Integer, CultureInfo.InvariantCulture, out int sh) ? ShiftRules.Clamp(sh) : ShiftLevel.Early;
+            lb.Insert(board, new LeaderboardEntry(n[1], f[2][0], board.Biome, (VehicleKind)n[3], n[4], n[5], n[6], n[7], n[8], n[9] != 0, time, shift));
         }
         return lb;
     }
