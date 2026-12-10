@@ -89,7 +89,9 @@ const float BAYER[16] = float[16](
 void vertex() {
 	world_pos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
 	vec4 clip = PROJECTION_MATRIX * (MODELVIEW_MATRIX * vec4(VERTEX, 1.0));
-	if (ps1_jitter > 0.5 && clip.w > 0.0) {
+	// Bodennahe Ecken rasten nicht ein (10.12.2026, wie in ps1.gdshaderinc): übereinanderliegende Bodenschichten
+	// (Wege, Beete, Rasenflecken) flackerten sonst gegeneinander, weil jede ihre Ecken anders einrastete.
+	if (ps1_jitter > 0.5 && clip.w > 0.0 && world_pos.y > 0.3) {
 		vec2 ndc = clip.xy / clip.w;
 		ndc = round(ndc * snap_grid) / snap_grid;
 		clip.xy = ndc * clip.w;
