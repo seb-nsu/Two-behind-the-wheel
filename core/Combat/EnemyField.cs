@@ -525,6 +525,19 @@ public sealed class EnemyField
         e.HitFlash = 0.1f;
     }
 
+    /// <summary>Lebende, sichtbare Gegner im Umkreis (Mittelpunkt). Ohne Raster, gilt also auch beim Gast.</summary>
+    public int CountWithin(Vector2 center, float radius)
+    {
+        float r2 = radius * radius;
+        int n = 0;
+        for (int i = 0; i < Count; i++)
+        {
+            ref var e = ref _items[i];
+            if (e.Hp > 0f && !e.Hidden && Vector2.DistanceSquared(e.Pos, center) <= r2) n++;
+        }
+        return n;
+    }
+
     /// <summary>Alle Gegner in einem Radius (Abstand zum Rand des Gegners).</summary>
     public void QueryRadius(Vector2 center, float radius, List<int> results)
     {

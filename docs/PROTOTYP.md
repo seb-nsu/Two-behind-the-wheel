@@ -191,6 +191,14 @@ Bot-Test danach (16 Runden): Schütze mit Sorten und Kunden 1.521 Kills, 12,6 Ku
 - **Lautstärke:** Hauptmenü „Musik“ und „Effekte“, Enter geht im Kreis, Links/Rechts in 10er-Schritten. Gespeichert in `user://einstellungen.cfg`. Busse `Musik` und `Effekte` legt das Spiel selbst an.
 - Test: `--musik-test` (Stufe 2 erst am Takt, Boss am Schlag, dumpf in der Kartenwahl, Wrack sofort, Töne auf dem Takt, Lautstärke auf dem Bus).
 
+**Ergänzt 10.12.2026 (Rest von 3.14, dazu 3.15 und Geräusche):**
+
+- **Gefahr-Lautstärke:** Die Musik wird bis zu 2 dB lauter, je enger es wird. Gefahr ist der höchste Wert aus Gedränge (40 Gegner im Umkreis von 18 m = voll), wenig Haltbarkeit (unter 35 %) und lebendem Boss (mindestens 60 %), Regeln in `MusicDirector.Danger`/`GainDb`. Ein Verstärker mit Limiter auf dem Musik-Bus setzt das um, gemächlich nach oben (3 dB/s). In Menü, Hof, Kartenwahl und Pause zählt die Gefahr nicht.
+- **Funk-Ducking:** Solange die Chefin spricht, sinkt die Musik um 6 dB (schnell, 24 dB/s).
+- **Lautsprecher im Takt:** Die Schockwelle beim Drift-Turbo wartet auf die nächste Achtel der Musik, höchstens 0,3 s (`CombatWorld.SpeakerBeatWait`, setzt der Host aus `MusicPlayer.UntilEighth`). Ohne Musik (Simulation, Tests) knallt sie sofort wie bisher. Der Gast sieht die Welle über das Netz.
+- **Funksprüche der Chefin:** 113 deutsche Aufnahmen in `game/audio/voice/de/`, erzeugt mit Fish Audio (Modell drama-3, Stimme „Two-Chefin“ aus Voice Design) und durch `tools/sfx/funkfilter.sh`. Das Sprechskript baut `tools/funk/skript.py` aus `texte.csv`: Sprüche mit Spieler bekommen `_p1`, `_p2` und `_x` (ohne Namen, Solo), Ketten-Lob `_10`/`_20`/`_30`/`_x`, gerissene Kette nur `_x`. Welche Datei passt, sagt `ChefRadio.VoiceIds`. Fehlt eine Aufnahme in der Spielsprache, bleibt das Platzhalter-Geplapper (eine deutsche Stimme läuft nicht unter englischem Text). Englisch: `skript.py --fish en`, dann gleicher Ablauf nach `voice/en/`.
+- **Geräusche aus dem SFX-Modell** (Stable Audio 3 Small SFX, lokal; Aufträge in `tools/sfx/ki_geraeusche.json`, Retro-Klang per `tools/sfx/ki_retro.sh`) in `game/assets/sfx/ki/`: Hupe je Wagen (`horn_<wagen>`), Kasse zur Lieferung und Pfeife zum verpassten Kunden als Schicht unter dem Retro-Ton, Blech-Crash beim Wrack, leise Umgebung je Biom (`ambience_<biom>`). Fehlt eine Datei, bleibt der Retro-Ton.
+
 ### Strandpromenade (Phase 3: 3.8, 04.12.2026)
 
 Die Arena ist jetzt in Zonen gebaut statt zufällig gestreut (`game/src/World/ArenaBuilder.cs`, Zonen in `core/World/BeachLayout.cs`):

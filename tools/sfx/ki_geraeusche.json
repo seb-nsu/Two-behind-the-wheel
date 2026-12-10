@@ -1,0 +1,20 @@
+{
+  "_hinweis": "Aufträge für Spiele-Basis\\werkzeuge\\skripte\\stable_audio_sfx.py (Stable Audio 3 Small SFX, lokal). Ausgabe nach game/assets/sfx/ki/<id>.ogg; Sfx.cs lädt sie, fehlt eine Datei, bleibt der Retro-Ton. Danach tools/sfx/ki_retro.sh für den Retro-Klang (mono, 22 kHz).",
+  "auftraege": [
+    {"id": "horn_ice_cream_truck", "text": "small ice cream van horn, short cheerful double honk, slightly out of tune", "sekunden": 1, "schnitt": "kurz"},
+    {"id": "horn_garbage_truck", "text": "heavy garbage truck air horn, one short deep blast", "sekunden": 1, "schnitt": "kurz"},
+    {"id": "horn_lawn_tractor", "text": "old lawn tractor horn, short nasal comedic honk", "sekunden": 1, "schnitt": "kurz"},
+    {"id": "horn_wedding_limo", "text": "vintage limousine horn, elegant two-tone honk, short", "sekunden": 1, "schnitt": "kurz"},
+    {"id": "horn_pizza_scooter", "text": "small moped scooter horn, high pitched beep beep", "sekunden": 1, "schnitt": "kurz"},
+    {"id": "horn_fire_engine", "text": "old fire engine brass bell ringing twice and a short horn blast", "sekunden": 2, "schnitt": "kurz"},
+    {"id": "horn_driving_school", "text": "compact car horn, polite short beep", "sekunden": 1, "schnitt": "kurz"},
+    {"id": "ka_ching", "text": "cash register ka-ching with bell and coin drop", "sekunden": 2, "schnitt": "kurz"},
+    {"id": "whistle", "text": "referee whistle, two short sharp blasts", "sekunden": 2, "schnitt": "kurz"},
+    {"id": "crash_metal", "text": "small van crashing, crunching sheet metal, breaking glass, debris settling", "sekunden": 3, "schnitt": "kurz"},
+    {"id": "ambience_beach", "text": "seaside boardwalk ambience, gentle waves, distant seagulls, faint crowd chatter, no music", "sekunden": 20, "schnitt": "schleife"},
+    {"id": "ambience_camping", "text": "campsite ambience, crickets, distant campfire crackle, birds, light wind in trees, no music", "sekunden": 20, "schnitt": "schleife"},
+    {"id": "ambience_garden", "text": "allotment garden ambience, birdsong, buzzing bees, distant lawn mower, no music", "sekunden": 20, "schnitt": "schleife"},
+    {"id": "ambience_harbour", "text": "harbour ambience, water lapping against pier, creaking ropes, distant ship horn, seagulls, no music", "sekunden": 20, "schnitt": "schleife"},
+    {"id": "ambience_volcano", "text": "theme park ambience, distant roller coaster rumble and screams, low volcanic rumble, crowd murmur, no music", "sekunden": 20, "schnitt": "schleife"}
+  ]
+}

@@ -92,6 +92,7 @@ public partial class MusicPlayer : Node
         var cue = MusicDirector.Pick(state);
         Wanted = cue;
         UpdateMuffle(MusicDirector.Muffled(state), delta);
+        UpdateGain(MusicDirector.GainDb(state), delta);
         CountBeats();
 
         if (cue == Playing && _pendingIn < 0) return;
@@ -209,6 +210,24 @@ public partial class MusicPlayer : Node
         AudioSettings.SetLowPassEnabled(_muffle > 0.001f);
         if (AudioSettings.MusicLowPass() is { } lp)
             lp.CutoffHz = Mathf.Exp(Mathf.Lerp(Mathf.Log(MusicDirector.OpenCutoff), Mathf.Log(MusicDirector.MuffledCutoff), _muffle));
+    }
+
+    /// <summary>Zusatz-Lautstärke (dB) aus Gefahr und Funk-Ducking, wie sie gerade anliegt.</summary>
+    public float GainDb { get; private set; }
+
+    private void UpdateGain(float target, double delta)
+    {
+        GainDb = Mathf.MoveToward(GainDb, target, (float)delta * MusicDirector.GainRate(GainDb, target));
+        if (AudioSettings.MusicGain() is { } amp) amp.VolumeDb = GainDb;
+    }
+
+    /// <summary>
+    /// Wartezeit bis zur nächsten Achtel der Musik (s), für die Lautsprecher-Welle im Takt. 0 ohne Musik.
+    /// </summary>
+    public double UntilEighth()
+    {
+        if (Track == null || !_players[_active].Playing) return 0;
+        return Clock.UntilNext(Position, 0.5) / Math.Max(0.1f, _players[_active].PitchScale);
     }
 
     /// <summary>Gerade dumpf (Kartenwahl, Pause)?</summary>

@@ -237,6 +237,40 @@ public class ChefRadioTests
     }
 
     [Fact]
+    public void Jede_Sprachaufnahme_steht_im_Sprechskript()
+    {
+        var dir = new System.IO.DirectoryInfo(System.AppContext.BaseDirectory);
+        while (dir != null && !System.IO.File.Exists(System.IO.Path.Combine(dir.FullName, "tools", "funk", "chefin_skript.csv"))) dir = dir.Parent;
+        Assert.NotNull(dir);
+        var ids = System.IO.File.ReadAllLines(System.IO.Path.Combine(dir!.FullName, "tools", "funk", "chefin_skript.csv"))
+            .Skip(1).Select(l => l.Split(',')[0]).ToHashSet();
+        Assert.Contains(ChefRadio.GoalsVoiceId, ids);
+        Assert.Contains(ChefRadio.FinalCallVoiceId, ids);
+        foreach (var line in System.Enum.GetValues<ChefLine>().Where(l => l != ChefLine.None))
+        {
+            var orders = line == ChefLine.OrderGiven ? System.Enum.GetValues<ChefOrder>().Where(o => o != ChefOrder.None).ToArray() : new[] { ChefOrder.None };
+            for (int seq = 0; seq < ChefRadio.Variants(line); seq++)
+                foreach (var o in orders)
+                    foreach (int peer in new[] { 0, 1, 2 })
+                        foreach (int value in new[] { seq, 10, 20, 30, 47 })
+                            foreach (var id in ChefRadio.VoiceIds(line, seq, value, o, peer))
+                                Assert.True(ids.Contains(id), $"{line}: Aufnahme {id} fehlt im Sprechskript");
+        }
+    }
+
+    [Fact]
+    public void Sprachaufnahme_nennt_Spieler_und_Kette_wenn_moeglich()
+    {
+        Assert.Equal(new[] { "chef_damage_2_p2", "chef_damage_2_x" }, ChefRadio.VoiceIds(ChefLine.HeavyDamage, 1, 0, ChefOrder.None, 2));
+        Assert.Equal(new[] { "chef_damage_2_x" }, ChefRadio.VoiceIds(ChefLine.HeavyDamage, 1, 0, ChefOrder.None, 0));
+        Assert.Equal(new[] { "chef_chain_1_20", "chef_chain_1_x" }, ChefRadio.VoiceIds(ChefLine.ChainMilestone, 0, 20, ChefOrder.None, 0));
+        Assert.Equal(new[] { "chef_chain_1_x" }, ChefRadio.VoiceIds(ChefLine.ChainMilestone, 0, 40, ChefOrder.None, 0));
+        Assert.Equal(new[] { "chef_chain_broken_3_x" }, ChefRadio.VoiceIds(ChefLine.ChainBroken, 2, 14, ChefOrder.None, 1));
+        Assert.Equal(new[] { "chef_smalltalk_4" }, ChefRadio.VoiceIds(ChefLine.Smalltalk, 0, 3, ChefOrder.None, 0));
+        Assert.Empty(ChefRadio.VoiceIds(ChefLine.None, 0, 0, ChefOrder.None, 0));
+    }
+
+    [Fact]
     public void Neue_Felder_uebersteht_das_Netz()
     {
         var s = new ChefSignals { DriverPeer = 1, Chain = 9 };

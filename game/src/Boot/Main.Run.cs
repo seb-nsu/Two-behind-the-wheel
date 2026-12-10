@@ -416,7 +416,7 @@ public partial class Main
                 var mood = ChefRadio.Mood(_chef.Line);
                 _hud.Radio(line, ChefRadio.LineShowTime, mood);
                 _sfx.Play(SfxId.Radio);
-                _sfx.ChefVoice(mood, line.Length);
+                _sfx.ChefVoice(mood, line.Length, ChefRadio.VoiceIds(_chef.Line, _chef.LineSeq, _chef.LineValue, _chef.LineOrder, _chef.LinePeer));
             }
         }
         _hud.SetOrder(OrderHudText());
@@ -449,6 +449,7 @@ public partial class Main
                     bool boss = _zm == null && CombatWorld.HasCustomerBoss(NetSession.Biome);
                     _hud.Flash(Loc.T(boss ? "FINAL_CALL_BOSS" : "FINAL_CALL"), 4.0);
                     _hud.Radio(Loc.F("CHEF_PREFIX", Loc.T("CHEF_FINAL_CALL")), ChefRadio.LineShowTime);
+                    _sfx.ChefVoice(ChefMood.Neutral, 80, new[] { ChefRadio.FinalCallVoiceId });
                     _sfx.Play(SfxId.StopOpen);
                     break;
                 case FinalPhase.Delivered:

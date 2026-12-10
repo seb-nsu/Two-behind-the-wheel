@@ -36,6 +36,19 @@ public sealed partial class CombatWorld
     private bool _specialPressed, _specialWasDown;
     private float _speakerTimer;
     private bool _turboWas;
+    private float _speakerPending = -1f;
+
+    /// <summary>
+    /// Sekunden bis zur nächsten Achtel der laufenden Musik; setzt der Host jedes Bild aus dem Musik-Spieler. 0 ohne
+    /// Musik (Simulation, Tests): dann knallt der Lautsprecher sofort wie bisher.
+    /// </summary>
+    public float SpeakerBeatWait { get; set; }
+
+    /// <summary>Längste Wartezeit auf den Takt (s); Reaktion geht vor Musik.</summary>
+    public const float SpeakerBeatWaitMax = 0.3f;
+
+    /// <summary>Lautsprecher-Welle wartet gerade auf den Takt.</summary>
+    public bool SpeakerPending => _speakerPending >= 0f;
     private float _oilTimer, _fireTimer;
     private int _ramKillsSinceReload;
     private readonly List<(Vector2 Target, float Time)> _shells = new(8);
@@ -91,25 +104,7 @@ public sealed partial class CombatWorld
             Blasts.Add(new BlastEvent(target, MortarRadius, BlastKind.Mortar));
         }
 
-        // Lautsprecher: Schockwelle beim Zünden des Drift-Turbos, betäubt kurz.
-        bool turboEdge = v.Turbo && !_turboWas;
-        _turboWas = v.Turbo;
-        if (_speakerTimer > 0f) _speakerTimer -= dt;
-        if (SpeakerMounted)
-        {
-            if (turboEdge && _speakerTimer <= 0f)
-            {
-                _speakerTimer = SpeakerCooldown;
-                Enemies.QueryRadius(v.Pos, SpeakerRadius, _query);
-                foreach (int i in _query)
-                {
-                    ref var e = ref Enemies[i];
-                    Enemies.Damage(i, SpeakerDamage * Stats[StatId.SpeakerDamage], DamageSource.Speaker);
-                    if (!e.Immune(EnemyImmunity.Stun)) e.StunTimer = SpeakerStun;
-                }
-                Blasts.Add(new BlastEvent(v.Pos, SpeakerRadius, BlastKind.Speaker));
-            }
-        }
+        TickSpeaker(v, dt);
 
         // Frittenfett: Ölspur hinter dem Fahrzeug, solange es fährt.
         float speed = v.Velocity.Length();
@@ -198,5 +193,38 @@ public sealed partial class CombatWorld
         // eine Pressladung alle 8 s), deshalb nur ein Teil.
         if (VehicleSpecial == VehicleSpecialWeapon.IceBall) SpecialCharge = 1f;
         else if (VehicleSpecial is VehicleSpecialWeapon.Press or VehicleSpecialWeapon.HayBale or VehicleSpecialWeapon.Bouquet or VehicleSpecialWeapon.FamilyPizza or VehicleSpecialWeapon.Foam or VehicleSpecialWeapon.Cones) AddSpecialCharge(PressChargePerRamReload);
+    }
+
+    /// <summary>
+    /// Lautsprecher: Schockwelle beim Zünden des Drift-Turbos, betäubt kurz. Im Takt (MUSIKLISTE 7): Die Welle wartet
+    /// auf die nächste Achtel der Musik (<see cref="SpeakerBeatWait"/>), höchstens <see cref="SpeakerBeatWaitMax"/>.
+    /// </summary>
+    private void TickSpeaker(in VehicleSnapshot v, float dt)
+    {
+        bool turboEdge = v.Turbo && !_turboWas;
+        _turboWas = v.Turbo;
+        if (_speakerTimer > 0f) _speakerTimer -= dt;
+        if (!SpeakerMounted)
+        {
+            _speakerPending = -1f;
+            return;
+        }
+        if (turboEdge && _speakerTimer <= 0f)
+        {
+            _speakerTimer = SpeakerCooldown;
+            _speakerPending = Math.Clamp(SpeakerBeatWait, 0f, SpeakerBeatWaitMax);
+        }
+        if (_speakerPending < 0f) return;
+        _speakerPending -= dt;
+        if (_speakerPending > 0f) return;
+        _speakerPending = -1f;
+        Enemies.QueryRadius(v.Pos, SpeakerRadius, _query);
+        foreach (int i in _query)
+        {
+            ref var e = ref Enemies[i];
+            Enemies.Damage(i, SpeakerDamage * Stats[StatId.SpeakerDamage], DamageSource.Speaker);
+            if (!e.Immune(EnemyImmunity.Stun)) e.StunTimer = SpeakerStun;
+        }
+        Blasts.Add(new BlastEvent(v.Pos, SpeakerRadius, BlastKind.Speaker));
     }
 }

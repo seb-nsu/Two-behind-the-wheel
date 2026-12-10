@@ -120,6 +120,31 @@ public class MusicTests
         Assert.Equal(5, MusicCatalog.Sets.Count);
         foreach (var (probe, id) in MusicCatalog.Probes) Assert.Equal("probe_" + id, probe);
     }
+
+    [Fact]
+    public void Gefahr_aus_Gedraenge_Haltbarkeit_und_Boss()
+    {
+        Assert.Equal(0f, MusicDirector.Danger(0, 1f, false));
+        Assert.Equal(0.5f, MusicDirector.Danger(MusicDirector.DangerCrowd / 2, 1f, false), 3);
+        Assert.Equal(1f, MusicDirector.Danger(MusicDirector.DangerCrowd * 3, 1f, false));
+        Assert.Equal(1f, MusicDirector.Danger(0, 0f, false));
+        Assert.Equal(0f, MusicDirector.Danger(0, MusicDirector.DangerLowHp, false));
+        Assert.Equal(MusicDirector.DangerBoss, MusicDirector.Danger(0, 1f, true));
+        Assert.Equal(1f, MusicDirector.Danger(MusicDirector.DangerCrowd, 1f, true)); // höchster Wert, keine Summe
+    }
+
+    [Fact]
+    public void Gefahr_hebt_Funk_duckt()
+    {
+        Assert.Equal(0f, MusicDirector.GainDb(new MusicState()));
+        Assert.Equal(MusicDirector.DangerBoostDb, MusicDirector.GainDb(new MusicState(Danger: 1f)));
+        Assert.Equal(MusicDirector.DangerBoostDb + MusicDirector.DuckDb, MusicDirector.GainDb(new MusicState(Danger: 1f, ChefTalking: true)));
+        Assert.Equal(0f, MusicDirector.GainDb(new MusicState(Danger: 1f, Paused: true)));
+        Assert.Equal(0f, MusicDirector.GainDb(new MusicState(Danger: 1f, InMenu: true)));
+        Assert.Equal(MusicDirector.DuckDb, MusicDirector.GainDb(new MusicState(InHof: true, ChefTalking: true)));
+        Assert.True(MusicDirector.GainRate(0f, -6f) > MusicDirector.GainRate(0f, 2f)); // ducken schnell, anheben langsam
+    }
+
     [Fact]
     public void Duell_hat_eigene_Stuecke_und_faellt_auf_den_Strand_zurueck()
     {

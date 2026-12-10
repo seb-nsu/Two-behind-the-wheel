@@ -89,7 +89,17 @@ public static class AudioSettings
         {
             AudioServer.AddBusEffect(i, new AudioEffectLowPassFilter { CutoffHz = MusicDirector.OpenCutoff });
             AudioServer.SetBusEffectEnabled(i, 0, false);
+            // Gefahr und Funk-Ducking (MusicPlayer.GainDb), dahinter ein Limiter gegen Übersteuern bei +2 dB.
+            AudioServer.AddBusEffect(i, new AudioEffectAmplify { VolumeDb = 0f });
+            AudioServer.AddBusEffect(i, new AudioEffectHardLimiter { CeilingDb = -0.5f });
         }
+    }
+
+    /// <summary>Verstärker des Musik-Busses für Gefahr und Funk-Ducking; null ohne Bus.</summary>
+    public static AudioEffectAmplify? MusicGain()
+    {
+        int i = AudioServer.GetBusIndex(MusicBus);
+        return i >= 0 && AudioServer.GetBusEffectCount(i) > 1 ? AudioServer.GetBusEffect(i, 1) as AudioEffectAmplify : null;
     }
 
     /// <summary>Tiefpass des Musik-Busses (Kartenwahl, Pause); null ohne Bus.</summary>
