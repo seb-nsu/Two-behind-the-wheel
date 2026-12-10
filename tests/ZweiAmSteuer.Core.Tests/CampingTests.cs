@@ -196,7 +196,7 @@ public class CampingTests
         var r = new ByteReader(wr.Written);
         Assert.Equal((byte)NetMessage.Welcome, r.Byte());
         Assert.Equal(Protocol.Version, r.UShort());
-        var (seed, biome, _) = Protocol.ReadWelcome(ref r);
+        var (seed, biome, _, _, _, _) = Protocol.ReadWelcome(ref r);
         Assert.Equal(1234u, seed);
         Assert.Equal((byte)BiomeId.Camping, biome);
     }

@@ -13,7 +13,9 @@ public partial class Main
     private void HookMusic()
     {
         if (Game.Current?.Music is not { } music) return;
-        music.Biome = MusicCatalog.ForBiome((int)ZweiAmSteuer.Net.NetSession.Biome);
+        var biome = MusicCatalog.ForBiome((int)ZweiAmSteuer.Net.NetSession.Biome);
+        // Zombiemeister (MUSIKLISTE 5.4): Schurken-Musik des Meisters über dem Biom.
+        music.Biome = _zm != null ? MusicCatalog.ZombieMaster(biome) : biome;
         music.Source = MusicNow;
     }
 

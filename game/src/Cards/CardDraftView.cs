@@ -68,9 +68,12 @@ public partial class CardDraftView : CanvasLayer
         return l;
     }
 
+    /// <summary>Fotomodus (Plan 3.23): Kartenwahl nicht zeigen, auch wenn sie läuft.</summary>
+    public bool Suppressed { get; set; }
+
     public void Show(CardDraft draft, CardPool pool)
     {
-        Visible = draft.Active;
+        Visible = draft.Active && !Suppressed;
         if (!draft.Active) return;
         _title.Text = Loc.F("DRAFT_TITLE", draft.TimeLeft.ToString("0.0"));
         _info.Text = draft.Solo
@@ -100,8 +103,8 @@ public partial class CardDraftView : CanvasLayer
 
             bool p1Here = draft.CursorOf(0) == s, p2Here = !draft.Solo && draft.CursorOf(1) == s;
             bool p1Vote = draft.VoteOf(0) == s, p2Vote = !draft.Solo && draft.VoteOf(1) == s;
-            _top[s].Text = p1Vote ? "✔ P1" : p1Here ? "▼ P1" : "";
-            _bottom[s].Text = p2Vote ? "✔ P2" : p2Here ? "▲ P2" : "";
+            _top[s].Text = p1Vote ? "✓ P1" : p1Here ? "▼ P1" : "";
+            _bottom[s].Text = p2Vote ? "✓ P2" : p2Here ? "▲ P2" : "";
         }
     }
 

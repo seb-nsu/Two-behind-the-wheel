@@ -136,15 +136,7 @@ internal sealed class TextScript : RunScript
     private void Fit(string locale, string key, string text, float width, int fontSize, float maxHeight)
     {
         _probes++;
-        var l = new Label { AutowrapMode = TextServer.AutowrapMode.WordSmart, Text = text, Size = new Vector2(width, 0) };
-        l.AddThemeFontSizeOverride("font_size", fontSize);
-        l.AddThemeConstantOverride("outline_size", 4);
-        _probeRoot!.AddChild(l);
-        l.Size = new Vector2(width, 0);
-        float h = l.GetMinimumSize().Y;
-        if (h > maxHeight + 0.5f) _errors.Add($"{locale}/{key}: {l.GetLineCount()} Zeilen, {h:0} px hoch statt höchstens {maxHeight:0} (Breite {width:0}, {fontSize} pt)");
-        _probeRoot.RemoveChild(l);
-        l.QueueFree();
+        if (TextFit.Probe(_probeRoot!, text, width, fontSize, maxHeight) is { } e) _errors.Add($"{locale}/{key}: {e}");
     }
 
     private void Finish()
@@ -207,6 +199,24 @@ internal static class TextFit
                            || (!scrolled && (r.Position.Y < screen.Position.Y - 1 || r.End.Y > screen.End.Y + 1));
             if (outside) yield return $"{name}: ragt aus dem Bild ({r.Position.X:0},{r.Position.Y:0} bis {r.End.X:0},{r.End.Y:0})";
         }
+    }
+
+    /// <summary>
+    /// Platzprobe ohne Szene: ein umbrechendes Label mit dieser Breite und Schriftgröße unter <paramref name="parent"/>
+    /// (erbt Thema und Schrift). Gibt eine Fehlerzeile zurück, wenn der Text höher als <paramref name="maxHeight"/> wird.
+    /// </summary>
+    public static string? Probe(Control parent, string text, float width, int fontSize, float maxHeight)
+    {
+        var l = new Label { AutowrapMode = TextServer.AutowrapMode.WordSmart, Text = text, Size = new Vector2(width, 0) };
+        l.AddThemeFontSizeOverride("font_size", fontSize);
+        l.AddThemeConstantOverride("outline_size", 4);
+        parent.AddChild(l);
+        l.Size = new Vector2(width, 0);
+        float h = l.GetMinimumSize().Y;
+        string? error = h > maxHeight + 0.5f ? $"{l.GetLineCount()} Zeilen, {h:0} px hoch statt höchstens {maxHeight:0} (Breite {width:0}, {fontSize} pt)" : null;
+        parent.RemoveChild(l);
+        l.QueueFree();
+        return error;
     }
 
     private static IEnumerable<Control> Walk(Node n)

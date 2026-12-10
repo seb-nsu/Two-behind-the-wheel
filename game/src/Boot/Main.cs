@@ -10,6 +10,7 @@ using ZweiAmSteuer.Core.Combat;
 using ZweiAmSteuer.Core.Events;
 using ZweiAmSteuer.Core.Input;
 using ZweiAmSteuer.Core.Net;
+using ZweiAmSteuer.Core.Release;
 using ZweiAmSteuer.Core.Run;
 using ZweiAmSteuer.Core.Stats;
 using ZweiAmSteuer.Core.Vehicle;
@@ -198,6 +199,8 @@ public partial class Main : Node3D
         };
         AddChild(_aimMarker);
 
+        InitRelease();
+
         _vehicle.RoofJump.Landed += OnRoofJumpLanded;
         _vehicle.RoofJump.RequestExpired += () => _hud.Flash(Loc.T("SWAP_DECLINED"), 1.0);
         _vehicle.Shockwave += OnShockwave;
@@ -215,8 +218,10 @@ public partial class Main : Node3D
             _joyHooked = true;
         }
         InitZombieMaster(args.Any(a => a.StartsWith("--zombiemeister")));
+        InitShiftLevel();
         _script?.Prepare();
         if (_mode != SessionMode.Local) { _solo = false; _seats.Set(PeerOne, PeerTwo); }
+        if (_zm != null && _mode != SessionMode.Local) UpdateZombieMasterSeats();
         if (_mode == SessionMode.Guest) InitGuest();
 
         // Onboarding im Hof (Aufgabe 3.12). Tests und Benchmark starten direkt in der Arena.
@@ -271,6 +276,7 @@ public partial class Main : Node3D
             _vehicle.Teleport(new Vector3(0f, 0.3f, 0f), 0f, Mathf.Max(0f, _vehicle.Model.ForwardSpeed));
             _rig.Snap();
             _sfx.Play(SfxId.StopOpen);
+            AnnounceShift();
         };
         _hookSystem.BarrelLanded += p => hof.OnBlast(new System.Numerics.Vector2(p.X, p.Z));
         // Ein Fass, das am Schalter vorbeifliegt, prallt dort ab und zündet (Mauern bremsen Flugobjekte sonst nicht).
@@ -452,7 +458,7 @@ public partial class Main : Node3D
         LocalInputReader.Reset();
         AssignDevices();
         if (InMenu) { _menu!.Refresh(); return; }
-        string head = connected ? $"Gamepad {device + 1} verbunden" : $"Gamepad {device + 1} getrennt";
+        string head = Loc.F(connected ? "PAD_CONNECTED" : "PAD_DISCONNECTED", device + 1);
         if (_mode == SessionMode.Local && !_endAnnounced)
         {
             _paused = true;
@@ -473,7 +479,7 @@ public partial class Main : Node3D
         else if (pads.Length == 1) { _devices[0] = InputDevice.Pad(pads[0]); _devices[1] = InputDevice.KeyboardMouse; }
         else { _devices[0] = InputDevice.KeyboardMouse; _devices[1] = InputDevice.KeyboardMouse; }
         if (s_devicesSwapped) (_devices[0], _devices[1]) = (_devices[1], _devices[0]);
-        if (ZombieMasterSwapsDevices) (_devices[0], _devices[1]) = (_devices[1], _devices[0]);
+        if (ZombieMasterSwapsDevices && _mode == SessionMode.Local) (_devices[0], _devices[1]) = (_devices[1], _devices[0]);
         UpdateSolo();
     }
 
@@ -509,6 +515,7 @@ public partial class Main : Node3D
             return;
         }
         if (InMenu) return; // Das Menü bedient sich über die UI-Aktionen selbst.
+        if (HandleReleaseInput(e)) return;
         if (InputActions.Pressed(e, InputActions.ToMenu) && _paused && _mode == SessionMode.Local) BackToMenu();
         else if (InputActions.Pressed(e, InputActions.Pause)) TogglePause();
         else if (InputActions.Pressed(e, InputActions.Help)) ShowHelp();
@@ -532,9 +539,9 @@ public partial class Main : Node3D
             _hud.RefreshHelp();
             _hud.Flash(Loc.T("LANGUAGE"));
         }
-        else if (InputActions.Pressed(e, InputActions.HostSteam) && _mode == SessionMode.Local)
+        else if (InputActions.Pressed(e, InputActions.HostSteam) && _mode == SessionMode.Local && BuildInfo.Allows(PlayMode.OnlineHost))
             _hud.Flash(HostSteamMessage(), 4.0);
-        else if (InputActions.Pressed(e, InputActions.HostLan) && _mode == SessionMode.Local)
+        else if (InputActions.Pressed(e, InputActions.HostLan) && _mode == SessionMode.Local && BuildInfo.Allows(PlayMode.OnlineHost))
             _hud.Flash(HostLanMessage(), 4.0);
         else if (InputActions.Pressed(e, InputActions.JoinLan) && _mode == SessionMode.Local)
             _hud.Flash(JoinLanMessage(), 4.0);
@@ -690,6 +697,8 @@ public partial class Main : Node3D
         }
         if (_mode == SessionMode.Local && NetSession.PumpLobby())
         {
+            // Der Host hat ein Duell gewählt: der Gast wechselt in die Duell-Szene (Protokoll 27).
+            if (NetSession.Mode == SessionMode.Guest && NetSession.GameMode == Core.Net.NetGameMode.Duel) Game.DuelMode = true;
             ReloadRun();
             return;
         }
@@ -699,7 +708,7 @@ public partial class Main : Node3D
         if (_script != null && _mode == SessionMode.Local) _script.Lobby();
         if (_mode == SessionMode.Host && !HostReceive()) return;
 
-        if (_paused) return;
+        if (_paused || PhotoFrozen) return;
         float realDt = (float)delta;
         _tick++;
 
@@ -708,6 +717,7 @@ public partial class Main : Node3D
         {
             if (!_endAnnounced)
             {
+                MarkEnd();
                 _hud.ShowEnd(_zm != null ? ZombieMasterEnd() + "\n\n" + EndText() : EndText());
                 if (_director.Finished) _sfx.Play(SfxId.RunDone);
             }
@@ -840,7 +850,7 @@ public partial class Main : Node3D
                 _packets[1] = _solo ? _packets[0] : LocalInputReader.Read(_devices[1], false, _rig, viewport, _tick);
         }
         ReadMasterPacket(scripted);
-        if (_mode == SessionMode.Host) _packets[1] = _remote.Next();
+        if (_mode == SessionMode.Host) HostPackets(scripted);
     }
 
     private void HandleSwapButtons()

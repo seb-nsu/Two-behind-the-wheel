@@ -65,7 +65,42 @@ public sealed class DuelBot
                 fire = false;
             }
         }
-        return new DuelControls(drive, aim, fire, hook, oil, bell, false);
+        bool special = false;
+        if (Shoots && me.SpecialReady && !foe.Wrecked)
+        {
+            var toFoe = foe.Position - me.Position;
+            float dist = toFoe.Length();
+            float facing = dist > 1e-3f ? Vector2.Dot(toFoe / dist, me.Forward) : 0f;
+            switch (me.Special)
+            {
+                case VehicleSpecialWeapon.IceBall:
+                case VehicleSpecialWeapon.HayBale:
+                case VehicleSpecialWeapon.FamilyPizza:
+                    if (dist < 20f)
+                    {
+                        float speed = me.Special switch
+                        {
+                            VehicleSpecialWeapon.HayBale => DuelSimulation.HayBaleSpeed,
+                            VehicleSpecialWeapon.FamilyPizza => DuelSimulation.PizzaSpeed,
+                            _ => DuelSimulation.IceBallSpeed,
+                        };
+                        aim = foe.Position + foe.Model.Velocity * (dist / speed);
+                        special = true;
+                    }
+                    break;
+                case VehicleSpecialWeapon.Press:
+                    special = dist < 24f && facing > 0.93f;
+                    break;
+                case VehicleSpecialWeapon.Foam:
+                    special = dist < DuelSimulation.FoamRange - 1.5f && facing > MathF.Cos(DuelSimulation.FoamHalfAngle * 0.85f);
+                    break;
+                case VehicleSpecialWeapon.Bouquet:
+                case VehicleSpecialWeapon.Cones:
+                    special = dist < 20f && facing < -0.6f;
+                    break;
+            }
+        }
+        return new DuelControls(drive, aim, fire, hook, oil, bell, false, special);
     }
 
     private Vector2 ChooseTarget(DuelSimulation sim, DuelCar me, DuelCar foe, out bool ramming)

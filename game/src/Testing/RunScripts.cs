@@ -16,6 +16,9 @@ namespace ZweiAmSteuer.Testing;
 /// <item><c>--garten-test --biom=garten</c>: Kleingartenkolonie, Hecken, Zwergen-Splitter, Dünger-Wolke, Fontäne (07.12.2026)</item>
 /// <item><c>--hafen-test --biom=hafen</c>: Hafen, Containerstapel, Kräne, Fischköder für Möwen, Sturz ins Becken mit Rettungsring (07.12.2026)</item>
 /// <item><c>--vulkan-test --biom=vulkan</c>: Vulkan-Freizeitpark, Feuer-Rammbock, Piñata-Sonderkarte, Lava, Booster-Pad auf den Achterbahn-Damm (07.12.2026)</item>
+/// <item><c>--schicht-test --schicht=5</c>: Schwierigkeitsstufen, Regeln der Feiertagsschicht, Nacht, Menütexte, zurück zur Frühschicht (Plan 7.3)</item>
+/// <item><c>--foto-test</c>: Fotomodus, freie Kamera, sechs Kamerafahrten, Spiel laufen lassen, Zeitlupe (Plan 3.23)</item>
+/// <item><c>--varianten-test --variante=demo|friendspass</c>: Menü, Biom und Wagen der Variante, Demo-Ende (Plan 4.1, 4.10)</item>
 /// <item><c>--boss-test</c>: die fünf Abschlussbosse nacheinander, Modell, Lebensbalken, Vorwarnung, Sieg (08.12.2026)</item>
 /// <item><c>--muell-test --wagen=muell</c>: Müllwagen, Förderband, Pressladung (07.12.2026)</item>
 /// <item><c>--traktor-test --wagen=traktor</c>: Traktor, Mähwerk, Grasfangkorb, Heuballen-Walze (07.12.2026)</item>
@@ -32,6 +35,7 @@ namespace ZweiAmSteuer.Testing;
 /// <item><c>--wagen-bilder=ordner</c>: Wagen mit Trophäen und Schäden, Schlusskunde (braucht ein Fenster)</item>
 /// <item><c>--menue-bilder=ordner</c>: Möwen, Werkzeugkasten, Hauptmenü, Briefing, Codex, Hilfe (braucht ein Fenster)</item>
 /// <item><c>--bimmel-bilder=ordner</c>: Bimmel mit Schallwelle, Kunden mit Noten, Funk der Chefin (braucht ein Fenster)</item>
+/// <item><c>--foto-bilder=ordner</c>: Fotomodus, je Kamerafahrt ein Foto mitten in der Horde (braucht ein Fenster)</item>
 /// <item><c>--replay-clip=ordner</c>: Bot fährt 18 s, Replay-Taste, echter Beispiel-Clip hoch und quer (braucht ein Fenster)</item>
 /// <item><c>--net-smoke-host</c> / <c>--net-smoke-guest</c>: zwei Prozesse über ENet (mit <c>--net-drop=T</c>)</item>
 /// </list>
@@ -61,6 +65,9 @@ public static class RunScripts
         if (args.Contains("--hafen-test")) return new HarbourScript(main);
         if (args.Contains("--vulkan-test")) return new VolcanoScript(main);
         if (args.Contains("--boss-test")) return new BossScript(main);
+        if (args.Contains("--schicht-test")) return new SchichtScript(main);
+        if (args.Contains("--foto-test")) return new FotoScript(main);
+        if (args.Contains("--varianten-test")) return new VarianteScript(main);
         if (args.FirstOrDefault(a => a.StartsWith("--gegner-galerie")) is { } g)
             return new GalleryScript(main, g.Contains('=') ? g[(g.IndexOf('=') + 1)..] : "user://galerie");
         if (args.FirstOrDefault(a => a.StartsWith("--wagen-bilder")) is { } wb)
@@ -69,10 +76,13 @@ public static class RunScripts
             return new BimmelBilderScript(main, bb.Contains('=') ? bb[(bb.IndexOf('=') + 1)..] : "user://bimmel");
         if (args.FirstOrDefault(a => a.StartsWith("--menue-bilder")) is { } mb)
             return new MenuBilderScript(main, mb.Contains('=') ? mb[(mb.IndexOf('=') + 1)..] : "user://menue");
+        if (args.FirstOrDefault(a => a.StartsWith("--foto-bilder")) is { } fb)
+            return new FotoBilderScript(main, fb.Contains('=') ? fb[(fb.IndexOf('=') + 1)..] : "user://fotos");
         if (args.FirstOrDefault(a => a.StartsWith("--replay-clip")) is { } rc)
             return new ReplayLiveScript(main, rc.Contains('=') ? rc[(rc.IndexOf('=') + 1)..] : "user://replay-clip");
         if (args.FirstOrDefault(a => a.StartsWith("--bilder")) is { } b)
             return new BilderScript(main, b.Contains('=') ? b[(b.IndexOf('=') + 1)..] : "user://bilder");
+        if (NetZombieMasterSmoke.Create(main, args) is { } zm) return zm;
         return NetSmoke.Create(main, args);
     }
 }

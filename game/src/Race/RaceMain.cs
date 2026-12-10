@@ -70,6 +70,7 @@ public partial class RaceMain : Node3D
         var args = OS.GetCmdlineUserArgs();
         InputActions.Register(args.Contains("--testtasten"));
         _test = args.Contains("--renn-test");
+        _texte = _test && args.Contains("--texte");
         if (_test)
         {
             Loc.Init(args.FirstOrDefault(a => a.StartsWith("--lang="))?.Substring("--lang=".Length) ?? "de");
@@ -332,6 +333,7 @@ public partial class RaceMain : Node3D
     public override void _PhysicsProcess(double delta)
     {
         if (_shotDir != null) Shots();
+        if (_sweep != null) SweepFrame();
         if (_screen == Screen.Select || _sim == null) return;
         var sim = _sim;
         if (!_paused && _screen == Screen.Race)
@@ -511,6 +513,7 @@ public partial class RaceMain : Node3D
         if (sim.Track.Shortcuts.Count > 0 && _testShortcuts == 0) errors.Add("niemand hat eine Abkürzung genommen");
         string summary = $"Wagen {Loc.T(sim.Racers[0].Spec.NameKey)}, Platz {sim.Racers[0].Place}, Zeit {RaceHud.FormatTime(sim.Racers[0].FinishTime)}, " +
                          $"Karten {_testItems}, Treffer {_testHits}, Sonderwaffen {_testSpecials}, Abkürzungen {_testShortcuts}, Strecke {sim.Track.Id}";
+        if (errors.Count == 0 && _texte) { _test = false; StartTextSweep(summary); return; }
         if (errors.Count == 0) GD.Print("RENN-TEST OK: " + summary);
         else GD.PrintErr("RENN-TEST FEHLER: " + string.Join("; ", errors) + " (" + summary + ")");
         GetTree().Quit(errors.Count == 0 ? 0 : 1);
