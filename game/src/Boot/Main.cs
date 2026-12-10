@@ -10,6 +10,7 @@ using ZweiAmSteuer.Core.Combat;
 using ZweiAmSteuer.Core.Events;
 using ZweiAmSteuer.Core.Input;
 using ZweiAmSteuer.Core.Net;
+using ZweiAmSteuer.Core.Release;
 using ZweiAmSteuer.Core.Run;
 using ZweiAmSteuer.Core.Stats;
 using ZweiAmSteuer.Core.Vehicle;
@@ -195,6 +196,8 @@ public partial class Main : Node3D
             Mesh = new TorusMesh { InnerRadius = 0.5f, OuterRadius = 0.8f, Material = Greybox.Mat(new Color(1f, 0.2f, 0.4f), unshaded: true) },
         };
         AddChild(_aimMarker);
+
+        InitRelease();
 
         _vehicle.RoofJump.Landed += OnRoofJumpLanded;
         _vehicle.RoofJump.RequestExpired += () => _hud.Flash(Loc.T("SWAP_DECLINED"), 1.0);
@@ -507,6 +510,7 @@ public partial class Main : Node3D
             return;
         }
         if (InMenu) return; // Das Menü bedient sich über die UI-Aktionen selbst.
+        if (HandleReleaseInput(e)) return;
         if (InputActions.Pressed(e, InputActions.ToMenu) && _paused && _mode == SessionMode.Local) BackToMenu();
         else if (InputActions.Pressed(e, InputActions.Pause)) TogglePause();
         else if (InputActions.Pressed(e, InputActions.Help)) ShowHelp();
@@ -530,9 +534,9 @@ public partial class Main : Node3D
             _hud.RefreshHelp();
             _hud.Flash(Loc.T("LANGUAGE"));
         }
-        else if (InputActions.Pressed(e, InputActions.HostSteam) && _mode == SessionMode.Local)
+        else if (InputActions.Pressed(e, InputActions.HostSteam) && _mode == SessionMode.Local && BuildInfo.Allows(PlayMode.OnlineHost))
             _hud.Flash(HostSteamMessage(), 4.0);
-        else if (InputActions.Pressed(e, InputActions.HostLan) && _mode == SessionMode.Local)
+        else if (InputActions.Pressed(e, InputActions.HostLan) && _mode == SessionMode.Local && BuildInfo.Allows(PlayMode.OnlineHost))
             _hud.Flash(HostLanMessage(), 4.0);
         else if (InputActions.Pressed(e, InputActions.JoinLan) && _mode == SessionMode.Local)
             _hud.Flash(JoinLanMessage(), 4.0);
@@ -697,7 +701,7 @@ public partial class Main : Node3D
         if (_script != null && _mode == SessionMode.Local) _script.Lobby();
         if (_mode == SessionMode.Host && !HostReceive()) return;
 
-        if (_paused) return;
+        if (_paused || PhotoFrozen) return;
         float realDt = (float)delta;
         _tick++;
 
@@ -706,6 +710,7 @@ public partial class Main : Node3D
         {
             if (!_endAnnounced)
             {
+                MarkEnd();
                 _hud.ShowEnd(_zm != null ? ZombieMasterEnd() + "\n\n" + EndText() : EndText());
                 if (_director.Finished) _sfx.Play(SfxId.RunDone);
             }
