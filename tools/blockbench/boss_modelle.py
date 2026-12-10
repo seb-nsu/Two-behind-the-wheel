@@ -9,6 +9,8 @@ Bewegte Teile sind eigene Dateien, das Spiel setzt sie zusammen (game/src/Combat
   boss_zwergenkoenig
   boss_hafenkrake + boss_hafenkrake_tentakel (sechsmal um den Kopf)
   boss_vulki
+  boss_kunde + boss_kunde_arm (rechter Arm ab der Schulter, links um 180° gedreht) + boss_kunde_kiefer (Scharnier am
+    Ursprung, klappt beim Schlingen auf) + boss_kunde_krone (Papierkrone, nur als König in Phase 2)
 
 Aufruf:  python3 tools/blockbench/boss_modelle.py [ausgabeordner] [--glb=game/assets/modelle]
 Danach in Blockbench öffnen, prüfen, nacharbeiten und als glTF exportieren (docs/WERKZEUGE.md).
@@ -19,7 +21,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from gegner_blockouts import (ROOT, cube, sym, model, glb, TINTE, SCHATTEN, ASPHALT, BETON, SAHNE, SCHOKO, HOLZ, WAFFEL,
-                              HAUT, ERDBEERE_D, ERDBEERE, ERDBEERE_H, GOLD, ZITRONE, SIGNAL, HIMMEL, VEILCHEN, VEILCHEN_H, EIS)
+                              HAUT, ERDBEERE_D, ERDBEERE, ERDBEERE_H, GOLD, ZITRONE, SIGNAL, HIMMEL, HIMMEL_H, VEILCHEN, VEILCHEN_H, EIS)
 
 NACHT, BLAU, GRUEN, DUNKELGRUEN, HELLGRAU = "23306e", "3f6fe0", "6fae3a", "2f5d2e", "e3dfe8"
 
@@ -231,6 +233,93 @@ def vulki():
     return c
 
 
+def kunde():
+    """Der Kunde, Finalboss (10.12.2026), 6,3 m: dicker Mutant im Hawaiihemd mit Lätzchen, drittem Auge vom Meteoriten,
+    grünen Flecken, Sonnenbrille in der Stirn und Bauchtasche voller Kassenbons. Arme, Unterkiefer und Krone extra."""
+    return [
+        *sym(cube("latsche_r", SCHOKO, [8, 0, -18], [26, 5, 6]), cube("socke_r", SAHNE, [11, 5, -8], [23, 12, 4]),
+             cube("bein_r", HAUT, [11, 12, -7], [23, 24, 5]), cube("fleck_bein_r", GRUEN, [22, 15, -4], [23.5, 20, 1])),
+        cube("shorts", NACHT, [-28, 22, -18], [28, 34, 16]),
+        cube("bauch", HIMMEL, [-32, 32, -22], [32, 76, 20]),
+        cube("bauch_wulst", HIMMEL_H, [-26, 36, -28], [26, 64, -22]),
+        # Hawaiihemd: Blumen vorn und am Rücken.
+        cube("blume1", ERDBEERE, [-20, 56, -28.6], [-12, 63, -28]),
+        cube("blume1_kern", ZITRONE, [-17.5, 58.5, -29], [-14.5, 60.5, -28.6]),
+        cube("blume2", ZITRONE, [12, 40, -28.6], [20, 47, -28]),
+        cube("blume2_kern", SIGNAL, [14.5, 42.5, -29], [17.5, 44.5, -28.6]),
+        cube("blume3", ERDBEERE, [-6, 70, 20], [4, 76, 20.6]),
+        cube("blume4", ZITRONE, [-24, 44, 20], [-16, 50, 20.6]),
+        cube("knopfleiste", SAHNE, [-1.5, 36, -28.8], [1.5, 64, -28.3]),
+        cube("bauchtasche", ERDBEERE_D, [-14, 30, -31], [14, 38, -25]),
+        cube("bauchtasche_zipper", GOLD, [-10, 35, -31.5], [-6, 36.5, -31]),
+        cube("kassenbon", SAHNE, [6, 38, -30], [10, 52, -29]),
+        cube("laetzchen", SAHNE, [-16, 62, -29], [16, 78, -27]),
+        cube("laetzchen_rand", ERDBEERE, [-16, 62, -29.4], [16, 64, -29]),
+        cube("laetzchen_kleks", ERDBEERE_H, [-6, 68, -29.4], [0, 72, -29]),
+        cube("kragen", HIMMEL_H, [-22, 74, -20], [22, 79, 16]),
+        cube("hals", HAUT, [-16, 76, -14], [16, 80, 12]),
+        # Kopf: oben voll, unten zurückgesetzt, davor sitzt der Unterkiefer (eigene Datei, Scharnier y = 88, z = -6).
+        cube("kopf", HAUT, [-20, 88, -18], [20, 110, 16]),
+        cube("kopf_unten", HAUT, [-20, 78, -10], [20, 88, 16]),
+        cube("mundhoehle", TINTE, [-14, 79, -10.5], [14, 88, -10]),
+        cube("fleck_kopf", GRUEN, [12, 98, -18.6], [19, 104, -18]),
+        cube("fleck_wange", GRUEN, [-19, 88, -18.6], [-14, 91, -18]),
+        cube("oberlippe", ERDBEERE_D, [-14, 88, -19.2], [14, 90, -18]),
+        cube("nase", ERDBEERE_H, [-4, 89, -24], [4, 96, -18]),
+        *sym(cube("auge_r", SAHNE, [5, 93, -19], [15, 100, -18]),
+             cube("pupille_r", TINTE, [8, 94, -19.5], [12, 98, -19]),
+             cube("braue_r", TINTE, [4, 100, -19.6], [16, 103, -18]),
+             cube("zornfalte_r", TINTE, [3, 102, -19.8], [7, 105, -19.4]),
+             cube("ohr_r", HAUT, [20, 90, -6], [24, 100, 4])),
+        # Drittes Auge vom Meteoriten.
+        cube("drittes_auge", ZITRONE, [-3.5, 103, -19], [3.5, 108, -18]),
+        cube("drittes_auge_pupille", SIGNAL, [-1.5, 104, -19.5], [1.5, 107, -19]),
+        cube("sonnenbrille", TINTE, [-17, 108, -17], [17, 112, -12]),
+        cube("glatze", HAUT, [-16, 110, -12], [16, 113, 14]),
+        cube("haarkranz", SCHOKO, [-21, 94, -6], [21, 108, 17]),
+        cube("scheitel", SCHOKO, [-16, 113, -4], [8, 115, 10]),
+    ]
+
+
+def kunde_arm():
+    """Rechter Arm des Kunden ab der Schulter (x = 0, y = 0), hängt nach unten; hält einen Riesenlöffel."""
+    return [
+        cube("aermel", HIMMEL, [0, -16, -8], [14, 4, 8]),
+        cube("aermel_blume", ERDBEERE, [14, -8, -4], [14.6, -2, 2]),
+        cube("oberarm", HAUT, [2, -30, -6], [12, -16, 6]),
+        cube("fleck_arm", GRUEN, [11.5, -26, -2], [12.5, -20, 3]),
+        cube("unterarm", HAUT, [2, -44, -6], [12, -30, 6]),
+        cube("uhr", GOLD, [1.5, -40, -6.5], [12.5, -37, 6.5]),
+        cube("hand", HAUT, [0, -54, -8], [14, -44, 8]),
+        cube("loeffel_stiel", BETON, [5, -70, -2], [9, -54, 2]),
+        cube("loeffel_kelle", HELLGRAU, [1, -82, -6], [13, -70, 6]),
+    ]
+
+
+def kunde_jaw():
+    """Unterkiefer, Scharnier am Ursprung (hinten oben), vorn bei -Z. Zähne und Zunge sieht man nur offen."""
+    return [
+        cube("kiefer", HAUT, [-17, -9, -12], [17, 0, 4]),
+        cube("kinn", HAUT, [-13, -11, -13], [13, -8, 0]),
+        cube("unterlippe", ERDBEERE_D, [-14, -2, -12.8], [14, 0, -12]),
+        cube("zunge", ERDBEERE, [-8, 0, -10], [8, 1.5, 2]),
+        *sym(cube("zahn_r", SAHNE, [3, 0, -12], [7, 3, -10]), cube("zahn2_r", SAHNE, [9, 0, -12], [12, 3, -10])),
+        cube("fleck_kinn", GRUEN, [6, -8, -12.6], [11, -4, -12]),
+    ]
+
+
+def kunde_crown():
+    """Papierkrone aus der Burgerbude: Der Kunde ist König (Phase 2)."""
+    return [
+        cube("reif", GOLD, [-15, 0, -15], [15, 6, 15]),
+        *sym(cube("zacke_vorn_r", GOLD, [7, 6, -15.4], [13, 12, -14.6]), cube("zacke_hinten_r", GOLD, [7, 6, 14.6], [13, 12, 15.4])),
+        cube("zacke_vorn", GOLD, [-3, 6, -15.4], [3, 14, -14.6]),
+        cube("zacke_hinten", GOLD, [-3, 6, 14.6], [3, 14, 15.4]),
+        cube("stein", ERDBEERE, [-2, 2, -15.8], [2, 5, -15.2]),
+        cube("aufdruck", SIGNAL, [-12, 2, -15.6], [-6, 4, -15.2]),
+    ]
+
+
 MODELS = {
     "boss_moewenkoenig": gull_king(),
     "boss_moewenkoenig_fluegel": gull_king_wing(),
@@ -240,6 +329,10 @@ MODELS = {
     "boss_hafenkrake": kraken_head(),
     "boss_hafenkrake_tentakel": kraken_tentacle(),
     "boss_vulki": vulki(),
+    "boss_kunde": kunde(),
+    "boss_kunde_arm": kunde_arm(),
+    "boss_kunde_kiefer": kunde_jaw(),
+    "boss_kunde_krone": kunde_crown(),
 }
 
 

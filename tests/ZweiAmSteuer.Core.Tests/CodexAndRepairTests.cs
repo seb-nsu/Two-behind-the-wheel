@@ -33,9 +33,12 @@ public class CodexAndRepairTests
         var list = Bestiary.ForBiome(biome);
         foreach (var p in CombatWorld.SpawnPlanFor(biome)) Assert.Contains(list, e => e.Type == p.Type);
         Assert.Equal(EnemyArchetype.Gnome, list[0].Type);
-        Assert.Equal(EnemyArchetype.CrabBoss, list[^2].Type);
-        Assert.Equal(CombatWorld.FinalBossFor(biome), list[^1].Type);
-        Assert.True(list[^1].Boss && list[^2].Boss);
+        // Im Vulkan steht der Finalboss „Der Kunde“ ganz am Ende, hinter dem Biom-Boss.
+        int last = CombatWorld.HasCustomerBoss(biome) ? 2 : 1;
+        if (last == 2) Assert.Equal(EnemyArchetype.Customer, list[^1].Type);
+        Assert.Equal(EnemyArchetype.CrabBoss, list[^(last + 1)].Type);
+        Assert.Equal(CombatWorld.FinalBossFor(biome), list[^last].Type);
+        Assert.True(list[^last].Boss && list[^(last + 1)].Boss);
         Assert.Equal(list.Count, list.Select(e => e.Type).Distinct().Count());
         var timed = list.Where(e => e.From >= 0f && !e.Boss).Select(e => e.From).ToList();
         Assert.Equal(timed.OrderBy(x => x), timed);

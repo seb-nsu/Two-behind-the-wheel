@@ -22,6 +22,9 @@ public partial class CombatRenderer
         public OmniLight3D? Light;
         public float Height;
         public float Sink;
+        public float Swing;
+        /// <summary>Wunschblase des Kunden (hängt am Boss, wird mit ihm frei).</summary>
+        public MeshInstance3D? Wish;
     }
 
     private readonly Dictionary<ushort, BossView> _bossViews = new();
@@ -42,6 +45,7 @@ public partial class CombatRenderer
         EnemyArchetype.GrillKing => "boss_grillkoenig",
         EnemyArchetype.GnomeKing => "boss_zwergenkoenig",
         EnemyArchetype.Kraken => "boss_hafenkrake",
+        EnemyArchetype.Customer => "boss_kunde",
         _ => "boss_vulki",
     };
 
@@ -109,6 +113,20 @@ public partial class CombatRenderer
                 v.Light = new OmniLight3D { LightColor = new Color(1f, 0.45f, 0.1f), OmniRange = 9f, LightEnergy = 1.5f, Position = new Vector3(0f, 5.8f, 0f) };
                 root.AddChild(v.Light);
                 break;
+            case EnemyArchetype.Customer:
+                // Teile 0/1 Arme, 2 Unterkiefer, 3 Krone; dazu die Wunschblase über dem Kopf (Kugel in der Sortenfarbe).
+                for (int k = 0; k < 2; k++)
+                    v.Parts.Add(Part(root, "boss_kunde_arm", CustomerSkin, new Vector3(0.9f, 3.4f, 0.9f), new Vector3(0.45f, -1.7f, 0f)));
+                v.Parts.Add(Part(root, "boss_kunde_kiefer", CustomerSkin, new Vector3(1.9f, 0.7f, 1f), new Vector3(0f, -0.35f, -0.2f)));
+                v.Parts.Add(Part(root, "boss_kunde_krone", new Color(0.96f, 0.76f, 0.23f), new Vector3(1.9f, 0.8f, 1.9f), new Vector3(0f, 0.4f, 0f)));
+                var wish = new MeshInstance3D { Mesh = new SphereMesh { Radius = 0.7f, Height = 1.4f, RadialSegments = 12, Rings = 6 }, Position = new Vector3(0f, 9f, 0f) };
+                wish.MaterialOverride = Greybox.Mat(Colors.White, unshaded: true);
+                var cone = new MeshInstance3D { Mesh = new CylinderMesh { TopRadius = 0.55f, BottomRadius = 0.05f, Height = 1.2f, RadialSegments = 8 }, Position = new Vector3(0f, -0.85f, 0f) };
+                cone.MaterialOverride = Greybox.Mat(new Color(0.77f, 0.54f, 0.35f));
+                wish.AddChild(cone);
+                root.AddChild(wish);
+                v.Wish = wish;
+                break;
         }
         return v;
     }
@@ -119,8 +137,11 @@ public partial class CombatRenderer
         EnemyArchetype.GrillKing => new Color(0.55f, 0.15f, 0.2f),
         EnemyArchetype.GnomeKing => new Color(0.4f, 0.2f, 0.55f),
         EnemyArchetype.Kraken => KrakenViolet,
+        EnemyArchetype.Customer => new Color(0.42f, 0.77f, 0.94f),
         _ => FireOrange,
     };
+
+    private static readonly Color CustomerSkin = new(0.95f, 0.71f, 0.63f);
 
     /// <summary>Abschlussboss zeichnen: Haltung je Ablauf, Teile bewegen, Farbe nach Glut, Schild, Phase und Treffer.</summary>
     private void ShowFinalBoss(in Enemy e, Vector3 vehiclePos, float dt)
@@ -181,6 +202,9 @@ public partial class CombatRenderer
             case EnemyArchetype.Kraken:
                 ShowKraken(e, v, vehiclePos, t, dt);
                 break;
+            case EnemyArchetype.Customer:
+                ShowCustomer(e, v, t, dt, ref targetHeight, ref pitch, ref roll, ref scale, ref tint);
+                break;
             case EnemyArchetype.MagmaMascot:
                 float glow = e.Gauge;
                 tint = e.Move == BossMove.Cooled ? new Color(0.5f, 0.55f, 0.65f) : new Color(1f + 0.4f * glow, 1f + 0.1f * glow, 1f - 0.2f * glow);
@@ -231,6 +255,71 @@ public partial class CombatRenderer
             var mid = (from + to) * 0.5f;
             float len = Mathf.Max(0.5f, from.DistanceTo(to));
             grip.GlobalTransform = new Transform3D(Basis.LookingAt((to - from).Normalized(), Vector3.Up) * Basis.FromScale(new Vector3(1f, 1f, len)), mid);
+        }
+    }
+
+    /// <summary>
+    /// Der Kunde: rennt mit schwingenden Armen, greift mit beiden Händen nach vorn, verschränkt beim Schmollen die Arme,
+    /// reißt beim Schlingen den Mund auf, stolpert nach vorn. Krone nur als König (Phase 2), Wunschblase in der Sortenfarbe.
+    /// </summary>
+    private static void ShowCustomer(in Enemy e, BossView v, float t, float dt, ref float height, ref float pitch, ref float roll, ref float scale, ref Color tint)
+    {
+        bool running = e.Move == BossMove.Chasing;
+        v.Swing = running ? v.Swing + dt * (e.Enraged ? 11f : 9f) : 0f;
+        float sw = Mathf.Sin(v.Swing);
+        float jaw = 0.12f;
+        for (int k = 0; k < 2; k++)
+        {
+            var (arm, _) = v.Parts[k];
+            float side = k == 0 ? 1f : -1f;
+            arm.Position = new Vector3(side * 33f / 16f, 74f / 16f, 0f);
+            // Vor = positive Drehung um X (Hand Richtung -Z), außen = Drehung um Z vom Körper weg.
+            float fwd, outward = 0.08f, twist = 0f;
+            switch (e.Move)
+            {
+                case BossMove.Snatching: fwd = 1.45f; outward = 0.05f; jaw = 0.5f; break;
+                case BossMove.Sulking: fwd = 1.35f; outward = -0.55f; twist = 0.5f; break;
+                case BossMove.Gobbling: fwd = 0.5f; outward = 2.3f + 0.15f * Mathf.Sin(t * 12f); jaw = 0.75f + 0.1f * Mathf.Sin(t * 16f); break;
+                case BossMove.Tripped: fwd = 2.6f; outward = 0.6f; jaw = 0.45f; break;
+                case BossMove.Arriving: fwd = 0f; outward = 2.6f; jaw = 0.6f; break;
+                default: fwd = running ? 0.7f * sw * side : 0.1f; break;
+            }
+            var b = new Basis(Vector3.Right, fwd) * new Basis(Vector3.Back, outward * side) * new Basis(Vector3.Up, twist * side);
+            arm.Basis = k == 0 ? b : b * new Basis(Vector3.Up, Mathf.Pi);
+        }
+        var (jawNode, _) = v.Parts[2];
+        jawNode.Position = new Vector3(0f, 88f / 16f, -6f / 16f);
+        jawNode.Basis = new Basis(Vector3.Right, -jaw);
+        var (crown, _) = v.Parts[3];
+        crown.Visible = e.Enraged;
+        crown.Position = new Vector3(0f, 113f / 16f, 1f / 16f);
+        crown.Basis = new Basis(Vector3.Forward, 0.12f);
+        var wish = v.Wish!;
+        wish.Visible = e.Cap != IceFlavor.None && e.Move is BossMove.Chasing or BossMove.Snatching;
+        if (wish.Visible)
+        {
+            ((ShaderMaterial)wish.MaterialOverride).SetShaderParameter("albedo", FlavorColor(e.Cap));
+            wish.Position = new Vector3(0f, 9f + 0.25f * Mathf.Sin(t * 3f), 0f);
+        }
+        switch (e.Move)
+        {
+            case BossMove.Chasing:
+                height = Mathf.Abs(Mathf.Sin(v.Swing)) * 0.45f;
+                pitch = 0.12f;
+                roll = 0.06f * sw;
+                break;
+            case BossMove.Snatching: pitch = 0.3f; break;
+            case BossMove.Sulking:
+                roll = 0.05f * Mathf.Sin(t * 2f);
+                pitch = -0.08f;
+                tint = new Color(1.15f, 0.85f, 0.85f);
+                break;
+            case BossMove.Gobbling:
+                scale = 1f + 0.05f * Mathf.Abs(Mathf.Sin(t * 8f));
+                tint = new Color(1f, 1.1f, 1f);
+                break;
+            case BossMove.Tripped: pitch = 0.9f; height = 0f; break;
+            case BossMove.Arriving: height = 0f; scale = 1f + 0.1f * Mathf.Sin(t * 20f); break;
         }
     }
 

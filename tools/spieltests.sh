@@ -8,7 +8,7 @@
 #   bash tools/spieltests.sh --exe build/linux/ZweiAmSteuer.x86_64  # gegen den exportierten Build
 #   bash tools/spieltests.sh --exe build/linux/ZweiAmSteuer.x86_64 smoke
 #
-# Tests: smoke, hof, hof-ramme, ende, ende-wrack, ende-kunde, menue, texte, musik, replay, camping, garten, hafen, vulkan, boss, schicht, foto, demo, friendspass, vollversion, muell, traktor, limo, pizza, feuerwehr, fahrschule, gamepad, renn, zombiemeister, duell, duell-2v2, netz, netz-abbruch, netz-zm, netz-duell.
+# Tests: smoke, hof, hof-ramme, ende, ende-wrack, ende-kunde, ende-finalboss, menue, texte, musik, replay, camping, garten, hafen, vulkan, boss, schicht, foto, demo, friendspass, vollversion, muell, traktor, limo, pizza, feuerwehr, fahrschule, gamepad, renn, zombiemeister, duell, duell-2v2, netz, netz-abbruch, netz-zm, netz-duell.
 # Godot findet tools/godot-finden.sh (GODOT_BIN, GODOT wie in der CI, sonst "godot" im PATH). Logs landen in $SPIELTEST_LOGS (Standard spieltest-logs/).
 # Voraussetzung mit Editor: einmal "godot --headless --path game --import" und "dotnet build game/ZweiAmSteuer.sln".
 # Ein Build mit Testskripte=false enthält die Skripte nicht; dort schlägt jeder Test fehl.
@@ -25,7 +25,7 @@ while [ $# -gt 0 ]; do
     *) tests+=("$1"); shift ;;
   esac
 done
-[ ${#tests[@]} -eq 0 ] && tests=(smoke hof hof-ramme ende ende-wrack ende-kunde menue texte musik replay camping garten hafen vulkan boss schicht foto demo friendspass vollversion muell traktor limo pizza feuerwehr fahrschule gamepad renn zombiemeister duell duell-2v2 netz netz-abbruch netz-zm netz-duell)
+[ ${#tests[@]} -eq 0 ] && tests=(smoke hof hof-ramme ende ende-wrack ende-kunde ende-finalboss menue texte musik replay camping garten hafen vulkan boss schicht foto demo friendspass vollversion muell traktor limo pizza feuerwehr fahrschule gamepad renn zombiemeister duell duell-2v2 netz netz-abbruch netz-zm netz-duell)
 
 if [ -n "$exe" ]; then
   [ -x "$exe" ] || { echo "Build nicht gefunden oder nicht ausführbar: $exe" >&2; exit 1; }
@@ -136,6 +136,7 @@ for t in "${tests[@]}"; do
     ende)         einzeln ende 120 "ENDE-TEST OK" --ende-test --testtasten ;;
     ende-wrack)   einzeln ende-wrack 120 "ENDE-TEST OK" --ende-test --ende-wrack --testtasten ;;
     ende-kunde)   einzeln ende-kunde 120 "ENDE-TEST OK" --ende-test --ende-kunde --testtasten ;;
+    ende-finalboss) einzeln ende-finalboss 120 "ENDE-TEST OK" --ende-test --ende-kunde --testtasten --biom=vulkan ;;
     menue)        einzeln menue 120 "MENUE-TEST OK" --menue-test ;;
     texte)        einzeln texte 120 "TEXTE-TEST OK" --texte-test ;;
     musik)        einzeln musik 120 "MUSIK-TEST OK" --musik-test ;;

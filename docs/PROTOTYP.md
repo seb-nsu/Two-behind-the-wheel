@@ -237,7 +237,7 @@ Die Arena ist jetzt in Zonen gebaut statt zufällig gestreut (`game/src/World/Ar
 
 ### Biom 5 Vulkan-Freizeitpark (07.12.2026)
 
-- **Wählbar** im Hauptmenü, sobald 25 Lieferstopps geschafft sind, oder immer mit `--biom=vulkan`. Laut Plan kommt er mit 1.0 (7.1); gebaut ist er schon, der Finalboss „Der Kunde“ (7.2) fehlt noch. Minute 14 kommt Vulki, das Magma-Maskottchen (siehe Abschlussbosse).
+- **Wählbar** im Hauptmenü, sobald 25 Lieferstopps geschafft sind, oder immer mit `--biom=vulkan`. Laut Plan kommt er mit 1.0 (7.1); gebaut ist er schon, Minute 14 kommt Vulki, das Magma-Maskottchen (siehe Abschlussbosse). Die Schlussbestellung ist hier der Finalboss „Der Kunde“ (siehe unten, 10.12.2026).
 - **Layout** (`core/World/VolcanoLayout.cs`, `game/src/World/ArenaBuilder.Volcano.cs`): Hauptwege kreuzen am Eingang „Vulkania“, eine Promenade läuft im Ring, im Nordosten unterbrochen vom Vulkan (unbefahrbar, Greifhaken-Anker, glühender Krater). Drei Lava-Bäche: vom Vulkan nach Süden (Steinbrücke am Hauptweg), nach Westen (unter dem Start-Korridor im Tunnel) und ein Abzweig in den Lavasee. Nordwest Achterbahn-Land mit Gerüst (Stützen sind Anker), Südwest Kirmes mit Karussell, Riesenrad und Autoscooter-Halle, Südost Dino-Land mit Maskottchen-Bühne. Buden, Laternen, Warteschlangen-Gitter, Palmen, Lavafelsen.
 - **Lava** (`CombatWorld.Volcano.cs`): 10 HP je Sekunde (nicht im Sprung, nicht auf Dämmen), die Stoßstange brennt danach 3 s. Gegner am Boden verbrennen darin (18 Schaden/s), Bosse und Möwen nicht: wer den Pulk durch den Bach zieht, räumt auf. Vulkanasche bremst auf 85 %.
 - **Achterbahn-Dämme:** acht 2,5 m hohe Dämme mit Rampen über die Bäche, an jedem Ende ein Booster-Pad (`BoosterPad`), das mit Turbo und Hüpfer auf den Damm katapultiert (nur in Fahrtrichtung).
@@ -418,6 +418,15 @@ Tests: `--duell-test` (Bot gegen Bot, ganzes Duell; mit `--texte` danach alle An
 - **Hilfe:** `F1` öffnet die Pause auf der Seite Steuerung (je Rolle ein Eintrag: Fahrer, Schütze, beide, Spiel). Esc/Start öffnet jetzt ein Pausenmenü (Weiterspielen, Steuerung, Gegner-Codex, Neustart, Hauptmenü). Die Kamera liegt dafür auf `C` statt `F1`. Unten im Bild steht nur noch der Hinweis auf Pause und Hilfe.
 
 Tests: `--menue-test` (alle Seiten, Codex, Briefing, Hilfe, Pause), Bilder `--menue-bilder=ordner` (Fenster). Kern: `CodexAndRepairTests`.
+
+### Finalboss „Der Kunde“ (10.12.2026, Plan 7.2, GDD 10.3)
+
+- **Wo:** nur im Vulkan-Freizeitpark, als Schlussbestellung. Ab 14:00 ruft der Kunde wie gewohnt (Pfeil, Zone); sobald der Wagen die Zone erreicht, schlägt der Kunde 16 m dahinter auf. Ankommen reicht, Halten entfällt. Die Runde endet, wenn er satt ist (HP = Hunger, 12.000), mit dem Wrack oder nach 240 s Geduld („nicht ausgeliefert“). Gewertet wird die Ankunftszeit, die Nachspielzeit läuft im Kampf nicht weiter; satt gibt es 30 + 50 Trinkgeld. Vulki kann zur selben Zeit noch leben, die Boss-Leiste zeigt dann den Kunden.
+- **Verfolgung (12 s):** rennt dem Wagen hinterher (9,5 m/s, als König 11,4) und grapscht mit Zielkreis vor sich (18 Schaden, Dachsprung weicht aus). Er will eine Sorte (Kugel über dem Kopf, Notiz in der Boss-Leiste, wechselt alle 9 s, als König 6 s): beim Eiswagen zählt die Wunschsorte doppelt, die falsche halb. Greifhaken = Schnürsenkel zusammengebunden, er stolpert 3 s (doppelter Schaden, rammbar).
+- **Reklamation (8 s):** bleibt stehen, Arme verschränkt (Schaden ×0,25), wirft Retouren (Reihen von Zielkreisen quer zur Fahrt) und schickt einen Beschwerde-Trupp aus vier Spuckern (König: sechs, dazu ein Wutanfall mit Schockwelle). Bimmel (Eiswagen) oder Hupe (andere Wagen, 12 s Pause) in 50 m, oder ein Treffer mit der Sonderwaffe, beenden die Reklamation: Er schlingt 4,5 s mit offenem Mund (Schaden ×2).
+- **Code:** `core/Combat/CombatWorld.Customer.cs`, `RunDirector` (FinalPhase.Boss, `CustomerBoss`, `SatisfyCustomer`), `game/src/Boot/Main.Customer.cs`, Darstellung in `CombatRenderer.Bosses.cs` (Arme, Unterkiefer, Krone als König, Wunschkugel). Modell `tools/blockbench/boss_modelle.py` (`boss_kunde*`). Protokoll 26 (seit Zombiemeister/Duell online 27).
+- **Tests:** `CustomerBossTests` (Kern), Spieltest `ende-finalboss` (`--ende-test --ende-kunde --biom=vulkan`), `--boss-test` zeigt ihn als sechsten Boss. Bot-Simulation mit `--biom=vulkan --unverwundbar` meldet Kampfdauer, Schmollen, Schlingen; `--ohne-finalboss` zum Vergleich.
+- **Bot-Werte (12 Läufe, unverwundbar):** Duo Ø 39 s (11–99 s), Solo mit Auto-Sorte Ø 85 s, Schütze ohne Sorten Ø 93 s, Solo mit Handwahl Ø 130 s (3 von 12 nicht satt). Ohne Unverwundbarkeit erreicht kein Bot Minute 14 im Vulkan. Werte geschätzt, mit Menschen justieren.
 
 ### Replay-Taste und Streamer-Modus (08.12.2026, Plan 5.8)
 

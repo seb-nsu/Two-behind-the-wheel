@@ -745,6 +745,24 @@ ENEMY_MAGMA_MASCOT_HINT,"ABSCHLUSSBOSS: Vulki glüht! Jeder Treffer kühlt ihn, 
 ENEMY_MAGMA_MASCOT_ENRAGED,Vulki kocht über: doppelte Stampfer und mehr Lava!,Vulki boils over: double stomps and more lava!
 ENEMY_MAGMA_MASCOT_HOOKED,"Magma-Brocken abgerissen, Vulki kühlt ab!","Chunk of magma ripped off, Vulki cools down!"
 CODEX_MAGMA_MASCOT,"Vulki, das Magma-Maskottchen, Abschlussboss des Vulkan-Freizeitparks. Glühend prallt fast alles ab, aber jeder Treffer kühlt ihn, die Eiskugel sofort ganz. Erkaltet nimmt er doppelten Schaden und ist langsam. Wirft Lava-Pfützen, die die Stoßstange entzünden, und stampft Schockwellen: mit dem Dachsprung drüber.","Vulki the Magma Mascot, final boss of the volcano theme park. While glowing almost everything bounces off, but every hit cools him, the ice ball instantly. Cooled down he takes double damage and is slow. Throws lava puddles that set your bumper on fire and stomps shockwaves: roof-jump over them."
+ENEMY_CUSTOMER,Der Kunde,The Customer
+ENEMY_CUSTOMER_HINT,"FINALBOSS: Der Kunde will seine Bestellung! Füttert ihn mit seiner Wunschsorte. Schmollt er, bimmeln oder hupen. Haken an die Schnürsenkel!","FINAL BOSS: The Customer wants his order! Feed him his favourite flavour. If he sulks, ring the chime or honk. Hook his shoelaces!"
+ENEMY_CUSTOMER_ENRAGED,"Der Kunde ist König: schnellere Wünsche, Retouren und Wutanfälle!","The customer is king: faster wishes, returns and tantrums!"
+ENEMY_CUSTOMER_HOOKED,"Schnürsenkel verknotet! Er stolpert, jetzt draufhalten!","Shoelaces tied! He trips, let him have it!"
+CODEX_CUSTOMER,"Der Kunde, Finalboss im Vulkan-Freizeitpark und die letzte Bestellung des Tages. Erscheint, sobald ihr am Ziel ankommt, und die Schicht endet erst, wenn er satt ist. Verfolgt euch und grapscht nach dem Wagen: Abstand halten und von hinten füttern, am besten mit der Sorte aus seiner Wunschblase. Der Greifhaken bindet ihm die Schnürsenkel zusammen. Dann reklamiert er: verschränkte Arme, Retouren von oben und ein Beschwerde-Trupp. Bimmel, Hupe oder die Sonderwaffe lassen ihn den Mund aufreißen, dann zählt jeder Treffer zweieinhalbfach. Als König tobt er mit Schockwellen: mit dem Dachsprung drüber.","The Customer, final boss of the volcano theme park and the last order of the day. Appears as soon as you reach the drop-off, and the shift only ends once he is full. Chases you and grabs at the truck: keep your distance and feed him from behind, ideally the flavour in his wish bubble. The grappling hook ties his shoelaces together. Then he complains: arms crossed, returns raining down and a complaints squad. The chime, the horn or the special weapon make him open wide, and every hit counts two and a half times. As king he throws shockwave tantrums: roof-jump over them."
+BOSS_NOTE_WISH,"Will {0}: füttern, Abstand halten!","Wants {0}: feed him, keep your distance!"
+BOSS_NOTE_CHASE,"Verfolgt euch: Abstand halten, füttern!","Chasing you: keep your distance, feed him!"
+BOSS_NOTE_SULK,"Reklamiert: Bimmel, Hupe oder Sonderwaffe!","Complaining: chime, horn or special weapon!"
+BOSS_NOTE_GOBBLE,Mund auf: zweieinhalbfacher Schaden,Mouth open: two and a half times the damage
+BOSS_NOTE_TRIPPED,Gestolpert: doppelter Schaden,Tripped: double damage
+BOSS_CUSTOMER_CHASE,Der Kunde will seine Bestellung! Abstand halten!,The Customer wants his order! Keep your distance!
+BOSS_CUSTOMER_SULK,"Reklamation! Bimmeln, hupen oder Sonderwaffe in den Mund!","Complaint! Ring, honk or put the special weapon in his mouth!"
+BOSS_CUSTOMER_GOBBLE,Er schlingt! Jetzt alles rein!,He's gobbling! Give him everything!
+BOSS_CUSTOMER_TRIPPED,Gestolpert! Draufhalten!,Tripped! Let him have it!
+FINAL_CALL_BOSS,"Der Kunde ruft persönlich! Folgt dem rosa Pfeil, er kommt selbst zum Ziel.","The Customer is calling in person! Follow the pink arrow, he's coming to the drop-off himself."
+CUSTOMER_ARRIVED,"DER KUNDE IST DA! Füttert ihn satt, dann ist Feierabend.","THE CUSTOMER IS HERE! Feed him until he's full, then the shift is over."
+CHEF_CUSTOMER_ARRIVED,"Das ist DER Kunde. Der Kunde ist König, also lächeln und füttern, bis er platzt!","That's THE Customer. The customer is king, so smile and feed him until he bursts!"
+REPORT_CUSTOMER,Der Kunde satt nach {0} s,The Customer full after {0} s
 BOSS_PHASE2,· WÜTEND,· ENRAGED
 BOSS_NOTE_FLIPPED,Auf dem Rücken: überall verwundbar,On its back: vulnerable everywhere
 BOSS_NOTE_GROUNDED,Sitzt im Sand: rammen!,Stuck in the sand: ram him!
