@@ -82,6 +82,9 @@ public partial class DuelMain : Node3D
         var args = OS.GetCmdlineUserArgs();
         InputActions.Register(args.Contains("--testtasten"));
         _test = args.Contains("--duell-test");
+        // --wagen=NAME und --wagen-b=NAME wählen die Wagen für Test und Bilder (sonst Eiswagen gegen Müllwagen).
+        if (args.FirstOrDefault(a => a.StartsWith("--wagen=")) is { } wa) s_carA = Vehicles.Parse(wa["--wagen=".Length..]);
+        if (args.FirstOrDefault(a => a.StartsWith("--wagen-b=")) is { } wb) s_carB = Vehicles.Parse(wb["--wagen-b=".Length..]);
         if (_test || args.Any(a => a.StartsWith("--duell-bilder")))
             Loc.Init(args.FirstOrDefault(a => a.StartsWith("--lang="))?.Substring("--lang=".Length) ?? "de");
         if (_test)
@@ -205,9 +208,13 @@ public partial class DuelMain : Node3D
         ShowScreen(sb.ToString());
     }
 
-    /// <summary>Das Duell kennt bisher nur Eiswagen und Müllwagen (Werte in DuelSimulation); Traktor und Limousine folgen später.</summary>
-    private static VehicleKind NextDuelCar(VehicleKind k) =>
-        k == VehicleKind.IceCreamTruck ? VehicleKind.GarbageTruck : VehicleKind.IceCreamTruck;
+    /// <summary>Alle sieben Wagen (10.12.2026), Links/Rechts blättert in beide Richtungen.</summary>
+    private static VehicleKind NextDuelCar(VehicleKind k, int dir)
+    {
+        int i = System.Array.IndexOf(Vehicles.All, k);
+        int n = Vehicles.All.Length;
+        return Vehicles.All[((i < 0 ? 0 : i) + (dir < 0 ? -1 : 1) + n) % n];
+    }
 
     private void ChangeRow(int dir)
     {
@@ -215,8 +222,8 @@ public partial class DuelMain : Node3D
         {
             case Row.Format: s_format = s_format == DuelFormat.OneVsOne ? DuelFormat.TwoVsTwo : DuelFormat.OneVsOne; break;
             case Row.Opponent: s_vsComputer = !s_vsComputer; break;
-            case Row.CarA: s_carA = NextDuelCar(s_carA); break;
-            case Row.CarB: s_carB = NextDuelCar(s_carB); break;
+            case Row.CarA: s_carA = NextDuelCar(s_carA, dir); break;
+            case Row.CarB: s_carB = NextDuelCar(s_carB, dir); break;
             case Row.Start: if (dir == 0) { StartDuel(); return; } break;
         }
         _sfx.Play(SfxId.CardLock);
@@ -254,14 +261,26 @@ public partial class DuelMain : Node3D
         for (int t = 0; t < 2; t++)
         {
             var kind = sim.Cars[t].Kind;
-            var spec = RaceVehicles.Get(kind == VehicleKind.GarbageTruck ? RaceVehicleId.GarbageTruck : RaceVehicleId.IceCream);
-            _cars[t] = RaceCarView.Create(spec, TeamTag(t), t == 0 ? DuelArenaView.TeamA : DuelArenaView.TeamB);
+            var spec = RaceVehicles.Get(RaceIdOf(kind));
+            var (body, turret, pivot) = ZweiAmSteuer.Vehicle.VehicleController.ModelFiles(kind);
+            _cars[t] = RaceCarView.CreateWithModel(spec, TeamTag(t), t == 0 ? DuelArenaView.TeamA : DuelArenaView.TeamB, body, turret, pivot);
             _world.AddChild(_cars[t]);
         }
         ShowScreen(null);
         _help.Text = Loc.T(s_format == DuelFormat.OneVsOne ? "DUEL_HELP_1V1" : "DUEL_HELP_2V2");
         SyncViews(0f, snap: true);
     }
+
+    /// <summary>Rennwerte nur für Radius, Schild und Greybox-Rückfall; der Fahrschulwagen nimmt die des Eiswagens.</summary>
+    private static RaceVehicleId RaceIdOf(VehicleKind k) => k switch
+    {
+        VehicleKind.GarbageTruck => RaceVehicleId.GarbageTruck,
+        VehicleKind.LawnTractor => RaceVehicleId.Mower,
+        VehicleKind.WeddingLimo => RaceVehicleId.Limousine,
+        VehicleKind.PizzaScooter => RaceVehicleId.PizzaScooter,
+        VehicleKind.FireEngine => RaceVehicleId.FireEngine,
+        _ => RaceVehicleId.IceCream,
+    };
 
     private string TeamTag(int t)
     {
@@ -408,7 +427,8 @@ public partial class DuelMain : Node3D
             var aim = stick.Length() < 0.3f ? car.Position + car.Forward * 10f : car.Position + new NVec2(stick.X, stick.Y) * 14f;
             bool fire = Pads.Source.Axis(id, JoyAxis.TriggerRight) > 0.5f;
             return new DuelControls(default, aim, fire, Pads.Source.Button(id, JoyButton.RightShoulder), Pads.Source.Button(id, JoyButton.Y),
-                Pads.Source.Button(id, JoyButton.X), Pads.Source.Button(id, JoyButton.DpadRight) || Pads.Source.Button(id, JoyButton.DpadUp));
+                Pads.Source.Button(id, JoyButton.X), Pads.Source.Button(id, JoyButton.DpadRight) || Pads.Source.Button(id, JoyButton.DpadUp),
+                Pads.Source.Button(id, JoyButton.B));
         }
         var mouse = GetViewport().GetMousePosition();
         var origin = _camera.ProjectRayOrigin(mouse);
@@ -420,7 +440,8 @@ public partial class DuelMain : Node3D
             mAim = new NVec2(hit.X, hit.Z);
         }
         return new DuelControls(default, mAim, Input.IsMouseButtonPressed(MouseButton.Left), Input.IsMouseButtonPressed(MouseButton.Right),
-            Input.IsPhysicalKeyPressed(Godot.Key.Q), Input.IsPhysicalKeyPressed(Godot.Key.H), Input.IsPhysicalKeyPressed(Godot.Key.E));
+            Input.IsPhysicalKeyPressed(Godot.Key.Q), Input.IsPhysicalKeyPressed(Godot.Key.H), Input.IsPhysicalKeyPressed(Godot.Key.E),
+            Input.IsPhysicalKeyPressed(Godot.Key.F));
     }
 
     private static float Key(Godot.Key k) => Input.IsPhysicalKeyPressed(k) ? 1f : 0f;
@@ -481,6 +502,8 @@ public partial class DuelMain : Node3D
             case DuelEventKind.Wrecked: Flash(Loc.F("DUEL_WRECKED", Team(e.Team)), 3.0); _sfx.Play(SfxId.Explosion); _shake = 1.5f; break;
             case DuelEventKind.FinalMinute: Flash(Loc.T("DUEL_FINAL_MINUTE"), 2.0); break;
             case DuelEventKind.TimeUp: Flash(Loc.T("DUEL_TIME_UP"), 2.0); break;
+            case DuelEventKind.SpecialFired: Flash(Loc.F("DUEL_SPECIAL_FIRED", Team(e.Team)), 1.2); _sfx.Play(SfxId.Special); break;
+            case DuelEventKind.SpecialHit: Flash(Loc.F("DUEL_SPECIAL_HIT", Team(e.Team)), 1.2); _sfx.Play(SfxId.Explosion); _shake = Mathf.Max(_shake, 0.8f); break;
         }
     }
 
@@ -545,8 +568,21 @@ public partial class DuelMain : Node3D
         string Cd(float v) => v <= 0f ? "✓" : $"{Mathf.CeilToInt(v)}";
         return $"{TeamTag(t)} · {Loc.T(Vehicles.NameKey(c.Kind))}\n" +
                Loc.F("DUEL_HUD_CAR", Mathf.CeilToInt(c.Hp), Mathf.RoundToInt(c.Fuel * 100f), Loc.T(HudPresenter.FlavorKey(c.Flavor))) + "\n" +
-               Loc.F("DUEL_HUD_TOOLS", Cd(c.OilCooldown), Cd(c.BellCooldown), Cd(c.HookCooldown));
+               Loc.F("DUEL_HUD_TOOLS", Cd(c.OilCooldown), Cd(c.BellCooldown), Cd(c.HookCooldown)) + "\n" +
+               Loc.F("HUD_" + SpecialId(c.Special), c.SpecialReady ? Loc.T("DUEL_SPECIAL_READY") : $"{c.SpecialCharge * 100f:0} %");
     }
+
+    /// <summary>Textschlüssel-Teil der Sonderwaffe (wie in der Schicht: HUD_PRESS, HUD_CONES …).</summary>
+    private static string SpecialId(VehicleSpecialWeapon w) => w switch
+    {
+        VehicleSpecialWeapon.Press => "PRESS",
+        VehicleSpecialWeapon.HayBale => "HAYBALE",
+        VehicleSpecialWeapon.Bouquet => "BOUQUET",
+        VehicleSpecialWeapon.FamilyPizza => "FAMILYPIZZA",
+        VehicleSpecialWeapon.Foam => "FOAM",
+        VehicleSpecialWeapon.Cones => "CONES",
+        _ => "ICEBALL",
+    };
 
     // ---------- Testlauf und Bilder ----------
 
@@ -559,11 +595,13 @@ public partial class DuelMain : Node3D
         if (_eventCounts.GetValueOrDefault(DuelEventKind.Go) != 1) errors.Add("kein Start");
         if (_eventCounts.GetValueOrDefault(DuelEventKind.Kill) < 5) errors.Add("kaum Zwerge erledigt");
         if (_eventCounts.GetValueOrDefault(DuelEventKind.ShotHit) == 0) errors.Add("kein Treffer am Gegner");
+        if (_eventCounts.GetValueOrDefault(DuelEventKind.SpecialFired) == 0) errors.Add("keine Sonderwaffe gezündet");
         if (sim.Cars.Sum(c => c.Served) == 0) errors.Add("kein Kunde bedient");
         if (_cars.Any(c => c == null || !c.IsInsideTree())) errors.Add("Wagen fehlen im Bild");
         string summary = $"{s_format}, {(sim.EndedByWreck ? "Wrack" : "Zeit")}, Sieger {sim.Winner}, Punkte {sim.Cars[0].Score}:{sim.Cars[1].Score}, " +
                          $"Dauer {sim.Time - DuelSimulation.CountdownLength:0} s, Zwerge {sim.TotalKills}, Kunden {sim.Cars.Sum(c => c.Served)}, " +
-                         $"Öl {sim.Cars.Sum(c => c.OilDrops)}, Bimmel {sim.Cars.Sum(c => c.Bells)}, geklaut {sim.Cars.Sum(c => c.Steals)}";
+                         $"Öl {sim.Cars.Sum(c => c.OilDrops)}, Bimmel {sim.Cars.Sum(c => c.Bells)}, geklaut {sim.Cars.Sum(c => c.Steals)}, " +
+                         $"Wagen {sim.Cars[0].Kind}/{sim.Cars[1].Kind}, Sonderwaffen {sim.Cars.Sum(c => c.Specials)}";
         if (errors.Count == 0) GD.Print("DUELL-TEST OK: " + summary);
         else GD.PrintErr("DUELL-TEST FEHLER: " + string.Join("; ", errors) + " (" + summary + ")");
         GetTree().Quit(errors.Count == 0 ? 0 : 1);
@@ -593,5 +631,6 @@ public partial class DuelMain : Node3D
         "DUEL_RESULT_DRAW", "DUEL_RESULT_WRECK", "DUEL_RESULT_POINTS", "DUEL_RESULT_LINE", "DUEL_RESULT_KEYS", "DUEL_PAUSE",
         "DUEL_ZONE", "DUEL_ZONE_BLOCKED", "DUEL_ZONE_OPEN", "DUEL_GO", "DUEL_SERVED", "DUEL_SLIP", "DUEL_LURED", "DUEL_STOLEN",
         "DUEL_DELIVERED", "DUEL_WRECKED", "DUEL_FINAL_MINUTE", "DUEL_TIME_UP", "DUEL_HUD_CAR", "DUEL_HUD_TOOLS",
+        "DUEL_SPECIAL_READY", "DUEL_SPECIAL_FIRED", "DUEL_SPECIAL_HIT",
     };
 }

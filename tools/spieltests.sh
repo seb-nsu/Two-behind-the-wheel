@@ -127,7 +127,7 @@ for t in "${tests[@]}"; do
     renn)         einzeln renn 180 "RENN-TEST OK" --renn-test ;;
     zombiemeister) einzeln zombiemeister 120 "ZOMBIEMEISTER-TEST OK" --zombiemeister-test ;;
     duell)        einzeln duell 180 "DUELL-TEST OK" --duell-test ;;
-    duell-2v2)    einzeln duell-2v2 180 "DUELL-TEST OK" --duell-test --zwei-gegen-zwei ;;
+    duell-2v2)    einzeln duell-2v2 180 "DUELL-TEST OK" --duell-test --zwei-gegen-zwei --wagen=limo --wagen-b=fahrschule ;;
     netz)         netz netz 24690 ;;
     netz-abbruch) netz netz-abbruch 24691 --net-drop=300 ;;
     *) echo "Unbekannter Test: $t" >&2; fehler+=("$t") ;;

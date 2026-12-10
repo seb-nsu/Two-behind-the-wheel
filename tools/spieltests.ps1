@@ -117,7 +117,7 @@ foreach ($t in $Tests) {
         'renn'         { Einzeln 'renn' 180 'RENN-TEST OK' @('--renn-test') }
         'zombiemeister' { Einzeln 'zombiemeister' 120 'ZOMBIEMEISTER-TEST OK' @('--zombiemeister-test') }
         'duell'        { Einzeln 'duell' 180 'DUELL-TEST OK' @('--duell-test') }
-        'duell-2v2'    { Einzeln 'duell-2v2' 180 'DUELL-TEST OK' @('--duell-test', '--zwei-gegen-zwei') }
+        'duell-2v2'    { Einzeln 'duell-2v2' 180 'DUELL-TEST OK' @('--duell-test', '--zwei-gegen-zwei', '--wagen=limo', '--wagen-b=fahrschule') }
         'netz'         { Netz 'netz' 24690 @() }
         'netz-abbruch' { Netz 'netz-abbruch' 24691 @('--net-drop=300') }
         default        { Write-Host "Unbekannter Test: $t"; $fehler.Add($t) }

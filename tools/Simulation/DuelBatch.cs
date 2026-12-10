@@ -6,7 +6,7 @@ using ZweiAmSteuer.Core.Vehicle;
 namespace ZweiAmSteuer.Sim;
 
 /// <summary>
-/// Bot-Duelle (<c>--modus=duell</c>, GDD 12.1): viele Duelle Computer gegen Computer, je Paarung Eiswagen/Müllwagen und
+/// Bot-Duelle (<c>--modus=duell</c>, GDD 12.1): viele Duelle Computer gegen Computer, je Paarung aller sieben Wagen und
 /// mit getauschten Seiten. Misst Siegquoten, Wrack- gegen Punktsiege, Dauer, Punkte und woher sie kommen, Sabotage.
 /// </summary>
 public static class DuelBatch
@@ -14,17 +14,12 @@ public static class DuelBatch
     private const float Dt = 1f / 60f;
 
     private sealed record Result(VehicleKind A, VehicleKind B, int Winner, bool Wreck, float Time, int[] Score, int[] Kills, int[] Served,
-        int[] Delivered, int[] ShotHits, int[] RamHits, int[] Steals, int[] Oil, int[] Bells, float[] HpLeft, float[] Dealt);
+        int[] Delivered, int[] ShotHits, int[] RamHits, int[] Steals, int[] Oil, int[] Bells, float[] HpLeft, float[] Dealt, int[] Specials);
 
     public static string Run(int runs)
     {
-        var pairs = new[]
-        {
-            (VehicleKind.IceCreamTruck, VehicleKind.IceCreamTruck),
-            (VehicleKind.IceCreamTruck, VehicleKind.GarbageTruck),
-            (VehicleKind.GarbageTruck, VehicleKind.IceCreamTruck),
-            (VehicleKind.GarbageTruck, VehicleKind.GarbageTruck),
-        };
+        // Jeder Wagen gegen jeden, in beiden Aufstellungen (Seite A und B), damit der Startplatz sich herausmittelt.
+        var pairs = Vehicles.All.SelectMany(a => Vehicles.All.Select(b => (a, b))).ToArray();
         var all = new List<Result>();
         foreach (var (a, b) in pairs)
         {
@@ -43,6 +38,17 @@ public static class DuelBatch
             sb.AppendLine(string.Create(inv, $"| {Name(g.Key.A)} – {Name(g.Key.B)} | {Pct(g.Count(r => r.Winner == 0), n)} | {Pct(g.Count(r => r.Winner == 1), n)} | " +
                 $"{Pct(g.Count(r => r.Winner < 0), n)} | {Pct(g.Count(r => r.Wreck), n)} | {g.Average(r => r.Time) / 60f:0.0} min | {g.Average(r => r.Score[0]):0}:{g.Average(r => r.Score[1]):0} |"));
         }
+        sb.AppendLine().AppendLine("**Je Wagen über alle Paarungen** (ohne Spiegelduelle gleicher Wagen):").AppendLine();
+        sb.AppendLine("| Wagen | Duelle | Siege | Niederlagen | Unentschieden | Wrack verursacht | Punkte im Mittel | Sonderwaffen |");
+        sb.AppendLine("| :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |");
+        foreach (var k in Vehicles.All)
+        {
+            var mine = all.Where(r => r.A != r.B && (r.A == k || r.B == k)).ToList();
+            int n = mine.Count;
+            int Side(Result r) => r.A == k ? 0 : 1;
+            sb.AppendLine(string.Create(inv, $"| {Name(k)} | {n} | {Pct(mine.Count(r => r.Winner == Side(r)), n)} | {Pct(mine.Count(r => r.Winner == 1 - Side(r)), n)} | " +
+                $"{Pct(mine.Count(r => r.Winner < 0), n)} | {Pct(mine.Count(r => r.Wreck && r.Winner == Side(r)), n)} | {(n == 0 ? 0 : mine.Average(r => r.Score[Side(r)])):0} | {(n == 0 ? 0 : mine.Average(r => r.Specials[Side(r)])):0.0} |"));
+        }
         sb.AppendLine().AppendLine("**Woher die Punkte kommen (Mittel je Wagen und Duell):**").AppendLine();
         double Avg(Func<Result, int[]> f) => all.Average(r => (f(r)[0] + f(r)[1]) / 2.0);
         sb.AppendLine(string.Create(inv, $"- Zwerge {Avg(r => r.Kills):0.0} × {DuelSimulation.PointsKill}, Kunden {Avg(r => r.Served):0.0} × {DuelSimulation.PointsServed}, " +
@@ -52,7 +58,16 @@ public static class DuelBatch
         return sb.ToString();
     }
 
-    private static string Name(VehicleKind k) => k == VehicleKind.GarbageTruck ? "Müllwagen" : "Eiswagen";
+    private static string Name(VehicleKind k) => k switch
+    {
+        VehicleKind.GarbageTruck => "Müllwagen",
+        VehicleKind.LawnTractor => "Traktor",
+        VehicleKind.WeddingLimo => "Limousine",
+        VehicleKind.PizzaScooter => "Pizza-Roller",
+        VehicleKind.FireEngine => "Feuerwehr",
+        VehicleKind.DrivingSchool => "Fahrschulwagen",
+        _ => "Eiswagen",
+    };
     private static string Pct(int k, int n) => n == 0 ? "–" : $"{100 * k / n} %";
 
     private static Result Play(VehicleKind a, VehicleKind b, uint seed)
@@ -70,6 +85,6 @@ public static class DuelBatch
         int[] Both(Func<DuelCar, int> f) => new[] { f(sim.Cars[0]), f(sim.Cars[1]) };
         return new Result(a, b, sim.Winner, sim.EndedByWreck, sim.Time - DuelSimulation.CountdownLength, Both(x => x.Score), Both(x => x.Kills),
             Both(x => x.Served), Both(x => x.Delivered), Both(x => x.ShotHits), Both(x => x.RamHits), Both(x => x.Steals), Both(x => x.OilDrops),
-            Both(x => x.Bells), new[] { sim.Cars[0].Hp, sim.Cars[1].Hp }, new[] { sim.Cars[0].DamageDealt, sim.Cars[1].DamageDealt });
+            Both(x => x.Bells), new[] { sim.Cars[0].Hp, sim.Cars[1].Hp }, new[] { sim.Cars[0].DamageDealt, sim.Cars[1].DamageDealt }, Both(x => x.Specials));
     }
 }
