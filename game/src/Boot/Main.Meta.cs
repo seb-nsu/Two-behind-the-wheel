@@ -261,7 +261,7 @@ public partial class Main
             Loc.F("DUO_DRIVE", share, 100 - share, DuoCard.Bar(share)),
             Loc.F("DUO_WRECKS", p.DriverWrecks(0), p.DriverWrecks(1), p.Swaps),
             Loc.F("DUO_TROPHIES", p.TrophiesEverCount, ShiftScore.AllTrophies.Length,
-                trophies.Count > 0 ? string.Join(", ", trophies) : Loc.T("DUO_TROPHIES_NONE")),
+                trophies.Count > 0 ? Loc.List(trophies) : Loc.T("DUO_TROPHIES_NONE")),
         };
     }
 }

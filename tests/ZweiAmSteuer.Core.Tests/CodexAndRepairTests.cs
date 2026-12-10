@@ -93,6 +93,21 @@ public class CodexAndRepairTests
     }
 
     [Fact]
+    public void Werkzeugkasten_heilt_auch_bei_viel_MaxHP_feste_20()
+    {
+        // Regression 10.12.2026: Der Kasten heilte 20 % der MaxHP, mit dem Müllwagen (+50 HP) also 30 statt 20.
+        var w = new CombatWorld { SpawningEnabled = false };
+        w.Stats.Add(ZweiAmSteuer.Core.Stats.StatId.MaxHp, new ZweiAmSteuer.Core.Stats.StatModifier(ZweiAmSteuer.Core.Stats.StatModifierKind.Flat, 50f, "Test"));
+        w.Tick(Still(), Vector2.Zero, false, Dt);
+        Assert.Equal(150f, w.Resources.MaxHp, 1);
+        w.Resources.TakeDamage(w.Resources.Hp - 70f);
+        w.Drops.Spawn(new Vector2(1f, 0f), DropKind.RepairKit);
+        for (int t = 0; t < 30; t++) w.Tick(Still(), Vector2.Zero, false, Dt);
+        Assert.Equal(1, w.RepairKitsPicked);
+        Assert.Equal(90f, w.Resources.Hp, 1);
+    }
+
+    [Fact]
     public void Werkzeugkasten_faellt_bei_wenig_HP_oefter()
     {
         var w = new CombatWorld { SpawningEnabled = false };

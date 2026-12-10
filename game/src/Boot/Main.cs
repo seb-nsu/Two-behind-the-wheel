@@ -219,6 +219,7 @@ public partial class Main : Node3D
         InitShiftLevel();
         _script?.Prepare();
         if (_mode != SessionMode.Local) { _solo = false; _seats.Set(PeerOne, PeerTwo); }
+        if (_zm != null && _mode != SessionMode.Local) UpdateZombieMasterSeats();
         if (_mode == SessionMode.Guest) InitGuest();
 
         // Onboarding im Hof (Aufgabe 3.12). Tests und Benchmark starten direkt in der Arena.
@@ -455,7 +456,7 @@ public partial class Main : Node3D
         LocalInputReader.Reset();
         AssignDevices();
         if (InMenu) { _menu!.Refresh(); return; }
-        string head = connected ? $"Gamepad {device + 1} verbunden" : $"Gamepad {device + 1} getrennt";
+        string head = Loc.F(connected ? "PAD_CONNECTED" : "PAD_DISCONNECTED", device + 1);
         if (_mode == SessionMode.Local && !_endAnnounced)
         {
             _paused = true;
@@ -476,7 +477,7 @@ public partial class Main : Node3D
         else if (pads.Length == 1) { _devices[0] = InputDevice.Pad(pads[0]); _devices[1] = InputDevice.KeyboardMouse; }
         else { _devices[0] = InputDevice.KeyboardMouse; _devices[1] = InputDevice.KeyboardMouse; }
         if (s_devicesSwapped) (_devices[0], _devices[1]) = (_devices[1], _devices[0]);
-        if (ZombieMasterSwapsDevices) (_devices[0], _devices[1]) = (_devices[1], _devices[0]);
+        if (ZombieMasterSwapsDevices && _mode == SessionMode.Local) (_devices[0], _devices[1]) = (_devices[1], _devices[0]);
         UpdateSolo();
     }
 
@@ -694,6 +695,8 @@ public partial class Main : Node3D
         }
         if (_mode == SessionMode.Local && NetSession.PumpLobby())
         {
+            // Der Host hat ein Duell gewählt: der Gast wechselt in die Duell-Szene (Protokoll 27).
+            if (NetSession.Mode == SessionMode.Guest && NetSession.GameMode == Core.Net.NetGameMode.Duel) Game.DuelMode = true;
             ReloadRun();
             return;
         }
@@ -844,7 +847,7 @@ public partial class Main : Node3D
                 _packets[1] = _solo ? _packets[0] : LocalInputReader.Read(_devices[1], false, _rig, viewport, _tick);
         }
         ReadMasterPacket(scripted);
-        if (_mode == SessionMode.Host) _packets[1] = _remote.Next();
+        if (_mode == SessionMode.Host) HostPackets(scripted);
     }
 
     private void HandleSwapButtons()

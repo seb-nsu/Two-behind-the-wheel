@@ -107,7 +107,7 @@ public partial class Main
         var names = new System.Collections.Generic.List<string>();
         foreach (var t in ShiftScore.AllTrophies)
             if ((_shift.Trophies & t) != 0) names.Add(TrophyName(t));
-        return names.Count == 0 ? Loc.T("REPORT_TROPHIES_NONE") : Loc.F("REPORT_TROPHIES", string.Join(", ", names));
+        return names.Count == 0 ? Loc.T("REPORT_TROPHIES_NONE") : Loc.F("REPORT_TROPHIES", Loc.List(names));
     }
 
     private string GoalName(DailyGoal g) => Loc.F($"GOAL_{(int)g}", ShiftScore.Target(g));

@@ -159,7 +159,7 @@ public sealed class HudPresenter
         var taken = Enumerable.Range(0, Pool.Count)
             .Where(i => Pool[i].Kind != CardKind.Special && Pool.TakenCount(i) > 0)
             .Select(i => Pool.TakenCount(i) > 1 ? $"{Loc.T(Pool[i].NameKey)} ×{Pool.TakenCount(i)}" : Loc.T(Pool[i].NameKey));
-        string cards = string.Join(", ", taken);
+        string cards = Loc.List(taken);
         return $"{seats}\n" +
                $"{Loc.F("HUD_SPEED", (m.Speed * 3.6f).ToString("0"))} {drift} {turbo}\n" +
                $"{Loc.F("HUD_JUMP", jumpText)} · C {(Rig.UseSteepAngle ? "−70°" : "−52°")}\n" +

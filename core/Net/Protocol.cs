@@ -48,15 +48,27 @@ public enum NetEvent : byte
     FoamLaunch = 11,
 }
 
+/// <summary>Spielmodus der Online-Runde, steht im Welcome (seit Version 27).</summary>
+public enum NetGameMode : byte
+{
+    /// <summary>Koop-Schicht (Fahrer und Schütze in einem Wagen).</summary>
+    Coop = 0,
+    /// <summary>Zombiemeister: einer fährt solo, der andere schickt Trupps; Runde 2 tauscht die Seiten.</summary>
+    ZombieMaster = 1,
+    /// <summary>Duell 1:1, jeder in seinem Wagen.</summary>
+    Duel = 2,
+}
+
 public static class Protocol
 {
     /// <summary>Bei jeder inkompatiblen Änderung erhöhen; Host lehnt fremde Versionen ab.</summary>
     /// <summary>21: Werkzeugkasten-Abwurf (DropKind.RepairKit) und Sonderkarte Pannendienst (07.12.2026).</summary>
     /// <summary>22: Pizza-Ofen und Wasserdruck (Pizza-Roller, Feuerwehr). 23: Fahrschulwagen, Ansage und Leitkegel im Snapshot (08.12.2026).</summary>
     /// <summary>24: Abschlussbosse je Biom (08.12.2026): Gegnertyp ab 15 mit Zusatzbyte, Boss-Ablauf und Anzeige-Wert.</summary>
-    /// <summary>25: Schwierigkeitsstufe „Schicht“ (PR 55, 10.12.2026).</summary>
+    /// <summary>25: Schicht im Welcome (Schwierigkeitsstufen 7.3).</summary>
     /// <summary>26: Finalboss „Der Kunde“ (10.12.2026): Gegnertyp, Boss-Abläufe, Schlussbestellung als Boss, Ankunftszeit.</summary>
-    public const ushort Version = 26;
+    /// <summary>27: Spielmodus im Welcome, Zombiemeister und Duell online (10.12.2026; 26 belegt der Finalboss).</summary>
+    public const ushort Version = 27;
     /// <summary>GDD 15.2: Snapshots mit 30 Hz (jeder zweite 60-Hz-Tick).</summary>
     public const int SnapshotEveryTicks = 2;
     /// <summary>So viele der letzten Eingaben schickt der Gast in jedem Paket mit.</summary>
@@ -73,9 +85,10 @@ public static class Protocol
 
     /// <summary>
     /// Welcome: Version, Seed, Peer-Nummer des Gasts, Biom (seit Version 12, Campingplatz C-38), Wagen (seit Version 18,
-    /// Müllwagen) und Schicht (seit Version 25, Schwierigkeitsstufen 7.3: online gilt die Schicht des Hosts).
+    /// Müllwagen), Schicht (seit Version 25, Schwierigkeitsstufen 7.3: online gilt die Schicht des Hosts), Spielmodus und
+    /// Zusatzwert (seit Version 27: Zombiemeister-Runde bzw. Wagen des Gasts im Duell).
     /// </summary>
-    public static void WriteWelcome(ByteWriter w, uint seed, byte biome = 1, byte vehicle = 1, byte shift = 0)
+    public static void WriteWelcome(ByteWriter w, uint seed, byte biome = 1, byte vehicle = 1, byte shift = 0, NetGameMode mode = NetGameMode.Coop, byte modeArg = 0)
     {
         w.Clear();
         w.Byte((byte)NetMessage.Welcome);
@@ -85,16 +98,20 @@ public static class Protocol
         w.Byte(biome);
         w.Byte(vehicle);
         w.Byte(shift);
+        w.Byte((byte)mode);
+        w.Byte(modeArg);
     }
 
-    /// <summary>Liest ein Welcome nach dem Typ-Byte und der Version: Seed, Biom, Wagen und Schicht.</summary>
-    public static (uint Seed, byte Biome, byte Vehicle, byte Shift) ReadWelcome(scoped ref ByteReader r)
+    /// <summary>Liest ein Welcome nach dem Typ-Byte und der Version: Seed, Biom, Wagen, Schicht, Modus und Zusatzwert.</summary>
+    public static (uint Seed, byte Biome, byte Vehicle, byte Shift, NetGameMode Mode, byte ModeArg) ReadWelcome(scoped ref ByteReader r)
     {
         uint seed = r.UInt();
         r.Byte(); // Peer-Nummer des Gasts, heute immer 2
         byte biome = r.Byte();
         byte vehicle = r.Byte();
-        return (seed, biome, vehicle, r.Byte());
+        byte shift = r.Byte();
+        var mode = (NetGameMode)r.Byte();
+        return (seed, biome, vehicle, shift, mode, r.Byte());
     }
 
     /// <summary>Schreibt die letzten bis zu <see cref="InputRedundancy"/> Pakete, ältestes zuerst.</summary>

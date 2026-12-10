@@ -215,7 +215,7 @@ public class ShiftLevelTests
         var r = new ByteReader(wr.Written);
         r.Byte();
         Assert.Equal(Protocol.Version, r.UShort());
-        var (_, _, _, shift) = Protocol.ReadWelcome(ref r);
+        var (_, _, _, shift, _, _) = Protocol.ReadWelcome(ref r);
         Assert.Equal((byte)ShiftLevel.Weekend, shift);
     }
 }

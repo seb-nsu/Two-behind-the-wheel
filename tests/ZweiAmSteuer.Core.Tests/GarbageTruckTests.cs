@@ -281,7 +281,7 @@ public class GarbageTruckTests
         var r = new ByteReader(wr.Written);
         r.Byte();
         r.UShort();
-        var (seed, _, vehicle, _) = Protocol.ReadWelcome(ref r);
+        var (seed, _, vehicle, _, _, _) = Protocol.ReadWelcome(ref r);
         Assert.Equal(77u, seed);
         Assert.Equal(VehicleKind.GarbageTruck, Vehicles.FromByte(vehicle));
 

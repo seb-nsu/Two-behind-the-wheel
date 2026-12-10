@@ -593,10 +593,13 @@ DUEL_DEVICES,"Geräte: {0}, gebraucht: {1}","Devices: {0}, needed: {1}"
 DUEL_BOTS_FILL,Fehlende Plätze übernimmt der Computer.,The computer takes the missing seats.
 DUEL_RULES_1V1,"1:1: Gerät 1 ist Team Rosa, Gerät 2 Team Blau. Solo-Steuerung: Auto-Gas am Gamepad, RT feuert.","1v1: device 1 is Team Pink, device 2 Team Blue. Solo controls: auto throttle on gamepad, RT fires."
 DUEL_RULES_2V2,"2:2: Geräte 1 und 2 fahren und schießen für Team Rosa, Geräte 3 und 4 für Team Blau.","2v2: devices 1 and 2 drive and shoot for Team Pink, devices 3 and 4 for Team Blue."
-DUEL_RULES,"Wrack gewinnt sofort, sonst nach 4 Minuten die Punkte. Punkte: Zwerge, Kunden mit der richtigen Sorte, Lieferzone, Treffer am Gegner, geklauter Sprit. Lieferzone: stehen beide drin, zählt keiner.","A wreck wins at once, otherwise points after 4 minutes. Points: gnomes, customers with the right flavor, delivery zone, hits on the rival, stolen fuel. Delivery zone: if both are inside, nobody scores."
+DUEL_RULES,"Wrack gewinnt sofort, sonst nach 4 Minuten die Punkte. Punkte: Zwerge, Kunden mit der richtigen Sorte, Lieferzone, Treffer am Gegner, geklauter Sprit. Lieferzone: stehen beide drin, zählt keiner. Jeder Wagen hat seine Sonderwaffe, sie lädt über die eigenen Punkte.","A wreck wins at once, otherwise points after 4 minutes. Points: gnomes, customers with the right flavor, delivery zone, hits on the rival, stolen fuel. Delivery zone: if both are inside, nobody scores. Every car has its special weapon, charged by your own points."
 DUEL_SELECT_KEYS,Hoch/Runter wählen · Links/Rechts ändern · Enter starten · Esc zurück,Up/Down select · Left/Right change · Enter start · Esc back
-DUEL_HELP_1V1,"Fahren WASD/Stick · Zielen Maus/rechter Stick · Feuern Klick/RT · Haken RMT/RB · Öl Q/Y · Bimmel H/X · Sorte E","Drive WASD/stick · aim mouse/right stick · fire click/RT · hook RMB/RB · oil Q/Y · chime H/X · flavor E"
-DUEL_HELP_2V2,"Fahrer: WASD/Stick, Gas RT · Schütze: Zielen, Feuern, Haken, Öl Q/Y, Bimmel H/X, Sorte E/Steuerkreuz","Driver: WASD/stick, throttle RT · gunner: aim, fire, hook, oil Q/Y, chime H/X, flavor E/D-pad"
+DUEL_HELP_1V1,"Fahren WASD/Stick · Zielen Maus/rechter Stick · Feuern Klick/RT · Haken RMT/RB · Öl Q/Y · Bimmel H/X · Sonderwaffe F/B · Sorte E","Drive WASD/stick · aim mouse/right stick · fire click/RT · hook RMB/RB · oil Q/Y · chime H/X · special F/B · flavor E"
+DUEL_HELP_2V2,"Fahrer: WASD/Stick, Gas RT · Schütze: Zielen, Feuern, Haken, Öl Q/Y, Bimmel H/X, Sonderwaffe F/B, Sorte E/Steuerkreuz","Driver: WASD/stick, throttle RT · gunner: aim, fire, hook, oil Q/Y, chime H/X, special F/B, flavor E/D-pad"
+DUEL_SPECIAL_READY,BEREIT (F/B),READY (F/B)
+DUEL_SPECIAL_FIRED,{0} zündet die Sonderwaffe!,{0} fires the special!
+DUEL_SPECIAL_HIT,Volltreffer für {0}!,Direct hit for {0}!
 DUEL_TEAM_A,Team Rosa,Team Pink
 DUEL_TEAM_B,Team Blau,Team Blue
 DUEL_RESULT_DRAW,UNENTSCHIEDEN!,DRAW!
@@ -800,6 +803,12 @@ SIGN_TEACHER_BRAKED,"Der Fahrlehrer musste bremsen. Zählt nicht!","The instruct
 HUD_CONES,Pylonen-Parcours: {0},Cone course: {0}
 CONES_READY,PYLONEN BEREIT (Schütze: Y/Q),CONES READY (gunner: Y/Q)
 CONES_READY_FLASH,"Pylonen bereit! Reihe legen, dann die Kegel in die Menge fahren!","Cones ready! Lay the line, then drive the cones into the crowd!"
+DEVICE_KEYBOARD_MOUSE,Maus + Tastatur,Mouse + keyboard
+DEVICE_GAMEPAD,Gamepad {0},Gamepad {0}
+PAD_CONNECTED,Gamepad {0} verbunden,Gamepad {0} connected
+PAD_DISCONNECTED,Gamepad {0} getrennt,Gamepad {0} disconnected
+DUEL_OPP_ONLINE,online (du hostest),online (you host)
+DUEL_ONLINE_CANCEL,"Dein Mitspieler tritt über „Online → Beitreten“ oder eine Steam-Einladung bei. Esc/B: abbrechen","Your partner joins via “Online → Join” or a Steam invite. Esc/B: cancel"
 MENU_SHIFT,Schicht: {0} ({1}/{2}),Shift: {0} ({1}/{2})
 SHIFT_0,Frühschicht,Early shift
 SHIFT_1,Spätschicht,Late shift

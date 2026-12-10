@@ -61,6 +61,10 @@ public static class Program
         Run.FinalBossAt = Arg(args, "--boss-ab", 0);
         // --ohne-finalboss: Im Vulkan bleibt die Schlussbestellung ein normaler Schlusskunde (Vergleich zum Finalboss „Der Kunde“).
         Run.CustomerBossEnabled = !args.Contains("--ohne-finalboss");
+        // --modus=zombiemeister: Solo-Fahrer (automatische Sorte) gegen den Computer-Meister (GDD 12.1); feste Bosse aus,
+        // der normale Gegnerstrom läuft mit 35 %, der Meister kauft Trupps, Fallen und ab Minute 6 den Boss.
+        Run.ZombieMasterMode = args.Contains("--modus=zombiemeister");
+        if (Run.ZombieMasterMode) scenarios = scenarios.Where(s => s.Name == "solo-auto-sorte").ToArray();
         // --schicht=N: Schwierigkeitsstufe (Plan 7.3). Die Nachtschicht wirkt nur auf die Darstellung, Bots merken sie nicht.
         Run.Shift = ZweiAmSteuer.Core.Run.ShiftRules.Clamp(Arg(args, "--schicht", 0));
         var results = new List<RunResult>();
@@ -70,6 +74,12 @@ public static class Program
             Parallel.For(0, runs, i => batch[i] = new Run(sc, cards, (uint)(1000 + i * 7919), god, biome, workshop, vehicle, startPool).Play());
             results.AddRange(batch);
             Console.Error.WriteLine($"{sc.Name}: fertig");
+            if (Run.ZombieMasterMode)
+                Console.Error.WriteLine(string.Create(CultureInfo.InvariantCulture,
+                    $"  Zombiemeister: Fahrer übersteht {batch.Count(r => !r.Wrecked)}/{batch.Length}, Zeit Ø {batch.Average(r => r.Seconds) / 60f:0.0} min " +
+                    $"(Spanne {batch.Min(r => r.Seconds) / 60f:0.0}–{batch.Max(r => r.Seconds) / 60f:0.0}), Käufe Ø {batch.Average(r => r.MasterPurchases):0}, " +
+                    $"ausgegeben Ø {batch.Average(r => r.MasterSpent):0}, verfallen Ø {batch.Average(r => r.MasterWasted):0}, Bosse gekauft Ø {batch.Average(r => r.MasterBosses):0.0}, " +
+                    $"vom Meister gesetzte Gegner Ø {batch.Average(r => r.MasterSpawned):0}"));
             if (Run.FinalBossAt > 0)
             {
                 var killed = batch.Where(r => r.BossKill >= 0f).ToArray();
@@ -92,7 +102,7 @@ public static class Program
         // --out=ORDNER: z. B. für CI-Artefakte. Ohne Angabe der eingecheckte Referenzbericht unter tools/Simulation/out.
         string outDir = args.FirstOrDefault(a => a.StartsWith("--out="))?[6..] ?? Path.Combine(root, "tools/Simulation/out");
         Directory.CreateDirectory(outDir);
-        string suffix = (vehicle == VehicleKind.IceCreamTruck ? "" : "-" + Vehicles.Slug(vehicle)) + (god ? "-unverwundbar" : "") + (workshop > 0 ? $"-werkstatt{workshop}" : "") + (Run.ChimeEnabled ? "" : "-ohne-bimmel") + (startPool ? "-startpool" : "") + (Run.Shift > 0 ? $"-schicht{(int)Run.Shift}" : "");
+        string suffix = (Run.ZombieMasterMode ? "-zombiemeister" : "") + (vehicle == VehicleKind.IceCreamTruck ? "" : "-" + Vehicles.Slug(vehicle)) + (god ? "-unverwundbar" : "") + (workshop > 0 ? $"-werkstatt{workshop}" : "") + (Run.ChimeEnabled ? "" : "-ohne-bimmel") + (startPool ? "-startpool" : "") + (Run.Shift > 0 ? $"-schicht{(int)Run.Shift}" : "");
         File.WriteAllText(Path.Combine(outDir, $"bericht{suffix}.md"), report);
         File.WriteAllText(Path.Combine(outDir, $"runs{suffix}.csv"), Report.Csv(results));
         return 0;
@@ -162,6 +172,9 @@ public sealed class RunResult
     public int Tips;
     public ZweiAmSteuer.Core.Run.TruckTrophy TrophyMask;
     public char Rank = 'D';
+    /// <summary>Zombiemeister (--modus=zombiemeister): Käufe, ausgegeben, über dem Deckel verfallen, gekaufte Bosse, gesetzte Gegner.</summary>
+    public int MasterPurchases, MasterBosses, MasterSpawned;
+    public float MasterSpent, MasterWasted;
     public int Kills, Level, Delivered, Missed, Bosses, Specials, MortarShots, IceBallShots, Overheats, PerfectReloads, Served, Lost, FlavorSwitches;
     /// <summary>Bimmel geläutet / Bimmel-Kunden bedient / Bimmel ohne Verkauf.</summary>
     public int Chimes, ChimeServes, ChimesWasted;
@@ -227,6 +240,9 @@ public sealed class Run
     private readonly ZweiAmSteuer.Core.World.BiomeId _biome;
     public static int FinalBossAt;
     public static bool CustomerBossEnabled = true;
+    public static bool ZombieMasterMode;
+    private readonly ZombieMaster? _zm;
+    private readonly MasterBot? _zmBot;
     public static ZweiAmSteuer.Core.Run.ShiftLevel Shift;
     private readonly ZweiAmSteuer.Core.Run.ShiftRules _rules = new(Shift);
     private float _bossSpawnedAt = -1f;
@@ -258,7 +274,13 @@ public sealed class Run
 
         _combat.Resources.LevelUp += _ => _pendingDrafts++;
         _combat.CratePicked += () => _pendingCrates++;
-        _director.BossDue += n => _combat.SpawnBoss(n, Snap(0f));
+        if (ZombieMasterMode)
+        {
+            _zm = new ZombieMaster();
+            _zmBot = new MasterBot(seed ^ 0x2EEu);
+            _combat.AmbientSpawnFactor = ZombieMaster.AmbientSpawnFactor;
+        }
+        _director.BossDue += n => { if (_zm == null) _combat.SpawnBoss(n, Snap(0f)); };
         _director.StopCompleted += _ =>
         {
             _combat.Resources.Refuel();
@@ -276,7 +298,7 @@ public sealed class Run
         _director.FinalDelivered += t => { _shift.DeliverFinal(t); _combat.Rush = 1f; };
         _director.FinalMissed += () => _combat.Rush = 1f;
         // Finalboss „Der Kunde“ (Vulkan) wie im Spiel (Main.Customer.cs).
-        _director.FinalOpened += () => _director.CustomerBoss = CustomerBossEnabled && CombatWorld.HasCustomerBoss(biome);
+        _director.FinalOpened += () => _director.CustomerBoss = CustomerBossEnabled && !ZombieMasterMode && CombatWorld.HasCustomerBoss(biome);
         _director.CustomerArrived += () =>
         {
             var away = _director.FinalPos - _pos;
@@ -330,6 +352,13 @@ public sealed class Run
             var snap = Snap(drive.Throttle);
             float hpBefore = _combat.Resources.Hp;
             _combat.Tick(snap, aim, fire, Dt, mortar, flavor);
+            if (_zm != null && _zmBot != null)
+            {
+                _zm.Advance(Dt);
+                _zmBot.Tick(_zm, _pos, _model.Velocity, Dt);
+                foreach (var p in _zm.Pending) _combat.ExecuteMasterOrder(p, snap);
+                _zm.Pending.Clear();
+            }
             float lost = hpBefore - _combat.Resources.Hp;
             if (lost > 0f)
             {
@@ -1102,6 +1131,14 @@ public sealed class Run
 
     private void Finish()
     {
+        if (_zm != null)
+        {
+            _r.MasterPurchases = _zm.Purchases;
+            _r.MasterBosses = _zm.BossesBought;
+            _r.MasterSpent = _zm.Spent;
+            _r.MasterWasted = _zm.Wasted;
+            _r.MasterSpawned = _combat.MasterSpawned;
+        }
         var rep = _combat.Report;
         _r.Seconds = rep.Seconds;
         _r.Kills = rep.TotalKills;
