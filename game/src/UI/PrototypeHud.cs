@@ -172,6 +172,9 @@ public partial class PrototypeHud : CanvasLayer
         // innen bleiben alle Maße gleich (Tafeln, Texte und Symbole skalieren zusammen).
         _gauges.Scale = Vector2.One * GaugeScale;
         _gauges.TextureFilter = CanvasItem.TextureFilterEnum.Linear;
+        _hintBox.PivotOffset = new Vector2(204, 0);
+        _hintBox.Scale = Vector2.One * SideScale;
+        _hintBox.TextureFilter = CanvasItem.TextureFilterEnum.Linear;
         Group(new Vector2(480, 2), TopScale, _timerPlate, _stagePlate, _orderPlate, _clock, _timer, _stage, _order);
         Group(new Vector2(956, 4), SideScale, _chargePlate, _chainPlate, _goalsPlate, _chargeIcon, _chainIcon, _scoreIcon,
             _chargeBack, _meltBack, _charge, _chain, _score, _goals, _net);
