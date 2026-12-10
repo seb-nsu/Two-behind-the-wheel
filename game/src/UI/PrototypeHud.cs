@@ -168,7 +168,34 @@ public partial class PrototypeHud : CanvasLayer
         _hint.AddThemeColorOverride("font_outline_color", HudStyle.Ink);
         _hint.AddThemeConstantOverride("outline_size", 3);
         hintRow.AddChild(_hint);
+        // Sebastian 10.12.2026: Anzeigen wirkten zu groß. Gruppen um ihre Bildschirmecke bzw. -kante verkleinern;
+        // innen bleiben alle Maße gleich (Tafeln, Texte und Symbole skalieren zusammen).
+        _gauges.Scale = Vector2.One * GaugeScale;
+        _gauges.TextureFilter = CanvasItem.TextureFilterEnum.Linear;
+        Group(new Vector2(480, 2), TopScale, _timerPlate, _stagePlate, _orderPlate, _clock, _timer, _stage, _order);
+        Group(new Vector2(956, 4), SideScale, _chargePlate, _chainPlate, _goalsPlate, _chargeIcon, _chainIcon, _scoreIcon,
+            _chargeBack, _meltBack, _charge, _chain, _score, _goals, _net);
+        Group(new Vector2(6, 280), SideScale, _chimePlate, _radioPlate, _chimeIcon, _radioIcon, _chime, _radio);
+        Group(new Vector2(480, 478), SideScale, _specialPlate, _special);
+        Group(new Vector2(480, 138), TopScale, _bannerPlate, _banner);
         RefreshHelp();
+    }
+
+    /// <summary>Verkleinerung je Bereich (1 = Originalgröße der Tafeln).</summary>
+    public const float GaugeScale = 0.8f, TopScale = 0.82f, SideScale = 0.85f;
+
+    /// <summary>Knoten in eine Gruppe hängen, die um <paramref name="pivot"/> verkleinert wird (Reihenfolge = Zeichenreihenfolge).</summary>
+    private void Group(Vector2 pivot, float scale, params CanvasItem[] nodes)
+    {
+        // Verkleinerte Schrift linear filtern, sonst zerbröseln die Buchstaben (Projekt-Standard ist „Nearest“);
+        // die Pixel-Symbole setzen „Nearest“ selbst und bleiben scharf.
+        var g = new Control { Size = new Vector2(960, 540), PivotOffset = pivot, Scale = Vector2.One * scale, MouseFilter = Control.MouseFilterEnum.Ignore, TextureFilter = CanvasItem.TextureFilterEnum.Linear };
+        AddChild(g);
+        foreach (var n in nodes)
+        {
+            RemoveChild(n);
+            g.AddChild(n);
+        }
     }
 
     /// <summary>Einsteiger-Tipp setzen (leer = weg). Die letzte Sekunde blendet er aus.</summary>
@@ -184,7 +211,7 @@ public partial class PrototypeHud : CanvasLayer
         // Unter Förderband und Boss-Tafel rücken, damit nichts übereinanderliegt.
         float y = 76f;
         if (_band is { Visible: true }) y = 128f;
-        if (_boss is { Visible: true }) y = _boss.Position.Y + 58f;
+        if (_boss is { Visible: true }) y = _boss.Position.Y + 58f * TopScale + 4f;
         _hintBox.Position = new Vector2(338, y);
         _hintBox.Modulate = new Color(1f, 1f, 1f, Mathf.Clamp(timeLeft, 0f, 1f));
     }
@@ -205,7 +232,7 @@ public partial class PrototypeHud : CanvasLayer
         if (!visible) { if (_boss != null) _boss.Visible = false; return; }
         if (_boss == null) BuildBoss();
         _boss!.Visible = true;
-        _boss.Position = new Vector2(BossX, belowBand ? 130 : 78);
+        _boss.Position = new Vector2(BossX, belowBand ? 130 : 60);
         _bossName.Text = name;
         _bossName.Modulate = enraged ? new Color(1f, 0.45f, 0.35f) : new Color(1f, 0.9f, 0.6f);
         _bossFill.Size = new Vector2((BossBar - 4f) * Mathf.Clamp(hp01, 0f, 1f), 10f);
@@ -225,6 +252,9 @@ public partial class PrototypeHud : CanvasLayer
     {
         // Gestaltet 10.12.2026: eine Tafel mit Totenkopf, Name, Balken mit Glanzkante, Zweitbalken und Hinweis.
         _boss = new Control { Position = new Vector2(BossX, 78), Size = new Vector2(BossBar + 40, 52), MouseFilter = Control.MouseFilterEnum.Ignore };
+        _boss.PivotOffset = new Vector2(_boss.Size.X / 2f, 0f);
+        _boss.Scale = Vector2.One * TopScale;
+        _boss.TextureFilter = CanvasItem.TextureFilterEnum.Linear;
         AddChild(_boss);
         HudStyle.Panel(_boss, new Vector2(0, -4), new Vector2(BossBar + 40, 58), HudStyle.PlateBox(HudStyle.Red, shadow: 3));
         _boss.AddChild(PixelIcons.Rect("skull", 2, new Vector2(6, 10)));
