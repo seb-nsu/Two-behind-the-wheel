@@ -270,7 +270,7 @@ Die Arena ist jetzt in Zonen gebaut statt zufällig gestreut (`game/src/World/Ar
 ### Müllwagen als zweiter Wagen (Greybox, 07.12.2026)
 
 - **Wählbar** im Hauptmenü („Wagen: Eiswagen / Müllwagen“; der Run baut dann den anderen Wagen, das Menü bleibt offen) oder mit `--wagen=muell`. Online gilt der Wagen des Hosts (Welcome trägt ihn, Protokoll Version 18). Werkstatt, Karten, Trophäen und Schäden gelten für beide Wagen.
-- **Fahren** (`DriveTuning.GarbageTruck`, `game/data/vehicles/muellwagen_tuning.tres`): panzerhaft und langsam. 12,5 statt 16 m/s, zäh beim Anfahren, klebt auf der Straße, kurzer kantiger Drift, Ramm-Front 3,2 m (im Drift 5 m). 150 HP, nimmt 30 % weniger Kontaktschaden, verbraucht 10 % mehr Sprit.
+- **Fahren** (`DriveTuning.GarbageTruck`, `game/data/vehicles/muellwagen_tuning.tres`): panzerhaft und langsam. 12,5 statt 16 m/s, zäh beim Anfahren, klebt auf der Straße, kurzer kantiger Drift, Ramm-Front 3,2 m (im Drift 5 m), rammt 30 % kräftiger. 120 HP (bis 10.12.2026 150), nimmt 30 % weniger Kontaktschaden, verbraucht 10 % mehr Sprit.
 - **Schussfeld nur vorn** (±60°, GDD 9): Die Dosen-Schleuder sitzt am Beifahrerfenster. Der Fahrer muss die Nase auf das Ziel drehen.
 - **Mülltrennung am Förderband** (Schützen-Aufgabe, ersetzt Eissorten): Gegner, die näher als 7 m am Wagen sterben oder gerammt werden, werfen ihre Reste in den Schacht (Elite 2, Boss 5 Teile). Die Teile laufen oben in der Mitte über das Band (höchstens 6) und fallen alle 1,4 s in die Tonne, deren Klappe offen ist. Die Klappe wechselt mit derselben Taste wie die Eissorte (E, Mausrad, Steuerkreuz); solo stellt sie sich auf das vorderste Teil. Tonnen: gelb (Verpackung), grün (Glas), blau (Papier). Die Zwergen-Mützen zeigen beim Müllwagen diese Farben; ohne Mütze bekommt der Rest eine zufällige Farbe. Richtig sortiert: +2 % Pressladung. Falsch: Fehlwurf, jeder zehnte ruft das Ordnungsamt. Volles Band: Reste fallen daneben. Die Mützen ändern beim Müllwagen den Schaden nicht.
 - **Anwohner mit Tonne** (ersetzen die Eiskunden): wollen ihre Tonne in einer Farbe geleert haben, der Schütze trifft sie mit der passenden Klappe. Trinkgeld, Sprit, XP und Ladung wie beim Kunden.
@@ -292,7 +292,7 @@ Damit sind die vier Wagen des Early-Access-Starts (GDD 9) spielbar. Menü „Wag
 - **Heuballen-Walze** (Sonderwaffe, Y/Q): rollt in Zielrichtung 38 m, 3,4 m breit, 75 Schaden, schiebt Überlebende vor sich her und zerplatzt (5 m, 30 Schaden) zu einer großen Wolke. Lädt über geleerte Körbe (voller Korb 30 %), Gärtner (8 %), Lieferstopps (50 %).
 
 **Hochzeitslimousine** (`DriveTuning.WeddingLimo`, `limousine_tuning.tres`):
-- **Fahren:** schnell (19 m/s), lenkt träge (1,65, volle Lenkung erst ab 9 m/s), wenig Haftung, langer Drift. 120 HP (schwere Karosse), 5 % mehr Sprit.
+- **Fahren:** schnell (19 m/s), lenkt träge (1,65, volle Lenkung erst ab 9 m/s), wenig Haftung, langer Drift. 140 HP (schwere Karosse), 25 % weniger Kontaktschaden, rammt 30 % kräftiger (lange Motorhaube), 5 % mehr Sprit (Ausgleich 10.12.2026).
 - **Schussfeld nur hinten** aus dem Schiebedach (±75°).
 - **Dosenkette** (Wagen): Gegner 2,4 bis 7 m hinter dem Heck nehmen bei Tempo Schaden (bei voller Fahrt reicht ein Scheppern für einen Zwerg).
 - **Gaben** (Schützen-Aufgabe, ersetzt Eissorten): Rosen, Reis, Konfetti, gleiche Taste. **Reis lässt ausrutschen** (2,5-mal länger gebremst, kippt zur Seite). Mützen zählen nicht.
@@ -310,18 +310,18 @@ Tests: `--traktor-test --wagen=traktor` (Werte, Mähen, Korb im HUD, Wolke, Heub
 Die beiden Wagen, die laut GDD 9 während des Early Access dazukommen, sind spielbar. Menü „Wagen“ schaltet reihum weiter (nur gekaufte Wagen, siehe Fuhrpark unten): … → Limousine → Pizza-Roller → Feuerwehr → Fahrschulwagen → Eiswagen, Kommandozeile `--wagen=pizza` bzw. `--wagen=feuerwehr`. Online gilt der Wagen des Hosts (Protokoll Version 22: Ofen und Wasserdruck im Snapshot, Ereignisse für Familienpizza und Löschschaum).
 
 **Pizza-Roller mit Beiwagen** (`DriveTuning.PizzaScooter`, `pizzaroller_tuning.tres`):
-- **Fahren:** schnellster Wagen (20,5 m/s), zieht kräftig an (13), lenkt flink (2,5, voll ab 6 m/s), wenig Haftung (12, „kippt leicht“), schmale Ramm-Front. 110 HP, 10 % weniger Kontaktschaden, 25 % weniger Sprit.
-- **Schussfeld nur rechts** aus dem Beiwagen (±80°). Der Hauptschuss sind Peperoni (+25 % Schaden), Mützen zählen nicht.
+- **Fahren:** schnellster Wagen (20,5 m/s), zieht kräftig an (13), lenkt flink (2,5, voll ab 6 m/s), wenig Haftung (12, „kippt leicht“), schmale Ramm-Front. 145 HP, 28 % weniger Kontaktschaden (der Beiwagen fängt Stöße ab), 25 % weniger Sprit (Ausgleich 10.12.2026).
+- **Schussfeld nur rechts** aus dem Beiwagen (±85°, bis 10.12.2026 ±80°). Der Hauptschuss sind Peperoni (+25 % Schaden), Mützen zählen nicht.
 - **Pizza-Ofen** (Schützen-Aufgabe, ersetzt Eissorten): backt alle 4,5 s eine Pizza, höchstens 3. Fertige Pizzen kühlen in 28 s ab, die älteste fliegt zuerst. Die Sortentaste (E, Mausrad, Steuerkreuz) wirft sie als **Frisbee** auf den Zielpunkt (24 m/s, 24 m weit). Gegner auf der Bahn fangen sie ab (45 Schaden), kalte Pizzen taugen also als Wurfgeschoss, wenn der Ofen voll ist.
 - **Besteller an der Haustür** statt Eiskunden: wollen irgendeine Pizza, Peperoni bedienen nicht. **Heiß** geliefert (über 50 %) gibt es 2 Trinkgeld und 20 % Ladung extra. Solo wirft die Automatik zum Besteller, sobald er rechts in Wurfweite steht.
 - **Familienpizza** (Sonderwaffe, Y/Q): riesige Pizza zur Seite (nach vorn gezielt geht sie gerade nach rechts), prallt bis zu 14-mal von Gegner zu Gegner (60 Schaden, nächster Gegner in 10 m). Lädt über Lieferungen (heiß 28 %, kalt 13 %), Lieferstopps (50 %); Kills laden nicht.
 
 **Feuerwehr-Oldtimer** (`DriveTuning.FireEngine`, `feuerwehr_tuning.tres`):
-- **Fahren:** Tempo wie der Eiswagen (16 m/s), etwas zäher beim Anfahren, **bremst fast doppelt so hart** (52 statt 30), klebt. 140 HP, 15 % weniger Kontaktschaden, 5 % mehr Sprit.
+- **Fahren:** Tempo wie der Eiswagen (16 m/s), etwas zäher beim Anfahren, **bremst fast doppelt so hart** (52 statt 30), klebt. 140 HP, 30 % weniger Kontaktschaden, **Rammbügel** (Rammschaden ×1,5), 5 % mehr Sprit (Ausgleich 10.12.2026).
 - **Schussfeld ±120° um vorn:** Der Wasserwerfer steht hinter der Kabine, nach hinten versperrt die Leiter.
 - **Wasserwerfer** statt Softeis: 60 % Schaden, aber 3,5-facher Rückstoß und kurz gebremst. Stärke und Schub hängen am **Wasserdruck**: jeder Strahl kostet 2,5 % (voller Druck reicht für knapp 6 s Dauerfeuer), ohne Druck spritzt ein Rinnsal (35 %).
 - **Pumpen im Takt** (Schützen-Aufgabe, gleiche Taste): Ein Stoß 0,3 bis 0,8 s nach dem letzten bringt 14 % Druck, hektisch oder verschleppt nur 5 %. Das HUD zeigt „im Takt!“. Solo pumpt die Automatik gleichmäßig bis 75 % (7 % alle 0,6 s).
-- **Brennende Gartenlauben** statt Eiskunden: brennen 40 s. Alle 7 s springt ein **Feuer-Zwerg** (Böller-Zwerg) heraus. Der Strahl löscht sie (etwa 12 Treffer bei vollem Druck), abgebrannt zählt wie ein verpasster Kunde.
+- **Brennende Gartenlauben** statt Eiskunden: brennen 40 s. Alle 7 s (solo alle 14 s) springt ein **Feuer-Zwerg** (Böller-Zwerg) heraus. Der Strahl löscht sie (etwa 12 Treffer bei vollem Druck), abgebrannt zählt wie ein verpasster Kunde.
 - **Löschschaum-Flut** (Sonderwaffe, Y/Q): Kegel 15 m in Zielrichtung (±34°), 20 Schaden, schiebt kräftig weg, 4 s rutschig gebremst, löscht alle Lauben im Kegel und füllt den Druck. Lädt über gelöschte Lauben (28 %), Lieferstopps (50 %).
 
 **Modelle:** Blockbench-Blockouts aus `tools/blockbench/fahrzeug_modelle.py` (`fahrzeug_pizzaroller`, `fahrzeug_feuerwehr`, je mit `_turm`). Roller links, Beiwagen mit Ofen und Koch rechts; Feuerwehr rot mit Messingkühler, Glocke, Holzleiter und Wasserwerfer.

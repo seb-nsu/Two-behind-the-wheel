@@ -126,10 +126,12 @@ public static class Vehicles
     /// <summary>
     /// Müllwagen: mehr Panzer, weniger Kontaktschaden, durstiger Diesel. Rammschaden und Dosen-Schleuder bleiben beim
     /// Eiswagen-Wert: im Bot-Abgleich (07.12.2026) machten ×1,2 bis ×1,8 ihn über Ramm-Kills und Level deutlich stärker.
+    /// Ausgleich 10.12.2026 (Schichten): Mit +50 HP und Eiswagen-Rammen brach er ab der Doppelschicht (zähe Gegner) ein
+    /// (5,1 statt 5,9 min, Schicht 5: 3,8 statt 5,3). Jetzt rammt die breite Front ×1,3, dafür nur +20 HP.
     /// </summary>
-    public const float GarbageHpBonus = 50f;
+    public const float GarbageHpBonus = 20f;
     public const float GarbageCollisionTaken = 0.7f;
-    public const float GarbageRamDamage = 1.0f;
+    public const float GarbageRamDamage = 1.3f;
     public const float GarbageFuel = 1.1f;
     public const float GarbageShotDamage = 1.0f;
 
@@ -141,18 +143,26 @@ public static class Vehicles
     /// <summary>Das Mähwerk vorn schirmt ab: weniger Kontaktschaden (Bot-Abgleich 07.12.2026: ohne lag er bei 2,6 statt 6,5 min).</summary>
     public const float TractorCollisionTaken = 0.8f;
 
-    /// <summary>Limousine: schnell und lang, schwere Karosse (Bot-Abgleich 07.12.2026: vorn ohne Schütze nimmt sie mehr Treffer), schluckt Sprit.</summary>
-    public const float LimoHpBonus = 20f;
+    /// <summary>
+    /// Limousine: schnell und lang, schwere Karosse (Bot-Abgleich 07.12.2026: vorn ohne Schütze nimmt sie mehr Treffer), schluckt Sprit.
+    /// Ausgleich 10.12.2026 (docs/review/BALANCE-WAGEN-2026-12-10.md): Die Panzerlimousine steckt Kontaktschaden besser weg
+    /// (×0,75, +40 HP), und die lange Motorhaube rammt kräftiger (×1,3). Mehr Schuss, Tempo, ein breiteres Schussfeld oder
+    /// mehr Dosenketten-Schaden halfen im Bot-Test kaum.
+    /// </summary>
+    public const float LimoHpBonus = 40f;
     public const float LimoFuel = 1.05f;
-    public const float LimoCollisionTaken = 1.0f;
+    public const float LimoCollisionTaken = 0.75f;
+    public const float LimoRamDamage = 1.3f;
     public const float LimoShotDamage = 1.3f;
 
     /// <summary>
     /// Pizza-Roller (GDD 9: schnell, kippt leicht): sparsam, der Peperoni-Schuss trifft kräftig, weil er nur zur Seite geht.
     /// Bot-Abgleich 08.12.2026: mit weniger HP, schwachem Rammen und mehr Kontaktschaden hielt er nur 3,5 statt gut 5,5 min.
+    /// Ausgleich 10.12.2026: Der Beiwagen fängt Stöße ab (×0,72, +45 HP), das Wurffeld ist etwas breiter (FiringArc.PizzaScooter).
+    /// Stärkeres Rammen, schnellerer Ofen oder mehr Pizza-Schaden halfen im Bot-Test nicht.
     /// </summary>
-    public const float PizzaHpBonus = 10f;
-    public const float PizzaCollisionTaken = 0.9f;
+    public const float PizzaHpBonus = 45f;
+    public const float PizzaCollisionTaken = 0.72f;
     public const float PizzaRamDamage = 1.0f;
     public const float PizzaFuel = 0.75f;
     public const float PizzaShotDamage = 1.5f;
@@ -160,9 +170,12 @@ public static class Vehicles
     /// <summary>
     /// Feuerwehr-Oldtimer (GDD 9: mittel, starke Bremse): schweres Blech, der Wasserwerfer schadet wenig und schiebt
     /// dafür weit (<see cref="CombatWorld.WaterPush"/>).
+    /// Ausgleich 10.12.2026: Der Oldtimer hat einen Rammbügel (Rammschaden ×1,5) und noch dickeres Blech (×0,7). Mehr
+    /// Wasserdruck, Schub oder Schussschaden halfen im Bot-Test kaum.
     /// </summary>
     public const float FireHpBonus = 40f;
-    public const float FireCollisionTaken = 0.85f;
+    public const float FireCollisionTaken = 0.7f;
+    public const float FireRamDamage = 1.5f;
     public const float FireFuel = 1.05f;
     public const float FireShotDamage = 0.6f;
     /// <summary>Fahrschulwagen: sparsamer Kleinwagen ohne Panzerung (Werte geschätzt, per Bot-Simulation abgeglichen).</summary>
@@ -208,7 +221,9 @@ public static class Vehicles
     public static float RamDamage(VehicleKind k) => k switch
     {
         VehicleKind.GarbageTruck => GarbageRamDamage,
+        VehicleKind.WeddingLimo => LimoRamDamage,
         VehicleKind.PizzaScooter => PizzaRamDamage,
+        VehicleKind.FireEngine => FireRamDamage,
         _ => 1f,
     };
 
@@ -265,6 +280,7 @@ public static class Vehicles
                 Flat(stats, StatId.MaxHp, LimoHpBonus);
                 Mul(stats, StatId.FuelConsumption, LimoFuel);
                 Mul(stats, StatId.CollisionDamageTaken, LimoCollisionTaken);
+                Mul(stats, StatId.RamDamage, LimoRamDamage);
                 Mul(stats, StatId.SoftServeDamage, LimoShotDamage);
                 break;
             case VehicleKind.PizzaScooter:
@@ -277,6 +293,7 @@ public static class Vehicles
             case VehicleKind.FireEngine:
                 Flat(stats, StatId.MaxHp, FireHpBonus);
                 Mul(stats, StatId.CollisionDamageTaken, FireCollisionTaken);
+                Mul(stats, StatId.RamDamage, FireRamDamage);
                 Mul(stats, StatId.FuelConsumption, FireFuel);
                 Mul(stats, StatId.SoftServeDamage, FireShotDamage);
                 break;

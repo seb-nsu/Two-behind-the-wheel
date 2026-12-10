@@ -107,6 +107,33 @@ public class FireEngineTests
     }
 
     [Fact]
+    public void Solo_springen_halb_so_viele_Feuer_Zwerge_aus_der_Laube()
+    {
+        int Gnomes(bool solo)
+        {
+            var w = World();
+            w.AutoFlavor = solo;
+            w.SpawningEnabled = true;
+            w.Customers.Spawn(new Vector2(0f, -30f), IceFlavor.Strawberry, CombatWorld.FirePatience);
+            for (int i = 0; i < 60 * 30; i++) w.Tick(Still(), Vector2.Zero, false, Dt);
+            return w.FireGnomes;
+        }
+        Assert.Equal(CombatWorld.FireGnomeInterval * 2f, CombatWorld.SoloFireGnomeInterval);
+        int duo = Gnomes(false), solo = Gnomes(true);
+        Assert.True(duo >= 4, $"zu zweit {duo}");
+        Assert.InRange(solo, duo / 2 - 1, duo / 2 + 1);
+    }
+
+    [Fact]
+    public void Rammbuegel_und_dickes_Blech()
+    {
+        var w = World();
+        Assert.Equal(Vehicles.FireRamDamage, w.Stats[StatId.RamDamage], 3);
+        Assert.Equal(Vehicles.FireCollisionTaken, w.Stats[StatId.CollisionDamageTaken], 3);
+        Assert.True(Vehicles.RamDamage(VehicleKind.FireEngine) > 1f);
+    }
+
+    [Fact]
     public void Brennende_Laube_spuckt_Feuer_Zwerge_und_Wasser_loescht()
     {
         var w = World();

@@ -35,7 +35,7 @@ public class GarbageTruckTests
         Assert.False(w.Arc.Allows(MathF.PI / 2f)); // nur nach vorn
         Assert.False(w.Arc.Allows(MathF.PI));
         Assert.False(w.CapsMatter);
-        Assert.Equal(150f, w.Stats[StatId.MaxHp]);
+        Assert.Equal(100f + Vehicles.GarbageHpBonus, w.Stats[StatId.MaxHp]);
         Assert.Equal(Vehicles.GarbageRamDamage, w.Stats[StatId.RamDamage], 3);
         Assert.Equal(Vehicles.GarbageCollisionTaken, w.Stats[StatId.CollisionDamageTaken], 3);
 

@@ -38,6 +38,14 @@ public sealed partial class CombatWorld
     /// <summary>Gartenlauben brennen länger, als Kunden warten.</summary>
     public const float FirePatience = 40f;
     public const float FireGnomeInterval = 7f;
+    /// <summary>
+    /// Solo (automatische Sorte): Feuer-Zwerge springen nur halb so oft heraus. Allein löscht man im Bot-Test halb so viele
+    /// Lauben, und die übrigen Feuer-Zwerge machten den Solo-Feuerwehrwagen zum schwächsten Wagen (Ausgleich 10.12.2026).
+    /// </summary>
+    public const float SoloFireGnomeInterval = 14f;
+
+    /// <summary>Abstand der Feuer-Zwerge aus einer brennenden Laube (solo länger, siehe <see cref="SoloFireGnomeInterval"/>).</summary>
+    public float GnomeInterval => AutoFlavor ? SoloFireGnomeInterval : FireGnomeInterval;
     /// <summary>Löschfortschritt je Treffer bei vollem Druck (etwa 12 Treffer = knapp 2 s Strahl).</summary>
     public const float DousePerHit = 0.085f;
     /// <summary>Zusätzliche Ladung je gelöschter Laube (zur allgemeinen <see cref="SpecialChargePerOrder"/>).</summary>
@@ -113,11 +121,11 @@ public sealed partial class CombatWorld
         {
             ref var c = ref Customers[i];
             if (c.State != CustomerState.Waiting) { _fires.Remove(c.Id); continue; }
-            if (!_fires.TryGetValue(c.Id, out var f)) f = (0f, FireGnomeInterval * 0.5f);
+            if (!_fires.TryGetValue(c.Id, out var f)) f = (0f, GnomeInterval * 0.5f);
             f.Gnome -= dt;
             if (f.Gnome <= 0f && SpawningEnabled)
             {
-                f.Gnome = FireGnomeInterval;
+                f.Gnome = GnomeInterval;
                 float a = Rng.Range(0f, MathF.Tau);
                 if (Enemies.Spawn(c.Pos + new Vector2(MathF.Cos(a), MathF.Sin(a)) * 2.5f, EnemyArchetype.Kamikaze))
                 {
@@ -134,7 +142,7 @@ public sealed partial class CombatWorld
     {
         ref var c = ref Customers[i];
         if (c.State != CustomerState.Waiting) return;
-        (float Doused, float Gnome) f = _fires.TryGetValue(c.Id, out var old) ? old : (0f, FireGnomeInterval * 0.5f);
+        (float Doused, float Gnome) f = _fires.TryGetValue(c.Id, out var old) ? old : (0f, GnomeInterval * 0.5f);
         f.Doused += DousePerHit * Math.Clamp(strength, WaterMinJet, 1f);
         if (f.Doused < 1f) { _fires[c.Id] = f; return; }
         Extinguish(i);
