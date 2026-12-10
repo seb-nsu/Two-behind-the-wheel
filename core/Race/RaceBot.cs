@@ -42,6 +42,15 @@ public sealed class RaceBot
             return new RaceControls(new DriverControls(0f, gas ? 1f : 0f, 0f, false, false), default, false, false, false);
         }
 
+        if (r.Airborne)
+        {
+            // In der Luft: geradeaus halten und (meistens) einen Trick machen.
+            bool trick = !r.Trick && r.AirTime > 0.08f && _rng.Range(0f, 1f) < 0.5f * Skill;
+            var fwd = track.DirectionAt(r.S + 6f);
+            float d = RaceTrack.WrapAngle(RaceSimulation.ArcadeAngle(fwd) - r.Heading);
+            return new RaceControls(new DriverControls(Math.Clamp(-d * 2f, -1f, 1f), 1f, 0f, trick, false), default, false, false, false);
+        }
+
         _laneTimer -= dt;
         if (_laneTimer <= 0f)
         {
@@ -126,10 +135,26 @@ public sealed class RaceBot
                 avoid += Dodge(track, r, o.Position, o.Radius + r.Radius + 0.8f, lat);
             else if (o.Kind == TrackFeatureKind.Crab && r.Spec.Perk != HomePerk.ScrapCrusher)
                 avoid += Dodge(track, r, o.Position, o.Radius + r.Radius + 1.5f, lat);
+            else if (o.Kind == TrackFeatureKind.Bumper)
+                avoid += Dodge(track, r, o.Position, o.Radius + r.Radius + 1f, lat);
+            else if (o.Kind == TrackFeatureKind.Geyser && (o.Erupting || o.Warning > 0.3f || Skill < 0.8f))
+                avoid += Dodge(track, r, o.Position, o.Radius + r.Radius + 1f, lat);
+            else if (o.Kind == TrackFeatureKind.Sweeper && Skill >= 0.9f)
+            {
+                // Gute Fahrer weichen der Armspitze aus (wo sie gerade ist); schwächere fahren einfach durch.
+                var tip = o.Position + RaceSimulation.ArcadeDir(o.Angle) * o.Reach * 0.8f;
+                avoid += Dodge(track, r, tip, r.Radius + 2f, lat);
+            }
+            else if (o.Kind == TrackFeatureKind.Ramp && Skill >= 0.8f)
+            {
+                // Schanzen ansteuern: Sprung mit Trick gibt Turbo.
+                float ahead = track.Delta(r.S, o.S);
+                if (ahead > 6f && ahead < 32f && MathF.Abs(o.Lateral - lat) < 5f) lat = o.Lateral;
+            }
             else if (o.Kind == TrackFeatureKind.ItemRow && r.Item == RaceItem.None)
             {
                 // Ohne Karte gezielt in eine Kühlbox.
-                var pr = track.Project(o.Position);
+                var pr = track.Project(o.Position, r.Hint);
                 float ahead = track.Delta(r.S, pr.S);
                 if (ahead > 4f && ahead < 30f && MathF.Abs(pr.Lateral - lat) < 4f) lat = pr.Lateral;
             }
@@ -200,7 +225,7 @@ public sealed class RaceBot
 
     private static float Dodge(RaceTrack track, Racer r, Vector2 pos, float clearance, float lat)
     {
-        var pr = track.Project(pos);
+        var pr = track.Project(pos, r.Hint);
         float ahead = track.Delta(r.S, pr.S);
         if (ahead < 0f || ahead > 28f) return 0f;
         float gap = lat - pr.Lateral;

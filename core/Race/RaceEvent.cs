@@ -34,6 +34,24 @@ public enum RaceEventKind : byte
     DriftTurbo,
     /// <summary>Wagen biegt in eine Abkürzung ab.</summary>
     Shortcut,
+    /// <summary>Wagen hebt ab (Kuppe, Schanze, Klappbrücke).</summary>
+    Jump,
+    /// <summary>In der Luft einen Trick gemacht (Drift-Taste).</summary>
+    Trick,
+    /// <summary>Mit Trick gelandet: Turbo.</summary>
+    TrickLanded,
+    /// <summary>Nach einem längeren Sprung ohne Trick gelandet.</summary>
+    Landed,
+    /// <summary>Von einem Geysir in die Luft geschleudert.</summary>
+    Launched,
+    /// <summary>Geysir bricht aus (Racer −1).</summary>
+    GeyserBurst,
+    /// <summary>Am Gummiding abgeprallt.</summary>
+    Bounce,
+    /// <summary>Klappbrücke hebt sich (Racer −1).</summary>
+    BridgeOpening,
+    /// <summary>Ins Hafenbecken gefallen und herausgefischt.</summary>
+    Splash,
 }
 
 /// <summary>Was im Rennen passiert ist, für Anzeige, Töne und Tests.</summary>

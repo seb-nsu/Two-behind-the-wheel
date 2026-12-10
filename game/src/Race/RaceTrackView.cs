@@ -1,3 +1,4 @@
+using System;
 using System.Collections.Generic;
 using Godot;
 using ZweiAmSteuer.Core.Race;
@@ -39,14 +40,19 @@ public partial class RaceTrackView : Node3D
         _theme = RaceTheme.For(track.Id);
         AddChild(Ground(_theme.Ground));
         AddChild(Road(track));
+        if (Embankments(track) is { } bank) AddChild(bank);
         AddChild(Curbs(track, _theme));
+        AddStructures(track);
+        int decorFrom = GetChildCount();
         AddShortcuts(track);
         AddChild(StartLine(track, _theme));
         if (track.Id == RaceTrackId.Promenade) AddDecor(track);
         else AddBiomeDecor(track);
+        LiftDecor(decorFrom);
         foreach (var o in sim.Objects)
         {
-            var v = ObjectView(track, o);
+            var v = o.Kind is TrackFeatureKind.Ramp or TrackFeatureKind.Bumper or TrackFeatureKind.Geyser or TrackFeatureKind.Sweeper or TrackFeatureKind.Drawbridge
+                ? FunView(track, o) : ObjectView(track, o);
             AddChild(v);
             _objectViews.Add(v);
         }
@@ -69,24 +75,32 @@ public partial class RaceTrackView : Node3D
         for (int i = 0; i < n; i++)
         {
             float s0 = i * step, s1 = (i + 1) * step;
+            if (OverDrawbridge(track, (s0 + s1) / 2f)) continue; // dort liegen die Klappen
             for (int b = 0; b < Bands; b++)
             {
                 float l0 = -track.HalfWidth + 2f * track.HalfWidth * b / Bands;
                 float l1 = -track.HalfWidth + 2f * track.HalfWidth * (b + 1) / Bands;
                 var col = SurfaceColor(track.SurfaceAt((s0 + s1) / 2f, (l0 + l1) / 2f));
+                // Im Tunnel dunkler, auf Brücken etwas heller.
+                if (track.IsTunnel((s0 + s1) / 2f)) col = col.Darkened(0.35f);
                 // Sand wirkt körnig: jede Kachel leicht anders hell, dazu Rippel quer zur Fahrtrichtung, damit man Tempo sieht.
                 float noise = Hash(i, b) * 0.09f;
                 if (i % 6 == 0) noise += 0.06f;
                 if (b is 2 or 7) noise += 0.07f; // ausgefahrene Spurrillen
                 col = col.Darkened(noise);
-                var a = V(track.ToWorld(s0, l0));
-                var bq = V(track.ToWorld(s0, l1));
-                var c = V(track.ToWorld(s1, l1));
-                var d = V(track.ToWorld(s1, l0));
+                float y0 = track.HeightAt(s0) + 0.02f, y1 = track.HeightAt(s1) + 0.02f;
+                var a = V(track.ToWorld(s0, l0), y0);
+                var bq = V(track.ToWorld(s0, l1), y0);
+                var c = V(track.ToWorld(s1, l1), y1);
+                var d = V(track.ToWorld(s1, l0), y1);
+                // Normale aus der Steigung, damit Hügel Licht und Schatten bekommen.
+                var fwd = (d - a).Normalized();
+                var nrm = (bq - a).Normalized().Cross(fwd);
+                if (nrm.Y < 0f) nrm = -nrm;
                 foreach (var p in new[] { a, c, bq, a, d, c })
                 {
                     st.SetColor(col);
-                    st.SetNormal(Vector3.Up);
+                    st.SetNormal(nrm);
                     st.AddVertex(p);
                 }
             }
@@ -97,6 +111,15 @@ public partial class RaceTrackView : Node3D
     }
 
     private static Vector3 V(System.Numerics.Vector2 p, float y = 0.02f) => new(p.X, y, p.Y);
+
+    /// <summary>Liegt die Stelle auf einer Klappbrücke? Dort zeichnen die Klappen die Fahrbahn.</summary>
+    private static bool OverDrawbridge(RaceTrack track, float s)
+    {
+        foreach (var f in track.Features)
+            if (f.Kind == TrackFeatureKind.Drawbridge && MathF.Abs(track.Delta(f.At * track.Length, s)) < (f.Size > 0f ? f.Size : RaceSimulation.DrawbridgeLeaf))
+                return true;
+        return false;
+    }
 
     /// <summary>Feste Pseudo-Zufallszahl 0..1 je Kachel (gleiches Bild bei jedem Start).</summary>
     private static float Hash(int a, int b)
@@ -126,10 +149,10 @@ public partial class RaceTrackView : Node3D
             for (int side = 0; side < 2; side++)
             {
                 float lat = (side == 0 ? -1f : 1f) * (track.HalfWidth + 0.4f);
-                var basis = new Basis(Vector3.Up, yaw);
+                var basis = new Basis(Vector3.Up, yaw) * new Basis(Vector3.Right, Mathf.Atan(track.SlopeAt(s)));
                 var pos = track.ToWorld(s, lat);
-                if (InShortcutMouth(track, pos)) basis = basis.Scaled(Vector3.Zero);
-                mm.SetInstanceTransform(i * 2 + side, new Transform3D(basis, V(pos, 0.3f)));
+                if (InShortcutMouth(track, pos) || OverDrawbridge(track, s)) basis = basis.Scaled(Vector3.Zero);
+                mm.SetInstanceTransform(i * 2 + side, new Transform3D(basis, V(pos, track.HeightAt(s) + 0.3f)));
                 mm.SetInstanceColor(i * 2 + side, CurbColor(i, theme));
             }
         }
@@ -153,7 +176,7 @@ public partial class RaceTrackView : Node3D
             for (int row = 0; row < 2; row++)
             {
                 float lat = -track.HalfWidth + track.HalfWidth * 2f * (k + 0.5f) / 10f;
-                var box = Greybox.Box(new Vector3(2f, 0.05f, 1f), (k + row) % 2 == 0 ? Colors.Black : Colors.White, V(track.ToWorld(row * 1f, lat), 0.04f));
+                var box = Greybox.Box(new Vector3(2f, 0.05f, 1f), (k + row) % 2 == 0 ? Colors.Black : Colors.White, V(track.ToWorld(row * 1f, lat), track.HeightAt(row * 1f) + 0.04f));
                 box.Rotation = new Vector3(0, yaw, 0);
                 root.AddChild(box);
             }
@@ -169,7 +192,7 @@ public partial class RaceTrackView : Node3D
 
     private Node3D ObjectView(RaceTrack track, TrackObject o)
     {
-        var n = new Node3D { Position = V(o.Position, 0f) };
+        var n = new Node3D { Position = V(o.Position, o.Height) };
         switch (o.Kind)
         {
             case TrackFeatureKind.ItemRow:
@@ -208,13 +231,13 @@ public partial class RaceTrackView : Node3D
                 case TrackFeatureKind.ItemRow:
                     v.Visible = o.Active;
                     v.Rotation = new Vector3(0, time * 1.5f + i, 0);
-                    v.Position = V(o.Position, 0.2f * Mathf.Sin(time * 3f + i));
+                    v.Position = V(o.Position, o.Height + 0.2f * Mathf.Sin(time * 3f + i));
                     break;
                 case TrackFeatureKind.SandCastle:
                     v.Visible = o.Active;
                     break;
                 case TrackFeatureKind.Crab:
-                    v.Position = V(o.Position, 0f);
+                    v.Position = V(o.Position, _sim.Track.HeightAt(_sim.Track.Project(o.Position, _sim.Track.HintAt(o.S)).S));
                     v.Rotation = new Vector3(o.Active ? 0f : Mathf.Pi, 0, 0); // betäubt: auf dem Rücken
                     break;
             }
@@ -222,6 +245,7 @@ public partial class RaceTrackView : Node3D
         SyncTraps();
         SyncShots(time);
         SyncDecor(time);
+        SyncFun(time);
     }
 
     private void SyncTraps()
@@ -236,7 +260,7 @@ public partial class RaceTrackView : Node3D
         foreach (var t in _sim.Traps)
         {
             if (_traps.ContainsKey(t)) continue;
-            var n = new Node3D { Position = V(t.Position, 0f) };
+            var n = new Node3D { Position = V(t.Position, t.Height) };
             if (t.Kind == TrapKind.Cream)
             {
                 n.AddChild(Greybox.Cylinder(t.Radius, 0.3f, new Color(1f, 0.98f, 0.92f), new Vector3(0, 0.15f, 0), topRadius: t.Radius * 0.6f));

@@ -18,6 +18,16 @@ public enum TrackFeatureKind : byte
     SandCastle,
     /// <summary>Strandkrabbe läuft quer über die Strecke hin und her; wer sie trifft, dreht sich.</summary>
     Crab,
+    /// <summary>Schanze (Surfbrett, Bretter auf Bierbänken, Schubkarre …): Wagen hebt ab. Höhe steckt in <see cref="RaceTrack.RampAt"/>.</summary>
+    Ramp,
+    /// <summary>Gummiding (Wasserball, Hüpfburg, Hochzeitstorte, Autoscooter-Poller): Wagen prallen ab, ohne sich zu drehen. Rollt langsam quer.</summary>
+    Bumper,
+    /// <summary>Fontäne (Lava-Geysir, Sektfontäne, Gartenschlauch …): blubbert kurz vorher und schleudert dann jeden Wagen darüber in die Luft.</summary>
+    Geyser,
+    /// <summary>Schwenkarm quer über die Fahrbahn (Rasensprenger, Kranhaken): wer getroffen wird, dreht sich.</summary>
+    Sweeper,
+    /// <summary>Klappbrücke: die beiden Klappen heben sich regelmäßig. Schnelle Wagen springen über den Spalt, langsame fallen ins Wasser.</summary>
+    Drawbridge,
 }
 
 /// <summary>Ein Ding auf der Strecke: Ort als Anteil der Runde und seitlicher Versatz in Metern.</summary>
@@ -28,7 +38,7 @@ public readonly record struct TrackFeature(TrackFeatureKind Kind, float At, floa
 /// alle ~2 m abgetastet. Jede Position lässt sich auf die Strecke projizieren (Fortschritt in Metern, seitlicher Versatz),
 /// daraus folgen Rundenzählung, Platzierung, Boden und Randbegrenzung. Enginefrei; Godot baut daraus nur das Bild.
 /// </summary>
-public sealed class RaceTrack
+public sealed partial class RaceTrack
 {
     private readonly Vector2[] _points;
     private readonly float[] _dist;
@@ -99,10 +109,12 @@ public sealed class RaceTrack
     /// zulässt): So lässt sich einstellen, für welchen Boden sich die Abkürzung lohnt. <paramref name="maxRadius"/> begrenzt,
     /// welche Wagen hindurchpassen (Gasse).
     /// </summary>
-    public TrackShortcut AddShortcut(string key, float from, float to, float halfWidth, TrackSurface surface, float ratio, float maxRadius = float.MaxValue)
+    public TrackShortcut AddShortcut(string key, float from, float to, float halfWidth, TrackSurface surface, float ratio, float maxRadius = float.MaxValue, int side = 0)
     {
         float lo = 0f, hi = 0.95f;
-        TrackShortcut Make(float bend) => new(this, from, to, InnerSide, Array.Empty<Vector2>(), bend, halfWidth, surface, maxRadius, key);
+        // Bei einer Acht (Strecke kreuzt sich über eine Brücke) gibt es kein einheitliches Innenfeld: Seite dann angeben.
+        int s = side != 0 ? side : InnerSide;
+        TrackShortcut Make(float bend) => new(this, from, to, s, Array.Empty<Vector2>(), bend, halfWidth, surface, maxRadius, key);
         var sc = Make(0f);
         if (sc.Length < sc.MainSpan * ratio)
         {

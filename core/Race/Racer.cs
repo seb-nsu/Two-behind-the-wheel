@@ -108,4 +108,22 @@ public sealed class Racer
     internal float DriftTimeAtRelease { get; set; }
 
     public Vector2 Forward => Model.Forward;
+
+    /// <summary>Höhe des Wagens über null (Unterkante), aus Streckenprofil, Schanzen und Sprüngen (Umsetzungsplan 5.16).</summary>
+    public float Height { get; internal set; }
+    /// <summary>Höhe des Bodens unter dem Wagen.</summary>
+    public float Ground { get; internal set; }
+    /// <summary>Senkrechtes Tempo (m/s, positiv = hoch).</summary>
+    public float VerticalSpeed { get; internal set; }
+    /// <summary>In der Luft (nach Kuppe, Schanze, Geysir oder Klappbrücke).</summary>
+    public bool Airborne { get; internal set; }
+    /// <summary>Sekunden seit dem Abheben.</summary>
+    public float AirTime { get; internal set; }
+    /// <summary>In der Luft einen Trick gemacht (Drift-Taste): Landung gibt Turbo.</summary>
+    public bool Trick { get; internal set; }
+    /// <summary>Wie oft der Wagen in diesem Rennen ins Wasser gefallen ist (Klappbrücke).</summary>
+    public int Splashes { get; internal set; }
+    /// <summary>Wie oft der Wagen abgehoben hat (Statistik, Bot-Tests).</summary>
+    public int Jumps { get; internal set; }
+    internal bool PrevDrift { get; set; }
 }

@@ -15,9 +15,11 @@ public sealed class TrackShortcut
 {
     private readonly Vector2[] _points;
     private readonly float[] _dist;
+    private readonly RaceTrack _track;
 
     internal TrackShortcut(RaceTrack track, float from, float to, int side, IReadOnlyList<Vector2> via, float bend, float halfWidth, TrackSurface surface, float maxRadius, string key)
     {
+        _track = track;
         FromS = from * track.Length;
         ToS = to * track.Length;
         if (ToS <= FromS) throw new ArgumentException("Abkürzung darf nicht über die Startlinie führen", nameof(to));
@@ -26,8 +28,8 @@ public sealed class TrackShortcut
         Surface = surface;
         MaxRadius = maxRadius;
         Key = key;
-        EntryHint = track.Project(track.PointAt(FromS)).Index;
-        ExitHint = track.Project(track.PointAt(ToS)).Index;
+        EntryHint = track.HintAt(FromS);
+        ExitHint = track.HintAt(ToS);
 
         // Anfang und Ende liegen auf der Strecke (ein Drittel der Breite zur Abzweigseite), dazu je ein Hilfspunkt kurz dahinter
         // bzw. davor knapp neben der Bande: So zweigt die Abkürzung flach ab wie eine Ausfahrt. Dazwischen der Weg (ohne Angabe gerade).
@@ -84,6 +86,14 @@ public sealed class TrackShortcut
     public Vector2 Sample(int i) => _points[Math.Clamp(i, 0, _points.Length - 1)];
 
     public bool Fits(float radius) => radius <= MaxRadius;
+
+    /// <summary>Höhe der Abkürzung: gleitet von der Höhe der Abzweigung zur Höhe der Einmündung (Strecken mit Höhe, 5.16).</summary>
+    public float HeightAt(float along)
+    {
+        float t = Length > 0f ? Math.Clamp(along / Length, 0f, 1f) : 0f;
+        float h0 = _track.HeightAt(FromS), h1 = _track.HeightAt(ToS);
+        return h0 + (h1 - h0) * t;
+    }
 
     private readonly List<(float At, float Lateral, float Size)> _blocks = new();
     /// <summary>Hindernisse auf der Abkürzung (Anteil 0..1 der Länge, Versatz, Größe), z. B. Kistenstapel in der Lagerhalle.</summary>

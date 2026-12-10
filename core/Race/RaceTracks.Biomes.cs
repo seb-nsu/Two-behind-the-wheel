@@ -51,6 +51,11 @@ public static partial class RaceTracks
     private static RaceTrack Boost(this RaceTrack t, float at, float lateral) => t.AddFeature(new TrackFeature(TrackFeatureKind.BoostPad, at, lateral, 2.5f));
     private static RaceTrack Block(this RaceTrack t, float at, float lateral, float size = 1.8f) => t.AddFeature(new TrackFeature(TrackFeatureKind.SandCastle, at, lateral, size));
     private static RaceTrack Crosser(this RaceTrack t, float at) => t.AddFeature(new TrackFeature(TrackFeatureKind.Crab, at, 0f));
+    private static RaceTrack Bump(this RaceTrack t, float at, float lateral, float size = 2.2f) => t.AddFeature(new TrackFeature(TrackFeatureKind.Bumper, at, lateral, size));
+    private static RaceTrack Geyser(this RaceTrack t, float at, float lateral, float size = 2.6f) => t.AddFeature(new TrackFeature(TrackFeatureKind.Geyser, at, lateral, size));
+    /// <summary>Schwenkarm mit Drehpunkt am Rand (<paramref name="side"/> +1 rechts, −1 links), <paramref name="reach"/> Meter lang.</summary>
+    private static RaceTrack Sweeper(this RaceTrack t, float at, int side, float reach) => t.AddFeature(new TrackFeature(TrackFeatureKind.Sweeper, at, side, reach));
+    private static RaceTrack Drawbridge(this RaceTrack t, float at, float leaf = 7f) => t.AddFeature(new TrackFeature(TrackFeatureKind.Drawbridge, at, 0f, leaf));
 
     internal static Vector2[] P(params float[] xz)
     {
@@ -70,12 +75,18 @@ public static partial class RaceTracks
             165, -225, 140, -255, 90, -262, 40, -250, 0, -225, -40, -230, -85, -220, -115, -185, -120, -130, -105, -75, -70, -25, -35, -5);
         var t = new RaceTrack(RaceTrackId.WeddingAvenue, pts, halfWidth: 11f);
         t.Zone(0.36f, 0.47f, Outer(t, 0.5f), TrackSurface.Boards)
-         .Zone(0.55f, 0.64f, Outer(t, 0.3f), TrackSurface.Grass)
-         .Zone(0.9f, 0.93f, Inner(t, 0.35f), TrackSurface.Water);
+         .Zone(0.2f, 0.26f, Inner(t, 0.45f), TrackSurface.Grass)
+         .Zone(0.55f, 0.66f, Outer(t, 0.45f), TrackSurface.Grass)
+         .Zone(0.86f, 0.93f, Inner(t, 0.45f), TrackSurface.Water);
         t.Items(0.1f, 0.33f, 0.6f, 0.88f)
          .Boost(0.04f, 6f).Boost(0.2f, -6f).Boost(0.52f, 5f).Boost(0.78f, -5f)
          .Block(0.39f, -5f).Block(0.42f, 3f).Block(0.45f, -2f).Block(0.72f, 6f)
          .Crosser(0.25f).Crosser(0.94f);
+        // Lustiger (Sebastian 10.12.2026): Stadttor als Tunnel, buckelige Liebesschlösser-Brücke (wer schnell ist, fliegt),
+        // Hochzeitstorten zum Abprallen, Sektfontäne am Springbrunnen, Schanze über den Rasen.
+        t.Heights(0f, 0f, 0.5f, 0f, 0.56f, 3.5f, 0.62f, 3.5f, 0.67f, 0f);
+        t.Tunnel(0.125f, 0.155f).Hump(0.3f, 4f, 36f).Bridge(0.285f, 0.315f);
+        t.Bump(0.5f, -3f, 2.4f).Bump(0.535f, 4f, 2.4f).Geyser(0.875f, 4f).Ramp(0.655f, 6f);
         t.AddShortcut("PARK", 0.68f, 0.85f, 6f, TrackSurface.Gravel, 0.85f).Block(0.4f, -2.5f, 1.2f).Block(0.62f, 2.5f, 1.2f);
         return t;
     }
@@ -99,6 +110,10 @@ public static partial class RaceTracks
          .Boost(0.03f, -6f).Boost(0.28f, 5f).Boost(0.55f, -5f).Boost(0.8f, 5f)
          .Block(0.17f, 3f).Block(0.2f, -4f).Block(0.45f, 0f).Block(0.48f, 5f).Block(0.76f, -3f)
          .Crosser(0.56f).Crosser(0.95f);
+        // Lustiger (Sebastian 10.12.2026): Zeltwiese auf dem Hügel, Holzbrücke über den Bach, Hüpfburgen, Bretter-Schanze und die Schranke an der Rezeption.
+        t.Heights(0f, 0f, 0.08f, 0f, 0.17f, 4.5f, 0.24f, 4.5f, 0.33f, 0f, 0.37f, 0f, 0.42f, 3.5f, 0.5f, 3.5f, 0.56f, 0f);
+        t.Bridge(0.42f, 0.5f).Hump(0.925f, 1.8f);
+        t.Bump(0.13f, 3f, 2.6f).Bump(0.27f, -3f, 2.6f).Ramp(0.775f, -4f).Sweeper(0.97f, 1, 9f);
         t.AddShortcut("ALLEY_CARAVANS", 0.18f, 0.37f, 3.4f, TrackSurface.Boards, HomeAlleyRatio, AlleyMaxRadius);
         t.AddShortcut("LAKE", 0.64f, 0.85f, 6f, TrackSurface.Water, WetRatio);
         return t;
@@ -122,6 +137,10 @@ public static partial class RaceTracks
          .Boost(0.02f, -5f).Boost(0.42f, 4f).Boost(0.68f, -4f).Boost(0.88f, 4f)
          .Block(0.3f, -3f).Block(0.33f, 4f).Block(0.36f, -1f).Block(0.6f, 3f)
          .Crosser(0.48f).Crosser(0.7f);
+        // Lustiger (Sebastian 10.12.2026): Hügelbeet, Komposthaufen zum Abheben, Rasensprenger, Schubkarren-Schanze, Gartenschlauch-Fontäne.
+        t.Heights(0f, 0f, 0.5f, 0f, 0.56f, 3f, 0.62f, 3f, 0.67f, 0f);
+        t.Hump(0.75f, 2.4f);
+        t.Sweeper(0.335f, t.InnerSide, 8f).Sweeper(0.94f, t.InnerSide, 8f).Ramp(0.11f, 4f).Geyser(0.86f, -3f, 2.4f);
         t.AddShortcut("POND", 0.08f, 0.22f, 6f, TrackSurface.Water, WetRatio);
         return t;
     }
@@ -136,12 +155,18 @@ public static partial class RaceTracks
             165, -275, 100, -275, 60, -250, 20, -255, -30, -270, -75, -250, -90, -200, -80, -150, -95, -100, -80, -45, -45, -8);
         var t = new RaceTrack(RaceTrackId.Harbour, pts, halfWidth: 11f);
         t.Zone(0.55f, 0.65f, Outer(t, 0.5f), TrackSurface.Boards)
+         .Zone(0.36f, 0.41f, Inner(t, 0.45f), TrackSurface.Water)
          .Zone(0.85f, 0.9f, Outer(t, 0.5f), TrackSurface.Water);
         t.Items(0.08f, 0.35f, 0.62f, 0.9f)
          .Boost(0.03f, 6f).Boost(0.25f, -6f).Boost(0.7f, 5f)
          .Block(0.12f, -4f).Block(0.14f, 4f).Block(0.3f, 0f).Block(0.32f, -6f).Block(0.47f, 5f).Block(0.5f, -3f)
          .Block(0.75f, 3f).Block(0.77f, -5f).Block(0.95f, 2f)
-         .Crosser(0.4f).Crosser(0.82f);
+         .Crosser(0.36f).Crosser(0.9f);
+        // Lustiger (Sebastian 10.12.2026): Klappbrücke über das Hafenbecken, Kranhaken, Laderampe als Schanze, Fender zum Abprallen,
+        // Tunnel durch die Containerstapel, Buckel an der Fähranleger-Rampe.
+        t.Drawbridge(0.43f).Sweeper(0.705f, -1, 10f).Ramp(0.66f, 5f).Bump(0.53f, -4f, 2f).Bump(0.57f, 4f, 2f);
+        t.Heights(0f, 0f, 0.5f, 0f, 0.55f, 3f, 0.61f, 3f, 0.665f, 0f);
+        t.Tunnel(0.76f, 0.82f).Hump(0.96f, 2.2f);
         t.AddShortcut("WAREHOUSE", 0.19f, 0.31f, 6f, TrackSurface.Asphalt, 0.8f).Block(0.3f, -2.5f).Block(0.5f, 2.5f).Block(0.7f, -1f);
         return t;
     }
@@ -153,19 +178,23 @@ public static partial class RaceTracks
     /// </summary>
     public static RaceTrack ThemePark()
     {
-        var pts = P(0, 0, 90, 0, 160, -15, 190, -60, 180, -110, 140, -130, 100, -120, 70, -140, 70, -185, 100, -215, 120, -260,
-            85, -295, 20, -295, -30, -265, -40, -220, -80, -195, -120, -170, -130, -120, -110, -70, -70, -30, -35, -5);
+        var pts = P(50, 0, 115, 0, 165, -15, 195, -60, 195, -115, 165, -155, 115, -165, 70, -140, 20, -105, -30, -70, -80, -45,
+            -135, -50, -170, -95, -165, -160, -125, -205, -70, -210, -30, -170, 0, -120, 15, -70, 22, -25);
         var t = new RaceTrack(RaceTrackId.ThemePark, pts, halfWidth: 10f);
-        t.Full(0.33f, 0.38f, TrackSurface.Water)
-         .Zone(0.5f, 0.56f, Inner(t, 0.5f), TrackSurface.Boards)
-         .Zone(0.72f, 0.82f, Outer(t, 0.35f), TrackSurface.Lava)
-         .Zone(0.6f, 0.66f, Inner(t, 0.5f), TrackSurface.Water)
-         .Zone(0.92f, 0.96f, Inner(t, 0.5f), TrackSurface.Water);
-        t.Items(0.1f, 0.4f, 0.62f, 0.86f)
-         .Boost(0.05f, 5f).Boost(0.3f, -5f).Boost(0.6f, 5f).Boost(0.9f, -5f)
-         .Block(0.15f, -3f).Block(0.17f, 4f).Block(0.58f, 0f).Block(0.66f, -4f)
-         .Crosser(0.45f).Crosser(0.97f);
-        t.AddShortcut("LAVACAVE", 0.72f, 0.9f, 6f, TrackSurface.Lava, WetRatio);
+        t.Heights(0f, 0f, 0.24f, 0f, 0.3f, 4f, 0.33f, 4f, 0.38f, 0f, 0.8f, 0f, 0.86f, 8f, 0.92f, 8f, 0.985f, 0f);
+        t.Hump(0.155f, 2.6f).Hump(0.18f, 2.6f).Hump(0.205f, 2.6f);
+        t.Bridge(0.845f, 0.935f).Tunnel(0.6f, 0.68f);
+        t.Zone(0.09f, 0.12f, (-t.HalfWidth - 1f, 3f), TrackSurface.Water)
+         .Zone(0.45f, 0.52f, Inner(t, 0.5f), TrackSurface.Boards)
+         .Zone(0.55f, 0.6f, Outer(t, 0.4f), TrackSurface.Lava)
+         .Zone(0.69f, 0.76f, Inner(t, 0.5f), TrackSurface.Water);
+        t.Ramp(0.075f, -4f);
+        t.Items(0.04f, 0.33f, 0.52f, 0.78f)
+         .Boost(0.24f, 5f).Boost(0.47f, -5f).Boost(0.75f, 5f).Boost(0.97f, -4f)
+         .Block(0.27f, -3f).Block(0.29f, 4f).Block(0.5f, 0f)
+         .Crosser(0.235f).Crosser(0.69f);
+        t.Bump(0.31f, 3f).Bump(0.46f, -3f).Geyser(0.57f, -3f).Geyser(0.72f, 4f);
+        t.AddShortcut("LAVACAVE", 0.58f, 0.735f, 6f, TrackSurface.Lava, 0.9f, side: 1);
         return t;
     }
 }

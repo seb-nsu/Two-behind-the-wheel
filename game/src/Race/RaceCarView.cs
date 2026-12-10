@@ -149,11 +149,16 @@ public partial class RaceCarView : Node3D
 
     public void Sync(Racer r, float time)
     {
-        Position = new Vector3(r.Position.X, 0f, r.Position.Y);
+        Position = new Vector3(r.Position.X, r.Height, r.Position.Y);
         Rotation = new Vector3(0, r.Heading + r.VisualSpin, 0);
         float bob = r.Model.IsDrifting ? 0.08f * Mathf.Sin(time * 40f) : 0f;
         _body.Position = new Vector3(0, bob, 0);
-        _body.RotationDegrees = new Vector3(0, 0, r.Model.IsDrifting ? -Mathf.Sign(r.Model.LateralSpeed) * 6f : 0f);
+        // Nicken mit der Steigung bzw. in der Luft mit dem Flug; Trick = Rolle um die Längsachse (Strecken mit Höhe, 10.12.2026).
+        float speed = Mathf.Max(4f, r.Model.Speed);
+        float pitch = Mathf.Clamp(Mathf.Atan2(r.VerticalSpeed, speed), -0.6f, 0.6f);
+        float roll = r.Model.IsDrifting ? -Mathf.Sign(r.Model.LateralSpeed) * Mathf.DegToRad(6f) : 0f;
+        if (r.Airborne && r.Trick) roll = Mathf.Min(1f, r.AirTime / 0.45f) * Mathf.Tau;
+        _body.Rotation = new Vector3(pitch, 0, roll);
         _shield.Visible = r.ShieldTime > 0f;
         _ice.Visible = r.FreezeTime > 0f;
         _turbo.Visible = r.Model.IsTurbo && (int)(time * 30f) % 2 == 0;
