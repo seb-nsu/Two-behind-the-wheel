@@ -36,6 +36,8 @@ public class RaceTrackTests
             {
                 float along = MathF.Abs(t.Delta(i * t.Length / t.SampleCount, j * t.Length / t.SampleCount));
                 if (along < 4f * t.HalfWidth + 20f) continue;
+                // Brücke über die eigene Strecke: erlaubt, wenn die Stellen weit genug übereinander liegen.
+                if (MathF.Abs(t.HeightAt(i * t.Length / t.SampleCount) - t.HeightAt(j * t.Length / t.SampleCount)) >= RaceTrack.CrossingClearance) continue;
                 Assert.True(Vector2.Distance(t.Sample(i), t.Sample(j)) > 2f * t.HalfWidth + 4f, $"{id}: Stellen {i} und {j} zu nah");
             }
     }
@@ -96,14 +98,14 @@ public class RaceTrackTests
         {
             Assert.True(sc.FromS < sc.ToS);
             Assert.True(sc.Length < sc.MainSpan, $"{sc.Key} ist länger als die Strecke daneben");
-            Assert.Equal(t.InnerSide, sc.Side);
+            if (id != RaceTrackId.ThemePark) Assert.Equal(t.InnerSide, sc.Side); // die Acht hat kein einheitliches Innenfeld
             // Abseits von Ein- und Ausfahrt liegt die Abkürzung neben der Strecke, nicht auf ihr.
             for (float a = 25f; a < sc.Length - 25f; a += 2f)
             {
                 var p = sc.PointAt(a);
                 var pr = t.Project(p);
                 Assert.True(MathF.Abs(pr.Lateral) > t.HalfWidth + sc.HalfWidth * 0.5f, $"{sc.Key} berührt bei {a:0} m die Strecke");
-                Assert.Equal(t.InnerSide, MathF.Sign(pr.Lateral));
+                Assert.Equal(sc.Side, MathF.Sign(pr.Lateral));
             }
         }
         if (id == RaceTrackId.Promenade) Assert.Empty(t.Shortcuts);

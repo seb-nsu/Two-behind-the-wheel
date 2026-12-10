@@ -78,6 +78,14 @@ public static partial class RaceTracks
         // Krabben am Spülsaum vor der Furt
         t.AddFeature(new TrackFeature(TrackFeatureKind.Crab, 0.51f, 0f))
          .AddFeature(new TrackFeature(TrackFeatureKind.Crab, 0.535f, 0f));
+        // Lustiger (Sebastian 10.12.2026): Dünen im Tiefsandbogen mit Dünenkamm zum Abheben, Surfbrett-Schanze auf der Gegengeraden,
+        // rollende Wasserbälle auf der Liegewiese, Blasloch zwischen den Felsen.
+        t.Heights(0f, 0f, 0.17f, 0f, 0.24f, 3.5f, 0.3f, 3.5f, 0.4f, 0f);
+        t.Hump(0.43f, 2.2f);
+        t.Ramp(0.855f, 4f);
+        t.AddFeature(new TrackFeature(TrackFeatureKind.Bumper, 0.72f, 3f, 2.2f))
+         .AddFeature(new TrackFeature(TrackFeatureKind.Bumper, 0.765f, -4f, 2.2f))
+         .AddFeature(new TrackFeature(TrackFeatureKind.Geyser, 0.15f, -4f, 2.4f));
         return t;
     }
 }

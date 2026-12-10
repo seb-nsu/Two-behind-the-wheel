@@ -64,11 +64,12 @@ public partial class RaceTrackView
                 d = NVec2.Normalize(d);
                 var r = new NVec2(-d.Y, d.X) * sc.HalfWidth;
                 var c = col.Darkened(Hash(i, 3) * 0.08f + (i % 5 == 0 ? 0.05f : 0f));
-                foreach (var p in new[] { a0 - r, a1 + r, a0 + r, a0 - r, a1 - r, a1 + r })
+                float y0 = sc.HeightAt(sc.Project(a0).Along) + 0.015f, y1 = sc.HeightAt(sc.Project(a1).Along) + 0.015f;
+                foreach (var (p, y) in new[] { (a0 - r, y0), (a1 + r, y1), (a0 + r, y0), (a0 - r, y0), (a1 - r, y1), (a1 + r, y1) })
                 {
                     st.SetColor(c);
                     st.SetNormal(Vector3.Up);
-                    st.AddVertex(V(p, 0.015f));
+                    st.AddVertex(V(p, y));
                 }
             }
             var mesh = st.Commit();
@@ -85,7 +86,7 @@ public partial class RaceTrackView
                 {
                     var p = sc.ToWorld(a, side * (sc.HalfWidth + 0.4f));
                     if (MathF.Abs(track.Project(p).Lateral) < track.HalfWidth + 1.2f) continue;
-                    posts.Add(new Transform3D(new Basis(Vector3.Up, yaw), V(p, 0.3f)));
+                    posts.Add(new Transform3D(new Basis(Vector3.Up, yaw), V(p, sc.HeightAt(a) + 0.3f)));
                 }
             }
             if (posts.Count > 0)
@@ -651,8 +652,12 @@ public partial class RaceTrackView
 
     private void AddThemePark(RaceTrack track)
     {
-        // Vulkan außen am Lavafeld, Riesenrad und Karussell im Innenfeld, Achterbahn-Stützen am Rand.
-        var volcanoAt = track.ToWorld(0.78f * track.Length, -_innerSign * (track.HalfWidth + 45f));
+        // Die Strecke ist eine Acht (10.12.2026): Der Tunnel führt mitten durch den Vulkan, das Riesenrad steht in der
+        // östlichen Schleife, das Karussell südlich der westlichen. Achterbahn-Stützen am Rand.
+        var tunnel = track.Structures[0].Kind == TrackStructureKind.Tunnel ? track.Structures[0] : track.Structures[^1];
+        float tm = (tunnel.From + tunnel.To) / 2f * track.Length;
+        // Die Lavahöhle liegt rechts der Strecke (im Innern der Schleife), der Vulkankegel links daneben.
+        var volcanoAt = track.PointAt(tm) - track.RightAt(tm) * (track.HalfWidth + 40f);
         var volcano = new Node3D { Name = "Vulkan", Position = V(volcanoAt, 0f) };
         volcano.AddChild(Greybox.Cylinder(34f, 36f, new Color(0.38f, 0.28f, 0.24f), new Vector3(0, 18f, 0), topRadius: 8f));
         volcano.AddChild(Greybox.Cylinder(7.5f, 1f, new Color(1f, 0.4f, 0.05f), new Vector3(0, 36.2f, 0)));
@@ -665,7 +670,7 @@ public partial class RaceTrackView
         }
         AddChild(volcano);
 
-        var center = track.PointAt(0.5f * track.Length) * 0.5f + track.PointAt(0f) * 0.5f;
+        var center = new NVec2(135f, -85f);
         var wheel = new Node3D { Name = "Riesenrad", Position = new Vector3(center.X, 22f, center.Y) };
         var rim = new Node3D();
         for (int k = 0; k < 12; k++)
@@ -685,7 +690,7 @@ public partial class RaceTrackView
         AddChild(wheel);
         _spinners.Add((rim, 0.15f, true));
 
-        var carousel = new Node3D { Name = "Karussell", Position = new Vector3(center.X + 40f, 0f, center.Y - 20f) };
+        var carousel = new Node3D { Name = "Karussell", Position = new Vector3(-115f, 0f, 25f) };
         carousel.AddChild(Greybox.Cylinder(7f, 0.6f, new Color(0.95f, 0.85f, 0.4f), new Vector3(0, 0.3f, 0)));
         carousel.AddChild(Greybox.Cylinder(7.5f, 2f, new Color(0.95f, 0.3f, 0.5f), new Vector3(0, 6f, 0), topRadius: 0.5f));
         var horses = new Node3D();
@@ -741,7 +746,7 @@ public partial class RaceTrackView
             return stall;
         });
         // Wildwasserbahn an der Gischt: Kanal mit Baumstamm-Booten.
-        float sw = 0.355f * track.Length;
+        float sw = 0.105f * track.Length;
         var wdir = track.DirectionAt(sw);
         var channel = Greybox.Box(new Vector3(5f, 1.2f, 60f), new Color(0.3f, 0.6f, 0.9f), V(track.ToWorld(sw, -_innerSign * (track.HalfWidth + 9f)), 0.6f));
         channel.Rotation = new Vector3(0, Mathf.Atan2(-wdir.X, -wdir.Y), 0);

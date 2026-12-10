@@ -21,6 +21,8 @@ public static class RaceBatch
         public int[] Turbos = Array.Empty<int>(), Ready = Array.Empty<int>(), PerkUse = Array.Empty<int>(), Hits = Array.Empty<int>(), Used = Array.Empty<int>(), Got = Array.Empty<int>(), Stalls = Array.Empty<int>(), Specials = Array.Empty<int>(), Overtakes = Array.Empty<int>(), Shortcuts = Array.Empty<int>();
         public Dictionary<RaceItem, int> ItemUsed = new(), ItemGot = new();
         public Dictionary<RaceHit, int> HitKinds = new();
+        /// <summary>Sprünge, Tricks, Platscher, Abpraller, Geysire (Strecken mit Höhe, 10.12.2026).</summary>
+        public Dictionary<RaceEventKind, int> Fun = new();
         public float MaxStuck;
         public float RaceTime;
         public bool Finished;
@@ -140,6 +142,7 @@ public static class RaceBatch
         sb.AppendLine("Ø Endplatz je Startplatz (Slot 0 = vorn): " + string.Join(" / ", Enumerable.Range(0, 6).Select(s => rs.Average(r => r.Place[s]).ToString("0.00", inv))));
         sb.AppendLine();
         sb.AppendLine("Karten (Ø je Rennen, aufgenommen / benutzt): " + string.Join(", ", Enum.GetValues<RaceItem>().Where(i => i != RaceItem.None).Select(i => $"{i} {rs.Average(r => r.ItemGot.GetValueOrDefault(i)).ToString("0.0", inv)}/{rs.Average(r => r.ItemUsed.GetValueOrDefault(i)).ToString("0.0", inv)}")));
+        sb.AppendLine("Höhe und Streckendinge (Ø je Rennen, alle Wagen): " + string.Join(", ", new[] { (RaceEventKind.Jump, "Sprünge"), (RaceEventKind.TrickLanded, "Trick-Landungen"), (RaceEventKind.Launched, "Geysir-Würfe"), (RaceEventKind.Bounce, "Abpraller"), (RaceEventKind.Splash, "ins Wasser") }.Select(k => $"{k.Item2} {rs.Average(r => r.Fun.GetValueOrDefault(k.Item1)).ToString("0.0", inv)}")));
         sb.AppendLine("Trefferarten (Ø je Rennen): " + string.Join(", ", Enum.GetValues<RaceHit>().Select(h => $"{h} {rs.Average(r => r.HitKinds.GetValueOrDefault(h)).ToString("0.0", inv)}")));
     }
 
@@ -168,6 +171,9 @@ public static class RaceBatch
                 case RaceEventKind.PerkUsed: r.PerkUse[e.Racer]++; break;
                 case RaceEventKind.Overtake: r.Overtakes[e.Racer]++; break;
                 case RaceEventKind.Shortcut: r.Shortcuts[e.Racer]++; break;
+                case RaceEventKind.Jump or RaceEventKind.TrickLanded or RaceEventKind.Splash or RaceEventKind.Bounce or RaceEventKind.Launched:
+                    lock (r.Fun) r.Fun[e.Kind] = r.Fun.GetValueOrDefault(e.Kind) + 1;
+                    break;
             }
         };
         var c = new RaceControls[n];

@@ -28,7 +28,7 @@ public sealed partial class RaceSimulation
     public const float GridSpacing = 3f;
     /// <summary>Limousine auf Asphalt: etwas schneller, auf ihrer Heimstrecke deutlich (Bot-Tests 07.12.2026: vorher überall +4 %).</summary>
     public const float BoulevardAsphaltBonus = 1.015f;
-    public const float BoulevardHomeTrackBonus = 1.04f;
+    public const float BoulevardHomeTrackBonus = 1.03f;
     /// <summary>Nach dem Zieleinlauf des letzten Menschen bekommen die Bots noch so lange Zeit.</summary>
     public const float FinishGrace = 12f;
 
@@ -92,12 +92,13 @@ public sealed partial class RaceSimulation
             r.Position = p;
             r.Model.Heading = ArcadeAngle(Track.DirectionAt(s));
             r.Model.Velocity = Vector2.Zero;
-            var proj = Track.Project(p);
+            var proj = Track.Project(p, Track.HintAt(s));
             r.S = proj.S;
             r.Lateral = proj.Lateral;
             r.Hint = proj.Index;
             r.Lap = 0;
             r.Progress = r.S - Track.Length;
+            r.Height = r.Ground = Track.GroundAt(r.S, r.Lateral);
         }
     }
 
@@ -176,6 +177,21 @@ public sealed partial class RaceSimulation
         var drive = c.Drive;
         if (r.Disabled) drive = new DriverControls(0f, 0f, r.StopTime > 0f ? 1f : 0f, false, false);
 
+        if (r.Airborne)
+        {
+            // In der Luft: Tempo bleibt, Lenken nur ein wenig, Drift-Taste = Trick.
+            StepAirControl(r, drive, dt);
+            r.PrevDrift = c.Drive.Drift;
+            r.Position += r.Model.Velocity * dt;
+            KeepOnTrack(r);
+            StepVertical(r, dt);
+            UpdateLap(r);
+            StepPerk(r, c, dt);
+            HandleButtons(r, c);
+            return;
+        }
+        r.PrevDrift = c.Drive.Drift;
+
         r.Surface = r.OnShortcut ? Track.Shortcuts[r.Shortcut].Surface : Track.SurfaceAt(r.S, r.Lateral);
         bool home = r.OnHomeSurface;
         r.Model.Tuning = home ? r.HomeTuning : IsSand(r.Surface) ? r.SandTuning : r.NormalTuning;
@@ -203,9 +219,14 @@ public sealed partial class RaceSimulation
 
         r.Position += r.Model.Velocity * dt;
         KeepOnTrack(r);
+        StepVertical(r, dt);
         UpdateLap(r);
         StepPerk(r, c, dt);
+        HandleButtons(r, c);
+    }
 
+    private void HandleButtons(Racer r, RaceControls c)
+    {
         bool item = c.UseItem && !r.PrevItem;
         bool special = c.FireSpecial && !r.PrevSpecial;
         r.PrevItem = c.UseItem;
@@ -257,6 +278,7 @@ public sealed partial class RaceSimulation
         f *= r.SlowFactor;
         if (r.ShieldTime > 0f) f *= 1.12f;
         f *= Slipstream(r);
+        f *= SlopeFactor(r);
         if (RubberBand && !r.IsHuman) f *= RubberBandFactor(r);
         return f;
     }
@@ -470,6 +492,8 @@ public sealed partial class RaceSimulation
         {
             var a = _racers[i];
             var b = _racers[j];
+            // Über- und untereinander (Brücke, Sprung) berühren sich Wagen nicht.
+            if (!SameLevel(a.Height, b.Height, 1.8f)) continue;
             var d = b.Position - a.Position;
             float min = a.Radius + b.Radius;
             float dist2 = d.LengthSquared();
@@ -592,8 +616,11 @@ public sealed partial class RaceSimulation
         r.Position = Track.ToWorld(s, lateral);
         r.Model.Heading = ArcadeAngle(Track.DirectionAt(s));
         r.Shortcut = -1;
+        r.Airborne = false;
+        r.VerticalSpeed = 0f;
+        r.Height = r.Ground = Track.GroundAt(s, lateral);
         if (countCrossing) return;
-        var proj = Track.Project(r.Position);
+        var proj = Track.Project(r.Position, Track.HintAt(s));
         r.S = proj.S;
         r.Lateral = proj.Lateral;
         r.Hint = proj.Index;

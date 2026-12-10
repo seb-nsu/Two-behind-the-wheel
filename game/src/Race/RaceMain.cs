@@ -46,6 +46,8 @@ public partial class RaceMain : Node3D
     private readonly RaceControls[] _controls = new RaceControls[6];
     private float _shake;
     private float _camYaw;
+    private float _camHeight;
+    private float _camTunnel;
     private bool _resultShown;
 
     // Testlauf (--renn-test): Autopilot, mehrere Schritte je Bild.
@@ -371,9 +373,15 @@ public partial class RaceMain : Node3D
         float target = me.Heading;
         _camYaw = snap ? target : Mathf.LerpAngle(_camYaw, target, 1f - Mathf.Exp(-5f * delta));
         var fwd = new Vector3(-Mathf.Sin(_camYaw), 0, -Mathf.Cos(_camYaw));
-        var pos = new Vector3(me.Position.X, 0, me.Position.Y);
+        // Kamera folgt der Höhe (Hügel, Brücken, Sprünge) etwas gedämpft; im Tunnel tiefer und näher, damit sie unter der Decke bleibt.
+        _camHeight = snap ? me.Height : Mathf.Lerp(_camHeight, me.Height, 1f - Mathf.Exp(-6f * delta));
+        var pos = new Vector3(me.Position.X, _camHeight, me.Position.Y);
         float speedPull = Mathf.Clamp(me.Model.Speed / 30f, 0f, 1f);
-        var want = pos - fwd * (11f + 3f * speedPull) + Vector3.Up * (6.5f + speedPull);
+        bool tunnel = !me.OnShortcut && _sim.Track.IsTunnel(me.S);
+        _camTunnel = Mathf.Lerp(_camTunnel, tunnel ? 1f : 0f, 1f - Mathf.Exp(-6f * delta));
+        float back = Mathf.Lerp(11f + 3f * speedPull, 7.5f, _camTunnel);
+        float up = Mathf.Lerp(6.5f + speedPull, 3.2f, _camTunnel);
+        var want = pos - fwd * back + Vector3.Up * up;
         _camera.Position = snap ? want : _camera.Position.Lerp(want, 1f - Mathf.Exp(-8f * delta));
         _shake = Mathf.Max(0f, _shake - delta * 2f);
         var jitter = new Vector3((float)GD.RandRange(-1, 1), (float)GD.RandRange(-1, 1), 0) * _shake * 0.4f;
@@ -495,6 +503,27 @@ public partial class RaceMain : Node3D
                 _testShortcuts++;
                 if (me) { _hud.Flash(Loc.T("RACE_SHORTCUT_" + sim.Track.Shortcuts[sim.Racers[0].Shortcut].Key), 1.2); _sfx.Play(SfxId.Swap); }
                 break;
+            // Strecken mit Höhe und lustige Streckendinge (10.12.2026)
+            case RaceEventKind.Trick when me: _hud.Flash(Loc.T("RACE_TRICK"), 0.6); _sfx.Play(SfxId.Swap); break;
+            case RaceEventKind.TrickLanded when me: _hud.Flash(Loc.T("RACE_TRICK_LANDED"), 0.8); _sfx.Play(SfxId.PerfectReload); break;
+            case RaceEventKind.Landed when me: _shake = Mathf.Max(_shake, 0.35f); break;
+            case RaceEventKind.Launched:
+                if (me) { _hud.Flash(Loc.T("RACE_LAUNCHED"), 0.9); _shake = Mathf.Max(_shake, 0.5f); }
+                break;
+            case RaceEventKind.Bounce when me: _hud.Flash(Loc.T("RACE_BOUNCE"), 0.6); _sfx.Play(SfxId.Pop); break;
+            case RaceEventKind.Splash when me: _hud.Flash(Loc.T("RACE_SPLASH"), 1.4); _sfx.Play(SfxId.Missed); _shake = Mathf.Max(_shake, 0.6f); break;
+            case RaceEventKind.GeyserBurst:
+                if ((new NVec2(e.Position.X, e.Position.Y) - sim.Racers[0].Position).Length() < 40f) _sfx.Play(SfxId.Explosion);
+                break;
+            case RaceEventKind.BridgeOpening:
+                // Nur warnen, wer gerade auf die Klappbrücke zufährt.
+                foreach (var o in sim.Objects)
+                {
+                    if (o.Kind != TrackFeatureKind.Drawbridge) continue;
+                    float ahead = sim.Track.Delta(sim.Racers[0].S, o.S);
+                    if (ahead > 0f && ahead < 120f) { _hud.Flash(Loc.T("RACE_BRIDGE_OPENING"), 1.2); _sfx.Play(SfxId.Chime); }
+                }
+                break;
         }
     }
 
@@ -536,6 +565,7 @@ public partial class RaceMain : Node3D
         if (_shotIndex - 1 < ShotTimes.Length && _sim.Time >= ShotTimes[_shotIndex - 1] && _screen == Screen.Race)
             Save($"rennen_{_sim.Time:00}s");
         if (_shotIndex - 1 < ShotTimes.Length) return;
+        if (SpotShots()) return;
         // Zum Schluss die ganze Strecke von schräg oben.
         if (_overviewFrames == 0)
         {
@@ -558,6 +588,59 @@ public partial class RaceMain : Node3D
         Save("uebersicht");
         GetTree().Quit();
         _shotDir = null;
+    }
+
+    // Bilder der Bauwerke und Streckendinge (Brücke, Tunnel, Schanze, Klappbrücke …): Wagen davor setzen und durchfahren lassen.
+    private List<(string Name, float S, bool WaitBridge)>? _spots;
+    private int _spot;
+    private float _spotStart = -1f;
+
+    private bool SpotShots()
+    {
+        var t = _sim!.Track;
+        if (_spots == null)
+        {
+            _spots = new();
+            foreach (var st in t.Structures)
+                _spots.Add((st.Kind == TrackStructureKind.Bridge ? "bruecke" : "tunnel", st.From * t.Length - 30f, false));
+            foreach (var o in _sim.Objects)
+            {
+                if (_spots.Exists(x => x.Name == o.Kind.ToString().ToLowerInvariant())) continue;
+                if (o.Kind is TrackFeatureKind.Ramp or TrackFeatureKind.Bumper or TrackFeatureKind.Geyser or TrackFeatureKind.Sweeper or TrackFeatureKind.Drawbridge)
+                    _spots.Add((o.Kind.ToString().ToLowerInvariant(), o.S - (o.Kind == TrackFeatureKind.Drawbridge ? 62f : 26f), o.Kind == TrackFeatureKind.Drawbridge));
+            }
+        }
+        if (_spot >= _spots.Count) return false;
+        var (name, s, wait) = _spots[_spot];
+        if (_spotStart < 0f)
+        {
+            if (wait)
+            {
+                // Klappbrücke: warten, bis sie sich gerade hebt.
+                bool rising = false;
+                foreach (var o in _sim.Objects) if (o.Kind == TrackFeatureKind.Drawbridge && o.Warning > 0f) rising = true;
+                if (!rising) return true;
+            }
+            _sim.Teleport(0, s, name == "ramp" ? NearestRampLateral(s + 26f) : 0f);
+            _sim.Racers[0].Model.Velocity = _sim.Racers[0].Forward * 24f;
+            _spotStart = _sim.Time;
+            SyncViews(0f, snap: true);
+            return true;
+        }
+        if (_sim.Time - _spotStart < (name is "tunnel" ? 2.2f : name is "bruecke" ? 2.4f : name is "drawbridge" ? 2.4f : 1.15f)) return true;
+        var me = _sim.Racers[0];
+        GD.Print($"Bild {name}: S {me.S:0} m, seitlich {me.Lateral:0.0}, Höhe {me.Height:0.0} m, Luft {me.Airborne}, Tempo {me.Model.Speed:0}");
+        GetViewport().GetTexture().GetImage().SavePng($"{_shotDir}/{_shotIndex++:00}_{name}.png");
+        _spot++;
+        _spotStart = -1f;
+        return true;
+    }
+
+    private float NearestRampLateral(float s)
+    {
+        foreach (var o in _sim!.Objects)
+            if (o.Kind == TrackFeatureKind.Ramp && Mathf.Abs(_sim.Track.Delta(o.S, s)) < 2f) return o.Lateral;
+        return 0f;
     }
 
     /// <summary>Alle Textschlüssel des Rennmodus (für den Test und <c>TextTests</c>).</summary>
@@ -589,6 +672,7 @@ public partial class RaceMain : Node3D
                      "RACE_TAG_YOU", "RACE_TAG_YOU_TWO", "RACE_RESULT_TITLE", "RACE_BEST_LAP", "RACE_RESULT_KEYS", "RACE_PAUSE",
                      "RACE_START_BOOST", "RACE_STALLED", "RACE_TICKET_FOR", "RACE_YOU_HIT", "RACE_BLOCKED", "RACE_FINAL_LAP",
                      "RACE_FINISHED", "RACE_PERK_MOWER_FULL", "MENU_RACE",
+                     "RACE_TRICK", "RACE_TRICK_LANDED", "RACE_LAUNCHED", "RACE_BOUNCE", "RACE_SPLASH", "RACE_BRIDGE_OPENING",
                  })
             yield return k;
     }

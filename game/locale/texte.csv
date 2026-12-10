@@ -416,8 +416,8 @@ RACE_STALLED,Abgewürgt!,Stalled!
 RACE_TICKET_FOR,Knöllchen für {0}!,Parking ticket for {0}!
 RACE_YOU_HIT,Treffer: {0},Hit: {0}
 RACE_BLOCKED,Abgeprallt!,Bounced off!
-RACE_HELP_SOLO,Fahren W/S/A/D bzw. Stick+Trigger · Drift Leertaste/A · Karte E/Linksklick bzw. RB (Rechtsklick: nach hinten) · Sonderwaffe Q/Y · Hupe H/X · Pause Esc,Drive W/S/A/D or stick+triggers · Drift Space/A · Card E/left click or RB (right click: backwards) · Special Q/Y · Horn H/X · Pause Esc
-RACE_HELP_DUO,"Fahrer: Stick+Trigger, Drift A, Hupe X · Schütze: Karte RT/Linksklick (Stick oder Maus zielt, nach hinten = Falle hinter euch), Sonderwaffe Y/Q · Pause Esc/Start","Driver: stick+triggers, drift A, horn X · Gunner: card RT/left click (stick or mouse aims, backwards = trap behind you), special Y/Q · Pause Esc/Start"
+RACE_HELP_SOLO,Fahren W/S/A/D bzw. Stick+Trigger · Drift Leertaste/A (in der Luft: Trick) · Karte E/Linksklick bzw. RB (Rechtsklick: nach hinten) · Sonderwaffe Q/Y · Hupe H/X · Pause Esc,Drive W/S/A/D or stick+triggers · Drift Space/A (in the air: trick) · Card E/left click or RB (right click: backwards) · Special Q/Y · Horn H/X · Pause Esc
+RACE_HELP_DUO,"Fahrer: Stick+Trigger, Drift A (in der Luft: Trick), Hupe X · Schütze: Karte RT/Linksklick (Stick oder Maus zielt, nach hinten = Falle hinter euch), Sonderwaffe Y/Q · Pause Esc/Start","Driver: stick+triggers, drift A (in the air: trick), horn X · Gunner: card RT/left click (stick or mouse aims, backwards = trap behind you), special Y/Q · Pause Esc/Start"
 RACE_SELECT_TITLE,Wagenwahl,Choose your vehicle
 RACE_SELECT_TRACK,Strecke: {0} · 3 Runden · 6 Wagen,Track: {0} · 3 laps · 6 vehicles
 RACE_HOME_HERE,Heimstrecke,home track
@@ -436,18 +436,24 @@ RACE_BEST_LAP,beste Runde {0},best lap {0}
 RACE_RESULT_KEYS,Enter/A: nochmal · Esc/B: Wagenwahl · M/Y: Hauptmenü,Enter/A: again · Esc/B: vehicle select · M/Y: main menu
 RACE_PAUSE,"Pause\n\nEsc/Start: weiter · Rücktaste/Select: neu starten · B: Wagenwahl · M/Y: Hauptmenü","Paused\n\nEsc/Start: resume · Backspace/Select: restart · B: vehicle select · M/Y: main menu"
 RACE_TRACK_WEDDINGAVENUE,Standesamt-Allee,Registry Office Avenue
-RACE_TRACK_PROMENADE_TEXT,"Strandsand, Tiefsand-Bogen, Furt und Bohlensteg. Heimstrecke des Eiswagens.","Beach sand, a deep-sand bend, a ford and a boardwalk. Home of the ice cream van."
-RACE_TRACK_CAMPING_TEXT,"Schotter, Zeltwiese und Holzstege. Abkürzungen: Gasse zwischen den Wohnwagen (nur schmale Wagen) und quer durch den Badesee. Heimstrecke des Pizza-Rollers.","Gravel, tent meadow and boardwalks. Shortcuts: the alley between the caravans (slim vehicles only) and straight through the lake. Home of the pizza scooter."
-RACE_TRACK_ALLOTMENT_TEXT,"Kieswege mit engen Ecken, Rasenstücke und Kürbisse. Abkürzung durch den Gartenteich. Heimstrecke des Rasenmähers.","Gravel paths with tight corners, lawns and pumpkins. Shortcut through the garden pond. Home of the lawnmower."
-RACE_TRACK_HARBOUR_TEXT,"Kaipflaster voller Fischkisten, Bohlen auf der Pier, Slipanlage. Abkürzung durch die Lagerhalle. Heimstrecke des Müllwagens.","Quayside cobbles full of fish crates, pier planks, a slipway. Shortcut through the warehouse. Home of the garbage truck."
-RACE_TRACK_THEMEPARK_TEXT,"Gischt der Wildwasserbahn, Geisterbahn-Holz, Lavafeld am Vulkan. Abkürzung durch die Lavahöhle. Heimstrecke der Feuerwehr.","Log flume spray, ghost train boards, a lava field by the volcano. Shortcut through the lava cave. Home of the fire engine."
-RACE_TRACK_WEDDINGAVENUE_TEXT,"Lange Prachtallee, Kopfsteinpflaster am Marktplatz, Geschenkestapel. Abkürzung durch den Stadtpark. Heimstrecke der Limousine.","A long grand avenue, cobbles on the market square, piles of wedding gifts. Shortcut through the city park. Home of the limousine."
+RACE_TRACK_PROMENADE_TEXT,"Strandsand, Dünen mit Kamm zum Abheben, Furt, Wasserbälle und Surfbrett-Schanze. Heimstrecke des Eiswagens.","Beach sand, dunes with a crest to take off from, a ford, beach balls and a surfboard ramp. Home of the ice cream van."
+RACE_TRACK_CAMPING_TEXT,"Schotter, Zeltwiese auf dem Hügel, Holzbrücke, Hüpfburgen und die Schranke. Abkürzungen: Wohnwagen-Gasse (nur schmale Wagen) und Badesee. Heimstrecke des Pizza-Rollers.","Gravel, a hilltop tent meadow, a wooden bridge, bouncy castles and the barrier. Shortcuts: caravan alley (slim vehicles only) and the lake. Home of the pizza scooter."
+RACE_TRACK_ALLOTMENT_TEXT,"Kieswege mit engen Ecken, Hügelbeet, Komposthaufen, Rasensprenger und Schubkarren-Schanze. Abkürzung durch den Gartenteich. Heimstrecke des Rasenmähers.","Gravel paths with tight corners, a raised bed, a compost heap, sprinklers and a wheelbarrow ramp. Shortcut through the pond. Home of the lawnmower."
+RACE_TRACK_HARBOUR_TEXT,"Klappbrücke über das Hafenbecken, Kranhaken, Container-Tunnel und Fischkisten. Abkürzung durch die Lagerhalle. Heimstrecke des Müllwagens.","A drawbridge over the harbour basin, a swinging crane hook, a container tunnel and fish crates. Shortcut through the warehouse. Home of the garbage truck."
+RACE_TRACK_THEMEPARK_TEXT,"Eine Acht mit Brücke über sich selbst, Achterbahn-Buckel, Tunnel unter dem Vulkan und Lava-Geysire. Abkürzung durch die Lavahöhle. Heimstrecke der Feuerwehr.","A figure eight that bridges over itself, roller coaster humps, a tunnel under the volcano and lava geysers. Shortcut through the lava cave. Home of the fire engine."
+RACE_TRACK_WEDDINGAVENUE_TEXT,"Prachtallee durchs Stadttor, buckelige Liebesschlösser-Brücke, Hochzeitstorten und Sektfontäne. Abkürzung durch den Stadtpark. Heimstrecke der Limousine.","A grand avenue through the city gate, a humpback love-lock bridge, wedding cakes and a champagne fountain. Shortcut through the city park. Home of the limousine."
 RACE_SHORTCUT_ALLEY_CARAVANS,Abkürzung: Wohnwagen-Gasse!,Shortcut: caravan alley!
 RACE_SHORTCUT_LAKE,Abkürzung: quer durch den Badesee!,Shortcut: straight through the lake!
 RACE_SHORTCUT_POND,Abkürzung: durch den Gartenteich!,Shortcut: through the garden pond!
 RACE_SHORTCUT_WAREHOUSE,Abkürzung: durch die Lagerhalle!,Shortcut: through the warehouse!
 RACE_SHORTCUT_LAVACAVE,Abkürzung: Lavahöhle!,Shortcut: lava cave!
 RACE_SHORTCUT_PARK,Abkürzung: durch den Stadtpark!,Shortcut: through the city park!
+RACE_TRICK,Trick!,Trick!
+RACE_TRICK_LANDED,Trick-Turbo!,Trick turbo!
+RACE_LAUNCHED,Abflug!,Lift-off!
+RACE_BOUNCE,Boing!,Boing!
+RACE_SPLASH,Platsch! Rausgefischt …,Splash! Fished out …
+RACE_BRIDGE_OPENING,"Achtung, die Brücke geht hoch!","Look out, the bridge is going up!"
 CHEF_DONE_3,"Sauber. {0} Trinkgeld, aber gebt nicht alles für Pommes aus.","Neat. {0} in tips, but don't blow it all on fries."
 CHEF_FAILED_3,Ich schreib das auf. Ich schreib alles auf.,I'm writing that down. I write everything down.
 CHEF_STOP_MISSED_3,Die Lieferung steht noch da und schmilzt. Wie meine Geduld.,"The delivery is still sitting there, melting. Like my patience."

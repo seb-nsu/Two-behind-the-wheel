@@ -35,7 +35,10 @@ public sealed class RaceProjectile
     internal float FlightTotal { get; init; }
     internal float Flight { get; set; }
     public bool IsLob => FlightTotal > 0f;
-    public float Height => IsLob ? 4f * 7f * (Flight / FlightTotal) * (1f - Flight / FlightTotal) : 0.8f;
+    /// <summary>Höhe des Bodens unter dem Wurf (Strecken mit Höhe, Umsetzungsplan 5.16).</summary>
+    public float Base { get; internal set; }
+    internal bool Started { get; set; }
+    public float Height => Base + (IsLob ? 4f * 7f * (Flight / FlightTotal) * (1f - Flight / FlightTotal) : 0.8f);
 }
 
 public enum TrapKind : byte
@@ -53,6 +56,8 @@ public sealed class RaceTrap
     public float Life { get; internal set; }
     public int Owner { get; internal init; }
     internal float Arm { get; set; } = 0.6f;
+    /// <summary>Höhe des Bodens, auf dem die Falle liegt.</summary>
+    public float Height { get; internal set; }
 }
 
 public sealed partial class RaceSimulation
@@ -130,6 +135,8 @@ public sealed partial class RaceSimulation
                 r.ShieldTime = 6f;
                 break;
         }
+        if (item is RaceItem.Cream or RaceItem.GnomeCrew && _traps.Count > 0)
+            _traps[^1].Height = GroundNear(_traps[^1].Position, r.Hint);
         Raise(RaceEventKind.ItemUsed, r.Index, item: item, pos: r.Position);
         if (item != RaceItem.Espresso || r.ItemCharges <= 0)
         {
@@ -216,7 +223,7 @@ public sealed partial class RaceSimulation
             if (o == r) continue;
             var d = o.Position - r.Position;
             float len = d.Length();
-            if (len > 18f || len < 0.01f || Vector2.Dot(d / len, dir) < cosLimit) continue;
+            if (len > 18f || len < 0.01f || Vector2.Dot(d / len, dir) < cosLimit || !SameLevel(o.Height, r.Height)) continue;
             if (Hit(o, RaceHit.Slow, 2.2f, r)) o.Model.Velocity += d / len * 6f;
         }
         Raise(RaceEventKind.Foam, r.Index, pos: r.Position + dir * 9f);
@@ -227,6 +234,14 @@ public sealed partial class RaceSimulation
         for (int i = _projectiles.Count - 1; i >= 0; i--)
         {
             var p = _projectiles[i];
+            if (!p.Started)
+            {
+                // Würfe starten auf der Höhe des Werfers und suchen die Strecke von seiner Stelle aus (Brücke über die eigene Strecke).
+                p.Started = true;
+                var thrower = _racers[p.Owner];
+                p.Hint = thrower.Hint;
+                p.Base = thrower.Ground;
+            }
             p.Life -= dt;
             bool remove = p.Life <= 0f;
             if (!remove)
@@ -249,15 +264,16 @@ public sealed partial class RaceSimulation
         p.Position = Vector2.Lerp(p.From, p.To, t);
         if (t < 1f) return false;
         var owner = _racers[p.Owner];
+        p.Base = GroundNear(p.Position, owner.Hint);
         foreach (var o in _racers)
         {
-            if (o == owner || Vector2.Distance(o.Position, p.Position) > p.Radius + o.Radius) continue;
+            if (o == owner || Vector2.Distance(o.Position, p.Position) > p.Radius + o.Radius || !SameLevel(o.Height, p.Base, 3f)) continue;
             if (p.Kind == ProjectileKind.IceBall) Hit(o, RaceHit.Freeze, 1.4f, owner);
             else Hit(o, RaceHit.Stop, 1.3f, owner); // Brautstrauß: alle balgen sich darum.
         }
         // Die Eiskugel räumt auch Fallen weg.
         if (p.Kind == ProjectileKind.IceBall)
-            _traps.RemoveAll(tr => Vector2.Distance(tr.Position, p.Position) < p.Radius);
+            _traps.RemoveAll(tr => Vector2.Distance(tr.Position, p.Position) < p.Radius && SameLevel(tr.Height, p.Base));
         Raise(RaceEventKind.AreaLanded, p.Owner, pos: p.Position, hit: p.Kind == ProjectileKind.IceBall ? RaceHit.Freeze : RaceHit.Stop);
         return true;
     }
@@ -305,6 +321,7 @@ public sealed partial class RaceSimulation
         }
         p.Position += p.Velocity * dt;
         proj = Track.Project(p.Position, p.Hint);
+        p.Base = Track.HeightAt(proj.S);
         float limit = Track.HalfWidth - p.Radius * 0.5f;
         if (MathF.Abs(proj.Lateral) > limit && !OnAnyShortcut(p.Position))
         {
@@ -326,6 +343,7 @@ public sealed partial class RaceSimulation
             if (o == owner && p.Kind != ProjectileKind.FizzBomb) continue;
             if ((p.HitMask & (1UL << k)) != 0) continue;
             if (Vector2.DistanceSquared(o.Position, p.Position) > (p.Radius + o.Radius) * (p.Radius + o.Radius)) continue;
+            if (!SameLevel(o.Height, p.Base, 2.2f)) continue; // über einen Sprung hinweg oder auf der anderen Ebene
             float spin = p.Kind switch
             {
                 ProjectileKind.FizzBomb => 1.0f,
@@ -340,7 +358,7 @@ public sealed partial class RaceSimulation
         // Brausebombe und Walzen räumen Fallen ab.
         for (int t = _traps.Count - 1; t >= 0; t--)
         {
-            if (Vector2.Distance(_traps[t].Position, p.Position) > _traps[t].Radius + p.Radius) continue;
+            if (Vector2.Distance(_traps[t].Position, p.Position) > _traps[t].Radius + p.Radius || !SameLevel(_traps[t].Height, p.Base)) continue;
             _traps.RemoveAt(t);
             if (p.Kind == ProjectileKind.FizzBomb) return true;
         }
@@ -360,6 +378,7 @@ public sealed partial class RaceSimulation
                 if (remove) break;
                 if (r.Index == t.Owner && t.Arm > 0f) continue;
                 if (Vector2.Distance(r.Position, t.Position) > t.Radius + r.Radius * 0.6f) continue;
+                if (r.Height - t.Height > 1.1f || r.Height - t.Height < -2.5f) continue; // drüber gesprungen
                 if (t.Kind == TrapKind.Cream)
                 {
                     Hit(r, RaceHit.Spin, 1.1f, r.Index == t.Owner ? null : _racers[t.Owner]);
