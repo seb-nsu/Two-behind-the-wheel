@@ -815,6 +815,7 @@ PAD_CONNECTED,Gamepad {0} verbunden,Gamepad {0} connected
 PAD_DISCONNECTED,Gamepad {0} getrennt,Gamepad {0} disconnected
 DUEL_OPP_ONLINE,online (du hostest),online (you host)
 DUEL_ONLINE_CANCEL,"Dein Mitspieler tritt über „Online → Beitreten“ oder eine Steam-Einladung bei. Esc/B: abbrechen","Your partner joins via “Online → Join” or a Steam invite. Esc/B: cancel"
+DUEL_RULES_2V2_ONLINE,"2:2 online: An jedem Rechner sitzt ein Team, Gerät 1 fährt, Gerät 2 schießt. Du spielst Team Rosa, die Gegenseite Team Blau. Fehlt das zweite Gerät, schießt der Computer.","2v2 online: one team per computer, device 1 drives, device 2 shoots. You play Team Pink, the other side Team Blue. Without a second device, the computer shoots."
 MENU_SHIFT,Schicht: {0} ({1}/{2}),Shift: {0} ({1}/{2})
 SHIFT_0,Frühschicht,Early shift
 SHIFT_1,Spätschicht,Late shift

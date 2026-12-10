@@ -6,7 +6,7 @@
 #   powershell -ExecutionPolicy Bypass -File tools\spieltests.ps1 smoke menue         # nur einzelne Tests
 #   powershell -ExecutionPolicy Bypass -File tools\spieltests.ps1 -Exe build\windows\ZweiAmSteuer.console.exe
 #
-# Tests: smoke, hof, hof-ramme, ende, ende-wrack, ende-kunde, ende-finalboss, menue, texte, musik, replay, camping, garten, hafen, vulkan, boss, schicht, tipps, foto, demo, friendspass, vollversion, muell, traktor, limo, pizza, feuerwehr, fahrschule, gamepad, renn, zombiemeister, duell, duell-2v2, netz, netz-abbruch, netz-zm, netz-duell.
+# Tests: smoke, hof, hof-ramme, ende, ende-wrack, ende-kunde, ende-finalboss, menue, texte, musik, replay, camping, garten, hafen, vulkan, boss, schicht, tipps, foto, demo, friendspass, vollversion, muell, traktor, limo, pizza, feuerwehr, fahrschule, gamepad, renn, zombiemeister, duell, duell-2v2, netz, netz-abbruch, netz-zm, netz-duell, netz-duell-2v2.
 # Godot findet tools\godot-finden.ps1: GODOT_MONO_BIN oder GODOT_BIN (nur .NET-Fassung) oder die Fassung laut .godot-version in der Spiele-Basis.
 # Logs landen in $env:SPIELTEST_LOGS (Standard spieltest-logs\).
 # Voraussetzung mit Editor: einmal "--import" und "dotnet build game\ZweiAmSteuer.sln".
@@ -22,7 +22,7 @@ $ErrorActionPreference = 'Stop'
 try { [Console]::OutputEncoding = [System.Text.Encoding]::UTF8 } catch { }
 $root = Split-Path -Parent $PSScriptRoot
 if (-not $Tests -or $Tests.Count -eq 0) {
-    $Tests = @('smoke', 'hof', 'hof-ramme', 'ende', 'ende-wrack', 'ende-kunde', 'ende-finalboss', 'menue', 'texte', 'musik', 'replay', 'camping', 'garten', 'hafen', 'vulkan', 'boss', 'schicht', 'tipps', 'foto', 'demo', 'friendspass', 'vollversion', 'muell', 'traktor', 'limo', 'pizza', 'feuerwehr', 'fahrschule', 'gamepad', 'renn', 'zombiemeister', 'duell', 'duell-2v2', 'netz', 'netz-abbruch', 'netz-zm', 'netz-duell')
+    $Tests = @('smoke', 'hof', 'hof-ramme', 'ende', 'ende-wrack', 'ende-kunde', 'ende-finalboss', 'menue', 'texte', 'musik', 'replay', 'camping', 'garten', 'hafen', 'vulkan', 'boss', 'schicht', 'tipps', 'foto', 'demo', 'friendspass', 'vollversion', 'muell', 'traktor', 'limo', 'pizza', 'feuerwehr', 'fahrschule', 'gamepad', 'renn', 'zombiemeister', 'duell', 'duell-2v2', 'netz', 'netz-abbruch', 'netz-zm', 'netz-duell', 'netz-duell-2v2')
 }
 
 if ($Exe) {
@@ -106,14 +106,14 @@ function NetzZm([string]$name, [int]$port) {
     if (-not ($th -match 'NET-ZM OK \[Host\]' -and $tg -match 'NET-ZM OK \[Gast\]')) { $fehler.Add($name) }
 }
 
-# Duell online: Host Team Rosa, Gast Team Blau, je ein Bot am Steuer.
-function NetzDuell([string]$name, [int]$port) {
+# Duell online: Host Team Rosa, Gast Team Blau, je ein Bot am Steuer. $extra geht an beide (--zwei-gegen-zwei; der Gast prüft das Format aus dem Welcome).
+function NetzDuell([string]$name, [int]$port, [string[]]$extra = @()) {
     Write-Host ">> $name"
     $logHost = Join-Path $logs "$name-host.log"
     $logGast = Join-Path $logs "$name-gast.log"
-    $h = Start-Lauf @('--duell-netz-host', "--port=$port", '--net-latency=80') $logHost
+    $h = Start-Lauf (@('--duell-netz-host', "--port=$port", '--net-latency=80') + $extra) $logHost
     Start-Sleep -Seconds 2
-    $g = Start-Lauf @('--duell-netz-gast', '--join=127.0.0.1', "--port=$port", '--net-latency=80') $logGast
+    $g = Start-Lauf (@('--duell-netz-gast', '--join=127.0.0.1', "--port=$port", '--net-latency=80') + $extra) $logGast
     Warte $g 120
     Warte $h 120
     $th = Log-Text $logHost
@@ -161,6 +161,7 @@ foreach ($t in $Tests) {
         'netz-abbruch' { Netz 'netz-abbruch' 24691 @('--net-drop=300') }
         'netz-zm'      { NetzZm 'netz-zm' 24692 }
         'netz-duell'   { NetzDuell 'netz-duell' 24693 }
+        'netz-duell-2v2' { NetzDuell 'netz-duell-2v2' 24694 @('--zwei-gegen-zwei') }
         default        { Write-Host "Unbekannter Test: $t"; $fehler.Add($t) }
     }
 }

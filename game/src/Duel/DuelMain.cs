@@ -22,7 +22,7 @@ namespace ZweiAmSteuer.Duel;
 /// liest die Geräte, verteilt die Plätze und zeigt alles an. Plätze ohne Gerät übernimmt ein Computer.
 /// <para>1:1: Gerät 1 steuert Team A allein, Gerät 2 Team B allein (Solo-Doppelsteuerung). 2:2: Geräte 1 und 2 sind
 /// Fahrer und Schütze von Team A, Geräte 3 und 4 von Team B. Mit nur zwei Geräten spielt das Koop-Paar gegen ein
-/// Computer-Team. Online 1:1 siehe <c>DuelMain.Net.cs</c>.</para>
+/// Computer-Team. Online (1:1 und 2:2, je Rechner ein Team) siehe <c>DuelMain.Net.cs</c>.</para>
 /// </summary>
 public partial class DuelMain : Node3D
 {
@@ -169,13 +169,13 @@ public partial class DuelMain : Node3D
         if (s_format == DuelFormat.OneVsOne)
         {
             _seats[0, 0] = Dev(0);
-            if (!s_vsComputer) _seats[1, 0] = Dev(1);
+            if (!s_vsComputer && !s_online) _seats[1, 0] = Dev(1);
         }
         else
         {
             _seats[0, 0] = Dev(0);
             _seats[0, 1] = Dev(1);
-            if (!s_vsComputer)
+            if (!s_vsComputer && !s_online)
             {
                 _seats[1, 0] = Dev(2);
                 _seats[1, 1] = Dev(3);
@@ -183,7 +183,8 @@ public partial class DuelMain : Node3D
         }
     }
 
-    private int HumansNeeded => s_format == DuelFormat.OneVsOne ? (s_vsComputer ? 1 : 2) : (s_vsComputer ? 2 : 4);
+    /// <summary>Menschen an diesem Rechner; online sitzt die Gegenseite am anderen Rechner.</summary>
+    private int HumansNeeded => s_format == DuelFormat.OneVsOne ? (s_vsComputer || s_online ? 1 : 2) : (s_vsComputer || s_online ? 2 : 4);
 
     // ---------- Bildschirme ----------
 
@@ -208,7 +209,8 @@ public partial class DuelMain : Node3D
         int humans = System.Math.Min(HumansNeeded, _devices.Count);
         sb.Append(Loc.F("DUEL_DEVICES", _devices.Count, HumansNeeded)).Append('\n');
         if (humans < HumansNeeded) sb.Append(Loc.T("DUEL_BOTS_FILL")).Append('\n');
-        sb.Append('\n').Append(Loc.T(s_format == DuelFormat.OneVsOne ? "DUEL_RULES_1V1" : "DUEL_RULES_2V2")).Append('\n');
+        string rules = s_format == DuelFormat.OneVsOne ? "DUEL_RULES_1V1" : s_online ? "DUEL_RULES_2V2_ONLINE" : "DUEL_RULES_2V2";
+        sb.Append('\n').Append(Loc.T(rules)).Append('\n');
         sb.Append(Loc.T("DUEL_RULES")).Append("\n\n");
         sb.Append(Loc.T("DUEL_SELECT_KEYS"));
         ShowScreen(sb.ToString());
@@ -227,7 +229,7 @@ public partial class DuelMain : Node3D
         switch (_row)
         {
             case Row.Format: s_format = s_format == DuelFormat.OneVsOne ? DuelFormat.TwoVsTwo : DuelFormat.OneVsOne; break;
-            // Computer → Mensch (am selben Rechner) → online (1:1, dieser Rechner hostet) → Computer.
+            // Computer → Mensch (am selben Rechner) → online (dieser Rechner hostet; 2:2 je Rechner ein Team) → Computer.
             case Row.Opponent:
                 if (s_online) { s_online = false; s_vsComputer = true; }
                 else if (s_vsComputer) s_vsComputer = false;
@@ -258,8 +260,8 @@ public partial class DuelMain : Node3D
         {
             var driver = _seats[t, 0];
             var gunner = s_format == DuelFormat.OneVsOne ? driver : _seats[t, 1];
-            // Online fährt Team Blau der Mensch am anderen Rechner, nicht der Computer.
-            bool remote = _net != NetRole.None && t == 1;
+            // Online steuert das Team am anderen Rechner kein Computer von hier (der Gast rechnet ohnehin nicht).
+            bool remote = _net == NetRole.Guest || (_net == NetRole.Host && t == 1);
             _botDrives[t] = driver == null && !remote;
             _botShoots[t] = gunner == null && !remote;
             _bots[t] = new DuelBot(seed * 7u + (uint)t, 0.95f) { Drives = _botDrives[t], Shoots = _botShoots[t] };
@@ -346,11 +348,11 @@ public partial class DuelMain : Node3D
         switch (_screen)
         {
             case Screen.Select:
+                // Beim Warten auf die Gegenseite steht die Wahl fest (das Welcome ist schon gepackt).
+                if (_hosting) { if (e.IsActionPressed("ui_cancel")) { Handled(); NetLeave(); RefreshSelect(); } break; }
                 if (e.IsActionPressed("ui_up")) { _row = (Row)(((int)_row + 4) % 5); RefreshSelect(); Handled(); }
                 else if (e.IsActionPressed("ui_down")) { _row = (Row)(((int)_row + 1) % 5); RefreshSelect(); Handled(); }
                 else if (e.IsActionPressed("ui_left") || e.IsActionPressed("ui_right")) { Handled(); ChangeRow(e.IsActionPressed("ui_left") ? -1 : 1); }
-                else if (_hosting && e.IsActionPressed("ui_cancel")) { Handled(); NetLeave(); RefreshSelect(); }
-                else if (_hosting) break;
                 else if (e.IsActionPressed("ui_accept")) { Handled(); if (_row == Row.Start) StartOrHost(); else ChangeRow(1); }
                 else if (e.IsActionPressed("ui_cancel")) { Handled(); BackToMenu(); }
                 break;
@@ -409,7 +411,7 @@ public partial class DuelMain : Node3D
     /// <summary>Steuerung eines Teams: Mensch-Plätze vom Gerät, der Rest vom Computer (2:2 auch gemischt).</summary>
     private DuelControls ControlsFor(DuelSimulation sim, int t)
     {
-        if (_net == NetRole.Host && t == 1) return RemoteControls();
+        if (_net == NetRole.Host && t == 1) return RemoteControls(sim.Cars[t]);
         var bot = _botDrives[t] || _botShoots[t] ? _bots[t].Decide(sim, t, Dt) : default;
         var car = sim.Cars[t];
         bool solo = s_format == DuelFormat.OneVsOne;
@@ -656,6 +658,6 @@ public partial class DuelMain : Node3D
         "DUEL_RESULT_DRAW", "DUEL_RESULT_WRECK", "DUEL_RESULT_POINTS", "DUEL_RESULT_LINE", "DUEL_RESULT_KEYS", "DUEL_PAUSE",
         "DUEL_ZONE", "DUEL_ZONE_BLOCKED", "DUEL_ZONE_OPEN", "DUEL_GO", "DUEL_SERVED", "DUEL_SLIP", "DUEL_LURED", "DUEL_STOLEN",
         "DUEL_DELIVERED", "DUEL_WRECKED", "DUEL_FINAL_MINUTE", "DUEL_TIME_UP", "DUEL_HUD_CAR", "DUEL_HUD_TOOLS",
-        "DUEL_SPECIAL_READY", "DUEL_SPECIAL_FIRED", "DUEL_SPECIAL_HIT", "DUEL_OPP_ONLINE", "DUEL_ONLINE_CANCEL",
+        "DUEL_SPECIAL_READY", "DUEL_SPECIAL_FIRED", "DUEL_SPECIAL_HIT", "DUEL_OPP_ONLINE", "DUEL_ONLINE_CANCEL", "DUEL_RULES_2V2_ONLINE",
     };
 }
