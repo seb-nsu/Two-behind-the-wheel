@@ -1152,16 +1152,14 @@ public partial class Main : Node3D
         TickHints();
     }
 
-    private string SeatsText()
+    private HudPresenter.Seats SeatsText()
     {
         string Device(int peer) => _mode switch
         {
             SessionMode.Local => _devices[peer - 1].ToString(),
             _ => (peer == PeerOne) == (_mode == SessionMode.Host) ? _devices[0].ToString() : "online",
         };
-        return _solo
-            ? Loc.F("HUD_SOLO", Device(PeerOne))
-            : Loc.F("HUD_SEATS", _seats.DriverPeer, Device(_seats.DriverPeer), _seats.GunnerPeer, Device(_seats.GunnerPeer));
+        return new HudPresenter.Seats(_seats.DriverPeer, Device(_seats.DriverPeer), _seats.GunnerPeer, Device(_seats.GunnerPeer), _solo);
     }
 
     public static string FlavorKey(IceFlavor f) => HudPresenter.FlavorKey(f);

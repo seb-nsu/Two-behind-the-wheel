@@ -2,10 +2,17 @@ using Godot;
 
 namespace ZweiAmSteuer.UI;
 
-/// <summary>Text-HUD für den Prototyp: Rollen, Tempo, Ressourcen, 15-Minuten-Timer, Sonderkarte, Netz, Tastenhilfe.</summary>
+/// <summary>
+/// HUD: Wagen-Tafel (Leben, Tank, XP, Gegner, Karten), Uhr, Sonderwaffe, Trinkgeld-Kette, Funk, Sonderkarte, Netz,
+/// Tastenhilfe. Seit 10.12.2026 auf Tafeln mit Pixel-Symbolen (<see cref="HudStyle"/>, <see cref="PixelIcons"/>).
+/// </summary>
 public partial class PrototypeHud : CanvasLayer
 {
-    private Label _status = null!;
+    private VehicleGauges _gauges = null!;
+    // Tafeln hinter den Texten (10.12.2026): passen sich der Textgröße an.
+    private Panel _timerPlate = null!, _stagePlate = null!, _orderPlate = null!, _chargePlate = null!, _chainPlate = null!;
+    private Panel _bannerPlate = null!, _goalsPlate = null!, _specialPlate = null!, _chimePlate = null!;
+    private TextureRect _radioIcon = null!, _chimeIcon = null!, _chargeIcon = null!, _chainIcon = null!, _scoreIcon = null!;
     private Label _help = null!;
     private Label _banner = null!;
     private Label _timer = null!;
@@ -54,12 +61,24 @@ public partial class PrototypeHud : CanvasLayer
             AddChild(blob);
             _cream.Add(blob);
         }
-        _status = MakeLabel(new Vector2(8, 6), 13);
+        // Tafeln zuerst, damit sie hinter den Texten liegen.
+        _timerPlate = Plate(HudStyle.PlateBox());
+        _stagePlate = Plate(HudStyle.PlateBox(HudStyle.Dim, border: 1, shadow: 2));
+        _orderPlate = Plate(HudStyle.PlateBox(HudStyle.Orange, border: 1, shadow: 2));
+        _chargePlate = Plate(HudStyle.PlateBox(HudStyle.Sky));
+        _bannerPlate = Plate(HudStyle.PlateBox(HudStyle.Gold, new Color(0.11f, 0.08f, 0.17f, 0.86f)));
+        _chainPlate = Plate(HudStyle.PlateBox(HudStyle.Pink));
+        _goalsPlate = Plate(HudStyle.PlateBox(HudStyle.Dim, border: 1, shadow: 2));
+        _specialPlate = Plate(HudStyle.PlateBox(HudStyle.Violet));
+        _chimePlate = Plate(HudStyle.PlateBox(HudStyle.Gold, border: 1, shadow: 2));
+        _gauges = new VehicleGauges { Position = new Vector2(6, 6) };
+        AddChild(_gauges);
+        _clock = Icon("clock", 2, new Vector2(0, 7));
         _help = MakeLabel(new Vector2(8, 482), 10);
         _banner = MakeLabel(new Vector2(0, 130), 22);
         _banner.HorizontalAlignment = HorizontalAlignment.Center;
         _banner.Size = new Vector2(900, 80);
-        _banner.Position = new Vector2(30, 120);
+        _banner.Position = new Vector2(30, 138);
         _banner.AutowrapMode = TextServer.AutowrapMode.WordSmart;
         _banner.Modulate = new Color(1f, 0.9f, 0.3f);
         _timer = MakeLabel(new Vector2(0, 4), 26);
@@ -78,12 +97,16 @@ public partial class PrototypeHud : CanvasLayer
         _net.HorizontalAlignment = HorizontalAlignment.Right;
         _net.Size = new Vector2(392, 40);
         _net.Modulate = new Color(0.6f, 1f, 0.7f);
-        _chime = MakeLabel(new Vector2(8, 280), 13);
-        _chime.Size = new Vector2(420, 18);
-        _radio = MakeLabel(new Vector2(8, 300), 14);
-        _radio.Size = new Vector2(420, 80);
+        _chimeIcon = Icon("bell", 1, new Vector2(10, 283));
+        _chime = MakeLabel(new Vector2(26, 280), 13);
+        _chime.Size = new Vector2(402, 18);
+        _radioIcon = Icon("radio", 1, new Vector2(10, 302));
+        _radio = MakeLabel(new Vector2(26, 298), 13);
+        // Sebastian 10.12.2026: Funk ohne Tafel, damit Gegner dahinter sichtbar bleiben; dicker dunkler Rand für Kontrast.
+        _radio.AddThemeConstantOverride("outline_size", 5);
+        _radio.AddThemeColorOverride("font_outline_color", HudStyle.Ink);
+        _radio.Size = new Vector2(388, 80); // Funk: unverkleinert und ohne Glätten, damit die Schrift scharf bleibt
         _radio.AutowrapMode = TextServer.AutowrapMode.WordSmart;
-        _radio.Modulate = new Color(1f, 0.75f, 0.45f);
         _order = MakeLabel(new Vector2(0, 56), 13);
         _order.HorizontalAlignment = HorizontalAlignment.Center;
         _order.Size = new Vector2(960, 20);
@@ -94,13 +117,15 @@ public partial class PrototypeHud : CanvasLayer
         _charge.Size = new Vector2(252, 18);
         var back = new StyleBoxFlat { BgColor = new Color(0f, 0f, 0f, 0.55f), BorderColor = new Color(0.75f, 0.95f, 1f) };
         back.SetBorderWidthAll(1);
-        _chargeBack = new Panel { Position = new Vector2(752, 66), Size = new Vector2(200, 10), MouseFilter = Control.MouseFilterEnum.Ignore };
+        _chargeIcon = Icon("snow", 2, new Vector2(750, 46));
+        _chargeBack = new Panel { Position = new Vector2(778, 66), Size = new Vector2(174, 10), MouseFilter = Control.MouseFilterEnum.Ignore };
         _chargeBack.AddThemeStyleboxOverride("panel", back);
         AddChild(_chargeBack);
         _chargeFill = new ColorRect { Position = new Vector2(1, 1), Size = new Vector2(0, 8), Color = new Color(0.55f, 0.85f, 1f), MouseFilter = Control.MouseFilterEnum.Ignore };
         _chargeBack.AddChild(_chargeFill);
         SetSpecialCharge(false, 0f, "");
 
+        _chainIcon = Icon("coin", 2, new Vector2(750, 86));
         _chain = MakeLabel(new Vector2(700, 80), 24);
         _chain.HorizontalAlignment = HorizontalAlignment.Right;
         _chain.Size = new Vector2(252, 30);
@@ -108,15 +133,16 @@ public partial class PrototypeHud : CanvasLayer
         _chain.Modulate = new Color(1f, 0.55f, 0.75f);
         var meltBack = new StyleBoxFlat { BgColor = new Color(0f, 0f, 0f, 0.55f), BorderColor = new Color(1f, 0.75f, 0.85f) };
         meltBack.SetBorderWidthAll(1);
-        _meltBack = new Panel { Position = new Vector2(752, 112), Size = new Vector2(200, 8), MouseFilter = Control.MouseFilterEnum.Ignore };
+        _meltBack = new Panel { Position = new Vector2(778, 112), Size = new Vector2(174, 8), MouseFilter = Control.MouseFilterEnum.Ignore };
         _meltBack.AddThemeStyleboxOverride("panel", meltBack);
         AddChild(_meltBack);
         _meltFill = new ColorRect { Position = new Vector2(1, 1), Size = new Vector2(0, 6), Color = new Color(1f, 0.6f, 0.75f), MouseFilter = Control.MouseFilterEnum.Ignore };
         _meltBack.AddChild(_meltFill);
-        _score = MakeLabel(new Vector2(700, 122), 12);
+        _scoreIcon = Icon("trophy", 1, new Vector2(0, 126));
+        _score = MakeLabel(new Vector2(700, 126), 12);
         _score.HorizontalAlignment = HorizontalAlignment.Right;
         _score.Size = new Vector2(252, 18);
-        _goals = MakeLabel(new Vector2(612, 142), 11);
+        _goals = MakeLabel(new Vector2(612, 148), 11);
         _goals.HorizontalAlignment = HorizontalAlignment.Right;
         _goals.Size = new Vector2(340, 60);
         _goals.Modulate = new Color(1f, 0.85f, 0.6f);
@@ -124,18 +150,56 @@ public partial class PrototypeHud : CanvasLayer
 
         // Einsteiger-Tipp (Tutorial-Runde 10.12.2026): unter Uhr und Auftrag, mit dunklem Kasten, damit er über der
         // bunten Arena lesbar bleibt. Unter der Auftragszeile (y 56), zwischen Statuszeilen links und Ladebalken rechts.
-        var hintStyle = new StyleBoxFlat { BgColor = new Color(0.05f, 0.1f, 0.18f, 0.78f), BorderColor = new Color(0.45f, 0.85f, 1f) };
-        hintStyle.SetBorderWidthAll(1);
-        hintStyle.SetCornerRadiusAll(4);
+        // Seit 10.12.2026 im Tafel-Stil des HUD: hellblauer Pixelrand, Stern-Symbol links.
+        var hintStyle = HudStyle.PlateBox(HudStyle.Sky, new Color(0.06f, 0.09f, 0.2f, 0.9f));
         hintStyle.SetContentMarginAll(6);
         _hintBox = new PanelContainer { Position = new Vector2(338, 76), Size = new Vector2(408, 10), Visible = false, MouseFilter = Control.MouseFilterEnum.Ignore };
         _hintBox.AddThemeStyleboxOverride("panel", hintStyle);
         AddChild(_hintBox);
-        _hint = new Label { CustomMinimumSize = new Vector2(396, 0), AutowrapMode = TextServer.AutowrapMode.WordSmart, HorizontalAlignment = HorizontalAlignment.Center };
+        var hintRow = new HBoxContainer { MouseFilter = Control.MouseFilterEnum.Ignore };
+        hintRow.AddThemeConstantOverride("separation", 6);
+        _hintBox.AddChild(hintRow);
+        var hintIcon = PixelIcons.Rect("star", 2, Vector2.Zero);
+        hintIcon.CustomMinimumSize = new Vector2(24, 24);
+        hintIcon.SizeFlagsVertical = Control.SizeFlags.ShrinkCenter;
+        hintRow.AddChild(hintIcon);
+        _hint = new Label { CustomMinimumSize = new Vector2(366, 0), AutowrapMode = TextServer.AutowrapMode.WordSmart, HorizontalAlignment = HorizontalAlignment.Center };
         _hint.AddThemeFontSizeOverride("font_size", 13);
-        _hint.AddThemeColorOverride("font_color", new Color(0.85f, 0.97f, 1f));
-        _hintBox.AddChild(_hint);
+        _hint.AddThemeColorOverride("font_color", new Color(0.88f, 0.97f, 1f));
+        _hint.AddThemeColorOverride("font_outline_color", HudStyle.Ink);
+        _hint.AddThemeConstantOverride("outline_size", 3);
+        hintRow.AddChild(_hint);
+        // Sebastian 10.12.2026: Anzeigen wirkten zu groß. Gruppen um ihre Bildschirmecke bzw. -kante verkleinern;
+        // innen bleiben alle Maße gleich (Tafeln, Texte und Symbole skalieren zusammen).
+        _gauges.Scale = Vector2.One * GaugeScale;
+        _gauges.TextureFilter = CanvasItem.TextureFilterEnum.Linear;
+        _hintBox.PivotOffset = new Vector2(204, 0);
+        _hintBox.Scale = Vector2.One * SideScale;
+        _hintBox.TextureFilter = CanvasItem.TextureFilterEnum.Linear;
+        Group(new Vector2(480, 2), TopScale, _timerPlate, _stagePlate, _orderPlate, _clock, _timer, _stage, _order);
+        Group(new Vector2(956, 4), SideScale, _chargePlate, _chainPlate, _goalsPlate, _chargeIcon, _chainIcon, _scoreIcon,
+            _chargeBack, _meltBack, _charge, _chain, _score, _goals, _net);
+        Group(new Vector2(6, 280), SideScale, _chimePlate, _chimeIcon, _chime);
+        Group(new Vector2(480, 478), SideScale, _specialPlate, _special);
+        Group(new Vector2(480, 138), TopScale, _bannerPlate, _banner);
         RefreshHelp();
+    }
+
+    /// <summary>Verkleinerung je Bereich (1 = Originalgröße der Tafeln).</summary>
+    public const float GaugeScale = 0.8f, TopScale = 0.82f, SideScale = 0.85f;
+
+    /// <summary>Knoten in eine Gruppe hängen, die um <paramref name="pivot"/> verkleinert wird (Reihenfolge = Zeichenreihenfolge).</summary>
+    private void Group(Vector2 pivot, float scale, params CanvasItem[] nodes)
+    {
+        // Verkleinerte Schrift linear filtern, sonst zerbröseln die Buchstaben (Projekt-Standard ist „Nearest“);
+        // die Pixel-Symbole setzen „Nearest“ selbst und bleiben scharf.
+        var g = new Control { Size = new Vector2(960, 540), PivotOffset = pivot, Scale = Vector2.One * scale, MouseFilter = Control.MouseFilterEnum.Ignore, TextureFilter = CanvasItem.TextureFilterEnum.Linear };
+        AddChild(g);
+        foreach (var n in nodes)
+        {
+            RemoveChild(n);
+            g.AddChild(n);
+        }
     }
 
     /// <summary>Einsteiger-Tipp setzen (leer = weg). Die letzte Sekunde blendet er aus.</summary>
@@ -148,6 +212,11 @@ public partial class PrototypeHud : CanvasLayer
             _hintBox.Size = new Vector2(408, 10); // Höhe neu an den Text anpassen
         }
         _hintBox.Visible = on && !EndShown;
+        // Unter Förderband und Boss-Tafel rücken, damit nichts übereinanderliegt.
+        float y = 76f;
+        if (_band is { Visible: true }) y = 128f;
+        if (_boss is { Visible: true }) y = _boss.Position.Y + 58f * TopScale + 4f;
+        _hintBox.Position = new Vector2(338, y);
         _hintBox.Modulate = new Color(1f, 1f, 1f, Mathf.Clamp(timeLeft, 0f, 1f));
     }
 
@@ -167,13 +236,13 @@ public partial class PrototypeHud : CanvasLayer
         if (!visible) { if (_boss != null) _boss.Visible = false; return; }
         if (_boss == null) BuildBoss();
         _boss!.Visible = true;
-        _boss.Position = new Vector2(250, belowBand ? 126 : 74);
+        _boss.Position = new Vector2(BossX, belowBand ? 130 : 60);
         _bossName.Text = name;
         _bossName.Modulate = enraged ? new Color(1f, 0.45f, 0.35f) : new Color(1f, 0.9f, 0.6f);
-        _bossFill.Size = new Vector2(456f * Mathf.Clamp(hp01, 0f, 1f), 10f);
+        _bossFill.Size = new Vector2((BossBar - 4f) * Mathf.Clamp(hp01, 0f, 1f), 10f);
         _bossFill.Color = enraged ? new Color(1f, 0.2f + 0.15f * Mathf.Sin((float)_pulse * 8f), 0.15f) : new Color(0.95f, 0.3f, 0.25f);
         _bossGauge.Visible = gauge >= 0f;
-        _bossGauge.Size = new Vector2(456f * Mathf.Clamp(gauge, 0f, 1f), 4f);
+        _bossGauge.Size = new Vector2((BossBar - 4f) * Mathf.Clamp(gauge, 0f, 1f), 4f);
         _bossGauge.Color = gaugeColor;
         _bossNote.Text = note;
     }
@@ -181,39 +250,52 @@ public partial class PrototypeHud : CanvasLayer
     /// <summary>Für Tests: Name im Boss-Balken, leer wenn keiner zu sehen ist.</summary>
     public string BossBarText => _boss is { Visible: true } ? _bossName.Text : "";
 
+    private const float BossBar = 404f;
+
     private void BuildBoss()
     {
-        _boss = new Control { Position = new Vector2(250, 78), Size = new Vector2(460, 44), MouseFilter = Control.MouseFilterEnum.Ignore };
+        // Gestaltet 10.12.2026: eine Tafel mit Totenkopf, Name, Balken mit Glanzkante, Zweitbalken und Hinweis.
+        _boss = new Control { Position = new Vector2(BossX, 78), Size = new Vector2(BossBar + 40, 52), MouseFilter = Control.MouseFilterEnum.Ignore };
+        _boss.PivotOffset = new Vector2(_boss.Size.X / 2f, 0f);
+        _boss.Scale = Vector2.One * TopScale;
+        _boss.TextureFilter = CanvasItem.TextureFilterEnum.Linear;
         AddChild(_boss);
-        _bossName = new Label { Position = new Vector2(0, -2), Size = new Vector2(460, 18), HorizontalAlignment = HorizontalAlignment.Center };
+        HudStyle.Panel(_boss, new Vector2(0, -4), new Vector2(BossBar + 40, 58), HudStyle.PlateBox(HudStyle.Red, shadow: 3));
+        _boss.AddChild(PixelIcons.Rect("skull", 2, new Vector2(6, 10)));
+        _bossName = new Label { Position = new Vector2(34, -3), Size = new Vector2(BossBar, 18), HorizontalAlignment = HorizontalAlignment.Center };
         _bossName.AddThemeFontSizeOverride("font_size", 14);
-        _bossName.AddThemeColorOverride("font_outline_color", Colors.Black);
+        _bossName.AddThemeColorOverride("font_outline_color", HudStyle.Ink);
         _bossName.AddThemeConstantOverride("outline_size", 4);
         _boss.AddChild(_bossName);
-        var frame = new StyleBoxFlat { BgColor = new Color(0f, 0f, 0f, 0.6f), BorderColor = new Color(1f, 0.85f, 0.5f) };
-        frame.SetBorderWidthAll(1);
-        var back = new Panel { Position = new Vector2(0, 17), Size = new Vector2(460, 14), MouseFilter = Control.MouseFilterEnum.Ignore };
+        var frame = new StyleBoxFlat { BgColor = new Color(0.05f, 0.02f, 0.05f, 0.9f), BorderColor = HudStyle.Ink, AntiAliasing = false };
+        frame.SetBorderWidthAll(2);
+        var back = new Panel { Position = new Vector2(34, 16), Size = new Vector2(BossBar, 14), MouseFilter = Control.MouseFilterEnum.Ignore };
         back.AddThemeStyleboxOverride("panel", frame);
         _boss.AddChild(back);
-        _bossFill = new ColorRect { Position = new Vector2(2, 2), Size = new Vector2(456, 10), MouseFilter = Control.MouseFilterEnum.Ignore };
+        _bossFill = new ColorRect { Position = new Vector2(2, 2), Size = new Vector2(BossBar - 4, 10), MouseFilter = Control.MouseFilterEnum.Ignore };
         back.AddChild(_bossFill);
-        _bossGauge = new ColorRect { Position = new Vector2(2, 32), Size = new Vector2(456, 4), MouseFilter = Control.MouseFilterEnum.Ignore };
+        back.AddChild(new ColorRect { Position = new Vector2(2, 2), Size = new Vector2(BossBar - 4, 3), Color = new Color(1f, 1f, 1f, 0.25f), MouseFilter = Control.MouseFilterEnum.Ignore });
+        _bossGauge = new ColorRect { Position = new Vector2(36, 32), Size = new Vector2(BossBar - 4, 4), MouseFilter = Control.MouseFilterEnum.Ignore };
         _boss.AddChild(_bossGauge);
-        _bossNote = new Label { Position = new Vector2(0, 35), Size = new Vector2(460, 16), HorizontalAlignment = HorizontalAlignment.Center };
+        _bossNote = new Label { Position = new Vector2(34, 35), Size = new Vector2(BossBar, 16), HorizontalAlignment = HorizontalAlignment.Center };
         _bossNote.AddThemeFontSizeOverride("font_size", 11);
-        _bossNote.AddThemeColorOverride("font_outline_color", Colors.Black);
+        _bossNote.AddThemeColorOverride("font_outline_color", HudStyle.Ink);
         _bossNote.AddThemeConstantOverride("outline_size", 3);
         _boss.AddChild(_bossNote);
     }
 
+    /// <summary>Links neben der Wagen-Tafel, rechts vor den Tafeln der Sonderwaffe.</summary>
+    private const float BossX = 264f;
+
     /// <summary>Ladebalken der eingebauten Sonderwaffe. Voll: Balken und Text pulsieren.</summary>
-    public void SetSpecialCharge(bool visible, float charge, string text)
+    public void SetSpecialCharge(bool visible, float charge, string text, string icon = "snow")
     {
-        _charge.Visible = _chargeBack.Visible = visible;
+        _charge.Visible = _chargeBack.Visible = _chargePlate.Visible = _chargeIcon.Visible = visible;
+        if (visible && _chargeIcon.Texture != PixelIcons.Get(icon)) _chargeIcon.Texture = PixelIcons.Get(icon);
         if (!visible) return;
         _charge.Text = text;
         _chargeReady = charge >= 1f;
-        _chargeFill.Size = new Vector2(198f * Mathf.Clamp(charge, 0f, 1f), 8f);
+        _chargeFill.Size = new Vector2(172f * Mathf.Clamp(charge, 0f, 1f), 8f);
         if (!_chargeReady)
         {
             _chargeFill.Color = new Color(0.55f, 0.85f, 1f);
@@ -285,9 +367,9 @@ public partial class PrototypeHud : CanvasLayer
         _shownChain = chain;
         bool on = chain > 0;
         _chain.Text = on ? Loc.F("HUD_CHAIN", chain, multiplier.ToString("0.0")) : "";
-        _meltBack.Visible = on;
+        _meltBack.Visible = _chainPlate.Visible = _chainIcon.Visible = on;
         float f = Mathf.Clamp(cooling01, 0f, 1f);
-        _meltFill.Size = new Vector2(198f * f, 6f);
+        _meltFill.Size = new Vector2(172f * f, 6f);
         _meltFill.Color = new Color(0.55f, 0.55f, 0.6f).Lerp(new Color(1f, 0.6f, 0.75f), f);
         _score.Text = Loc.F("HUD_SCORE", score.ToString("N0"));
         Clips.StreamOverlay.Set("punkte", score.ToString("N0"));
@@ -303,12 +385,13 @@ public partial class PrototypeHud : CanvasLayer
     {
         _radio.Text = text;
         _radioTime = seconds;
-        _radio.Modulate = mood switch
+        // Helle Schrift mit reinem dunklem Rand (nicht Modulate, das würde den Rand mitfärben).
+        _radio.AddThemeColorOverride("font_color", mood switch
         {
-            ZweiAmSteuer.Core.Run.ChefMood.Pleased => new Color(0.85f, 1f, 0.55f),
-            ZweiAmSteuer.Core.Run.ChefMood.Angry => new Color(1f, 0.5f, 0.4f),
-            _ => new Color(1f, 0.75f, 0.45f),
-        };
+            ZweiAmSteuer.Core.Run.ChefMood.Pleased => new Color(0.82f, 1f, 0.6f),
+            ZweiAmSteuer.Core.Run.ChefMood.Angry => new Color(1f, 0.62f, 0.55f),
+            _ => new Color(1f, 0.9f, 0.62f),
+        });
     }
 
     /// <summary>Bimmel-Zeile über dem Funk: bereit (pulsiert), spielt, oder Sekunden bis bereit.</summary>
@@ -337,6 +420,107 @@ public partial class PrototypeHud : CanvasLayer
         }
     }
 
+    private Panel Plate(StyleBox style)
+    {
+        var p = new Panel { MouseFilter = Control.MouseFilterEnum.Ignore, Visible = false };
+        p.AddThemeStyleboxOverride("panel", style);
+        AddChild(p);
+        return p;
+    }
+
+    private TextureRect Icon(string name, int scale, Vector2 pos)
+    {
+        var r = PixelIcons.Rect(name, scale, pos);
+        AddChild(r);
+        return r;
+    }
+
+    private TextureRect _clock = null!;
+
+    /// <summary>Wagen-Tafel oben links: Leben, Tank, XP, Erledigt, Gegner, Tempo, Dachsprung, Sitzplätze.</summary>
+    public void SetGauges(in GaugeData data) => _gauges.Set(data);
+
+    /// <summary>Genommene Karten als Mini-Karten unter der Wagen-Tafel.</summary>
+    public void SetCards(System.Collections.Generic.IReadOnlyList<TakenCard> cards) => _gauges.SetCards(cards);
+
+    /// <summary>Technik-Zeile (nur Entwickler-Builds), leer = aus.</summary>
+    public void SetTech(string text) => _gauges.SetTech(text);
+
+    /// <summary>Für Tests: die Wagen-Tafel.</summary>
+    public VehicleGauges Gauges => _gauges;
+
+    /// <summary>Wo der Text eines Labels tatsächlich steht (nach Ausrichtung und Umbruch).</summary>
+    private static Rect2 TextRect(Label l)
+    {
+        var font = l.GetThemeFont("font");
+        int size = l.GetThemeFontSize("font_size");
+        bool wrap = l.AutowrapMode != TextServer.AutowrapMode.Off;
+        // Breite: längste Zeile; Höhe: so, wie das Label die Zeilen setzt (Zeilenhöhe × Zeilen), dazu der Umriss.
+        float outline = l.GetThemeConstant("outline_size");
+        float w = 0f;
+        if (wrap)
+            w = font.GetMultilineStringSize(l.Text, HorizontalAlignment.Left, l.Size.X, size, -1, TextServer.LineBreakFlag.Mandatory | TextServer.LineBreakFlag.WordBound).X;
+        else
+            foreach (var line in l.Text.Split('\n')) w = Mathf.Max(w, font.GetStringSize(line, HorizontalAlignment.Left, -1, size).X);
+        int lines = Mathf.Max(1, l.GetLineCount());
+        float h = lines * l.GetLineHeight() + (lines - 1) * l.GetThemeConstant("line_spacing");
+        w = Mathf.Min(w + outline, l.Size.X);
+        float x = l.HorizontalAlignment switch
+        {
+            HorizontalAlignment.Center => l.Position.X + (l.Size.X - w) / 2f,
+            HorizontalAlignment.Right => l.Position.X + l.Size.X - w,
+            _ => l.Position.X,
+        };
+        float y = l.VerticalAlignment switch
+        {
+            VerticalAlignment.Center => l.Position.Y + (l.Size.Y - h) / 2f,
+            VerticalAlignment.Bottom => l.Position.Y + l.Size.Y - h,
+            _ => l.Position.Y,
+        };
+        return new Rect2(x, y, w, h);
+    }
+
+    private readonly System.Collections.Generic.Dictionary<Label, string> _fitted = new();
+
+    /// <summary>Tafel um den Text legen (und ein Symbol links davor). Leerer oder unsichtbarer Text: Tafel weg.</summary>
+    private void FitPlate(Panel plate, Label l, TextureRect? icon = null, float padX = 7f, float padY = 2f)
+    {
+        bool on = l.Visible && l.Text.Length > 0;
+        plate.Visible = on;
+        if (icon != null) icon.Visible = on;
+        if (!on) { _fitted.Remove(l); return; }
+        string key = l.Text + l.Size;
+        if (_fitted.TryGetValue(l, out var last) && last == key) return;
+        _fitted[l] = key;
+        var r = TextRect(l);
+        float iconW = icon == null ? 0f : icon.Size.X + 5f;
+        if (icon != null) icon.Position = new Vector2(r.Position.X - iconW, r.Position.Y + (r.Size.Y - icon.Size.Y) / 2f);
+        plate.Position = new Vector2(r.Position.X - padX - iconW, r.Position.Y - padY);
+        plate.Size = new Vector2(r.Size.X + 2f * padX + iconW, r.Size.Y + 2f * padY);
+    }
+
+    /// <summary>Tafeln an die aktuellen Texte anpassen (einmal je Bild, misst nur bei geänderten Texten neu).</summary>
+    private void SyncPlates()
+    {
+        FitPlate(_timerPlate, _timer, _clock, 10f, 0f);
+        FitPlate(_bannerPlate, _banner, null, 14f, 4f);
+        FitPlate(_stagePlate, _stage, null, 8f, 0f);
+        FitPlate(_orderPlate, _order, null, 8f, 1f);
+        _radioIcon.Visible = _radio.Text.Length > 0;
+        FitPlate(_chimePlate, _chime, _chimeIcon, 6f, 1f);
+        FitPlate(_specialPlate, _special, null, 10f, 4f);
+        FitPlate(_goalsPlate, _goals, null, 6f, 2f);
+        _scoreIcon.Visible = _score.Text.Length > 0;
+        if (_scoreIcon.Visible) _scoreIcon.Position = new Vector2(TextRect(_score).Position.X - 16f, _score.Position.Y + 3f);
+        // Sonderwaffe und Kette: feste Tafeln rechts (Text, Balken und Symbol).
+        _chargePlate.Position = new Vector2(744, 42);
+        _chargePlate.Size = new Vector2(212, 40);
+        _chargeIcon.Position = new Vector2(750, 50);
+        _chainPlate.Position = new Vector2(744, 82);
+        _chainPlate.Size = new Vector2(212, 42);
+        _chainIcon.Position = new Vector2(750, 90);
+    }
+
     private Label MakeLabel(Vector2 pos, int fontSize)
     {
         var l = new Label { Position = pos };
@@ -350,8 +534,6 @@ public partial class PrototypeHud : CanvasLayer
 
     /// <summary>Unten nur noch der Hinweis auf Pause und Hilfe plus Funktionstasten; die volle Steuerung steht auf der Hilfe-Seite (F1).</summary>
     public void RefreshHelp() => _help.Text = $"\n{Loc.T("HELP_SHORT")}\n{Loc.T("HELP_3")}";
-
-    public void SetStatus(string text) => _status.Text = Clips.ClipSettings.Clean(text);
 
     public void SetTimer(string time, string stage, bool urgent)
     {
@@ -392,6 +574,7 @@ public partial class PrototypeHud : CanvasLayer
 
     public override void _Process(double delta)
     {
+        SyncPlates();
         if (_chargeReady && _charge.Visible)
         {
             _pulse += delta;
