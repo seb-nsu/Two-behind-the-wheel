@@ -37,6 +37,8 @@ public class WeddingLimoTests
         Assert.False(w.CapsMatter);
         Assert.False(w.HasChime);
         Assert.Equal(100f + Vehicles.LimoHpBonus, w.Stats[StatId.MaxHp]);
+        Assert.Equal(Vehicles.LimoRamDamage, w.Stats[StatId.RamDamage], 3);
+        Assert.True(Vehicles.CollisionTaken(VehicleKind.WeddingLimo) < 1f, "schwere Karosse");
         var l = Vehicles.Tuning(VehicleKind.WeddingLimo);
         var e = Vehicles.Tuning(VehicleKind.IceCreamTruck);
         Assert.True(l.MaxSpeed > e.MaxSpeed);

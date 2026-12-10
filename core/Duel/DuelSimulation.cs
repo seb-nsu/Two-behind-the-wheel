@@ -142,14 +142,16 @@ public sealed partial class DuelSimulation
     /// Wagen schwerer als gegen die Horde. Rundum-Schützen (Traktor) und schnelle Seitenschützen (Pizza-Roller) gewannen
     /// ohne Ausgleich 70–90 %, die Limousine mit Schussfeld nur nach hinten 15 %. Mit Ausgleich liegen alle
     /// sieben Wagen mit Sonderwaffen bei 41–56 % Siegen (24 Duelle je Paarung, CarHp 260).
+    /// Nach dem Koop-Ausgleich der Limousine, des Pizza-Rollers und der Feuerwehr (10.12.2026: mehr Panzer, Rammbügel, breiteres
+    /// Schussfeld, Müllwagen mit Ramm-Front) hier nachgezogen: 44–55 % Siege.
     /// </summary>
     public static float DuelHpAdjust(VehicleKind k) => k switch
     {
-        VehicleKind.GarbageTruck => 65f,
+        VehicleKind.GarbageTruck => 50f,
         VehicleKind.LawnTractor => -90f,
-        VehicleKind.WeddingLimo => 180f,
-        VehicleKind.PizzaScooter => -50f,
-        VehicleKind.FireEngine => 15f,
+        VehicleKind.WeddingLimo => -15f,
+        VehicleKind.PizzaScooter => -130f,
+        VehicleKind.FireEngine => -85f,
         VehicleKind.DrivingSchool => -20f,
         _ => 0f,
     };
