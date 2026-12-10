@@ -689,6 +689,8 @@ public partial class Main : Node3D
         }
         if (_mode == SessionMode.Local && NetSession.PumpLobby())
         {
+            // Der Host hat ein Duell gewählt: der Gast wechselt in die Duell-Szene (Protokoll 27).
+            if (NetSession.Mode == SessionMode.Guest && NetSession.GameMode == Core.Net.NetGameMode.Duel) Game.DuelMode = true;
             ReloadRun();
             return;
         }

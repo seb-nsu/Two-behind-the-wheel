@@ -22,7 +22,7 @@ namespace ZweiAmSteuer.Duel;
 /// liest die Geräte, verteilt die Plätze und zeigt alles an. Plätze ohne Gerät übernimmt ein Computer.
 /// <para>1:1: Gerät 1 steuert Team A allein, Gerät 2 Team B allein (Solo-Doppelsteuerung). 2:2: Geräte 1 und 2 sind
 /// Fahrer und Schütze von Team A, Geräte 3 und 4 von Team B. Mit nur zwei Geräten spielt das Koop-Paar gegen ein
-/// Computer-Team. Nur lokal; online braucht den Netz-Snapshot für zwei Wagen (GDD 12.1, Technik).</para>
+/// Computer-Team. Online 1:1 siehe <c>DuelMain.Net.cs</c>.</para>
 /// </summary>
 public partial class DuelMain : Node3D
 {
@@ -86,7 +86,8 @@ public partial class DuelMain : Node3D
         // --wagen=NAME und --wagen-b=NAME wählen die Wagen für Test und Bilder (sonst Eiswagen gegen Müllwagen).
         if (args.FirstOrDefault(a => a.StartsWith("--wagen=")) is { } wa) s_carA = Vehicles.Parse(wa["--wagen=".Length..]);
         if (args.FirstOrDefault(a => a.StartsWith("--wagen-b=")) is { } wb) s_carB = Vehicles.Parse(wb["--wagen-b=".Length..]);
-        if (_test || args.Any(a => a.StartsWith("--duell-bilder")))
+        _netTest = args.Any(a => a.StartsWith("--duell-netz"));
+        if (_test || _netTest || args.Any(a => a.StartsWith("--duell-bilder")))
             Loc.Init(args.FirstOrDefault(a => a.StartsWith("--lang="))?.Substring("--lang=".Length) ?? "de");
         if (_test)
         {
@@ -126,7 +127,11 @@ public partial class DuelMain : Node3D
             _stepsPerFrame = 2;
         }
         if (_test) StartDuel();
-        else ShowSelect();
+        else if (!NetReady())
+        {
+            ShowSelect();
+            if (_netTest) StartNetTest(args);
+        }
     }
 
     public override void _ExitTree()
@@ -158,7 +163,7 @@ public partial class DuelMain : Node3D
     private void AssignSeats()
     {
         for (int t = 0; t < 2; t++) for (int r = 0; r < 2; r++) _seats[t, r] = null;
-        bool test = _test || _shotDir != null;
+        bool test = _test || _netTest || _shotDir != null;
         if (test) return;
         InputDevice? Dev(int i) => i < _devices.Count ? _devices[i] : null;
         if (s_format == DuelFormat.OneVsOne)
@@ -196,7 +201,7 @@ public partial class DuelMain : Node3D
         var sb = new System.Text.StringBuilder();
         sb.Append(Loc.T("DUEL_SELECT_TITLE")).Append("\n\n");
         sb.Append(Mark(Row.Format)).Append(Loc.F("DUEL_ROW_FORMAT", Loc.T(s_format == DuelFormat.OneVsOne ? "DUEL_FORMAT_1V1" : "DUEL_FORMAT_2V2"))).Append('\n');
-        sb.Append(Mark(Row.Opponent)).Append(Loc.F("DUEL_ROW_OPPONENT", Loc.T(s_vsComputer ? "DUEL_OPP_COMPUTER" : "DUEL_OPP_HUMAN"))).Append('\n');
+        sb.Append(Mark(Row.Opponent)).Append(Loc.F("DUEL_ROW_OPPONENT", Loc.T(s_online ? "DUEL_OPP_ONLINE" : s_vsComputer ? "DUEL_OPP_COMPUTER" : "DUEL_OPP_HUMAN"))).Append('\n');
         sb.Append(Mark(Row.CarA)).Append(Loc.F("DUEL_ROW_CAR_A", Loc.T(Vehicles.NameKey(s_carA)))).Append('\n');
         sb.Append(Mark(Row.CarB)).Append(Loc.F("DUEL_ROW_CAR_B", Loc.T(Vehicles.NameKey(s_carB)))).Append('\n');
         sb.Append(Mark(Row.Start)).Append(Loc.T("DUEL_ROW_START")).Append("\n\n");
@@ -222,10 +227,15 @@ public partial class DuelMain : Node3D
         switch (_row)
         {
             case Row.Format: s_format = s_format == DuelFormat.OneVsOne ? DuelFormat.TwoVsTwo : DuelFormat.OneVsOne; break;
-            case Row.Opponent: s_vsComputer = !s_vsComputer; break;
+            // Computer → Mensch (am selben Rechner) → online (1:1, dieser Rechner hostet) → Computer.
+            case Row.Opponent:
+                if (s_online) { s_online = false; s_vsComputer = true; }
+                else if (s_vsComputer) s_vsComputer = false;
+                else s_online = true;
+                break;
             case Row.CarA: s_carA = NextDuelCar(s_carA, dir); break;
             case Row.CarB: s_carB = NextDuelCar(s_carB, dir); break;
-            case Row.Start: if (dir == 0) { StartDuel(); return; } break;
+            case Row.Start: if (dir == 0) { StartOrHost(); return; } break;
         }
         _sfx.Play(SfxId.CardLock);
         RefreshSelect();
@@ -238,6 +248,7 @@ public partial class DuelMain : Node3D
         _paused = false;
         _resultShown = false;
         _eventCounts.Clear();
+        if (_net == NetRole.Host) { _netTick = 0; _remote.Reset(); _netEvents.Clear(); }
         AssignSeats();
         uint seed = _test || _shotDir != null ? 42u : (uint)(Time.GetTicksUsec() & 0xFFFFFF) | 1u;
         var sim = new DuelSimulation(s_format, s_carA, s_carB, seed);
@@ -247,8 +258,10 @@ public partial class DuelMain : Node3D
         {
             var driver = _seats[t, 0];
             var gunner = s_format == DuelFormat.OneVsOne ? driver : _seats[t, 1];
-            _botDrives[t] = driver == null;
-            _botShoots[t] = gunner == null;
+            // Online fährt Team Blau der Mensch am anderen Rechner, nicht der Computer.
+            bool remote = _net != NetRole.None && t == 1;
+            _botDrives[t] = driver == null && !remote;
+            _botShoots[t] = gunner == null && !remote;
             _bots[t] = new DuelBot(seed * 7u + (uint)t, 0.95f) { Drives = _botDrives[t], Shoots = _botShoots[t] };
             // Solo (1:1) und Computer-Schützen wechseln die Sorte von selbst; der Mensch kann trotzdem von Hand wählen.
             sim.Cars[t].AutoFlavor = s_format == DuelFormat.OneVsOne || gunner == null;
@@ -336,16 +349,21 @@ public partial class DuelMain : Node3D
                 if (e.IsActionPressed("ui_up")) { _row = (Row)(((int)_row + 4) % 5); RefreshSelect(); Handled(); }
                 else if (e.IsActionPressed("ui_down")) { _row = (Row)(((int)_row + 1) % 5); RefreshSelect(); Handled(); }
                 else if (e.IsActionPressed("ui_left") || e.IsActionPressed("ui_right")) { Handled(); ChangeRow(e.IsActionPressed("ui_left") ? -1 : 1); }
-                else if (e.IsActionPressed("ui_accept")) { Handled(); if (_row == Row.Start) StartDuel(); else ChangeRow(1); }
+                else if (_hosting && e.IsActionPressed("ui_cancel")) { Handled(); NetLeave(); RefreshSelect(); }
+                else if (_hosting) break;
+                else if (e.IsActionPressed("ui_accept")) { Handled(); if (_row == Row.Start) StartOrHost(); else ChangeRow(1); }
                 else if (e.IsActionPressed("ui_cancel")) { Handled(); BackToMenu(); }
                 break;
             case Screen.Results:
-                if (e.IsActionPressed("ui_accept")) { Handled(); StartDuel(); }
-                else if (InputActions.Pressed(e, InputActions.ToMenu)) { Handled(); BackToMenu(); }
-                else if (e.IsActionPressed("ui_cancel")) { Handled(); ShowSelect(); }
+                if (e.IsActionPressed("ui_accept")) { Handled(); if (_net != NetRole.None) NetRematch(); else StartDuel(); }
+                else if (InputActions.Pressed(e, InputActions.ToMenu)) { Handled(); NetLeave(); BackToMenu(); }
+                else if (e.IsActionPressed("ui_cancel")) { Handled(); NetLeave(); ShowSelect(); }
                 break;
             case Screen.Duel:
-                if (InputActions.Pressed(e, InputActions.Pause))
+                // Online steht das Duell nicht still: Esc beendet die Verbindung und führt zur Auswahl.
+                if (_net != NetRole.None && e.IsActionPressed("ui_cancel")) { Handled(); NetLeave(); ShowSelect(); }
+                else if (_net != NetRole.None) break;
+                else if (InputActions.Pressed(e, InputActions.Pause))
                 {
                     Handled();
                     _paused = !_paused;
@@ -366,6 +384,7 @@ public partial class DuelMain : Node3D
     {
         if (_shotDir != null) Shots();
         if (_sweep != null) SweepFrame();
+        if (NetFrame((float)delta)) return;
         if (_screen == Screen.Select || _sim == null) return;
         var sim = _sim;
         if (!_paused && _screen == Screen.Duel)
@@ -383,12 +402,14 @@ public partial class DuelMain : Node3D
         }
         SyncViews((float)delta, snap: false);
         UpdateHud(sim, delta);
+        if (_net == NetRole.Host) { _netTick++; HostSend(); if (_netTest) NetTestCheck(sim); }
         if (_test) TestCheck(sim);
     }
 
     /// <summary>Steuerung eines Teams: Mensch-Plätze vom Gerät, der Rest vom Computer (2:2 auch gemischt).</summary>
     private DuelControls ControlsFor(DuelSimulation sim, int t)
     {
+        if (_net == NetRole.Host && t == 1) return RemoteControls();
         var bot = _botDrives[t] || _botShoots[t] ? _bots[t].Decide(sim, t, Dt) : default;
         var car = sim.Cars[t];
         bool solo = s_format == DuelFormat.OneVsOne;
@@ -483,6 +504,7 @@ public partial class DuelMain : Node3D
 
     private void OnDuelEvent(DuelEvent e)
     {
+        if (_net == NetRole.Host) _netEvents.Add(e);
         _eventCounts[e.Kind] = _eventCounts.GetValueOrDefault(e.Kind) + 1;
         string Team(int t) => Loc.T(t == 0 ? "DUEL_TEAM_A" : "DUEL_TEAM_B");
         switch (e.Kind)
@@ -634,6 +656,6 @@ public partial class DuelMain : Node3D
         "DUEL_RESULT_DRAW", "DUEL_RESULT_WRECK", "DUEL_RESULT_POINTS", "DUEL_RESULT_LINE", "DUEL_RESULT_KEYS", "DUEL_PAUSE",
         "DUEL_ZONE", "DUEL_ZONE_BLOCKED", "DUEL_ZONE_OPEN", "DUEL_GO", "DUEL_SERVED", "DUEL_SLIP", "DUEL_LURED", "DUEL_STOLEN",
         "DUEL_DELIVERED", "DUEL_WRECKED", "DUEL_FINAL_MINUTE", "DUEL_TIME_UP", "DUEL_HUD_CAR", "DUEL_HUD_TOOLS",
-        "DUEL_SPECIAL_READY", "DUEL_SPECIAL_FIRED", "DUEL_SPECIAL_HIT",
+        "DUEL_SPECIAL_READY", "DUEL_SPECIAL_FIRED", "DUEL_SPECIAL_HIT", "DUEL_OPP_ONLINE", "DUEL_ONLINE_CANCEL",
     };
 }

@@ -789,3 +789,5 @@ DEVICE_KEYBOARD_MOUSE,Maus + Tastatur,Mouse + keyboard
 DEVICE_GAMEPAD,Gamepad {0},Gamepad {0}
 PAD_CONNECTED,Gamepad {0} verbunden,Gamepad {0} connected
 PAD_DISCONNECTED,Gamepad {0} getrennt,Gamepad {0} disconnected
+DUEL_OPP_ONLINE,online (du hostest),online (you host)
+DUEL_ONLINE_CANCEL,"Dein Mitspieler tritt über „Online → Beitreten“ oder eine Steam-Einladung bei. Esc/B: abbrechen","Your partner joins via “Online → Join” or a Steam invite. Esc/B: cancel"

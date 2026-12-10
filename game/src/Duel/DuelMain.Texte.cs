@@ -17,7 +17,7 @@ public partial class DuelMain
 {
     private static readonly string[] SweepViews =
     {
-        "Auswahl 1:1 Computer", "Auswahl 1:1 Mensch", "Auswahl 2:2 Computer", "Auswahl 2:2 Mensch",
+        "Auswahl 1:1 Computer", "Auswahl 1:1 Mensch", "Auswahl 1:1 online", "Auswahl 2:2 Computer", "Auswahl 2:2 Mensch",
         "HUD 1:1", "HUD 2:2", "Pause", "Ergebnis",
     };
 
@@ -59,6 +59,7 @@ public partial class DuelMain
             _paused = false;
             s_format = view.Contains("2:2") ? DuelFormat.TwoVsTwo : DuelFormat.OneVsOne;
             s_vsComputer = view.EndsWith("Computer");
+            s_online = view.EndsWith("online");
             s_carA = s_carB = LongestCarName();
             RefreshSelect();
             return;
@@ -104,5 +105,7 @@ public partial class DuelMain
             sb.Append(team).Append(" · ").Append(car).Append('\n').Append(Loc.F("DUEL_RESULT_LINE", 1888, 188, 88, 8, 888, 8, 88, 88)).Append("\n\n");
         sb.Append(Loc.T("DUEL_RESULT_KEYS"));
         s.Fit("Ergebnis", sb.ToString(), 880, 15, 540 - 50);
+        // Warten auf den Mitspieler (Host): Status mit langer Steam-Zeile.
+        s.Fit("DUEL_ONLINE_CANCEL", Loc.F("NET_WAITING", "Steam · Lobby 109775241234567890 · Freunde eingeladen") + "\n\n" + Loc.T("DUEL_ONLINE_CANCEL"), 880, 15, 540 - 50);
     }
 }

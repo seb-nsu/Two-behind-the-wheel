@@ -8,7 +8,7 @@
 #   bash tools/spieltests.sh --exe build/linux/ZweiAmSteuer.x86_64  # gegen den exportierten Build
 #   bash tools/spieltests.sh --exe build/linux/ZweiAmSteuer.x86_64 smoke
 #
-# Tests: smoke, hof, hof-ramme, ende, ende-wrack, ende-kunde, menue, texte, musik, replay, camping, garten, hafen, vulkan, boss, muell, traktor, limo, pizza, feuerwehr, fahrschule, gamepad, renn, zombiemeister, duell, duell-2v2, netz, netz-abbruch, netz-zm.
+# Tests: smoke, hof, hof-ramme, ende, ende-wrack, ende-kunde, menue, texte, musik, replay, camping, garten, hafen, vulkan, boss, muell, traktor, limo, pizza, feuerwehr, fahrschule, gamepad, renn, zombiemeister, duell, duell-2v2, netz, netz-abbruch, netz-zm, netz-duell.
 # Godot findet tools/godot-finden.sh (GODOT_BIN, GODOT wie in der CI, sonst "godot" im PATH). Logs landen in $SPIELTEST_LOGS (Standard spieltest-logs/).
 # Voraussetzung mit Editor: einmal "godot --headless --path game --import" und "dotnet build game/ZweiAmSteuer.sln".
 # Ein Build mit Testskripte=false enthält die Skripte nicht; dort schlägt jeder Test fehl.
@@ -25,7 +25,7 @@ while [ $# -gt 0 ]; do
     *) tests+=("$1"); shift ;;
   esac
 done
-[ ${#tests[@]} -eq 0 ] && tests=(smoke hof hof-ramme ende ende-wrack ende-kunde menue texte musik replay camping garten hafen vulkan boss muell traktor limo pizza feuerwehr fahrschule gamepad renn zombiemeister duell duell-2v2 netz netz-abbruch netz-zm)
+[ ${#tests[@]} -eq 0 ] && tests=(smoke hof hof-ramme ende ende-wrack ende-kunde menue texte musik replay camping garten hafen vulkan boss muell traktor limo pizza feuerwehr fahrschule gamepad renn zombiemeister duell duell-2v2 netz netz-abbruch netz-zm netz-duell)
 
 if [ -n "$exe" ]; then
   [ -x "$exe" ] || { echo "Build nicht gefunden oder nicht ausführbar: $exe" >&2; exit 1; }
@@ -91,6 +91,20 @@ netz_zm() {
   grep -aq "NET-ZM OK \[Host\]" "$host" && grep -aq "NET-ZM OK \[Gast\]" "$gast" || fehler+=("$name")
 }
 
+# netz_duell <name> <port>: Duell online, Host Team Rosa, Gast Team Blau, je ein Bot am Steuer.
+netz_duell() {
+  local name="$1" port="$2"
+  local host="$logs/$name-host.log" gast="$logs/$name-gast.log"
+  echo ">> $name"
+  timeout 120 "${run[@]}" -- --duell-netz-host --port="$port" --net-latency=80 > "$host" 2>&1 &
+  local pid=$!
+  sleep 2
+  timeout 120 "${run[@]}" -- --duell-netz-gast --join=127.0.0.1 --port="$port" --net-latency=80 > "$gast" 2>&1
+  wait "$pid"
+  grep -a "DUELL-NETZ" "$host" "$gast"
+  grep -aq "DUELL-NETZ OK \[Host\]" "$host" && grep -aq "DUELL-NETZ OK \[Gast\]" "$gast" || fehler+=("$name")
+}
+
 # netz <name> <port> <extra…>: Host und Gast als zwei Prozesse über ENet mit 100 ms simulierter Latenz.
 netz() {
   local name="$1" port="$2"; shift 2
@@ -145,6 +159,7 @@ for t in "${tests[@]}"; do
     netz)         netz netz 24690 ;;
     netz-abbruch) netz netz-abbruch 24691 --net-drop=300 ;;
     netz-zm)      netz_zm netz-zm 24692 ;;
+    netz-duell)   netz_duell netz-duell 24693 ;;
     *) echo "Unbekannter Test: $t" >&2; fehler+=("$t") ;;
   esac
 done

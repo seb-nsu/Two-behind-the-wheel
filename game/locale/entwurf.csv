@@ -789,3 +789,5 @@ DEVICE_KEYBOARD_MOUSE,Ratón + teclado,Mouse + teclado,Мышь + клавиат
 DEVICE_GAMEPAD,Mando {0},Controle {0},Геймпад {0},ゲームパッド {0},手柄 {0},38c29cea,
 PAD_CONNECTED,Mando {0} conectado,Controle {0} conectado,Геймпад {0} подключён,ゲームパッド {0} 接続,手柄 {0} 已连接,8ab9194b,
 PAD_DISCONNECTED,Mando {0} desconectado,Controle {0} desconectado,Геймпад {0} отключён,ゲームパッド {0} 切断,手柄 {0} 已断开,5b21f3a3,
+DUEL_OPP_ONLINE,en línea (tú alojas),online (você hospeda),онлайн (вы хост),オンライン（あなたがホスト）,在线（你做主机）,4a62d6a7,
+DUEL_ONLINE_CANCEL,Tu compañero se une con «En línea → Unirse» o una invitación de Steam. Esc/B: cancelar,Seu parceiro entra por “Online → Entrar” ou convite da Steam. Esc/B: cancelar,Напарник подключается через «Онлайн → Присоединиться» или приглашение Steam. Esc/B: отмена,相手は「オンライン → 参加」かSteamの招待で参加します。Esc/B：キャンセル,同伴通过“在线 → 加入”或 Steam 邀请加入。Esc/B：取消,3e383f9d,
