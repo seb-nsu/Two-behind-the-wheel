@@ -32,7 +32,18 @@ public partial class Main
         Finished: _director.Finished,
         Wrecked: _combat.Resources.IsWrecked,
         DraftActive: _draft.Active,
-        Paused: _paused);
+        Paused: _paused,
+        Danger: DangerNow(),
+        ChefTalking: _sfx.ChefTalking);
+
+    /// <summary>Gefahr für die Musik-Lautstärke: Gedränge um den Wagen, Haltbarkeit, Boss (gleich auf Host und Gast).</summary>
+    private float DangerNow()
+    {
+        var p = _vehicle.GlobalPosition;
+        int near = _combat.Enemies.CountWithin(new System.Numerics.Vector2(p.X, p.Z), MusicDirector.DangerRadius);
+        var r = _combat.Resources;
+        return MusicDirector.Danger(near, r.MaxHp > 0f ? r.Hp / r.MaxHp : 1f, _combat.BossAlive);
+    }
 
     /// <summary>Zielmarker pumpt im Takt der Musik.</summary>
     private static float BeatScale() => 1f + 0.12f * MusicPlayer.Pulse;

@@ -187,6 +187,36 @@ public sealed class ChefRadio
         };
     }
 
+    /// <summary>Sprachaufnahme zur Tagesziel-Ansage (ohne die drei Ziele, die nur im Text stehen).</summary>
+    public const string GoalsVoiceId = "chef_goals_x";
+
+    /// <summary>Sprachaufnahme zum Aufruf der Schlussbestellung.</summary>
+    public const string FinalCallVoiceId = "chef_final_call";
+
+    /// <summary>
+    /// Dateinamen der Sprachaufnahmen zu einem Funkspruch (Aufgaben 3.15 und 5.12), passendste zuerst. Eine Aufnahme
+    /// kennt keinen Platzhalter, deshalb gibt es Sprüche mit Spieler oder Kettenlänge mehrfach: <c>_p1</c>/<c>_p2</c>
+    /// nennen den Spieler, <c>_10</c>/<c>_20</c>/<c>_30</c> die Kette, <c>_x</c> kommt ohne Namen und Zahl aus (Solo,
+    /// gerissene Kette, Ketten über 30). Muss zu <c>tools/funk/skript.py</c> passen (Test prüft das).
+    /// </summary>
+    public static string[] VoiceIds(ChefLine line, int seq, int value, ChefOrder order, int peer)
+    {
+        string key = TextKey(line, seq, value, order);
+        if (key.Length == 0) return Array.Empty<string>();
+        string id = key.ToLowerInvariant();
+        switch (line)
+        {
+            case ChefLine.ReserveFuel or ChefLine.HeavyDamage or ChefLine.Veto or ChefLine.CaptainOverride or ChefLine.GhostTow:
+                return peer is 1 or 2 ? new[] { $"{id}_p{peer}", $"{id}_x" } : new[] { $"{id}_x" };
+            case ChefLine.ChainMilestone:
+                return value is 10 or 20 or 30 ? new[] { $"{id}_{value}", $"{id}_x" } : new[] { $"{id}_x" };
+            case ChefLine.ChainBroken:
+                return new[] { $"{id}_x" };
+            default:
+                return new[] { id };
+        }
+    }
+
     /// <summary>Stimmung: Lob klingt höher und freundlicher, Ärger tiefer und schneller.</summary>
     public static ChefMood Mood(ChefLine line) => line switch
     {

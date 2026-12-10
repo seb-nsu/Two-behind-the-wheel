@@ -765,6 +765,7 @@ public partial class Main : Node3D
         if (!inHof)
         {
             TickZombieMaster(dt, snap);
+            _combat.SpeakerBeatWait = (float)(Game.Current?.Music?.UntilEighth() ?? 0.0);
             _combat.Tick(snap, gunner.AimWorldXZ, gunner.Fire && !_draft.Active, dt, gunner.Special && !_draft.Active, gunner.Flavor && !_draft.Active);
             if (_combat.VehiclePush != System.Numerics.Vector2.Zero) _vehicle.Shove(_combat.VehiclePush * dt * 6f);
             if (_combat.VehicleKick != System.Numerics.Vector2.Zero) _vehicle.Shove(_combat.VehicleKick); // Schockwelle, Tentakel, Gasflasche
