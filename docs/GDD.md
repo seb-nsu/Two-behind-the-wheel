@@ -475,7 +475,7 @@ Sebastian fand das Spiel solo und im Duo „ideenlos“ (Diagnose: `docs/review/
 
 ### 11.3 Diegetisches Onboarding
 
-Jeder Run startet im Innenhof von Speedy Späti. Um das Ausfahrtstor zu öffnen, driftet der Fahrer durch eine Pappkarton-Barriere, der Schütze schleudert per Greifhaken ein Fass auf den Tor-Schalter, und beide drücken gemeinsam die Hupe. Kein Text-Tutorial im Sinne von Erklärtafeln: Unten im Bild steht nur die nächste offene Aufgabe mit ihrer Taste, und Enter überspringt den Hof (umgesetzt 05.12.2026, `docs/PROTOTYP.md`). **(Vorschlag)** Ab dem zweiten Run nur noch an offene Aufgaben erinnern, nicht jede einzeln ankündigen.
+Jeder Run startet im Innenhof von Speedy Späti. Um das Ausfahrtstor zu öffnen, driftet der Fahrer durch eine Pappkarton-Barriere, der Schütze schleudert per Greifhaken ein Fass auf den Tor-Schalter, und beide drücken gemeinsam die Hupe. Kein Text-Tutorial im Sinne von Erklärtafeln: Unten im Bild steht nur die nächste offene Aufgabe mit ihrer Taste, und Enter überspringt den Hof (umgesetzt 05.12.2026, `docs/PROTOTYP.md`). **(Vorschlag)** Ab dem zweiten Run nur noch an offene Aufgaben erinnern, nicht jede einzeln ankündigen. **Nach dem Hof (gebaut 10.12.2026):** Einsteiger-Tipps erklären jede weitere Mechanik (Kunde und Schützen-Aufgabe je Wagen, Kette, Kartenwahl, Lieferstopp, Sonderwaffe, Bimmel, Boss, Schlusskunde) genau beim ersten Auftauchen, einmal je Profil, einzeln mit Pause dazwischen und in den Einstellungen abschaltbar. Code: `core/Run/ShiftHints.cs`.
 
 ### 11.4 Meta-Fortschritt (Firmenzentrale)
 

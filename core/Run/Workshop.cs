@@ -144,6 +144,7 @@ public sealed partial class MetaProfile
         AddDuoValues(v);
         AddFleetValues(v);
         WriteCodex(v);
+        WriteHints(v);
         AddShiftValues(v);
         return v;
     }
@@ -170,6 +171,7 @@ public sealed partial class MetaProfile
         p.ReadDuoValues(Get);
         p.ReadFleetValues(Get);
         p.ReadCodex(Get);
+        p.ReadHints(Get);
         p.ReadShiftValues(Get);
         return p;
     }

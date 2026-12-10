@@ -22,6 +22,8 @@ public partial class PrototypeHud : CanvasLayer
     private Label _chain = null!;
     private Label _score = null!;
     private Label _goals = null!;
+    private Label _hint = null!;
+    private PanelContainer _hintBox = null!;
     private Panel _meltBack = null!;
     private ColorRect _meltFill = null!;
     private int _shownChain;
@@ -119,8 +121,38 @@ public partial class PrototypeHud : CanvasLayer
         _goals.Size = new Vector2(340, 60);
         _goals.Modulate = new Color(1f, 0.85f, 0.6f);
         SetChain(0, 1f, 0f, 0, "");
+
+        // Einsteiger-Tipp (Tutorial-Runde 10.12.2026): unter Uhr und Auftrag, mit dunklem Kasten, damit er über der
+        // bunten Arena lesbar bleibt. Unter der Auftragszeile (y 56), zwischen Statuszeilen links und Ladebalken rechts.
+        var hintStyle = new StyleBoxFlat { BgColor = new Color(0.05f, 0.1f, 0.18f, 0.78f), BorderColor = new Color(0.45f, 0.85f, 1f) };
+        hintStyle.SetBorderWidthAll(1);
+        hintStyle.SetCornerRadiusAll(4);
+        hintStyle.SetContentMarginAll(6);
+        _hintBox = new PanelContainer { Position = new Vector2(338, 76), Size = new Vector2(408, 10), Visible = false, MouseFilter = Control.MouseFilterEnum.Ignore };
+        _hintBox.AddThemeStyleboxOverride("panel", hintStyle);
+        AddChild(_hintBox);
+        _hint = new Label { CustomMinimumSize = new Vector2(396, 0), AutowrapMode = TextServer.AutowrapMode.WordSmart, HorizontalAlignment = HorizontalAlignment.Center };
+        _hint.AddThemeFontSizeOverride("font_size", 13);
+        _hint.AddThemeColorOverride("font_color", new Color(0.85f, 0.97f, 1f));
+        _hintBox.AddChild(_hint);
         RefreshHelp();
     }
+
+    /// <summary>Einsteiger-Tipp setzen (leer = weg). Die letzte Sekunde blendet er aus.</summary>
+    public void SetHint(string text, float timeLeft)
+    {
+        bool on = text.Length > 0;
+        if (on && _hint.Text != text)
+        {
+            _hint.Text = text;
+            _hintBox.Size = new Vector2(408, 10); // Höhe neu an den Text anpassen
+        }
+        _hintBox.Visible = on && !EndShown;
+        _hintBox.Modulate = new Color(1f, 1f, 1f, Mathf.Clamp(timeLeft, 0f, 1f));
+    }
+
+    /// <summary>Für Tests: der sichtbare Einsteiger-Tipp.</summary>
+    public string HintText => _hintBox.Visible ? _hint.Text : "";
 
     // Lebensbalken des Bosses (08.12.2026): oben mittig, Name, Phase und ein zweiter Balken für Glut/Schild/Tauchzeit.
     private Control? _boss;
