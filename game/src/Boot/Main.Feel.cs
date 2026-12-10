@@ -104,7 +104,11 @@ public partial class Main
         if (_combat.BossEnrages > _feelEnrages) HitStop(HitStopEnrage);
         _feelEnrages = _combat.BossEnrages;
         bool wrecked = _combat.Resources.IsWrecked;
-        if (wrecked && !_feelWrecked) HitStop(HitStopBig);
+        if (wrecked && !_feelWrecked)
+        {
+            HitStop(HitStopBig);
+            _sfx.PlayKi("crash_metal", -8f); // Blech und Glas aus dem SFX-Modell; ohne Datei still
+        }
         _feelWrecked = wrecked;
 
         if (bosses > 0)

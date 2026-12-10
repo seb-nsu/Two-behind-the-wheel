@@ -187,6 +187,8 @@ public partial class Main : Node3D
         _hud.AddChild(_miniMap);
         _sfx = new Sfx { Name = "Sfx" };
         AddChild(_sfx);
+        _sfx.SetVehicle(NetSession.Vehicle);
+        _sfx.StartAmbience(NetSession.Biome);
         if (_mode != SessionMode.Guest) HookRunEvents();
 
         _aimMarker = new MeshInstance3D
