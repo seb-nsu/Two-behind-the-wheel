@@ -1,7 +1,7 @@
 # Arbeitspakete für Sebastian (aus dem Review vom 04.12.2026)
 
 **Quelle:** `docs/review/REVIEW-2026-12.md` · **Gegenstück:** `docs/review/ARBEITSPAKETE-CLAUDE.md` (Pakete `C-xx`)
-**Stand:** 5. Dezember 2026 · **Status:** im Repo seit 04.12.2026, am 05.12.2026 ohne Festtermine nach Abhängigkeiten neu geordnet
+**Stand:** 10. Dezember 2026 · **Status:** im Repo seit 04.12.2026, am 05.12.2026 ohne Festtermine nach Abhängigkeiten neu geordnet, Haken am 10.12.2026 nachgezogen
 
 **Was sich am 05.12.2026 geändert hat:** Du hast das Steam Next Fest abgesagt; Anmeldeschluss, Presse-Vorschau und Demo-Fristen sind gestrichen, S-18 entfällt. Der Early Access startet, wenn du das Spiel für fertig, ausgereift und gut hältst. Als Messlatte dient die EA-Reife-Liste im Umsetzungsplan (Abnahme M5). Deshalb stehen die Pakete jetzt in Stufen: Was eine Stufe braucht, kommt aus der Stufe davor. Erledigt sind S-08 (Palette), S-11 (Musikrichtung) und S-17 (Freigaben); beim Eiswagen (S-09) steht der Blockout im Spiel und gefällt dir als Grafik.
 
@@ -36,7 +36,7 @@ Hier steht alles, was nur du machen kannst: spielen und testen lassen, Modelle u
 | 2 | S-01 Partnerkonto, Gewerbe, Steuer, Namensprüfung | hoch | – | C-23 | offen |
 | 3 | S-04 Testpartner und zehn Testpersonen finden | hoch | – | – | offen |
 | 4 | S-07 Konkurrenz anspielen | hoch | – | C-23 (Liste) | offen |
-| 5 | S-09 Eiswagen komplett, mit Stoppuhr | hoch | – | C-19 | teilweise (Blockout im Spiel, Textur offen) |
+| 5 | S-09 Eiswagen komplett, mit Stoppuhr | hoch | – | C-19 | teilweise (Blockout und Pixeltexturen per Skript im Spiel, Handarbeit und Stoppuhr offen) |
 | 6 | S-06 Wöchentliche Anspiel-Sitzung | hoch | – | – | laufend |
 | 7 | S-03 Echter Steam-Test zu zweit | hoch | S-04 | C-04 (fertig), C-27 | offen |
 | 8 | S-05 Fünf fremde Duos spielen lassen | hoch | S-04 | C-03 (fertig), C-27 | offen |
@@ -83,6 +83,7 @@ Review 5.5, 8.1, 8.3, Top 10 Nr. 4; Plan-Aufgabe 3.3. S-08 ist erledigt. Claude 
 - **Stunden mitschreiben.** Diese eine Zahl kalibriert den ganzen Plan (bisher geschätzt 0,5 bis 1 Tag pro Fahrzeug, 0,5 Tag pro Gegner, ungeprüft).
 - Vorher muss die Sicherung der Spiele-Basis stehen (C-26, Frage 12).
 - **Stand 05.12.2026:** Der Blockout steht im Spiel und gefällt dir als Grafik. Offen: Pixel-Textur 128 × 128 in Aseprite, Feinschliff, Stunden ab jetzt mitschreiben.
+- **Stand 09.12.2026:** Pixeltexturen per Skript für alle Modelle (PR 52, Voxel-Paletten-Look offiziell). Offen für dich: Texturen von Hand nachmalen, wo gewünscht, und dabei die Stunden messen.
 
 #### S-06 Wöchentliche Anspiel-Sitzung · hoch
 Review 8.3.
@@ -179,10 +180,10 @@ Paket **S-00**. Jede Antwort schaltet Arbeit frei; die Spalte „schaltet frei�
 | 2 | **Geld:** Gibt es ein Budget für Capsule-Grafik, Sprecherin, Sprachprüfung oder Komponist? Wie hoch? | – | S-12, S-13, Frage 3 | Dezember |
 | 3 | **KI-Linie:** Offen als „mit KI-Werkzeugen gebautes Solo-Spiel“ auftreten, oder „handgemacht“ behalten und die Musik anders beschaffen? | Eine Linie wählen und überall durchziehen. Der Mittelweg (Hinweis da, Text beschönigt) ist der schlechteste | C-22, S-13 | **zum Teil beantwortet:** Musik mit ACE-Step, offengelegt (04.12.); damit braucht es ohnehin einen KI-Hinweis. Claude hat die Linie „offen“ umgesetzt und zwei Tonlagen für den Store-Absatz entworfen (`docs/KI-OFFENLEGUNG.md` Abschnitt 4, 05.12.). **Beantwortet 05.12.: Ton A**, Wortlaut wird später feingeschliffen |
 | 4 | ~~**Next Fest:** Ist Juni 2027 gesetzt, oder ist Oktober 2027 eine echte Option?~~ | – | – | **beantwortet 05.12.2026:** kein Next Fest; EA startet, wenn du das Spiel für fertig hältst |
-| 5 | **Umfang Early Access:** Trägst du den Schnitt auf 2 Biome, 2 Fahrzeuge, Deutsch und Englisch mit? Dazu: Replay-Export streichen, Streamer-Modus nach 1.0, Demo-Musik 5 bis 6 Tracks? | Ja | C-21 | vor dem Go/No-Go (ohne festen Termin weniger eilig, aber er bestimmt die Länge von Phase 5) |
+| 5 | **Umfang Early Access:** Trägst du den Schnitt auf 2 Biome, 2 Fahrzeuge, Deutsch und Englisch mit? Dazu: Replay-Export streichen, Streamer-Modus nach 1.0, Demo-Musik 5 bis 6 Tracks? | Ja | C-21 | vor dem Go/No-Go (ohne festen Termin weniger eilig, aber er bestimmt die Länge von Phase 5) · **Stand 10.12.2026:** durch den gebauten Umfang faktisch überholt; offen ist nur, was davon zum EA-Start gehört |
 | 6 | **Friend's Pass:** Was gilt, wenn Valve ablehnt oder Auflagen macht? | Remote Play Together plus Duo-Paket | S-02, C-14 | vor S-02 |
 | 7 | **Solo-Spieler:** Wie wichtig sind sie dir? Fühlt sich die Solo-Doppelsteuerung nicht gut an, fallen Solo-Modus, Zombiemeister und Duell 1:1 | – | Priorität der Solo-Steuerung | nach S-05 |
-| 8 | **Zusatzmodi:** Einverstanden mit „nach 1.0“? Gefällt dir Zombiemeister als dritter Spieler gegen das Duo besser als 1 gegen 1? | Nach 1.0; Meister als dritter Spieler | C-21, GDD 12.1 und 17.2 | vor dem Go/No-Go |
+| 8 | **Zusatzmodi:** Einverstanden mit „nach 1.0“? Gefällt dir Zombiemeister als dritter Spieler gegen das Duo besser als 1 gegen 1? | Nach 1.0; Meister als dritter Spieler | C-21, GDD 12.1 und 17.2 | vor dem Go/No-Go · **Stand 10.12.2026:** durch den gebauten Umfang faktisch überholt; offen ist nur, was davon zum EA-Start gehört |
 | 9 | **Erfolgsziel:** Welche Zahl wäre ein Erfolg? | – | S-16, Preis, EA-Reife | vor Steam-Seite |
 | 10 | **Chefin und Publisher:** selbst einsprechen oder buchen, allein veröffentlichen oder Gespräche führen? | Demo selbst einsprechen; Eigenveröffentlichung, Gespräch erst nach dem Clip-Test | S-12 | Publisher nach Vertical Slice |
 | 11 | **Geräte und Menschen:** Steam Deck? Fester Testpartner mit eigenem Steam-Account? Zehn Personen für fünf Duos? | – | S-03, S-04, S-05, S-15 | diese Woche |
