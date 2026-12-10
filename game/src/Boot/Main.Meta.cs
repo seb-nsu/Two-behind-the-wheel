@@ -44,12 +44,13 @@ public partial class Main
         _profileBooked = true;
         var p = Profile;
         bool wrecked = _combat.Resources.IsWrecked;
-        p.BookRun(new RunSummary(_seats.IsSolo, _director.Tips, _director.Delivered, _director.Final == FinalPhase.Delivered,
+        int tips = TipsWithShiftBonus(); // Schichtzulage (Plan 7.3)
+        p.BookRun(new RunSummary(_seats.IsSolo, tips, _director.Delivered, _director.Final == FinalPhase.Delivered,
             wrecked, points, rank, _shift.Trophies, _combat.Report.Seconds,
-            _duoDrive[0], _duoDrive[1], wrecked ? _seats.DriverPeer : 0, _duoSwaps));
+            _duoDrive[0], _duoDrive[1], wrecked ? _seats.DriverPeer : 0, _duoSwaps, ShiftRules.Level));
         if (_script == null) ProfileStore.Save(p);
         string hint = AnyAffordable(p) ? " " + Loc.T("REPORT_TIPS_SHOP") : "";
-        _profileLine = Loc.F("REPORT_TIPS", _director.Tips, p.Tips) + hint;
+        _profileLine = Loc.F("REPORT_TIPS", tips, p.Tips) + ShiftReportText(p) + hint;
         return _profileLine;
     }
 

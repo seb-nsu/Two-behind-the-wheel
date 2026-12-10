@@ -9,7 +9,7 @@ public enum MenuPage
 {
     /// <summary>Schicht fahren, weitere Spielmodi, Firmenzentrale, Einstellungen, Beenden.</summary>
     Main,
-    /// <summary>Schicht fahren: Einzelspieler, zu zweit, online, Wagen, Biom.</summary>
+    /// <summary>Schicht fahren: Einzelspieler, zu zweit, online, Wagen, Biom, Schwierigkeit (Schicht).</summary>
     Play,
     /// <summary>Rennen, Zombiemeister, Duell.</summary>
     Modes,
@@ -56,6 +56,8 @@ public partial class MainMenu : CanvasLayer
     public const string Back = "back";
     public const string Biome = "biome";
     public const string Vehicle = "vehicle";
+    /// <summary>Schwierigkeitsstufe „Schicht“ (Plan 7.3): Enter schaltet durch die offenen Stufen.</summary>
+    public const string Shift = "shift";
     public const string Language = "language";
     public const string Retro = "retro";
     public const string Music = "music";
@@ -115,7 +117,7 @@ public partial class MainMenu : CanvasLayer
     private static readonly Dictionary<MenuPage, string[]> FixedPages = new()
     {
         [MenuPage.Main] = new[] { Play, Modes, Workshop, Settings, Wishlist, Quit },
-        [MenuPage.Play] = new[] { Single, Couch, Online, Vehicle, Biome, Back },
+        [MenuPage.Play] = new[] { Single, Couch, Online, Vehicle, Biome, Shift, Back },
         [MenuPage.Modes] = new[] { Race, ZombieMaster, Duel, Back },
         [MenuPage.Online] = new[] { HostSteam, HostLan, JoinLan, Back },
         [MenuPage.Settings] = new[] { Language, Retro, Music, Sfx, Controls, Replay, Streamer, Back },

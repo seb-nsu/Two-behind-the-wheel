@@ -127,7 +127,7 @@ public partial class DuelMain
                     return true;
                 case NetMessage.Hello when _net == NetRole.Host:
                     // Gast kam zurück: nochmal begrüßen, er baut die Runde neu auf.
-                    Protocol.WriteWelcome(_netWriter, NetSession.Seed, (byte)NetSession.Biome, (byte)s_carA, NetGameMode.Duel, (byte)s_carB);
+                    Protocol.WriteWelcome(_netWriter, NetSession.Seed, (byte)NetSession.Biome, (byte)s_carA, 0, NetGameMode.Duel, (byte)s_carB);
                     t.Send(_netWriter.Written, reliable: true);
                     _remote.Reset();
                     break;

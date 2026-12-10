@@ -229,11 +229,11 @@ public class ZombieMasterTests
     public void Welcome_CarriesModeAndRound()
     {
         var w = new ByteWriter(32);
-        Protocol.WriteWelcome(w, 99u, 3, 2, NetGameMode.ZombieMaster, 2);
+        Protocol.WriteWelcome(w, 99u, 3, 2, 0, NetGameMode.ZombieMaster, 2);
         var r = new ByteReader(w.Written);
         Assert.Equal(NetMessage.Welcome, (NetMessage)r.Byte());
         Assert.Equal(Protocol.Version, r.UShort());
-        var (seed, biome, vehicle, mode, arg) = Protocol.ReadWelcome(ref r);
+        var (seed, biome, vehicle, _, mode, arg) = Protocol.ReadWelcome(ref r);
         Assert.Equal((99u, (byte)3, (byte)2, NetGameMode.ZombieMaster, (byte)2), (seed, biome, vehicle, mode, arg));
     }
 }

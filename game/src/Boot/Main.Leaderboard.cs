@@ -28,7 +28,8 @@ public partial class Main
         if (_zm != null) return "";
         var rep = _combat.Report;
         var entry = new LeaderboardEntry(points, rank, NetSession.Biome, NetSession.Vehicle, (int)rep.Seconds, _director.Delivered,
-            _shift.BestChain, _shift.Stars, rep.TotalKills, _director.Final == FinalPhase.Delivered, DateTimeOffset.UtcNow.ToUnixTimeSeconds());
+            _shift.BestChain, _shift.Stars, rep.TotalKills, _director.Final == FinalPhase.Delivered, DateTimeOffset.UtcNow.ToUnixTimeSeconds(),
+            ShiftRules.Level);
         var board = CurrentBoard;
         var result = LeaderboardStore.Record(board, entry, save);
         LastLeaderboard = result;
@@ -67,7 +68,8 @@ public partial class Main
         if (top.Count == 0) return $"{BoardName(b)}\n\n{Loc.T("LB_EMPTY")}";
         var lines = top.Select((e, i) => Loc.F("LB_ROW", i + 1, e.Points.ToString("N0"), e.Rank, Loc.T(Vehicles.NameKey(e.Vehicle)),
             e.Seconds / 60, (e.Seconds % 60).ToString("00"), e.Delivered, e.BestChain, Date(e.UnixTime))
-            + (e.FinalDelivered ? " " + Loc.T("LB_FINAL_MARK") : ""));
+            + (e.FinalDelivered ? " " + Loc.T("LB_FINAL_MARK") : "")
+            + (e.Shift > ShiftLevel.Early ? " · " + ShiftName(e.Shift) : ""));
         return $"{BoardName(b)}\n\n{string.Join("\n", lines)}\n\n{Loc.T("LB_LEGEND")}";
     }
 

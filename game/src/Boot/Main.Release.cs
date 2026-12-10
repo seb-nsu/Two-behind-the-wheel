@@ -100,6 +100,8 @@ public partial class Main
             MainMenu.Workshop => BuildInfo.Allows(PlayMode.HeadOffice),
             MainMenu.Vehicle => Core.Vehicle.Vehicles.Playable.Count(k => BuildRules.AllowsVehicle(v, k)) > 1 && BuildInfo.Allows(PlayMode.Single),
             MainMenu.Biome => Biomes.Playable.Count(b => BuildRules.AllowsBiome(v, b)) > 1 && BuildInfo.Allows(PlayMode.Single),
+            // Schichten (Plan 7.3) gibt es nur in der Vollversion; die Demo fährt immer Frühschicht, im Friend's Pass gilt die des Gastgebers.
+            MainMenu.Shift => false,
             MainMenu.Wishlist => BuildRules.ShowsWishlist(v),
             _ when id.StartsWith(MainMenu.FleetPrefix) => FleetVehicle(id[MainMenu.FleetPrefix.Length..]) is { } k && BuildRules.AllowsVehicle(v, k),
             _ => true,

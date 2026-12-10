@@ -414,7 +414,7 @@ Tests: `--duell-test` (Bot gegen Bot, ganzes Duell; mit `--texte` danach alle An
 - **Heil-Extras:** Werkzeugkasten als Abwurf (weiß-grün blinkend, +20 % HP). Chance je Kill 0,3 %, zähe Gegner 15 %, unter 35 % HP viermal so oft, aber höchstens einer pro Minute (bei wenig HP alle 30 s); jeder Boss lässt einen fallen. Bot-Simulation (16 Runden): „Beide spielen gut“ hält 7,4 statt 6,2 min, 2 von 16 überleben statt 0. Neue Sonderkarte **Pannendienst** (beide hupen: sofort +50 % HP, 2 s unverwundbar). Code `CombatWorld.RepairKitChance`, `SpecialSlot` (`SpecialEffect.PitCrew`), Protokoll 21.
 - **Gegner-Codex** (Firmenzentrale → Gegner-Codex, auch in der Pause): alle 13 Gegner mit drehender Modellvorschau. Unbekannte sind ein Schattenriss mit „???“; der erste Auftritt im Spiel trägt sie ein (Profil `codex_gesehen`). Bekannte zeigen Gegenmittel, Werte und Biome.
 - **Einsatz-Briefing:** Nach „Einzelspieler“ bzw. „Zu zweit“ kommt vor dem Hof das Briefing: kurzer Auftrag des Bioms, alle Gegner des Bioms in Auftrittsreihenfolge („ab 1:30“, Boss, Inspektor nach verpasstem Stopp), neue mit „NEU“, Vorschau und Gegenmittel je Gegner. „Schicht starten!“ beginnt. Daten aus den Spawn-Plänen (`core/Combat/Bestiary.cs`), damit Briefing und Spiel übereinstimmen.
-- **Menü gegliedert:** Hauptseite nur noch Schicht fahren, Weitere Spielmodi, Firmenzentrale, Einstellungen, Beenden. Darunter: Schicht fahren (Einzelspieler, zu zweit, online, Wagen, Biom), Spielmodi (Rennen, Zombiemeister, Duell), Einstellungen (Sprache, Retro-Look, Musik, Effekte, Steuerung). Zurück (Esc/B) führt immer auf den Eintrag, von dem man kam.
+- **Menü gegliedert:** Hauptseite nur noch Schicht fahren, Weitere Spielmodi, Firmenzentrale, Einstellungen, Beenden. Darunter: Schicht fahren (Einzelspieler, zu zweit, online, Wagen, Biom, seit 10.12. auch Schicht), Spielmodi (Rennen, Zombiemeister, Duell), Einstellungen (Sprache, Retro-Look, Musik, Effekte, Steuerung). Zurück (Esc/B) führt immer auf den Eintrag, von dem man kam.
 - **Hilfe:** `F1` öffnet die Pause auf der Seite Steuerung (je Rolle ein Eintrag: Fahrer, Schütze, beide, Spiel). Esc/Start öffnet jetzt ein Pausenmenü (Weiterspielen, Steuerung, Gegner-Codex, Neustart, Hauptmenü). Die Kamera liegt dafür auf `C` statt `F1`. Unten im Bild steht nur noch der Hinweis auf Pause und Hilfe.
 
 Tests: `--menue-test` (alle Seiten, Codex, Briefing, Hilfe, Pause), Bilder `--menue-bilder=ordner` (Fenster). Kern: `CodexAndRepairTests`.
@@ -434,6 +434,38 @@ Tests: `--replay-test` (künstliche Bilder und Ton, Taste R, beide Clips, AVI-Ma
 - **Schriften:** Noto Sans (Latein, Kyrillisch) und eine Teilmenge von Noto Sans CJK mit genau den Zeichen der Texte plus Kana (646 KB). Eine Datei reicht für Chinesisch und Japanisch, die japanischen Zeichenformen wählt Godot über die Sprache. Leicht fett gestellt (`assets/schriften/schrift.tres`), damit es wie die bisherige Standardschrift aussieht. Nach neuen Übersetzungen `tools/schriften.sh` bzw. `.ps1` laufen lassen.
 - **Überlauf-Check `--texte-test`** (8 s, in `tools/spieltests`): öffnet je Sprache jede Menüseite und das HUD und prüft jeden sichtbaren Text (nicht abgeschnitten, nicht aus dem Bild, jedes Zeichen hat eine Schrift); dazu Platzproben für jede Karte der Kartenwahl, jeden Funkspruch und die langen Banner. Er fand gleich zu Beginn Fehler, die es auch auf Deutsch gab: Werkstatt- und Kartenpool-Einträge waren abgeschnitten, der Biom-Eintrag brauchte 1.800 px. Menüeinträge brechen jetzt um, der Biom-Eintrag nennt nur noch das nächste gesperrte Biom.
 - **Rennen und Duell (10.12.2026):** `--renn-test --texte` und `--duell-test --texte` prüfen nach dem Testlauf jede Ansicht in allen Sprachen und machen Platzproben für Banner, Karten und Wagenwahl (`ModeTextSweep`). Sonderzeichen aus dem Code (▶ ✓ Pfeile) schneidet `tools/schriften.py` jetzt mit in die Schrift. Gerätenamen und Aufzählungen kommen aus `texte.csv` bzw. `Loc.List`.
+
+### Schwierigkeitsstufen „Schichten“ (10.12.2026, Plan 7.3)
+
+Hauptmenü → „Schicht fahren …“ → „Schicht: …“ schaltet mit Enter durch die offenen Stufen; rechts stehen alle Regeln der gewählten Stufe, die Zulage und wie die nächste öffnet. Jede Stufe behält die Regeln darunter (Code: `core/Run/Shifts.cs`, `game/src/Boot/Main.Difficulty.cs`, Nacht: `game/src/World/NightShade.cs`):
+
+| Stufe | Name | neue Regel | Zulage |
+|---|---|---|---|
+| 0 | Frühschicht | keine (normales Spiel) | – |
+| 1 | Spätschicht | 25 % mehr Gegner, Erfahrung je Gegner ×0,8 (zusammen gleich viel) | +15 % |
+| 2 | Nachtschicht | dunkel, Scheinwerfer und Thekenlampe, heller Kreis um den Wagen; Minikarte zeigt Kleingegner nur bis 25 m | +30 % |
+| 3 | Doppelschicht | Gegner und Bosse +30 % Lebenspunkte | +45 % |
+| 4 | Wochenendschicht | Kunden warten 16 statt 25 s | +60 % |
+| 5 | Feiertagsschicht | Wagen nimmt 25 % mehr Schaden, Lieferstopps reparieren 12,5 statt 25 % | +75 % |
+
+- Freischalten: Schlussbestellung auf der höchsten offenen Stufe öffnet die nächste (Solo oder zu zweit, jedes Biom, höchstens eine Stufe pro Runde). Gespeichert in `user://profil.cfg` (`schicht_geschafft`, `schicht_wahl`).
+- Zulage: Trinkgeld der Runde × (1 + 0,15 × Stufe), aufgerundet; der Endbildschirm nennt sie und eine neu geöffnete Schicht. Briefing und Ansage beim Verlassen des Hofs nennen die Schicht.
+- Online gilt die Schicht des Gastgebers (Welcome, Protokoll Version 25). Zombiemeister und Demo laufen immer als Frühschicht (die Demo zeigt den Eintrag nicht), Rennen und Duell kennen keine Schichten.
+- Bestenliste: Einträge merken sich die Schicht (Spalte 12 im Textformat, 13. Wert der Steam-Details); alte Einträge gelten als Frühschicht.
+- Testen: `--schicht=N` überschreibt die Wahl (auch ohne Freischaltung), `--schicht-test --schicht=5`. Bilder der Nacht: `xvfb-run godot --path game --rendering-driver opengl3 -- --schicht-test --schicht=5 --capture=ordner`.
+
+Bot-Messung (48 Runden je Stufe, Werkstatt Stufe 3, Strand, Eiswagen; die Nacht merken Bots nicht, sie läuft wie die Spätschicht), Überlebenszeit und Trinkgeld je Runde mit Zulage:
+
+| Stufe | zu zweit (gut) | Solo (Sorte automatisch) | Trinkgeld zu zweit / solo |
+|---|---|---|---|
+| 0 Früh | 9,0 min, 11/48 durch | 7,9 min, 5/48 | 236 / 202 |
+| 1 Spät | 7,9 min, 5/48 | 6,9 min, 2/48 | 238 / 204 |
+| 2 Nacht | wie Spät | wie Spät | 269 / 231 |
+| 3 Doppel | 6,9 min, 3/48 | 5,8 min, 0/48 | 254 / 206 |
+| 4 Wochenende | 6,6 min, 3/48 | 6,0 min, 0/48 | 262 / 233 |
+| 5 Feiertag | 5,5 min, 1/48 | 4,6 min, 0/48 | 239 / 193 |
+
+Ohne den Erfahrungs-Ausgleich hielten die Bots in der Spätschicht länger durch als in der Frühschicht (8,8 gegen 8,0 min), weil mehr Gegner schneller hochleveln. Die Wochenendschicht trifft vor allem das Trinkgeld aus Kunden, kaum die Überlebenszeit. Werte geschätzt, nach dem Menschen-Test nachstellen.
 
 ### Steam-Vorarbeit: Fotomodus, Build-Varianten, Demo-Ende (10.12.2026, Plan 3.23, 4.1, 4.10)
 
