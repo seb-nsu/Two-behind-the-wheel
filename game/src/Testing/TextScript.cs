@@ -97,17 +97,17 @@ internal sealed class TextScript : RunScript
     {
         foreach (var card in Main.Pool.Cards)
         {
-            // CardDraftView: Name 240 × 48 bei 17 pt (zwei Zeilen), Text 240 × 120 bei 12 pt samt Stufenzeile.
-            Fit(locale, card.NameKey, Loc.T(card.NameKey), 240, 17, 54); // Name ab y 28, Text ab y 82
-            Fit(locale, card.TextKey, Loc.T(card.TextKey) + (card.MaxStacks > 1 ? $"\n(5/{card.MaxStacks})" : ""), 240, 12, 120);
+            // CardFace (10.12.2026): Name und Text werden bis zur kleinsten Stufe verkleinert; die muss passen.
+            Fit(locale, card.NameKey, Loc.T(card.NameKey), CardFace.NameWidth, CardFace.NameSizes[^1], CardFace.NameHeight);
+            Fit(locale, card.TextKey, Loc.T(card.TextKey), CardFace.TextWidth, CardFace.TextSizes[^1], CardFace.TextHeight);
         }
         var keys = Keys().ToList();
         if (keys.Count < 600) _errors.Add($"{locale}: nur {keys.Count} Schlüssel aus texte.csv gelesen");
         foreach (var key in keys)
         {
-            // Funk der Chefin: PrototypeHud._radio, 420 × 80 bei 14 pt; Platzhalter mit einem typischen Namen.
+            // Funk der Chefin: PrototypeHud._radio, 388 × 80 bei 14 pt (links davon das Funkgerät); Platzhalter mit einem typischen Namen.
             if (key.StartsWith("CHEF_") && key != "CHEF_PREFIX")
-                Fit(locale, key, Loc.F("CHEF_PREFIX", Fill(Loc.T(key))), 420, 14, 80);
+                Fit(locale, key, Loc.F("CHEF_PREFIX", Fill(Loc.T(key))), 388, 14, 80);
             if (BannerPrefixes.Any(key.StartsWith) && !key.EndsWith("_ARROW") && !key.EndsWith("_LABEL") && key != "FINAL_SPRINT")
                 Fit(locale, key, Fill(Loc.T(key)), 900, 22, 92);
         }

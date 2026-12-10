@@ -34,13 +34,13 @@ public sealed class HudPresenter
     private Camera3D? _camera;
     private int _tick;
 
-    /// <param name="seats">Zeile „wer sitzt wo“ (kennt nur Main: Geräte und Modus).</param>
+    /// <param name="seats">Wer sitzt wo (kennt nur Main: Geräte und Modus).</param>
     /// <param name="net">Netz-Zeile oder leer.</param>
-    public void Update(System.Func<string> seats, System.Func<string> net, double combatMs, float dt, bool force = false)
+    public void Update(System.Func<Seats> seats, System.Func<string> net, double combatMs, float dt, bool force = false)
     {
         if (force || _tick++ % TextEveryTicks == 0)
         {
-            Hud.SetStatus(StatusText(seats(), combatMs));
+            UpdateGauges(seats(), combatMs);
             float left = Director.TimeLeft;
             string time = $"{(int)left / 60}:{(int)left % 60:00}";
             string stage = Director.InOvertime ? Loc.T("OVERTIME_HUD") : Director.FinalSprint ? Loc.T("FINAL_SPRINT") : Loc.F("STAGE", Director.Stage);
@@ -141,13 +141,20 @@ public sealed class HudPresenter
         }
     }
 
-    private string StatusText(string seats, double combatMs)
+/// <summary>Sitzplätze für die Wagen-Tafel: Fahrer und Schütze mit Gerät, oder Solo.</summary>
+    public readonly record struct Seats(int Driver, string DriverDevice, int Gunner, string GunnerDevice, bool Solo);
+
+    private readonly System.Collections.Generic.List<TakenCard> _taken = new();
+
+    /// <summary>Wagen-Tafel oben links und Mini-Karten (10.12.2026, vorher Textzeilen).</summary>
+    private void UpdateGauges(Seats seats, double combatMs)
     {
         var m = Vehicle.Model;
         var r = Combat.Resources;
         var jump = Vehicle.RoofJump;
-        string drift = m.IsDrifting ? Loc.F("HUD_DRIFT", m.DriftTime.ToString("0.0")) + (m.DriftCharged ? " " + Loc.T("HUD_DRIFT_READY") : "") : "";
-        string turbo = m.IsTurbo ? Loc.F("HUD_TURBO", m.TurboTimeLeft.ToString("0.0")) : "";
+        string drive = m.IsTurbo ? Loc.F("HUD_TURBO", m.TurboTimeLeft.ToString("0.0"))
+            : m.IsDrifting ? (m.DriftCharged ? Loc.T("HUD_GAUGE_DRIFT_READY") : Loc.F("HUD_DRIFT", m.DriftTime.ToString("0.0")))
+            : "";
         string jumpText = jump.State switch
         {
             RoofJumpState.Ready => Loc.T("JUMP_READY"),
@@ -155,18 +162,25 @@ public sealed class HudPresenter
             RoofJumpState.Jumping => Loc.T("JUMP_JUMPING"),
             _ => Loc.F("JUMP_COOLDOWN", jump.CooldownLeft.ToString("0")),
         };
-        string fuelNote = r.IsReserve ? " " + Loc.T("HUD_RESERVE") : r.IsLowFuel ? " " + Loc.T("HUD_LOWFUEL") : "";
-        var taken = Enumerable.Range(0, Pool.Count)
-            .Where(i => Pool[i].Kind != CardKind.Special && Pool.TakenCount(i) > 0)
-            .Select(i => Pool.TakenCount(i) > 1 ? $"{Loc.T(Pool[i].NameKey)} ×{Pool.TakenCount(i)}" : Loc.T(Pool[i].NameKey));
-        string cards = Loc.List(taken);
-        return $"{seats}\n" +
-               $"{Loc.F("HUD_SPEED", (m.Speed * 3.6f).ToString("0"))} {drift} {turbo}\n" +
-               $"{Loc.F("HUD_JUMP", jumpText)} · C {(Rig.UseSteepAngle ? "−70°" : "−52°")}\n" +
-               Loc.F("HUD_RES", r.Hp.ToString("0"), r.MaxHp.ToString("0"), (r.Fuel * 100f).ToString("0"), r.Level, r.Xp, r.XpToNext, r.Kills) + fuelNote + "\n" +
-               Loc.F("HUD_TECH", Combat.Enemies.Count, Combat.Projectiles.Count, Engine.GetFramesPerSecond().ToString("0"), combatMs.ToString("0.00")) +
-               (cards.Length > 0 ? "\n" + Loc.F("HUD_CARDS", cards) : "");
+        Hud.SetGauges(new GaugeData(
+            r.Hp, r.MaxHp, r.Fuel, r.IsLowFuel, r.IsReserve, r.Level, r.Xp, r.XpToNext, r.Kills, Combat.Enemies.Count, m.Speed * 3.6f,
+            Loc.F("HUD_JUMP", jumpText), jump.State == RoofJumpState.Ready, drive,
+            seats.Driver, seats.DriverDevice, seats.Gunner, seats.GunnerDevice, seats.Solo));
+
+        _taken.Clear();
+        for (int i = 0; i < Pool.Count; i++)
+            if (Pool[i].Kind != CardKind.Special && Pool.TakenCount(i) > 0)
+                _taken.Add(new TakenCard(Pool[i].Id, (int)Pool[i].Kind, Pool.TakenCount(i)));
+        Hud.SetCards(_taken);
+
+        // Technik-Zeile nur in Entwickler-Builds (Editor, Debug-Export), im Spiel für Spieler aus.
+        Hud.SetTech(OS.IsDebugBuild() && ShowTech
+            ? Loc.F("HUD_TECH", Combat.Enemies.Count, Combat.Projectiles.Count, Engine.GetFramesPerSecond().ToString("0"), combatMs.ToString("0.00")) + $" · C {(Rig.UseSteepAngle ? "−70°" : "−52°")}"
+            : "");
     }
+
+    /// <summary>Technik-Zeile zeigen (Entwickler-Builds; Testskripte für Bilder schalten sie aus).</summary>
+    public static bool ShowTech { get; set; } = true;
 
     private string SpecialText()
     {
@@ -205,7 +219,16 @@ public sealed class HudPresenter
             _ => "ICEBALL",
         };
         string text = !mounted ? "" : ready ? Loc.T(id + "_READY") : Loc.F("HUD_" + id, $"{Combat.SpecialCharge * 100f:0} %");
-        Hud.SetSpecialCharge(mounted, Combat.SpecialCharge, text);
+        Hud.SetSpecialCharge(mounted, Combat.SpecialCharge, text, id switch
+        {
+            "PRESS" => "weight",
+            "HAYBALE" => "wheel",
+            "BOUQUET" => "heart",
+            "FAMILYPIZZA" => "flame",
+            "FOAM" => "snow",
+            "CONES" => "crosshair",
+            _ => "snow",
+        });
         if (ready && !_iceBallWasReady) Hud.Flash(Loc.T(id + "_READY_FLASH"), 2.0);
         _iceBallWasReady = ready;
         UpdateBand();

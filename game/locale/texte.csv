@@ -73,22 +73,14 @@ REPORT_FINAL,"Schlussbestellung: +{0} Punkte, ausgeliefert um {1}:{2}","Last ord
 REPORT_FINAL_MISSED,Schlussbestellung: nicht ausgeliefert,Last order: not delivered
 FINAL_BONUS_FLASH,Schlussbestellung ausgeliefert! +{0},Last order delivered! +{0}
 HUD_TIMER,{0},{0}
-HUD_SOLO,SOLO-Doppelsteuerung: Spieler 1 ({0}),SOLO dual control: Player 1 ({0})
-HUD_SEATS,Fahrer: Spieler {0} ({1}) · Schütze: Spieler {2} ({3}),Driver: Player {0} ({1}) · Gunner: Player {2} ({3})
-HUD_SPEED,Tempo {0} km/h,Speed {0} km/h
 HUD_DRIFT,DRIFT {0} s,DRIFT {0} s
-HUD_DRIFT_READY,– loslassen für Turbo!,– release for turbo!
 HUD_TURBO,TURBO {0} s,TURBO {0} s
 HUD_JUMP,Dachsprung: {0},Roof jump: {0}
 JUMP_READY,bereit,ready
 JUMP_REQUEST,Anfrage {0} s,request {0} s
 JUMP_JUMPING,SPRUNG,JUMP
 JUMP_COOLDOWN,Abklingzeit {0} s,cooldown {0} s
-HUD_RES,HP {0}/{1} · Tank {2} % · Level {3} (XP {4}/{5}) · Erledigt {6},HP {0}/{1} · Fuel {2}% · Level {3} (XP {4}/{5}) · Kills {6}
-HUD_RESERVE,RESERVE-STOTTERN!,RESERVE SPUTTER!
-HUD_LOWFUEL,(knapp),(low)
 HUD_TECH,Gegner {0} · Projektile {1} · FPS {2} · Kampf {3} ms,Enemies {0} · Projectiles {1} · FPS {2} · Combat {3} ms
-HUD_CARDS,Karten: {0},Cards: {0}
 HUD_NET_HOST,Online-Host · {0},Online host · {0}
 HUD_NET_GUEST,Online-Gast · Eingabe bestätigt nach {0} ms · Korrektur {1} m,Online guest · input confirmed after {0} ms · correction {1} m
 HELP_1,Gamepad: L-Stick lenken · RT Gas · LT Bremse · A/LB Drift · B Tauschen · R-Stick zielen · X Hupe/Bimmel · Y Eiskugel/Mörser/Veto · Steuerkreuz Eissorte,Gamepad: L-stick steer · RT gas · LT brake · A/LB drift · B swap · R-stick aim · X horn/chime · Y ice ball/mortar/veto · D-pad flavor
@@ -857,3 +849,11 @@ MENU_WISHLIST_DETAIL_PASS,"Mit dem Friend's Pass spielst du bei jemandem mit, de
 WISHLIST_SOON,Die Steam-Seite kommt bald. Danke fürs Spielen!,The Steam page is coming soon. Thanks for playing!
 DEMO_END,"Hat euch die Schicht gefallen? Setzt Zwei am Steuer auf eure Wunschliste, dann sagt euch Steam, wann es losgeht.","Enjoyed the shift? Wishlist Two Behind The Wheel and Steam will tell you when it launches."
 DEMO_END_KEYS,"Enter / X: Wunschliste · B / LB: Duo-Karte speichern · Start / Esc: noch eine Schicht","Enter / X: wishlist · B / LB: save duo card · Start / Esc: one more shift"
+HUD_GAUGE_RESERVE,RESERVE!,RESERVE!
+HUD_GAUGE_XP,{0}/{1} XP,{0}/{1} XP
+HUD_GAUGE_SPEED,{0} km/h,{0} km/h
+HUD_GAUGE_DRIFT_READY,DRIFT – loslassen!,DRIFT – let go!
+HUD_SEAT_DRIVER,Fahrer: Spieler {0} · {1},Driver: Player {0} · {1}
+HUD_SEAT_GUNNER,Schütze: Spieler {0} · {1},Gunner: Player {0} · {1}
+HUD_SEAT_SOLO,Solo-Doppelsteuerung · {0},Solo dual control · {0}
+CARD_LEVEL,Stufe,Level

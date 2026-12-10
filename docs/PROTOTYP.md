@@ -493,6 +493,14 @@ Ohne den Erfahrungs-Ausgleich hielten die Bots in der Spätschicht länger durch
 - **Demo-Ende:** Unter dem Endbericht stehen Wunschlisten-Hinweis und Tasten: Enter/X öffnet die Store-Seite (Steam-Overlay, sonst Browser; ohne App-ID nur ein Hinweis), B/LB speichert die Duo-Karte. Die Tasten zählen erst 1,5 s nach dem Ende.
 - Tests: `--foto-test`, `--varianten-test` (mit `--variante=demo`, `--variante=friendspass` oder ohne), Kern: `ReleaseTests`. Screenshot-Serie: `--foto-bilder=ordner` (Fenster nötig).
 
+### HUD und Karten gestaltet (10.12.2026)
+
+- **Wagen-Tafel oben links** statt der Textzeilen: Herz mit Lebensbalken (ein Strich je 10 HP, Grün → Gelb → Rot, das Herz pocht unter 25 %), Kanister mit Tankbalken (blinkt bei „knapp“ und „RESERVE!“), Stern mit Stufe und XP-Balken, darunter Erledigt, Gegner auf dem Feld und Tempo, Dachsprung. Drift und Turbo erscheinen als goldene Marke daneben. Unter der Tafel: wer fährt (Lenkrad, Spielerfarbe) und wer schießt (Fadenkreuz), dann die genommenen Karten als Mini-Karten mit Symbol und Stufe.
+- **Tafeln mit Symbolen** für Uhr, Etappe, Bestellung, Sonderwaffe (Symbol je Wagen), Trinkgeld-Kette (Münze), Schicht-Wertung (Pokal), Tagesaufträge, Bimmel (Glocke), Funk der Chefin (Funkgerät), Sondertext und Banner. Boss-Balken als Tafel mit Totenkopf.
+- **Karten:** Rahmen und Kopfband in der Farbe der Kartenart (Kompromiss mit Warnstreifen, Sonderkarte mit Glitzer), Pixel-Symbol je Karte, Name und Text verkleinern sich bei langen Übersetzungen statt abgeschnitten zu werden, Stufen als Kästchen (das nächste umrandet). Spieler-Marken P1/P2 als farbige Pillen, gewählte Karte hebt sich, gestrichene Karte grau mit VETO-Stempel, Zeitbalken unter dem Titel.
+- Technik-Zeile (Projektile, FPS, Rechenzeit, Kamerawinkel) nur noch in Entwickler-Builds.
+- Code: `game/src/UI/HudStyle.cs` (Tafeln, Balken), `PixelIcons.cs` (Symbole als Zeichenraster, Vorschau `python3 tools/ui/pixel_icons.py bogen.png`), `VehicleGauges.cs`, `CardLook.cs` (CardFace). Bilder: `xvfb-run godot --path game --rendering-driver opengl3 -- --hud-bilder=ordner`.
+
 ## Starten
 
 Godot 4.7.2 .NET öffnen → `game/project.godot` → einmal **Build** → **F5**. Die Arena wird beim Start aus Code
