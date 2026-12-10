@@ -9,7 +9,7 @@ public enum MenuPage
 {
     /// <summary>Schicht fahren, weitere Spielmodi, Firmenzentrale, Einstellungen, Beenden.</summary>
     Main,
-    /// <summary>Schicht fahren: Einzelspieler, zu zweit, online, Wagen, Biom.</summary>
+    /// <summary>Schicht fahren: Einzelspieler, zu zweit, online, Wagen, Biom, Schwierigkeit (Schicht).</summary>
     Play,
     /// <summary>Rennen, Zombiemeister, Duell.</summary>
     Modes,
@@ -56,6 +56,8 @@ public partial class MainMenu : CanvasLayer
     public const string Back = "back";
     public const string Biome = "biome";
     public const string Vehicle = "vehicle";
+    /// <summary>Schwierigkeitsstufe „Schicht“ (Plan 7.3): Enter schaltet durch die offenen Stufen.</summary>
+    public const string Shift = "shift";
     public const string Language = "language";
     public const string Retro = "retro";
     public const string Music = "music";
@@ -70,6 +72,8 @@ public partial class MainMenu : CanvasLayer
     public const string ControlsBoth = "controls_both";
     public const string ControlsGame = "controls_system";
     public const string Quit = "quit";
+    /// <summary>Demo und Friend's Pass: Vollversion auf die Wunschliste (Plan 4.10).</summary>
+    public const string Wishlist = "wishlist";
     public const string Workshop = "workshop";
     /// <summary>Werkstatt-Einträge: Präfix plus Name der Verbesserung (z. B. „ws_cooler“).</summary>
     public const string WorkshopPrefix = "ws_";
@@ -112,8 +116,8 @@ public partial class MainMenu : CanvasLayer
 
     private static readonly Dictionary<MenuPage, string[]> FixedPages = new()
     {
-        [MenuPage.Main] = new[] { Play, Modes, Workshop, Settings, Quit },
-        [MenuPage.Play] = new[] { Single, Couch, Online, Vehicle, Biome, Back },
+        [MenuPage.Main] = new[] { Play, Modes, Workshop, Settings, Wishlist, Quit },
+        [MenuPage.Play] = new[] { Single, Couch, Online, Vehicle, Biome, Shift, Back },
         [MenuPage.Modes] = new[] { Race, ZombieMaster, Duel, Back },
         [MenuPage.Online] = new[] { HostSteam, HostLan, JoinLan, Back },
         [MenuPage.Settings] = new[] { Language, Retro, Music, Sfx, Controls, Replay, Streamer, Back },
@@ -178,6 +182,9 @@ public partial class MainMenu : CanvasLayer
 
     /// <summary>Einträge der Seiten, die sich aus dem Spielstand ergeben (Kartenpool, Codex, Briefing).</summary>
     public Func<MenuPage, IEnumerable<string>>? DynamicEntries { get; set; }
+
+    /// <summary>Eintrag zeigen? Blendet je nach Build-Variante aus (Plan 4.1). Null: alle zeigen.</summary>
+    public Func<string, bool>? EntryVisible { get; set; }
 
     /// <summary>Zeile unter dem Menü: welches Gerät welcher Spieler hat.</summary>
     public Func<string>? DeviceText { get; set; }
@@ -309,6 +316,7 @@ public partial class MainMenu : CanvasLayer
             if (DynamicEntries != null) ids.AddRange(DynamicEntries(page));
             ids.Add(Back);
         }
+        if (EntryVisible != null) ids.RemoveAll(id => id != Back && !EntryVisible(id));
         foreach (string id in ids)
         {
             // Lange Einträge (Werkstatt, Kartenpool, Briefing, andere Sprachen) brechen um statt abgeschnitten zu werden (Plan 5.9).

@@ -93,6 +93,19 @@ public sealed class HudPresenter
                 gc = new Color(1f, 0.5f, 0.1f);
                 note = e.Move == BossMove.Cooled ? Loc.T("BOSS_NOTE_COOLED") : Loc.T("BOSS_NOTE_HOT");
                 break;
+            case EnemyArchetype.Customer:
+                // Balken = wie lange er noch schmollt bzw. schlingt; Notiz nennt Phase und Wunschsorte.
+                gauge = e.Move is BossMove.Sulking or BossMove.Gobbling ? e.Gauge : -1f;
+                gc = e.Move == BossMove.Gobbling ? new Color(0.4f, 1f, 0.5f) : new Color(1f, 0.45f, 0.35f);
+                note = e.Move switch
+                {
+                    BossMove.Sulking => Loc.T("BOSS_NOTE_SULK"),
+                    BossMove.Gobbling => Loc.T("BOSS_NOTE_GOBBLE"),
+                    BossMove.Tripped => Loc.T("BOSS_NOTE_TRIPPED"),
+                    BossMove.Arriving => "",
+                    _ => e.Cap != IceFlavor.None ? Loc.F("BOSS_NOTE_WISH", Loc.T(FlavorKey(e.Cap))) : Loc.T("BOSS_NOTE_CHASE"),
+                };
+                break;
         }
         Hud.SetBoss(true, name, e.Hp / System.Math.Max(1f, e.MaxHp), e.Enraged, gauge, gc, note, Hud.BandShown.Visible);
     }
@@ -146,7 +159,7 @@ public sealed class HudPresenter
         var taken = Enumerable.Range(0, Pool.Count)
             .Where(i => Pool[i].Kind != CardKind.Special && Pool.TakenCount(i) > 0)
             .Select(i => Pool.TakenCount(i) > 1 ? $"{Loc.T(Pool[i].NameKey)} ×{Pool.TakenCount(i)}" : Loc.T(Pool[i].NameKey));
-        string cards = string.Join(", ", taken);
+        string cards = Loc.List(taken);
         return $"{seats}\n" +
                $"{Loc.F("HUD_SPEED", (m.Speed * 3.6f).ToString("0"))} {drift} {turbo}\n" +
                $"{Loc.F("HUD_JUMP", jumpText)} · C {(Rig.UseSteepAngle ? "−70°" : "−52°")}\n" +

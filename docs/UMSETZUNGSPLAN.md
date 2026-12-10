@@ -1,6 +1,6 @@
 # Zwei am Steuer – Umsetzungsplan
 
-**Stand:** 2. Dezember 2026, fortgeschrieben bis 5. Dezember 2026 (ohne Next Fest, Reihenfolge nach Abhängigkeiten statt Festterminen) · **Grundlage:** [GDD.md](GDD.md) (Gesamtstand inkl. Entscheidungen aus Kapitel 17.1)
+**Stand:** 2. Dezember 2026, fortgeschrieben bis 10. Dezember 2026 (ohne Next Fest, Reihenfolge nach Abhängigkeiten statt Festterminen) · **Grundlage:** [GDD.md](GDD.md) (Gesamtstand inkl. Entscheidungen aus Kapitel 17.1)
 
 Dieser Plan beschreibt den Weg vom ersten Code bis Version 1.0. Jede Aufgabe ist markiert, wer sie erledigt und was dafür von außen gebraucht wird. Seit 05.12.2026 gibt es **keine Festtermine** mehr: kein Next Fest, und der Early Access startet, wenn Sebastian das Spiel für fertig hält. Die Phasen stehen in der Reihenfolge ihrer Abhängigkeiten; „Ab wann“ heißt deshalb „wenn das Vorherige steht“, nicht ein Kalenderdatum.
 
@@ -45,14 +45,14 @@ Viele Aufgaben sind kombiniert, z. B. **C + S**: Claude baut, Sebastian beurteil
 
 **Seit 05.12.2026 ohne Festtermine.** Sebastian hat das Steam Next Fest abgesagt; es ist mit allen Fristen (Anmeldeschluss, Presse-Vorschau, Demo-Prüfung) aus dem Plan gestrichen. Der Early Access hat kein festes Datum mehr: Er startet, wenn Sebastian das Spiel für fertig, ausgereift und gut hält. Der Plan ordnet deshalb nach Abhängigkeiten. Jede Phase nennt, was vorher stehen muss; die Dauern sind Schätzungen der Arbeit, keine Termine.
 
-| Phase | Geschätzte Arbeit | Startet, wenn | Stand 05.12.2026 | Meilenstein | Go/No-Go-Frage |
+| Phase | Geschätzte Arbeit | Startet, wenn | Stand 10.12.2026 | Meilenstein | Go/No-Go-Frage |
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | 0 Einrichtung | 1 Woche | – | **erledigt** 02.12.2026 | M0: Projekt baut in CI, Werkzeuge laufen | Läuft die Pipeline Claude → Repo → Build? |
 | 1 Prototyp | 3 Wochen | M0 | Code **fertig**; offen sind Steam-Test (1.18) und Duo-Tests (1.19) | M1: spielbarer Online-Koop-Prototyp | Ist Fahren plus Schießen zu zweit lustig? |
-| 2 Clip-Test | 1 Woche | M1 und Eiswagen mit Textur (S-09) | offen | M2: 5 Clips veröffentlicht, ausgewertet | Reagieren Menschen auf den Hook? |
-| 3 Vertical Slice | 6 Wochen | M1; Steam-Seite zusätzlich App-ID (S-01) | alle reinen Code-Aufgaben vorgezogen und **fertig**; offen: Modelle, Texturen, Musik, Funk, Balancing, Steam-Seite | M3: ein Biom final, Steam-Seite online | Hält der finale Look, wachsen Wunschlisten? |
+| 2 Clip-Test | 1 Woche | M1 und Eiswagen mit Textur (S-09) | offen; Replay-Export für Clips gebaut (5.8), Eiswagen hat Pixeltexturen per Skript (09.12.) | M2: 5 Clips veröffentlicht, ausgewertet | Reagieren Menschen auf den Hook? |
+| 3 Vertical Slice | 6 Wochen | M1; Steam-Seite zusätzlich App-ID (S-01) | alle reinen Code-Aufgaben vorgezogen und **fertig**; Blockbench-Modelle und Pixeltexturen für alle Wagen, Gegner und Bosse per Skript (bis 09.12.); offen: Handfeinschliff, Musik, Funk, Balancing, Steam-Seite | M3: ein Biom final, Steam-Seite online | Hält der finale Look, wachsen Wunschlisten? |
 | 4 Demo und Friend's Pass | 4 Wochen | M3 und öffentliche Store-Seite; Friend's Pass nach der Valve-Antwort (S-02) | offen | M4: Demo und Friend's Pass freigegeben | Spielzeit über 30 min, Wunschlisten-Sprung zum Demo-Start? |
-| 5 EA-Inhalt | 6 Wochen und mehr | Greybox-Teile ab M1, Modelle nach der Zeitmessung aus S-09, der Rest nach M3; **läuft parallel zu Phase 4** | offen | M5: EA-Reife erreicht (Liste in Abschnitt 8) | Ist der EA-Umfang fertig, stabil und gut? |
+| 5 EA-Inhalt | 6 Wochen und mehr | Greybox-Teile ab M1, Modelle nach der Zeitmessung aus S-09, der Rest nach M3; **läuft parallel zu Phase 4** | weit vorgezogen (07.–09.12.): 5 Biome, 6 Wagen, Abschlussboss je Biom, Meta, Bestenliste lokal, Replay, 7 Sprachen als Entwurf; offen: Steam-Anbindung (5.6, 5.7), Sprachprüfung (5.11), Funk (5.12), EA-Test (5.14) | M5: EA-Reife erreicht (Liste in Abschnitt 8) | Ist der EA-Umfang fertig, stabil und gut? |
 | 6 EA-Start | laufend | M5 und Sebastians Entscheidung | – | M6: Early Access live | über 85 % positive Reviews in Woche 1? |
 | 7 Version 1.0 | Richtwert 4–6 Monate nach EA-Start | M6 | – | M7: 1.0 live | Inhalt komplett, Reviews stabil? |
 
@@ -191,6 +191,8 @@ Am 04.12.2026 in die nächste Phase übernommen (Entscheidung Sebastian), am 05.
 
 **Gestrichen am 05.12.2026** (kein Next Fest): C-29 Entscheidungsvorlage Juni oder Oktober, S-18 Entscheidungstag 25.04.2027.
 
+**Stand 10.12.2026:** Seit dem 05.12. ist viel Inhalt aus Phase 5 bis 7 vorgezogen worden (Biome 2 bis 5, sechs Wagen mit Fuhrpark, Abschlussboss je Biom, Rennen mit sechs Strecken, Zombiemeister und Duell lokal, Bestenliste lokal, Replay-Taste, sieben Sprachen als Entwurf, Grafik mit Pixeltexturen und Flow-Field). C-38 ist erledigt, C-19 bis auf die Stoppuhr-Messung aus S-09. **C-21** (EA auf 2 Biome und 2 Fahrzeuge kürzen) ist durch diesen Stand faktisch überholt; ob der EA-Umfang so bleibt, entscheidet Sebastian (Fragen 5 und 8). Weiter offen bei Claude ohne Wartezeit: Stabilitätsrunde (5.15), Texte-Check für Rennen und Duell (Rest 5.9), Schwierigkeitsstufen (7.3), Finalboss „Der Kunde“ (7.2), Steam-Vorarbeit ohne Konto (3.21, 3.22, 3.23, 3.28, 4.1, 4.10), Musik-Rest (3.14). C-24 wartet weiter: Godot 4.8 stand am 10.12.2026 beim Release Candidate 2.
+
 ---
 
 ## 5. Phase 2: Clip-Test (1 Woche)
@@ -199,7 +201,7 @@ Am 04.12.2026 in die nächste Phase übernommen (Entscheidung Sebastian), am 05.
 
 | # | Aufgabe | Wer | Was genau wird benötigt | Ab wann |
 | :--- | :--- | :--- | :--- | :--- |
-| 2.1 | Replay-Puffer und Export als 1080 × 1920 MP4 (Vorstufe des späteren Replay-Features), oder Aufnahme per OBS | **C** (Replay) / **S + E** (OBS) | FFmpeg; alternativ OBS Studio (kostenlos) | Anfang Phase 2 |
+| 2.1 | Replay-Puffer und Export als 1080 × 1920 MP4 (Vorstufe des späteren Replay-Features), oder Aufnahme per OBS | **C** (Replay) / **S + E** (OBS) | FFmpeg; alternativ OBS Studio (kostenlos) | **C-Teil erledigt 08.12.2026** mit der Replay-Taste (5.8: 15 s, hoch und quer, MP4) |
 | 2.2 | Fünf Clip-Ideen mit Drehbuch (je 10 s, Hook in Sekunde 1) | **C** | – | Anfang Phase 2 |
 | 2.3 | **Clips aufnehmen und schneiden** | **S** | Zwei Spieler, Schnittprogramm (z. B. DaVinci Resolve, kostenlos) | Phase 2 |
 | 2.4 | **Social-Accounts anlegen und Clips posten** | **S + E** | Accounts auf TikTok, X, YouTube (Shorts); optional Instagram | spätestens Phase 2 |
@@ -220,10 +222,10 @@ Am 04.12.2026 in die nächste Phase übernommen (Entscheidung Sebastian), am 05.
 | :--- | :--- | :--- | :--- | :--- |
 | 3.1 | PS1-Render-Pipeline: 960 × 540 intern, Nearest-Upscaling, Vertex-Snapping, Affine-Texturen, Dither-Transparenz | **C** | – | erledigt 04.12.2026 |
 | 3.2 | **32-Farben-Master-Palette festlegen** | **S** | Aseprite | erledigt 04.12.2026 (`docs/art/two-palette-32.*`) |
-| 3.3 | Fahrzeug-Blockouts Eiswagen und Rasenmäher-Traktor in Blockbench, gruppiert (`chassis`, `wheel_fl`, `turret_mount`), Export `.glb` | **C + E** | Blockbench mit MCP-Plugin auf Sebastians Rechner, Remote-Control-Sitzung | Eiswagen erledigt 05.12.2026 (Gruppen `karosserie`, `raeder`, `tuete`; im Spiel, Ablauf in [WERKZEUGE.md](WERKZEUGE.md)); Rasenmäher-Traktor offen |
+| 3.3 | Fahrzeug-Blockouts Eiswagen und Rasenmäher-Traktor in Blockbench, gruppiert (`chassis`, `wheel_fl`, `turret_mount`), Export `.glb` | **C + E** | Blockbench mit MCP-Plugin auf Sebastians Rechner, Remote-Control-Sitzung | Eiswagen erledigt 05.12.2026 (Gruppen `karosserie`, `raeder`, `tuete`; im Spiel, Ablauf in [WERKZEUGE.md](WERKZEUGE.md)); Rasenmäher-Traktor erledigt 07.12.2026 (mit Müllwagen und Limousine, danach Pizza-Roller, Feuerwehr, Fahrschulwagen) |
 | 3.4 | **Feinschliff jedes Modells von Hand** (Pflicht aus Stilgründen; der KI-Hinweis kommt wegen der Musik ohnehin, [KI-OFFENLEGUNG.md](KI-OFFENLEGUNG.md)) | **S** | Blockbench, ca. 0,5–1 Tag pro Fahrzeug, 0,5 Tag pro Gegner | Woche 2–5 |
 | 3.5 | Gegner-Blockouts: Möwe, Strandkrabbe, Gartenzwerg, Quallen-Pfütze, Sonnencreme-Spucker, Klammer-Kraken | **C + E** | wie 3.3 | 05.12.2026 erledigt für Zwerg, Böller-Zwerg, Möwe, Strandkrabbe, Spucker, Rettungsschwimmer, Maulwurf und Erdhügel (`tools/blockbench/gegner_blockouts.py`, Quellen in `art/blockbench/`, im Spiel per MultiMesh); Quallen-Pfütze und Klammer-Krake am 07.12.2026 erledigt (Modelle `gegner_qualle`, `gegner_krake`) |
-| 3.6 | **Texturen 64 × 64 / 128 × 128, Effekt-Loops, UI-Pixel-Art** | **S** (Pixel-Art) + **C** (Batch-Export, Atlas, Import) | Aseprite + CLI | Woche 2–5 |
+| 3.6 | **Texturen 64 × 64 / 128 × 128, Effekt-Loops, UI-Pixel-Art** | **S** (Pixel-Art) + **C** (Batch-Export, Atlas, Import) | Aseprite + CLI | Woche 2–5. **C-Teil erledigt 09.12.2026:** Pixeltexturen (Atlas je Modell, 16 px/m, nur Palettenfarben) für alle Wagen, Gegner und Bosse per `tools/blockbench/pixeltexturen.py`, Boden- und Himmelsmuster je Biom (PR 52). Offen: Nachmalen von Hand (**S**), UI-Pixel-Art |
 | 3.7 | Prozedurale Animation: Federphysik für Body Roll, Hoppel-Shader, Squash & Stretch | **C** | – | erledigt 03./04.12.2026 |
 | 3.8 | Strandpromenade: Arena 350 × 350 m, Sonnenschirme, Sonnencreme-Fässer, Sandburgen | **C** (Layout, Logik) + **S** (Abnahme Lesbarkeit) | – | Layout und Logik erledigt 04.12.2026; Abnahme der Lesbarkeit offen |
 | 3.9 | Alle Kartentypen: Standard, Kompromiss, Duo-Synergie, Chaotische Sonderkarten; Evolutionen Flammenwaffel und Hirnfrost-Kanone | **C** | – | erledigt 03./04.12.2026 |
@@ -243,14 +245,14 @@ Am 04.12.2026 in die nächste Phase übernommen (Entscheidung Sebastian), am 05.
 | :--- | :--- | :--- | :--- | :--- |
 | 3.19 | **App-ID anlegen** (Hauptspiel) | **S + E** | freigeschaltetes Partnerkonto (1.20), 100 $ App-Credit | sobald das Partnerkonto freigeschaltet ist (1.20, S-01) |
 | 3.20 | **Steam-KI-Regeln prüfen** und Offenlegungs-Fragebogen ausfüllen (offener Punkt 17.2/3) | **S** (Ton bestätigen, Fragebogen absenden) + **C** (Regeln und Texte) | Zugriff auf Steamworks-Dokumentation | Texte und Regel-Zusammenfassung erledigt 05.12.2026 ([KI-OFFENLEGUNG.md](KI-OFFENLEGUNG.md), C-22); Absenden mit S-13 |
-| 3.21 | Store-Texte DE/EN (Kurz- und Langbeschreibung, Tags inkl. „Bullet Heaven“, Koop-Kennzeichnung) | **C** (Entwurf) + **S** (final) | – | Woche 3 |
-| 3.22 | Capsule-Grafiken (Header, Small, Main, Vertical, Library Hero, Logo) in den von Steam verlangten Formaten | **S** oder **E** | Grafik-Programm oder Capsule-Künstler (bezahlt); Claude liefert Maßtabelle und Prüfskript für Formate (**C**) | Woche 3–5 |
-| 3.23 | Screenshots (mind. 5) und Trailer (30–60 s, Hook in den ersten Sekunden) | **S** (Aufnahme, Schnitt) + **C** (Kamerafahrten/Debug-Modus für schöne Aufnahmen, Drehbuch) | OBS, Schnittprogramm | Woche 4–6 |
+| 3.21 | Store-Texte DE/EN (Kurz- und Langbeschreibung, Tags inkl. „Bullet Heaven“, Koop-Kennzeichnung) | **C** (Entwurf) + **S** (final) | – | Entwurf erledigt 10.12.2026 ([steam/STORE-TEXTE.md](steam/STORE-TEXTE.md), mit EA-Fragen, Tags, Sprachen, Systemanforderungen und Inhaltsfragebogen als Vorlage für 3.24); Endfassung S |
+| 3.22 | Capsule-Grafiken (Header, Small, Main, Vertical, Library Hero, Logo) in den von Steam verlangten Formaten | **S** oder **E** | Grafik-Programm oder Capsule-Künstler (bezahlt); Claude liefert Maßtabelle und Prüfskript für Formate (**C**) | C-Teil erledigt 10.12.2026: [steam/CAPSULES.md](steam/CAPSULES.md), `tools/steam-bilder.sh/.ps1` |
+| 3.23 | Screenshots (mind. 5) und Trailer (30–60 s, Hook in den ersten Sekunden) | **S** (Aufnahme, Schnitt) + **C** (Kamerafahrten/Debug-Modus für schöne Aufnahmen, Drehbuch) | OBS, Schnittprogramm | C-Teil erledigt 10.12.2026: Fotomodus (P) mit sechs Kamerafahrten, Zeitlupe und Fotos in 1920 × 1080, Screenshot-Serie `--foto-bilder`, Drehbuch in [steam/TRAILER.md](steam/TRAILER.md) |
 | 3.24 | Inhaltsfragebogen (Altersfreigabe-Angaben), Systemanforderungen, Sprachen | **S** (Ausfüllen) + **C** (Vorlage) | Steamworks | Woche 5 |
 | 3.25 | **Store-Seite zur Prüfung einreichen und als „Demnächst“ veröffentlichen** | **S + E** | Valve-Prüfung (7 Werktage einplanen) | sobald App-ID, Capsules und Screenshots stehen; je früher, desto länger sammeln sich Wunschlisten |
 | 3.26 | ~~Next-Fest-Termin prüfen und anmelden~~ **gestrichen 05.12.2026** (kein Next Fest). Andere Steam-Aktionen (z. B. Themen-Festivals) bei Bedarf einzeln prüfen | – | – | – |
 | 3.27 | Discord-Server einrichten (Regeln, Kanäle, Bug-Report-Vorlage) | **S + E** (Server anlegen) + **C** (Struktur, Texte, Vorlagen) | Discord-Account | Woche 6 |
-| 3.28 | Presskit-Seite (Fakten, Screenshots, Logo, Kontakt) | **C** (statische Seite im Repo) + **S** (Hosting, Impressum) | z. B. GitHub Pages oder eigene Domain; deutsches Impressum nötig | Woche 6 |
+| 3.28 | Presskit-Seite (Fakten, Screenshots, Logo, Kontakt) | **C** (statische Seite im Repo) + **S** (Hosting, Impressum) | z. B. GitHub Pages oder eigene Domain; deutsches Impressum nötig | C-Teil erledigt 10.12.2026: `presskit/` (DE/EN, Platzhalter markiert) |
 
 **Abnahme M3 (Go/No-Go)**
 
@@ -270,7 +272,7 @@ Am 04.12.2026 in die nächste Phase übernommen (Entscheidung Sebastian), am 05.
 
 | # | Aufgabe | Wer | Was genau wird benötigt | Ab wann |
 | :--- | :--- | :--- | :--- | :--- |
-| 4.1 | Build-Varianten: Vollversion, Demo, Friend's Pass aus einem Code-Stand (Feature-Flags, getrennte Export-Presets) | **C** | – | Woche 1 |
+| 4.1 | Build-Varianten: Vollversion, Demo, Friend's Pass aus einem Code-Stand (Feature-Flags, getrennte Export-Presets) | **C** | – | erledigt 10.12.2026: Feature-Tags `demo`/`friendspass` in eigenen Export-Presets, Regeln in `core/Release/BuildVariant.cs`, Test `--varianten-test`. Besitzprüfung des Friend's Pass folgt mit 4.3 |
 | 4.2 | **Friend's-Pass-Konzept bei Valve klären:** ob als Demo-App mit Lobby-Beitritt zulässig ist und wie die Besitzprüfung des Hosts laufen soll | **S + E** | Anfrage über den Steamworks-Support; frühzeitig, da Freigabe nicht sicher ist | sobald das Partnerkonto steht (S-02), also deutlich vor Phase 4 |
 | 4.3 | Friend's-Pass-Logik: nur Lobby-Beitritt bei Host mit Vollversion, kein Hosten, kein eigener Meta-Fortschritt | **C** | Ergebnis aus 4.2 | Woche 1–2 |
 | 4.4 | **Demo-App-ID und ggf. Friend's-Pass-App-ID anlegen** | **S + E** | Steamworks (Demos haben keine eigene App-Credit-Gebühr) | Woche 1 |
@@ -279,7 +281,7 @@ Am 04.12.2026 in die nächste Phase übernommen (Entscheidung Sebastian), am 05.
 | 4.7 | Steam Deck: Steuerung, Lesbarkeit, 60 FPS, Linux-Build | **C** (Optimierung) + **S + E** (Test auf echtem Gerät) | Steam Deck (eigenes oder geliehenes); die Verifizierung selbst macht Valve nach Einreichung | Woche 2–3 |
 | 4.8 | Absturzberichte und Telemetrie (nur anonym, Opt-in) | **C** | Entscheidung **S**, ob ein externer Dienst (z. B. Sentry) genutzt wird; Datenschutzerklärung | Woche 2 |
 | 4.9 | Datenschutzerklärung und Impressum (DSGVO), falls Telemetrie oder Website | **S + E** | Generator oder Anwalt | Woche 2 |
-| 4.10 | Demo-Feinschliff: Ende-Bildschirm mit Wunschlisten-Hinweis, Duo-Karte zum Teilen | **C** | – | Woche 3 |
+| 4.10 | Demo-Feinschliff: Ende-Bildschirm mit Wunschlisten-Hinweis, Duo-Karte zum Teilen | **C** | – | erledigt 10.12.2026 (Enter/X öffnet die Store-Seite im Overlay oder Browser, B/LB speichert die Duo-Karte); App-ID der Vollversion fehlt noch in `core/Release/StoreLinks.cs` (S-01) |
 | 4.11 | **Demo-Builds zur Prüfung einreichen** | **S + E** | Valve-Prüfung (mehrere Werktage) | wenn Sebastian die Demo freigibt |
 | 4.12 | Streamer- und Presse-Liste (Koop- und Survivors-Kanäle), Anschreiben-Vorlagen DE/EN | **C** (Liste aus öffentlichen Quellen, Vorlagen) + **S** (Versand, Kontakt) | ggf. Keymailer oder Lurkit für Keys | ab Woche 3, Versand 2–3 Wochen vor Demo-Start bzw. EA-Start |
 | 4.13 | **Demo-Start begleiten** (ersetzt „Next Fest durchführen“, gestrichen 05.12.2026): Discord betreuen, Feedback sammeln, optional Livestream auf der Store-Seite | **S** + **C** (Auswertung) | Zeit in der ersten Woche nach dem Demo-Start | Demo-Start |
@@ -300,9 +302,9 @@ Am 04.12.2026 in die nächste Phase übernommen (Entscheidung Sebastian), am 05.
 | # | Aufgabe | Wer | Was genau wird benötigt | Ab wann |
 | :--- | :--- | :--- | :--- | :--- |
 | 5.1 | **Entscheidung Abschlussboss im EA** (eigener Boss pro Biom oder stärkere Varianten, offener Punkt 17.2/7). **Erledigt 07.12.2026:** Sebastian will je Biom einen eigenen Boss mit Spezialangriffen | **S** | Claude liefert Aufwandsschätzung beider Varianten (**C**) | Woche 1 |
-| 5.2 | Biom 2 Campingplatz und Biom 3 Kleingartenkolonie: Layout, Props, Gegnermix | **C** + **S** (Feinschliff Modelle, Texturen) | Blockbench, Aseprite | Woche 1–4. **Campingplatz als Greybox vorgezogen (05.12.2026, C-38):** Gassen-Layout, Gasflaschen-Kette, Dixi-Klo-Stinkwolke, ausgebrannte Wohnwagen, eigener Gegnermix, im Menü wählbar ([PROTOTYP.md](PROTOTYP.md)). Campingplatz überarbeitet mit Modellen (07.12.2026). **Biom 3 Kleingartenkolonie gebaut (07.12.2026):** Ringweg, Heckenlabyrinth mit eigenen Abkürzungen, Beete, Teich, Gartenzwerg-Statuen, Düngersäcke, Rasensprenger/Hydranten, eigener Gegnermix, 15 Modelle, öffnet nach 8 Lieferstopps. Offen: eigene Bosse, Texturen |
+| 5.2 | Biom 2 Campingplatz und Biom 3 Kleingartenkolonie: Layout, Props, Gegnermix | **C** + **S** (Feinschliff Modelle, Texturen) | Blockbench, Aseprite | Woche 1–4. **Campingplatz als Greybox vorgezogen (05.12.2026, C-38):** Gassen-Layout, Gasflaschen-Kette, Dixi-Klo-Stinkwolke, ausgebrannte Wohnwagen, eigener Gegnermix, im Menü wählbar ([PROTOTYP.md](PROTOTYP.md)). Campingplatz überarbeitet mit Modellen (07.12.2026). **Biom 3 Kleingartenkolonie gebaut (07.12.2026):** Ringweg, Heckenlabyrinth mit eigenen Abkürzungen, Beete, Teich, Gartenzwerg-Statuen, Düngersäcke, Rasensprenger/Hydranten, eigener Gegnermix, 15 Modelle, öffnet nach 8 Lieferstopps. Eigene Abschlussbosse seit 08.12.2026 (5.3), Pixeltexturen seit 09.12.2026. Offen: Handfeinschliff (**S**) |
 | 5.3 | Boss König der Möwen + EA-Abschlussbosse nach 5.1. **Gebaut 08.12.2026:** König der Möwen, Grillkönig, Zwergenkönig, Hafenkrake, Vulki (GDD 10.3), Spieltest `--boss-test` | **C** | – | Woche 2–4 |
-| 5.4 | Fahrzeuge Müllwagen und Hochzeitslimousine (Blockout **C**, Feinschliff **S**), Sonderfähigkeiten | **C + S** | Blockbench | Woche 1–3. **Gebaut (07.12.2026):** Müllwagen, Rasenmäher-Traktor und Hochzeitslimousine spielbar, je mit Schützen-Aufgabe, Sonderwaffe und Blockbench-Blockout ([PROTOTYP.md](PROTOTYP.md)). Offen: Feinschliff der Modelle (**S**), Trophäen-Positionen je Wagen, Freischaltung per Trinkgeld |
+| 5.4 | Fahrzeuge Müllwagen und Hochzeitslimousine (Blockout **C**, Feinschliff **S**), Sonderfähigkeiten | **C + S** | Blockbench | Woche 1–3. **Gebaut (07.12.2026):** Müllwagen, Rasenmäher-Traktor und Hochzeitslimousine spielbar, je mit Schützen-Aufgabe, Sonderwaffe und Blockbench-Blockout ([PROTOTYP.md](PROTOTYP.md)). Freischaltung per Trinkgeld erledigt 08.12.2026 (Fuhrpark, 6.9). Offen: Feinschliff der Modelle (**S**), Trophäen-Positionen je Wagen |
 | 5.5 | Meta-Fortschritt: Firmenzentrale, Werkstatt, Kartenpool, Biom-Freischaltung, Duo-Statistik als Bild | **C** | – | Woche 2–4. **Erste Stufe gebaut (07.12.2026):** Trinkgeld-Konto, Werkstatt (4 Verbesserungen × 3 Stufen), Rundenzähler und Trophäen-Vitrine im Hauptmenü (GDD 11.4). **Zweite Stufe gebaut (07.12.2026):** Kartenpool (Freischalten, Sperrliste), Campingplatz ab 3 Lieferstopps, Duo-Statistik je Spieler als PNG. Damit ist 5.5 bis auf weitere Biome und Fahrzeuge (kommen mit 5.2/5.4) erledigt |
 | 5.6 | Steam-Cloud-Speicherstände, Steam-Errungenschaften (inkl. Icons **S**) | **C + S** | Steamworks-Konfiguration durch **S** | Woche 3 |
 | 5.7 | Solo-Doppelsteuerung mit Auto-Gas und eigener Bestenliste (Steam Leaderboard) | **C** | Leaderboard in Steamworks anlegen (**S**) | Woche 3. **Lokal gebaut (08.12.2026):** zehn Tafeln (Solo/Duo je Biom, zehn Plätze), Seite in der Firmenzentrale, Platz auf dem Endbildschirm; Auto-Gas mit Lupf-Zone am linken Trigger. Offen: Steam-Anschluss, sobald Steamworks eingerichtet ist (Anleitung [BESTENLISTE.md](BESTENLISTE.md)) |
@@ -339,7 +341,7 @@ Am 04.12.2026 in die nächste Phase übernommen (Entscheidung Sebastian), am 05.
 | 6.4 | Launch-Trailer, Patchnotes-Vorlage, Ankündigung DE/EN | **S** (Trailer) + **C** (Texte) | – | 2 Wochen vor Start |
 | 6.5 | **Start-Knopf drücken** | **S** | – | EA-Start |
 | 6.6 | Wöchentliche Fehlerbehebung: Bug-Triage aus Discord und Steam-Foren, Fixes, Patchnotes | **C** (Triage, Fix, Notes) + **S** (Freigabe, Upload) | Sebastian leitet Berichte weiter oder gibt Lesezugriff; Upload über CI (4.6) | ab Start, wöchentlich |
-| 6.7 | Inhalts-Update „Seebrücke und Hafen“ | **C + S** | wie Phase 5 | 2–3 Wochen nach Start. **Vorgezogen gebaut (07.12.2026):** Stege mit Sturz ins Wasser und Rettungsring, Containerterminal, Fischereihafen, Fischköder für Möwen, Container vom Ladekran, eigener Gegnermix, 14 Modelle, öffnet nach 15 Lieferstopps. Offen: eigener Boss, Texturen, ob zum EA-Start oder als Update |
+| 6.7 | Inhalts-Update „Seebrücke und Hafen“ | **C + S** | wie Phase 5 | 2–3 Wochen nach Start. **Vorgezogen gebaut (07.12.2026):** Stege mit Sturz ins Wasser und Rettungsring, Containerterminal, Fischereihafen, Fischköder für Möwen, Container vom Ladekran, eigener Gegnermix, 14 Modelle, öffnet nach 15 Lieferstopps. Eigener Boss (Hafenkrake) seit 08.12.2026, Pixeltexturen seit 09.12.2026. Offen: ob zum EA-Start oder als Update (**S**) |
 | 6.8 | Inhalts-Updates Pizza-Roller (eigenes Balancing für Seiten-Schussfeld) und Feuerwehr-Oldtimer. **Spielbar seit 08.12.2026** (Greybox-Werte nach Bot-Abgleich, Blockout-Modelle, PROTOTYP.md); offen: Menschen-Test, Feinschliff Modelle (S); Freischaltung über den Fuhrpark (je 250 Trinkgeld, 6.9) | **C + S** | wie Phase 5 | alle 2–3 Wochen |
 | 6.9 | Fahrschulwagen freischaltbar (Zeitpunkt offen; Vorschlag: mit dem Hafen-Update) | **C + S** | Entscheidung zum Zeitpunkt (**S**) | EA. **Vorgezogen gebaut (08.12.2026):** Doppelpedal, Fahrlehrer-Ansagen, Pylonen-Parcours, Blockbench-Modell, Fuhrpark in der Firmenzentrale (alle Wagen außer dem Eiswagen per Trinkgeld, Fahrschulwagen 350). Offen: Zeitpunkt der Veröffentlichung (**S**), Menschen-Test, Rennen und Duell |
 | 6.10 | Kennzahlen-Bericht nach Woche 1 und monatlich (Reviews, Verkäufe, Spielzeit, Koop-Anteil) | **C** (Auswertung) | Sebastian exportiert Steamworks-Zahlen (**S**) | ab Start |
@@ -352,9 +354,9 @@ Am 04.12.2026 in die nächste Phase übernommen (Entscheidung Sebastian), am 05.
 
 | # | Aufgabe | Wer | Was genau wird benötigt | Ab wann |
 | :--- | :--- | :--- | :--- | :--- |
-| 7.1 | Biom 5 Vulkan-Freizeitpark: Lava, Achterbahn-Abkürzungen, Magma-Fässer, Piñatas | **C + S** | Blockbench, Aseprite | EA-Monat 2–4. **Vorgezogen gebaut (07.12.2026):** Lava-Bäche mit Steinbrücken und Achterbahn-Dämmen samt Booster-Pads, Feuer-Rammbock, Piñatas mit Sonderkarte, eigener Gegnermix, 11 Modelle, öffnet nach 25 Lieferstopps. Offen: Finalboss (7.2), Texturen |
-| 7.2 | Finalboss „Der Kunde“ mit Phasen Verfolgung/Abwehr | **C** + **S** (Modell-Feinschliff, Spielgefühl) | – | EA-Monat 3–4 |
-| 7.3 | Schwierigkeitsstufen („Schichten“) | **C** | – | EA-Monat 3 |
+| 7.1 | Biom 5 Vulkan-Freizeitpark: Lava, Achterbahn-Abkürzungen, Magma-Fässer, Piñatas | **C + S** | Blockbench, Aseprite | EA-Monat 2–4. **Vorgezogen gebaut (07.12.2026):** Lava-Bäche mit Steinbrücken und Achterbahn-Dämmen samt Booster-Pads, Feuer-Rammbock, Piñatas mit Sonderkarte, eigener Gegnermix, 11 Modelle, öffnet nach 25 Lieferstopps. Abschlussboss Vulki seit 08.12.2026, Pixeltexturen seit 09.12.2026. Offen: Finalboss „Der Kunde“ (7.2) |
+| 7.2 | Finalboss „Der Kunde“ mit Phasen Verfolgung/Abwehr | **C** + **S** (Modell-Feinschliff, Spielgefühl) | – | EA-Monat 3–4. **Vorgezogen gebaut (10.12.2026):** Schlussbestellung im Vulkan, Verfolgung mit Wunschsorte und Grapschen, Reklamation mit Retouren und Beschwerde-Trupp, Bimmel/Hupe/Sonderwaffe lassen ihn schlingen, Haken lässt ihn stolpern, Phase 2 als König ([PROTOTYP.md](PROTOTYP.md)). Offen: Menschen-Test, Modell-Feinschliff, eigene Musik |
+| 7.3 | Schwierigkeitsstufen („Schichten“) | **C** | – | EA-Monat 3. **Vorgezogen gebaut (10.12.2026):** sechs Stufen von Früh- bis Feiertagsschicht, je eine neue Regel, Freischalten per Schlussbestellung, Schichtzulage, `--schicht-test`, Bots mit `--schicht=N`. Offen: Werte nach Menschen-Test |
 | 7.4 | Neue Texte für alle Sprachen, Muttersprachler-Prüfung | **C + E** | wie 5.11 | EA-Monat 4 |
 | 7.5 | Steam-Deck-Verifizierung beantragen bzw. Status prüfen | **S + E** | Valve | vor 1.0 |
 | 7.6 | 1.0-Trailer, Pressemitteilung, Streamer-Aktion | **S** + **C** (Texte, Listen) | – | 4 Wochen vor 1.0 |
@@ -441,10 +443,10 @@ Aus GDD Kapitel 17.2, jeweils mit dem spätesten sinnvollen Zeitpunkt. Seit 05.1
 | 3 | KI-Linie: Linie „offen“ und Store-Absatz Ton A (05.12.2026), Wortlaut wird noch feingeschliffen | vor Einreichung der Store-Seite | Text geht mit der Store-Seite raus | erledigt: [KI-OFFENLEGUNG.md](KI-OFFENLEGUNG.md) |
 | 4 | Chefin: selbst einsprechen oder Sprecherin | Phase 3 Woche 1 | Aufnahmen für Vertical Slice in Woche 4 | Skript mit allen Funksprüchen, Länge in Minuten |
 | 5 | Eigenveröffentlichung oder Publisher | Ende Phase 3 | Pitch mit Vertical Slice am stärksten; ein Publisher müsste vor Demo und EA-Start an Bord sein | Pitch-Deck, Kennzahlen |
-| 6 | Abschlussboss im EA (eigener Boss pro Biom oder Varianten) | Phase 5 Woche 1 | bestimmt den Aufwand der EA-Inhaltsphase | Aufwandsschätzung beider Varianten |
+| 6 | Abschlussboss im EA (eigener Boss pro Biom oder Varianten) | Phase 5 Woche 1 | bestimmt den Aufwand der EA-Inhaltsphase | **entschieden 07.12.2026:** eigener Boss je Biom, gebaut 08.12.2026 |
 | 7 | Zeitpunkt Fahrschulwagen | Phase 5 | Freischalt-Bedingung und Balancing | Vorschlag mit Werten |
 | 8 | Preis der Erweiterungen | vor 1.0 | erst relevant nach 1.0 | Vergleich ähnlicher Indie-DLCs |
-| 9 | Schützen-Aufgaben der übrigen Fahrzeuge (GDD 17.2 Punkt 8) | beim Bau von Fahrzeug 2 (Greybox ab M1 möglich) | nur für Fahrzeug 2 entscheiden, Rest beim jeweiligen Bau | Vorschläge in GDD 4.2 |
+| 9 | Schützen-Aufgaben der übrigen Fahrzeuge (GDD 17.2 Punkt 8) | beim Bau von Fahrzeug 2 (Greybox ab M1 möglich) | nur für Fahrzeug 2 entscheiden, Rest beim jeweiligen Bau | **erledigt 07./08.12.2026:** alle sechs Wagen haben eine eigene Schützen-Aufgabe (PROTOTYP.md) |
 | 10 | Zeitpunkt der Zusatzmodi Zombiemeister und Duell (GDD 17.2 Punkt 9) | vor Phase 5 | Review-Empfehlung: nach 1.0 | Aufwandsschätzung |
 | 11 | **Termin des EA-Starts** | nach M5 | Sebastian startet, wenn er das Spiel für fertig, ausgereift und gut hält (entschieden 05.12.2026); danach mindestens 2 Wochen „Demnächst“ | Stand der Reife-Liste (M5), Steam-Vorläufe rückwärts gerechnet |
 | ~~12~~ | ~~Juni- oder Oktober-Fest~~ | gestrichen 05.12.2026 | kein Next Fest | – |

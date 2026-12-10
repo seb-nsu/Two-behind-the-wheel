@@ -80,7 +80,10 @@ public partial class RaceHud : CanvasLayer
         AddChild(_perkFill);
         _perk = MakeLabel(new Vector2(14, 490), 12, new Color(0.75f, 1f, 0.6f));
 
-        _help = MakeLabel(new Vector2(250, 518), 10, new Color(1f, 1f, 1f, 0.8f));
+        // Hilfe zwischen Ladebalken und Minikarte (250 … 780 px), bricht in längeren Sprachen auf zwei Zeilen um.
+        _help = MakeLabel(new Vector2(250, 504), 10, new Color(1f, 1f, 1f, 0.8f));
+        _help.Size = new Vector2(530, 0);
+        _help.AutowrapMode = TextServer.AutowrapMode.WordSmart;
 
         _map = new RaceMiniMap { Position = new Vector2(960 - 160 - 10, 540 - 140 - 10) };
         AddChild(_map);
@@ -93,8 +96,9 @@ public partial class RaceHud : CanvasLayer
         _dim = new ColorRect { Color = new Color(0.10f, 0.08f, 0.14f, 0.85f), Visible = false };
         _dim.SetAnchorsPreset(Control.LayoutPreset.FullRect);
         AddChild(_dim);
-        _screen = MakeLabel(new Vector2(60, 40), 15, Colors.White);
-        _screen.Size = new Vector2(840, 470);
+        // Wagenwahl hat bis zu 20 Zeilen: 14 pt auf 880 × 500 (Texte-Check 10.12.2026, vorher 15 pt reichten nicht).
+        _screen = MakeLabel(new Vector2(40, 24), 14, Colors.White);
+        _screen.Size = new Vector2(880, 500);
         _screen.AutowrapMode = TextServer.AutowrapMode.WordSmart;
         _screen.Visible = false;
     }
@@ -166,6 +170,14 @@ public partial class RaceHud : CanvasLayer
         bool blind = me.BlindTime > 0f;
         foreach (var f in _feathers) f.Visible = blind;
         _map.QueueRedraw();
+    }
+
+    /// <summary>Für den Texte-Check: Kartenname bleibt im Kartenfeld, Hilfezeile endet vor der Minikarte.</summary>
+    public IEnumerable<string> LayoutIssues()
+    {
+        if (_item.IsVisibleInTree() && _item.Size.Y > 62f) yield return $"Kartenfeld: „{_item.Text}“ {_item.Size.Y:0} px hoch statt höchstens 62";
+        if (_help.IsVisibleInTree() && _help.GetGlobalRect().End.X > 790f) yield return $"Hilfezeile reicht bis x {_help.GetGlobalRect().End.X:0}, Minikarte beginnt bei 790";
+        if (_screen.IsVisibleInTree() && _screen.GetGlobalRect().End.Y > 540f) yield return $"Bildschirmtext reicht bis y {_screen.GetGlobalRect().End.Y:0}";
     }
 
     public static string FormatTime(float t)

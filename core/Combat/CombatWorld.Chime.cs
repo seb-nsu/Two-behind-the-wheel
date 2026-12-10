@@ -75,8 +75,9 @@ public sealed partial class CombatWorld
     /// <summary>Hupe gedrückt (Kante). Stimmt die Melodie an, wenn die Bimmel bereit ist.</summary>
     public ChimeResult Chime(Vector2 truckPos)
     {
-        if (!HasChime) return ChimeResult.NoChime;
+        if (!HasChime) { Honk(truckPos); return ChimeResult.NoChime; }
         if (!ChimeReady) return ChimeResult.CoolingDown;
+        CalmCustomer(truckPos, true);
         ChimeTime = ChimeDuration;
         ChimeCooldownLeft = ChimeCooldown;
         _chimeWindow = ChimeServeWindow;

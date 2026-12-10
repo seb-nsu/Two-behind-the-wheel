@@ -29,6 +29,8 @@ public static class ProfileStore
 
     public static void Save(MetaProfile p)
     {
+        // Friend's Pass (Plan 4.1): kein eigener Fortschritt.
+        if (!Boot.BuildInfo.SavesProgress) return;
         var cfg = new ConfigFile();
         foreach (var (key, value) in p.ToValues()) cfg.SetValue(Section, key, value);
         var (unlocked, banned) = p.CardLists();

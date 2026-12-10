@@ -33,9 +33,12 @@ public class CodexAndRepairTests
         var list = Bestiary.ForBiome(biome);
         foreach (var p in CombatWorld.SpawnPlanFor(biome)) Assert.Contains(list, e => e.Type == p.Type);
         Assert.Equal(EnemyArchetype.Gnome, list[0].Type);
-        Assert.Equal(EnemyArchetype.CrabBoss, list[^2].Type);
-        Assert.Equal(CombatWorld.FinalBossFor(biome), list[^1].Type);
-        Assert.True(list[^1].Boss && list[^2].Boss);
+        // Im Vulkan steht der Finalboss „Der Kunde“ ganz am Ende, hinter dem Biom-Boss.
+        int last = CombatWorld.HasCustomerBoss(biome) ? 2 : 1;
+        if (last == 2) Assert.Equal(EnemyArchetype.Customer, list[^1].Type);
+        Assert.Equal(EnemyArchetype.CrabBoss, list[^(last + 1)].Type);
+        Assert.Equal(CombatWorld.FinalBossFor(biome), list[^last].Type);
+        Assert.True(list[^last].Boss && list[^(last + 1)].Boss);
         Assert.Equal(list.Count, list.Select(e => e.Type).Distinct().Count());
         var timed = list.Where(e => e.From >= 0f && !e.Boss).Select(e => e.From).ToList();
         Assert.Equal(timed.OrderBy(x => x), timed);
@@ -87,6 +90,21 @@ public class CodexAndRepairTests
         Assert.Equal(1, w.RepairKitsPicked);
         Assert.Equal(70f, w.Resources.Hp, 1);
         Assert.Equal(0, DropField.XpValue(DropKind.RepairKit));
+    }
+
+    [Fact]
+    public void Werkzeugkasten_heilt_auch_bei_viel_MaxHP_feste_20()
+    {
+        // Regression 10.12.2026: Der Kasten heilte 20 % der MaxHP, mit dem Müllwagen (+50 HP) also 30 statt 20.
+        var w = new CombatWorld { SpawningEnabled = false };
+        w.Stats.Add(ZweiAmSteuer.Core.Stats.StatId.MaxHp, new ZweiAmSteuer.Core.Stats.StatModifier(ZweiAmSteuer.Core.Stats.StatModifierKind.Flat, 50f, "Test"));
+        w.Tick(Still(), Vector2.Zero, false, Dt);
+        Assert.Equal(150f, w.Resources.MaxHp, 1);
+        w.Resources.TakeDamage(w.Resources.Hp - 70f);
+        w.Drops.Spawn(new Vector2(1f, 0f), DropKind.RepairKit);
+        for (int t = 0; t < 30; t++) w.Tick(Still(), Vector2.Zero, false, Dt);
+        Assert.Equal(1, w.RepairKitsPicked);
+        Assert.Equal(90f, w.Resources.Hp, 1);
     }
 
     [Fact]

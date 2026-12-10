@@ -20,10 +20,12 @@ public enum BossMove : byte
     Submerged, Surfacing, Up, GrabWindUp, Grabbing,
     // Magma-Maskottchen
     Hot, Throwing, StompWindUp, Cooled,
+    // Der Kunde (Finalboss Vulkan, 10.12.2026)
+    Arriving, Chasing, Snatching, Sulking, Gobbling, Tripped,
 }
 
 /// <summary>Angriff mit Vorwarnung: ein Zielkreis am Boden (<see cref="HazardKind.BossWarning"/>), der nach Ablauf zuschlägt.</summary>
-public enum BossStrikeKind : byte { Guano, GasBottle, Thorns, GnomeShell, Tentacle, Surface, Magma, Stomp }
+public enum BossStrikeKind : byte { Guano, GasBottle, Thorns, GnomeShell, Tentacle, Surface, Magma, Stomp, Snatch, Return, Tantrum }
 
 public struct BossStrike
 {
@@ -212,6 +214,9 @@ public sealed partial class CombatWorld
                 e.DamageScale = MascotHotScale;
                 b.AttackA = 4f; b.AttackB = 8f;
                 break;
+            case EnemyArchetype.Customer:
+                InitCustomer(ref e, b);
+                break;
         }
         b.LastScale = Enemies[IndexOfBoss(id)].DamageScale;
         return true;
@@ -242,6 +247,15 @@ public sealed partial class CombatWorld
             case EnemyArchetype.MagmaMascot when e.Move != BossMove.Cooled:
                 e.Gauge = MathF.Max(0f, e.Gauge - 0.3f);
                 return true;
+            case EnemyArchetype.Customer when e.Move is BossMove.Chasing or BossMove.Snatching:
+                // Schnürsenkel zusammengebunden: Er stolpert und liegt kurz offen da.
+                e.Move = BossMove.Tripped;
+                e.State = EnemyState.Dazed;
+                e.Drive = Vector2.Zero;
+                e.DamageScale = CustomerTripScale;
+                b.Timer = CustomerTripSeconds;
+                CustomerTrips++;
+                return true;
         }
         return false;
     }
@@ -258,7 +272,7 @@ public sealed partial class CombatWorld
     /// <summary>Haftung durch Möwenmist.</summary>
     public float BossGripFactor(Vector2 pos) => Hazards.Contains(pos, HazardKind.Guano) ? GuanoGripFactor : 1f;
 
-    /// <summary>Der stärkste lebende Boss (für den Lebensbalken): Abschlussboss vor Krabbe.</summary>
+    /// <summary>Der stärkste lebende Boss (für den Lebensbalken): der Kunde vor dem Abschlussboss vor der Krabbe.</summary>
     public int MainBossIndex()
     {
         int best = -1;
@@ -266,9 +280,11 @@ public sealed partial class CombatWorld
         {
             ref readonly var e = ref Enemies[i];
             if (!e.Boss) continue;
-            if (best < 0 || (Enemies[best].CrabBoss && !e.CrabBoss)) best = i;
+            if (best < 0 || Rank(e) > Rank(Enemies[best])) best = i;
         }
         return best;
+
+        static int Rank(in Enemy e) => e.Type == EnemyArchetype.Customer ? 2 : e.CrabBoss ? 0 : 1;
     }
 
     /// <summary>Vor der Gegner-Bewegung: Abläufe, Angriffe, Phasen.</summary>
@@ -297,6 +313,7 @@ public sealed partial class CombatWorld
                 case EnemyArchetype.GnomeKing: TickGnomeKing(i, b, v, dt); break;
                 case EnemyArchetype.Kraken: TickKraken(ref e, b, v, dt, lost); break;
                 case EnemyArchetype.MagmaMascot: TickMascot(ref e, b, v, dt, raw, lost); break;
+                case EnemyArchetype.Customer: TickCustomer(ref e, b, v, dt, lost); break;
             }
             ref var after = ref Enemies[i];
             if (after.Drive.LengthSquared() > 0.01f && after.Move != BossMove.Submerged)
@@ -807,7 +824,8 @@ public sealed partial class CombatWorld
     private void ResolveStrike(in BossStrike s, in VehicleSnapshot v)
     {
         // Wer springt, kommt über Schockwelle, Tentakel und auftauchende Krake hinweg; von oben Fallendes trifft trotzdem.
-        bool jumpable = s.Kind is BossStrikeKind.Stomp or BossStrikeKind.Tentacle or BossStrikeKind.Surface or BossStrikeKind.Thorns;
+        bool jumpable = s.Kind is BossStrikeKind.Stomp or BossStrikeKind.Tentacle or BossStrikeKind.Surface or BossStrikeKind.Thorns
+            or BossStrikeKind.Tantrum or BossStrikeKind.Snatch;
         float dist = Vector2.Distance(v.Pos, s.Pos);
         bool hit = dist <= s.Radius + VehicleRadius * 0.5f && !(jumpable && v.Airborne);
         Vector2 away = dist > 0.1f ? (v.Pos - s.Pos) / dist : v.Forward;
@@ -848,6 +866,20 @@ public sealed partial class CombatWorld
                 break;
             case BossStrikeKind.Stomp:
                 BossBlast(s.Pos, s.Radius, 40f, 10f);
+                Blasts.Add(new BlastEvent(s.Pos, s.Radius, BlastKind.Speaker));
+                if (hit) { BossHit(20f); VehicleKick += away * 12f; }
+                break;
+            case BossStrikeKind.Snatch:
+                Blasts.Add(new BlastEvent(s.Pos, s.Radius, BlastKind.Press));
+                if (hit) { BossHit(CustomerSnatchDamage); VehicleKick += away * 8f; CustomerSnatches++; }
+                break;
+            case BossStrikeKind.Return:
+                BossBlast(s.Pos, s.Radius, 30f, 5f);
+                Blasts.Add(new BlastEvent(s.Pos, s.Radius, BlastKind.Mortar));
+                if (hit) { BossHit(CustomerReturnDamage); CreamSplat = MathF.Max(CreamSplat, 0.8f); }
+                break;
+            case BossStrikeKind.Tantrum:
+                BossBlast(s.Pos, s.Radius, 50f, 12f);
                 Blasts.Add(new BlastEvent(s.Pos, s.Radius, BlastKind.Speaker));
                 if (hit) { BossHit(20f); VehicleKick += away * 12f; }
                 break;
@@ -909,5 +941,6 @@ public sealed partial class CombatWorld
         }
         foreach (var id in gone) _brains.Remove(id);
         if (_brains.Count == 0) _strikes.Clear();
+        if (d.Type == EnemyArchetype.Customer) CustomerSatisfied?.Invoke();
     }
 }

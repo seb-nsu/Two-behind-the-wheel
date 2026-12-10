@@ -6,7 +6,7 @@
 #   powershell -ExecutionPolicy Bypass -File tools\spieltests.ps1 smoke menue         # nur einzelne Tests
 #   powershell -ExecutionPolicy Bypass -File tools\spieltests.ps1 -Exe build\windows\ZweiAmSteuer.console.exe
 #
-# Tests: smoke, hof, hof-ramme, ende, ende-wrack, ende-kunde, menue, texte, musik, replay, camping, garten, hafen, vulkan, boss, muell, traktor, limo, pizza, feuerwehr, fahrschule, gamepad, renn, zombiemeister, duell, duell-2v2, netz, netz-abbruch.
+# Tests: smoke, hof, hof-ramme, ende, ende-wrack, ende-kunde, ende-finalboss, menue, texte, musik, replay, camping, garten, hafen, vulkan, boss, schicht, foto, demo, friendspass, vollversion, muell, traktor, limo, pizza, feuerwehr, fahrschule, gamepad, renn, zombiemeister, duell, duell-2v2, netz, netz-abbruch, netz-zm, netz-duell.
 # Godot findet tools\godot-finden.ps1: GODOT_MONO_BIN oder GODOT_BIN (nur .NET-Fassung) oder die Fassung laut .godot-version in der Spiele-Basis.
 # Logs landen in $env:SPIELTEST_LOGS (Standard spieltest-logs\).
 # Voraussetzung mit Editor: einmal "--import" und "dotnet build game\ZweiAmSteuer.sln".
@@ -22,7 +22,7 @@ $ErrorActionPreference = 'Stop'
 try { [Console]::OutputEncoding = [System.Text.Encoding]::UTF8 } catch { }
 $root = Split-Path -Parent $PSScriptRoot
 if (-not $Tests -or $Tests.Count -eq 0) {
-    $Tests = @('smoke', 'hof', 'hof-ramme', 'ende', 'ende-wrack', 'ende-kunde', 'menue', 'texte', 'musik', 'replay', 'camping', 'garten', 'hafen', 'vulkan', 'boss', 'muell', 'traktor', 'limo', 'pizza', 'feuerwehr', 'fahrschule', 'gamepad', 'renn', 'zombiemeister', 'duell', 'duell-2v2', 'netz', 'netz-abbruch')
+    $Tests = @('smoke', 'hof', 'hof-ramme', 'ende', 'ende-wrack', 'ende-kunde', 'ende-finalboss', 'menue', 'texte', 'musik', 'replay', 'camping', 'garten', 'hafen', 'vulkan', 'boss', 'schicht', 'foto', 'demo', 'friendspass', 'vollversion', 'muell', 'traktor', 'limo', 'pizza', 'feuerwehr', 'fahrschule', 'gamepad', 'renn', 'zombiemeister', 'duell', 'duell-2v2', 'netz', 'netz-abbruch', 'netz-zm', 'netz-duell')
 }
 
 if ($Exe) {
@@ -90,6 +90,38 @@ function Netz([string]$name, [int]$port, [string[]]$extra) {
     if (-not ($th -match $mh -and $tg -match $mg)) { $fehler.Add($name) }
 }
 
+# Zombiemeister online: Host fährt Runde 1, Gast Runde 2 (Seitentausch über Neustart).
+function NetzZm([string]$name, [int]$port) {
+    Write-Host ">> $name"
+    $logHost = Join-Path $logs "$name-host.log"
+    $logGast = Join-Path $logs "$name-gast.log"
+    $h = Start-Lauf @('--zm-netz-host', '--zombiemeister', '--host', "--port=$port", '--net-latency=80') $logHost
+    Start-Sleep -Seconds 2
+    $g = Start-Lauf @('--zm-netz-gast', '--join=127.0.0.1', "--port=$port", '--net-latency=80') $logGast
+    Warte $g 150
+    Warte $h 150
+    $th = Log-Text $logHost
+    $tg = Log-Text $logGast
+    (($th + "`n" + $tg) -split "`n") | Where-Object { $_ -match 'NET-ZM' } | Write-Host
+    if (-not ($th -match 'NET-ZM OK \[Host\]' -and $tg -match 'NET-ZM OK \[Gast\]')) { $fehler.Add($name) }
+}
+
+# Duell online: Host Team Rosa, Gast Team Blau, je ein Bot am Steuer.
+function NetzDuell([string]$name, [int]$port) {
+    Write-Host ">> $name"
+    $logHost = Join-Path $logs "$name-host.log"
+    $logGast = Join-Path $logs "$name-gast.log"
+    $h = Start-Lauf @('--duell-netz-host', "--port=$port", '--net-latency=80') $logHost
+    Start-Sleep -Seconds 2
+    $g = Start-Lauf @('--duell-netz-gast', '--join=127.0.0.1', "--port=$port", '--net-latency=80') $logGast
+    Warte $g 120
+    Warte $h 120
+    $th = Log-Text $logHost
+    $tg = Log-Text $logGast
+    (($th + "`n" + $tg) -split "`n") | Where-Object { $_ -match 'DUELL-NETZ' } | Write-Host
+    if (-not ($th -match 'DUELL-NETZ OK \[Host\]' -and $tg -match 'DUELL-NETZ OK \[Gast\]')) { $fehler.Add($name) }
+}
+
 foreach ($t in $Tests) {
     switch ($t) {
         'smoke'        { Einzeln 'smoke' 300 'SMOKE-TEST OK' @('--smoke-test') }
@@ -98,6 +130,7 @@ foreach ($t in $Tests) {
         'ende'         { Einzeln 'ende' 120 'ENDE-TEST OK' @('--ende-test', '--testtasten') }
         'ende-wrack'   { Einzeln 'ende-wrack' 120 'ENDE-TEST OK' @('--ende-test', '--ende-wrack', '--testtasten') }
         'ende-kunde'   { Einzeln 'ende-kunde' 120 'ENDE-TEST OK' @('--ende-test', '--ende-kunde', '--testtasten') }
+        'ende-finalboss' { Einzeln 'ende-finalboss' 120 'ENDE-TEST OK' @('--ende-test', '--ende-kunde', '--testtasten', '--biom=vulkan') }
         'menue'        { Einzeln 'menue' 120 'MENUE-TEST OK' @('--menue-test') }
         'texte'        { Einzeln 'texte' 120 'TEXTE-TEST OK' @('--texte-test') }
         'musik'        { Einzeln 'musik' 120 'MUSIK-TEST OK' @('--musik-test') }
@@ -107,6 +140,11 @@ foreach ($t in $Tests) {
         'hafen'        { Einzeln 'hafen' 120 'HAFEN-TEST OK' @('--hafen-test', '--biom=hafen') }
         'vulkan'       { Einzeln 'vulkan' 120 'VULKAN-TEST OK' @('--vulkan-test', '--biom=vulkan') }
         'boss'         { Einzeln 'boss' 120 'BOSS-TEST OK' @('--boss-test') }
+        'schicht'      { Einzeln 'schicht' 120 'SCHICHT-TEST OK' @('--schicht-test', '--schicht=5') }
+        'foto'         { Einzeln 'foto' 120 'FOTO-TEST OK' @('--foto-test') }
+        'demo'         { Einzeln 'demo' 120 'VARIANTEN-TEST OK' @('--varianten-test', '--variante=demo', '--biom=vulkan', '--wagen=muell') }
+        'friendspass'  { Einzeln 'friendspass' 120 'VARIANTEN-TEST OK' @('--varianten-test', '--variante=friendspass') }
+        'vollversion'  { Einzeln 'vollversion' 120 'VARIANTEN-TEST OK' @('--varianten-test') }
         'muell'        { Einzeln 'muell' 120 'MUELL-TEST OK' @('--muell-test', '--wagen=muell') }
         'traktor'      { Einzeln 'traktor' 120 'TRAKTOR-TEST OK' @('--traktor-test', '--wagen=traktor') }
         'limo'         { Einzeln 'limo' 120 'LIMO-TEST OK' @('--limo-test', '--wagen=limo') }
@@ -114,12 +152,14 @@ foreach ($t in $Tests) {
         'feuerwehr'    { Einzeln 'feuerwehr' 120 'FEUERWEHR-TEST OK' @('--feuerwehr-test', '--wagen=feuerwehr') }
         'fahrschule'   { Einzeln 'fahrschule' 120 'FAHRSCHULE-TEST OK' @('--fahrschule-test', '--wagen=fahrschule') }
         'gamepad'      { Einzeln 'gamepad' 120 'GAMEPAD-TEST OK' @('--gamepad-test') }
-        'renn'         { Einzeln 'renn' 180 'RENN-TEST OK' @('--renn-test') }
+        'renn'         { Einzeln 'renn' 240 'RENN-TEST OK' @('--renn-test', '--texte') }
         'zombiemeister' { Einzeln 'zombiemeister' 120 'ZOMBIEMEISTER-TEST OK' @('--zombiemeister-test') }
-        'duell'        { Einzeln 'duell' 180 'DUELL-TEST OK' @('--duell-test') }
-        'duell-2v2'    { Einzeln 'duell-2v2' 180 'DUELL-TEST OK' @('--duell-test', '--zwei-gegen-zwei') }
+        'duell'        { Einzeln 'duell' 240 'DUELL-TEST OK' @('--duell-test', '--texte') }
+        'duell-2v2'    { Einzeln 'duell-2v2' 180 'DUELL-TEST OK' @('--duell-test', '--zwei-gegen-zwei', '--wagen=limo', '--wagen-b=fahrschule') }
         'netz'         { Netz 'netz' 24690 @() }
         'netz-abbruch' { Netz 'netz-abbruch' 24691 @('--net-drop=300') }
+        'netz-zm'      { NetzZm 'netz-zm' 24692 }
+        'netz-duell'   { NetzDuell 'netz-duell' 24693 }
         default        { Write-Host "Unbekannter Test: $t"; $fehler.Add($t) }
     }
 }

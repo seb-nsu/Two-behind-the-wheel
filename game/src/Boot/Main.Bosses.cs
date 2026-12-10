@@ -45,11 +45,15 @@ public partial class Main
             (BossMove.Grabbing, BossMove.Up) => "BOSS_KRAKEN_FREE",
             (_, BossMove.Cooled) => "BOSS_MASCOT_COOLED",
             (BossMove.Cooled, BossMove.Hot) => "BOSS_MASCOT_HOT",
+            (BossMove.Arriving, BossMove.Chasing) => "BOSS_CUSTOMER_CHASE",
+            (_, BossMove.Sulking) => "BOSS_CUSTOMER_SULK",
+            (_, BossMove.Gobbling) => "BOSS_CUSTOMER_GOBBLE",
+            (_, BossMove.Tripped) => "BOSS_CUSTOMER_TRIPPED",
             _ => null,
         };
         _wBossMove = e.Move;
         if (key == null) return;
         _hud.Flash(Loc.T(key), 2.2);
-        _sfx.Play(key is "BOSS_GULL_STOLE" or "BOSS_KRAKEN_GRAB" ? SfxId.Missed : key == "BOSS_GULL_GROUNDED" ? SfxId.GullScreech : SfxId.Pop);
+        _sfx.Play(key is "BOSS_GULL_STOLE" or "BOSS_KRAKEN_GRAB" or "BOSS_CUSTOMER_SULK" ? SfxId.Missed : key == "BOSS_GULL_GROUNDED" ? SfxId.GullScreech : SfxId.Pop);
     }
 }

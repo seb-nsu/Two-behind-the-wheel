@@ -35,7 +35,7 @@ public partial class Main
         {
             Name = root == MenuPage.Pause ? "Pausenmenue" : "Hauptmenue", RootPage = root,
             StateText = MenuStateText, DeviceText = MenuDeviceText, DetailText = MenuDetail, PreviewFor = MenuPreview,
-            DynamicEntries = MenuEntries, InitialFocus = s_menuFocus,
+            DynamicEntries = MenuEntries, InitialFocus = s_menuFocus, EntryVisible = MenuEntryVisible,
         };
         s_menuFocus = null;
         _menu.Chosen += OnMenuChosen;
@@ -142,6 +142,9 @@ public partial class Main
                 s_menuFocus = MainMenu.Biome;
                 ReloadRun();
                 return;
+            case MainMenu.Shift:
+                ChooseNextShift();
+                break;
             case MainMenu.Language:
                 Loc.Toggle();
                 s_language = Loc.Current;
@@ -175,6 +178,9 @@ public partial class Main
                     _ => JoinLanMessage(),
                 }, 4.0);
                 return;
+            case MainMenu.Wishlist:
+                OpenWishlist();
+                break;
             case MainMenu.Quit:
                 GetTree().Quit();
                 return;
@@ -198,6 +204,7 @@ public partial class Main
     {
         MainMenu.Biome => BiomeMenuText(),
         MainMenu.Vehicle => VehicleMenuText(),
+        MainMenu.Shift => ShiftMenuText(),
         MainMenu.Music => Loc.F("MENU_MUSIC", AudioSettings.MusicPercent),
         MainMenu.Sfx => Loc.F("MENU_SFX", AudioSettings.SfxPercent),
         MainMenu.Retro => Loc.T(_ps1.Enabled ? "MENU_RETRO_ON" : "MENU_RETRO_OFF"),
@@ -228,6 +235,7 @@ public partial class Main
         s_menuDone = false;
         s_zombieMaster = false;
         s_zmRound = 1;
+        NetSession.GameMode = Core.Net.NetGameMode.Coop;
         if (NetSession.Transport != null) NetSession.Close(silent: false);
         ReloadRun();
     }

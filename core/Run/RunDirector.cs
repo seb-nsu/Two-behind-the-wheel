@@ -25,6 +25,8 @@ public enum FinalPhase : byte
     Delivered,
     /// <summary>Nachspielzeit abgelaufen: Der Kunde ist weg.</summary>
     Missed,
+    /// <summary>Finalboss „Der Kunde“ ist da (Vulkan, 10.12.2026): Die Runde endet, wenn er satt ist.</summary>
+    Boss,
 }
 
 /// <summary>
@@ -37,6 +39,12 @@ public enum FinalPhase : byte
 /// 120–180 m entfernt. Wer dort <see cref="FinalHoldTime"/> Sekunden hält, liefert aus, und die Runde endet sofort mit der
 /// Schlusswertung. Ab 15:00 läuft eine Nachspielzeit von <see cref="OvertimeLength"/> s, in der die Wertung schmilzt;
 /// danach ist der Kunde weg. Die Runde endet also mit der Auslieferung, dem Wrack oder dem verpassten Kunden.
+/// </para>
+/// <para>
+/// Finalboss (Plan 7.2, 10.12.2026): Mit <see cref="CustomerBoss"/> (Vulkan-Freizeitpark) ruft am Ziel nicht ein normaler
+/// Schlusskunde, sondern „Der Kunde“ selbst erscheint. Ankommen reicht statt Halten; ausgeliefert ist, wenn er satt ist
+/// (<see cref="SatisfyCustomer"/>). Gewertet wird die Ankunftszeit, damit der Kampf die Schlusswertung nicht wegschmelzen
+/// lässt. Er wartet höchstens <see cref="CustomerPatience"/> s, dann geht er ungefüttert.
 /// </para>
 /// </summary>
 public sealed class RunDirector
@@ -59,6 +67,10 @@ public sealed class RunDirector
     /// <summary>So lange wartet der Kunde nach 15:00 noch.</summary>
     public const float OvertimeLength = 60f;
     public const int TipsFinalDelivery = 30;
+    /// <summary>Extra-Trinkgeld, wenn der Finalboss „Der Kunde“ satt ist.</summary>
+    public const int TipsCustomerBoss = 50;
+    /// <summary>So lange lässt sich der Finalboss füttern, bevor er ungefüttert geht.</summary>
+    public const float CustomerPatience = 240f;
 
     public float Time { get; private set; }
     /// <summary>Nummer des aktuellen oder letzten Lieferstopps (1–3), 0 = noch keiner.</summary>
@@ -85,11 +97,19 @@ public sealed class RunDirector
     public bool InsideFinal { get; private set; }
     /// <summary>Rundenzeit beim Ausliefern (für die Schlusswertung), sonst 0.</summary>
     public float DeliveredAt { get; private set; }
+    /// <summary>Schlussbestellung ist der Finalboss „Der Kunde“ (nur Host; Vulkan-Freizeitpark).</summary>
+    public bool CustomerBoss { get; set; }
+    /// <summary>Ankunft beim Finalboss (Wertung), 0 = noch nicht.</summary>
+    public float CustomerArrivedAt { get; private set; }
+    /// <summary>Der Finalboss ist da und will gefüttert werden.</summary>
+    public bool CustomerBossActive => Final == FinalPhase.Boss;
 
     /// <summary>Nach 15:00, der Kunde wartet noch.</summary>
     public bool InOvertime => Final == FinalPhase.Open && Time >= RunLength;
     /// <summary>Restzeit bis 15:00; in der Nachspielzeit die Restzeit bis der Kunde geht.</summary>
-    public float TimeLeft => InOvertime ? Math.Max(0f, RunLength + OvertimeLength - Time) : Math.Max(0f, RunLength - Time);
+    public float TimeLeft => InOvertime ? Math.Max(0f, RunLength + OvertimeLength - Time)
+        : CustomerBossActive ? Math.Max(0f, CustomerArrivedAt + CustomerPatience - Time)
+        : Math.Max(0f, RunLength - Time);
     /// <summary>Etappe 1–3, 4 = Final-Sprint.</summary>
     public int Stage => Math.Min(DeliveryStops + 1, 1 + (int)(Time / StageLength));
     public bool FinalSprint => Stage > DeliveryStops;
@@ -110,6 +130,8 @@ public sealed class RunDirector
     public event Action<float>? FinalDelivered;
     /// <summary>Nachspielzeit vorbei, der Kunde ist weg.</summary>
     public event Action? FinalMissed;
+    /// <summary>Der Wagen ist am Ziel, der Finalboss „Der Kunde“ erscheint dort.</summary>
+    public event Action? CustomerArrived;
     /// <summary>Boss Nummer n ist dran (1 oder 2).</summary>
     public event Action<int>? BossDue;
     public int BossesDue { get; private set; }
@@ -171,6 +193,16 @@ public sealed class RunDirector
             FinalHold = 0f;
             FinalOpened?.Invoke();
         }
+        if (Final == FinalPhase.Boss)
+        {
+            if (Time >= CustomerArrivedAt + CustomerPatience)
+            {
+                Final = FinalPhase.Missed;
+                FinalMissed?.Invoke();
+                Complete();
+            }
+            return;
+        }
         if (Final != FinalPhase.Open)
         {
             // Sicherheitsnetz: Ohne Kunden endet die Runde wie früher mit 15:00.
@@ -179,6 +211,15 @@ public sealed class RunDirector
         }
 
         InsideFinal = Vector2.Distance(vehiclePos, FinalPos) <= FinalZoneRadius;
+        if (InsideFinal && CustomerBoss)
+        {
+            // Ankommen reicht: Der Kunde kommt selbst.
+            Final = FinalPhase.Boss;
+            InsideFinal = false;
+            CustomerArrivedAt = Time;
+            CustomerArrived?.Invoke();
+            return;
+        }
         if (InsideFinal)
         {
             FinalHold += dt;
@@ -201,6 +242,17 @@ public sealed class RunDirector
             FinalMissed?.Invoke();
             Complete();
         }
+    }
+
+    /// <summary>Der Finalboss ist satt: Schlussbestellung ausgeliefert, gewertet zur Ankunftszeit.</summary>
+    public void SatisfyCustomer()
+    {
+        if (Final != FinalPhase.Boss || Finished) return;
+        Final = FinalPhase.Delivered;
+        DeliveredAt = Time;
+        Tips += TipsFinalDelivery + TipsCustomerBoss;
+        FinalDelivered?.Invoke(CustomerArrivedAt);
+        Complete();
     }
 
     private void Complete()
@@ -274,6 +326,7 @@ public sealed class RunDirector
         w.Pos(FinalPos);
         w.Half(FinalHold);
         w.Float(DeliveredAt);
+        w.Float(CustomerArrivedAt);
     }
 
     public void Read(ref Net.ByteReader r)
@@ -297,5 +350,6 @@ public sealed class RunDirector
         FinalPos = r.Pos();
         FinalHold = r.Half();
         DeliveredAt = r.Float();
+        CustomerArrivedAt = r.Float();
     }
 }

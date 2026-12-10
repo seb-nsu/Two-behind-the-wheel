@@ -10,14 +10,16 @@ using ZweiAmSteuer.UI;
 namespace ZweiAmSteuer.Testing;
 
 /// <summary>
-/// Abschlussboss-Test (<c>--boss-test</c>, 08.12.2026): Die fünf Abschlussbosse erscheinen nacheinander vor dem Wagen.
+/// Abschlussboss-Test (<c>--boss-test</c>, 08.12.2026): Die fünf Abschlussbosse und der Finalboss „Der Kunde“ (10.12.2026)
+/// erscheinen nacheinander vor dem Wagen.
 /// Je Boss: eigenes Modell im Renderer, Lebensbalken mit Namen, mindestens ein Angriff mit Vorwarnung (Zielkreis) oder
 /// Ablaufwechsel, danach wird er besiegt und sein Knoten verschwindet. Mit <c>--capture=ordner</c> je ein Bild.
 /// </summary>
 internal sealed class BossScript : RunScript
 {
     private static readonly EnemyArchetype[] Order =
-        { EnemyArchetype.GullKing, EnemyArchetype.GrillKing, EnemyArchetype.GnomeKing, EnemyArchetype.Kraken, EnemyArchetype.MagmaMascot };
+        { EnemyArchetype.GullKing, EnemyArchetype.GrillKing, EnemyArchetype.GnomeKing, EnemyArchetype.Kraken, EnemyArchetype.MagmaMascot,
+          EnemyArchetype.Customer };
     private const uint Start = 30, Each = 480;
 
     private string _error = "";

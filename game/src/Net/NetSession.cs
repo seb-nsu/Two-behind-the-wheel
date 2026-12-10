@@ -37,6 +37,22 @@ public static class NetSession
     /// <summary>Gewählter Wagen (Menü „Wagen“ oder <c>--wagen=muell</c>); online gilt der des Hosts.</summary>
     public static ZweiAmSteuer.Core.Vehicle.VehicleKind Vehicle { get; set; } = VehicleFromArgs();
 
+    /// <summary>
+    /// Schicht der Runde (Schwierigkeitsstufen, Plan 7.3). Lokal aus dem Menü (gespeichert im Profil) oder
+    /// <c>--schicht=N</c>; online gilt die des Hosts aus dem Welcome.
+    /// </summary>
+    public static ZweiAmSteuer.Core.Run.ShiftLevel Shift { get; set; } = ShiftFromArgs() ?? ZweiAmSteuer.Core.Run.ShiftLevel.Early;
+
+    /// <summary><c>--schicht=N</c> auf der Kommandozeile: dann gilt sie statt der Wahl im Profil (Tests, Bilder).</summary>
+    public static bool ShiftForcedByArgs { get; } = ShiftFromArgs() != null;
+
+    private static ZweiAmSteuer.Core.Run.ShiftLevel? ShiftFromArgs()
+    {
+        foreach (string a in OS.GetCmdlineUserArgs())
+            if (a.StartsWith("--schicht=") && int.TryParse(a["--schicht=".Length..], out int n)) return ZweiAmSteuer.Core.Run.ShiftRules.Clamp(n);
+        return null;
+    }
+
     private static ZweiAmSteuer.Core.Vehicle.VehicleKind VehicleFromArgs()
     {
         foreach (string a in OS.GetCmdlineUserArgs())
@@ -50,6 +66,13 @@ public static class NetSession
             if (a.StartsWith("--biom=")) return Biomes.Parse(a["--biom=".Length..]);
         return BiomeId.Beach;
     }
+    /// <summary>
+    /// Spielmodus, den der Host im Welcome mitschickt (Protokoll 27): Koop, Zombiemeister oder Duell. Lokal setzt ihn
+    /// das Menü; der Gast übernimmt ihn samt <see cref="ModeArg"/> (Zombiemeister-Runde bzw. Wagen des Gasts im Duell).
+    /// </summary>
+    public static NetGameMode GameMode { get; set; } = NetGameMode.Coop;
+    public static byte ModeArg { get; set; }
+
     public static string Status { get; private set; } = "";
     /// <summary>Wurde gerade verbunden bzw. getrennt: Main zeigt das einmal an.</summary>
     public static string? PendingBanner { get; set; }
@@ -190,12 +213,16 @@ public static class NetSession
             var r = new ByteReader(m);
             r.Byte();
             if (r.UShort() != Protocol.Version) return RejoinResult.WrongVersion;
-            var (seed, biome, vehicle) = Protocol.ReadWelcome(ref r);
+            var (seed, biome, vehicle, shift, mode, arg) = Protocol.ReadWelcome(ref r);
             var kind = ZweiAmSteuer.Core.Vehicle.Vehicles.FromByte(vehicle);
-            if (seed == Seed && Biomes.FromByte(biome) == Biome && kind == Vehicle) return RejoinResult.SameRun;
+            var level = ZweiAmSteuer.Core.Run.ShiftRules.Clamp(shift);
+            if (seed == Seed && Biomes.FromByte(biome) == Biome && kind == Vehicle && level == Shift && mode == GameMode) return RejoinResult.SameRun;
             Seed = seed;
+            Shift = level;
             Biome = Biomes.FromByte(biome);
             Vehicle = kind;
+            GameMode = mode;
+            ModeArg = arg;
             return RejoinResult.NewRun;
         }
         return RejoinResult.Waiting;
@@ -264,7 +291,7 @@ public static class NetSession
             if (type == NetMessage.Hello && isHostSide)
             {
                 Seed = (uint)(Time.GetTicksUsec() & 0x7FFFFFFF) | 1u;
-                Protocol.WriteWelcome(s_writer, Seed, (byte)Biome, (byte)Vehicle);
+                Protocol.WriteWelcome(s_writer, Seed, (byte)Biome, (byte)Vehicle, (byte)Shift, GameMode, ModeArg);
                 Transport.Send(s_writer.Written, reliable: true);
                 Mode = SessionMode.Host;
                 PendingBanner = "NET_CONNECTED";
@@ -272,10 +299,13 @@ public static class NetSession
             }
             if (type == NetMessage.Welcome && !isHostSide)
             {
-                var (seed, biome, vehicle) = Protocol.ReadWelcome(ref r);
+                var (seed, biome, vehicle, shift, mode, arg) = Protocol.ReadWelcome(ref r);
                 Seed = seed;
+                Shift = ZweiAmSteuer.Core.Run.ShiftRules.Clamp(shift);
                 Biome = Biomes.FromByte(biome);
                 Vehicle = ZweiAmSteuer.Core.Vehicle.Vehicles.FromByte(vehicle);
+                GameMode = mode;
+                ModeArg = arg;
                 Mode = SessionMode.Guest;
                 PendingBanner = "NET_CONNECTED";
                 return true;
@@ -300,6 +330,8 @@ public static class NetSession
             s_raw = null;
             if (!silent) PendingBanner = "NET_LOST";
         }
+        // Der Gast spielt nach dem Trennen wieder seinen eigenen Modus, der Host behält seine Wahl.
+        if (!s_isHost) { GameMode = NetGameMode.Coop; ModeArg = 0; }
         Mode = SessionMode.Local;
         Status = "";
         Seed = 2026;

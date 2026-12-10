@@ -27,6 +27,36 @@ public partial class RaceCarView : Node3D
         return v;
     }
 
+    /// <summary>
+    /// Wie <see cref="Create"/>, aber mit einem Blockbench-Modell statt der Greybox (Duell mit allen sieben Wagen,
+    /// 10.12.2026). <paramref name="model"/> ist die Karosserie, <paramref name="turret"/> der Aufsatz des Schützen an
+    /// <paramref name="turretPos"/>. Fehlt eine Datei, bleibt die Greybox des Spec.
+    /// </summary>
+    public static RaceCarView CreateWithModel(RaceVehicleSpec spec, string tag, Color tagColor, string model, string? turret, Vector3 turretPos)
+    {
+        var v = new RaceCarView { Name = "Wagen_" + spec.Key, Spec = spec, _modelPath = model, _turretPath = turret, _turretPos = turretPos };
+        v.Build(tag, tagColor);
+        return v;
+    }
+
+    private string? _modelPath;
+    private string? _turretPath;
+    private Vector3 _turretPos;
+
+    private bool BuildFromModel()
+    {
+        if (_modelPath == null || Ps1Model.Load(_modelPath) is not { } body) return false;
+        var holder = new Node3D { Name = "Modell", Scale = Vector3.One * 0.8f };
+        holder.AddChild(body);
+        if (_turretPath != null && Ps1Model.Load(_turretPath) is { } top)
+        {
+            top.Position = _turretPos;
+            holder.AddChild(top);
+        }
+        _body.AddChild(holder);
+        return true;
+    }
+
     /// <summary>Grundfarbe je Wagen, auch für Minikarte und Platzliste.</summary>
     public static Color ColorOf(RaceVehicleId id) => id switch
     {
@@ -44,6 +74,8 @@ public partial class RaceCarView : Node3D
         AddChild(_body);
         var c = ColorOf(Spec.Id);
         var dark = new Color(0.12f, 0.12f, 0.14f);
+        bool fromModel = BuildFromModel();
+        if (!fromModel)
         switch (Spec.Id)
         {
             case RaceVehicleId.IceCream:
@@ -84,7 +116,7 @@ public partial class RaceCarView : Node3D
                 _body.AddChild(Greybox.Cylinder(0.25f, 0.3f, new Color(0.2f, 0.4f, 1f), new Vector3(0, 1.85f, -1.6f)));
                 break;
         }
-        if (Spec.Id != RaceVehicleId.IceCream || _body.GetChildCount() > 1)
+        if (!fromModel && (Spec.Id != RaceVehicleId.IceCream || _body.GetChildCount() > 1))
         {
             float half = Spec.Radius * 0.75f;
             foreach (var (x, z) in new[] { (-half, -1.1f), (half, -1.1f), (-half, 1.1f), (half, 1.1f) })

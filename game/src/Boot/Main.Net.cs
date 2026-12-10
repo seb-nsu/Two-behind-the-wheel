@@ -77,7 +77,10 @@ public partial class Main
                     var r = new ByteReader(m);
                     r.Byte();
                     int n = Protocol.ReadInputs(ref r, _inputScratch);
-                    for (int i = 0; i < n; i++) _remote.Add(_inputScratch[i]);
+                    // Nachzügler aus der vorigen Runde (nach einem Neustart) zeigen auf Host-Ticks, die es hier noch
+                    // nicht gab. Sie würden den Puffer auf alte Tick-Nummern festlegen und neue Eingaben verwerfen.
+                    for (int i = 0; i < n; i++)
+                        if (_inputScratch[i].ViewTick <= _tick + StaleInputMargin) _remote.Add(_inputScratch[i]);
                     break;
                 case NetMessage.Restart:
                     ReloadRun();
@@ -141,7 +144,7 @@ public partial class Main
 
     private void GreetReturningGuest(INetTransport t)
     {
-        Protocol.WriteWelcome(_writer, NetSession.Seed, (byte)NetSession.Biome, (byte)NetSession.Vehicle);
+        Protocol.WriteWelcome(_writer, NetSession.Seed, (byte)NetSession.Biome, (byte)NetSession.Vehicle, (byte)NetSession.Shift, NetSession.GameMode, NetSession.ModeArg);
         t.Send(_writer.Written, reliable: true);
         _remote.Reset();
         NetSession.PeerBack();
@@ -219,6 +222,8 @@ public partial class Main
     }
 
     private readonly PlayerInputPacket[] _inputScratch = new PlayerInputPacket[Protocol.InputRedundancy];
+    /// <summary>So weit darf die vom Gast gesehene Host-Zeit vorauslaufen (Schwankung), sonst ist das Paket von vorher.</summary>
+    private const uint StaleInputMargin = 30;
 
     private void HostSend()
     {
@@ -241,6 +246,7 @@ public partial class Main
         var vs = _vehicle.CaptureNetState(_lastAim);
         SessionSnapshot.Write(_writer, _tick, _remote.LastConsumedTick, _remote.RepeatsSinceConsume, vs, _parts);
         _hookSystem.CaptureView().Write(_writer);
+        WriteMasterBlock(_writer);
         t.Send(_writer.Written, reliable: false);
         _meter.Stats.Sent(_writer.Length);
         _meter.Stats.SnapshotSent(_writer.Length);
@@ -331,7 +337,7 @@ public partial class Main
         _tick++;
         _prevPackets[0] = _packets[0];
         var packet = _script?.LocalPacket(_tick)
-            ?? LocalInputReader.Read(_devices[0], false, _rig, GetViewport(), _tick);
+            ?? LocalInputReader.Read(_devices[0], _zm != null && _seats.DriverPeer == PeerTwo, _rig, GetViewport(), _tick);
         packet.Tick = _tick;
         packet.ViewTick = _replica.ViewTick;
         _packets[0] = packet;
@@ -383,11 +389,13 @@ public partial class Main
         _rig.TurboActive = _vehicle.Model.IsTurbo;
         _aimMarker.GlobalPosition = aim with { Y = 0.1f };
 
-        if ((_combat.Resources.IsWrecked) && !_endAnnounced)
+        if ((_combat.Resources.IsWrecked || (_zm != null && _director.Finished)) && !_endAnnounced)
         {
-            _hud.ShowEnd(EndText());
+            MarkEnd();
+            _hud.ShowEnd(_zm != null ? ZombieMasterEnd() + "\n\n" + EndText() : EndText());
             _endAnnounced = true;
         }
+        if (_zm != null) UpdateZombieMasterView(default);
         WatchState();
         UpdateHud();
         _meter.Tick(Dt, _pingMs, _correctionAvg, _combat.Enemies.Count, _combat.Projectiles.Count);
@@ -442,6 +450,7 @@ public partial class Main
         var header = SessionSnapshot.Read(msg, out var vs, _parts, _replica, out int extra);
         var er = new ByteReader(System.MemoryExtensions.AsSpan(msg, extra));
         _hookView = er.Remaining > 0 ? HookSystem.View.Read(ref er) : default;
+        if (er.Remaining > 0) ReadMasterBlock(ref er);
         _snapshotsReceived++;
         _haveSnapshot = true;
         _remoteState = vs;

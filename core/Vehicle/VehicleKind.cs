@@ -145,6 +145,7 @@ public static class Vehicles
     public const float LimoHpBonus = 20f;
     public const float LimoFuel = 1.05f;
     public const float LimoCollisionTaken = 1.0f;
+    public const float LimoShotDamage = 1.3f;
 
     /// <summary>
     /// Pizza-Roller (GDD 9: schnell, kippt leicht): sparsam, der Peperoni-Schuss trifft kräftig, weil er nur zur Seite geht.
@@ -154,7 +155,7 @@ public static class Vehicles
     public const float PizzaCollisionTaken = 0.9f;
     public const float PizzaRamDamage = 1.0f;
     public const float PizzaFuel = 0.75f;
-    public const float PizzaShotDamage = 1.25f;
+    public const float PizzaShotDamage = 1.5f;
 
     /// <summary>
     /// Feuerwehr-Oldtimer (GDD 9: mittel, starke Bremse): schweres Blech, der Wasserwerfer schadet wenig und schiebt
@@ -179,6 +180,68 @@ public static class Vehicles
     /// <summary>Doppelpedal: Nur im Fahrschulwagen bremst der Schütze mit (Drift-Taste: A/LB bzw. Leertaste/Shift).</summary>
     public static bool HasDualBrake(VehicleKind k) => k == VehicleKind.DrivingSchool;
 
+    /// <summary>Zusatz-HP des Wagens gegenüber dem Eiswagen (gleiche Werte wie <see cref="Apply"/>, z. B. für das Duell).</summary>
+    public static float HpBonus(VehicleKind k) => k switch
+    {
+        VehicleKind.GarbageTruck => GarbageHpBonus,
+        VehicleKind.LawnTractor => TractorHpBonus,
+        VehicleKind.WeddingLimo => LimoHpBonus,
+        VehicleKind.PizzaScooter => PizzaHpBonus,
+        VehicleKind.FireEngine => FireHpBonus,
+        VehicleKind.DrivingSchool => SchoolHpBonus,
+        _ => 0f,
+    };
+
+    /// <summary>Faktor auf Kontakt- und Trefferschaden, den der Wagen nimmt.</summary>
+    public static float CollisionTaken(VehicleKind k) => k switch
+    {
+        VehicleKind.GarbageTruck => GarbageCollisionTaken,
+        VehicleKind.LawnTractor => TractorCollisionTaken,
+        VehicleKind.WeddingLimo => LimoCollisionTaken,
+        VehicleKind.PizzaScooter => PizzaCollisionTaken,
+        VehicleKind.FireEngine => FireCollisionTaken,
+        VehicleKind.DrivingSchool => SchoolCollisionTaken,
+        _ => 1f,
+    };
+
+    /// <summary>Faktor auf den Rammschaden des Wagens.</summary>
+    public static float RamDamage(VehicleKind k) => k switch
+    {
+        VehicleKind.GarbageTruck => GarbageRamDamage,
+        VehicleKind.PizzaScooter => PizzaRamDamage,
+        _ => 1f,
+    };
+
+    /// <summary>Faktor auf den Schaden des Hauptschusses.</summary>
+    public static float ShotDamage(VehicleKind k) => k switch
+    {
+        VehicleKind.GarbageTruck => GarbageShotDamage,
+        VehicleKind.LawnTractor => TractorShotDamage,
+        VehicleKind.WeddingLimo => LimoShotDamage,
+        VehicleKind.PizzaScooter => PizzaShotDamage,
+        VehicleKind.FireEngine => FireShotDamage,
+        _ => 1f,
+    };
+
+    /// <summary>Faktor auf den Spritverbrauch.</summary>
+    public static float Fuel(VehicleKind k) => k switch
+    {
+        VehicleKind.GarbageTruck => GarbageFuel,
+        VehicleKind.LawnTractor => TractorFuel,
+        VehicleKind.WeddingLimo => LimoFuel,
+        VehicleKind.PizzaScooter => PizzaFuel,
+        VehicleKind.FireEngine => FireFuel,
+        VehicleKind.DrivingSchool => SchoolFuel,
+        _ => 1f,
+    };
+
+    /// <summary>Alle Wagen in Menü-Reihenfolge (Eiswagen zuerst).</summary>
+    public static readonly VehicleKind[] All =
+    {
+        VehicleKind.IceCreamTruck, VehicleKind.GarbageTruck, VehicleKind.LawnTractor, VehicleKind.WeddingLimo,
+        VehicleKind.PizzaScooter, VehicleKind.FireEngine, VehicleKind.DrivingSchool,
+    };
+
     /// <summary>Grundwerte des Wagens auf die Werte der Runde legen (einmal zu Rundenbeginn, vor Werkstatt und Karten).</summary>
     public static void Apply(VehicleKind k, RunStats stats)
     {
@@ -202,6 +265,7 @@ public static class Vehicles
                 Flat(stats, StatId.MaxHp, LimoHpBonus);
                 Mul(stats, StatId.FuelConsumption, LimoFuel);
                 Mul(stats, StatId.CollisionDamageTaken, LimoCollisionTaken);
+                Mul(stats, StatId.SoftServeDamage, LimoShotDamage);
                 break;
             case VehicleKind.PizzaScooter:
                 Flat(stats, StatId.MaxHp, PizzaHpBonus);

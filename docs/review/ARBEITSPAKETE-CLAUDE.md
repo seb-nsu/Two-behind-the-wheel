@@ -1,7 +1,9 @@
 # Arbeitspakete für Claude (aus dem Review vom 04.12.2026)
 
 **Quelle:** `docs/review/REVIEW-2026-12.md` · **Gegenstück:** `docs/review/ARBEITSPAKETE-SEBASTIAN.md` (Pakete `S-xx`)
-**Stand:** 5. Dezember 2026 · **Status:** im Repo seit 04.12.2026, am 05.12.2026 ohne Festtermine nach Abhängigkeiten neu geordnet
+**Stand:** 10. Dezember 2026 · **Status:** im Repo seit 04.12.2026, am 05.12.2026 ohne Festtermine nach Abhängigkeiten neu geordnet, Haken am 10.12.2026 nachgezogen
+
+**Stand 10.12.2026:** Zwischen 07. und 09.12. sind viele Plan-Aufgaben aus Phase 5 bis 7 gebaut worden (Überblick im Umsetzungsplan, Abschnitt „Offene Pakete aus dem Review 12/2026“). Für die Pakete hier heißt das: C-19 ist bis auf die Stoppuhr-Messung erledigt (Pixeltexturen per Skript, PR 52), C-21 ist durch den gebauten Umfang faktisch überholt und wartet nur noch auf Sebastians Bestätigung (Fragen 5 und 8), C-24 wartet weiter (Godot 4.8 am 10.12. beim Release Candidate 2).
 
 **Abends am 05.12.2026:** C-22 und C-08 erledigt (C-08 auf Sebastians Wunsch vorgezogen, mit Plants vs. Zombies und Serious Sam als Vorbild; Details GDD 10.1). Nächste Claude-Pakete ohne Wartezeit gibt es damit keine mehr; C-38 (Greybox Fahrzeug 2 und Biom 2) kann ebenso vorgezogen werden, braucht für das Fahrzeug aber GDD 17.2 Punkt 8.
 
@@ -35,16 +37,16 @@ Innerhalb einer Stufe gilt die Reihenfolge der Tabelle in Abschnitt 2.
 
 ### Offen
 
-| Reihenfolge | Paket | Priorität | Ort | Wartet auf | Stand (05.12.2026) |
+| Reihenfolge | Paket | Priorität | Ort | Wartet auf | Stand (10.12.2026) |
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | 2 | C-27 Auswertung Steam-Test und Duo-Tests | hoch | Cloud | S-03, S-05 | offen |
 | 3 | C-28 Rammen-Balance | hoch | Cloud | C-27 | offen |
 | 5 | C-38 Fahrzeug 2 und Biom 2 als Greybox | mittel | Cloud | M1, GDD 17.2 Punkt 8 | erledigt: Biom 2 am 05.12.2026, Fahrzeug 2 (Müllwagen) am 07.12.2026 |
 | 6 | C-16 Snapshot verkleinern | mittel | Cloud | Messwerte aus S-03 | offen |
-| 7 | C-21 Gekürzten Umfang in GDD und Plan eintragen | hoch | Cloud | Fragen 5, 8 | offen |
-| 8 | C-19 Asset-Kette: Eiswagen ins Spiel | hoch | PC + Cloud | Textur und Stunden aus S-09 | teilweise (Blockout im Spiel, gefällt als Grafik) |
+| 7 | C-21 Gekürzten Umfang in GDD und Plan eintragen | hoch | Cloud | Fragen 5, 8 | faktisch überholt: 5 Biome, 6 Wagen, 7 Sprachen und die Zusatzmodi sind gebaut; Bestätigung durch Sebastian offen |
+| 8 | C-19 Asset-Kette: Eiswagen ins Spiel | hoch | PC + Cloud | Stunden aus S-09 | fast erledigt: Blockout im Spiel, Pixeltexturen per Skript seit 09.12.2026 (PR 52); offen nur die Stoppuhr-Messung |
 | 9 | C-25 Steam-Upload-Skript, Absturzberichte | mittel | Cloud | S-01 | offen |
-| 10 | C-24 Godot 4.8 und .NET 10 | mittel | Cloud + PC | vollständiges Release von 4.8 | offen |
+| 10 | C-24 Godot 4.8 und .NET 10 | mittel | Cloud + PC | vollständiges Release von 4.8 | offen (4.8 am 10.12.2026 bei RC 2) |
 | 11 | C-30 Messungen und Komfort | niedrig | Cloud / PC | S-15 | teilweise (Benchmark-Schwelle, Mobile-Renderer offen) |
 | 12 | C-26 Sicherung der Spiele-Basis | hoch | PC | Frage 12 | offen |
 | 13 | C-31 Alte Ordner aufräumen | niedrig | PC | Frage 12 | offen |
@@ -113,6 +115,7 @@ Review 6.2. Nach C-04 und den Messwerten aus S-03.
 
 #### C-21 Gekürzten Umfang in GDD und Plan eintragen · hoch · Cloud
 Review 5.4, 5.5, Top 10 Nr. 6. Wartet auf Sebastians Antworten (S-Fragen 5 und 8; Frage 4 hat sich mit dem Wegfall des Next Fest erledigt).
+- **Stand 10.12.2026:** Faktisch überholt. Sebastian hat seit dem 07.12. fünf Biome, sechs Wagen, sieben Sprachen (Entwurf), Replay-Export, Streamer-Modus, Rennen, Zombiemeister und Duell bauen lassen. Statt der Kürzung braucht es nur noch seine Bestätigung, welcher Teil davon zum EA-Start gehört (z. B. Hafen, Fahrschulwagen, Zusatzmodi).
 - GDD 14 und 17.1, Plan Phase 5: Early Access mit 2 Biomen, 2 Fahrzeugen, Deutsch und Englisch; Replay-Export gestrichen; Streamer-Modus und Zusatzmodi nach 1.0; Musik Demo 5 bis 6, 1.0 ca. 20 Tracks; Meta zum Start nur Freischaltungen und Kartenpool; Abschlussbosse als stärkere Varianten.
 - `docs/MUSIKLISTE.md` an die gekürzte Zahl anpassen.
 - Schätzungen im Plan nachziehen, sobald die Stunden aus S-09 vorliegen (Termine gibt es seit 05.12. keine mehr).
@@ -123,6 +126,7 @@ Review 3.2, 5.5, 8.3, Top 10 Nr. 4. Wartet auf **S-08** (Palette) und begleitet 
 - Jeden Schritt in `docs/WERKZEUGE.md` als Anleitung festhalten.
 - Mit Sebastian die gemessenen Stunden in den Plan übertragen (kalibriert alles Weitere).
 - **Stand 05.12.2026:** Blockout per Blockbench-MCP, Export, gltfpack, Import und PS1-Material erledigt (PR 15); Sebastian gefällt der Eiswagen als Grafik. Offen: Pixel-Textur aus S-09 einbauen und die gemessenen Stunden in den Plan übertragen.
+- **Stand 09.12.2026:** Pixeltexturen für Eiswagen und alle anderen Modelle per `tools/blockbench/pixeltexturen.py` (PR 52). Offen bleibt die Stunden-Messung für Handarbeit (S-09).
 
 ### Stufe D: Mit dem Partnerkonto (S-01)
 

@@ -203,16 +203,7 @@ public partial class VehicleController : CharacterBody3D
     /// </summary>
     private bool BuildVehicleModel(VehicleKind kind)
     {
-        var (name, pivot, top) = kind switch
-        {
-            VehicleKind.GarbageTruck => ("muellwagen", new Vector3(0.75f, 2.5f, -1.9f), 3.3f),
-            VehicleKind.LawnTractor => ("traktor", new Vector3(0f, 2.1f, 1.55f), 2.8f),
-            VehicleKind.WeddingLimo => ("limousine", new Vector3(0f, 1.9f, 0.9f), 2.6f),
-            VehicleKind.PizzaScooter => ("pizzaroller", new Vector3(1.05f, 1.15f, 0.2f), 2.2f),
-            VehicleKind.FireEngine => ("feuerwehr", new Vector3(0f, 2.65f, -0.5f), 3.3f),
-            VehicleKind.DrivingSchool => ("fahrschule", new Vector3(0.45f, 1.75f, 0.1f), 2.4f),
-            _ => ("", Vector3.Zero, 0f),
-        };
+        var (name, pivot, top) = ModelParts(kind);
         if (name.Length == 0) return false;
         Node3D? body = Ps1Model.Load($"res://assets/modelle/fahrzeug_{name}.glb");
         Node3D? turret = Ps1Model.Load($"res://assets/modelle/fahrzeug_{name}_turm.glb");
@@ -230,6 +221,29 @@ public partial class VehicleController : CharacterBody3D
         _modelTop = top;
         return true;
     }
+
+    /// <summary>
+    /// Dateien des Blockbench-Modells je Wagen, Ursprung am Boden unter der Wagenmitte (auch fürs Duell). Beim Eiswagen
+    /// hat die Tüte ihren Ursprung ebenfalls am Boden, deshalb Drehpunkt null.
+    /// </summary>
+    public static (string Body, string Turret, Vector3 TurretPos) ModelFiles(VehicleKind kind)
+    {
+        var (name, pivot, _) = ModelParts(kind);
+        return name.Length == 0
+            ? ("res://assets/modelle/fahrzeug_eiswagen.glb", "res://assets/modelle/fahrzeug_eiswagen_tuete.glb", Vector3.Zero)
+            : ($"res://assets/modelle/fahrzeug_{name}.glb", $"res://assets/modelle/fahrzeug_{name}_turm.glb", pivot);
+    }
+
+    private static (string Name, Vector3 Pivot, float Top) ModelParts(VehicleKind kind) => kind switch
+    {
+        VehicleKind.GarbageTruck => ("muellwagen", new Vector3(0.75f, 2.5f, -1.9f), 3.3f),
+        VehicleKind.LawnTractor => ("traktor", new Vector3(0f, 2.1f, 1.55f), 2.8f),
+        VehicleKind.WeddingLimo => ("limousine", new Vector3(0f, 1.9f, 0.9f), 2.6f),
+        VehicleKind.PizzaScooter => ("pizzaroller", new Vector3(1.05f, 1.15f, 0.2f), 2.2f),
+        VehicleKind.FireEngine => ("feuerwehr", new Vector3(0f, 2.65f, -0.5f), 3.3f),
+        VehicleKind.DrivingSchool => ("fahrschule", new Vector3(0.45f, 1.75f, 0.1f), 2.4f),
+        _ => ("", Vector3.Zero, 0f),
+    };
 
     /// <summary>Greybox für Traktor, Limousine, Pizza-Roller und Feuerwehr, falls die Modelle fehlen.</summary>
     private void BuildGreyboxFor(VehicleKind kind)
