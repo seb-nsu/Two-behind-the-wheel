@@ -71,6 +71,8 @@ Ein kurzer Absatz am Ende der Langbeschreibung, damit die Haltung nicht nur im P
 - **DE:** „Gebaut von einer Person, mit KI-Werkzeugen für Code, Rohformen und Musik. Gestaltung und Feinschliff von Hand.“
 - **EN:** “Made by one person, with AI tools for code, rough shapes and music. Design and polish by hand.”
 
+**Verwendet in:** [steam/STORE-TEXTE.md](steam/STORE-TEXTE.md) (Ende der Langbeschreibung) und `presskit/`. Bei Änderungen dort nachziehen.
+
 **Nicht verwenden:** „handgemacht“ als Werbeversprechen, „ohne KI“ für einzelne Bereiche, die Claude mitgestaltet hat, und den alten Satz „Grafik, Code-Design und Texte sind von Menschen gemacht“ (Review 7.3).
 
 ## 5. Fragen und Antworten für Community und Presse

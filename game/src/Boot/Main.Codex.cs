@@ -76,6 +76,7 @@ public partial class Main
         if (id == MainMenu.Replay)
             return Loc.F("MENU_REPLAY_DETAIL", Clips.ClipSettings.Clean(Clips.ReplayRecorder.OutputDir()),
                 Loc.T(Clips.ReplayRecorder.FindFfmpeg() != null ? "MENU_REPLAY_MP4" : "MENU_REPLAY_AVI"));
+        if (id == MainMenu.Wishlist) return WishlistDetail();
         if (id == MainMenu.Streamer) return Loc.F("MENU_STREAMER_DETAIL", Clips.StreamOverlay.GlobalDir);
         if (CodexType(id) is not { } t) return null;
         bool briefing = _menu?.Page == MenuPage.Briefing;
@@ -107,7 +108,7 @@ public partial class Main
         [MainMenu.ControlsDriver] = new[] { "CONTROLS_DRIVER", "CONTROLS_DRIVE", "CONTROLS_GAS", "CONTROLS_DRIFT", "CONTROLS_HORN" },
         [MainMenu.ControlsGunner] = new[] { "CONTROLS_GUNNER", "CONTROLS_AIM", "CONTROLS_FIRE", "CONTROLS_HOOK", "CONTROLS_SPECIAL", "CONTROLS_FLAVOR" },
         [MainMenu.ControlsBoth] = new[] { "CONTROLS_BOTH", "CONTROLS_SWAP", "CONTROLS_SPECIALCARD", "CONTROLS_DRAFT" },
-        [MainMenu.ControlsGame] = new[] { "CONTROLS_SYSTEM", "CONTROLS_KEYS", "CONTROLS_REPLAY" },
+        [MainMenu.ControlsGame] = new[] { "CONTROLS_SYSTEM", "CONTROLS_KEYS", "CONTROLS_REPLAY", "CONTROLS_PHOTO" },
     };
 
     /// <summary>Steuerung einer Rolle für die Hilfe-Seite (Tasten je Zeile: Gamepad · Tastatur/Maus); ohne Rolle alle.</summary>

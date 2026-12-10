@@ -6,7 +6,7 @@
 #   powershell -ExecutionPolicy Bypass -File tools\spieltests.ps1 smoke menue         # nur einzelne Tests
 #   powershell -ExecutionPolicy Bypass -File tools\spieltests.ps1 -Exe build\windows\ZweiAmSteuer.console.exe
 #
-# Tests: smoke, hof, hof-ramme, ende, ende-wrack, ende-kunde, menue, texte, musik, replay, camping, garten, hafen, vulkan, boss, muell, traktor, limo, pizza, feuerwehr, fahrschule, gamepad, renn, zombiemeister, duell, duell-2v2, netz, netz-abbruch.
+# Tests: smoke, hof, hof-ramme, ende, ende-wrack, ende-kunde, menue, texte, musik, replay, camping, garten, hafen, vulkan, boss, foto, demo, friendspass, vollversion, muell, traktor, limo, pizza, feuerwehr, fahrschule, gamepad, renn, zombiemeister, duell, duell-2v2, netz, netz-abbruch.
 # Godot findet tools\godot-finden.ps1: GODOT_MONO_BIN oder GODOT_BIN (nur .NET-Fassung) oder die Fassung laut .godot-version in der Spiele-Basis.
 # Logs landen in $env:SPIELTEST_LOGS (Standard spieltest-logs\).
 # Voraussetzung mit Editor: einmal "--import" und "dotnet build game\ZweiAmSteuer.sln".
@@ -22,7 +22,7 @@ $ErrorActionPreference = 'Stop'
 try { [Console]::OutputEncoding = [System.Text.Encoding]::UTF8 } catch { }
 $root = Split-Path -Parent $PSScriptRoot
 if (-not $Tests -or $Tests.Count -eq 0) {
-    $Tests = @('smoke', 'hof', 'hof-ramme', 'ende', 'ende-wrack', 'ende-kunde', 'menue', 'texte', 'musik', 'replay', 'camping', 'garten', 'hafen', 'vulkan', 'boss', 'muell', 'traktor', 'limo', 'pizza', 'feuerwehr', 'fahrschule', 'gamepad', 'renn', 'zombiemeister', 'duell', 'duell-2v2', 'netz', 'netz-abbruch')
+    $Tests = @('smoke', 'hof', 'hof-ramme', 'ende', 'ende-wrack', 'ende-kunde', 'menue', 'texte', 'musik', 'replay', 'camping', 'garten', 'hafen', 'vulkan', 'boss', 'foto', 'demo', 'friendspass', 'vollversion', 'muell', 'traktor', 'limo', 'pizza', 'feuerwehr', 'fahrschule', 'gamepad', 'renn', 'zombiemeister', 'duell', 'duell-2v2', 'netz', 'netz-abbruch')
 }
 
 if ($Exe) {
@@ -107,6 +107,10 @@ foreach ($t in $Tests) {
         'hafen'        { Einzeln 'hafen' 120 'HAFEN-TEST OK' @('--hafen-test', '--biom=hafen') }
         'vulkan'       { Einzeln 'vulkan' 120 'VULKAN-TEST OK' @('--vulkan-test', '--biom=vulkan') }
         'boss'         { Einzeln 'boss' 120 'BOSS-TEST OK' @('--boss-test') }
+        'foto'         { Einzeln 'foto' 120 'FOTO-TEST OK' @('--foto-test') }
+        'demo'         { Einzeln 'demo' 120 'VARIANTEN-TEST OK' @('--varianten-test', '--variante=demo', '--biom=vulkan', '--wagen=muell') }
+        'friendspass'  { Einzeln 'friendspass' 120 'VARIANTEN-TEST OK' @('--varianten-test', '--variante=friendspass') }
+        'vollversion'  { Einzeln 'vollversion' 120 'VARIANTEN-TEST OK' @('--varianten-test') }
         'muell'        { Einzeln 'muell' 120 'MUELL-TEST OK' @('--muell-test', '--wagen=muell') }
         'traktor'      { Einzeln 'traktor' 120 'TRAKTOR-TEST OK' @('--traktor-test', '--wagen=traktor') }
         'limo'         { Einzeln 'limo' 120 'LIMO-TEST OK' @('--limo-test', '--wagen=limo') }

@@ -34,6 +34,7 @@ public static class LeaderboardStore
     /// <summary>Lauf eintragen; <paramref name="save"/> = false für Testläufe (zählen nur im Speicher, nicht in der Datei).</summary>
     public static LeaderboardResult Record(LeaderboardBoard board, LeaderboardEntry entry, bool save)
     {
+        save &= Boot.BuildInfo.SavesProgress; // Friend's Pass (Plan 4.1): kein eigener Fortschritt
         var lb = save ? Board : LocalLeaderboard.Parse(Board.Serialize());
         var result = lb.Submit(board, entry);
         if (save) Write(lb);
