@@ -102,6 +102,8 @@ public partial class Main
             MainMenu.Biome => Biomes.Playable.Count(b => BuildRules.AllowsBiome(v, b)) > 1 && BuildInfo.Allows(PlayMode.Single),
             // Schichten (Plan 7.3) gibt es nur in der Vollversion; die Demo fährt immer Frühschicht, im Friend's Pass gilt die des Gastgebers.
             MainMenu.Shift => false,
+            // Solo-Steuerung (11.12.2026) nur, wo man allein spielen kann.
+            MainMenu.SoloStyle => BuildInfo.Allows(PlayMode.Single),
             MainMenu.Wishlist => BuildRules.ShowsWishlist(v),
             _ when id.StartsWith(MainMenu.FleetPrefix) => FleetVehicle(id[MainMenu.FleetPrefix.Length..]) is { } k && BuildRules.AllowsVehicle(v, k),
             _ => true,

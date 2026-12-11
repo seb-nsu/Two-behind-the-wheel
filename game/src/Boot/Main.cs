@@ -272,11 +272,17 @@ public partial class Main : Node3D
     private void StartHof()
     {
         var hof = _director.Hof;
-        hof.Begin();
+        ApplyOnboarding();
+        // Erste Bestellung im Hof (Gutachten 11.12.2026): ein Kunde, der bis zum Bedienen wartet.
+        bool order = _combat.HasPracticeOrder;
+        hof.Begin(order);
+        if (order) _combat.SpawnPracticeCustomer(Courtyard.CustomerPos, Courtyard.CustomerPatience);
+        _combat.PracticeServed += hof.OnServed;
         _vehicle.Teleport(new Vector3(Courtyard.StartPos.X, 0.3f, Courtyard.StartPos.Y), 0f, 0f);
         _rig.Snap();
         hof.DriftDone += () => _sfx.Play(SfxId.CardLock);
         hof.SwitchDone += () => _sfx.Play(SfxId.CardLock);
+        hof.OrderDone += () => { _sfx.Play(SfxId.Delivered); _hud.Flash(Loc.T("HOF_ORDER_DONE"), 1.5); };
         hof.GateOpened += () => { _sfx.Play(SfxId.TeamSpirit); _hud.Flash(Loc.T("HOF_GO"), 2.0); };
         hof.Left += () =>
         {
@@ -284,7 +290,9 @@ public partial class Main : Node3D
             _vehicle.Teleport(new Vector3(0f, 0.3f, 0f), 0f, Mathf.Max(0f, _vehicle.Model.ForwardSpeed));
             _rig.Snap();
             _sfx.Play(SfxId.StopOpen);
+            _combat.Customers.Clear();
             AnnounceShift();
+            AnnounceOnboarding();
         };
         _hookSystem.BarrelLanded += p => hof.OnBlast(new System.Numerics.Vector2(p.X, p.Z));
         // Ein Fass, das am Schalter vorbeifliegt, prallt dort ab und zündet (Mauern bremsen Flugobjekte sonst nicht).
@@ -303,9 +311,11 @@ public partial class Main : Node3D
         var hof = _director.Hof;
         if (!hof.Active) return;
         hof.Skip();
+        _combat.Customers.Clear();
         _vehicle.Teleport(new Vector3(0f, 0.3f, 0f), 0f, 0f);
         _rig.Snap();
         _sfx.Play(SfxId.StopOpen);
+        AnnounceOnboarding();
     }
 
     /// <summary>Strandpromenade (Aufgabe 3.8): Schirm-Speer, Sonnencreme-Spur, Sandburg-Trinkgeld. Campingplatz (C-38): Stinkwolke, Gas-Kettenreaktion. Kleingarten: Zwergen-Splitter, Dünger-Wolke, Fontäne. Nur der Host rechnet.</summary>
@@ -533,7 +543,7 @@ public partial class Main : Node3D
         {
             s_soloForced = !s_soloForced;
             UpdateSolo();
-            _hud.Flash(Loc.T(_solo ? "SOLO_ON" : "SOLO_OFF"));
+            _hud.Flash(Loc.T(!_solo ? "SOLO_OFF" : SoloRelaxed ? "SOLO_ON_RELAXED" : "SOLO_ON"));
         }
         else if (InputActions.Pressed(e, InputActions.TogglePs1))
         {
@@ -762,7 +772,7 @@ public partial class Main : Node3D
         ref readonly var driverPacket = ref _packets[_seats.DriverPeer - 1];
         ref readonly var gunnerPacket = ref _packets[_seats.GunnerPeer - 1];
         var driver = _draft.Active ? default : ControlInterpreter.AsDriver(driverPacket);
-        var gunner = ControlInterpreter.AsGunner(gunnerPacket);
+        var gunner = SoloRelaxed ? RelaxedGunner(gunnerPacket, dt) : ControlInterpreter.AsGunner(gunnerPacket);
         // 150 ms Rewind-Toleranz (GDD 15.2): Zielt der Gast, wird sein Zielpunkt auf die heutige Lage umgerechnet.
         if (_mode == SessionMode.Host && _seats.GunnerPeer == PeerTwo)
             gunner = gunner with { AimWorldXZ = _lag.CompensateAim(gunner.AimWorldXZ, gunnerPacket.ViewTick, _tick, _combat.Enemies) };
@@ -772,6 +782,8 @@ public partial class Main : Node3D
             aim = _vehicle.GlobalPosition + new Vector3(10f, 1f, 0f);
             gunner = gunner with { AimWorldXZ = new System.Numerics.Vector2(aim.X, aim.Z) };
         }
+        // Solo entspannt: Der Haken zielt dorthin, wohin der Spieler zeigt (rechter Stick · Maus), nicht auf das Ziel des Automaten.
+        var hookAim = SoloRelaxed ? new Vector3(gunnerPacket.AimWorldXZ.X, 1f, gunnerPacket.AimWorldXZ.Y) : aim;
 
         // Doppelpedal (Fahrschulwagen): der Fahrlehrer bremst mit; ein Stopp unter seiner Bremse zählt nicht als Ansage.
         bool teacherBrakes = !_seats.IsSolo && !_draft.Active && gunner.Brake && Vehicles.HasDualBrake(VehicleController.Kind);
@@ -802,8 +814,8 @@ public partial class Main : Node3D
             if (_combat.VehicleKick != System.Numerics.Vector2.Zero) _vehicle.Shove(_combat.VehicleKick); // Schockwelle, Tentakel, Gasflasche
             _vehicle.Bump(_combat.RamHitsThisTick);
         }
-        else _combat.PracticeTick(snap, gunner.AimWorldXZ, gunner.Fire && !_draft.Active, dt);
-        _hookSystem.Tick(gunner.Hook && !_draft.Active, aim, dt, padAim: !gunnerPacket.Has(InputButtons.KeyboardMouse) && _script == null);
+        else _combat.PracticeTick(snap, gunner.AimWorldXZ, gunner.Fire && !_draft.Active, dt, gunner.Flavor && !_draft.Active);
+        _hookSystem.Tick(gunner.Hook && !_draft.Active, hookAim, dt, padAim: !gunnerPacket.Has(InputButtons.KeyboardMouse) && _script == null);
         _special.Tick(dt, _combat.Stats, _combat, snap.Pos);
         if (_combat.RepairKitsPicked != _repairKitsSeen)
         {
@@ -875,7 +887,8 @@ public partial class Main : Node3D
         if (!scripted)
         {
             var viewport = GetViewport();
-            _packets[0] = LocalInputReader.Read(_devices[0], _solo, _rig, viewport, _tick);
+            // Solo entspannt: normale Fahrer-Belegung (RT Gas, LT Bremse), kein Auto-Gas.
+            _packets[0] = LocalInputReader.Read(_devices[0], _solo && !SoloRelaxed, _rig, viewport, _tick);
             if (_mode == SessionMode.Local)
                 _packets[1] = _solo ? _packets[0] : LocalInputReader.Read(_devices[1], false, _rig, viewport, _tick);
         }

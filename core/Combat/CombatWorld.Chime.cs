@@ -59,7 +59,9 @@ public sealed partial class CombatWorld
     public float ChimeCooldownLeft { get; private set; }
     public bool ChimeReady => HasChime && ChimeCooldownLeft <= 0f;
     /// <summary>Nur der Eiswagen hat die Bimmel; andere Wagen bekommen eigene Eigenheiten (GDD 4.2).</summary>
-    public bool HasChime => IsIceCreamTruck;
+    public bool HasChime => IsIceCreamTruck && ChimeEnabled;
+    /// <summary>Bimmel freigegeben (Einstieg über drei Schichten, 11.12.2026: erst ab der zweiten Runde im Profil).</summary>
+    public bool ChimeEnabled { get; set; } = true;
     /// <summary>Zählt hoch, wenn die Melodie angestimmt wird (Ton auf Host und Gast).</summary>
     public byte ChimeSeq { get; private set; }
     /// <summary>Gegner, die bei der letzten Bimmel im Umkreis waren.</summary>
