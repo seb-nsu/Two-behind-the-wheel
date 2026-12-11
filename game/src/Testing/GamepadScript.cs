@@ -22,7 +22,7 @@ internal sealed class GamepadScript : RunScript
 {
     private const uint End = 420;
     private readonly VirtualPads _pads = new();
-    private bool _assignOk, _driveOk, _fireOk, _swapOk, _pauseOk, _restartOk, _foreignOk, _unplugOk, _replugOk, _secondDriverOk;
+    private bool _assignOk, _driveOk, _fireOk, _swapOk, _pauseOk, _restartOk, _foreignOk, _unplugOk, _replugOk, _secondDriverOk, _pingOk;
     private Vector3 _start, _afterSwap;
     private int _shotsBefore;
 
@@ -48,6 +48,17 @@ internal sealed class GamepadScript : RunScript
         _pads.SetAxis(0, JoyAxis.TriggerRight, t is >= 5 and < 200 ? 1f : 0f);
         // Ab Tick 260 fährt Gamepad 2 (nach dem Tausch), ebenfalls mit RT.
         _pads.SetAxis(1, JoyAxis.TriggerRight, t is >= 20 and < 80 or >= 260 and < 330 ? 1f : 0f);
+        // Pings (11.12.2026): Fahrer Steuerkreuz links „Hier lang“, Schütze unten „Achtung“; je ein Symbol über dem Wagen.
+        _pads.SetButton(0, JoyButton.DpadLeft, t is >= 90 and < 94);
+        _pads.SetButton(1, JoyButton.DpadDown, t is >= 100 and < 104);
+        if (t == 106)
+        {
+            var a = m.Pings.Of(0);
+            var b = m.Pings.Of(1);
+            var car = new System.Numerics.Vector2(m.Vehicle.GlobalPosition.X, m.Vehicle.GlobalPosition.Z);
+            _pingOk = a is { Kind: PingKind.Here } && b is { Kind: PingKind.Danger } && m.Pings.Seq == 2
+                      && System.Numerics.Vector2.Distance(a.Value.Pos, car) is > 10f and < 40f && m.PingView.Shown == 2;
+        }
         if (t == 120)
         {
             _driveOk = (m.Vehicle.GlobalPosition - _start).Length() > 10f;
@@ -98,10 +109,10 @@ internal sealed class GamepadScript : RunScript
 
         Pads.Source = Pads.Real;
         bool ok = _assignOk && _driveOk && _fireOk && _swapOk && _secondDriverOk && _pauseOk && _foreignOk && _restartOk
-                  && _unplugOk && _replugOk;
+                  && _unplugOk && _replugOk && _pingOk;
         string report = $"zuordnung={_assignOk} gas={_driveOk} schuss={_fireOk} tausch={_swapOk} fahrer2={_secondDriverOk} " +
                         $"pause={_pauseOk} fremdpad={_foreignOk} neustart-rueckfrage={_restartOk} " +
-                        $"abstecken={_unplugOk} anstecken={_replugOk} schuesse={m.Combat.SoftServeShots - _shotsBefore}";
+                        $"abstecken={_unplugOk} anstecken={_replugOk} pings={_pingOk} schuesse={m.Combat.SoftServeShots - _shotsBefore}";
         if (ok) GD.Print($"GAMEPAD-TEST OK: {t} Ticks. {report}");
         else GD.PrintErr($"GAMEPAD-TEST FEHLER: {report}");
         m.GetTree().Quit(ok ? 0 : 1);

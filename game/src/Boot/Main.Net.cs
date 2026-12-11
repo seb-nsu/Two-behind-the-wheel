@@ -6,6 +6,7 @@ using ZweiAmSteuer.Core.Cards;
 using ZweiAmSteuer.Core.Combat;
 using ZweiAmSteuer.Core.Input;
 using ZweiAmSteuer.Core.Net;
+using ZweiAmSteuer.Core.Run;
 using ZweiAmSteuer.Core.Vehicle;
 using ZweiAmSteuer.Net;
 using ZweiAmSteuer.UI;
@@ -385,6 +386,8 @@ public partial class Main
         _replica.Advance(_combat, realDt);
         _hookSystem.ShowView(_hookView);
         _renderer.Render(_combat, _vehicle.GlobalPosition, realDt);
+        _hatch.Show(_combat, realDt);
+        ShowPings(realDt);
         _rig.SetGunnerAimWorld(aim);
         _rig.TurboActive = _vehicle.Model.IsTurbo;
         _aimMarker.GlobalPosition = aim with { Y = 0.1f };
@@ -529,6 +532,11 @@ public partial class Main
                     var ld = new System.Numerics.Vector2(lx, r.Half());
                     if (ev == NetEvent.FoamLaunch) SpawnFoam(lf, ld);
                     else SpawnFamilyPizza(lf, ld);
+                    break;
+                case NetEvent.Ping:
+                    int pp = r.Byte();
+                    var pk = (PingKind)r.Byte();
+                    _pings.Apply(pp, pk, r.Pos());
                     break;
                 default:
                     return;

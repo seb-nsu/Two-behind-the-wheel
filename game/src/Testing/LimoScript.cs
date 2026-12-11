@@ -73,7 +73,7 @@ internal sealed class LimoScript : RunScript
             _blockedAt100 = c.ShotsBlockedByArc;
             _shotsAt100 = c.SoftServeShots;
         }
-        if (t is > 20 and < 200 && m.Hud.SpecialText.Contains("Gabe")) _hudOk = true;
+        if (t is > 20 and < 200 && m.Hud.Flavors.Active == c.Flavor && m.Hatch.Shown == c.Flavor) _hudOk = true;
         if (t == 150)
         {
             // Verfolger direkt hinter dem Heck: die Dosenkette scheppert sie um.

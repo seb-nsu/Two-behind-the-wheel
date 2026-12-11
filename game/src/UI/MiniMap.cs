@@ -135,6 +135,13 @@ public partial class MiniMap : Control
         {
             if (c.State != CustomerState.Waiting) continue;
             var p = M(c.Pos.X, c.Pos.Y);
+            if (ZweiAmSteuer.Combat.CombatRenderer.FlavorShapes)
+            {
+                // Form und Farbe der Wunschsorte wie über dem Kunden (Lesbarkeit 11.12.2026).
+                DrawCircle(p, 5f, new Color(0f, 0f, 0f, 0.45f));
+                DrawTextureRect(PixelIcons.Get(ZweiAmSteuer.Combat.CombatRenderer.FlavorIcon(c.Wants)), new Rect2(p - new Vector2(4.5f, 4.5f), new Vector2(9f, 9f)), false, FlavorColor(c.Wants));
+                continue;
+            }
             DrawCircle(p, 3.6f, Colors.White);
             DrawCircle(p, 2.6f, FlavorColor(c.Wants));
         }
@@ -147,6 +154,25 @@ public partial class MiniMap : Control
         var tri = new[] { v + fwd * 6f, v - fwd * 4f + right * 4f, v - fwd * 4f - right * 4f };
         DrawColoredPolygon(tri, VehicleC);
         DrawPolyline(new[] { tri[0], tri[1], tri[2], tri[0] }, Colors.White, 1f);
+        DrawPings(v);
+    }
+
+    /// <summary>Pings der Spieler (11.12.2026): Symbol am Ziel in der Spielerfarbe, pulsierender Ring, Linie vom Wagen.</summary>
+    public PingBoard? Pings { get; set; }
+
+    private void DrawPings(Vector2 car)
+    {
+        if (Pings == null) return;
+        float t = (float)Time.GetTicksMsec() * 0.001f;
+        foreach (var g in Pings.Active)
+        {
+            var c = PingView.PlayerColor(g.Player);
+            var q = M(Mathf.Clamp(g.Pos.X, -WorldHalf, WorldHalf), Mathf.Clamp(g.Pos.Y, -WorldHalf, WorldHalf));
+            float fade = Mathf.Clamp((PingBoard.Lifetime - g.Age) / 0.5f, 0f, 1f);
+            DrawLine(car, q, c with { A = 0.5f * fade }, 1f);
+            DrawArc(q, 6f + 3f * Mathf.Abs(Mathf.Sin(t * 6f)), 0, Mathf.Tau, 16, c with { A = fade }, 1.5f);
+            DrawTextureRect(PixelIcons.Get(PingView.Icon(g.Kind)), new Rect2(q - new Vector2(6f, 6f), new Vector2(12f, 12f)), false, Colors.White with { A = fade });
+        }
     }
 
     private static Color FlavorColor(IceFlavor f) => f switch

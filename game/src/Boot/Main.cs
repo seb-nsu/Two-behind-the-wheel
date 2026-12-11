@@ -59,6 +59,7 @@ public partial class Main : Node3D
     private MeshInstance3D _aimMarker = null!;
     private CombatWorld _combat = null!;
     private CombatRenderer _renderer = null!;
+    private HatchMarker _hatch = null!;
     private HookSystem _hookSystem = null!;
     private readonly Stopwatch _combatWatch = new();
     private double _combatMsAvg;
@@ -153,6 +154,9 @@ public partial class Main : Node3D
         _combat.SortingInspector += () => _hud.Flash(Loc.T("SORT_INSPECTOR"), 2.5);
         _renderer = new CombatRenderer { Name = "CombatRenderer" };
         AddChild(_renderer);
+        // Sorte über der Klappe bzw. leuchtende Tonne am Müllwagen (Lesbarkeit 11.12.2026).
+        _hatch = new HatchMarker { Kind = NetSession.Vehicle };
+        _vehicle.AddChild(_hatch);
         _hookSystem = new HookSystem { Name = "HookSystem" };
         _hookSystem.Init(_vehicle, _combat);
         if (_mode != SessionMode.Guest) _vehicle.TryLoad = _hookSystem.LoadByDriving; // Sebastian 06.12.2026: Drüberfahren lädt
@@ -166,7 +170,6 @@ public partial class Main : Node3D
 
         // Woche 3: Karten, Lieferstopp, Timer
         _pool = new CardPool(CardLibrary.LoadAll());
-        // Testskripte wählen nicht von selbst: Ohne Zeitlimit bliebe die erste Kartenwahl dort offen (Netz-Test blieb stehen).
         _draft = new CardDraft { Limit = Profile.CardTimeSeconds, FirstWithoutTimer = _script == null };
         _special = new SpecialSlot();
         _director = new RunDirector { Avoid = p => ZweiAmSteuer.Core.World.Biomes.IsWater(NetSession.Biome, p) };
@@ -192,6 +195,7 @@ public partial class Main : Node3D
         _miniMap = new MiniMap { Name = "Minikarte", Position = new Vector2(960f - MiniMap.MapSize - 10f, 540f - MiniMap.MapSize - 10f) };
         _miniMap.Init(_combat, _director, () => (_vehicle.GlobalPosition, _vehicle.Model.Heading), NetSession.Biome);
         _miniMap.Supply = _supply;
+        SetUpPings();
         _hud.AddChild(_miniMap);
         _sfx = new Sfx { Name = "Sfx" };
         AddChild(_sfx);
@@ -758,6 +762,7 @@ public partial class Main : Node3D
         float dt = realDt * _timeScale;
 
         HandleHorns(dt);
+        HandlePings();
         if (!_draft.Active) HandleSwapButtons();
 
         ref readonly var driverPacket = ref _packets[_seats.DriverPeer - 1];
@@ -828,6 +833,8 @@ public partial class Main : Node3D
         if (_mode == SessionMode.Host) _lag.Record(_tick, _combat.Enemies);
         long t0 = Stopwatch.GetTimestamp();
         _renderer.Render(_combat, _vehicle.GlobalPosition, delta);
+        _hatch.Show(_combat, (float)delta);
+        ShowPings((float)delta);
         RenderMs = Stopwatch.GetElapsedTime(t0).TotalMilliseconds;
 
         _rig.SetGunnerAimWorld(aim);
