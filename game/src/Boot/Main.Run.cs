@@ -38,12 +38,15 @@ public partial class Main
         };
         _director.StopCompleted += stop =>
         {
+            // Belohnung je nach Stopp (Gutachten 11.12.2026, Punkt 19): Werkstatt repariert mehr, Großbestellung gibt
+            // zwei Kartenwahlen und Trinkgeld. Feiertagsschicht: Reparatur nur halb so viel.
+            var reward = _director.Reward;
             _combat.Resources.Refuel();
-            _combat.Resources.Repair(ShiftRules.RepairOnDelivery); // Feiertagsschicht: nur halb so viel
+            _combat.Resources.Repair(ShiftRules.RepairFor(reward));
             _combat.Report.Delivered++;
             _combat.AddSpecialCharge(CombatWorld.SpecialChargePerDelivery);
             _chef.OnDelivered();
-            _pendingLevelUps++; // Gratis-Upgrade-Kiste: eine zusätzliche Kartenwahl
+            _pendingLevelUps += ShiftRules.DraftsFor(reward); // Gratis-Upgrade-Kiste: zusätzliche Kartenwahl
             _bus.RaiseDeliveryCompleted(stop);
         };
         // Final-Sprint (07.12.2026): Solange der Schlusskunde wartet, drängen mehr Gegner nach.
@@ -250,6 +253,7 @@ public partial class Main
             FinalPhase.None => "",
             _ => Loc.T("REPORT_FINAL_MISSED"),
         };
+        if (_combat.Resources.IsWrecked) head += "\n" + WreckText();
         string text = string.Join("\n",
             head,
             final.Length > 0 ? ShiftEndText() + "\n" + final : ShiftEndText(),
@@ -266,6 +270,24 @@ public partial class Main
                 ? Loc.F("REPORT_BLAME", _chef.WorstDriver, (int)_chef.DamageWhileDriving[_chef.WorstDriver])
                 : Loc.T("REPORT_BLAME_EVEN"));
         return text + DemoEndText();
+    }
+
+    /// <summary>
+    /// „Daran ist es gescheitert“ plus Build-Vorschlag (Gutachten 11.12.2026, Punkt 20). Aus dem Bericht, der auch beim
+    /// Gast ankommt; Karten, die das Duo voll hatte oder die gesperrt sind, schlägt er nicht vor.
+    /// </summary>
+    private string WreckText()
+    {
+        var v = WreckAdvice.Analyze(_combat.Report, id =>
+        {
+            int i = _pool.IndexOf(id);
+            return i >= 0 && _pool.IsAvailable(i) && (_pool[i].Kind != CardKind.Special || _pool.TakenCount(i) == 0);
+        });
+        string cause = Loc.F("WRECK_CAUSE", Loc.T($"WRECK_CAUSE_{(int)v.Cause}"), Mathf.RoundToInt(v.Share * 100f));
+        string tip = Loc.T($"WRECK_TIP_{(int)v.Cause}");
+        string build = v.CardId.Length > 0 ? "\n" + Loc.F("WRECK_BUILD", Loc.T($"CARD_{v.CardId.ToUpperInvariant()}_NAME")) : "";
+        string stops = v.StopsMissed > 0 ? "\n" + Loc.F("WRECK_STOPS", v.StopsMissed) : "";
+        return $"{cause}\n{tip}{build}{stops}";
     }
 
     // ---------- Banner und Töne aus Zustandswechseln (gleich auf Host, lokal und Gast) ----------
@@ -322,7 +344,9 @@ public partial class Main
         if (_draft.Round != _wRound)
         {
             _wRound = _draft.Round;
-            if (_draft.LastCard >= 0 && _draft.LastCard < _pool.Count)
+            if (_draft.LastCard >= 0 && _draft.LastCard < _pool.Count && _pool[_draft.LastCard].Kind == CardKind.Evolution)
+                CelebrateEvolution(_pool[_draft.LastCard]);
+            else if (_draft.LastCard >= 0 && _draft.LastCard < _pool.Count)
             {
                 string name = Loc.T(_pool[_draft.LastCard].NameKey);
                 switch (_draft.LastResolution)
@@ -357,11 +381,23 @@ public partial class Main
             switch (_director.Phase)
             {
                 case StopPhase.Open:
-                    _hud.Flash(Loc.F("STOP_OPEN", _director.Stop), 3.0);
+                    string open = _director.Kind switch
+                    {
+                        StopKind.DriveThru => "STOP_OPEN_GATES",
+                        StopKind.Choice => "STOP_OPEN_CHOICE",
+                        _ => "STOP_OPEN",
+                    };
+                    _hud.Flash(Loc.F(open, _director.Stop), 3.5);
                     _sfx.Play(SfxId.StopOpen);
                     break;
                 case StopPhase.Completed:
-                    _hud.Flash(Loc.T("STOP_DONE"), 3.0);
+                    string done = _director.Reward switch
+                    {
+                        StopReward.Workshop => "STOP_DONE_WORKSHOP",
+                        StopReward.BigOrder => "STOP_DONE_BIG_ORDER",
+                        _ => "STOP_DONE",
+                    };
+                    _hud.Flash(Loc.F(done, (int)(RunDirector.RepairWorkshop * 100f), RunDirector.TipsBigOrder + 10), 3.0);
                     _sfx.Play(SfxId.Delivered);
                     break;
                 case StopPhase.Missed:
@@ -467,11 +503,14 @@ public partial class Main
             switch (_director.Final)
             {
                 case FinalPhase.Open:
+                    // Final-Sprint inszenieren (Gutachten 11.12.2026, Punkt 31): Fanfare, Kamera-Ruck, großer Pfeil
+                    // (DeliveryZoneView) und schnellere Musik (MusicDirector.Tempo).
                     bool boss = _zm == null && CombatWorld.HasCustomerBoss(NetSession.Biome);
                     _hud.Flash(Loc.T(boss ? "FINAL_CALL_BOSS" : "FINAL_CALL"), 4.0);
                     _hud.Radio(Loc.F("CHEF_PREFIX", Loc.T("CHEF_FINAL_CALL")), ChefRadio.LineShowTime);
                     _sfx.ChefVoice(ChefMood.Neutral, 80, new[] { ChefRadio.FinalCallVoiceId });
-                    _sfx.Play(SfxId.StopOpen);
+                    _sfx.Play(SfxId.Fanfare);
+                    _rig.AddTrauma(0.35f);
                     break;
                 case FinalPhase.Delivered:
                     _hud.Flash(Loc.F("FINAL_BONUS_FLASH", _shift.FinalBonus.ToString("N0")), 4.0);
@@ -495,4 +534,21 @@ public partial class Main
         }
         _wOvertime = overtime;
     }
+
+    /// <summary>
+    /// Waffen-Evolution groß feiern (Gutachten 11.12.2026, Punkt 20: der Build-Moment fehlt): eigener Jubel, kurzer
+    /// Standbild-Ruck, Kamera und ein Banner mit dem, was die Waffe jetzt kann. Gleich auf Host, lokal und Gast.
+    /// </summary>
+    private void CelebrateEvolution(CardDefinition card)
+    {
+        _hud.Flash($"{Loc.T("EVOLUTION_BANNER")}\n{Loc.T(card.NameKey)}\n{Loc.T(card.TextKey)}", 4.5);
+        _sfx.Play(SfxId.Evolution);
+        _rig.AddTrauma(0.6f);
+        HitStop(HitStopBig);
+        Rumble(0.6f, 0.9f, 0.5f);
+        Evolutions++;
+    }
+
+    /// <summary>Gefeierte Evolutionen dieser Runde (für Spieltests).</summary>
+    internal int Evolutions { get; private set; }
 }

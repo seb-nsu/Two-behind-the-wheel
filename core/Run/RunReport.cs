@@ -16,6 +16,11 @@ public sealed class RunReport
     public int KillsBy(DamageSource s) => _kills[(int)s];
     public void AddKill(DamageSource s) => _kills[(int)s]++;
 
+    private readonly float[] _harm = new float[WreckAdvice.SourceCount];
+    /// <summary>Schaden am Wagen aus dieser Quelle (Endbildschirm „Daran ist es gescheitert“).</summary>
+    public float HarmBy(HarmSource s) => _harm[(int)s];
+    public void AddHarm(HarmSource s, float amount) => _harm[(int)s] += amount;
+
     public int Delivered { get; set; }
     public int Missed { get; set; }
     public int Swaps { get; set; }
@@ -61,6 +66,7 @@ public sealed class RunReport
         w.Byte((byte)Math.Min(ChimesWasted, 255));
         w.UShort((ushort)Math.Min(DamageTaken, ushort.MaxValue));
         w.UShort((ushort)Math.Min(Seconds, ushort.MaxValue));
+        foreach (float h in _harm) w.UShort((ushort)Math.Clamp(h, 0f, ushort.MaxValue));
     }
 
     public void Read(ref ByteReader r)
@@ -82,5 +88,6 @@ public sealed class RunReport
         ChimesWasted = r.Byte();
         DamageTaken = r.UShort();
         Seconds = r.UShort();
+        for (int i = 0; i < _harm.Length; i++) _harm[i] = r.UShort();
     }
 }

@@ -41,7 +41,8 @@ public readonly record struct MusicState(
     bool DraftActive = false,
     bool Paused = false,
     float Danger = 0f,
-    bool ChefTalking = false);
+    bool ChefTalking = false,
+    bool FinalCall = false);
 
 /// <summary>
 /// Reine Musik-Regeln ohne Godot: welcher Cue zu welchem Zustand gehört, wie gewechselt wird und wann die Musik
@@ -51,6 +52,13 @@ public static class MusicDirector
 {
     /// <summary>Wiedergabetempo während Kartenwahl und Pause.</summary>
     public const float MuffledPitch = 0.85f;
+    /// <summary>
+    /// Der Schlusskunde wartet: Die Musik läuft etwas schneller (Gutachten 11.12.2026, Punkt 31: Final-Sprint inszenieren).
+    /// </summary>
+    public const float FinalCallTempo = 1.08f;
+
+    /// <summary>Grundtempo der Musik (vor dem Dämpfen): schneller, solange der Schlusskunde wartet.</summary>
+    public static float Tempo(in MusicState s) => s.FinalCall && !s.Finished && !s.Wrecked && !s.InMenu ? FinalCallTempo : 1f;
 
     /// <summary>Grenzfrequenz des Tiefpasses während Kartenwahl und Pause (Hz); sonst offen.</summary>
     public const float MuffledCutoff = 800f;

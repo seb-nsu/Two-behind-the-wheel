@@ -63,6 +63,22 @@ public readonly record struct ShiftRules(ShiftLevel Level)
     /// <summary>Reparatur am Lieferstopp als Anteil der Höchst-HP.</summary>
     public float RepairOnDelivery => RunDirector.RepairOnDelivery * RepairFactor;
 
+    /// <summary>Reparatur je nach Belohnung des Stopps (Wahl: Werkstatt mehr, Großbestellung keine).</summary>
+    public float RepairFor(StopReward reward) => reward switch
+    {
+        StopReward.Workshop => RunDirector.RepairWorkshop * RepairFactor,
+        StopReward.BigOrder => 0f,
+        _ => RepairOnDelivery,
+    };
+
+    /// <summary>Kartenwahlen, die ein Stopp gibt (Werkstatt keine, Großbestellung zwei).</summary>
+    public static int DraftsFor(StopReward reward) => reward switch
+    {
+        StopReward.Workshop => 0,
+        StopReward.BigOrder => 2,
+        _ => 1,
+    };
+
     /// <summary>Schichtzulage in Prozent (für Menü und Endbildschirm).</summary>
     public int TipBonusPercent => (int)MathF.Round(Index * TipBonusPerLevel * 100f);
 

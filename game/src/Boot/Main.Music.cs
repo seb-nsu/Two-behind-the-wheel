@@ -36,7 +36,8 @@ public partial class Main
         DraftActive: _draft.Active,
         Paused: _paused,
         Danger: DangerNow(),
-        ChefTalking: _sfx.ChefTalking);
+        ChefTalking: _sfx.ChefTalking,
+        FinalCall: _director.Final == FinalPhase.Open);
 
     /// <summary>Gefahr für die Musik-Lautstärke: Gedränge um den Wagen, Haltbarkeit, Boss (gleich auf Host und Gast).</summary>
     private float DangerNow()

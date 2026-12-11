@@ -7,7 +7,15 @@ using ZweiAmSteuer.Core.Vehicle;
 namespace ZweiAmSteuer.Core.Combat;
 
 /// <summary>Schild des Fahrlehrers (GDD 4.2).</summary>
-public enum DrivingSign : byte { None, Left, Right, Stop }
+public enum DrivingSign : byte
+{
+    None, Left, Right, Stop,
+    /// <summary>
+    /// Abzweigung: links oder rechts, der Fahrer entscheidet (Gutachten 11.12.2026, Punkt 17: die festen Ansagen nehmen
+    /// dem Fahrer die Entscheidung). Jede Richtung besteht.
+    /// </summary>
+    Fork,
+}
 
 /// <summary>Ablauf einer Fahrlehrer-Ansage.</summary>
 public enum SignPhase : byte
@@ -72,6 +80,8 @@ public sealed partial class CombatWorld
     public const int SignTips = 2;
     public const int SignXp = 10;
     public const float ConeChargePerSign = 0.12f;
+    /// <summary>Anteil der Ansagen, die eine Abzweigung (Wahl zwischen zwei Richtungen) sind.</summary>
+    public const float SignForkChance = 0.3f;
 
     public const int ConeCount = 7;
     public const float ConeSpacing = 1.7f;
@@ -161,8 +171,12 @@ public sealed partial class CombatWorld
                 if (!SpawningEnabled) return;
                 _signTimer -= dt;
                 if (_signTimer > 0f) return;
-                Sign = (DrivingSign)(1 + (int)Rng.Range(0f, 3f));
-                if (Sign > DrivingSign.Stop) Sign = DrivingSign.Stop;
+                if (Rng.NextFloat() < SignForkChance) Sign = DrivingSign.Fork;
+                else
+                {
+                    Sign = (DrivingSign)(1 + (int)Rng.Range(0f, 3f));
+                    if (Sign > DrivingSign.Stop) Sign = DrivingSign.Stop;
+                }
                 SignPhase = SignPhase.Pending;
                 SignTimeLeft = SignPendingSeconds;
                 if (AutoFlavor) RaiseSign();
@@ -182,6 +196,7 @@ public sealed partial class CombatWorld
                 {
                     case DrivingSign.Left when _signYaw >= SignTurnNeeded:
                     case DrivingSign.Right when _signYaw <= -SignTurnNeeded:
+                    case DrivingSign.Fork when MathF.Abs(_signYaw) >= SignTurnNeeded:
                         Finish(SignOutcome.Passed);
                         return;
                     case DrivingSign.Left when _signYaw <= -SignTurnNeeded:
