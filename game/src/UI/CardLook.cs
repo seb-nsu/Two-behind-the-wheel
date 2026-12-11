@@ -97,7 +97,7 @@ public partial class CardFace : Control
     }
 
     /// <summary>Karte zeigen. <paramref name="def"/> null: gestrichen (Veto).</summary>
-    public void SetCard(CardDefinition? def, int taken)
+    public void SetCard(CardDefinition? def, int taken, string? evolution = null)
     {
         bool vetoed = def == null;
         _grey.Visible = _stamp.Visible = vetoed;
@@ -124,7 +124,9 @@ public partial class CardFace : Control
         _kind.Text = Loc.T($"KIND_{kind}");
         _icon.Texture = PixelIcons.Get(PixelIcons.ForCard(def.Id));
         Fit(_name, Loc.T(def.NameKey), NameSizes);
-        Fit(_text, Loc.T(def.TextKey), TextSizes);
+        string text = Loc.T(def.TextKey);
+        if (!string.IsNullOrEmpty(evolution)) text += "\n" + Loc.F("CARD_EVOLUTION_HINT", evolution);
+        Fit(_text, text, TextSizes);
         BuildPips(def.MaxStacks, taken, col);
     }
 
