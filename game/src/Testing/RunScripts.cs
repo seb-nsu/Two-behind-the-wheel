@@ -17,6 +17,7 @@ namespace ZweiAmSteuer.Testing;
 /// <item><c>--hafen-test --biom=hafen</c>: Hafen, Containerstapel, Kräne, Fischköder für Möwen, Sturz ins Becken mit Rettungsring (07.12.2026)</item>
 /// <item><c>--vulkan-test --biom=vulkan</c>: Vulkan-Freizeitpark, Feuer-Rammbock, Piñata-Sonderkarte, Lava, Booster-Pad auf den Achterbahn-Damm (07.12.2026)</item>
 /// <item><c>--schicht-test --schicht=5</c>: Schwierigkeitsstufen, Regeln der Feiertagsschicht, Nacht, Menütexte, zurück zur Frühschicht (Plan 7.3)</item>
+/// <item><c>--einstieg-test --einstieg=1</c>: erste Schicht ohne Tagesaufträge, Bimmel und Kompromiss-/Sonderkarten, Hof-Kunde, Solo entspannt (11.12.2026)</item>
 /// <item><c>--tipps-test</c>: Einsteiger-Tipps (Rollen, Wagen) im HUD und Profil, Schattenstufen (10.12.2026)</item>
 /// <item><c>--foto-test</c>: Fotomodus, freie Kamera, sechs Kamerafahrten, Spiel laufen lassen, Zeitlupe (Plan 3.23)</item>
 /// <item><c>--varianten-test --variante=demo|friendspass</c>: Menü, Biom und Wagen der Variante, Demo-Ende (Plan 4.1, 4.10)</item>
@@ -69,6 +70,7 @@ public static class RunScripts
         if (args.Contains("--boss-test")) return new BossScript(main);
         if (args.Contains("--schicht-test")) return new SchichtScript(main);
         if (args.Contains("--tipps-test")) return new TippsScript(main);
+        if (args.Contains("--einstieg-test")) return new EinstiegScript(main);
         if (args.Contains("--foto-test")) return new FotoScript(main);
         if (args.Contains("--varianten-test")) return new VarianteScript(main);
         if (args.FirstOrDefault(a => a.StartsWith("--gegner-galerie")) is { } g)

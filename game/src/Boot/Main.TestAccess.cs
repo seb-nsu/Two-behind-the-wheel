@@ -46,11 +46,13 @@ public partial class Main
 
     internal string EndTextForTest() => EndText();
     internal string ChefTextForTest() => ChefText();
+    internal string OrderHudTextForTest() => OrderHudText();
     internal string NetHudTextForTest() => NetHudText();
     internal VehicleSnapshot VehicleSnapForTest() => VehicleSnap(0f);
     internal void AssignDevicesForTest() => AssignDevices();
     internal void JoyChangedForTest(long device, bool connected) => OnJoyConnectionChanged(device, connected);
     internal void UpdateSoloForTest() => UpdateSolo();
+    internal void SkipHofForTest() => SkipHof();
     internal void StartHofForTest() => StartHof();
     internal void RestartForTest() => Restart(notifyPeer: false);
     /// <summary>Online neu starten wie mit der Taste: die Gegenseite lädt mit (Seitentausch im Zombiemeister).</summary>

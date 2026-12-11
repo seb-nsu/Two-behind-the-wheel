@@ -175,13 +175,58 @@ public sealed partial class CombatWorld
     }
 
     /// <summary>
-    /// Im Hof (Onboarding): nur der Softeis-Werfer mit Überhitzung, ohne Gegner, Kunden, Uhr, Sprit und Automatik-Waffen.
-    /// Vorher stand im Hof der ganze Kampf still, und ein Klick tat scheinbar nichts.
+    /// Im Hof (Onboarding): nur der Softeis-Werfer mit Überhitzung und Sortenwahl, ohne Gegner, Uhr, Sprit und
+    /// Automatik-Waffen. Vorher stand im Hof der ganze Kampf still, und ein Klick tat scheinbar nichts. Seit 11.12.2026
+    /// wartet im Hof der erste Kunde (<see cref="SpawnPracticeCustomer"/>); ihn zu bedienen bringt nichts außer
+    /// <see cref="PracticeServed"/>, damit die Runde mit leerer Statistik beginnt.
     /// </summary>
-    public void PracticeTick(in VehicleSnapshot v, Vector2 aimWorldXZ, bool fire, float dt)
+    public void PracticeTick(in VehicleSnapshot v, Vector2 aimWorldXZ, bool fire, float dt, bool flavorButton = false)
     {
+        PracticeFlavor(v, aimWorldXZ, flavorButton, dt);
         FireWeapons(v, aimWorldXZ, fire, dt);
-        Projectiles.Update(Enemies, dt, 1f, ProjectilePool.SoftServeSlowSeconds * Stats[StatId.SoftServeSlowTime], 0f, ShotsServe ? Customers : null, _serve ??= Serve, CapsMatter, SlipGift, ServeKind);
+        _practicing = true;
+        try
+        {
+            Projectiles.Update(Enemies, dt, 1f, ProjectilePool.SoftServeSlowSeconds * Stats[StatId.SoftServeSlowTime], 0f, ShotsServe ? Customers : null, _serve ??= Serve, CapsMatter, SlipGift, ServeKind);
+        }
+        finally { _practicing = false; }
+        Customers.Update(dt);
+    }
+
+    private bool _practicing;
+
+    /// <summary>Der Hof-Kunde hat bekommen, was er wollte.</summary>
+    public event Action? PracticeServed;
+
+    /// <summary>Hat der Wagen eine Hof-Bestellung? Nur wo der Hauptschuss eine Sorte trägt (Eis, Tonne, Gabe).</summary>
+    public bool HasPracticeOrder => ShotsServe && !IsPizza && !IsFireEngine;
+
+    /// <summary>Sorte des Hof-Kunden: nicht die Start-Sorte, damit man einmal wechselt (solo wechselt die Automatik).</summary>
+    public IceFlavor PracticeWants => IceFlavors.Next(IceFlavor.Strawberry);
+
+    /// <summary>Den Kunden für die erste Bestellung im Hof hinstellen (vorher Kunden leeren).</summary>
+    public void SpawnPracticeCustomer(Vector2 pos, float patience)
+    {
+        Customers.Clear();
+        Customers.Spawn(pos, PracticeWants, patience / MathF.Max(0.01f, Customers.PatienceScale));
+    }
+
+    /// <summary>Sortenwahl im Hof: von Hand im Kreis, solo die Automatik (nur auf Kunden, im Hof gibt es keine Mützen).</summary>
+    private void PracticeFlavor(in VehicleSnapshot v, Vector2 aim, bool flavorButton, float dt)
+    {
+        bool pressed = flavorButton && !_flavorWasDown;
+        _flavorWasDown = flavorButton;
+        if (!HasPracticeOrder) return;
+        if (pressed)
+        {
+            Flavor = IceFlavors.Next(Flavor);
+            if (AutoFlavor) ManualFlavorTimer = ManualFlavorHold;
+            return;
+        }
+        if (!AutoFlavor) return;
+        if (ManualFlavorTimer > 0f) { ManualFlavorTimer = MathF.Max(0f, ManualFlavorTimer - dt); return; }
+        var want = AutoFlavorFor(v.Pos, aim, customersOnly: true);
+        if (want != IceFlavor.None) Flavor = want;
     }
 
     private void SpawnToTarget(Vector2 center)

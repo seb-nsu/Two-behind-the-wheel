@@ -398,9 +398,14 @@ Jede Runde beginnt im Innenhof von Speedy Späti (GDD 11.3), ohne Text-Tutorial.
 
 1. **Fahrer:** durch die Pappkarton-Barriere driften (gelbe Pfeile auf dem Asphalt, Schild mit der Drift-Taste). Einfach durchrammen zählt nicht.
 2. **Schütze:** ein Fass mit dem Greifhaken packen und auf den roten Schalter neben dem Tor schleudern (roter Kreis am Boden). Gehen die Fässer aus, kommt Nachschub.
-3. **Beide:** wenn zwei Lampen über dem Tor grün sind, erscheint „Zusammen hupen!“. Beide drücken die Hupe innerhalb von 0,6 s (solo reicht eine).
+3. **Beide (seit 11.12.2026):** erste Bestellung. Rechts vor dem Tor wartet ein Kunde im gelben Kreis („Erste Bestellung!“) und will eine andere Sorte als die eingestellte: Fahrer in Wurfweite, Schütze wechselt die Sorte (E · Mausrad · Steuerkreuz) und trifft. Solo stellt sich die Sorte selbst ein, „Solo entspannt“ bedient ganz allein. Der Kunde wartet ewig und bringt nichts in die Wertung. Nur Eiswagen, Müllwagen und Limousine; Pizza, Feuerwehr, Traktor und Fahrschule haben drei Aufgaben.
+4. **Beide:** wenn die Lampen davor grün sind, erscheint „Zusammen hupen!“. Beide drücken die Hupe innerhalb von 0,6 s (solo reicht eine).
 
 Das Tor fährt hoch, wer hindurchfährt, steht am Start der Strandpromenade und die 15 Minuten laufen. Der Hof liegt außerhalb der Arena (`game/src/World/CourtyardBuilder.cs`), die Regeln stehen in `core/Run/Courtyard.cs` und laufen online mit (Protokoll Version 9). `--ohne-hof` startet direkt in der Arena.
+
+**Einstieg über drei Schichten (11.12.2026):** Runde 1 eines Profils ohne Tagesaufträge, Funk-Aufträge der Chefin, Bimmel, Kompromiss- und Sonderkarten; Runde 2 bringt Tagesaufträge, Funk-Aufträge und Bimmel, Runde 3 die Karten. Banner nach dem Hof. Erfahrene (Schlusslieferung geschafft oder höhere Schicht) und Online-Runden haben immer alles. `--einstieg=N` erzwingt Stufe N, Test `--einstieg-test --einstieg=1` (prüft auch „Solo entspannt“).
+
+**Solo entspannt (11.12.2026):** Standard für Einzelspieler. Du fährst nur (RT Gas, LT Bremse, A/LB Drift bzw. WASD, Leertaste), der Wagen zielt, feuert, wechselt Sorten und bedient Kunden selbst. RB · rechte Maustaste: Greifhaken, gezielt mit rechtem Stick bzw. Maus. Y · Q: Sonderwaffe (zündet auch selbst). Umschalten unter „Schicht fahren“ → „Solo-Steuerung“ (im Profil gespeichert); „Doppelsteuerung“ ist die alte Belegung mit Auto-Gas.
 
 **Einsteiger-Tipps nach dem Hof (10.12.2026):** In der Arena erklärt je ein kurzer Tipp (Kasten oben mittig, 9 s) jede Mechanik in dem
 Moment, in dem sie zum ersten Mal auftaucht: Rollen (gleich nach dem Tor, solo eigener Text), die Schützen-Aufgabe des Wagens (mit dem

@@ -475,7 +475,9 @@ Sebastian fand das Spiel solo und im Duo „ideenlos“ (Diagnose: `docs/review/
 
 ### 11.3 Diegetisches Onboarding
 
-Jeder Run startet im Innenhof von Speedy Späti. Um das Ausfahrtstor zu öffnen, driftet der Fahrer durch eine Pappkarton-Barriere, der Schütze schleudert per Greifhaken ein Fass auf den Tor-Schalter, und beide drücken gemeinsam die Hupe. Kein Text-Tutorial im Sinne von Erklärtafeln: Unten im Bild steht nur die nächste offene Aufgabe mit ihrer Taste, und Enter überspringt den Hof (umgesetzt 05.12.2026, `docs/PROTOTYP.md`). **(Vorschlag)** Ab dem zweiten Run nur noch an offene Aufgaben erinnern, nicht jede einzeln ankündigen. **Nach dem Hof (gebaut 10.12.2026):** Einsteiger-Tipps erklären jede weitere Mechanik (Kunde und Schützen-Aufgabe je Wagen, Kette, Kartenwahl, Lieferstopp, Sonderwaffe, Bimmel, Boss, Schlusskunde) genau beim ersten Auftauchen, einmal je Profil, einzeln mit Pause dazwischen und in den Einstellungen abschaltbar. Code: `core/Run/ShiftHints.cs`.
+Jeder Run startet im Innenhof von Speedy Späti. Um das Ausfahrtstor zu öffnen, driftet der Fahrer durch eine Pappkarton-Barriere, der Schütze schleudert per Greifhaken ein Fass auf den Tor-Schalter, beide bedienen die erste Bestellung (ein Kunde im gelben Kreis vor dem Tor, seit 11.12.2026; nur Wagen, deren Hauptschuss Kunden bedient: Eiswagen, Müllwagen, Limousine) und drücken gemeinsam die Hupe. Kein Text-Tutorial im Sinne von Erklärtafeln: Unten im Bild steht nur die nächste offene Aufgabe mit ihrer Taste, und Enter überspringt den Hof (umgesetzt 05.12.2026, `docs/PROTOTYP.md`). **(Vorschlag)** Ab dem zweiten Run nur noch an offene Aufgaben erinnern, nicht jede einzeln ankündigen. **Nach dem Hof (gebaut 10.12.2026):** Einsteiger-Tipps erklären jede weitere Mechanik (Kunde und Schützen-Aufgabe je Wagen, Kette, Kartenwahl, Lieferstopp, Sonderwaffe, Bimmel, Boss, Schlusskunde) genau beim ersten Auftauchen, einmal je Profil, einzeln mit Pause dazwischen und in den Einstellungen abschaltbar. Code: `core/Run/ShiftHints.cs`.
+
+**Einstieg über drei Schichten (11.12.2026, Gutachten Punkt 7):** Die erste Runde eines Profils kennt nur Fahren, Schießen, Kunden, Lieferstopps und Kartenwahl mit Standard- und Duo-Karten. Ab der zweiten Runde kommen Tagesaufträge, Funk-Aufträge der Chefin und die Bimmel dazu, ab der dritten Kompromiss- und Sonderkarten. Nach dem Hof sagt ein Banner, was neu ist. Wer schon eine Schlusslieferung geschafft hat oder eine höhere Schicht wählt, spielt mit allem. Gilt nur lokal (solo und an einem Rechner); online gilt alles, damit Host und Gast dasselbe sehen. Code: `core/Run/Onboarding.cs`, zum Ausprobieren `--einstieg=1`.
 
 ### 11.4 Meta-Fortschritt (Firmenzentrale)
 
@@ -506,6 +508,8 @@ Das Spiel ist für zwei Menschen gebaut. Auf der Store-Seite steht ehrlich „f�
 | **Solo-Doppelsteuerung** | ein Spieler steuert beides (Belegung siehe unten) | für erfahrene Spieler, eigene Bestenliste |
 
 Der Solo-Modus mit programmiertem Begleiter ist **gestrichen** (zu aufwendig für den Nutzen).
+
+**Solo entspannt (Standard seit 11.12.2026, Gutachten Punkt 8):** Der Spieler fährt nur (normale Fahrer-Belegung: RT Gas, LT Bremse bzw. WASD). Der Wagen zielt, feuert und bedient Kunden selbst; der automatische Schütze ist derselbe wie der kluge Bot der Simulation (`core/Combat/AutoGunner.cs`), mit menschlicher Nachführung (neues Ziel nach 0,35 s, höchstens 300 °/s). Die Sorte stellt die Solo-Automatik. Greifhaken (RB · rechte Maustaste) zielt mit rechtem Stick bzw. Maus, die Sonderwaffe zündet selbst oder per Y · Q, Sonderkarten per Hupe. Die Doppelsteuerung unten bleibt als Option („Schicht fahren“ → „Solo-Steuerung“). Bot-Simulation (12 Runden Strand): entspannt 149 Trinkgeld je Runde, 6,2 min, zu zweit 181 und 7,0 min; der Automat ist so stark wie ein guter Spieler mit Doppelsteuerung und automatischer Sorte, zu zweit bleibt also besser. Der Zombiemeister-Fahrer behält die Doppelsteuerung.
 
 **Belegung Solo-Doppelsteuerung**
 
@@ -792,6 +796,8 @@ Die Schwellen sind eigene Zielwerte, keine Branchenstandards.
 | Replay-Taste und Streamer-Modus (07.12.2026) | Replay-Export wird gebaut (gegen die Kürzung aus dem Review), Streamer-Modus nur mit dem, was ohne fremde Konten geht; Twitch-Voting entfällt vorerst. Gebaut 08.12.2026 | 13, 15.3 |
 | Eiswagen-Grafik (05.12.2026) | der Blockout aus Blockbench gefällt Sebastian als Grafik; Pixel-Textur und Feinschliff folgen | 3, [ART-BIBLE.md](ART-BIBLE.md) |
 | Voxel-Paletten-Look (08.12.2026) | Der Look ist offiziell Voxel aus Blockbench mit den Farben der 32er-Palette (statt glatter PS1-Modelle mit Pixeltexturen). Böden bekommen Pixelmuster aus dem Boden-Shader, jedes Biom eigenes Licht, Himmel, Nebel und Umland. Meshy und Asset-Packs sind kein Hauptweg (Stilbruch). Reihenfolge des Grafikplans: Umgebung und Licht, Requisiten per Blockbench-Skript, Lebendigkeit, zuletzt Pixeltexturen | 3, [ART-BIBLE.md](ART-BIBLE.md) |
+
+| Einstieg und Solo (11.12.2026, Gutachten 7 und 8) | Hof-Tor öffnet erst nach der ersten Bestellung; Systeme kommen über die ersten drei Runden (Tagesaufträge, Funk-Aufträge und Bimmel ab Runde 2, Kompromiss- und Sonderkarten ab Runde 3); Solo ist standardmäßig „entspannt“ (nur fahren, Wagen schießt und bedient selbst), Doppelsteuerung bleibt Option | 11.3, 12 |
 
 Die Mechanik-Punkte hat Claude empfohlen, Sebastian hat sie am selben Tag bestätigt.
 
