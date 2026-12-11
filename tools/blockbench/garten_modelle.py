@@ -21,18 +21,61 @@ BLAU, HELLBLAU, DUNKELGRUEN, GRUEN, HELLGRUEN, GLAS, BRAUN = "3f6fe0", "9fc2ff",
 NACHT, HELLGRAU = "23306e", "e3dfe8"
 
 
-def hedge():
-    """Heckenstück 5 x 1,8 x 1,1 m: dichter Block, oben geschnitten, unregelmäßige Ausbuchtungen und dunkle Löcher."""
-    c = [
-        cube("block", DUNKELGRUEN, [-40, 0, -8.8], [40, 26, 8.8]),
-        cube("schnitt", GRUEN, [-40, 26, -8.4], [40, 29, 8.4]),
-        cube("kante_v", GRUEN, [-40, 20, -9.2], [40, 26, -8.8]),
-        cube("kante_h", GRUEN, [-40, 20, 8.8], [40, 26, 9.2]),
-    ]
-    for k, (x, y, w) in enumerate(((-30, 6, 8), (-8, 12, 10), (16, 4, 9), (28, 14, 7))):
-        c.append(cube(f"busch_v{k}", GRUEN, [x - w / 2, y, -9.6], [x + w / 2, y + 7, -8.8]))
-        c.append(cube(f"busch_h{k}", GRUEN, [-x - w / 2, y + 2, 8.8], [-x + w / 2, y + 9, 9.6]))
-    c += [cube("loch1", TINTE, [-20, 4, -9], [-16, 8, -8.8]), cube("loch2", TINTE, [6, 16, 8.8], [10, 19, 9])]
+def hedge(variant=0):
+    """Heckenstück 5 x 1,8 x 1,1 m, gewachsen statt gezogen: Krone in Buckeln verschieden hoch, Büsche wölben sich
+    unterschiedlich weit vor, Enden schmaler, ein paar hellere Triebe und dunkle Löcher. Drei Varianten (0, 1, 2),
+    damit nebeneinander stehende Stücke nicht gleich aussehen; das Spiel mischt sie und spiegelt sie zufällig.
+    Der Grundkörper bleibt 1,1 m tief (Kollision im Spiel), nur Büsche und Triebe stehen bis 15 cm darüber hinaus."""
+    rnd = [0.37, 0.71, 0.13, 0.89, 0.52, 0.28, 0.64, 0.05, 0.93, 0.44, 0.19, 0.81, 0.58, 0.33, 0.76, 0.09]
+    r = lambda k: rnd[(k * 5 + variant * 7) % len(rnd)]
+    c = [cube("block", DUNKELGRUEN, [-37, 0, -8.4], [37, 22, 8.4])]
+    # Enden schmaler und etwas niedriger: so wirkt die Reihe nicht wie ein durchgezogenes Band.
+    c += [cube("ende_l", DUNKELGRUEN, [-40, 0, -7.8], [-37, 21 + 2 * r(1), 7.8]),
+          cube("ende_r", DUNKELGRUEN, [37, 0, -7.8], [40, 21 + 2 * r(2), 7.8]),
+          cube("ende_l_krone", GRUEN, [-40, 21, -7.2], [-37, 24 + 2 * r(1), 7.2]),
+          cube("ende_r_krone", GRUEN, [37, 21, -7.2], [40, 24 + 2 * r(2), 7.2])]
+    # Krone: fünf Buckel verschiedener Höhe und Breite, ein Grünton (heller nur die Triebe, sonst wirkt es gestapelt).
+    x = -37.0
+    for k in range(5):
+        w = 13 + 5 * r(k + 3) if k < 4 else 37 - x
+        top = 26 + 4 * r(k + 9)
+        d = 7.8 + 0.9 * r(k + 4)
+        c.append(cube(f"buckel{k}", GRUEN, [x, 21, -d], [min(37, x + w), top, d]))
+        x += w
+        if x >= 37:
+            break
+    # Büsche vorn und hinten: unterschiedlich groß, wölben sich 0,5 bis 1,5 Pixel vor.
+    for k in range(4):
+        bx = -30 + 19 * k + 8 * (r(k + 6) - 0.5)
+        bw = 7 + 7 * r(k + 1)
+        by = 3 + 12 * r(k + 11)
+        bh = 6 + 6 * r(k + 2)
+        out = 0.6 + 1.6 * r(k + 7)
+        bx = max(-39 + bw / 2, min(39 - bw / 2, bx))
+        c.append(cube(f"busch_v{k}", GRUEN, [bx - bw / 2, by, -8.4 - out], [bx + bw / 2, by + bh, -8.4]))
+        hx = max(-39 + bw / 2, min(39 - bw / 2, -bx + 6 * (r(k + 13) - 0.5)))
+        c.append(cube(f"busch_h{k}", GRUEN, [hx - bw / 2, by + 2, 8.4], [hx + bw / 2, by + 2 + bh, 8.4 + out]))
+    # Ein paar hellere Triebe, die oben herausstehen (nicht geschnitten).
+    for k in range(2 + variant % 2):
+        tx = -28 + 26 * k + 10 * r(k + 5)
+        c.append(cube(f"trieb{k}", HELLGRUEN, [tx, 26 + 4 * r(k), -2 + 3 * r(k + 8)], [tx + 2, 31 + 3 * r(k + 1), 1 + 3 * r(k + 8)]))
+    # Dunkle Löcher, wo die Hecke dünn ist.
+    c += [cube("loch1", TINTE, [-22 + 18 * r(3), 4, -8.6], [-18 + 18 * r(3), 8, -8.4]),
+          cube("loch2", TINTE, [4 + 10 * r(6), 13, 8.4], [8 + 10 * r(6), 16, 8.6])]
+    return c
+
+
+def bush(variant=0):
+    """Einzelner Strauch (ohne Kollision) vor Hecken und an Toren, ca. 1,4 m: gestufte runde Form, zwei Grüntöne;
+    Variante 1 blüht (Rosen), Variante 2 ist ein flacher Bodendecker."""
+    if variant == 2:
+        return [cube("fuss", DUNKELGRUEN, [-12, 0, -10], [12, 6, 10]), cube("decke", GRUEN, [-9, 6, -8], [9, 9, 8]),
+                cube("decke2", HELLGRUEN, [-4, 9, -3], [5, 11, 4])]
+    c = [cube("fuss", DUNKELGRUEN, [-9, 0, -9], [9, 8, 9]), cube("mitte", GRUEN, [-11, 6, -10], [11, 16, 10]),
+         cube("kuppe", GRUEN, [-8, 16, -7], [8, 22, 7]), cube("spitze", HELLGRUEN, [-4, 22, -3], [4, 25, 4])]
+    if variant == 1:
+        for k, (x, y, z) in enumerate(((-9, 12, -10.6), (6, 17, -7.6), (10, 9, 4), (-3, 20, 7), (-11.6, 10, 3))):
+            c.append(cube(f"bluete{k}", ERDBEERE, [x - 1.5, y - 1.5, z - 0.6], [x + 1.5, y + 1.5, z + 0.6]))
     return c
 
 
@@ -241,7 +284,12 @@ def festival_tent():
 
 
 MODELS = {
-    "garten_hecke": hedge(),
+    "garten_hecke": hedge(0),
+    "garten_hecke_b": hedge(1),
+    "garten_hecke_c": hedge(2),
+    "garten_busch": bush(0),
+    "garten_busch_rose": bush(1),
+    "garten_busch_flach": bush(2),
     "garten_zaun": fence(),
     "garten_laube_klein": arbour(True),
     "garten_laube": arbour(False),
