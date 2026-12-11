@@ -80,6 +80,7 @@ public partial class Main
         if (id == MainMenu.Wishlist) return WishlistDetail();
         if (id == MainMenu.Streamer) return Loc.F("MENU_STREAMER_DETAIL", Clips.StreamOverlay.GlobalDir);
         if (id == MainMenu.Hints) return Loc.T("MENU_HINTS_DETAIL");
+        if (id == MainMenu.CardTime) return Loc.T("MENU_CARDTIME_DETAIL");
         if (id == MainMenu.Shadows) return Loc.T("MENU_SHADOWS_DETAIL");
         if (CodexType(id) is not { } t) return null;
         bool briefing = _menu?.Page == MenuPage.Briefing;

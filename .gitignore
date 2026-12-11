@@ -39,3 +39,4 @@ export-logs/
 __pycache__/
 tools/funk/*_fish.csv
 leistung-*.csv
+/pruefpaket.zip

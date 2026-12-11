@@ -166,7 +166,7 @@ public partial class Main : Node3D
 
         // Woche 3: Karten, Lieferstopp, Timer
         _pool = new CardPool(CardLibrary.LoadAll());
-        _draft = new CardDraft();
+        _draft = new CardDraft { Limit = Profile.CardTimeSeconds, FirstWithoutTimer = true };
         _special = new SpecialSlot();
         _director = new RunDirector { Avoid = p => ZweiAmSteuer.Core.World.Biomes.IsWater(NetSession.Biome, p) };
         _chef = new ChefRadio();

@@ -2,6 +2,7 @@ using System;
 using System.Linq;
 using Xunit;
 using ZweiAmSteuer.Core.Cards;
+using ZweiAmSteuer.Core.Run;
 using ZweiAmSteuer.Core.Combat;
 using ZweiAmSteuer.Core.Stats;
 
@@ -72,6 +73,69 @@ public class CardTests
         r = d.Update(6f);
         Assert.Equal(3, r!.Value.CardIndex);
         Assert.Equal(0, d.Captain);
+    }
+
+    [Fact]
+    public void Ohne_Uhr_wartet_auf_beide_und_steht_still()
+    {
+        var d = new CardDraft { Limit = 0f };
+        d.Begin(new[] { 4, 7, 9 }, solo: false);
+        Assert.True(d.Untimed);
+        Assert.Equal(0f, d.CurrentTimeScale);
+        d.Input(0, Confirm);
+        Assert.Null(d.Update(60f));    // wartet auf den Partner, egal wie lange
+        d.Input(1, Right);
+        d.Input(1, Confirm);           // uneinig
+        var r = d.Update(0.01f);
+        Assert.Equal(4, r!.Value.CardIndex);
+        Assert.Equal(DraftResolution.Captain, r.Value.Resolution);
+        Assert.Equal(1, d.Captain);
+    }
+
+    [Fact]
+    public void Erste_Wahl_ohne_Uhr_danach_mit_eingestellter_Zeit()
+    {
+        var d = new CardDraft { Limit = CardDraft.LongDuration, FirstWithoutTimer = true };
+        d.Begin(new[] { 4, 7, 9 }, solo: true);
+        Assert.True(d.Untimed);
+        Assert.NotNull(d.Input(0, Confirm));
+        d.Begin(new[] { 4, 7, 9 }, solo: true);
+        Assert.False(d.Untimed);
+        Assert.Equal(CardDraft.TimeScale, d.CurrentTimeScale);
+        Assert.Null(d.Update(CardDraft.Duration + 1f)); // 12 s statt 6 s
+        Assert.NotNull(d.Update(6f));
+    }
+
+    [Fact]
+    public void Profil_merkt_sich_Bedenkzeit()
+    {
+        var p = new MetaProfile();
+        Assert.Equal(CardDraft.Duration, p.CardTimeSeconds);
+        p.CycleCardTime();
+        Assert.Equal(CardDraft.LongDuration, p.CardTimeSeconds);
+        p.CycleCardTime();
+        Assert.Equal(0f, p.CardTimeSeconds);
+        var copy = MetaProfile.FromValues(p.ToValues());
+        Assert.Equal(2, copy.CardTime);
+        p.CycleCardTime();
+        Assert.Equal(0, p.CardTime);
+    }
+
+    [Fact]
+    public void Karte_nennt_ihre_offene_Evolution()
+    {
+        var pool = new CardPool(new[]
+        {
+            new CardDefinition { Id = "waffelrad", Kind = CardKind.Standard, MaxStacks = 5 },
+            new CardDefinition { Id = "turbo", Kind = CardKind.Standard },
+            new CardDefinition { Id = "magnet", Kind = CardKind.Standard },
+            new CardDefinition { Id = "flammenwaffel", Kind = CardKind.Evolution, Requires = new[] { "waffelrad:5", "turbo" } },
+        });
+        int evo = pool.IndexOf("flammenwaffel");
+        Assert.Equal(evo, pool.EvolutionFor(pool.IndexOf("waffelrad")));
+        Assert.Equal(evo, pool.EvolutionFor(pool.IndexOf("turbo")));
+        Assert.Equal(-1, pool.EvolutionFor(pool.IndexOf("magnet")));
+        Assert.Equal(-1, pool.EvolutionFor(evo));
     }
 
     [Fact]

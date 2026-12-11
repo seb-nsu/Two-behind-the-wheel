@@ -286,7 +286,8 @@ internal sealed class MenuScript : RunScript
                 case 82:
                     if (m.Menu?.Focused != MainMenu.Controls) Fail($"Fokus {m.Menu?.Focused} statt Steuerung (zurück)");
                     Ui("ui_down"); // Steuerung → Einsteiger-Tipps
-                    Ui("ui_down"); // Einsteiger-Tipps → Replay-Taste
+                    Ui("ui_down"); // Einsteiger-Tipps → Bedenkzeit
+                    Ui("ui_down"); // Bedenkzeit → Replay-Taste
                     break;
                 case 83:
                 {

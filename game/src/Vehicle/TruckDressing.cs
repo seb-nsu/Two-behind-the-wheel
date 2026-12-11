@@ -1,5 +1,6 @@
 using Godot;
 using ZweiAmSteuer.Core.Run;
+using ZweiAmSteuer.Core.Vehicle;
 using ZweiAmSteuer.World;
 
 namespace ZweiAmSteuer.Vehicle;
@@ -27,6 +28,53 @@ public partial class TruckDressing : Node3D
     private readonly System.Collections.Generic.Dictionary<TruckTrophy, float> _pop = new();
 
     public TruckTrophy Shown => _shown;
+
+    /// <summary>
+    /// Wagen, an dem die Trophäen hängen. Die Lagen sind für den Eiswagen gemessen; andere Wagen bekommen sie auf ihre
+    /// Maße umgerechnet (KI-Gutachten 11.12.2026: Waffel und Wimpel schwebten über dem Traktor).
+    /// </summary>
+    public VehicleKind Kind { get; set; } = VehicleKind.IceCreamTruck;
+
+    /// <summary>Eiswagen-Maße, auf die sich alle Lagen beziehen: halbe Breite des Koffers, Dachhöhe, halbe Länge (m).</summary>
+    private const float RefHalfWidth = 1.1f, RefRoof = 2.81f, RefHalfLength = 2.31f;
+
+    /// <summary>Außenmaße der Blockbench-Modelle in Metern (aus <c>art/blockbench/fahrzeug_*.bbmodel</c>, ohne Aufsatz).</summary>
+    public static (float MinX, float MaxX, float Roof, float MinZ, float MaxZ) BodyBox(VehicleKind kind) => kind switch
+    {
+        VehicleKind.GarbageTruck => (-1.62f, 1.84f, 3.12f, -3.15f, 3.12f),
+        VehicleKind.LawnTractor => (-1.33f, 1.62f, 2.12f, -2.62f, 2.5f),
+        VehicleKind.WeddingLimo => (-1.25f, 1.25f, 2.19f, -3.22f, 4.19f),
+        VehicleKind.PizzaScooter => (-1.12f, 2.03f, 2.5f, -1.81f, 1.75f),
+        VehicleKind.FireEngine => (-1.31f, 1.31f, 2.56f, -3.31f, 3.62f),
+        VehicleKind.DrivingSchool => (-1.09f, 1.09f, 2.44f, -2.28f, 2.28f),
+        _ => (-RefHalfWidth, RefHalfWidth, RefRoof, -RefHalfLength, RefHalfLength),
+    };
+
+    /// <summary>Lage auf dem Eiswagen auf den Wagen <paramref name="kind"/> umrechnen.</summary>
+    public static Vector3 MapPoint(VehicleKind kind, Vector3 p)
+    {
+        var (minX, maxX, roof, minZ, maxZ) = BodyBox(kind);
+        float cx = (minX + maxX) / 2f, cz = (minZ + maxZ) / 2f;
+        return new Vector3(cx + p.X * (maxX - minX) / 2f / RefHalfWidth, p.Y * roof / RefRoof, cz + p.Z * (maxZ - minZ) / 2f / RefHalfLength);
+    }
+
+    private void FitToKind()
+    {
+        if (Kind == VehicleKind.IceCreamTruck) return;
+        var (minX, maxX, roof, minZ, maxZ) = BodyBox(Kind);
+        var scale = new Vector3((maxX - minX) / 2f / RefHalfWidth, roof / RefRoof, (maxZ - minZ) / 2f / RefHalfLength);
+        foreach (var child in GetChildren())
+        {
+            if (child is not Node3D n) continue;
+            // Behälter am Ursprung (Flammen, Dellen) strecken mit, Einzelteile wandern nur an ihre neue Stelle.
+            if (n.Position == Vector3.Zero)
+            {
+                n.Scale = scale;
+                n.Position = MapPoint(Kind, Vector3.Zero);
+            }
+            else n.Position = MapPoint(Kind, n.Position);
+        }
+    }
     /// <summary>Nur für Bilder (<c>--wagen-bilder</c>): fester Stand statt Wertung und HP.</summary>
     public (TruckTrophy Trophies, int Stars, float Hp)? Override { get; set; }
     public int StarsShown { get; private set; }
@@ -53,6 +101,7 @@ public partial class TruckDressing : Node3D
             _stars[k] = star;
         }
         BuildDamage();
+        FitToKind();
     }
 
     private void AddTrophy(TruckTrophy t, Node3D n)

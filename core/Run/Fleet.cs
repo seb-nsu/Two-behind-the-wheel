@@ -30,7 +30,20 @@ public sealed partial class MetaProfile
 
     private readonly HashSet<VehicleKind> _vehicles = new();
 
-    public bool IsVehicleUnlocked(VehicleKind k) => VehicleCost(k) == 0 || _vehicles.Contains(k);
+    /// <summary>
+    /// Den ersten neuen Wagen gibt es geschenkt, sobald der erste Schlusskunde beliefert ist (Prüfpaket 11.12.2026,
+    /// Punkt 25): eine frühe Belohnung über das Spiel statt über das Trinkgeld-Konto.
+    /// </summary>
+    public const VehicleKind GiftVehicle = VehicleKind.GarbageTruck;
+
+    /// <summary>Die zuletzt gebuchte Runde hat den Geschenk-Wagen freigeschaltet (für den Endbildschirm).</summary>
+    public bool VehicleGiftedByLastRun { get; private set; }
+
+    public bool IsVehicleUnlocked(VehicleKind k) =>
+        VehicleCost(k) == 0 || _vehicles.Contains(k) || (k == GiftVehicle && FinalDeliveries > 0);
+
+    /// <summary>Aus <see cref="BookRun"/>: Geschenk vermerken, wenn diese Runde den ersten Schlusskunden brachte.</summary>
+    private void BookGift(bool wasUnlocked) => VehicleGiftedByLastRun = !wasUnlocked && IsVehicleUnlocked(GiftVehicle);
 
     /// <summary>Gesperrten Wagen kaufen. False, wenn schon da oder zu teuer.</summary>
     public bool TryUnlockVehicle(VehicleKind k)
