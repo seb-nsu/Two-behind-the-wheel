@@ -508,6 +508,84 @@ public static class PixelIcons
             "....kSSk....",
             "....kkkk....",
         },
+        // Formen der Sorten (Lesbarkeit 11.12.2026): weiß gefüllt, das Spiel färbt sie mit der Sortenfarbe ein.
+        // Erdbeere Dreieck, Pistazie Quadrat, Blaubeere Kreis; so unterscheidbar auch ohne Farbe.
+        ["shape_tri"] = new[]
+        {
+            ".....kk.....",
+            ".....kk.....",
+            "....kwwk....",
+            "....kwwk....",
+            "...kwwwwk...",
+            "...kwwwwk...",
+            "..kwwwwwsk..",
+            "..kwwwwwsk..",
+            ".kwwwwwwssk.",
+            ".kwwwwwsssk.",
+            "kkkkkkkkkkkk",
+            "kkkkkkkkkkkk",
+        },
+        ["shape_square"] = new[]
+        {
+            "............",
+            ".kkkkkkkkkk.",
+            ".kwwwwwwwwk.",
+            ".kwwwwwwwsk.",
+            ".kwwwwwwwsk.",
+            ".kwwwwwwwsk.",
+            ".kwwwwwwwsk.",
+            ".kwwwwwwwsk.",
+            ".kwwwwwwwsk.",
+            ".kssssssssk.",
+            ".kkkkkkkkkk.",
+            "............",
+        },
+        ["shape_circle"] = new[]
+        {
+            "............",
+            "....kkkk....",
+            "..kkwwwwkk..",
+            ".kwwwwwwwwk.",
+            ".kwwwwwwwwk.",
+            "kwwwwwwwwwsk",
+            "kwwwwwwwwwsk",
+            ".kwwwwwwwsk.",
+            ".kwwwwwwssk.",
+            "..kkssssskk.",
+            "....kkkk....",
+            "............",
+        },
+        // Pings (11.12.2026): „Hier lang“ (Pfeil), „Achtung“ (Ausrufezeichen), „Tanken“ nutzt „fuel“.
+        ["ping_here"] = new[]
+        {
+            ".....kk.....",
+            "....kwwk....",
+            "...kwwwwk...",
+            "..kwwwwwwk..",
+            ".kwwwwwwwwk.",
+            "kkkkwwwwkkkk",
+            "...kwwwwk...",
+            "...kwwwwk...",
+            "...kwwwwk...",
+            "...kwwwsk...",
+            "...kssssk...",
+            "...kkkkkk...",
+        },
+        ["ping_danger"] = new[]
+        {
+            ".....kk.....",
+            "....kyyk....",
+            "....kyyk....",
+            "...kyrryk...",
+            "...kyrryk...",
+            "..kyyrryyk..",
+            "..kyyrryyk..",
+            ".kyyyyyyyyk.",
+            ".kyyyrryyyk.",
+            "kyyyyrryyyyk",
+            "kyyyyyyyyyyk",
+            "kkkkkkkkkkkk",
+        },
     };
     // ICONS-END
 
@@ -544,6 +622,19 @@ public static class PixelIcons
             }
         tex = ImageTexture.CreateFromImage(img);
         Cache[name] = tex;
+        return tex;
+    }
+
+    private static readonly Dictionary<(string, int), ImageTexture> ScaledCache = new();
+
+    /// <summary>Symbol als vergrößerte Textur (ohne Glätten), etwa für Knopf-Symbole im Menü.</summary>
+    public static ImageTexture Scaled(string name, int scale)
+    {
+        if (ScaledCache.TryGetValue((name, scale), out var tex)) return tex;
+        var img = Get(name).GetImage();
+        img.Resize(Size * scale, Size * scale, Image.Interpolation.Nearest);
+        tex = ImageTexture.CreateFromImage(img);
+        ScaledCache[(name, scale)] = tex;
         return tex;
     }
 

@@ -36,6 +36,21 @@ public partial class CombatRenderer : Node3D
         IceFlavor.Blueberry => new Color(0.3f, 0.45f, 1f),
         _ => new Color(1f, 0.95f, 0.88f),
     };
+    /// <summary>
+    /// Sorten haben eine Form (Mütze, Softeis, Kundenblase, Klappe): beim Eiswagen, Müllwagen (Tonnen) und der
+    /// Limousine (Gaben). Pizza, Traktor, Feuerwehr und Fahrschule schießen ohne Sorte.
+    /// </summary>
+    public static bool FlavorShapes => ZweiAmSteuer.Net.NetSession.Vehicle is ZweiAmSteuer.Core.Vehicle.VehicleKind.IceCreamTruck
+        or ZweiAmSteuer.Core.Vehicle.VehicleKind.GarbageTruck or ZweiAmSteuer.Core.Vehicle.VehicleKind.WeddingLimo;
+
+    /// <summary>Pixel-Symbol der Sortenform (weiß, wird eingefärbt): Erdbeere Dreieck, Pistazie Quadrat, Blaubeere Kreis.</summary>
+    public static string FlavorIcon(IceFlavor f) => f switch
+    {
+        IceFlavor.Strawberry => "shape_tri",
+        IceFlavor.Pistachio => "shape_square",
+        _ => "shape_circle",
+    };
+
     private static readonly Color EliteViolet = new(0.55f, 0.2f, 0.8f);
     private static readonly Color GullWhite = new(0.95f, 0.95f, 0.92f);
     /// <summary>
@@ -78,6 +93,11 @@ public partial class CombatRenderer : Node3D
     /// <summary>Geladene Blockbench-Gegnermodelle (Smoke-Test).</summary>
     public int EnemyModelsLoaded => _models.Loaded;
     private MultiMesh _caps = null!;
+    // Mützen je Sorte mit eigener Form (Lesbarkeit 11.12.2026, auch bei Farbsehschwäche): Erdbeere Spitzmütze (_caps),
+    // Pistazie Würfel, Blaubeere Kugel; graue Mützen (keine Lieblingssorte) liegen flach wie eine Schiebermütze.
+    private MultiMesh _capBox = null!, _capBall = null!, _capFlat = null!;
+    // Softeis-Kugeln in derselben Form wie die Mütze ihrer Sorte.
+    private MultiMesh _shotBox = null!, _shotCone = null!;
     private readonly Node3D[] _customers = new Node3D[CustomerField.Capacity];
     private MultiMesh _projectiles = null!;
     private MultiMesh _drops = null!;
@@ -132,6 +152,9 @@ public partial class CombatRenderer : Node3D
         _enemies = AddMulti("Gegner", new CapsuleMesh { Radius = 0.45f, Height = 1.5f, RadialSegments = 12, Rings = 2 }, EnemyField.Capacity);
         _models.Load(this, EnemyField.Capacity);
         _caps = AddMulti("Muetzen", new CylinderMesh { TopRadius = 0f, BottomRadius = 0.42f, Height = 0.7f, RadialSegments = 8, Rings = 1 }, EnemyField.Capacity);
+        _capBox = AddMulti("Muetzen_Wuerfel", new BoxMesh { Size = new Vector3(0.62f, 0.62f, 0.62f) }, EnemyField.Capacity);
+        _capBall = AddMulti("Muetzen_Kugel", new SphereMesh { Radius = 0.38f, Height = 0.76f, RadialSegments = 8, Rings = 4 }, EnemyField.Capacity);
+        _capFlat = AddMulti("Muetzen_flach", new CylinderMesh { TopRadius = 0.38f, BottomRadius = 0.46f, Height = 0.22f, RadialSegments = 8, Rings = 1 }, EnemyField.Capacity);
         for (int k = 0; k < _customers.Length; k++)
         {
             var c = new Node3D { Name = $"Kunde{k}", Visible = false };
@@ -150,6 +173,13 @@ public partial class CombatRenderer : Node3D
             c.AddChild(cone);
             var scoop = new MeshInstance3D { Name = "Kugel", Mesh = new SphereMesh { Radius = 0.5f, Height = 1f, RadialSegments = 12, Rings = 6 }, Position = new Vector3(0f, 3.5f, 0f) };
             c.AddChild(scoop);
+            // Bestellblase (Lesbarkeit 11.12.2026): Form und Farbe der Wunschsorte, gleich wie über der Klappe des Wagens.
+            c.AddChild(new Sprite3D
+            {
+                Name = "Blase", Texture = ZweiAmSteuer.UI.PixelIcons.Get("shape_circle"), PixelSize = 0.13f, Visible = false,
+                Billboard = BaseMaterial3D.BillboardModeEnum.Enabled, TextureFilter = BaseMaterial3D.TextureFilterEnum.Nearest,
+                NoDepthTest = true, RenderPriority = 2, Shaded = false, Position = new Vector3(0f, 5.4f, 0f),
+            });
             var bar = Greybox.Box(new Vector3(1.6f, 0.15f, 0.15f), new Color(0.3f, 0.9f, 0.3f), new Vector3(0f, 4.3f, 0f));
             bar.Name = "Geduld";
             c.AddChild(bar);
@@ -163,6 +193,8 @@ public partial class CombatRenderer : Node3D
             _customers[k] = c;
         }
         _projectiles = AddMulti("Projektile", new SphereMesh { Radius = 0.3f, Height = 0.6f, RadialSegments = 8, Rings = 4 }, ProjectilePool.Capacity);
+        _shotBox = AddMulti("Softeis_Wuerfel", new BoxMesh { Size = new Vector3(0.5f, 0.5f, 0.5f) }, ProjectilePool.Capacity);
+        _shotCone = AddMulti("Softeis_Spitze", new CylinderMesh { TopRadius = 0f, BottomRadius = 0.34f, Height = 0.7f, RadialSegments = 8, Rings = 1 }, ProjectilePool.Capacity);
         _flying = AddMulti("Weggeflogen", new CapsuleMesh { Radius = 0.45f, Height = 1.5f, RadialSegments = 12, Rings = 2 }, MaxFlyers);
         _hazards = AddMulti("Bodenflaechen", new CylinderMesh { TopRadius = 1f, BottomRadius = 1f, Height = 0.04f, RadialSegments = 12, Rings = 1 }, HazardField.Capacity);
         _shardMesh = AddMulti("Splitter", new BoxMesh { Size = new Vector3(0.28f, 0.28f, 0.28f) }, MaxShards);
@@ -203,6 +235,7 @@ public partial class CombatRenderer : Node3D
         if (flipped) basis = basis * new Basis(Vector3.Forward, Mathf.Pi);
         float flash = Flashing(e.HitFlash) ? 1.06f : 1f;
         node.Transform = new Transform3D(basis.Scaled(Vector3.One * flash), new Vector3(e.Pos.X, flipped ? 3.0f : 0f, e.Pos.Y));
+        ShowWeakSpot(e, 0f);
     }
 
     private static Color StatusTint(in Enemy e, Color c)
@@ -592,7 +625,7 @@ public partial class CombatRenderer : Node3D
                 : walking ? MathF.Abs(MathF.Sin(_time * 9f + k)) * 0.3f : 0f;
             var notes = node.GetNode<Label3D>("Noten");
             notes.Visible = c.Heard && c.State != CustomerState.Gone;
-            notes.Position = new Vector3(MathF.Sin(_time * 3f + k) * 0.3f, 5.1f + MathF.Sin(_time * 4f + k) * 0.15f, 0f);
+            notes.Position = new Vector3(1.4f + MathF.Sin(_time * 3f + k) * 0.3f, 5.1f + MathF.Sin(_time * 4f + k) * 0.15f, 0f);
             node.Position = new Vector3(c.Pos.X, bob, c.Pos.Y);
             var scoop = node.GetNode<MeshInstance3D>("Kugel");
             bool fire = w.IsFireEngine;
@@ -610,6 +643,19 @@ public partial class CombatRenderer : Node3D
             float flame = fire && c.State == CustomerState.Waiting ? 2.2f + 0.25f * MathF.Sin(_time * 11f + k) : 1f;
             scoop.Scale = new Vector3(flame, flame * (fire ? 1.4f : 1f), flame);
             scoop.Position = new Vector3(0f, fire ? 3.0f : 3.5f, 0f);
+            bool shaped = FlavorShapes && c.State == CustomerState.Waiting;
+            scoop.Mesh = shaped ? ScoopMesh(c.Wants) : ScoopMesh(IceFlavor.Blueberry);
+            var bubble = node.GetNode<Sprite3D>("Blase");
+            bubble.Visible = shaped;
+            if (shaped)
+            {
+                bubble.Texture = ZweiAmSteuer.UI.PixelIcons.Get(FlavorIcon(c.Wants));
+                // Passt die Sorte an der Klappe, pocht die Blase: jetzt ausliefern.
+                bool match = w.Flavor == c.Wants;
+                float pulse = match ? 1.15f + 0.15f * MathF.Sin(_time * 10f) : 1f;
+                bubble.PixelSize = 0.13f * pulse;
+                bubble.Modulate = blink ? Colors.White : FlavorColor(c.Wants);
+            }
             var bar = node.GetNode<MeshInstance3D>("Geduld");
             float frac = c.State == CustomerState.Waiting ? Math.Clamp(c.Patience / MathF.Max(1f, c.MaxPatience), 0f, 1f) : 0f;
             bar.Visible = c.State == CustomerState.Waiting;
@@ -617,6 +663,16 @@ public partial class CombatRenderer : Node3D
             bar.MaterialOverride = CachedMat(new Color(MathF.Round((1f - frac) * 8f) / 8f, 0.3f + 0.6f * MathF.Round(frac * 8f) / 8f, 0.2f));
         }
     }
+
+    private static Mesh? _scoopBall, _scoopBox, _scoopCone;
+
+    /// <summary>Kugel auf der Waffel in der Form der Wunschsorte.</summary>
+    private static Mesh ScoopMesh(IceFlavor f) => f switch
+    {
+        IceFlavor.Strawberry => _scoopCone ??= new CylinderMesh { TopRadius = 0f, BottomRadius = 0.55f, Height = 1.0f, RadialSegments = 8, Rings = 1 },
+        IceFlavor.Pistachio => _scoopBox ??= new BoxMesh { Size = new Vector3(0.85f, 0.85f, 0.85f) },
+        _ => _scoopBall ??= new SphereMesh { Radius = 0.5f, Height = 1f, RadialSegments = 12, Rings = 6 },
+    };
 
     private readonly Dictionary<Color, ShaderMaterial> _mats = new();
     private ShaderMaterial CachedMat(Color c)
@@ -653,7 +709,7 @@ public partial class CombatRenderer : Node3D
         var enemies = w.Enemies.Items;
         _seenNext.Clear();
         _models.Begin();
-        int capsules = 0, caps = 0;
+        int capsules = 0, caps = 0, capBox = 0, capBall = 0, capFlat = 0;
         for (int i = 0; i < enemies.Length; i++)
         {
             ref readonly var e = ref enemies[i];
@@ -707,14 +763,35 @@ public partial class CombatRenderer : Node3D
             }
             else if (e.Has(EnemyTraits.Cap))
             {
-                _caps.SetInstanceTransform(caps, new Transform3D(basis, pos + basis * capOffset));
-                _caps.SetInstanceColor(caps++, e.Cap == IceFlavor.None ? CapGrey : FlavorColor(e.Cap));
+                var at = new Transform3D(basis, pos + basis * capOffset);
+                switch (e.Cap)
+                {
+                    case IceFlavor.Strawberry:
+                        _caps.SetInstanceTransform(caps, at);
+                        _caps.SetInstanceColor(caps++, FlavorColor(e.Cap));
+                        break;
+                    case IceFlavor.Pistachio:
+                        _capBox.SetInstanceTransform(capBox, at.TranslatedLocal(new Vector3(0f, -0.02f, 0f)));
+                        _capBox.SetInstanceColor(capBox++, FlavorColor(e.Cap));
+                        break;
+                    case IceFlavor.Blueberry:
+                        _capBall.SetInstanceTransform(capBall, at);
+                        _capBall.SetInstanceColor(capBall++, FlavorColor(e.Cap));
+                        break;
+                    default:
+                        _capFlat.SetInstanceTransform(capFlat, at.TranslatedLocal(new Vector3(0f, -0.22f, 0f)));
+                        _capFlat.SetInstanceColor(capFlat++, CapGrey);
+                        break;
+                }
             }
             Color accent = e.Armor > 0f ? BucketBlue : e.Has(EnemyTraits.Cap) && e.Cap != IceFlavor.None ? FlavorColor(e.Cap) : Colors.White;
             _seenNext[e.Id] = (pos + new Vector3(0f, model != null ? 0.75f * s : 0f, 0f), s, baseColor, accent, e.Elite);
         }
         _enemies.VisibleInstanceCount = capsules;
         _caps.VisibleInstanceCount = caps;
+        _capBox.VisibleInstanceCount = capBox;
+        _capBall.VisibleInstanceCount = capBall;
+        _capFlat.VisibleInstanceCount = capFlat;
         RenderGullMarks(enemies);
         _models.End();
         RenderCustomers(w);
@@ -761,14 +838,26 @@ public partial class CombatRenderer : Node3D
         UpdateShards(dt);
 
         var shots = w.Projectiles.Items;
+        bool shaped = FlavorShapes;
+        int balls = 0, boxes = 0, cones = 0;
         for (int i = 0; i < shots.Length; i++)
         {
             ref readonly var p = ref shots[i];
             float s = p.Kind switch { ProjectileKind.SoftServe => 1.2f, ProjectileKind.Umbrella => 1.8f, ProjectileKind.Cream => 1.5f, ProjectileKind.Pizza => 2.4f, ProjectileKind.Water => 0.9f, _ => 0.6f };
             // Lieferpizza fliegt flach wie ein Frisbee.
             var scale = p.Kind == ProjectileKind.Pizza ? new Vector3(s, 0.25f, s) : new Vector3(s, s, s);
-            _projectiles.SetInstanceTransform(i, new Transform3D(Basis.Identity.Scaled(scale), new Vector3(p.Pos.X, p.Kind == ProjectileKind.Umbrella ? 1.6f : 1.0f, p.Pos.Y)));
-            _projectiles.SetInstanceColor(i, p.Kind switch
+            var at = new Transform3D(Basis.Identity.Scaled(scale), new Vector3(p.Pos.X, p.Kind == ProjectileKind.Umbrella ? 1.6f : 1.0f, p.Pos.Y));
+            // Softeis in der Form der Sorte (Lesbarkeit 11.12.2026): Erdbeere spitz, Pistazie Würfel, Blaubeere rund.
+            if (shaped && p.Kind == ProjectileKind.SoftServe && p.Flavor is IceFlavor.Strawberry or IceFlavor.Pistachio)
+            {
+                var mm = p.Flavor == IceFlavor.Strawberry ? _shotCone : _shotBox;
+                int n = p.Flavor == IceFlavor.Strawberry ? cones++ : boxes++;
+                mm.SetInstanceTransform(n, at);
+                mm.SetInstanceColor(n, FlavorColor(p.Flavor));
+                continue;
+            }
+            _projectiles.SetInstanceTransform(balls, at);
+            _projectiles.SetInstanceColor(balls++, p.Kind switch
             {
                 ProjectileKind.SoftServe => FlavorColor(p.Flavor),
                 ProjectileKind.Umbrella => UmbrellaRed,
@@ -778,7 +867,9 @@ public partial class CombatRenderer : Node3D
                 _ => SprinkleColors[i % SprinkleColors.Length],
             });
         }
-        _projectiles.VisibleInstanceCount = shots.Length;
+        _projectiles.VisibleInstanceCount = balls;
+        _shotBox.VisibleInstanceCount = boxes;
+        _shotCone.VisibleInstanceCount = cones;
 
         var hz = w.Hazards.Items;
         for (int i = 0; i < hz.Length; i++)

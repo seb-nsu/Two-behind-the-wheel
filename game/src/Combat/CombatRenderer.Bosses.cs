@@ -224,6 +224,7 @@ public partial class CombatRenderer
         }
         v.Body.SetInstanceColor(0, tint);
         foreach (var (_, mesh) in v.Parts) mesh.SetInstanceColor(0, tint);
+        ShowWeakSpot(e, e.Type == EnemyArchetype.Kraken ? 0f : v.Height);
     }
 
     private void ShowKraken(in Enemy e, BossView v, Vector3 vehiclePos, float t, float dt)
@@ -299,6 +300,9 @@ public partial class CombatRenderer
         if (wish.Visible)
         {
             ((ShaderMaterial)wish.MaterialOverride).SetShaderParameter("albedo", FlavorColor(e.Cap));
+            // Wunsch in der Form der Sorte, wie bei den Kunden (Lesbarkeit 11.12.2026).
+            wish.Mesh = ScoopMesh(e.Cap);
+            wish.Scale = Vector3.One * 1.4f;
             wish.Position = new Vector3(0f, 9f + 0.25f * Mathf.Sin(t * 3f), 0f);
         }
         switch (e.Move)
@@ -323,9 +327,78 @@ public partial class CombatRenderer
         }
     }
 
+    // Schwäche am Boss zeigen (Lesbarkeit 11.12.2026, statt langer Texte): Fadenkreuz pocht dort, wo es gerade wirkt,
+    // ein Schild steht über ihm, solange er gepanzert ist, ein Symbol sagt, was ihn öffnet (Kälte, Bimmel).
+    private readonly Dictionary<ushort, Sprite3D> _weakMarks = new();
+
+    /// <summary>Für Tests: Symbol über dem Boss (crosshair, shield, snow, bell) oder leer.</summary>
+    public string BossMarkIcon { get; private set; } = "";
+
+    private enum Mark { None, Weak, Armored, Cool, Chime }
+
+    /// <summary>Was über dem Boss steht und wo (Weltlage).</summary>
+    private static (Mark Mark, Vector3 At) WeakSpot(in Enemy e, float height)
+    {
+        var center = new Vector3(e.Pos.X, height, e.Pos.Y);
+        switch (e.Type)
+        {
+            case EnemyArchetype.CrabBoss:
+                if (e.FlipTimer > 0f) return (Mark.Weak, center + new Vector3(0f, 5.5f, 0f));
+                // Hinten (+Z im Boss-Raum): dort sitzt die leuchtende Schwachstelle.
+                var back = new Vector3(Mathf.Sin(e.Heading), 0f, Mathf.Cos(e.Heading));
+                return (Mark.Weak, center + back * 3.2f + new Vector3(0f, 2.6f, 0f));
+            case EnemyArchetype.GullKing:
+                return e.Move == BossMove.Grounded ? (Mark.Weak, center + new Vector3(0f, 4.2f, 0f)) : (Mark.None, center);
+            case EnemyArchetype.GrillKing:
+                return (e.Move is BossMove.Overheated or BossMove.Gagging ? Mark.Weak : Mark.Armored, center + new Vector3(0f, 4.8f, 0f));
+            case EnemyArchetype.GnomeKing:
+                return (e.Gauge > 0f ? Mark.Armored : Mark.Weak, center + new Vector3(0f, 5f, 0f));
+            case EnemyArchetype.Kraken:
+                return e.Move is BossMove.Up or BossMove.GrabWindUp or BossMove.Grabbing ? (Mark.Weak, center + new Vector3(0f, 5f, 0f)) : (Mark.None, center);
+            case EnemyArchetype.MagmaMascot:
+                return (e.Move == BossMove.Cooled ? Mark.Weak : Mark.Cool, center + new Vector3(0f, 5.2f, 0f));
+            case EnemyArchetype.Customer:
+                return e.Move switch
+                {
+                    BossMove.Gobbling or BossMove.Tripped => (Mark.Weak, center + new Vector3(0f, 6f, 0f)),
+                    BossMove.Sulking => (Mark.Chime, center + new Vector3(0f, 6f, 0f)),
+                    _ => (Mark.None, center),
+                };
+        }
+        return (Mark.None, center);
+    }
+
+    private void ShowWeakSpot(in Enemy e, float height)
+    {
+        var (mark, at) = WeakSpot(e, height);
+        if (!_weakMarks.TryGetValue(e.Id, out var s))
+        {
+            s = new Sprite3D
+            {
+                Name = $"Schwaeche{e.Id}", Billboard = BaseMaterial3D.BillboardModeEnum.Enabled,
+                TextureFilter = BaseMaterial3D.TextureFilterEnum.Nearest, NoDepthTest = true, RenderPriority = 4, Shaded = false,
+            };
+            AddChild(s);
+            _weakMarks[e.Id] = s;
+        }
+        s.Visible = mark != Mark.None;
+        string icon = mark switch { Mark.Weak => "crosshair", Mark.Armored => "shield", Mark.Cool => "snow", Mark.Chime => "bell", _ => "" };
+        BossMarkIcon = icon;
+        if (!s.Visible) return;
+        s.Texture = ZweiAmSteuer.UI.PixelIcons.Get(icon);
+        s.Position = at;
+        // Schwachstelle pocht schnell und leuchtet, Panzer steht ruhig und blass.
+        bool weak = mark == Mark.Weak;
+        float pulse = weak ? 1f + 0.25f * Mathf.Abs(Mathf.Sin(_time * 7f)) : 1f;
+        s.PixelSize = (weak ? 0.26f : 0.15f) * pulse;
+        s.Modulate = weak ? new Color(1.4f, 1.25f, 0.6f) : new Color(1f, 1f, 1f, 0.75f);
+    }
+
     /// <summary>Abschlussboss weg: Zusatz-Knoten außerhalb des Bosses aufräumen.</summary>
     private void DropBossView(ushort id)
     {
+        if (_weakMarks.Remove(id, out var mark)) mark.QueueFree();
+        BossMarkIcon = "";
         if (!_bossViews.TryGetValue(id, out var v)) return;
         v.Extra?.QueueFree();
         v.Grip?.QueueFree();
