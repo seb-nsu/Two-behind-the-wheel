@@ -64,7 +64,7 @@ public sealed partial class CombatWorld
         {
             LavaSeconds += dt;
             FireRamTimer = Math.Max(FireRamTimer, LavaIgniteSeconds);
-            if (!v.Invulnerable && !GodMode && InvulnerableTime <= 0f) TakeHit(LavaDamagePerSecond * dt);
+            if (!v.Invulnerable && !GodMode && InvulnerableTime <= 0f) TakeHit(LavaDamagePerSecond * dt, Run.HarmSource.Lava);
         }
         for (int i = 0; i < Enemies.Count; i++)
         {

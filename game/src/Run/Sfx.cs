@@ -33,6 +33,10 @@ public enum SfxId
     Chime,
     /// <summary>Mutanten-Möwe setzt zum Sturzflug an: schrilles, abfallendes Kreischen (Testrunde 07.12.2026).</summary>
     GullScreech,
+    /// <summary>Der Schlusskunde ruft: Fanfare zum Final-Sprint (Gutachten 11.12.2026, Punkt 31).</summary>
+    Fanfare,
+    /// <summary>Waffen-Evolution genommen: aufsteigender Jubel (Gutachten 11.12.2026, Punkt 20).</summary>
+    Evolution,
 }
 
 /// <summary>
@@ -78,6 +82,8 @@ public partial class Sfx : Node
         _streams[SfxId.Chime] = Tones((784, 0.12f), (1047, 0.12f), (1319, 0.12f), (1568, 0.2f), (1319, 0.12f), (1047, 0.12f),
             (1175, 0.12f), (988, 0.2f), (1047, 0.12f), (1319, 0.12f), (1175, 0.12f), (1047, 0.12f), (784, 0.16f), (0, 0.06f), (1047, 0.36f));
         _streams[SfxId.GullScreech] = Tones((2400, 0.04f), (2100, 0.04f), (2600, 0.05f), (1900, 0.06f), (1500, 0.08f));
+        _streams[SfxId.Fanfare] = Tones((523, 0.1f), (0, 0.03f), (523, 0.1f), (0, 0.03f), (523, 0.1f), (659, 0.14f), (784, 0.14f), (0, 0.05f), (659, 0.1f), (784, 0.1f), (1047, 0.5f));
+        _streams[SfxId.Evolution] = Tones((392, 0.06f), (523, 0.06f), (659, 0.06f), (784, 0.06f), (1047, 0.06f), (1319, 0.06f), (1568, 0.08f), (0, 0.04f), (1568, 0.08f), (2093, 0.45f));
         BuildVoices();
         LoadLayers();
 
@@ -120,7 +126,7 @@ public partial class Sfx : Node
     /// die Wartezeit ist höchstens ein Sechzehntel (bei 168 BPM 89 ms). Treffer, Schüsse und Warnungen kommen sofort.
     /// </summary>
     public static bool IsMusical(SfxId id) => id is SfxId.LevelUp or SfxId.TeamSpirit or SfxId.Delivered or SfxId.Special
-        or SfxId.RunDone or SfxId.StopOpen or SfxId.PerfectReload;
+        or SfxId.RunDone or SfxId.StopOpen or SfxId.PerfectReload or SfxId.Fanfare or SfxId.Evolution;
 
     private readonly List<(double at, SfxId id)> _queued = new();
     private double _clock;

@@ -906,7 +906,7 @@ public sealed partial class CombatWorld
     private void BossHit(float amount)
     {
         if (_vehicle.Invulnerable || GodMode || InvulnerableTime > 0f || amount <= 0f) return;
-        TakeHit(amount * Stats[StatId.CollisionDamageTaken]);
+        TakeHit(amount * Stats[StatId.CollisionDamageTaken], Run.HarmSource.Boss);
     }
 
     /// <summary>Glut, Dornen, Magma und Tinte wirken auf den Wagen (Host).</summary>

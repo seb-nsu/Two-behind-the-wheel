@@ -73,6 +73,8 @@ public partial class Main : Node3D
     private DeterministicRandom _runRng = null!;
     private CardDraftView _draftView = null!;
     private DeliveryZoneView _zoneView = null!;
+    /// <summary>Zweite Zone eines Wahl-Stopps (Großbestellung).</summary>
+    private DeliveryZoneView _zoneView2 = null!;
     private HudPresenter _hudPresenter = null!;
     private MiniMap _miniMap = null!;
     private Sfx _sfx = null!;
@@ -143,6 +145,8 @@ public partial class Main : Node3D
 
         // Woche 2: Kampf (Gegner, Waffen, Drops) und Greifhaken
         _combat = new CombatWorld(NetSession.Seed) { Biome = NetSession.Biome, Vehicle = NetSession.Vehicle };
+        // Duo-Test (Gutachten 11.12.2026, Punkt 6): --ohne-hitze spielt den Softeis-Werfer ohne Überhitzung (Host rechnet).
+        _combat.HeatEnabled = !args.Contains("--ohne-hitze");
         Vehicles.Apply(NetSession.Vehicle, _combat.Stats);
         _combat.Resources.SetMaxHp(_combat.Stats[StatId.MaxHp]);
         _combat.ScatterFuelCanisters(25);
@@ -175,10 +179,12 @@ public partial class Main : Node3D
         AddChild(_draftView);
         _zoneView = new DeliveryZoneView { Name = "Lieferstopp" };
         AddChild(_zoneView);
+        _zoneView2 = new DeliveryZoneView { Name = "Lieferstopp-Wahl", Secondary = true };
+        AddChild(_zoneView2);
         _hudPresenter = new HudPresenter
         {
             Hud = _hud, Vehicle = _vehicle, Combat = _combat, Director = _director, Special = _special, Pool = _pool,
-            Draft = _draft, Rig = _rig, DraftView = _draftView, ZoneView = _zoneView,
+            Draft = _draft, Rig = _rig, DraftView = _draftView, ZoneView = _zoneView, ZoneView2 = _zoneView2,
             EnemySeen = OnEnemySeen,
         };
         // Minikarte unten rechts (06.12.2026).

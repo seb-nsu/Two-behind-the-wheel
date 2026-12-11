@@ -45,6 +45,7 @@ public partial class Main
     internal void ClearRestartConfirm() => _restartArmedUntilMs = 0;
 
     internal string EndTextForTest() => EndText();
+    internal void CelebrateEvolutionForTest(CardDefinition card) => CelebrateEvolution(card);
     internal string ChefTextForTest() => ChefText();
     internal string NetHudTextForTest() => NetHudText();
     internal VehicleSnapshot VehicleSnapForTest() => VehicleSnap(0f);

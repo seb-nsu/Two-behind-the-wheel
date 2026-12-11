@@ -54,6 +54,16 @@ STAGE,Etappe {0}/3,Leg {0}/3
 FINAL_SPRINT,Final-Sprint,Final sprint
 STOP_OPEN,Lieferstopp {0}: Folgt dem Pfeil!,Delivery stop {0}: follow the arrow!
 STOP_ARROW,Lieferstopp {0} m,Delivery {0} m
+STOP_OPEN_GATES,"Lieferstopp {0}: Durchfahrt! Drei Tore nacheinander, nicht anhalten.","Delivery stop {0}: drive-thru! Three gates in a row, don't stop."
+STOP_OPEN_CHOICE,"Lieferstopp {0}: Wählt! Gelb = Werkstatt, türkis = Großbestellung.","Delivery stop {0}: pick one! Yellow = workshop, teal = big order."
+STOP_DONE_WORKSHOP,"Werkstatt! Tank voll, +{0} % Reparatur","Workshop! Full tank, +{0}% repair"
+STOP_DONE_BIG_ORDER,"Großbestellung! Tank voll, zwei Gratis-Karten, +{1} Trinkgeld","Big order! Full tank, two free cards, +{1} tips"
+STOP_LABEL_GATE,Tor {0}/{1} · {2} s,Gate {0}/{1} · {2} s
+STOP_LABEL_WORKSHOP,Werkstatt · {0} s,Workshop · {0} s
+STOP_LABEL_BIG_ORDER,Großbestellung · {0} s,Big order · {0} s
+GATE_ARROW,Tor {0} m,Gate {0} m
+WORKSHOP_ARROW,Werkstatt {0} m,Workshop {0} m
+BIG_ORDER_ARROW,Großbestellung {0} m,Big order {0} m
 STOP_HOLD,Liefern … {0} s,Delivering … {0} s
 STOP_SWAP,Rollentausch am Lieferstopp!,Role swap at the delivery stop!
 STOP_DONE,"Geliefert! Tank voll, +25 % Reparatur, Gratis-Karte","Delivered! Full tank, +25% repair, free card"
@@ -61,6 +71,23 @@ STOP_MISSED,Lieferung verpasst! Das Ordnungsamt rückt an.,Delivery missed! The 
 FINAL_START,Final-Sprint! Beim zweiten Boss ruft der Kunde mit der Schlussbestellung.,Final sprint! With the second boss the customer calls in the last order.
 RUN_DONE,FEIERABEND! {0} von 3 Lieferungen · Rücktaste/Start: neue Runde,CLOSING TIME! {0} of 3 deliveries · Backspace/Start: new run
 WRECK,WRACK! Rücktaste oder Start für Neustart,WRECKED! Backspace or Start to restart
+WRECK_CAUSE,"Daran ist es gescheitert: {0} ({1} % des Schadens)","What wrecked you: {0} ({1}% of the damage)"
+WRECK_CAUSE_0,Gedränge am Wagen,crowds at the truck
+WRECK_CAUSE_1,Rammen ohne Schwung,ramming without speed
+WRECK_CAUSE_2,Spucker aus der Ferne,spitters from afar
+WRECK_CAUSE_3,Böller und Explosionen,bangers and explosions
+WRECK_CAUSE_4,Quallen und Kraken,jellyfish and octopuses
+WRECK_CAUSE_5,Lava,lava
+WRECK_CAUSE_6,Bosse,bosses
+WRECK_TIP_0,"Tipp: In Bewegung bleiben. Wer steht, wird eingekreist.","Tip: keep moving. Standing still gets you surrounded."
+WRECK_TIP_1,"Tipp: Erst Schwung holen, dann rammen. Langsame Stöße wehren sie ab.","Tip: build up speed before ramming. Slow hits get pushed back."
+WRECK_TIP_2,"Tipp: Schütze, Spucker zuerst. Fahrer, im Zickzack anfahren.","Tip: gunner, spitters first. Driver, approach in a zigzag."
+WRECK_TIP_3,"Tipp: Böller-Zwerge abschießen, bevor sie den Wagen erreichen.","Tip: shoot banger gnomes before they reach the truck."
+WRECK_TIP_4,"Tipp: Über Quallen springen, Kraken mit Drift oder Sprung abschütteln.","Tip: jump over jellyfish, shake off octopuses with a drift or jump."
+WRECK_TIP_5,"Tipp: Lava-Bäche über die Dämme queren.","Tip: cross lava streams over the dams."
+WRECK_TIP_6,"Tipp: Auf die Schwachstelle warten, dann gemeinsam drauf.","Tip: wait for the weak spot, then both go in."
+WRECK_BUILD,"Build-Vorschlag: {0} nehmen","Build idea: take {0}"
+WRECK_STOPS,"{0} Lieferstopp(s) verpasst: Dort gibt es Reparatur und eine Gratis-Karte.","Missed {0} delivery stop(s): they repair the truck and give a free card."
 FINAL_CALL,Der Kunde ruft! Folgt dem rosa Pfeil und liefert die Schlussbestellung.,The customer is calling! Follow the pink arrow and deliver the last order.
 CHEF_FINAL_CALL,"Letzte Bestellung des Tages, und die ist groß. Bringt sie hin, bevor alles schmilzt!","Last order of the day, and it's a big one. Get it there before it all melts!"
 FINAL_ARROW,Kunde {0} m,Customer {0} m
@@ -188,6 +215,7 @@ BOSS_ARMOR,Klonk! Der Panzer hält – von hinten treffen!,Clonk! The shell hold
 BOSS_FLIPPED,Umgedreht! Jetzt überall verwundbar!,Flipped! Vulnerable everywhere now!
 BOSS_DOWN_CRATE,Krabbe besiegt! Evolutions-Kiste einsammeln!,Crab defeated! Grab the evolution crate!
 BOSS_DOWN,Boss besiegt!,Boss defeated!
+EVOLUTION_BANNER,★ WAFFEN-EVOLUTION! ★,★ WEAPON EVOLVED! ★
 CRATE_OPEN,"EVOLUTIONS-KISTE: Waffe sofort auf Stufe 5 oder das fehlende Passiv-Modul","EVOLUTION CRATE: weapon straight to level 5 or the missing passive module"
 SANDCASTLE_TIPS,"Sandburg geknackt! +{0} Trinkgeld","Sandcastle cracked! +{0} tips"
 HOF_SIGN_DRIFT,"DRIFTEN!\nA/LB · Leertaste","DRIFT!\nA/LB · Space"
@@ -795,6 +823,7 @@ HUD_SIGN_SHOWN,"SCHILD OBEN: {0}! Fahrer, {1} s","SIGN UP: {0}! Driver, {1} s"
 SIGN_LEFT,Links abbiegen,Turn left
 SIGN_RIGHT,Rechts abbiegen,Turn right
 SIGN_STOP,Stopp,Stop
+SIGN_FORK,"Abzweigung: links oder rechts, Fahrer wählt","Junction: left or right, driver's choice"
 SIGN_PASSED,"{0}: bestanden! +{1} Trinkgeld","{0}: passed! +{1} tips"
 SIGN_FAILED,"{0}: nicht befolgt","{0}: not followed"
 SIGN_TEACHER_BRAKED,"Der Fahrlehrer musste bremsen. Zählt nicht!","The instructor had to brake. Doesn't count!"

@@ -239,6 +239,23 @@ def s_gull_screech():
     return crush(seq(cry(2600, 1700, 0.14), cry(2300, 1300, 0.22), gap=0.03), bits=5)
 
 
+def s_fanfare():
+    # Der Schlusskunde ruft (11.12.2026): Signal-Triole, dann Aufstieg zum hohen C, zweistimmig.
+    a = arp([(523, 0.09), (0, 0.03), (523, 0.09), (0, 0.03), (523, 0.09), (659, 0.13), (784, 0.13), (0, 0.04),
+             (659, 0.09), (784, 0.09), (1047, 0.5)], duty=0.25)
+    b = arp([(392, 0.09), (0, 0.03), (392, 0.09), (0, 0.03), (392, 0.09), (523, 0.13), (659, 0.13), (0, 0.04),
+             (523, 0.09), (659, 0.09), (784, 0.5)], kind="triangle")
+    return 0.6 * a + 0.4 * b
+
+
+def s_evolution():
+    # Waffen-Evolution (11.12.2026): schneller Lauf über zwei Oktaven, Glitzern, Schlusston.
+    run = arp([(392, 0.05), (523, 0.05), (659, 0.05), (784, 0.05), (1047, 0.05), (1319, 0.05), (1568, 0.07)], duty=0.125)
+    top = seq(note(1568, 0.08, duty=0.25), np.zeros(int(0.03 * RATE)), note(2093, 0.45, duty=0.25))
+    sparkle = exp_decay(noise(0.35, 1), 0.1) * 0.2
+    return seq(run, top + np.pad(sparkle, (0, max(0, len(top) - len(sparkle))))[:len(top)])
+
+
 RECIPES = {
     "level_up": s_level_up,
     "card_lock": s_card_lock,
@@ -263,6 +280,8 @@ RECIPES = {
     "pop": s_pop,
     "chime": s_chime,
     "gull_screech": s_gull_screech,
+    "fanfare": s_fanfare,
+    "evolution": s_evolution,
 }
 
 

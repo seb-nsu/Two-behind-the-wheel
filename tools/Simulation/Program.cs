@@ -49,6 +49,10 @@ public static class Program
         bool god = args.Contains("--unverwundbar");
         // --ohne-bimmel: Bots läuten die Bimmel nie (Vergleich, Spielgefühl Maßnahme 5).
         Run.ChimeEnabled = !args.Contains("--ohne-bimmel");
+        // --ohne-hitze: Softeis-Werfer ohne Überhitzung (Gutachten 11.12.2026, Punkt 6: Streichkandidat prüfen).
+        Run.HeatEnabled = !args.Contains("--ohne-hitze");
+        // --wie-vorher: Kunden einzeln und alle Lieferstopps als Boxenstopp (Vergleich zu Paket D vom 11.12.2026).
+        Run.Before = args.Contains("--wie-vorher");
         // --werkstatt=N: alle vier Werkstatt-Verbesserungen auf Stufe N (Firmenzentrale, Plan 5.5).
         int workshop = Math.Clamp(Arg(args, "--werkstatt", 0), 0, ZweiAmSteuer.Core.Run.MetaProfile.MaxLevel);
         // --startpool: Karten wie bei einem neuen Profil (gesperrte Karten der Firmenzentrale fehlen).
@@ -102,7 +106,7 @@ public static class Program
         // --out=ORDNER: z. B. für CI-Artefakte. Ohne Angabe der eingecheckte Referenzbericht unter tools/Simulation/out.
         string outDir = args.FirstOrDefault(a => a.StartsWith("--out="))?[6..] ?? Path.Combine(root, "tools/Simulation/out");
         Directory.CreateDirectory(outDir);
-        string suffix = (Run.ZombieMasterMode ? "-zombiemeister" : "") + (vehicle == VehicleKind.IceCreamTruck ? "" : "-" + Vehicles.Slug(vehicle)) + (god ? "-unverwundbar" : "") + (workshop > 0 ? $"-werkstatt{workshop}" : "") + (Run.ChimeEnabled ? "" : "-ohne-bimmel") + (startPool ? "-startpool" : "") + (Run.Shift > 0 ? $"-schicht{(int)Run.Shift}" : "");
+        string suffix = (Run.ZombieMasterMode ? "-zombiemeister" : "") + (vehicle == VehicleKind.IceCreamTruck ? "" : "-" + Vehicles.Slug(vehicle)) + (god ? "-unverwundbar" : "") + (workshop > 0 ? $"-werkstatt{workshop}" : "") + (Run.ChimeEnabled ? "" : "-ohne-bimmel") + (Run.HeatEnabled ? "" : "-ohne-hitze") + (Run.Before ? "-wie-vorher" : "") + (startPool ? "-startpool" : "") + (Run.Shift > 0 ? $"-schicht{(int)Run.Shift}" : "");
         File.WriteAllText(Path.Combine(outDir, $"bericht{suffix}.md"), report);
         File.WriteAllText(Path.Combine(outDir, $"runs{suffix}.csv"), Report.Csv(results));
         return 0;
@@ -252,7 +256,8 @@ public sealed class Run
     {
         _sc = sc;
         _biome = biome;
-        _combat = new CombatWorld(seed) { GodMode = god, AutoFlavor = sc.Solo == SoloMode.AutoFlavor, Biome = biome, Vehicle = vehicle };
+        _combat = new CombatWorld(seed) { GodMode = god, AutoFlavor = sc.Solo == SoloMode.AutoFlavor, Biome = biome, Vehicle = vehicle, HeatEnabled = HeatEnabled, PairedCustomers = !Before };
+        _director.VariedStops = !Before;
         Vehicles.Apply(vehicle, _combat.Stats);
         _combat.Resources.SetMaxHp(_combat.Stats[StatId.MaxHp]);
         _garbage = vehicle == VehicleKind.GarbageTruck;
@@ -284,10 +289,10 @@ public sealed class Run
         _director.StopCompleted += _ =>
         {
             _combat.Resources.Refuel();
-            _combat.Resources.Repair(_rules.RepairOnDelivery);
+            _combat.Resources.Repair(_rules.RepairFor(_director.Reward));
             _combat.Report.Delivered++;
             _combat.AddSpecialCharge(CombatWorld.SpecialChargePerDelivery);
-            _pendingDrafts++;
+            _pendingDrafts += ShiftRules.DraftsFor(_director.Reward);
         };
         _director.StopMissed += _ =>
         {
@@ -483,6 +488,8 @@ public sealed class Run
 
     /// <summary>Für den Vergleich mit/ohne Bimmel (--ohne-bimmel).</summary>
     public static bool ChimeEnabled = true;
+    public static bool HeatEnabled = true;
+    public static bool Before;
 
     /// <summary>
     /// Bimmel (Spielgefühl Maßnahme 5): läuten, wenn ein Kunde weiter weg wartet oder kaum Kundschaft da ist,
@@ -537,7 +544,7 @@ public sealed class Run
             c = _combat.Sign switch
             {
                 DrivingSign.Left => c with { Steer = -1f, Throttle = 1f, Brake = 0f },
-                DrivingSign.Right => c with { Steer = 1f, Throttle = 1f, Brake = 0f },
+                DrivingSign.Right or DrivingSign.Fork => c with { Steer = 1f, Throttle = 1f, Brake = 0f },
                 DrivingSign.Stop => c with { Throttle = 0f, Brake = _model.ForwardSpeed > 0.5f ? 1f : 0f },
                 _ => c,
             };
@@ -591,7 +598,7 @@ public sealed class Run
         if (_director.Phase == StopPhase.Open)
         {
             Vector2 toZone = _director.ZonePos - _pos;
-            if (toZone.Length() > RunDirector.ZoneRadius - 2f) { careful = true; return _director.ZonePos; }
+            if (toZone.Length() > _director.ZoneRadiusNow - 2f || _director.Kind == StopKind.DriveThru) { careful = true; return _director.ZonePos; }
             // In der Zone kreisen statt stehen (der Pulk kommt nach).
             Vector2 tangent = new(-toZone.Y, toZone.X);
             return _director.ZonePos + Vector2.Normalize(tangent + new Vector2(1e-3f)) * 5f;

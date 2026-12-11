@@ -88,8 +88,16 @@ public partial class MiniMap : Control
         if (_director.Phase == StopPhase.Open)
         {
             var z = _director.ZonePos;
-            DrawCircle(M(z.X, z.Y), Mathf.Max(3f, RunDirector.ZoneRadius * S), new Color(0.3f, 1f, 0.4f, 0.5f));
-            DrawArc(M(z.X, z.Y), Mathf.Max(4f, RunDirector.ZoneRadius * S) + 1f, 0, Mathf.Tau, 16, new Color(0.3f, 1f, 0.4f), 1.5f);
+            float zr = _director.ZoneRadiusNow;
+            DrawCircle(M(z.X, z.Y), Mathf.Max(3f, zr * S), new Color(0.3f, 1f, 0.4f, 0.5f));
+            DrawArc(M(z.X, z.Y), Mathf.Max(4f, zr * S) + 1f, 0, Mathf.Tau, 16, new Color(0.3f, 1f, 0.4f), 1.5f);
+            // Wahl (Gutachten 11.12.2026, Punkt 19): Großbestellung in Türkis neben der Werkstatt.
+            if (_director.SecondOpen)
+            {
+                var b = _director.SecondPos;
+                DrawCircle(M(b.X, b.Y), Mathf.Max(3f, RunDirector.ZoneRadius * S), new Color(0.3f, 0.9f, 1f, 0.5f));
+                DrawArc(M(b.X, b.Y), Mathf.Max(4f, RunDirector.ZoneRadius * S) + 1f, 0, Mathf.Tau, 16, new Color(0.3f, 0.9f, 1f), 1.5f);
+            }
         }
 
         // Schlusskunde im Final-Sprint: rosa, pulsiert.

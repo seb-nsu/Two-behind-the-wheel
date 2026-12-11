@@ -329,7 +329,7 @@ public sealed partial class CombatWorld
             if (e.Hp > 0f && e.ContactCooldown <= 0f && !v.Invulnerable && !GodMode && InvulnerableTime <= 0f)
             {
                 e.ContactCooldown = 1f;
-                TakeHit(ContactDamage(e) * RamRetaliation * Stats[StatId.CollisionDamageTaken]);
+                TakeHit(ContactDamage(e) * RamRetaliation * Stats[StatId.CollisionDamageTaken], e.Boss ? Run.HarmSource.Boss : Run.HarmSource.RamBack);
             }
             float side = l >= 0f ? 1f : -1f;
             if (!e.Immune(EnemyImmunity.Knockback)) e.Knock = (fwd * 0.7f + right * side * (v.Drifting ? 1.3f : 0.5f)) * speed * 0.9f;
@@ -338,11 +338,12 @@ public sealed partial class CombatWorld
         }
     }
 
-    private void TakeHit(float amount)
+    private void TakeHit(float amount, Run.HarmSource source)
     {
         float before = Resources.Hp;
         Resources.TakeDamage(amount);
         Report.DamageTaken += before - Resources.Hp;
+        Report.AddHarm(source, before - Resources.Hp);
     }
 
     private static float ContactDamage(in Enemy e) =>
@@ -385,7 +386,7 @@ public sealed partial class CombatWorld
             if (charging) EnemyField.EndCharge(ref e);
             if (e.Has(EnemyTraits.Flying) && !e.Boss) { e.State = EnemyState.Idle; e.AttackTimer = 3.5f + e.Id % 5 * 0.4f; } // Möwe steigt nach dem Treffer wieder auf
             if (!v.Invulnerable && !GodMode && InvulnerableTime <= 0f)
-                TakeHit(damage * Stats[StatId.CollisionDamageTaken]);
+                TakeHit(damage * Stats[StatId.CollisionDamageTaken], e.Boss ? Run.HarmSource.Boss : Run.HarmSource.Crowd);
         }
     }
 

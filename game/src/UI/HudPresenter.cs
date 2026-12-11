@@ -30,6 +30,7 @@ public sealed class HudPresenter
     public required KoopCameraRig Rig { get; init; }
     public required CardDraftView DraftView { get; init; }
     public required DeliveryZoneView ZoneView { get; init; }
+    public required DeliveryZoneView ZoneView2 { get; init; }
 
     private Camera3D? _camera;
     private int _tick;
@@ -55,6 +56,7 @@ public sealed class HudPresenter
         DraftView.Show(Draft, Pool);
         _camera ??= Rig.GetNode<Camera3D>("Camera3D");
         ZoneView.Show(Director, _camera, Vehicle.GlobalPosition, dt);
+        ZoneView2.Show(Director, _camera, Vehicle.GlobalPosition, dt);
     }
 
     /// <summary>Lebensbalken des stärksten Bosses mit Phase und Schwäche (läuft auf Host und Gast aus der Gegnerliste).</summary>
@@ -323,6 +325,7 @@ public sealed class HudPresenter
         DrivingSign.Left => "SIGN_LEFT",
         DrivingSign.Right => "SIGN_RIGHT",
         DrivingSign.Stop => "SIGN_STOP",
+        DrivingSign.Fork => "SIGN_FORK",
         _ => "FLAVOR_NONE",
     };
 

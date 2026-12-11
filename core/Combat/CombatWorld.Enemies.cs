@@ -153,7 +153,7 @@ public sealed partial class CombatWorld
         if (hits == 0) return;
         CreamHits += hits;
         if (v.Invulnerable || GodMode || InvulnerableTime > 0f) return;
-        TakeHit(SpitDamage * hits * Stats[StatId.CollisionDamageTaken]);
+        TakeHit(SpitDamage * hits * Stats[StatId.CollisionDamageTaken], Run.HarmSource.Spit);
         CreamSplat = CreamSplatSeconds;
     }
 
@@ -175,6 +175,6 @@ public sealed partial class CombatWorld
         float reach = KamikazeBlastRadius + VehicleRadius;
         if (Vector2.DistanceSquared(_vehicle.Pos, pos) > reach * reach) return;
         if (_vehicle.Invulnerable || _vehicle.Airborne || GodMode || InvulnerableTime > 0f) return;
-        TakeHit(KamikazeVehicleDamage * Stats[StatId.CollisionDamageTaken]);
+        TakeHit(KamikazeVehicleDamage * Stats[StatId.CollisionDamageTaken], Run.HarmSource.Blast);
     }
 }
