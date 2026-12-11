@@ -7,7 +7,7 @@ namespace ZweiAmSteuer.World;
 
 /// <summary>
 /// Innenhof von Speedy Späti (GDD 11.3, Aufgabe 3.12) aus Code: Mauern, Pappkarton-Barriere mit Drift-Pfeilen,
-/// Fässer, Tor-Schalter, Ausfahrtstor mit drei Lampen und gemalte Schilder statt Text-Tutorial.
+/// Fässer, Tor-Schalter, erster Kunde, Ausfahrtstor mit vier Lampen und gemalte Schilder statt Text-Tutorial.
 /// Liegt außerhalb der Arena; die Logik steckt in <see cref="Courtyard"/>, hier nur Bild, Kollision und Tor.
 /// </summary>
 public partial class CourtyardBuilder : Node3D
@@ -30,13 +30,14 @@ public partial class CourtyardBuilder : Node3D
     private Courtyard _hof = null!;
     private StaticBody3D _gate = null!;
     private Node3D _gateVisual = null!;
-    private readonly ShaderMaterial[] _lamps = new ShaderMaterial[3];
+    private readonly ShaderMaterial[] _lamps = new ShaderMaterial[4];
     private readonly System.Collections.Generic.List<BreakableProp> _barrels = new();
     private float _gateLift;
     private float _respawnTimer;
 
     /// <summary>Hupen-Schild: nur sichtbar, wenn beide Aufgaben erledigt sind.</summary>
-    private Label3D _hornSign = null!, _driftSign = null!, _switchSign = null!;
+    private Label3D _hornSign = null!, _driftSign = null!, _switchSign = null!, _orderSign = null!;
+    private MeshInstance3D _orderLamp = null!;
 
     private static Vector3 V(System.Numerics.Vector2 p, float y = 0f) => new(p.X, y, p.Y);
 
@@ -75,17 +76,18 @@ public partial class CourtyardBuilder : Node3D
         _gateVisual.AddChild(Greybox.Box(new Vector3(Courtyard.GateHalfWidth * 2f, 0.3f, 0.3f), GateGrey, new Vector3(0, 3.3f, 0)));
         AddChild(_gateVisual);
 
-        // Drei Lampen über dem Tor: Drift, Schalter, Hupe.
-        AddChild(Greybox.Box(new Vector3(9f, 1.2f, 0.6f), GateGrey, new Vector3(0, 5.2f, -h)));
-        for (int i = 0; i < 3; i++)
+        // Vier Lampen über dem Tor: Drift, Schalter, Bestellung, Hupe (ohne Hof-Bestellung bleibt die dritte aus dem Bild).
+        AddChild(Greybox.Box(new Vector3(12f, 1.2f, 0.6f), GateGrey, new Vector3(0, 5.2f, -h)));
+        for (int i = 0; i < 4; i++)
         {
-            var lamp = Greybox.Cylinder(0.45f, 0.3f, LampOff, new Vector3(-3f + i * 3f, 5.2f, -h + 0.45f));
+            var lamp = Greybox.Cylinder(0.45f, 0.3f, LampOff, new Vector3(-4.5f + i * 3f, 5.2f, -h + 0.45f));
             lamp.RotationDegrees = new Vector3(90f, 0, 0);
             _lamps[i] = (ShaderMaterial)((CylinderMesh)lamp.Mesh).Material;
             AddChild(lamp);
+            if (i == 2) _orderLamp = lamp;
         }
         for (int i = 0; i < 2; i++)
-            AddChild(Greybox.Box(new Vector3(0.4f, 5.2f, 0.4f), GateGrey, new Vector3(i == 0 ? -4.4f : 4.4f, 2.6f, -h)));
+            AddChild(Greybox.Box(new Vector3(0.4f, 5.2f, 0.4f), GateGrey, new Vector3(i == 0 ? -5.9f : 5.9f, 2.6f, -h)));
 
         // Pappkarton-Barriere quer durch den Hof, davor gelbe Drift-Pfeile auf dem Asphalt.
         float bz = (Courtyard.BarrierMin.Y + Courtyard.BarrierMax.Y) / 2f - Courtyard.Center.Y;
@@ -112,6 +114,16 @@ public partial class CourtyardBuilder : Node3D
         AddChild(_driftSign);
         _switchSign = Sign(Loc.T("HOF_SIGN_SWITCH"), sw + new Vector3(0, 4.2f, -1.0f), 0f, billboard: true);
         AddChild(_switchSign);
+        // Erste Bestellung (Gutachten 11.12.2026): gemalter Kreis, in dem der Hof-Kunde steht, und ein Schild darüber.
+        var cu = V(Courtyard.CustomerPos - Courtyard.Center);
+        AddChild(new MeshInstance3D
+        {
+            Mesh = new TorusMesh { InnerRadius = 2.1f, OuterRadius = 2.5f, Material = Greybox.Mat(Paint, unshaded: true) },
+            Position = cu + new Vector3(0, 0.05f, 0),
+            Scale = new Vector3(1f, 0.05f, 1f),
+        });
+        _orderSign = Sign(Loc.T("HOF_SIGN_ORDER"), cu + new Vector3(0, 4.2f, 0), 0f, billboard: true);
+        AddChild(_orderSign);
         _hornSign = Sign(Loc.T("HOF_SIGN_HORN"), new Vector3(0, 7.5f, -h + 0.4f), 0f, billboard: true);
         AddChild(_hornSign);
         AddChild(Sign("SPEEDY SPÄTI", new Vector3(0, 2.4f, h - 0.6f), 180f));
@@ -122,7 +134,10 @@ public partial class CourtyardBuilder : Node3D
         if (_hof == null) return;
         Greybox.SetColor(_lamps[0], _hof.Drifted ? LampOn : LampOff);
         Greybox.SetColor(_lamps[1], _hof.SwitchHit ? LampOn : LampOff);
-        Greybox.SetColor(_lamps[2], _hof.Honked ? LampOn : LampOff);
+        Greybox.SetColor(_lamps[2], _hof.Served ? LampOn : LampOff);
+        Greybox.SetColor(_lamps[3], _hof.Honked ? LampOn : LampOff);
+        _orderLamp.Visible = _hof.HasOrder;
+        _orderSign.Visible = _hof.HasOrder && !_hof.Served;
         _hornSign.Visible = _hof.ReadyToHonk && !_hof.Honked;
         _driftSign.Visible = !_hof.Drifted;
         _switchSign.Visible = !_hof.SwitchHit;

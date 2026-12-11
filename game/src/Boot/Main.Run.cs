@@ -216,9 +216,14 @@ public partial class Main
         if (hof.Active)
         {
             // Rückmeldung 05.12.2026: ohne Hinweis kam man nicht aus dem Hof. Nächste offene Aufgabe mit Tasten.
-            string key = !hof.Drifted ? "HOF_HINT_DRIFT" : !hof.SwitchHit ? "HOF_HINT_SWITCH" : !hof.Honked ? "HOF_HINT_HORN" : "HOF_HINT_GO";
+            // Seit 11.12.2026 mit erster Bestellung (Aufgabe 3 von 4, nur Wagen mit Kunden-Wurf).
+            bool order = hof.HasOrder && !hof.Served;
+            string key = !hof.Drifted ? "HOF_HINT_DRIFT" : !hof.SwitchHit ? "HOF_HINT_SWITCH"
+                : order ? (SoloRelaxed ? "HOF_HINT_ORDER_RELAXED" : _seats.IsSolo ? "HOF_HINT_ORDER_SOLO" : "HOF_HINT_ORDER")
+                : !hof.Honked ? "HOF_HINT_HORN" : "HOF_HINT_GO";
+            int step = !hof.Drifted ? 1 : !hof.SwitchHit ? 2 : order ? 3 : hof.Tasks;
             string skip = _mode == SessionMode.Guest ? "" : "\n" + Loc.T("HOF_HINT_SKIP");
-            return Loc.T(key) + skip;
+            return Loc.F(key, step, hof.Tasks) + skip;
         }
         if (_chef.Order == ChefOrder.None) return "";
         int o = (int)_chef.Order;

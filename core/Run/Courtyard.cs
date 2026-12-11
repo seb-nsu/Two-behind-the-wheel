@@ -4,9 +4,11 @@ using System.Numerics;
 namespace ZweiAmSteuer.Core.Run;
 
 /// <summary>
-/// Diegetisches Onboarding im Innenhof von Speedy Späti (GDD 11.3, Aufgabe 3.12). Drei Aufgaben öffnen das Ausfahrtstor:
+/// Diegetisches Onboarding im Innenhof von Speedy Späti (GDD 11.3, Aufgabe 3.12). Vier Aufgaben öffnen das Ausfahrtstor:
 /// Der Fahrer driftet durch die Pappkarton-Barriere, der Schütze schleudert per Greifhaken ein Fass auf den Tor-Schalter,
-/// danach hupen beide fast gleichzeitig. Wer durchs offene Tor fährt, landet am Start der Arena und die Runde beginnt.
+/// beide bedienen die erste Bestellung (ein Kunde vor dem Tor, seit 11.12.2026: der Hof lehrte vorher keine Lieferung),
+/// danach hupen beide fast gleichzeitig. Wagen ohne Kunden-Wurf (Traktor, Pizza, Feuerwehr, Fahrschule) haben
+/// keine Hof-Bestellung. Wer durchs offene Tor fährt, landet am Start der Arena und die Runde beginnt.
 /// Kein Text-Tutorial: Die Welt zeigt alles (Schilder, drei Lampen über dem Tor).
 /// </summary>
 public sealed class Courtyard
@@ -24,6 +26,10 @@ public sealed class Courtyard
     public static float GateZ => Center.Y - HalfSize;
     /// <summary>Hinter dem Tor: ab hier geht es in die Arena.</summary>
     public static float ExitZ => GateZ - 4f;
+    /// <summary>Hier wartet der erste Kunde: zwischen Barriere und Tor, rechts, abseits der Fässer.</summary>
+    public static readonly Vector2 CustomerPos = Center + new Vector2(16f, -12f);
+    /// <summary>Der Hof-Kunde wartet, bis er bedient ist.</summary>
+    public const float CustomerPatience = 1e6f;
     /// <summary>So nah beieinander müssen beide Hupen gedrückt werden.</summary>
     public const float HornWindow = 0.6f;
 
@@ -31,24 +37,33 @@ public sealed class Courtyard
     public bool Drifted { get; private set; }
     public bool SwitchHit { get; private set; }
     public bool Honked { get; private set; }
+    /// <summary>Gibt es in diesem Hof eine Bestellung (abhängig vom Wagen)?</summary>
+    public bool HasOrder { get; private set; }
+    /// <summary>Die erste Bestellung ist bedient (oder es gibt keine).</summary>
+    public bool Served { get; private set; }
     public bool GateOpen => Honked;
-    public int Done => (Drifted ? 1 : 0) + (SwitchHit ? 1 : 0) + (Honked ? 1 : 0);
-    /// <summary>Beide Vorbedingungen fürs Hupen erfüllt.</summary>
-    public bool ReadyToHonk => Drifted && SwitchHit;
+    /// <summary>Zahl der Aufgaben in diesem Hof (Lampen über dem Tor).</summary>
+    public int Tasks => HasOrder ? 4 : 3;
+    public int Done => (Drifted ? 1 : 0) + (SwitchHit ? 1 : 0) + (HasOrder && Served ? 1 : 0) + (Honked ? 1 : 0);
+    /// <summary>Alle Vorbedingungen fürs Hupen erfüllt.</summary>
+    public bool ReadyToHonk => Drifted && SwitchHit && (Served || !HasOrder);
 
     private readonly float[] _hornAt = { -99f, -99f };
     private float _time;
 
     public event Action? DriftDone;
     public event Action? SwitchDone;
+    public event Action? OrderDone;
     public event Action? GateOpened;
     /// <summary>Durchs Tor gefahren: Runde starten.</summary>
     public event Action? Left;
 
-    public void Begin()
+    /// <param name="withOrder">Mit Hof-Bestellung (Wagen, die Kunden per Wurf bedienen).</param>
+    public void Begin(bool withOrder = false)
     {
         Active = true;
-        Drifted = SwitchHit = Honked = false;
+        HasOrder = withOrder;
+        Drifted = SwitchHit = Honked = Served = false;
         _hornAt[0] = _hornAt[1] = -99f;
         _time = 0f;
     }
@@ -83,6 +98,14 @@ public sealed class Courtyard
         SwitchDone?.Invoke();
     }
 
+    /// <summary>Der Hof-Kunde hat seine Bestellung bekommen.</summary>
+    public void OnServed()
+    {
+        if (!Active || !HasOrder || Served) return;
+        Served = true;
+        OrderDone?.Invoke();
+    }
+
     /// <summary>Hupe von Spieler 0 oder 1. Solo reicht eine Hupe.</summary>
     public void Horn(int player, bool solo)
     {
@@ -95,7 +118,8 @@ public sealed class Courtyard
         }
     }
 
-    public byte Flags => (byte)((Active ? 1 : 0) | (Drifted ? 2 : 0) | (SwitchHit ? 4 : 0) | (Honked ? 8 : 0));
+    public byte Flags => (byte)((Active ? 1 : 0) | (Drifted ? 2 : 0) | (SwitchHit ? 4 : 0) | (Honked ? 8 : 0)
+        | (HasOrder ? 16 : 0) | (Served ? 32 : 0));
 
     /// <summary>Gast: Anzeige-Stand vom Host.</summary>
     public void LoadFlags(byte f)
@@ -104,5 +128,7 @@ public sealed class Courtyard
         Drifted = (f & 2) != 0;
         SwitchHit = (f & 4) != 0;
         Honked = (f & 8) != 0;
+        HasOrder = (f & 16) != 0;
+        Served = (f & 32) != 0;
     }
 }

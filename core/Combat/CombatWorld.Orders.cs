@@ -248,11 +248,17 @@ public sealed partial class CombatWorld
         {
             c.Patience = MathF.Max(0.01f, c.Patience - CustomerField.WrongFlavorPenalty);
             c.StateTimer = 0.6f; // kurz „Bäh!“ zeigen, bleibt aber wartend
-            Report.WrongOrders++;
+            if (!_practicing) Report.WrongOrders++;
             return;
         }
         c.State = CustomerState.Happy;
         c.StateTimer = CustomerField.ShowSeconds;
+        if (_practicing)
+        {
+            // Hof: nur die Freude zeigen, keine Belohnung (die Runde hat noch nicht begonnen).
+            PracticeServed?.Invoke();
+            return;
+        }
         Report.OrdersServed++;
         AddSpecialCharge(SpecialChargePerOrder + (IsLimo ? BouquetChargePerGuest : 0f));
         if (IsLimo) GuestsServed++;

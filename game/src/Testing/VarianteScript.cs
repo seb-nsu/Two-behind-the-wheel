@@ -55,7 +55,7 @@ internal sealed class VarianteScript : RunScript
         {
             _clampOk = NetSession.Biome == BiomeId.Beach && NetSession.Vehicle == VehicleKind.IceCreamTruck;
             _menuOk = main.SequenceEqual(new[] { MainMenu.Play, MainMenu.Workshop, MainMenu.Settings, MainMenu.Wishlist, MainMenu.Quit })
-                      && play.SequenceEqual(new[] { MainMenu.Single, MainMenu.Couch, MainMenu.Online, MainMenu.Back })
+                      && play.SequenceEqual(new[] { MainMenu.Single, MainMenu.Couch, MainMenu.Online, MainMenu.SoloStyle, MainMenu.Back })
                       && online.Length == 4
                       && !workshop.Any(id => id.StartsWith(MainMenu.FleetPrefix)) && workshop.Contains(MainMenu.DuoImage);
         }

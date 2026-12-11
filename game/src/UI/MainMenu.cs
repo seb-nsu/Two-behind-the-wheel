@@ -58,6 +58,8 @@ public partial class MainMenu : CanvasLayer
     public const string Vehicle = "vehicle";
     /// <summary>Schwierigkeitsstufe „Schicht“ (Plan 7.3): Enter schaltet durch die offenen Stufen.</summary>
     public const string Shift = "shift";
+    /// <summary>Solo-Steuerung: entspannt (nur fahren) oder Doppelsteuerung (Gutachten 11.12.2026, Punkt 8).</summary>
+    public const string SoloStyle = "solo_style";
     public const string Language = "language";
     public const string Retro = "retro";
     public const string Music = "music";
@@ -122,7 +124,7 @@ public partial class MainMenu : CanvasLayer
     private static readonly Dictionary<MenuPage, string[]> FixedPages = new()
     {
         [MenuPage.Main] = new[] { Play, Modes, Workshop, Settings, Wishlist, Quit },
-        [MenuPage.Play] = new[] { Single, Couch, Online, Vehicle, Biome, Shift, Back },
+        [MenuPage.Play] = new[] { Single, Couch, Online, Vehicle, Biome, Shift, SoloStyle, Back },
         [MenuPage.Modes] = new[] { Race, ZombieMaster, Duel, Back },
         [MenuPage.Online] = new[] { HostSteam, HostLan, JoinLan, Back },
         [MenuPage.Settings] = new[] { Language, Retro, Shadows, Music, Sfx, Controls, Hints, CardTime, Replay, Streamer, Back },

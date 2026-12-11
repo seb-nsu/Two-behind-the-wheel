@@ -133,7 +133,9 @@ public enum GunnerBot { Smart, Basic, HoldForward, Random, Idle }
 /// Solo-Doppelsteuerung (GDD 12): ein Mensch hält beide Sticks. Pad = heutige Belegung (Sorte auf dem Steuerkreuz,
 /// dafür muss der linke Daumen vom Lenk-Stick), AutoFlavor = Sorte wechselt solo von selbst (CombatWorld.AutoFlavor, entschieden 04.12.2026).
 /// </summary>
-public enum SoloMode { None, Pad, AutoFlavor }
+/// Relaxed = „Solo entspannt“ (11.12.2026): der Mensch fährt nur (normales Gas), der Kern-Schütze (AutoGunner) zielt mit
+/// menschlicher Nachführung, Sorten automatisch.
+public enum SoloMode { None, Pad, AutoFlavor, Relaxed }
 
 public sealed record Scenario(string Name, string Label, DriverBot Driver, GunnerBot Gunner, SoloMode Solo = SoloMode.None)
 {
@@ -149,6 +151,7 @@ public sealed record Scenario(string Name, string Label, DriverBot Driver, Gunne
         new("solo", "Solo-Doppelsteuerung (heutige Belegung)", DriverBot.Smart, GunnerBot.Smart, SoloMode.Pad),
         new("solo-ohne-sorten", "Solo, ignoriert Sorten und Kunden", DriverBot.Smart, GunnerBot.Basic, SoloMode.Pad),
         new("solo-auto-sorte", "Solo mit automatischer Sorte", DriverBot.Smart, GunnerBot.Smart, SoloMode.AutoFlavor),
+        new("solo-entspannt", "Solo entspannt (nur fahren, Wagen schießt selbst)", DriverBot.Smart, GunnerBot.Smart, SoloMode.Relaxed),
     };
 }
 
@@ -256,7 +259,7 @@ public sealed class Run
     {
         _sc = sc;
         _biome = biome;
-        _combat = new CombatWorld(seed) { GodMode = god, AutoFlavor = sc.Solo == SoloMode.AutoFlavor, Biome = biome, Vehicle = vehicle, HeatEnabled = HeatEnabled, PairedCustomers = !Before };
+        _combat = new CombatWorld(seed) { GodMode = god, AutoFlavor = sc.Solo is SoloMode.AutoFlavor or SoloMode.Relaxed, Biome = biome, Vehicle = vehicle, HeatEnabled = HeatEnabled, PairedCustomers = !Before };
         _director.VariedStops = !Before;
         Vehicles.Apply(vehicle, _combat.Stats);
         _combat.Resources.SetMaxHp(_combat.Stats[StatId.MaxHp]);
@@ -548,7 +551,7 @@ public sealed class Run
                 DrivingSign.Stop => c with { Throttle = 0f, Brake = _model.ForwardSpeed > 0.5f ? 1f : 0f },
                 _ => c,
             };
-        if (_sc.Solo != SoloMode.None)
+        if (_sc.Solo is SoloMode.Pad or SoloMode.AutoFlavor)
         {
             // Auto-Gas: Solo gibt es nur den linken Trigger (lupfen, dann bremsen), kein dosiertes Gas.
             if (c.Brake > ControlInterpreter.AutoThrottleDeadZone)
@@ -816,7 +819,8 @@ public sealed class Run
                 (aim, fire, mortar, flavor) = SmartGunner(_sc.Gunner == GunnerBot.Smart);
                 break;
         }
-        if (_sc.Solo != SoloMode.None) (aim, flavor) = SoloLimits(aim, flavor);
+        if (_sc.Solo == SoloMode.Relaxed) (aim, flavor) = (_gunner.Smooth(aim, _pos, Dt), false);
+        else if (_sc.Solo != SoloMode.None) (aim, flavor) = SoloLimits(aim, flavor);
 
         if (NearestEnemy(GunRange) >= 0) _r.TargetTime += Dt;
         Vector2 rel = aim - _pos;
@@ -870,221 +874,13 @@ public sealed class Run
     /// <summary>Zielt auf die nächste Bedrohung, bevorzugt Boss-Rücken und Elite; Mörser auf den dichtesten Pulk.</summary>
     private (Vector2 aim, bool fire, bool mortar, bool flavor) SmartGunner(bool useFlavors)
     {
-        var enemies = _combat.Enemies;
-        int target = -1;
-        float best = float.MaxValue;
-        for (int i = 0; i < enemies.Count; i++)
-        {
-            var e = enemies[i];
-            float d = Vector2.Distance(e.Pos, _pos) - e.Radius;
-            if (d > GunRange * _combat.ShotRangeFactor) continue;
-            if (e.Hidden || EnemyField.HitsArmor(e, _pos)) continue; // auf Panzer oder Erde schießen lohnt nicht
-            if (!InArc(e.Pos)) continue; // Müllwagen: nur was vorn liegt
-            // Gegner, die nur der Schütze gut erledigt, zuerst (C-08): Böller-Zwerg, Möwe, Spucker.
-            float priority = e.Type switch
-            {
-                EnemyArchetype.Kamikaze => 8f,
-                EnemyArchetype.Gull => 5f,
-                EnemyArchetype.Spitter => 5f,
-                _ => 0f,
-            };
-            // Gepanzerter Abschlussboss (Zwergenkönig mit Leibgarde): erst die Garde, nicht den Boss.
-            bool shielded = e.Boss && e.DamageScale < 0.3f && e.Type != EnemyArchetype.MagmaMascot;
-            float score = d - (e.Elite ? 6f : 0f) - (e.Boss && !shielded ? 10f : 0f) + (shielded ? 15f : 0f) - priority;
-            // Am alten Ziel bleiben, solange es nicht deutlich schlechter ist (wie ein Mensch).
-            if (e.Id == _aimTargetId) score -= 3f;
-            if (score < best) { best = score; target = i; }
-        }
-        bool fire = target >= 0;
-        // Hitze: im grünen Bereich abdrücken (aktives Nachladen), sonst überhitzt loslassen.
-        if (_combat.Overheated) fire = _combat.InReloadWindow && !_lastFire;
-        // Ohne nahe Bedrohung kurz absetzen, damit die Maschine abkühlt.
-        else if (_combat.Heat > 0.8f && best > 10f) fire = false;
-        Vector2 aim = _pos + _model.Forward * 10f;
-        if (target >= 0)
-        {
-            var e = enemies[target];
-            float flight = Vector2.Distance(e.Pos, _pos) / CombatWorld.SoftServeSpeed;
-            aim = e.Pos - _model.Velocity * 0.5f * flight; // Wurf erbt halbes Fahrzeugtempo
-            if (e.Id != _aimTargetId) _r.GunnerActions++;
-            _aimTargetId = e.Id;
-        }
-        else _aimTargetId = 0;
-
-        // Sorten: wartender Kunde in Wurfweite geht vor, sonst die Mütze des Ziels.
-        IceFlavor want = target >= 0 ? enemies[target].Cap : IceFlavor.None;
-        _customerAimed = false;
-        if (useFlavors)
-        {
-            foreach (var c in _combat.Customers.Items)
-            {
-                if (_tractor || _pizza) break; // Kleingärtner bekommen Mulch aus dem Korb, Besteller eine Pizza, nicht Softeis
-                if (c.State != CustomerState.Waiting || Vector2.Distance(c.Pos, _pos) > GunRange - 1f || !InArc(c.Pos)) continue;
-                want = c.Wants;
-                _customerAimed = true;
-                float flight = Vector2.Distance(c.Pos, _pos) / CombatWorld.SoftServeSpeed;
-                aim = c.Pos - _model.Velocity * 0.5f * flight;
-                fire = !_combat.Overheated && (_fire || _combat.Flavor == c.Wants); // Feuerwehr: Strahl auf die Laube
-                break;
-            }
-        }
-        // Müllwagen: Mützen zählen nicht, die Klappe folgt dem vordersten Teil auf dem Band (Kunden gehen vor).
-        if (_garbage && useFlavors && !_customerAimed) want = _combat.BandCount > 0 ? _combat.Band[0] : IceFlavor.None;
-        // Limousine: ohne Gast Reis (lässt ausrutschen).
-        if (_limo && useFlavors && !_customerAimed) want = CombatWorld.RiceGift;
-        if (_pizza || _fire) want = IceFlavor.None; // keine Sorten
-        bool flavor = !_tractor && useFlavors && want != IceFlavor.None && want != _combat.Flavor && !_lastFlavorBtn;
-        // Traktor: Korb leeren, wenn ein Kleingärtner in Wurfweite wartet oder der Korb fast voll ist (in den Pulk).
-        if (_tractor && useFlavors && !_lastFlavorBtn && _combat.Basket >= CombatWorld.BasketMinEmpty)
-        {
-            foreach (var c in _combat.Customers.Items)
-            {
-                if (c.State != CustomerState.Waiting || Vector2.Distance(c.Pos, _pos) > CombatWorld.ClippingRange) continue;
-                aim = c.Pos;
-                flavor = true;
-                break;
-            }
-            if (!flavor && _combat.Basket >= 0.8f)
-            {
-                Vector2 cluster = DensestPoint(CombatWorld.ClippingRange, CombatWorld.ClippingRadiusFull * 0.7f, out int n);
-                if (n >= 4 || _combat.MowerClogged)
-                {
-                    aim = n > 0 ? cluster : aim;
-                    flavor = true;
-                }
-            }
-        }
-
-        // Pizza-Roller: Pizza zum Besteller rechts; ist der Ofen voll und die älteste kalt, fliegt sie in den Pulk.
-        if (_pizza && useFlavors && !_lastFlavorBtn && _combat.OvenCount > 0)
-        {
-            foreach (var c in _combat.Customers.Items)
-            {
-                float dc = Vector2.Distance(c.Pos, _pos);
-                if (c.State != CustomerState.Waiting || dc > CombatWorld.PizzaRange - 2f || !InArc(c.Pos)) continue;
-                aim = c.Pos - _model.Velocity * 0.5f * (dc / CombatWorld.PizzaSpeed);
-                flavor = true;
-                break;
-            }
-            if (!flavor && _combat.OvenCount >= CombatWorld.OvenCapacity && _combat.OvenHeat < CombatWorld.PizzaHotThreshold && target >= 0)
-                flavor = true;
-        }
-        // Feuerwehr: im Takt pumpen (alle 0,5 s), solange der Druck nicht voll ist.
-        if (_fire && useFlavors)
-        {
-            _pumpTimer -= Dt;
-            if (_pumpTimer <= 0f && _combat.WaterPressure < 0.9f && !_lastFlavorBtn)
-            {
-                _pumpTimer = 0.5f;
-                flavor = true;
-            }
-        }
-        // Fahrschulwagen: Schild hoch, sobald der Prüfungsbogen eine Ansage nennt (solo macht das die Automatik).
-        if (_school) flavor = useFlavors && _combat.SignPhase == SignPhase.Pending && !_lastFlavorBtn;
-
-        bool mortar = false;
-        if (_combat.FamilyPizzaReady)
-        {
-            Vector2 cluster = DensestPoint(CombatWorld.FamilyPizzaRange * 0.7f, CombatWorld.FamilyPizzaBounceRange * 0.6f, out int count);
-            if (count >= 4 && InArc(cluster))
-            {
-                mortar = true;
-                aim = cluster;
-            }
-        }
-        else if (_combat.FoamReady)
-        {
-            if (CountInLane(CombatWorld.FoamRange, 5f) >= 6) mortar = true;
-        }
-        else if (_combat.ConesReady)
-        {
-            // Pylonen quer vor den dichtesten Pulk in Fahrtrichtung, der Fahrer fährt sie dann hinein.
-            Vector2 cluster = DensestPoint(CombatWorld.ConeRange, 5f, out int count);
-            if (count >= 5 && InArc(cluster))
-            {
-                mortar = true;
-                aim = cluster;
-            }
-        }
-        else if (_combat.HayBaleReady)
-        {
-            Vector2 cluster = DensestPoint(CombatWorld.HayBaleRange * 0.7f, 4f, out int count);
-            if (count >= 8)
-            {
-                mortar = true;
-                aim = cluster;
-            }
-        }
-        else if (_combat.BouquetReady)
-        {
-            Vector2 cluster = DensestPoint(CombatWorld.BouquetRange, CombatWorld.BouquetRadius * 0.7f, out int count);
-            if (count >= 8 && InArc(cluster))
-            {
-                mortar = true;
-                aim = cluster;
-            }
-        }
-        else if (_combat.PressReady)
-        {
-            // Pressladung, sobald genug in der Gasse vor dem Wagen stehen.
-            if (CountInLane(CombatWorld.PressRange, CombatWorld.PressHalfWidth + 0.5f) >= 8) mortar = true;
-        }
-        else if (_combat.IceBallReady && Sulking() is { } sulk && Vector2.Distance(sulk, _pos) < CombatWorld.IceBallRange)
-        {
-            // Der Kunde schmollt: Eiskugel in den Mund, dann schlingt er.
-            mortar = true;
-            aim = sulk;
-        }
-        else if (_combat.IceBallReady && HotMascot() is { } mascot)
-        {
-            // Vulki glüht: die Eiskugel kühlt ihn sofort ganz ab (Hinweis im Kodex).
-            mortar = true;
-            aim = mascot;
-        }
-        else if (_combat.IceBallReady)
-        {
-            Vector2 cluster = DensestPoint(CombatWorld.IceBallRange, CombatWorld.IceBallRadius, out int count);
-            if (count >= 10)
-            {
-                mortar = true;
-                aim = cluster;
-            }
-        }
-        else if (_combat.MortarMounted && _combat.MortarCharge >= 1f)
-        {
-            Vector2 cluster = DensestPoint(CombatWorld.MortarRange, CombatWorld.MortarRadius, out int count);
-            if (count >= 8)
-            {
-                mortar = true;
-                aim = cluster;
-            }
-        }
-        return (aim, fire, mortar, flavor);
+        // Seit 11.12.2026 im Kern (AutoGunner), weil „Solo entspannt“ im Spiel denselben Schützen nutzt.
+        var d = _gunner.Decide(_combat, Snap(0f), useFlavors, _lastFire, _lastFlavorBtn, Dt);
+        if (_gunner.TargetChanged) _r.GunnerActions++;
+        return (d.Aim, d.Fire, d.Special, d.Flavor);
     }
 
-    private ushort _aimTargetId;
-    private float _pumpTimer;
-    private bool _customerAimed;
-
-    private bool InArc(Vector2 p)
-    {
-        Vector2 d = p - _pos;
-        if (d.LengthSquared() < 0.01f) return true;
-        return _combat.Arc.Allows(FiringArc.Wrap(MathF.Atan2(-d.X, -d.Y) - _model.Heading));
-    }
-
-    private int CountInLane(float length, float halfWidth)
-    {
-        Vector2 fwd = _model.Forward, side = new(-fwd.Y, fwd.X);
-        int n = 0;
-        foreach (var e in _combat.Enemies.Items)
-        {
-            Vector2 d = e.Pos - _pos;
-            float f = Vector2.Dot(d, fwd);
-            if (f > 2f && f < length && MathF.Abs(Vector2.Dot(d, side)) < halfWidth) n++;
-        }
-        return n;
-    }
+    private readonly AutoGunner _gunner = new();
 
     // ----------------------------------------------------------------- Hilfen
 
@@ -1106,20 +902,6 @@ public sealed class Run
             if (d < best) { best = d; idx = i; }
         }
         return idx;
-    }
-
-    private Vector2 DensestPoint(float range, float radius, out int count)
-    {
-        count = 0;
-        Vector2 best = _pos;
-        var items = _combat.Enemies.Items;
-        for (int i = 0; i < items.Length; i += 2)
-        {
-            if (Vector2.DistanceSquared(items[i].Pos, _pos) > range * range) continue;
-            int n = CountEnemies(items[i].Pos, radius);
-            if (n > count) { count = n; best = items[i].Pos; }
-        }
-        return best;
     }
 
     private int NearestDrop(DropKind kind, float range)

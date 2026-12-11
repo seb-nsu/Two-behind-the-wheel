@@ -146,6 +146,11 @@ public partial class Main
             case MainMenu.Shift:
                 ChooseNextShift();
                 break;
+            case MainMenu.SoloStyle:
+                Profile.ToggleSoloStyle();
+                if (_script == null) ProfileStore.Save(Profile);
+                _sfx.Play(Run.SfxId.CardLock);
+                break;
             case MainMenu.Language:
                 Loc.Toggle();
                 s_language = Loc.Current;
@@ -226,6 +231,7 @@ public partial class Main
         MainMenu.Replay => Loc.T(Clips.ClipSettings.ReplayEnabled ? "MENU_REPLAY_ON" : "MENU_REPLAY_OFF"),
         MainMenu.Streamer => Loc.T(Clips.ClipSettings.StreamerMode ? "MENU_STREAMER_ON" : "MENU_STREAMER_OFF"),
         MainMenu.Hints => Loc.T(Profile.HintsOff ? "MENU_HINTS_OFF" : "MENU_HINTS_ON"),
+        MainMenu.SoloStyle => Loc.T(Profile.SoloDualControl ? "MENU_SOLO_DUAL" : "MENU_SOLO_RELAXED"),
         MainMenu.CardTime => Loc.T("MENU_CARDTIME_" + Profile.CardTime),
         MainMenu.Shadows => Loc.T("MENU_SHADOWS_" + World.GraphicsSettings.Shadows.ToString().ToUpperInvariant()),
         MainMenu.Workshop => Loc.F("MENU_WORKSHOP", Profile.Tips),
