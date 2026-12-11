@@ -256,6 +256,9 @@ public sealed class ChefRadio
         _ => 0f,
     };
 
+    /// <summary>Zeitaufträge per Funk (Einstieg über drei Schichten, 11.12.2026: erst ab der zweiten Runde im Profil).</summary>
+    public bool OrdersEnabled { get; set; } = true;
+
     public void Tick(float dt, float runTime, in ChefSignals s, DeterministicRandom rng, bool solo)
     {
         if (!_hasLast) { _last = s; _hasLast = true; }
@@ -279,7 +282,7 @@ public sealed class ChefRadio
             Say(ChefLine.HeavyDamage, d);
         }
 
-        if (!_busy && Order == ChefOrder.None && _nextOrder < OrderTimes.Length && runTime >= OrderTimes[_nextOrder])
+        if (OrdersEnabled && !_busy && Order == ChefOrder.None && _nextOrder < OrderTimes.Length && runTime >= OrderTimes[_nextOrder])
             StartOrder(rng, solo, s);
         if (Order != ChefOrder.None) TickOrder(dt, s);
 

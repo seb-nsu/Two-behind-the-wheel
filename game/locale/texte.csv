@@ -195,12 +195,17 @@ SANDCASTLE_TIPS,"Sandburg geknackt! +{0} Trinkgeld","Sandcastle cracked! +{0} ti
 HOF_SIGN_DRIFT,"DRIFTEN!\nA/LB · Leertaste","DRIFT!\nA/LB · Space"
 HOF_SIGN_SWITCH,"FASS DRAUF!\nRB · rechte Maustaste","BARREL ON IT!\nRB · right mouse"
 HOF_SIGN_HORN,"ZUSAMMEN HUPEN!\nX · H","HONK TOGETHER!\nX · H"
-HOF_HINT_DRIFT,"Hof 1/3: Mit Drift (Leertaste · A/LB) durch die Pappkarton-Wand fahren","Yard 1/3: Drift (Space · A/LB) through the cardboard wall"
-HOF_HINT_SWITCH,"Hof 2/3: Auf ein Fass zielen, rechte Maustaste (RB) drücken: es hängt sich an den Wagen. Dann auf den roten Schalter zielen und nochmal drücken","Yard 2/3: Aim at a barrel, press right mouse (RB): it hangs on the truck. Then aim at the red switch and press again"
-HOF_HINT_HORN,"Hof 3/3: Hupen (H · X), zu zweit gleichzeitig","Yard 3/3: Honk (H · X), together when playing as two"
+HOF_HINT_DRIFT,Hof {0}/{1}: Mit Drift (Leertaste · A/LB) durch die Pappkarton-Wand fahren,Yard {0}/{1}: Drift (Space · A/LB) through the cardboard wall
+HOF_HINT_SWITCH,"Hof {0}/{1}: Auf ein Fass zielen, rechte Maustaste (RB) drücken: es hängt sich an den Wagen. Dann auf den roten Schalter zielen und nochmal drücken","Yard {0}/{1}: Aim at a barrel, press right mouse (RB): it hangs on the truck. Then aim at the red switch and press again"
+HOF_HINT_HORN,"Hof {0}/{1}: Hupen (H · X), zu zweit gleichzeitig","Yard {0}/{1}: Honk (H · X), together when playing as two"
 HOF_HINT_GO,"Tor offen: durchfahren!","Gate open: drive through!"
 HOF_HINT_SKIP,Enter: Hof überspringen,Enter: skip the yard
 HOF_GO,"Tor auf! Ab in die Strandpromenade!","Gate open! Off to the beach promenade!"
+HOF_ORDER_DONE,Erste Bestellung geliefert!,First order delivered!
+HOF_SIGN_ORDER,"ERSTE BESTELLUNG!\nIn Wurfweite fahren","FIRST ORDER!\nGet within range"
+HOF_HINT_ORDER_RELAXED,"Hof {0}/{1}: Erste Bestellung! Fahr nah an den Kunden im gelben Kreis, der Wagen bedient ihn von selbst","Yard {0}/{1}: First order! Drive close to the customer in the yellow circle, the truck serves them by itself"
+HOF_HINT_ORDER_SOLO,Hof {0}/{1}: Erste Bestellung! Fahr zum Kunden im gelben Kreis und schieß auf ihn. Die passende Sorte stellt sich von selbst ein,Yard {0}/{1}: First order! Drive to the customer in the yellow circle and shoot them. The right flavour is picked for you
+HOF_HINT_ORDER,"Hof {0}/{1}: Erste Bestellung! Der Kunde im gelben Kreis zeigt seine Sorte. Schütze: Sorte wechseln (E · Mausrad · Steuerkreuz) und ihn treffen, Fahrer: in Wurfweite bringen","Yard {0}/{1}: First order! The customer in the yellow circle shows their flavour. Gunner: switch flavour (E · mouse wheel · D-pad) and hit them, driver: get in range"
 SWAP_DECLINED,Tausch abgelehnt (keine Bestätigung),Swap declined (not confirmed)
 DRIFT_TURBO,DRIFT-TURBO!,DRIFT TURBO!
 ROLE_DRIVER,Fahrer,driver
@@ -894,6 +899,14 @@ MENU_SHADOWS_LOW,Schatten: niedrig,Shadows: low
 MENU_SHADOWS_OFF,Schatten: aus,Shadows: off
 MENU_HINTS_DETAIL,"Kurze Tipps in den ersten Schichten: Jede Mechanik wird einmal erklärt, wenn sie zum ersten Mal auftaucht (Kunden, Kette, Kartenwahl, Lieferstopp, Sonderwaffe …), jeder Wagen beim ersten Einsatz.\n\nWieder einschalten zeigt alle Tipps noch einmal.","Short tips in your first shifts: each mechanic is explained once, the first time it shows up (customers, chain, card pick, delivery stop, special weapon …), and each vehicle on its first run.\n\nTurning them back on shows all tips again."
 MENU_SHADOWS_DETAIL,"Hoch: weiche Schatten bis weit voraus.\nNiedrig: nur große Dinge werfen Schatten, kürzere Sicht. Für Steam Deck und schwächere Grafikkarten.\nAus: keine Schatten, am schnellsten.","High: soft shadows far ahead.\nLow: only large objects cast shadows, shorter range. For Steam Deck and weaker graphics cards.\nOff: no shadows, fastest."
+ONBOARDING_1,"Erste Schicht: Kunden bedienen, Lieferstopps anfahren, Wagen heil halten. Mehr kommt in den nächsten Schichten.","First shift: serve customers, reach the delivery stops, keep the truck in one piece. More comes in the next shifts."
+ONBOARDING_2,"Neu in dieser Schicht: Tagesaufträge, Funk-Aufträge der Chefin und die Bimmel (H · X).","New this shift: daily goals, the boss's radio orders and the chime (H · X)."
+ONBOARDING_3,"Neu in dieser Schicht: Kompromiss-Karten (stark, mit Haken) und Sonderkarten (beide hupen).","New this shift: compromise cards (strong, with a catch) and special cards (both honk)."
+HINT_ROLES_RELAXED,"Solo entspannt: Du fährst nur (WASD · linker Stick, RT Gas, LT Bremse). Der Wagen zielt, schießt und bedient Kunden selbst. Greifhaken: rechte Maustaste · RB.","Solo relaxed: you only drive (WASD · left stick, RT gas, LT brake). The truck aims, shoots and serves customers by itself. Grappling hook: right mouse · RB."
+HINT_TASK_ICECREAM_RELAXED,"Kunde mit Waffel über dem Kopf! Fahr in Wurfweite, der Wagen wirft ihm das passende Eis selbst zu.","Customer with a cone overhead! Get within throwing range, the truck throws them the right ice cream by itself."
+MENU_SOLO_RELAXED,Solo-Steuerung: entspannt (nur fahren),Solo controls: relaxed (drive only)
+MENU_SOLO_DUAL,Solo-Steuerung: Doppelsteuerung (fahren und zielen),Solo controls: dual (drive and aim)
+SOLO_ON_RELAXED,"Solo entspannt AN (du fährst, der Wagen schießt selbst)","Solo relaxed ON (you drive, the truck shoots by itself)"
 CONTROLS_PING,"Pings über dem Wagen und auf der Minikarte: Steuerkreuz links „Hier lang“, unten „Achtung“, oben „Tanken“ · Tasten 1, 2, 3","Pings above the truck and on the minimap: D-pad left ""This way"", down ""Watch out"", up ""Refuel"" · keys 1, 2, 3"
 PING_HERE,"Hier lang!","This way!"
 PING_DANGER,"Achtung!","Watch out!"

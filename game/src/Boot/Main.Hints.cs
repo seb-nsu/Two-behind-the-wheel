@@ -66,5 +66,13 @@ public partial class Main
     }
 
     private string HintText(HintId id) =>
-        Loc.F("HINT_PREFIX", Loc.T(ShiftHints.TextKey(id, _hints.CurrentVehicle, _seats.IsSolo)));
+        Loc.F("HINT_PREFIX", Loc.T(RelaxedHintKey(ShiftHints.TextKey(id, _hints.CurrentVehicle, _seats.IsSolo))));
+
+    /// <summary>Solo entspannt: Rollen- und Eiswagen-Tipp erklären, dass der Wagen selbst schießt.</summary>
+    private string RelaxedHintKey(string key) => !SoloRelaxed ? key : key switch
+    {
+        "HINT_ROLES_SOLO" => "HINT_ROLES_RELAXED",
+        "HINT_TASK_ICECREAM_SOLO" => "HINT_TASK_ICECREAM_RELAXED",
+        _ => key,
+    };
 }

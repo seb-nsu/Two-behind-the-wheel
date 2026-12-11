@@ -15,7 +15,8 @@ namespace ZweiAmSteuer.Testing;
 
 /// <summary>
 /// Durchspiel-Test fürs Onboarding (Aufgabe 3.12): <c>godot --headless --path game -- --hof-test</c>.
-/// Fahrer driftet durch die Kartons, Schütze schleudert ein Fass auf den Schalter, beide hupen, ab durchs Tor.
+/// Fahrer driftet durch die Kartons, Schütze schleudert ein Fass auf den Schalter, beide bedienen den ersten Kunden
+/// (Sorte wechseln, treffen; seit 11.12.2026), beide hupen, ab durchs Tor.
 /// </summary>
 internal sealed class HofScript : RunScript
 {
@@ -94,6 +95,19 @@ internal sealed class HofScript : RunScript
                 if (_holdTicks % 30 < 8) p2.Secondary = 1f;
             }
         }
+        // Erste Bestellung: Wagen vor den Kunden, Schütze wechselt die Sorte und wirft.
+        if (hof.SwitchHit && hof.HasOrder && !hof.Served)
+        {
+            var c = Courtyard.CustomerPos;
+            if (!_orderPlaced)
+            {
+                _orderPlaced = true;
+                v.Teleport(new Vector3(c.X, 0.3f, c.Y + 9f), 0f, 0f);
+            }
+            p2.AimWorldXZ = c;
+            if (Main.Combat.Flavor != Main.Combat.PracticeWants) { if (t % 4 == 0) p2.Buttons |= InputButtons.Flavor; }
+            else p2.Primary = 1f;
+        }
         if (hof.ReadyToHonk && !hof.Honked && t % 30 == 0)
         {
             p1.Buttons |= InputButtons.Horn;
@@ -113,7 +127,7 @@ internal sealed class HofScript : RunScript
     private bool _shotOk, _bumperPlaced;
     private readonly bool _ram = OS.GetCmdlineUserArgs().Contains("--hof-ramme");
     private int _holdTicks;
-    private bool _placed;
+    private bool _placed, _orderPlaced;
     private uint _gateTick;
 
     private System.Numerics.Vector2 NearestBarrel(Vector3 from)
@@ -134,7 +148,7 @@ internal sealed class HofScript : RunScript
         var hof = Main.Director.Hof;
         var v = Main.Vehicle;
         if (t % 30 == 0)
-            GD.Print($"  t={t} pos={v.GlobalPosition.Round()} drift={v.Model.IsDrifting} hof: drift={hof.Drifted} schalter={hof.SwitchHit} hupe={hof.Honked} aktiv={hof.Active} wuerfe={Main.Hooks.Throws} uhr={Main.Director.Time:0.0}");
+            GD.Print($"  t={t} pos={v.GlobalPosition.Round()} drift={v.Model.IsDrifting} hof: drift={hof.Drifted} schalter={hof.SwitchHit} bestellung={hof.Served} hupe={hof.Honked} aktiv={hof.Active} wuerfe={Main.Hooks.Throws} uhr={Main.Director.Time:0.0}");
         if (_captureDir != null && t is 20 or 100 or 230)
             Main.GetViewport().GetTexture().GetImage().SavePng($"{_captureDir}/hof_{t:000}.png");
         if (t == 20) _gateClosedOk = !hof.GateOpen && hof.Active && v.GlobalPosition.Z > Courtyard.GateZ;
@@ -144,8 +158,10 @@ internal sealed class HofScript : RunScript
         bool done = _leftTick > 0 && t >= _leftTick + 90;
         if (!done && t < End) return;
         bool clockOk = Main.Director.Time > 1f;
-        bool ok = _gateClosedOk && _timeStoodOk && hof.Drifted && hof.SwitchHit && hof.Honked && _leftOk && clockOk && _shotOk;
-        string report = $"tor-zu={_gateClosedOk} uhr-steht={_timeStoodOk} drift={hof.Drifted} schalter={hof.SwitchHit} hupe={hof.Honked} raus={_leftOk} uhr-laeuft={clockOk} schuss={_shotOk} ticks={t}";
+        // Hof-Bestellung: geliefert, aber nicht in der Statistik der Runde, und der Kunde ist weg.
+        bool orderOk = hof.HasOrder && hof.Served && Main.Combat.Report.OrdersServed == 0 && Main.Combat.Customers.Count == 0;
+        bool ok = _gateClosedOk && _timeStoodOk && hof.Drifted && hof.SwitchHit && orderOk && hof.Honked && _leftOk && clockOk && _shotOk;
+        string report = $"tor-zu={_gateClosedOk} uhr-steht={_timeStoodOk} drift={hof.Drifted} schalter={hof.SwitchHit} bestellung={orderOk} hupe={hof.Honked} raus={_leftOk} uhr-laeuft={clockOk} schuss={_shotOk} ticks={t}";
         if (ok) GD.Print($"HOF-TEST OK: {report}");
         else GD.PrintErr($"HOF-TEST FEHLER: {report}");
         Main.GetTree().Quit(ok ? 0 : 1);
