@@ -70,9 +70,9 @@ public partial class CardDraftView : CanvasLayer
     {
         Visible = draft.Active && !Suppressed;
         if (!draft.Active) return;
-        _title.Text = Loc.F("DRAFT_TITLE", draft.TimeLeft.ToString("0.0"));
-        _timeFill.Size = new Vector2(280f * Mathf.Clamp(draft.TimeLeft / CardDraft.Duration, 0f, 1f), 4f);
-        _timeFill.Color = draft.TimeLeft < 2f ? HudStyle.Red : HudStyle.Gold;
+        _title.Text = draft.Untimed ? Loc.T("DRAFT_TITLE_UNTIMED") : Loc.F("DRAFT_TITLE", draft.TimeLeft.ToString("0.0"));
+        _timeFill.Size = new Vector2(280f * (draft.Untimed ? 1f : Mathf.Clamp(draft.TimeLeft / Mathf.Max(0.1f, draft.CurrentLimit), 0f, 1f)), 4f);
+        _timeFill.Color = !draft.Untimed && draft.TimeLeft < 2f ? HudStyle.Red : HudStyle.Gold;
         _info.Text = draft.Solo
             ? Loc.T("DRAFT_SOLO")
             : $"{Loc.F("DRAFT_CAPTAIN", draft.Captain + 1)}   ·   {Loc.F("DRAFT_VETOS", YesNo(draft.VetoAvailable(0)), YesNo(draft.VetoAvailable(1)))}";
@@ -88,7 +88,8 @@ public partial class CardDraftView : CanvasLayer
         {
             int card = draft.Offer[s];
             var def = card >= 0 && card < pool.Count ? pool[card] : null;
-            _cards[s].SetCard(def, def == null ? 0 : pool.TakenCount(card));
+            int evo = def == null ? -1 : pool.EvolutionFor(card);
+            _cards[s].SetCard(def, def == null ? 0 : pool.TakenCount(card), evo >= 0 ? Loc.T(pool[evo].NameKey) : null);
 
             bool p1Here = draft.CursorOf(0) == s, p2Here = !draft.Solo && draft.CursorOf(1) == s;
             bool p1Vote = draft.VoteOf(0) == s, p2Vote = !draft.Solo && draft.VoteOf(1) == s;

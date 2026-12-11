@@ -19,15 +19,32 @@ public sealed partial class MetaProfile
         if (!HintsOff) HintsSeen = 0;
     }
 
+    /// <summary>Bedenkzeit der Kartenwahl (KI-Gutachten 11.12.2026): 0 = 6 s, 1 = 12 s, 2 = ohne Uhr. Online gilt die des Gastgebers.</summary>
+    public int CardTime { get; private set; }
+
+    public const int CardTimeOptions = 3;
+
+    public void CycleCardTime() => CardTime = (CardTime + 1) % CardTimeOptions;
+
+    /// <summary>Sekunden je Kartenwahl für <see cref="Cards.CardDraft.Limit"/>; 0 = ohne Uhr.</summary>
+    public float CardTimeSeconds => CardTime switch
+    {
+        1 => Cards.CardDraft.LongDuration,
+        2 => 0f,
+        _ => Cards.CardDraft.Duration,
+    };
+
     private void WriteHints(System.Collections.Generic.Dictionary<string, int> v)
     {
         v["tipps_gesehen"] = HintsSeen;
         v["tipps_aus"] = HintsOff ? 1 : 0;
+        v["kartenwahl_zeit"] = CardTime;
     }
 
     private void ReadHints(System.Func<string, int> get)
     {
         HintsSeen = get("tipps_gesehen");
         HintsOff = get("tipps_aus") != 0;
+        CardTime = System.Math.Min(CardTimeOptions - 1, get("kartenwahl_zeit"));
     }
 }

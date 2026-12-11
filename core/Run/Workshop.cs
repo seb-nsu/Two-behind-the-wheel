@@ -95,12 +95,14 @@ public sealed partial class MetaProfile
     /// <summary>Runde buchen: Trinkgeld aufs Konto, Statistik, Vitrine. Gibt true zurück, wenn es ein neuer Bestwert ist.</summary>
     public bool BookRun(in RunSummary s)
     {
+        bool giftBefore = IsVehicleUnlocked(GiftVehicle);
         int tips = Math.Max(0, s.Tips);
         Tips += tips;
         TipsEarned += tips;
         if (s.Solo) RunsSolo++; else RunsDuo++;
         Stops += Math.Max(0, s.Stops);
         if (s.FinalDelivered) FinalDeliveries++;
+        BookGift(giftBefore);
         if (s.Wrecked) Wrecks++;
         Minutes += (int)(s.Seconds / 60f);
         TrophiesEver |= s.Trophies;

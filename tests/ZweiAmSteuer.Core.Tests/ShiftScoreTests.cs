@@ -28,7 +28,7 @@ public class ShiftScoreTests
         var s = new ShiftScore();
         var sig = new ShiftSignals();
         s.Tick(Dt, sig);
-        sig.DriftTurbos = 1;
+        sig.Served = 1;
         s.Tick(Dt, sig);
         for (int i = 0; i < (int)(ShiftScore.BaseWindow / Dt) + 5; i++) s.Tick(Dt, sig);
         Assert.Equal(0, s.Chain);
@@ -42,7 +42,7 @@ public class ShiftScoreTests
         var b = new ShiftScore();
         var sig = new ShiftSignals();
         a.Tick(Dt, sig); b.Tick(Dt, sig);
-        sig.DriftTurbos = 1;
+        sig.Served = 1;
         a.Tick(Dt, sig); b.Tick(Dt, sig);
         a.Tick(Dt, sig);
         b.Tick(Dt, sig with { DamageTaken = 10f });
@@ -55,11 +55,11 @@ public class ShiftScoreTests
         var s = new ShiftScore();
         var sig = new ShiftSignals();
         s.Tick(Dt, sig);
-        for (int i = 1; i <= 20; i++) { sig.DriftTurbos = i; s.Tick(Dt, sig); }
+        for (int i = 1; i <= 20; i++) { sig.Served = i; s.Tick(Dt, sig); }
         Assert.Equal(20, s.Chain);
         Assert.Equal(3f, s.Multiplier, 3);
         Assert.True(s.CoolingMax < ShiftScore.BaseWindow);
-        for (int i = 21; i <= 200; i++) { sig.DriftTurbos = i; s.Tick(Dt, sig); }
+        for (int i = 21; i <= 200; i++) { sig.Served = i; s.Tick(Dt, sig); }
         Assert.Equal(ShiftScore.MaxMultiplier, s.Multiplier, 3);
         Assert.Equal(ShiftScore.MinWindow, s.CoolingMax, 3);
     }
@@ -80,7 +80,7 @@ public class ShiftScoreTests
         var s = new ShiftScore();
         var sig = new ShiftSignals();
         s.Tick(Dt, sig);
-        sig.DriftTurbos = 1;
+        sig.Served = 1;
         s.Tick(Dt, sig);
         for (int i = 0; i < 120; i++) s.Tick(Dt, sig); // 2 s geschmolzen
         float before = s.Cooling;
@@ -90,13 +90,58 @@ public class ShiftScoreTests
     }
 
     [Fact]
+    public void Drift_und_Wurf_starten_keine_Kette_geben_aber_Punkte()
+    {
+        var s = new ShiftScore();
+        s.Tick(Dt, new ShiftSignals());
+        s.Tick(Dt, new ShiftSignals { DriftTurbos = 5, HookThrows = 3 });
+        Assert.Equal(0, s.Chain);
+        Assert.Equal(5 * ShiftScore.PointsDriftTurbo + 3 * ShiftScore.PointsHookThrow, s.Score);
+    }
+
+    [Fact]
+    public void Manoever_kuehlen_nach_halten_die_Kette_aber_nicht_allein()
+    {
+        var s = new ShiftScore();
+        var sig = new ShiftSignals();
+        s.Tick(Dt, sig);
+        sig.Served = 1;
+        s.Tick(Dt, sig);
+        for (int i = 0; i < 180; i++) s.Tick(Dt, sig); // 3 s geschmolzen
+        float before = s.Cooling;
+        sig.DriftTurbos = 1;
+        s.Tick(Dt, sig);
+        Assert.Equal(before - Dt + ShiftScore.CoolingPerManeuver, s.Cooling, 3);
+        Assert.Equal(1, s.Chain);
+        // Dauer-Drift (ein Turbo alle 2,5 s) hält die Kette nicht: nach einer Minute ist sie gerissen.
+        for (int t = 0; t < 60 * 60; t++)
+        {
+            if (t % 150 == 0) sig.DriftTurbos++;
+            s.Tick(Dt, sig);
+        }
+        Assert.Equal(0, s.Chain);
+    }
+
+    [Fact]
+    public void Erster_Tagesauftrag_ist_immer_ein_Lieferauftrag()
+    {
+        for (uint seed = 1; seed < 40; seed++)
+        {
+            var s = new ShiftScore();
+            s.PickGoals(new DeterministicRandom(seed));
+            Assert.True(ShiftScore.IsDeliveryGoal(s.Goals[0]), $"Seed {seed}: {s.Goals[0]}");
+            Assert.Equal(3, s.Goals.Distinct().Count());
+        }
+    }
+
+    [Fact]
     public void Kunden_in_der_Kette_geben_Extra_Trinkgeld()
     {
         var s = new ShiftScore();
         var sig = new ShiftSignals();
         s.Tick(Dt, sig);
-        sig.DriftTurbos = 15;
-        s.Tick(Dt, sig); // Kette 15, ×2,5
+        sig.Delivered = 7;
+        s.Tick(Dt, sig); // Kette 14, ×2,4
         sig.Served = 1;
         s.Tick(Dt, sig);
         Assert.True(s.BonusTips >= CombatWorld.CustomerTips);

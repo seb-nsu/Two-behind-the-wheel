@@ -87,6 +87,10 @@ Das Genre ist voll, aber Koop-Survivors mit klar getrennten Rollen sind selten. 
 | Vampire Survivors | Genre-Begründer, seit 2025 mit Koop für vier | Gleichartige Spieler, kein Fahrzeug |
 | Can't Drive This | Koop: einer fährt, der andere baut davor die Straße (store.steampowered.com/app/466980) | Asymmetrische Rollen an einem Fahrzeug wie bei uns, aber Party-Rennspiel ohne Builds und Horden |
 | Ship of Fools | Koop-Roguelite: zwei verteidigen ein Schiff, Kanonen bemannen, Upgrades pro Run (store.steampowered.com/app/1286580) | Gemeinsames Gefährt plus Run-Fortschritt; Rollen frei statt fest, kein Fahren |
+| Earl vs. the Mutants | Steam-App 2292010; beide externen Gutachter (Prüfpaket 11.12.2026) nennen es als nächsten Vergleich | **Noch nicht analysiert:** vor dem EA-Start anspielen und wie TerraTech Legion auswerten |
+| Lovers in a Dangerous Spacetime | Couch-Koop: zwei bis vier bemannen Stationen eines gemeinsamen Schiffs | Vorbild für „ein Gefährt, getrennte Aufgaben“; Rollen frei wechselbar, kein Fahren, keine Horden-Builds |
+| PlateUp! / Overcooked | Koop-Küchen: Bestellungen unter Zeitdruck, Absprache ist der Spaß | Vorbild für die Kunden- und Lieferaufgaben; dort ohne Fahrzeug und Kampf |
+| Mario Kart: Double Dash!! | Zwei pro Kart: einer fährt, einer wirft Items, Tausch per Knopf | Das Rollenpaar mit Platztausch gibt es dort schon; bei uns mit Bullet-Heaven-Builds statt Rennen |
 | TerraTech Legion | Fahrzeug-Survivors mit Bausystem (Blöcke an den Wagen bauen), Rammen, gerichtete Waffen; seit 30.04.2026, 9,99 $, Steam ca. 82–86 % positiv, höchstens 4.181 Spieler gleichzeitig | Nur Einzelspieler, kein Koop, kein Rollen-Split, ernstes Sci-Fi-Setting. Beim Fahrgefühl der nächste Verwandte |
 
 **Folgerung:** Ein gemeinsames Fahrzeug ist nicht neu (RIGMAROLE, Co-Drive Chaos). Neu ist die Kombination aus genau zwei festen Rollen, Rollentausch, Kompromiss-Karten und klassischem Bullet-Heaven-Fortschritt. Vor Produktionsstart sollten RIGMAROLE und Co-Drive Chaos angespielt werden, um den Abstand zu prüfen.
@@ -278,6 +282,7 @@ Bis zu **sechs Waffen** gleichzeitig, montiert an Dach, Seiten, Front und Heck. 
 ### 7.2 Level-up und Kartenwahl
 
 - Bei jedem gemeinsamen Level-up läuft das Spiel **6 s lang mit 90 % Zeitlupe** (Bullet-Time mit Countdown), drei Karten erscheinen.
+- **Bedenkzeit (Prüfpaket 11.12.2026, gebaut):** Die erste Kartenwahl einer Runde läuft ohne Uhr, das Spiel steht still, bis beide gewählt haben (bei Uneinigkeit entscheidet dann der Kapitän). Danach gilt die Einstellung „Bedenkzeit“: 6 s (Standard), 12 s oder ohne Uhr. Online gilt die Einstellung des Gastgebers. Jede Karte, die zu einer noch offenen Evolution gehört, nennt diese Evolution („→ Evolution: …“).
 - **Einigkeit:** Wählen beide dieselbe Karte, rastet sie sofort ein und gibt +10 % Bonus-XP („Teamgeist!“).
 - **Uneinigkeit:** Nach 6 s entscheidet das **Kapitäns-Token**. Dessen Besitzer bekommt seinen Wunsch, danach wechselt das Token sofort zum Partner. Das gilt auch für Kompromiss-Karten: Der Kapitän darf eine Kompromiss-Karte durchdrücken. Die einzige Bremse ist das Veto des Partners.
 - **Veto:** Jeder Spieler kann einmal pro Run eine unpassende Karte aus der Auswahl streichen.
@@ -298,7 +303,7 @@ Bis zu **sechs Waffen** gleichzeitig, montiert an Dach, Seiten, Front und Heck. 
 
 | Karte | Vorteil | Risiko |
 | :--- | :--- | :--- |
-| Frittenfett-Einspritzung | Fahrer: +35 % Tempo und Drift-Boost; Schütze: +50 % Feuerschaden | zieht eine brennbare Ölspur, längerer Bremsweg |
+| Frittenfett-Einspritzung | Fahrer: +35 % Tempo und Drift-Boost; Schütze: +50 % Feuerschaden | zieht eine brennbare Ölspur, +25 % Spritverbrauch (bis 11.12.2026 längerer Bremsweg; gestrichen, weil das gegen den Grundsatz „keine Mechanik ruiniert die Steuerung“ aus Kapitel 5 verstieß) |
 | Offenes Verdeck | Schütze: +50 % Krit-Chance und 360°-Sicht | Fahrzeug nimmt +25 % Kollisionsschaden |
 | Überladener Kondensator | Sahne-Mörser und eingebaute Sonderwaffe laden doppelt so schnell | 4 % Treibstoff pro Mörser-Schuss |
 | Zweiter Tank (aus dem Konzept, bleibt) | doppelte Reichweite (Tankgröße) | eine Waffen-Halterung weniger |
@@ -339,7 +344,7 @@ Für den Prototyp werden 6 Kompromiss-Karten gebraucht; Frittenfett-Einspritzung
 
 ## 9. Fahrzeuge
 
-Ein Fahrzeug zum Start, weitere werden mit Trinkgeld freigeschaltet. Zum **Early-Access-Start** gibt es vier stark unterschiedliche Fahrzeuge: **Eiswagen, Rasenmäher-Traktor, Müllwagen und Hochzeitslimousine** (ausgewogen, wendig, panzerhaft, schwer zu lenken). Pizza-Roller und Feuerwehr-Oldtimer kommen während des Early Access dazu; der Pizza-Roller ändert das Schussfeld des Schützen grundlegend und braucht eigenes Balancing.
+Ein Fahrzeug zum Start, weitere werden mit Trinkgeld freigeschaltet. Zum **Early-Access-Start** gibt es vier stark unterschiedliche Fahrzeuge: **Eiswagen, Rasenmäher-Traktor, Müllwagen und Hochzeitslimousine** (ausgewogen, wendig, panzerhaft, schwer zu lenken). Pizza-Roller und Feuerwehr-Oldtimer kommen während des Early Access dazu; der Pizza-Roller ändert das Schussfeld des Schützen grundlegend und braucht eigenes Balancing. **Geändert 11.12.2026 (Prüfpaket, Punkt 18):** Der Rasenmäher-Traktor kommt wie der Feuerwehr-Oldtimer erst als EA-Update, nachdem seine Schützen-Aufgabe eine echte Entscheidung bekommt; der Müllwagen ist nach dem ersten Schlusskunden geschenkt (Fuhrpark 11.4).
 
 | Fahrzeug | Fahrgefühl | Sonderfähigkeit | Schussfeld des Schützen |
 | :--- | :--- | :--- | :--- |
@@ -462,14 +467,14 @@ Jede Etappe endet an einem **Lieferstopp** beim Kunden (siehe 5.3): Rollentausch
 
 Sebastian fand das Spiel solo und im Duo „ideenlos“ (Diagnose: `docs/review/SPIELGEFUEHL-2026-12.md`). Entschieden ist Richtung A: Die Runde dreht sich um die **Trinkgeld-Kette** des Eiswagens.
 
-- **Kette:** Bediente Kunden, Drift-Turbos, Würfe mit dem Greifhaken, Lieferstopps (2 Glieder) und Bosse (3 Glieder) sind Glieder. Jedes Glied füllt die Kühlung auf, danach schmilzt das Eis. Schaden am Wagen lässt es schneller schmelzen (0,3 s pro Schadenspunkt), Ramm-Kills kühlen etwas nach (0,15 s), zählen aber nicht als Glied. Ist die Kühlung leer, reißt die Kette.
-- **Multiplikator:** ×1 bis ×5 (+0,1 pro Glied); das Fenster schrumpft von 10 s auf 4 s. Kunden zahlen in der Kette mehr Trinkgeld.
-- **Tagesaufträge der Chefin:** drei pro Runde aus acht (Kette von 12, 8 Kunden, 120 Zwerge überfahren, 12 Drift-Turbos, 2 Lieferstopps, 6 Würfe, ein Boss, 6.000 Punkte). Jeder gibt einen Stern und 20 Trinkgeld.
+- **Kette:** Bediente Kunden (bzw. die Schützen-Aufgabe des Wagens), Lieferstopps (2 Glieder) und Bosse (3 Glieder) sind Glieder. **Seit 11.12.2026** (Prüfpaket, beide Gutachter): Drift-Turbos und Würfe sind keine Glieder mehr, sie geben Punkte und kühlen eine laufende Kette um 1,5 s nach, starten aber keine. So hält niemand die Kette allein durch Driften, und der Lieferdienst bleibt der Kern. Jedes Glied füllt die Kühlung auf, danach schmilzt das Eis. Schaden am Wagen lässt es schneller schmelzen (0,3 s pro Schadenspunkt), Ramm-Kills kühlen etwas nach (0,15 s), zählen aber nicht als Glied. Ist die Kühlung leer, reißt die Kette.
+- **Multiplikator:** ×1 bis ×5 (+0,1 pro Glied); das Fenster schrumpft von 20 s auf 10 s (bis 11.12.2026: 10 s auf 4 s; länger, weil nur noch Kunden, Stopps und Bosse Glieder sind und Kunden alle 14–22 s kommen). Kunden zahlen in der Kette mehr Trinkgeld.
+- **Tagesaufträge der Chefin:** drei pro Runde aus acht (Kette von 12, 8 Kunden, 120 Zwerge überfahren, 12 Drift-Turbos, 2 Lieferstopps, 6 Würfe, ein Boss, 6.000 Punkte). Jeder gibt einen Stern und 20 Trinkgeld. Seit 11.12.2026 ist der erste der drei immer ein Lieferauftrag (Kette, Kunden oder Lieferstopps).
 - **Rang S bis D** aus Punkten, Sternen (je 500) und Lieferungen (je 300); lokale Bestenliste getrennt nach Solo und Duo und je Biom, zehn Plätze je Tafel (08.12.2026, [BESTENLISTE.md](BESTENLISTE.md)).
 - Umgesetzt im Prototyp: `core/Run/ShiftScore.cs`, `game/src/Boot/Main.Shift.cs`. Werte sind aus der Bot-Simulation geschätzt und werden in Playtests justiert.
 - **Wagen als Unikat (Richtung C als zweite Schicht, gebaut 07.12.2026):** Besondere Leistungen hängen sichtbar am Wagen, nur für die laufende Runde: Gartenzwerg als Kühlerfigur (1.000 Gegner überfahren), Riesenwaffel aufs Dach (Kette 20), Krabbe an der Stoßstange (Boss besiegt), Trinkgeldglas auf der Theke (14 Kunden), Flammen-Aufkleber (20 Drift-Turbos), Möwenfeder-Wimpel (8 Würfe mit dem Greifhaken). Jeder erfüllte Tagesauftrag klebt einen Stern aufs Kabinendach. Schaden sieht man dem Wagen an: Dellen unter 70 % HP, Rauch aus der Motorhaube unter 45 %, lose Stoßstange mit Funken unter 20 %; Reparatur am Lieferstopp nimmt das zurück. Der Endbildschirm nennt, was am Wagen hängt. Nur Optik, keine Werte. **(Vorschlag)** Später als Duo-Bild teilen (11.4) und bleibende Trophäen über die Werkstatt.
 - **Bimmel als Spielelement (gebaut 07.12.2026, Werte geschätzt):** Die Hupe stimmt die Bimmel-Melodie an (beide Spieler können, solo genauso). Im Umkreis von 50 m bekommen wartende Kunden 10 s Geduld zurück und laufen 6 s lang dem Wagen entgegen (bis 8 m heran); wartet zu wenig Kundschaft, kommt nach 1,5 s ein neuer Kunde in 16 bis 28 m Abstand. Wer die Bimmel gehört hat (Noten über dem Kopf), ist ein Bimmel-Kunde: +1 Trinkgeld und +50 Punkte × Multiplikator. Die Melodie lockt aber auch Gegner: Im Umkreis laufen sie 6 s lang 25 % schneller auf den Wagen zu (bündelt sie fürs Rammen und die Eiskugel, ist bei wenig HP gefährlich). Danach hat die Bimmel 20 s Pause; Hupen in der Pause ist nur ein Hupen. Die Entscheidung ist das Timing: früh bimmeln rettet ungeduldige Kunden und holt Kundschaft, kostet aber Ruhe. Code: `core/Combat/CombatWorld.Chime.cs`, `game/src/Boot/Main.Chime.cs`.
-- **Chefin mit Charakter (gebaut 07.12.2026):** Sie reagiert jetzt auf die Schicht statt nur auf Aufträge: Kette 10/20/30 (Lob), gerissene Kette ab 10, erfüllte Tagesaufträge, neue Trophäe, Boss besiegt, Bimmel-Kunde, Bimmel ohne Verkauf, Dauerhupen, gegangene Kunden, Schlusskunde beliefert oder verpasst. Bei 75 s Funkstille (ab Minute 2) erzählt sie aus ihrem Leben (zehn Sprüche, keine Wiederholung pro Runde). Jeder Spruch hat drei Varianten und eine Stimmung (Lob, neutral, Ärger), die Textfarbe und eine Platzhalter-Stimme (Funk-Geplapper) bestimmt, bis die Sprachaufnahmen kommen (17.2). Code: `core/Run/ChefRadio.cs`.
+- **Chefin mit Charakter (gebaut 07.12.2026):** Sie reagiert jetzt auf die Schicht statt nur auf Aufträge: Kette 10/20/30 (Lob), gerissene Kette ab 10, erfüllte Tagesaufträge, neue Trophäe, Boss besiegt, Bimmel-Kunde, Bimmel ohne Verkauf, Dauerhupen, gegangene Kunden, Schlusskunde beliefert oder verpasst. Bei 75 s Funkstille (ab Minute 2) erzählt sie aus ihrem Leben (zehn Sprüche, keine Wiederholung pro Runde). Jeder Spruch hat drei Varianten und eine Stimmung (Lob, neutral, Ärger), die Textfarbe und eine Platzhalter-Stimme (Funk-Geplapper) bestimmt, bis die Sprachaufnahmen kommen (17.2). Seit 11.12.2026 (Prüfpaket) schweigt sie in entscheidenden Momenten: bei der Anfahrt auf einen Lieferstopp oder den Schlusskunden (40 m), beim Halten in der Zone und während einer Bosswarnung. Neue Aufträge kommen dann erst danach. Code: `core/Run/ChefRadio.cs`.
 
 **Zusatzaufträge der Chefin:** Zweimal pro Runde meldet sich das Funkgerät, z. B. „Fahrt über 20 Gartenzwerge“ oder „Keine Bremse für 30 Sekunden“. Erfüllt gibt es Trinkgeld und seltene Karten. (Den früheren Auftrag „Tauscht jetzt die Plätze“ gibt es weiter, er bezieht sich jetzt auf den Dachsprung.)
 
@@ -481,7 +486,7 @@ Jeder Run startet im Innenhof von Speedy Späti. Um das Ausfahrtstor zu öffnen,
 
 ### 11.4 Meta-Fortschritt (Firmenzentrale)
 
-- **Fahrzeuge** mit Trinkgeld freischalten. **Gebaut (08.12.2026), Fuhrpark in der Firmenzentrale:** Eiswagen von Anfang an, Müllwagen 150, Traktor 200, Limousine 250, Fahrschulwagen 350 Trinkgeld (neue Wagen ohne eigenen Preis 250). Eine gute Runde zu zweit bringt laut Bot-Simulation 110–190 Trinkgeld. Die Wagenwahl springt nur zwischen freigeschalteten Wagen und nennt die gesperrten mit Preis. Testläufe mit `--wagen=` umgehen die Sperre.
+- **Fahrzeuge** mit Trinkgeld freischalten. **Gebaut (08.12.2026), Fuhrpark in der Firmenzentrale:** Eiswagen von Anfang an, Müllwagen 150, Traktor 200, Limousine 250, Fahrschulwagen 350 Trinkgeld (neue Wagen ohne eigenen Preis 250). Eine gute Runde zu zweit bringt laut Bot-Simulation 110–190 Trinkgeld. Die Wagenwahl springt nur zwischen freigeschalteten Wagen und nennt die gesperrten mit Preis. Seit 11.12.2026 gibt es den Müllwagen außerdem geschenkt, sobald der erste Schlusskunde beliefert ist (der Endbildschirm sagt es an). Testläufe mit `--wagen=` umgehen die Sperre.
 - **Werkstatt:** dauerhafte Boni, z. B. mehr Treibstoff oder ein Neuwürfeln pro Level-up. **(Vorschlag)** Lieber wenige spürbare Stufen als viele kleine Prozent-Boni.
 - **(Vorschlag) Fortschritt für alle Fahrzeuge:** Trinkgeld, Werkstatt und Kartenpool gelten für jedes Fahrzeug. Wer das Fahrzeug wechselt, fängt nicht neu an.
 - **Kartenpool:** neue Karten und Waffen in den Pool aufnehmen und über die Sperrliste (7.2) gezielt herausnehmen.
@@ -813,6 +818,7 @@ Die Mechanik-Punkte hat Claude empfohlen, Sebastian hat sie am selben Tag bestä
 8. **Schützen-Aufgaben der anderen Fahrzeuge:** Vorschläge in 4.2 bestätigen oder ändern. Der Müllwagen ist seit 07.12.2026 als Greybox mit Förderband und Anwohnern spielbar und wartet auf den Menschen-Test.
 9. **Zeitpunkt der Zusatzmodi:** Zombiemeister und Duell/Wettkampf vor oder nach 1.0.
 10. **Rennmodus (12.2):** Heimstrecken bestätigen (so gebaut am 07.12.2026: Eiswagen Strand, Pizza-Roller Campingplatz, Mäher Kleingarten, Müllwagen Hafen, Feuerwehr Vulkan-Freizeitpark). Die Limousine bekommt die eigene Strecke „Standesamt-Allee“ (entschieden 07.12.2026). Offen ist noch, ob der Rennmodus zum EA-Start gehört und ob zu zweit auch in zwei getrennten Wagen gefahren wird (Splitscreen).
+11. **Nach dem Start (Prüfpaket 11.12.2026, Punkt 32):** Wagen-Meilensteine (z. B. 100 Runden im Müllwagen) mit Lackierungen als Belohnung, ohne Werte. Erst nach dem EA-Start und den Duo-Tests entscheiden.
 
 ---
 

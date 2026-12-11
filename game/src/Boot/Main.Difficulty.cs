@@ -139,6 +139,7 @@ public partial class Main
         var rules = ShiftRules;
         string text = rules.Level > ShiftLevel.Early ? " " + Loc.F("REPORT_SHIFT_BONUS", ShiftName(rules.Level), rules.TipBonusPercent) : "";
         if (p.ShiftUnlockedByLastRun) text += "\n" + Loc.F("REPORT_SHIFT_UNLOCKED", ShiftName(p.MaxShiftUnlocked));
+        if (p.VehicleGiftedByLastRun) text += "\n" + Loc.T("REPORT_VEHICLE_GIFT");
         return text;
     }
 }
