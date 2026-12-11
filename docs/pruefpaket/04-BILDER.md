@@ -5,7 +5,7 @@ Screenshots aus Entwicklungsständen vom 7. bis 10. Dezember 2026. **Hinweise zu
 | Datei | Was zu sehen ist |
 | :--- | :--- |
 | `01_hud_strand.png` | Koop-Runde am Strand: Eiswagen, Zwerge mit farbigen Mützen, HUD mit Lebens-, Tank- und XP-Balken, Wagen-Symbolen, Tagesaufträgen der Chefin, Funkspruch, Minikarte. Rechts die aktuelle, kleinere Fassung |
-| `02_kartenwahl.png` | Kartenwahl beim Level-up: drei Karten (Standard, Kompromiss, Chaos), Marker beider Spieler. Links alt, rechts neu gestaltet |
+| `02_kartenwahl.png` | Kartenwahl beim Level-up: drei Karten (Standard, Kompromiss, Chaos), Countdown, Kapitäns-Token und Veto, Marker beider Spieler. Links alt, rechts neu gestaltet |
 | `03_boss_krabbe.png` | Erster Boss (Riesen-Strandkorb-Krabbe) mit Boss-Leiste und Hinweis, wie man ihn besiegt |
 | `04_einsteiger_tipp.png` | Einsteiger-Tipp beim ersten Auftauchen einer Mechanik |
 | `05_biom_strand.png` | Strandpromenade: Promenade, Übersicht, Sonnenschirme. Je links vor, rechts nach der Grafikrunde vom 9.12. |

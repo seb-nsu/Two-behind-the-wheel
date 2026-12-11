@@ -14,7 +14,7 @@ while read -r name quelle; do
   cp "$TRANSFER/$quelle" "$P/bilder/$name"
 done <<'LISTE'
 01_hud_strand.png hud-karten-1012/verkleinert_01_hud.png
-02_kartenwahl.png hud-karten-1012/vergleich_02_karten.png
+02_kartenwahl.png hud-karten-1012/vergleich_03_karten_veto.png
 03_boss_krabbe.png hud-karten-1012/verkleinert_04_boss.png
 04_einsteiger_tipp.png hud-karten-1012/verkleinert_05_tipp.png
 05_biom_strand.png grafik-0912/vergleich_strand.png
