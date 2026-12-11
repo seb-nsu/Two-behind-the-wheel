@@ -73,7 +73,8 @@ internal sealed class MuellScript : RunScript
             c.Flavor = IceFlavor.Blueberry;
             _sortedBefore = c.Sorted;
         }
-        if (t is > 60 and < 200 && m.Hud.BandShown is { Visible: true, Items: > 0 }) _bandOk = true;
+        // Seit 11.12.2026 am Wagen: offene Tonne leuchtet, Teile schweben darüber; die HUD-Leiste bleibt aus.
+        if (t is > 60 and < 200 && m.Hatch.PiecesShown > 0 && m.Hatch.Shown == c.Flavor && !m.Hud.BandShown.Visible) _bandOk = true;
         if (t == 280)
         {
             c.AddSpecialCharge(1f);
@@ -86,7 +87,7 @@ internal sealed class MuellScript : RunScript
 
         float moved = (m.Vehicle.GlobalPosition - _start).Length();
         int pressKills = c.Report.KillsBy(DamageSource.Press);
-        if (!_bandOk) Fail("Band blieb leer (HUD)");
+        if (!_bandOk) Fail("Band blieb leer (Tonne am Wagen)");
         if (c.Sorted <= _sortedBefore) Fail("nichts sortiert");
         if (!_readyOk) Fail($"Pressladung nicht bereit angezeigt ('{m.Hud.SpecialChargeText}')");
         if (c.PressShots != 1) Fail($"{c.PressShots} Pressladungen");

@@ -45,6 +45,7 @@ public sealed class HudPresenter
             string time = $"{(int)left / 60}:{(int)left % 60:00}";
             string stage = Director.InOvertime ? Loc.T("OVERTIME_HUD") : Director.FinalSprint ? Loc.T("FINAL_SPRINT") : Loc.F("STAGE", Director.Stage);
             Hud.SetTimer(time, stage, left <= 30f || Director.InOvertime);
+            UpdateFlavors();
             Hud.SetSpecial(SpecialText());
             UpdateIceBall();
             Hud.SetNet(net());
@@ -234,16 +235,11 @@ public sealed class HudPresenter
         UpdateBand();
     }
 
-    /// <summary>Förderband des Müllwagens: Teile in ihren Farben, offene Tonne hervorgehoben. Host und Gast gleich.</summary>
-    private void UpdateBand()
-    {
-        if (!Combat.IsGarbageTruck) { Hud.SetBand(false, System.ReadOnlySpan<Color>.Empty, default, 0f, ""); return; }
-        System.Span<Color> items = stackalloc Color[CombatWorld.BandCapacity];
-        var band = Combat.Band;
-        for (int i = 0; i < band.Length; i++) items[i] = ZweiAmSteuer.Combat.CombatRenderer.FlavorColor(band[i]);
-        string count = Loc.F("HUD_SORTED", Combat.Sorted, Combat.WrongSorts);
-        Hud.SetBand(true, items[..band.Length], ZweiAmSteuer.Combat.CombatRenderer.FlavorColor(Combat.Flavor), Combat.BandProgress, count);
-    }
+    /// <summary>
+    /// Förderband des Müllwagens: seit 11.12.2026 nicht mehr als Leiste im HUD, sondern am Wagen (offene Tonne leuchtet,
+    /// Teile schweben darüber, <see cref="ZweiAmSteuer.Vehicle.HatchMarker"/>). Hier bleibt nur der Fehlwurf-Zähler.
+    /// </summary>
+    private void UpdateBand() => Hud.SetBand(false, System.ReadOnlySpan<Color>.Empty, default, 0f, "");
 
     private static string Join(string a, string b) => b.Length == 0 ? a : a.Length == 0 ? b : a + "\n" + b;
 
@@ -258,34 +254,49 @@ public sealed class HudPresenter
         return Loc.F("HEAT_OVER", HeatBar(c.Heat)) + (window ? " " + Loc.T("HEAT_NOW") : "");
     }
 
-    /// <summary>Aktuelle Eissorte und die nächste offene Bestellung mit Entfernung.</summary>
+    /// <summary>
+    /// Anzeige des Schützen-Werkzeugs und der nächsten offenen Bestellung. Eiswagen, Müllwagen und Limousine zeigen seit
+    /// 11.12.2026 keinen Text mehr (Lesbarkeit): Sorte und Gabe als drei Kugeln (<see cref="UpdateFlavors"/>), die offene
+    /// Tonne leuchtet am Müllwagen, die Bestellung steht als Form über dem Kunden und der Klappe.
+    /// </summary>
     private string OrdersText()
     {
         var c = Combat;
         if (c.IsDrivingSchool) return SignText(c);
-        bool bins = c.IsGarbageTruck;
+        if (!c.IsTractor && !c.IsPizza && !c.IsFireEngine) return "";
         string text = c.IsTractor
             ? (c.MowerClogged ? Loc.T("HUD_BASKET_CLOGGED") : Loc.F("HUD_BASKET", $"{c.Basket * 100f:0} %"))
             : c.IsPizza ? OvenText(c)
-            : c.IsFireEngine ? Loc.F(c.LastPumpInBeat ? "HUD_PRESSURE_BEAT" : "HUD_PRESSURE", HeatBar(c.WaterPressure), $"{c.WaterPressure * 100f:0} %")
-            : c.IsLimo ? Loc.F("HUD_GIFT", Loc.T(GiftKey(c.Flavor)))
-            : bins ? Loc.F("HUD_BIN", Loc.T(BinKey(c.Flavor))) : Loc.F("HUD_FLAVOR", Loc.T(FlavorKey(c.Flavor)));
+            : Loc.F(c.LastPumpInBeat ? "HUD_PRESSURE_BEAT" : "HUD_PRESSURE", HeatBar(c.WaterPressure), $"{c.WaterPressure * 100f:0} %");
+        var (wants, best) = NearestOrder();
+        if (wants != IceFlavor.None)
+            text += "\n" + (c.IsTractor ? Loc.F("HUD_GARDENER", best.ToString("0"))
+                : c.IsPizza ? Loc.F("HUD_PIZZA_ORDER", best.ToString("0"))
+                : Loc.F("HUD_FIRE", best.ToString("0")));
+        return text;
+    }
+
+    /// <summary>Wunsch und Entfernung des nächsten wartenden Kunden.</summary>
+    private (IceFlavor Wants, float Distance) NearestOrder()
+    {
         var pos = new System.Numerics.Vector2(Vehicle.GlobalPosition.X, Vehicle.GlobalPosition.Z);
         float best = float.MaxValue;
         IceFlavor wants = IceFlavor.None;
-        foreach (var k in c.Customers.Items)
+        foreach (var k in Combat.Customers.Items)
         {
             if (k.State != CustomerState.Waiting) continue;
             float d = System.Numerics.Vector2.Distance(k.Pos, pos);
             if (d < best) { best = d; wants = k.Wants; }
         }
-        if (wants != IceFlavor.None)
-            text += "\n" + (c.IsTractor ? Loc.F("HUD_GARDENER", best.ToString("0"))
-                : c.IsPizza ? Loc.F("HUD_PIZZA_ORDER", best.ToString("0"))
-                : c.IsFireEngine ? Loc.F("HUD_FIRE", best.ToString("0"))
-                : c.IsLimo ? Loc.F("HUD_GUEST", Loc.T(GiftKey(wants)), best.ToString("0"))
-                : bins ? Loc.F("HUD_RESIDENT", Loc.T(BinKey(wants)), best.ToString("0")) : Loc.F("HUD_ORDER", Loc.T(FlavorKey(wants)), best.ToString("0")));
-        return text;
+        return (wants, best);
+    }
+
+    /// <summary>Drei Kugeln für Sorte (Eiswagen) bzw. Gabe (Limousine); der Müllwagen zeigt die Tonne am Wagen.</summary>
+    private void UpdateFlavors()
+    {
+        var c = Combat;
+        bool on = !(c.IsGarbageTruck || c.IsTractor || c.IsPizza || c.IsFireEngine || c.IsDrivingSchool);
+        Hud.SetFlavors(on, c.Flavor, on ? NearestOrder().Wants : IceFlavor.None);
     }
 
     /// <summary>Tonnen des Müllwagens in den Farben der Mützen: Gelb, Grün (Glas), Blau (Papier).</summary>

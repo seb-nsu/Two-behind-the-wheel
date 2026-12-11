@@ -158,7 +158,7 @@ Sebastians Test und die Bot-Simulation (Aufgabe 3.16) zeigten: Gutes Zielen zäh
 
 | Aufgabe | Wie | Warum |
 | :--- | :--- | :--- |
-| **Eissorten wechseln** | Drei Sorten (Erdbeere, Pistazie, Blaubeere), Wechsel per Taste (E, Mausrad bzw. Steuerkreuz); in der Solo-Doppelsteuerung wechselt die Sorte automatisch passend zum Ziel (entschieden 04.12.2026, docs/SOLO-PRUEFUNG.md). Zwerge tragen ab Minute 1 farbige Mützen und kommen in Trupps einer Farbe. Passende Sorte trifft doppelt, falsche nur halb, graue Mützen normal. | ständige kleine Entscheidungen, Lesen des Mobs |
+| **Eissorten wechseln** | Drei Sorten (Erdbeere, Pistazie, Blaubeere), jede mit Farbe und Form (Dreieck, Quadrat, Kreis; seit 11.12.2026, auch für Farbsehschwäche), Wechsel per Taste (E, Mausrad bzw. Steuerkreuz rechts); in der Solo-Doppelsteuerung wechselt die Sorte automatisch passend zum Ziel (entschieden 04.12.2026, docs/SOLO-PRUEFUNG.md). Zwerge tragen ab Minute 1 farbige Mützen und kommen in Trupps einer Farbe. Passende Sorte trifft doppelt, falsche nur halb, graue Mützen normal. | ständige kleine Entscheidungen, Lesen des Mobs |
 | **Bestellungen durch die Klappe** | Kunden stehen verteilt in der Arena und wollen eine bestimmte Sorte (Geduldsbalken 25 s). Richtige Sorte zugeworfen: Trinkgeld, 12 XP, 8 % Tank. Falsche Sorte kostet 8 s Geduld. | zwingt zur Absprache mit dem Fahrer („bring mich zum Kunden“), verhindert Stehenbleiben |
 | **Überhitzung mit aktivem Nachladen** | Dauerfeuer überhitzt nach etwa 4 s. Im grünen Bereich abdrücken kühlt sofort und gibt 4 s +30 % Schaden, daneben klemmt der Werfer. | Rhythmus statt Taste halten |
 
@@ -194,7 +194,7 @@ Jedes Fahrzeug hat eine eingebaute Sonderwaffe mit Ladung. Sie lädt **nicht üb
 
 **Mit Karten:** Der Überladene Kondensator verdoppelt auch die Ladung der Eiskugel, der Rammbock-Nachlader füllt sie nach 12 Ramm-Kills. Ist der Sahne-Mörser (7.1) zusätzlich montiert, feuert ein Druck zuerst die geladene Eiskugel, sonst den Mörser.
 
-**Kommunikation:** Pings per Knopfdruck („Hier lang“, „Achtung hinten“, „Tanken!“) für Spieler ohne Sprachchat. Der eigentliche Spaß entsteht im Sprachchat oder auf der Couch.
+**Kommunikation:** Pings per Knopfdruck („Hier lang“, „Achtung hinten“, „Tanken!“) für Spieler ohne Sprachchat (gebaut 11.12.2026: Steuerkreuz links/unten/oben bzw. 1/2/3, Symbol über dem Wagen und auf der Minikarte). Der eigentliche Spaß entsteht im Sprachchat oder auf der Couch.
 
 ---
 

@@ -46,6 +46,8 @@ public enum NetEvent : byte
     FamilyPizzaLaunch = 10,
     /// <summary>Löschschaum-Flut: Start und Richtung (seit Version 22, Feuerwehr).</summary>
     FoamLaunch = 11,
+    /// <summary>Ping eines Spielers: Spieler, Art, Ziel (seit Version 29, Lesbarkeit 11.12.2026).</summary>
+    Ping = 12,
 }
 
 /// <summary>Spielmodus der Online-Runde, steht im Welcome (seit Version 27).</summary>
@@ -69,7 +71,8 @@ public static class Protocol
     /// <summary>26: Finalboss „Der Kunde“ (10.12.2026): Gegnertyp, Boss-Abläufe, Schlussbestellung als Boss, Ankunftszeit.</summary>
     /// <summary>27: Spielmodus im Welcome, Zombiemeister und Duell online (10.12.2026; 26 belegt der Finalboss).</summary>
     /// <summary>28: Duell 2:2 online (Zusatzwert im Welcome trägt das Format, Gast meldet Computer-Schützen).</summary>
-    public const ushort Version = 28;
+    /// <summary>29: Pings (11.12.2026): Ereignis mit Spieler, Art und Ziel; Ping-Tasten im Eingabepaket.</summary>
+    public const ushort Version = 29;
     /// <summary>GDD 15.2: Snapshots mit 30 Hz (jeder zweite 60-Hz-Tick).</summary>
     public const int SnapshotEveryTicks = 2;
     /// <summary>So viele der letzten Eingaben schickt der Gast in jedem Paket mit.</summary>

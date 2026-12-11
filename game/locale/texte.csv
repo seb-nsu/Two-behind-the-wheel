@@ -85,7 +85,7 @@ JUMP_COOLDOWN,Abklingzeit {0} s,cooldown {0} s
 HUD_TECH,Gegner {0} · Projektile {1} · FPS {2} · Kampf {3} ms,Enemies {0} · Projectiles {1} · FPS {2} · Combat {3} ms
 HUD_NET_HOST,Online-Host · {0},Online host · {0}
 HUD_NET_GUEST,Online-Gast · Eingabe bestätigt nach {0} ms · Korrektur {1} m,Online guest · input confirmed after {0} ms · correction {1} m
-HELP_1,Gamepad: L-Stick lenken · RT Gas · LT Bremse · A/LB Drift · B Tauschen · R-Stick zielen · X Hupe/Bimmel · Y Eiskugel/Mörser/Veto · Steuerkreuz Eissorte,Gamepad: L-stick steer · RT gas · LT brake · A/LB drift · B swap · R-stick aim · X horn/chime · Y ice ball/mortar/veto · D-pad flavor
+HELP_1,Gamepad: L-Stick lenken · RT Gas · LT Bremse · A/LB Drift · B Tauschen · R-Stick zielen · X Hupe/Bimmel · Y Eiskugel/Mörser/Veto · Steuerkreuz rechts Eissorte · links/unten/oben Pings,Gamepad: L-stick steer · RT gas · LT brake · A/LB drift · B swap · R-stick aim · X horn/chime · Y ice ball/mortar/veto · D-pad right flavor · left/down/up pings
 HELP_2,Maus+Tastatur: WASD · Leertaste Drift · Tab Tauschen · Maus zielen · H Hupe/Bimmel · Q Eiskugel/Mörser/Veto · E Eissorte,Mouse+keyboard: WASD · Space drift · Tab swap · mouse aim · H horn/chime · Q ice ball/mortar/veto · E flavor
 HELP_3,F1 Hilfe · C Kamera · F2 Solo · F3 Fahrwerte · F4 Geräte · F5 Retro-Look · F7 +1 Minute · F8 Sprache · F9 Steam-Lobby · F10/F11 LAN hosten/beitreten · F12 Verbindung trennen,F1 help · C camera · F2 solo · F3 tuning · F4 devices · F5 retro look · F7 +1 minute · F8 language · F9 Steam lobby · F10/F11 LAN host/join · F12 disconnect
 NET_WAITING,Warte auf Mitspieler: {0},Waiting for partner: {0}
@@ -138,7 +138,7 @@ HEAT_NOW,"JETZT FEUER DRÜCKEN!","PRESS FIRE NOW!"
 HEAT_JAMMED,"klemmt …","jammed …"
 PS1_ON,"Retro-Look an","Retro look on"
 PS1_OFF,"Retro-Look aus","Retro look off"
-HUD_FLAVOR,"Sorte: {0} (E / Mausrad / Steuerkreuz; solo automatisch)","Flavor: {0} (E / mouse wheel / D-pad; automatic in solo)"
+HUD_FLAVOR,"Sorte: {0} (E / Mausrad / Steuerkreuz rechts; solo automatisch)","Flavor: {0} (E / mouse wheel / D-pad right; automatic in solo)"
 HUD_ORDER,"Bestellung: {0}, {1} m","Order: {0}, {1} m"
 FLAVOR_STRAWBERRY,Erdbeere,Strawberry
 FLAVOR_PISTACHIO,Pistazie,Pistachio
@@ -185,7 +185,7 @@ REPORT_CHEF,"Aufträge der Chefin: {0} von {1} · Trinkgeld {2}","Boss's orders:
 REPORT_CUSTOMERS,"Kunden bedient: {0} von {1} · falsche Sorte {2}","Customers served: {0} of {1} · wrong flavor {2}"
 REPORT_BLAME,"Blame-Tracker: Spieler {0} hat {1} Schaden eingefahren","Blame tracker: player {0} caused {1} damage while driving"
 REPORT_BLAME_EVEN,"Blame-Tracker: beide gleich schuld","Blame tracker: equally to blame"
-BOSS_SPAWN,"BOSS: Riesen-Strandkorb-Krabbe! Nur hinten verwundbar: umrunden oder per Greifhaken umdrehen","BOSS: Giant Beach-Chair Crab! Only vulnerable from behind: circle it or flip it with the hook"
+BOSS_SPAWN,"BOSS: Riesen-Strandkorb-Krabbe! Schwachstelle hinten: aufs Fadenkreuz!","BOSS: Giant Beach-Chair Crab! Weak spot at the back: aim for the crosshair!"
 BOSS_ARMOR,Klonk! Der Panzer hält – von hinten treffen!,Clonk! The shell holds – hit it from behind!
 BOSS_FLIPPED,Umgedreht! Jetzt überall verwundbar!,Flipped! Vulnerable everywhere now!
 BOSS_DOWN_CRATE,Krabbe besiegt! Evolutions-Kiste einsammeln!,Crab defeated! Grab the evolution crate!
@@ -332,7 +332,7 @@ GOAL_8,{0} Punkte Schicht-Wertung,{0} shift score points
 GOAL_DONE_FLASH,"Tagesauftrag erfüllt: {0}! +{1} Trinkgeld","Daily order done: {0}! +{1} tips"
 CHAIN_BROKEN,Kette gerissen bei {0}! Das Eis ist geschmolzen.,Chain broken at {0}! The ice melted.
 CHAIN_MILESTONE,Kette {0}! Weiter so!,Chain {0}! Keep it going!
-CHEF_GOALS,"Chefin: Heute auf dem Zettel: {0}; {1}; {2}. Und lasst das Eis nicht schmelzen!","Boss: Today's list: {0}; {1}; {2}. And don't let the ice melt!"
+CHEF_GOALS,"Chefin: Drei Sachen stehen heute auf dem Zettel. Und lasst das Eis nicht schmelzen!","Boss: Three things on today's list. And don't let the ice melt!"
 REPORT_SHIFT,"Rang {0} · {1} Punkte · Tagesaufträge {2}/3 · beste Kette {3}","Rank {0} · {1} points · daily orders {2}/3 · best chain {3}"
 TROPHY_1,Gartenzwerg als Kühlerfigur,Garden gnome hood ornament
 TROPHY_2,Riesenwaffel aufs Dach,Giant waffle on the roof
@@ -512,7 +512,7 @@ REPORT_CHIME,Bimmel: {0}× geläutet · {1} Bimmel-Kunden,Chime: rung {0}× · {
 MENU_VEHICLE,Wagen: {0},Truck: {0}
 VEHICLE_ICECREAM,Eiswagen,Ice cream truck
 VEHICLE_GARBAGE,Müllwagen,Garbage truck
-HUD_BIN,Klappe offen: {0} (E / Mausrad / Steuerkreuz; solo automatisch),Open bin: {0} (E / mouse wheel / D-pad; automatic in solo)
+HUD_BIN,Klappe offen: {0} (E / Mausrad / Steuerkreuz rechts; solo automatisch),Open bin: {0} (E / mouse wheel / D-pad right; automatic in solo)
 HUD_RESIDENT,"Anwohner: {0}, {1} m","Resident: {0}, {1} m"
 BIN_YELLOW,Gelbe Tonne,Yellow bin
 BIN_GREEN,Glas (grün),Glass (green)
@@ -524,14 +524,14 @@ PRESS_READY_FLASH,"Pressladung voll! Fahrer, Nase in die Menge!","Compactor char
 SORT_INSPECTOR,Fehlwürfe! Das Ordnungsamt kontrolliert die Mülltrennung.,Misthrows! The council is checking your recycling.
 VEHICLE_TRACTOR,Rasenmäher-Traktor,Lawn tractor
 VEHICLE_LIMO,Hochzeitslimousine,Wedding limo
-HUD_BASKET,Grasfangkorb: {0} (E / Mausrad / Steuerkreuz: auf den Zielpunkt leeren),Grass catcher: {0} (E / mouse wheel / D-pad: empty at the aim point)
+HUD_BASKET,Grasfangkorb: {0} (E / Mausrad / Steuerkreuz rechts: auf den Zielpunkt leeren),Grass catcher: {0} (E / mouse wheel / D-pad right: empty at the aim point)
 HUD_BASKET_CLOGGED,"KORB VOLL, MÄHWERK VERSTOPFT! Schütze: E leert ihn","CATCHER FULL, MOWER CLOGGED! Gunner: E empties it"
 HUD_GARDENER,"Kleingärtner will Mulch, {0} m","Allotment gardener wants mulch, {0} m"
 MOWER_CLOGGED_FLASH,"Grasfangkorb voll! Schütze, Schnittgut in die Menge!","Grass catcher full! Gunner, dump the clippings on the crowd!"
 HUD_HAYBALE,Heuballen-Walze: {0},Hay bale roller: {0}
 HAYBALE_READY,HEUBALLEN BEREIT (Schütze: Y/Q),HAY BALE READY (gunner: Y/Q)
 HAYBALE_READY_FLASH,"Heuballen gepresst! Schütze, roll ihn in die Reihe!","Hay bale pressed! Gunner, roll it into the line!"
-HUD_GIFT,Gabe: {0} (E / Mausrad / Steuerkreuz; solo automatisch),Gift: {0} (E / mouse wheel / D-pad; automatic in solo)
+HUD_GIFT,Gabe: {0} (E / Mausrad / Steuerkreuz rechts; solo automatisch),Gift: {0} (E / mouse wheel / D-pad right; automatic in solo)
 HUD_GUEST,"Hochzeitsgast will {0}, {1} m","Wedding guest wants {0}, {1} m"
 GIFT_ROSES,Rosen,Roses
 GIFT_RICE,Reis (rutschig),Rice (slippery)
@@ -541,14 +541,14 @@ BOUQUET_READY,BRAUTSTRAUSS BEREIT (Schütze: Y/Q),BOUQUET READY (gunner: Y/Q)
 BOUQUET_READY_FLASH,"Brautstrauß bereit! Nach hinten werfen, dann wenden und abräumen!","Bouquet ready! Toss it back, then turn and clear them out!"
 VEHICLE_PIZZA,Pizza-Roller,Pizza scooter
 VEHICLE_FIRE,Feuerwehr-Oldtimer,Vintage fire engine
-HUD_OVEN_HOT,Ofen: {0} heiß (E / Mausrad / Steuerkreuz: Pizza nach rechts werfen),Oven: {0} hot (E / mouse wheel / D-pad: throw a pizza to the right)
+HUD_OVEN_HOT,Ofen: {0} heiß (E / Mausrad / Steuerkreuz rechts: Pizza nach rechts werfen),Oven: {0} hot (E / mouse wheel / D-pad right: throw a pizza to the right)
 HUD_OVEN_COLD,"Ofen: {0} kalt (E: wirf sie trotzdem, Zwerge fangen sie ab)","Oven: {0} cold (E: throw it anyway, gnomes will catch it)"
 HUD_OVEN_EMPTY,Ofen backt … {0},Oven baking … {0}
 HUD_PIZZA_ORDER,"Bestellung an der Haustür, {0} m (heiß gibt Trinkgeld)","Order at the front door, {0} m (hot pays a tip)"
 HUD_FAMILYPIZZA,Familienpizza: {0},Family pizza: {0}
 FAMILYPIZZA_READY,FAMILIENPIZZA BEREIT (Schütze: Y/Q),FAMILY PIZZA READY (gunner: Y/Q)
 FAMILYPIZZA_READY_FLASH,"Familienpizza fertig! Fahrer, Beiwagen zur Menge!","Family pizza ready! Driver, sidecar towards the crowd!"
-HUD_PRESSURE,Wasserdruck {0} {1} (E / Mausrad / Steuerkreuz im Takt pumpen),Water pressure {0} {1} (E / mouse wheel / D-pad: pump in rhythm)
+HUD_PRESSURE,Wasserdruck {0} {1} (E / Mausrad / Steuerkreuz rechts im Takt pumpen),Water pressure {0} {1} (E / mouse wheel / D-pad right: pump in rhythm)
 HUD_PRESSURE_BEAT,Wasserdruck {0} {1} · im Takt!,Water pressure {0} {1} · in rhythm!
 HUD_FIRE,"Gartenlaube brennt, {0} m (Feuer-Zwerge!)","Garden shed on fire, {0} m (fire gnomes!)"
 HUD_FOAM,Löschschaum: {0},Foam flood: {0}
@@ -575,7 +575,7 @@ ZM_BOSS_SENT,DER MEISTER SCHICKT DEN BOSS!,THE MASTER UNLEASHES THE BOSS!
 ZM_CAP,Mütze {0},cap {0}
 ZM_PANEL,ZOMBIEMEISTER · Runde {0} · Spieler {1} schickt,ZOMBIE MASTER · round {0} · player {1} sends
 ZM_PANEL_BOT,ZOMBIEMEISTER (Computer),ZOMBIE MASTER (computer)
-ZM_BUDGET,"Budget {0} (+{1}/s) · Klick/RT kaufen · E/Steuerkreuz weiter · Tab/B zurück · Q/Y Mütze","Budget {0} (+{1}/s) · click/RT buy · E/D-pad next · Tab/B back · Q/Y cap"
+ZM_BUDGET,"Budget {0} (+{1}/s) · Klick/RT kaufen · E/Steuerkreuz rechts weiter · Tab/B zurück · Q/Y Mütze","Budget {0} (+{1}/s) · click/RT buy · E/D-pad right next · Tab/B back · Q/Y cap"
 ZM_DRIVER_WINS,FAHRER GEWINNT: Spieler {0} hält {1} durch!,DRIVER WINS: player {0} survives {1}!
 ZM_MASTER_WINS,MEISTER GEWINNT: Spieler {0} legt den Wagen nach {1} lahm!,MASTER WINS: player {0} wrecks the truck after {1}!
 ZM_SPENT,Der Meister gab {0} aus ({1} Käufe).,The master spent {0} ({1} purchases).
@@ -601,7 +601,7 @@ DUEL_RULES_2V2,"2:2: Geräte 1 und 2 fahren und schießen für Team Rosa, Gerät
 DUEL_RULES,"Wrack gewinnt sofort, sonst nach 4 Minuten die Punkte. Punkte: Zwerge, Kunden mit der richtigen Sorte, Lieferzone, Treffer am Gegner, geklauter Sprit. Lieferzone: stehen beide drin, zählt keiner. Jeder Wagen hat seine Sonderwaffe, sie lädt über die eigenen Punkte.","A wreck wins at once, otherwise points after 4 minutes. Points: gnomes, customers with the right flavor, delivery zone, hits on the rival, stolen fuel. Delivery zone: if both are inside, nobody scores. Every car has its special weapon, charged by your own points."
 DUEL_SELECT_KEYS,Hoch/Runter wählen · Links/Rechts ändern · Enter starten · Esc zurück,Up/Down select · Left/Right change · Enter start · Esc back
 DUEL_HELP_1V1,"Fahren WASD/Stick · Zielen Maus/rechter Stick · Feuern Klick/RT · Haken RMT/RB · Öl Q/Y · Bimmel H/X · Sonderwaffe F/B · Sorte E","Drive WASD/stick · aim mouse/right stick · fire click/RT · hook RMB/RB · oil Q/Y · chime H/X · special F/B · flavor E"
-DUEL_HELP_2V2,"Fahrer: WASD/Stick, Gas RT · Schütze: Zielen, Feuern, Haken, Öl Q/Y, Bimmel H/X, Sonderwaffe F/B, Sorte E/Steuerkreuz","Driver: WASD/stick, throttle RT · gunner: aim, fire, hook, oil Q/Y, chime H/X, special F/B, flavor E/D-pad"
+DUEL_HELP_2V2,"Fahrer: WASD/Stick, Gas RT · Schütze: Zielen, Feuern, Haken, Öl Q/Y, Bimmel H/X, Sonderwaffe F/B, Sorte E/Steuerkreuz rechts","Driver: WASD/stick, throttle RT · gunner: aim, fire, hook, oil Q/Y, chime H/X, special F/B, flavor E/D-pad right"
 DUEL_SPECIAL_READY,BEREIT (F/B),READY (F/B)
 DUEL_SPECIAL_FIRED,{0} zündet die Sonderwaffe!,{0} fires the special!
 DUEL_SPECIAL_HIT,Volltreffer für {0}!,Direct hit for {0}!
@@ -701,7 +701,7 @@ CONTROLS_AIM,"Zielen: rechter Stick · Maus","Aim: right stick · mouse"
 CONTROLS_FIRE,"Feuern: RT · linke Maustaste","Fire: RT · left mouse button"
 CONTROLS_HOOK,"Greifhaken (ziehen, schleudern): RB · rechte Maustaste","Grappling hook (pull, hurl): RB · right mouse button"
 CONTROLS_SPECIAL,"Eiskugel / Sahne-Mörser: Y · Q","Ice ball / cream mortar: Y · Q"
-CONTROLS_FLAVOR,"Eissorte wechseln: Steuerkreuz · E oder Mausrad","Change flavour: D-pad · E or mouse wheel"
+CONTROLS_FLAVOR,"Eissorte wechseln: Steuerkreuz rechts · E oder Mausrad","Change flavour: D-pad right · E or mouse wheel"
 CONTROLS_BOTH,"BEIDE","BOTH"
 CONTROLS_SWAP,"Plätze tauschen mit Dachsprung: beide B · Tab","Swap seats with a roof jump: both B · Tab"
 CONTROLS_SPECIALCARD,"Sonderkarte zünden: beide gleichzeitig hupen","Fire special card: both honk at once"
@@ -726,32 +726,32 @@ CLIP_BUSY,"Der letzte Clip wird noch gespeichert …","Still saving the last cli
 CLIP_EMPTY,"Noch nichts aufgenommen.","Nothing recorded yet."
 CLIP_OFF,"Replay-Taste ist aus (Einstellungen).","Replay button is off (settings)."
 ENEMY_GULL_KING,König der Möwen,King of the Gulls
-ENEMY_GULL_KING_HINT,"ABSCHLUSSBOSS: König der Möwen! Sein Schatten zeigt, wo er zustößt: rausfahren, sonst klaut er Eis. Verfehlt er, sitzt er im Sand – rammen!","FINAL BOSS: King of the Gulls! His shadow shows where he strikes: get out or he steals ice. If he misses, he's stuck in the sand – ram him!"
+ENEMY_GULL_KING_HINT,"ABSCHLUSSBOSS: König der Möwen! Raus aus seinem Schatten, dann rammen.","FINAL BOSS: King of the Gulls! Get out of his shadow, then ram him."
 ENEMY_GULL_KING_ENRAGED,Der König tobt: Möwenmist von oben! Glatte Flecken umfahren.,The King is furious: gull droppings from above! Steer around the slippery spots.
 ENEMY_GULL_KING_HOOKED,Am Haken runtergeholt! Jetzt rammen!,Hooked out of the sky! Ram him now!
 CODEX_GULL_KING,"König der Möwen, Abschlussboss der Strandpromenade. Kreist hoch über dem Wagen und stößt herab, sein Schatten warnt vorher. Trifft er, klaut er Eis (Erfahrung). Verfehlt er, sitzt er benommen im Sand und nimmt mehr Schaden. Ruft Möwen-Schwärme, ab halben HP regnet Möwenmist. Haken, Fontänen und Fischköder holen ihn herunter. Besiegt gibt er alles Geklaute zurück.","King of the Gulls, final boss of the beach promenade. Circles high above the truck and dives, his shadow warns you first. If he hits, he steals ice (experience). If he misses, he sits dazed in the sand and takes more damage. Calls gull swarms; below half HP it rains droppings. The hook, fountains and fish bait bring him down. Beaten, he gives back everything he stole."
 ENEMY_GRILL_KING,Der Grillkönig,The Grill King
-ENEMY_GRILL_KING_HINT,"ABSCHLUSSBOSS: Der Grillkönig! Raus aus den roten Kreisen, da landen Gasflaschen. Danach klappt er den Deckel auf: dann draufhalten!","FINAL BOSS: The Grill King! Get out of the red circles, gas bottles land there. Afterwards he opens his lid: that's when you let him have it!"
+ENEMY_GRILL_KING_HINT,"ABSCHLUSSBOSS: Der Grillkönig! Raus aus den roten Kreisen, Deckel auf: Feuer!","FINAL BOSS: The Grill King! Leave the red circles, lid open: fire!"
 ENEMY_GRILL_KING_ENRAGED,Der Grillkönig kokelt: glühende Kohle hinter ihm!,The Grill King is smouldering: glowing coals behind him!
 ENEMY_GRILL_KING_HOOKED,Deckel aufgerissen! Jetzt draufhalten!,Lid ripped open! Let him have it!
 CODEX_GRILL_KING,"Der Grillkönig, Abschlussboss des Campingplatzes. Mit geschlossenem Deckel gepanzert. Wirft Gasflaschen auf rote Zielkreise und überhitzt danach: Deckel auf, doppelter Schaden. Der Greifhaken reißt den Deckel auf, die Stinkwolke der Dixi-Klos lässt ihn würgen. Ab halben HP legt er eine Spur aus glühender Kohle.","The Grill King, final boss of the campsite. Armoured while his lid is shut. Lobs gas bottles at red target circles and then overheats: lid open, double damage. The grappling hook rips the lid open, the portaloo stink cloud makes him gag. Below half HP he leaves a trail of glowing coals."
 ENEMY_GNOME_KING,Der Zwergenkönig,The Gnome King
-ENEMY_GNOME_KING_HINT,ABSCHLUSSBOSS: Der Zwergenkönig! Seine Eimer-Garde schützt ihn. Fahrer: Garde wegrammen. Schütze: dann auf den König!,FINAL BOSS: The Gnome King! His bucket guard protects him. Driver: ram the guard away. Gunner: then go for the King!
+ENEMY_GNOME_KING_HINT,"ABSCHLUSSBOSS: Der Zwergenkönig! Erst die Eimer-Garde wegrammen.","FINAL BOSS: The Gnome King! Ram his bucket guard away first."
 ENEMY_GNOME_KING_ENRAGED,Der Zwergenkönig schießt mit Böller-Zwergen!,The Gnome King is firing firecracker gnomes!
 ENEMY_GNOME_KING_HOOKED,Krone runter! Der Schutz ist kurz weg!,Crown knocked off! His protection is down for a moment!
 CODEX_GNOME_KING,"Der Zwergenkönig, Abschlussboss der Kleingartenkolonie. Thront in einer Schubkarre, umkreist von seiner Leibgarde aus Eimer-Zwergen. Solange einer lebt, prallt fast alles ab. Dünger und der Greifhaken (Krone) nehmen den Schutz. Lässt Dornenringe um den Wagen wachsen: rechtzeitig raus! Ab halben HP feuert er Böller-Zwerge.","The Gnome King, final boss of the allotments. Sits in a wheelbarrow throne, circled by his bodyguard of bucket gnomes. While one of them lives, almost everything bounces off. Fertiliser and the grappling hook (crown) take his protection away. Grows rings of thorns around the truck: get out in time! Below half HP he fires firecracker gnomes."
 ENEMY_KRAKEN,Die Hafenkrake,The Harbour Kraken
-ENEMY_KRAKEN_HINT,"ABSCHLUSSBOSS: Die Hafenkrake! Sie taucht unter euch auf: raus aus dem Kreis! Packt sie den Wagen: driften, Turbo oder Haken.","FINAL BOSS: The Harbour Kraken! It surfaces beneath you: get out of the circle! If it grabs the truck: drift, turbo or hook."
+ENEMY_KRAKEN_HINT,"ABSCHLUSSBOSS: Die Hafenkrake! Raus aus dem Kreis, schießen, wenn sie oben ist.","FINAL BOSS: The Harbour Kraken! Leave the circle, shoot when it surfaces."
 ENEMY_KRAKEN_ENRAGED,Die Krake spritzt Tinte! Der Schütze sieht nichts mehr.,The kraken squirts ink! The gunner can't see a thing.
 ENEMY_KRAKEN_HOOKED,Tentakel abgehakt! Wagen frei!,Tentacle unhooked! Truck free!
 CODEX_KRAKEN,"Die Hafenkrake, Abschlussboss des Hafens. Abgetaucht unverwundbar, taucht mit Vorwarnung unter dem Wagen auf. Schlägt mit Tentakeln in Linien und packt den Wagen: Drift, Turbo, Dachsprung, Haken oder 150 Schaden befreien. Ab halben HP blendet ihre Tinte den Schützen. Container vom Kran treffen sie besonders hart.","The Harbour Kraken, final boss of the harbour. Invulnerable while submerged, surfaces under the truck with a warning. Slams tentacles in lines and grabs the truck: drift, turbo, roof jump, hook or 150 damage break free. Below half HP its ink blinds the gunner. Crane containers hit it especially hard."
 ENEMY_MAGMA_MASCOT,"Vulki, das Magma-Maskottchen",Vulki the Magma Mascot
-ENEMY_MAGMA_MASCOT_HINT,"ABSCHLUSSBOSS: Vulki glüht! Jeder Treffer kühlt ihn, die Eiskugel sofort. Erkaltet nimmt er doppelten Schaden. Stampfer: springen!","FINAL BOSS: Vulki is glowing! Every hit cools him, the ice ball instantly. Cooled down he takes double damage. Stomp: jump!"
+ENEMY_MAGMA_MASCOT_HINT,"ABSCHLUSSBOSS: Vulki! Treffer kühlen ihn, erkaltet nimmt er doppelt.","FINAL BOSS: Vulki! Hits cool him, cooled down he takes double."
 ENEMY_MAGMA_MASCOT_ENRAGED,Vulki kocht über: doppelte Stampfer und mehr Lava!,Vulki boils over: double stomps and more lava!
 ENEMY_MAGMA_MASCOT_HOOKED,"Magma-Brocken abgerissen, Vulki kühlt ab!","Chunk of magma ripped off, Vulki cools down!"
 CODEX_MAGMA_MASCOT,"Vulki, das Magma-Maskottchen, Abschlussboss des Vulkan-Freizeitparks. Glühend prallt fast alles ab, aber jeder Treffer kühlt ihn, die Eiskugel sofort ganz. Erkaltet nimmt er doppelten Schaden und ist langsam. Wirft Lava-Pfützen, die die Stoßstange entzünden, und stampft Schockwellen: mit dem Dachsprung drüber.","Vulki the Magma Mascot, final boss of the volcano theme park. While glowing almost everything bounces off, but every hit cools him, the ice ball instantly. Cooled down he takes double damage and is slow. Throws lava puddles that set your bumper on fire and stomps shockwaves: roof-jump over them."
 ENEMY_CUSTOMER,Der Kunde,The Customer
-ENEMY_CUSTOMER_HINT,"FINALBOSS: Der Kunde will seine Bestellung! Füttert ihn mit seiner Wunschsorte. Schmollt er, bimmeln oder hupen. Haken an die Schnürsenkel!","FINAL BOSS: The Customer wants his order! Feed him his favourite flavour. If he sulks, ring the chime or honk. Hook his shoelaces!"
+ENEMY_CUSTOMER_HINT,"FINALBOSS: Der Kunde! Füttert ihn mit seiner Wunschsorte.","FINAL BOSS: The Customer! Feed him his favourite flavour."
 ENEMY_CUSTOMER_ENRAGED,"Der Kunde ist König: schnellere Wünsche, Retouren und Wutanfälle!","The customer is king: faster wishes, returns and tantrums!"
 ENEMY_CUSTOMER_HOOKED,"Schnürsenkel verknotet! Er stolpert, jetzt draufhalten!","Shoelaces tied! He trips, let him have it!"
 CODEX_CUSTOMER,"Der Kunde, Finalboss im Vulkan-Freizeitpark und die letzte Bestellung des Tages. Erscheint, sobald ihr am Ziel ankommt, und die Schicht endet erst, wenn er satt ist. Verfolgt euch und grapscht nach dem Wagen: Abstand halten und von hinten füttern, am besten mit der Sorte aus seiner Wunschblase. Der Greifhaken bindet ihm die Schnürsenkel zusammen. Dann reklamiert er: verschränkte Arme, Retouren von oben und ein Beschwerde-Trupp. Bimmel, Hupe oder die Sonderwaffe lassen ihn den Mund aufreißen, dann zählt jeder Treffer zweieinhalbfach. Als König tobt er mit Schockwellen: mit dem Dachsprung drüber.","The Customer, final boss of the volcano theme park and the last order of the day. Appears as soon as you reach the drop-off, and the shift only ends once he is full. Chases you and grabs at the truck: keep your distance and feed him from behind, ideally the flavour in his wish bubble. The grappling hook ties his shoelaces together. Then he complains: arms crossed, returns raining down and a complaints squad. The chime, the horn or the special weapon make him open wide, and every hit counts two and a half times. As king he throws shockwave tantrums: roof-jump over them."
@@ -797,7 +797,7 @@ FLEET_OWNED,{0} · im Fuhrpark,{0} · in the fleet
 FLEET_LOCKED,{0} · freischalten für {1} Trinkgeld,{0} · unlock for {1} tips
 FLEET_LOCKED_TOO_EXPENSIVE,{0} · {1} Trinkgeld (zu teuer),{0} · {1} tips (too expensive)
 HUD_EXAM,"Prüfungspunkte: {0} · daneben: {1}","Exam points: {0} · missed: {1}"
-HUD_SIGN_PENDING,"Prüfungsbogen: {0} (E / Mausrad / Steuerkreuz hält das Schild hoch, noch {1} s)","Exam sheet: {0} (E / mouse wheel / D-pad raises the sign, {1} s left)"
+HUD_SIGN_PENDING,"Prüfungsbogen: {0} (E / Mausrad / Steuerkreuz rechts hält das Schild hoch, noch {1} s)","Exam sheet: {0} (E / mouse wheel / D-pad right raises the sign, {1} s left)"
 HUD_SIGN_SHOWN,"SCHILD OBEN: {0}! Fahrer, {1} s","SIGN UP: {0}! Driver, {1} s"
 SIGN_LEFT,Links abbiegen,Turn left
 SIGN_RIGHT,Rechts abbiegen,Turn right
@@ -868,14 +868,14 @@ CARD_LEVEL,Stufe,Level
 HINT_PREFIX,TIPP: {0},TIP: {0}
 HINT_ROLES,"Fahrer: Zwerge umfahren, Drift (Leertaste · A) lädt Turbo. Schütze: zielen mit Maus · rechtem Stick, feuern mit Linksklick · RT.","Driver: run gnomes over, drifting (Space · A) charges turbo. Gunner: aim with mouse · right stick, fire with left click · RT."
 HINT_ROLES_SOLO,"Solo fährst und schießt du: lenken mit WASD · linkem Stick, zielen mit Maus · rechtem Stick, feuern mit Linksklick · RT. Zwerge kann man auch umfahren.","Solo you drive and shoot: steer with WASD · left stick, aim with mouse · right stick, fire with left click · RT. You can also run gnomes over."
-HINT_TASK_ICECREAM,"Kunde mit Waffel über dem Kopf! Er will die Sorte in seiner Farbe. Schütze: Sorte wechseln (E · Mausrad · Steuerkreuz) und ihn mit der passenden Sorte treffen.","Customer with a cone overhead! They want the flavour in their colour. Gunner: switch flavour (E · mouse wheel · D-pad) and hit them with the matching one."
+HINT_TASK_ICECREAM,"Kunde mit Waffel über dem Kopf! Er will die Sorte in Farbe und Form seiner Blase. Schütze: Sorte wechseln (E · Mausrad · Steuerkreuz rechts) und ihn mit der passenden Sorte treffen.","Customer with a cone overhead! They want the flavour in the colour and shape of their bubble. Gunner: switch flavour (E · mouse wheel · D-pad right) and hit them with the matching one."
 HINT_TASK_ICECREAM_SOLO,"Kunde mit Waffel über dem Kopf! Fahr in Wurfweite und schieß auf ihn. Die passende Sorte stellt sich solo von selbst ein (von Hand: E · Mausrad).","Customer with a cone overhead! Get within throwing range and shoot them. Solo, the right flavour is picked for you (manually: E · mouse wheel)."
-HINT_TASK_GARBAGE,"Müllwagen: Anwohner wollen ihre Tonne geleert haben. Schütze: Klappe in ihrer Farbe öffnen (E · Steuerkreuz) und treffen. Geschossen wird nur nach vorn, also Nase zum Anwohner.","Garbage truck: residents want their bin emptied. Gunner: open the lid in their colour (E · D-pad) and hit them. You only shoot forward, so point the nose at them."
-HINT_TASK_TRACTOR,"Traktor: Das Mähwerk mäht alles vor dir und füllt den Grasfangkorb. Schütze: Korb mit E · Steuerkreuz auf den Zielpunkt leeren. Die Wolke bremst Gegner und bedient Kleingärtner.","Tractor: the mower cuts everything in front and fills the grass catcher. Gunner: empty it onto the aim point with E · D-pad. The cloud slows enemies and serves gardeners."
-HINT_TASK_LIMO,"Limousine: Geworfen wird nur nach hinten. Hochzeitsgäste wollen eine Gabe (Rosen, Reis, Konfetti, wechseln mit E · Steuerkreuz). Fahrer: an ihnen vorbeifahren.","Limo: you only throw backwards. Wedding guests want a gift (roses, rice, confetti, switch with E · D-pad). Driver: drive past them."
-HINT_TASK_PIZZA,"Pizza-Roller: Geworfen wird nur nach rechts. Der Ofen backt Pizzen, E · Steuerkreuz wirft die älteste zum Besteller. Heiß geliefert gibt es mehr Trinkgeld.","Pizza scooter: you only throw to the right. The oven bakes pizzas, E · D-pad throws the oldest to the customer. Delivered hot pays more tips."
-HINT_TASK_FIRE,"Feuerwehr: Der Wasserwerfer schiebt Gegner weg. Schütze: Druck pumpen mit E · Steuerkreuz, im Takt der Musik am besten. Brennende Lauben löschen, bevor sie abbrennen.","Fire engine: the water cannon pushes enemies away. Gunner: pump pressure with E · D-pad, best to the beat. Put out burning sheds before they burn down."
-HINT_TASK_SCHOOL,"Fahrschule: Der Prüfungsbogen nennt die nächste Ansage. Schütze: Schild hochhalten (E · Steuerkreuz), dann hat der Fahrer 4 s. Der Fahrlehrer bremst mit (Leertaste · A).","Driving school: the test sheet shows the next instruction. Gunner: raise the sign (E · D-pad), then the driver has 4 s. The instructor can brake too (Space · A)."
+HINT_TASK_GARBAGE,"Müllwagen: Anwohner wollen ihre Tonne geleert haben. Schütze: Klappe in ihrer Farbe öffnen (E · Steuerkreuz rechts) und treffen. Geschossen wird nur nach vorn, also Nase zum Anwohner.","Garbage truck: residents want their bin emptied. Gunner: open the lid in their colour (E · D-pad right) and hit them. You only shoot forward, so point the nose at them."
+HINT_TASK_TRACTOR,"Traktor: Das Mähwerk mäht alles vor dir und füllt den Grasfangkorb. Schütze: Korb mit E · Steuerkreuz rechts auf den Zielpunkt leeren. Die Wolke bremst Gegner und bedient Kleingärtner.","Tractor: the mower cuts everything in front and fills the grass catcher. Gunner: empty it onto the aim point with E · D-pad right. The cloud slows enemies and serves gardeners."
+HINT_TASK_LIMO,"Limousine: Geworfen wird nur nach hinten. Hochzeitsgäste wollen eine Gabe (Rosen, Reis, Konfetti, wechseln mit E · Steuerkreuz rechts). Fahrer: an ihnen vorbeifahren.","Limo: you only throw backwards. Wedding guests want a gift (roses, rice, confetti, switch with E · D-pad right). Driver: drive past them."
+HINT_TASK_PIZZA,"Pizza-Roller: Geworfen wird nur nach rechts. Der Ofen backt Pizzen, E · Steuerkreuz rechts wirft die älteste zum Besteller. Heiß geliefert gibt es mehr Trinkgeld.","Pizza scooter: you only throw to the right. The oven bakes pizzas, E · D-pad right throws the oldest to the customer. Delivered hot pays more tips."
+HINT_TASK_FIRE,"Feuerwehr: Der Wasserwerfer schiebt Gegner weg. Schütze: Druck pumpen mit E · Steuerkreuz rechts, im Takt der Musik am besten. Brennende Lauben löschen, bevor sie abbrennen.","Fire engine: the water cannon pushes enemies away. Gunner: pump pressure with E · D-pad right, best to the beat. Put out burning sheds before they burn down."
+HINT_TASK_SCHOOL,"Fahrschule: Der Prüfungsbogen nennt die nächste Ansage. Schütze: Schild hochhalten (E · Steuerkreuz rechts), dann hat der Fahrer 4 s. Der Fahrlehrer bremst mit (Leertaste · A).","Driving school: the test sheet shows the next instruction. Gunner: raise the sign (E · D-pad right), then the driver has 4 s. The instructor can brake too (Space · A)."
 HINT_CAPS,"Bunte Mützen: Die Sorte in Mützenfarbe macht doppelten Schaden. Schütze: Sorte passend wechseln.","Coloured hats: the flavour matching the hat does double damage. Gunner: switch flavours to match."
 HINT_CHAIN,"Kette! Jeder bediente Kunde, Lieferstopp und Boss ist ein Glied und füllt die Kühlung (rosa Balken oben rechts). Drift-Turbos und Würfe kühlen nur nach. Ist sie leer, reißt die Kette. Lange Ketten vervielfachen die Punkte.","Chain! Every served customer, delivery stop and boss is a link and refills the cooling (pink bar top right). Drift turbos and throws only top it up a little. When it runs out, the chain breaks. Long chains multiply your points."
 HINT_DRAFT,"Kartenwahl: Jeder zeigt auf eine Karte. Seid ihr uneins, entscheidet der Kapitän. Jeder hat ein Veto pro Runde (Q · Y).","Card pick: each of you points at a card. If you disagree, the captain decides. Each of you has one veto per run (Q · Y)."
@@ -907,3 +907,7 @@ HINT_TASK_ICECREAM_RELAXED,"Kunde mit Waffel über dem Kopf! Fahr in Wurfweite, 
 MENU_SOLO_RELAXED,Solo-Steuerung: entspannt (nur fahren),Solo controls: relaxed (drive only)
 MENU_SOLO_DUAL,Solo-Steuerung: Doppelsteuerung (fahren und zielen),Solo controls: dual (drive and aim)
 SOLO_ON_RELAXED,"Solo entspannt AN (du fährst, der Wagen schießt selbst)","Solo relaxed ON (you drive, the truck shoots by itself)"
+CONTROLS_PING,"Pings über dem Wagen und auf der Minikarte: Steuerkreuz links „Hier lang“, unten „Achtung“, oben „Tanken“ · Tasten 1, 2, 3","Pings above the truck and on the minimap: D-pad left ""This way"", down ""Watch out"", up ""Refuel"" · keys 1, 2, 3"
+PING_HERE,"Hier lang!","This way!"
+PING_DANGER,"Achtung!","Watch out!"
+PING_FUEL,"Tanken!","Refuel!"

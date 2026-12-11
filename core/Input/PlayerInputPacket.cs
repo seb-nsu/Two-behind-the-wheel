@@ -17,9 +17,14 @@ public enum InputButtons : ushort
     Swap = 1 << 2,
     Special = 1 << 3,
     Horn = 1 << 4,
+    /// <summary>Ping „Hier lang!“ (11.12.2026): Pad Steuerkreuz links, Tastatur 1.</summary>
     Ping = 1 << 5,
     /// <summary>Schütze: nächste Eissorte.</summary>
     Flavor = 1 << 6,
+    /// <summary>Ping „Achtung!“: Pad Steuerkreuz unten, Tastatur 2.</summary>
+    PingDanger = 1 << 7,
+    /// <summary>Ping „Tanken!“: Pad Steuerkreuz oben, Tastatur 3.</summary>
+    PingFuel = 1 << 8,
     /// <summary>Gerät ist Maus + Tastatur (Fahrer gibt dann Gas mit W statt Trigger).</summary>
     KeyboardMouse = 1 << 14,
     /// <summary>Lokale Einstellung Solo-Doppelsteuerung aktiv (GDD 12).</summary>

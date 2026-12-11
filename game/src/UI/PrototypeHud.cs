@@ -181,6 +181,9 @@ public partial class PrototypeHud : CanvasLayer
             _chargeBack, _meltBack, _charge, _chain, _score, _goals, _net);
         Group(new Vector2(6, 280), SideScale, _chimePlate, _chimeIcon, _chime);
         Group(new Vector2(480, 478), SideScale, _specialPlate, _special);
+        _flavors = new FlavorPicker();
+        AddChild(_flavors);
+        _flavors.Position = new Vector2(480 - _flavors.Size.X / 2f, 478 - _flavors.Size.Y);
         Group(new Vector2(480, 138), TopScale, _bannerPlate, _banner);
         RefreshHelp();
     }
@@ -545,6 +548,18 @@ public partial class PrototypeHud : CanvasLayer
     }
 
     public void SetSpecial(string text) => _special.Text = text;
+
+    private FlavorPicker _flavors = null!;
+
+    /// <summary>Sortenwahl als drei Kugeln (Eiswagen, Limousine). Der Sondertext rückt dann darüber.</summary>
+    public void SetFlavors(bool visible, ZweiAmSteuer.Core.Combat.IceFlavor active, ZweiAmSteuer.Core.Combat.IceFlavor ordered)
+    {
+        _flavors.Set(visible && !EndShown, active, ordered);
+        _special.Position = new Vector2(0, _flavors.Visible ? 278 - _flavors.Size.Y - 4 : 278);
+    }
+
+    /// <summary>Für Tests: die Sortenwahl.</summary>
+    public FlavorPicker Flavors => _flavors;
     /// <summary>Für Tests: Sondertext mit Sorte, Korb oder Gabe und dem nächsten Kunden.</summary>
     public string SpecialText => _special.Text;
 

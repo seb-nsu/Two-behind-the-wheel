@@ -29,6 +29,7 @@ public partial class Main
     internal HookSystem Hooks => _hookSystem;
     internal Sfx Sounds => _sfx;
     internal PrototypeHud Hud => _hud;
+    internal ZweiAmSteuer.Vehicle.HatchMarker Hatch => _hatch;
     internal MainMenu? Menu => _menu;
     internal SessionMode Mode => _mode;
     internal uint Tick => _tick;
