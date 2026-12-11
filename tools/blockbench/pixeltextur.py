@@ -10,6 +10,8 @@ Palettenfarben:
 - Licht von oben: Seitenflächen haben oben eine helle Pixelreihe, Unterseiten sind eine Stufe dunkler.
 - Stoff je Material (nach der Grundfarbe): Holz bekommt Maserung, Metall/Lack einen schrägen Glanzstreifen, Stoff und
   Haut ein ruhiges Dithermuster, Reifen Profil, Glas einen Spiegelstreifen.
+- Ruhige Flächen: Würfel mit "mat": "ruhig" (z. B. der Kunde, Gutachten 11.12.) bekommen nur Kante und Licht von oben,
+  kein Dither und keinen Glanzstreifen. Große Figuren wirken mit Muster auf jeder Fläche unruhig und gesprenkelt.
 - Namen helfen nach: Würfel mit „fenster“, „scheibe“, „glas“ sind Glas, mit „rad“, „reifen“ Reifen, mit „brett“,
   „latte“, „holz“, „planke“ Holz, mit „auge“, „pupille“, „licht“, „funke“ bleiben einfarbig (kleine Akzente).
 
@@ -141,6 +143,8 @@ def paint_tile(w, h, idx, kind, face, seed):
             for x in range(w):
                 if (x + (y // 2) * 2) % 4 < 2 and (x % 4 == 0 or y % 3 == 0):
                     put(x, y, dark)
+    elif kind == "ruhig":
+        pass
     elif kind == "dark":
         for y in range(h):
             for x in range(w):
@@ -278,7 +282,7 @@ def textured(name, cubes):
     uvs = []
     for k, c in enumerate(cubes):
         idx = PALETTE.index(c["color"])
-        kind = material(c["name"], c["color"])
+        kind = c.get("mat") or material(c["name"], c["color"])
         seed = _hash(name, c["name"], k) % 97
         per_face = {}
         for face in FACE_ORDER:
