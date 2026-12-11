@@ -212,7 +212,7 @@ public partial class MainMenu : CanvasLayer
         dim.SetAnchorsPreset(Control.LayoutPreset.FullRect);
         AddChild(dim);
 
-        var box = new VBoxContainer();
+        var box = new VBoxContainer { Theme = MenuTheme() };
         box.SetAnchorsPreset(Control.LayoutPreset.Center);
         box.GrowHorizontal = Control.GrowDirection.Both;
         box.GrowVertical = Control.GrowDirection.Both;
@@ -220,7 +220,8 @@ public partial class MainMenu : CanvasLayer
         box.AddThemeConstantOverride("separation", 6);
         AddChild(box);
 
-        _title = MakeLabel(30, new Color(1f, 0.62f, 0.72f));
+        _title = MakeLabel(30, HudStyle.Pink);
+        _title.AddThemeConstantOverride("outline_size", 8);
         box.AddChild(_title);
         _subtitle = MakeLabel(13, new Color(1f, 0.98f, 0.94f));
         _subtitle.AutowrapMode = TextServer.AutowrapMode.WordSmart;
@@ -325,12 +326,14 @@ public partial class MainMenu : CanvasLayer
             // Lange Einträge (Werkstatt, Kartenpool, Briefing, andere Sprachen) brechen um statt abgeschnitten zu werden (Plan 5.9).
             var b = new Button { Name = id, FocusMode = Control.FocusModeEnum.All, AutowrapMode = TextServer.AutowrapMode.WordSmart, CustomMinimumSize = new Vector2(ListWidth, 0) };
             b.AddThemeFontSizeOverride("font_size", 16);
+            StyleEntry(page, id, b);
             b.Pressed += () => Press(id);
             b.FocusEntered += () => UpdateSide(id);
             _list.AddChild(b);
             _buttons[id] = b;
         }
-        _scroll.CustomMinimumSize = new Vector2(ListWidth, Mathf.Min(ids.Count * 38, MaxListHeight));
+        // Tafel-Knöpfe (11.12.2026) sind etwas höher als die alten; „Schicht fahren“ auf der Hauptseite noch einmal mehr.
+        _scroll.CustomMinimumSize = new Vector2(ListWidth + 8, Mathf.Min(ids.Count * 44 + (page == MenuPage.Main ? 26 : 0), MaxListHeight));
         Refresh();
         string target = focus != null && _buttons.ContainsKey(focus) ? focus : ids[0];
         _buttons[target].GrabFocus();
@@ -427,6 +430,84 @@ public partial class MainMenu : CanvasLayer
                 if (b.HasFocus()) return id;
             return null;
         }
+    }
+
+    /// <summary>
+    /// Menü im Stil von HUD und Karten (Lesbarkeit 11.12.2026, Gutachten: „Platzhalter-Knöpfe“): dunkle Tafeln mit
+    /// Pixelrand und hartem Schatten, Fokus mit goldenem Rand, Schrift mit dunklem Umriss.
+    /// </summary>
+    private static Theme MenuTheme()
+    {
+        var t = new Theme();
+        var normal = HudStyle.PlateBox(HudStyle.Dim, border: 2, shadow: 3);
+        normal.SetContentMarginAll(6);
+        var focus = HudStyle.PlateBox(HudStyle.Gold, new Color(0.2f, 0.13f, 0.26f, 0.95f), border: 3, shadow: 3);
+        focus.SetContentMarginAll(6);
+        var pressed = HudStyle.PlateBox(HudStyle.Pink, new Color(0.3f, 0.15f, 0.3f, 0.95f), border: 3, shadow: 1);
+        pressed.SetContentMarginAll(6);
+        t.SetStylebox("normal", "Button", normal);
+        t.SetStylebox("hover", "Button", focus);
+        t.SetStylebox("focus", "Button", focus);
+        t.SetStylebox("pressed", "Button", pressed);
+        t.SetStylebox("hover_pressed", "Button", pressed);
+        t.SetStylebox("disabled", "Button", normal);
+        t.SetColor("font_color", "Button", HudStyle.Cream);
+        t.SetColor("font_focus_color", "Button", HudStyle.Gold);
+        t.SetColor("font_hover_color", "Button", HudStyle.Gold);
+        t.SetColor("font_pressed_color", "Button", HudStyle.Cream);
+        t.SetColor("font_hover_pressed_color", "Button", HudStyle.Cream);
+        t.SetColor("font_outline_color", "Button", HudStyle.Ink);
+        t.SetConstant("outline_size", "Button", 4);
+        t.SetConstant("h_separation", "Button", 10);
+        return t;
+    }
+
+    /// <summary>Symbol je Eintrag der Hauptseite (Pixel-Symbole wie im HUD).</summary>
+    private static string? EntryIcon(string id) => id switch
+    {
+        Play => "cone",
+        Modes => "star",
+        Workshop => "coin",
+        Settings => "wrench",
+        Wishlist => "heart",
+        Single => "cone",
+        Couch => "heart",
+        Online => "radio",
+        Vehicle => "wheel",
+        Biome => "star",
+        Shift => "clock",
+        Race => "speed",
+        ZombieMaster => "zombie",
+        Duel => "crosshair",
+        _ => null,
+    };
+
+    /// <summary>
+    /// Hauptseite: „Schicht fahren“ groß mit rosa Rand (der Kern), die übrigen kleiner; „Weitere Spielmodi“ klein
+    /// darunter, damit die Zusatzmodi nicht vom Kern ablenken (Gutachten 11.12.2026, Punkt 24).
+    /// </summary>
+    private static void StyleEntry(MenuPage page, string id, Button b)
+    {
+        if (EntryIcon(id) is { } icon && PixelIcons.Has(icon))
+        {
+            b.Icon = PixelIcons.Scaled(icon, id == Play && page == MenuPage.Main ? 3 : 2);
+            b.ExpandIcon = false;
+        }
+        if (page != MenuPage.Main) return;
+        if (id == Play)
+        {
+            b.AddThemeFontSizeOverride("font_size", 26);
+            b.CustomMinimumSize = new Vector2(ListWidth, 60);
+            var big = HudStyle.PlateBox(HudStyle.Pink, new Color(0.24f, 0.1f, 0.2f, 0.92f), border: 3, shadow: 4);
+            var bigFocus = HudStyle.PlateBox(HudStyle.Gold, new Color(0.32f, 0.12f, 0.26f, 0.96f), border: 4, shadow: 4);
+            b.AddThemeStyleboxOverride("normal", big);
+            b.AddThemeStyleboxOverride("hover", bigFocus);
+            b.AddThemeStyleboxOverride("focus", bigFocus);
+            return;
+        }
+        b.AddThemeFontSizeOverride("font_size", id == Modes ? 13 : 15);
+        if (id == Modes) b.CustomMinimumSize = new Vector2(ListWidth * 0.75f, 0);
+        if (id == Modes) b.SizeFlagsHorizontal = Control.SizeFlags.ShrinkCenter;
     }
 
     private static Label MakeLabel(int size, Color color)

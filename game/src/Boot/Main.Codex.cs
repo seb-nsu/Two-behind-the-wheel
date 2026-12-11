@@ -110,7 +110,7 @@ public partial class Main
     {
         [MainMenu.ControlsDriver] = new[] { "CONTROLS_DRIVER", "CONTROLS_DRIVE", "CONTROLS_GAS", "CONTROLS_DRIFT", "CONTROLS_HORN" },
         [MainMenu.ControlsGunner] = new[] { "CONTROLS_GUNNER", "CONTROLS_AIM", "CONTROLS_FIRE", "CONTROLS_HOOK", "CONTROLS_SPECIAL", "CONTROLS_FLAVOR" },
-        [MainMenu.ControlsBoth] = new[] { "CONTROLS_BOTH", "CONTROLS_SWAP", "CONTROLS_SPECIALCARD", "CONTROLS_DRAFT" },
+        [MainMenu.ControlsBoth] = new[] { "CONTROLS_BOTH", "CONTROLS_SWAP", "CONTROLS_SPECIALCARD", "CONTROLS_PING", "CONTROLS_DRAFT" },
         [MainMenu.ControlsGame] = new[] { "CONTROLS_SYSTEM", "CONTROLS_KEYS", "CONTROLS_REPLAY", "CONTROLS_PHOTO" },
     };
 

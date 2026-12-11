@@ -63,7 +63,8 @@ public partial class Main
         if (!_goalsAnnounced && !_director.Hof.Active && _shift.Goals[0] != DailyGoal.None)
         {
             _goalsAnnounced = true;
-            _hud.Radio(Loc.F("CHEF_GOALS", GoalName(_shift.Goals[0]), GoalName(_shift.Goals[1]), GoalName(_shift.Goals[2])), 9.0);
+            // Lesbarkeit 11.12.2026: Die Aufträge stehen nur rechts in der Liste, der Funk nennt sie nicht noch einmal.
+            _hud.Radio(Loc.T("CHEF_GOALS"), 5.0);
             _sfx.Play(SfxId.Radio);
             _sfx.ChefVoice(ChefMood.Neutral, 80, new[] { ChefRadio.GoalsVoiceId });
         }

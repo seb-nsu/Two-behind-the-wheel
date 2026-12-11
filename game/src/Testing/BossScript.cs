@@ -23,7 +23,7 @@ internal sealed class BossScript : RunScript
     private const uint Start = 30, Each = 480;
 
     private string _error = "";
-    private readonly HashSet<EnemyArchetype> _node = new(), _bar = new(), _warned = new(), _moved = new(), _gone = new();
+    private readonly HashSet<EnemyArchetype> _node = new(), _bar = new(), _warned = new(), _moved = new(), _gone = new(), _marked = new();
     private BossMove _firstMove;
     private int _defeatedBefore;
     private readonly string? _capture = OS.GetCmdlineUserArgs().FirstOrDefault(a => a.StartsWith("--capture="))?["--capture=".Length..];
@@ -70,6 +70,8 @@ internal sealed class BossScript : RunScript
             if (e.Type != type) Fail($"falscher Boss {e.Type} statt {type}");
             if (m.Renderer.GetChildren().Any(n => n.Name.ToString().StartsWith($"Boss_{type}_"))) _node.Add(type);
             if (m.Hud.BossBarText.StartsWith(Loc.T(e.Def.NameKey))) _bar.Add(type);
+            // Schwäche am Boss (11.12.2026): Fadenkreuz, Schild, Kälte oder Bimmel über ihm.
+            if (m.Renderer.BossMarkIcon.Length > 0) _marked.Add(type);
             if (c.Hazards.Items.ToArray().Any(h => h.Kind == HazardKind.BossWarning) || c.Strikes.Count > 0) _warned.Add(type);
             if (e.Move != _firstMove) _moved.Add(type);
             // Zwergenkönig: Garde wegräumen, dann muss er ungeschützt dastehen.
@@ -118,6 +120,8 @@ internal sealed class BossScript : RunScript
             if (!_warned.Contains(type)) Fail($"{type}: kein Angriff mit Vorwarnung");
             if (!_moved.Contains(type)) Fail($"{type}: Ablauf wechselt nie");
             if (!_gone.Contains(type)) Fail($"{type}: Knoten bleibt nach dem Sieg");
+            // Möwenkönig (nur am Boden) und Kunde (nur beim Schlingen, Stolpern, Schmollen) zeigen sie nicht immer.
+            if (!_marked.Contains(type) && type is not (EnemyArchetype.GullKing or EnemyArchetype.Customer)) Fail($"{type}: keine Schwäche-Marke");
         }
         if (!Loc.Has("ENEMY_GULL_KING_HINT") || !Loc.Has("BOSS_NOTE_GRAB")) Fail("Boss-Texte fehlen (Import?)");
         string report = $"bosse={Main.Combat.BossesDefeated} warnungen={_warned.Count} treffer={Main.Combat.BossStrikeHits} ausgewichen={Main.Combat.BossStrikesDodged} geklaut={Main.Combat.XpStolen}";

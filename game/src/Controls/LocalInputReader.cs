@@ -8,9 +8,9 @@ namespace ZweiAmSteuer.Controls;
 /// Liest ein lokales Gerät und baut daraus ein neutrales <see cref="PlayerInputPacket"/> (Aufgabe 1.5).
 /// Pollt die Geräte direkt statt über die InputMap, damit zwei Gamepads sauber getrennt bleiben.
 /// <para>Gamepad: linker Stick, RT = Primär, LT = Sekundär, rechter Stick zielt, A/LB Drift, B Tausch,
-/// X Hupe, Y Sonderwaffe, RB Greifhaken.
+/// X Hupe, Y Sonderwaffe, RB Greifhaken, Steuerkreuz rechts Sorte, links/unten/oben Pings.
 /// Maus + Tastatur: WASD, Maus zielt, linke/rechte Taste = Primär/Sekundär, Leertaste/Shift Drift,
-/// Tab Tausch, H Hupe, Q Sonderwaffe, E oder Mausrad Sorte (solo wechselt die Sorte zusätzlich von selbst).</para>
+/// Tab Tausch, H Hupe, Q Sonderwaffe, 1/2/3 Pings, E oder Mausrad Sorte (solo wechselt die Sorte zusätzlich von selbst).</para>
 /// </summary>
 public static class LocalInputReader
 {
@@ -58,7 +58,11 @@ public static class LocalInputReader
         if (Pads.Source.Button(id, JoyButton.X)) b |= InputButtons.Horn;
         if (Pads.Source.Button(id, JoyButton.Y)) b |= InputButtons.Special;
         if (Pads.Source.Button(id, JoyButton.RightShoulder)) b |= InputButtons.Hook;
-        if (Pads.Source.Button(id, JoyButton.DpadRight) || Pads.Source.Button(id, JoyButton.DpadUp)) b |= InputButtons.Flavor;
+        if (Pads.Source.Button(id, JoyButton.DpadRight)) b |= InputButtons.Flavor;
+        // Pings (11.12.2026): links „Hier lang“, unten „Achtung“, oben „Tanken“.
+        if (Pads.Source.Button(id, JoyButton.DpadLeft)) b |= InputButtons.Ping;
+        if (Pads.Source.Button(id, JoyButton.DpadDown)) b |= InputButtons.PingDanger;
+        if (Pads.Source.Button(id, JoyButton.DpadUp)) b |= InputButtons.PingFuel;
 
         return new PlayerInputPacket
         {
@@ -82,6 +86,9 @@ public static class LocalInputReader
         if (Input.IsPhysicalKeyPressed(Godot.Key.H)) b |= InputButtons.Horn;
         if (Input.IsPhysicalKeyPressed(Godot.Key.Q)) b |= InputButtons.Special;
         if (Input.IsPhysicalKeyPressed(Godot.Key.E)) b |= InputButtons.Flavor;
+        if (Input.IsPhysicalKeyPressed(Godot.Key.Key1)) b |= InputButtons.Ping;
+        if (Input.IsPhysicalKeyPressed(Godot.Key.Key2)) b |= InputButtons.PingDanger;
+        if (Input.IsPhysicalKeyPressed(Godot.Key.Key3)) b |= InputButtons.PingFuel;
         // Rad: abwechselnd gedrückt/losgelassen, damit jeder Schritt als eigene Flanke zählt.
         if (s_wheelHeld) s_wheelHeld = false;
         else if (s_wheelFlavor > 0) { s_wheelFlavor--; s_wheelHeld = true; b |= InputButtons.Flavor; }

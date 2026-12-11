@@ -35,6 +35,7 @@ namespace ZweiAmSteuer.Testing;
 /// <item><c>--bilder=ordner</c>: Wagen an feste Orte der Arena stellen, je ein Bild speichern (braucht ein Fenster)</item>
 /// <item><c>--wagen-bilder=ordner</c>: Wagen mit Trophäen und Schäden, Schlusskunde (braucht ein Fenster)</item>
 /// <item><c>--menue-bilder=ordner</c>: Möwen, Werkzeugkasten, Hauptmenü, Briefing, Codex, Hilfe (braucht ein Fenster)</item>
+/// <item><c>--lesbar-bilder=ordner</c>: Sortenformen, Bestellblasen, Klappe, Pings, Boss-Schwäche, Müll-Tonne (braucht ein Fenster)</item>
 /// <item><c>--hud-bilder=ordner</c>: HUD mit Wagenwerten und Karten, Kartenwahl, Boss-Balken (braucht ein Fenster)</item>
 /// <item><c>--bimmel-bilder=ordner</c>: Bimmel mit Schallwelle, Kunden mit Noten, Funk der Chefin (braucht ein Fenster)</item>
 /// <item><c>--foto-bilder=ordner</c>: Fotomodus, je Kamerafahrt ein Foto mitten in der Horde (braucht ein Fenster)</item>
@@ -77,6 +78,8 @@ public static class RunScripts
             return new WagenBilderScript(main, wb.Contains('=') ? wb[(wb.IndexOf('=') + 1)..] : "user://wagen");
         if (args.FirstOrDefault(a => a.StartsWith("--hud-bilder")) is { } hb)
             return new HudBilderScript(main, hb.Contains('=') ? hb[(hb.IndexOf('=') + 1)..] : "user://hud");
+        if (args.FirstOrDefault(a => a.StartsWith("--lesbar-bilder")) is { } lb)
+            return new LesbarBilderScript(main, lb.Contains('=') ? lb[(lb.IndexOf('=') + 1)..] : "user://lesbar");
         if (args.FirstOrDefault(a => a.StartsWith("--bimmel-bilder")) is { } bb)
             return new BimmelBilderScript(main, bb.Contains('=') ? bb[(bb.IndexOf('=') + 1)..] : "user://bimmel");
         if (args.FirstOrDefault(a => a.StartsWith("--menue-bilder")) is { } mb)
