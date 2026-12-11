@@ -78,16 +78,17 @@ public sealed class ShiftScore
 {
     public const int GoalCount = 3;
     /// <summary>Kühlung nach einem Glied bei Kette 0; sinkt pro Glied, nie unter <see cref="MinWindow"/>.</summary>
-    public const float BaseWindow = 10f;
-    public const float MinWindow = 4f;
+    public const float BaseWindow = 20f;
+    public const float MinWindow = 10f;
     public const float WindowPerLink = 0.2f;
     /// <summary>Sekunden Kühlung, die ein Schadenspunkt kostet.</summary>
     public const float MeltPerDamage = 0.3f;
     /// <summary>Sekunden Kühlung pro Ramm-Kill während einer Kette (höchstens bis zum vollen Fenster).</summary>
     public const float CoolingPerRamKill = 0.15f;
-    /// <summary>Sekunden Kühlung pro Drift-Turbo oder Wurf während einer Kette. Ein Turbo braucht 1,5 s Drift, also schmilzt
-    /// die Kette auch bei Dauer-Drift netto weiter: Nur Kunden, Lieferstopps und Bosse füllen sie ganz.</summary>
-    public const float CoolingPerManeuver = 1.0f;
+    /// <summary>Sekunden Kühlung pro Drift-Turbo oder Wurf während einer Kette. Ein Turbo braucht mindestens 1,5 s Drift,
+    /// Dauer-Drift hält die Kühlung also höchstens auf der Stelle: Nur Kunden, Lieferstopps und Bosse füllen sie ganz.
+    /// Fenster 20 → 10 s (11.12.2026), weil Kunden nur alle 14–22 s kommen.</summary>
+    public const float CoolingPerManeuver = 1.5f;
     public const float MaxMultiplier = 5f;
     public const int TipsPerStar = 20;
 

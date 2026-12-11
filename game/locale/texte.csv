@@ -831,6 +831,7 @@ SHIFT_START,{0}! {1},{0}! {1}
 BRIEF_SHIFT,{0} (Schichtzulage +{1} % Trinkgeld):,{0} (shift bonus +{1}% tips):
 REPORT_SHIFT_BONUS,(mit Schichtzulage {0} +{1} %),(incl. {0} bonus +{1}%)
 REPORT_SHIFT_UNLOCKED,Neue Schicht frei: {0}! (Hauptmenü: „Schicht fahren …“),"New shift unlocked: {0}! (main menu: ""Start a shift …"")"
+REPORT_VEHICLE_GIFT,"Die Chefin ist zufrieden: Der Müllwagen gehört jetzt euch (Fuhrpark in der Firmenzentrale).","The boss is pleased: the garbage truck is yours now (fleet in the head office)."
 CONTROLS_PHOTO,"Fotomodus mit Kamerafahrten: P (Tasten im Fotomodus: F1)","Photo mode with camera moves: P (keys in photo mode: F1)"
 PHOTO_STATUS,"FOTOMODUS · {0} · {1} · Tempo {2} %","PHOTO MODE · {0} · {1} · speed {2}%"
 PHOTO_MOVE_FREE,1 Freie Kamera,1 Free camera

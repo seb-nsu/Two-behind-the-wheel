@@ -72,7 +72,7 @@ messen (nur Software-Rendering). **Bitte einmal auf deinem Rechner messen:** `Go
 | 1.17 | 15-Minuten-Lauf in 3 Etappen, Lieferstopp-Zone, Platzhalter-Töne, DE/EN-Texte | fertig | `core/Run/RunDirector.cs`, `game/src/Run/`, `game/locale/texte.csv` |
 | 1.18 | Echter Online-Test über zwei Steam-Accounts | **Sebastian** | siehe unten |
 
-**Kartenwahl.** Jedes Level-up (und jeder erledigte Lieferstopp) zeigt drei Karten. Die Zeit läuft 6 s lang zehnmal langsamer.
+**Kartenwahl.** Jedes Level-up (und jeder erledigte Lieferstopp) zeigt drei Karten. Die Zeit läuft 6 s lang zehnmal langsamer. Die erste Wahl einer Runde hat keine Uhr (das Spiel steht, bis beide gewählt haben); danach gilt Einstellungen → „Bedenkzeit“ (6 s, 12 s oder ohne Uhr; online die des Gastgebers). Karten, die zu einer offenen Evolution gehören, nennen sie unten („→ Evolution: …“). Seit 11.12.2026.
 Beide wählen mit Stick links/rechts (A/D) und bestätigen mit A (Leertaste).
 - Gleiche Wahl: **Teamgeist**, die Karte und dazu 10 % eines Levels als XP.
 - Verschiedene Wahl oder Zeit um: der **Kapitän** entscheidet. Das Token wandert danach zum Partner, aber nur, wenn ihr euch uneinig wart.
@@ -413,14 +413,14 @@ einmal. Nicht im Zombiemeister; Testskripte nur mit `--tipps`. Code: `core/Run/S
 
 ### Trinkgeld-Kette und Treffer-Gefühl (06.12.2026)
 
-- **Kette** oben rechts unter der Eiskugel: Zahl mit Multiplikator, darunter der rosa Schmelzbalken. Kunden, Drift-Turbos, Greifhaken-Würfe, Lieferstopps und Bosse verlängern sie; Treffer am Wagen lassen sie schneller schmelzen. Ab Kette 5 gibt es beim Reißen ein Banner.
+- **Kette** oben rechts unter der Eiskugel: Zahl mit Multiplikator, darunter der rosa Schmelzbalken. Kunden (bzw. die Schützen-Aufgabe des Wagens), Lieferstopps und Bosse verlängern sie. Drift-Turbos und Greifhaken-Würfe geben nur Punkte und kühlen eine laufende Kette 1,5 s nach; das Fenster ist dafür 20 s statt 10 s lang und schrumpft bis 10 s (seit 11.12.2026). Der erste Tagesauftrag ist immer ein Lieferauftrag. Treffer am Wagen lassen sie schneller schmelzen. Ab Kette 5 gibt es beim Reißen ein Banner.
 - **Tagesaufträge der Chefin:** drei pro Runde, sagt die Chefin nach dem Hof an; Liste mit Fortschritt rechts unter der Wertung.
 - **Endbildschirm:** Rang S bis D, Punkte, Sterne, beste Kette und der Platz in der Bestenliste (Solo und Duo getrennt, je Biom, `user://bestenliste.txt`; seit 08.12.2026, siehe unten).
 - **Treffer-Gefühl:** Gegner platzen in Splitter, Kamerawackeln und Gamepad-Rütteln bei Ramm-Serien, Schaden, Explosionen und Bossen. Stärke in `Main.Feel.cs` und `KoopCameraRig` (Shake-Gruppe).
 
 ### Wagen als Unikat (07.12.2026)
 
-- **Trophäen** wachsen während der Runde sichtbar an den Wagen, mit Banner „Neu am Wagen: …“: Gartenzwerg als Kühlerfigur (1.000 Gegner überfahren), Riesenwaffel aufs Dach (Kette 20), Krabbe an der Stoßstange (Boss besiegt), Trinkgeldglas auf der Theke (14 Kunden), Flammen-Aufkleber (20 Drift-Turbos), Möwenfeder-Wimpel (8 Greifhaken-Würfe). Jeder Tagesauftrag klebt einen goldenen Stern aufs Kabinendach.
+- **Trophäen** wachsen während der Runde sichtbar an den Wagen, mit Banner „Neu am Wagen: …“: Gartenzwerg als Kühlerfigur (1.000 Gegner überfahren), Riesenwaffel aufs Dach (Kette 20), Krabbe an der Stoßstange (Boss besiegt), Trinkgeldglas auf der Theke (14 Kunden), Flammen-Aufkleber (20 Drift-Turbos), Möwenfeder-Wimpel (8 Greifhaken-Würfe). Jeder Tagesauftrag klebt einen goldenen Stern aufs Kabinendach. Seit 11.12.2026 sitzen Trophäen, Sterne und Schäden auf jedem Wagen an der passenden Stelle (`TruckDressing.FitToKind`, Maße aus den Blockbench-Modellen).
 - **Schäden:** Dellen unter 70 % HP, Rauch aus der Motorhaube unter 45 %, lose Stoßstange mit Funken unter 20 %. Reparatur am Lieferstopp nimmt sie zurück.
 - Der Endbildschirm zeigt die Zeile „Am Wagen: …“. Code: `ShiftScore.Trophies` (Kern, läuft online mit), `game/src/Vehicle/TruckDressing.cs` (Anzeige).
 - Bilder: `xvfb-run godot --path game --rendering-driver opengl3 -- --wagen-bilder=ordner --ohne-hof` (Wagen neu, geschmückt, beschädigt, Schlusskunde).
@@ -428,7 +428,7 @@ einmal. Nicht im Zombiemeister; Testskripte nur mit `--tipps`. Code: `core/Run/S
 ### Bimmel und Chefin (07.12.2026, Spielgefühl Maßnahme 5)
 
 - **Bimmel (H bzw. X):** Die Hupe spielt die Eiswagen-Melodie, eine hellblaue Welle zeigt den Umkreis (50 m). Wartende Kunden darin bekommen Geduld zurück und laufen zum Wagen, Noten über dem Kopf markieren Bimmel-Kunden (+1 Trinkgeld, +50 Punkte × Kette). Fehlt Kundschaft, kommt gleich ein Kunde in die Nähe. Gegner im Umkreis werden 6 s lang 25 % schneller. Danach 20 s Pause; die Zeile über dem Funk zeigt „Bimmel bereit“, „Bimmel spielt“ oder die Sekunden bis bereit. Im Hof und während der Kartenwahl bimmelt nichts; die Doppel-Hupe für Sonderkarten bleibt gleich.
-- **Chefin:** kommentiert Kette, Tagesaufträge, Trophäen, Bosse, Bimmel, verlorene Kunden und den Schlusskunden, plaudert bei Funkstille. Textfarbe nach Stimmung (grün-gelb Lob, rot Ärger), dazu ein Platzhalter-Geplapper statt Stimme.
+- **Chefin:** kommentiert Kette, Tagesaufträge, Trophäen, Bosse, Bimmel, verlorene Kunden und den Schlusskunden, plaudert bei Funkstille. Bei der Anfahrt auf Lieferstopp oder Schlusskunde (40 m), in der Zone und während einer Bosswarnung schweigt sie und hält neue Aufträge zurück (11.12.2026). Textfarbe nach Stimmung (grün-gelb Lob, rot Ärger), dazu ein Platzhalter-Geplapper statt Stimme.
 - Endbildschirm: Zeile „Bimmel: N× geläutet · M Bimmel-Kunden“.
 - Bilder: `xvfb-run godot --path game --rendering-driver opengl3 -- --bimmel-bilder=ordner --ohne-hof`.
 - Bot-Simulation ohne Bimmel zum Vergleich: `dotnet run -c Release -- --runs=24 --ohne-bimmel`.
@@ -436,7 +436,7 @@ einmal. Nicht im Zombiemeister; Testskripte nur mit `--tipps`. Code: `core/Run/S
 ### Firmenzentrale, erste Stufe (07.12.2026, Plan 5.5)
 
 - Am Rundenende zeigt der Endbildschirm „Trinkgeld der Runde +X · Konto Y“; das Trinkgeld bleibt über Runden erhalten (`user://profil.cfg`, Abschnitt `firmenzentrale`). Testläufe (`--smoke-test` usw.) schreiben nichts.
-- Hauptmenü → „Firmenzentrale“: Kopfzeile mit Konto, Runden zu zweit/solo, Lieferstopps, Schlussbestellungen, Trophäen-Vitrine. Darunter die Werkstatt: Stoßstange (+10 HP), Motor (−10 % Sprit), Kühltruhe (Kette +1 s), Magnet (+20 % Sammelradius), je 3 Stufen für 50/120/250 Trinkgeld. Enter/A kauft, Esc/B zurück.
+- Hauptmenü → „Firmenzentrale“: Kopfzeile mit Konto, Runden zu zweit/solo, Lieferstopps, Schlussbestellungen, Trophäen-Vitrine. Darunter die Werkstatt: Stoßstange (+10 HP), Motor (−10 % Sprit), Kühltruhe (Kette +1 s), Magnet (+20 % Sammelradius), je 3 Stufen für 50/120/250 Trinkgeld. Enter/A kauft, Esc/B zurück. Den Müllwagen gibt es geschenkt, sobald der erste Schlusskunde beliefert ist (11.12.2026).
 - Code: `core/Run/Workshop.cs` (`MetaProfile`, Tests `WorkshopTests`), `game/src/Boot/Main.Meta.cs`, `game/src/Run/ProfileStore.cs`. Bot-Simulation: `--werkstatt=N` setzt alle Verbesserungen auf Stufe N, der Bericht zeigt Trinkgeld je Runde.
 - Zweite Stufe: Firmenzentrale → „Kartenpool“ listet alle Karten außer Evolutionen, gesperrte oben. Enter/A schaltet eine gesperrte Karte für 80 Trinkgeld frei, nimmt eine freie Karte heraus (Sperrliste, höchstens 3) oder legt sie zurück. Testläufe ziehen immer aus dem vollen Pool.
 - Biom-Eintrag im Hauptmenü wechselt nur zwischen offenen Biomen; der Campingplatz öffnet nach 3 Lieferstopps. `--biom=camping` auf der Kommandozeile geht immer.
@@ -513,7 +513,7 @@ Hauptmenü → „Schicht fahren …“ → „Schicht: …“ schaltet mit Ente
 |---|---|---|---|
 | 0 | Frühschicht | keine (normales Spiel) | – |
 | 1 | Spätschicht | 25 % mehr Gegner, Erfahrung je Gegner ×0,8 (zusammen gleich viel) | +15 % |
-| 2 | Nachtschicht | dunkel, Scheinwerfer und Thekenlampe, heller Kreis um den Wagen; Minikarte zeigt Kleingegner nur bis 25 m | +30 % |
+| 2 | Nachtschicht | dunkel, Scheinwerfer und Thekenlampe, heller Kreis um den Wagen; Minikarte zeigt Gegner (außer Bossen) nur bis 15 m | +30 % |
 | 3 | Doppelschicht | Gegner und Bosse +30 % Lebenspunkte | +45 % |
 | 4 | Wochenendschicht | Kunden warten 16 statt 25 s | +60 % |
 | 5 | Feiertagsschicht | Wagen nimmt 25 % mehr Schaden, Lieferstopps reparieren 12,5 statt 25 % | +75 % |

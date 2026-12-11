@@ -301,4 +301,23 @@ public class ChefRadioTests
         Assert.Equal(20, b.LineValue);
         Assert.Equal(0, r.Remaining);
     }
+
+    [Fact]
+    public void Im_entscheidenden_Moment_schweigt_die_Chefin_und_haelt_Auftraege_zurueck()
+    {
+        var c = new ChefRadio();
+        var rng = new DeterministicRandom(3);
+        var busy = new ChefSignals { DriverPeer = 1, Busy = true };
+        c.Tick(Dt, 10f, busy, rng, false);
+        byte seq = c.LineSeq;
+        busy.CustomersLost = 1;
+        c.Tick(Dt, ChefRadio.OrderTimes[0], busy, rng, false);
+        Assert.Equal(ChefOrder.None, c.Order);
+        Assert.Equal(seq, c.LineSeq);
+
+        // Vorbei: der Auftrag kommt nach.
+        c.Tick(Dt, ChefRadio.OrderTimes[0] + 1f, new ChefSignals { DriverPeer = 1, CustomersLost = 1 }, rng, false);
+        Assert.NotEqual(ChefOrder.None, c.Order);
+        Assert.Equal(ChefLine.OrderGiven, c.Line);
+    }
 }

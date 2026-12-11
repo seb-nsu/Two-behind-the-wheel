@@ -327,6 +327,8 @@ Am 04.12.2026 in die nächste Phase übernommen (Entscheidung Sebastian), am 05.
 - Die Demo (falls draußen) hält, was der EA-Start bietet.
 - Sebastian hält das Spiel für fertig, ausgereift und gut.
 
+**Wagen zum EA-Start (Prüfpaket 11.12.2026, Punkt 18, freigegeben):** Rasenmäher-Traktor und Feuerwehr-Oldtimer kommen nicht zum Start, sondern als Updates im Early Access. Beide Gutachter fanden die Schützen-Aufgabe dort zu schwach (Traktor: kaum Entscheidung; Feuerwehr: Pumpen als Taktpflicht). Bis dahin bekommen sie eine eigene Schützen-Entscheidung; der Code bleibt drin, gesperrt wird erst im Release-Build. Ob der Fahrschulwagen zum Start dabei ist, entscheidet seine Überarbeitung (Punkt 17). Der Müllwagen wird nach dem ersten Schlusskunden geschenkt (Punkt 25, gebaut).
+
 ---
 
 ## 9. Phase 6: Early-Access-Start und Betrieb

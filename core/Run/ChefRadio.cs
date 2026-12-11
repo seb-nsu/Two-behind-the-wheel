@@ -79,6 +79,11 @@ public struct ChefSignals
     public int ChimesWasted;
     /// <summary>Hupen, während die Bimmel Pause hatte.</summary>
     public int Honks;
+    /// <summary>
+    /// Entscheidender Moment (Prüfpaket 11.12.2026, Punkt 21): Anfahrt auf Lieferstopp oder Schlusskunde, Halten in der
+    /// Zone, Bosswarnung. Dann schweigt die Chefin (nur Nebensprüche; Antworten auf Lieferung bleiben) und hält neue Aufträge zurück.
+    /// </summary>
+    public bool Busy;
 }
 
 /// <summary>
@@ -119,6 +124,7 @@ public sealed class ChefRadio
     private int _honksAtWindow;
     private float _honkWindowTime;
 
+    private bool _busy;
     public ChefOrder Order { get; private set; }
     public float OrderTimeLeft { get; private set; }
     /// <summary>Fortschritt des Auftrags (Anzahl, Sekunden).</summary>
@@ -253,6 +259,7 @@ public sealed class ChefRadio
     public void Tick(float dt, float runTime, in ChefSignals s, DeterministicRandom rng, bool solo)
     {
         if (!_hasLast) { _last = s; _hasLast = true; }
+        _busy = s.Busy;
         _cooldown = MathF.Max(0f, _cooldown - dt);
 
         // Blame: wer fährt, bekommt Schaden und leeren Tank angerechnet.
@@ -272,7 +279,7 @@ public sealed class ChefRadio
             Say(ChefLine.HeavyDamage, d);
         }
 
-        if (Order == ChefOrder.None && _nextOrder < OrderTimes.Length && runTime >= OrderTimes[_nextOrder])
+        if (!_busy && Order == ChefOrder.None && _nextOrder < OrderTimes.Length && runTime >= OrderTimes[_nextOrder])
             StartOrder(rng, solo, s);
         if (Order != ChefOrder.None) TickOrder(dt, s);
 
@@ -301,7 +308,7 @@ public sealed class ChefRadio
             Say(ChefLine.Honking, 0);
         }
 
-        _quiet += dt;
+        if (!s.Busy) _quiet += dt;
         if (_quiet >= SmalltalkAfter && runTime >= SmalltalkFrom)
         {
             // Reihenfolge je Runde verschieden, aber ohne Wiederholung, bis alle durch sind.
@@ -375,7 +382,7 @@ public sealed class ChefRadio
 
     private void Say(ChefLine line, int peer, int value = 0)
     {
-        if (_cooldown > 0f) return;
+        if (_cooldown > 0f || _busy) return;
         ForceSay(line, peer, ChefOrder.None, value);
     }
 
