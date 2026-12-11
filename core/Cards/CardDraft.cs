@@ -42,13 +42,15 @@ public readonly record struct DraftInput(bool Left, bool Right, bool Confirm, bo
 }
 
 /// <summary>
-/// Kartenwahl beim gemeinsamen Level-up (GDD 7.2): 6 s Bullet-Time, drei Karten, Einigkeit gibt „Teamgeist!“,
+/// Kartenwahl beim gemeinsamen Level-up (GDD 7.2): 6 s Bullet-Time (einstellbar 12 s oder ohne Uhr, die erste Wahl immer ohne), drei Karten, Einigkeit gibt „Teamgeist!“,
 /// sonst entscheidet das Kapitäns-Token, das danach zum Partner wechselt. Jeder Spieler hat ein Veto pro Run.
 /// Spieler sind 0 und 1 (Peer 1 und 2). Rein logisch, der Host rechnet sie, der Gast zeigt sie nur an.
 /// </summary>
 public sealed class CardDraft
 {
     public const float Duration = 6f;
+    /// <summary>Längere Bedenkzeit aus den Einstellungen (KI-Gutachten 11.12.2026: 6 s reichen nicht zum Lesen und Verhandeln).</summary>
+    public const float LongDuration = 12f;
     /// <summary>90 % Zeitlupe während der Wahl.</summary>
     public const float TimeScale = 0.1f;
     public const float TeamSpiritXpBonus = 0.10f;
@@ -62,6 +64,21 @@ public sealed class CardDraft
     public bool Active { get; private set; }
     public bool Solo { get; private set; }
     public float TimeLeft { get; private set; }
+
+    /// <summary>Bedenkzeit je Wahl in Sekunden; 0 = ohne Uhr (Spiel pausiert, bis beide gewählt haben).</summary>
+    public float Limit { get; set; } = Duration;
+
+    /// <summary>Die erste Wahl jeder Schicht läuft immer ohne Uhr, damit man die Karten in Ruhe lesen kann.</summary>
+    public bool FirstWithoutTimer { get; set; }
+
+    /// <summary>Diese Wahl läuft ohne Uhr: Das Spiel steht, bis beide gewählt haben (bei Uneinigkeit entscheidet der Kapitän).</summary>
+    public bool Untimed { get; private set; }
+
+    /// <summary>Zeitfaktor fürs Spiel während der Wahl: Zeitlupe mit Uhr, Stillstand ohne.</summary>
+    public float CurrentTimeScale => Untimed ? 0f : TimeScale;
+
+    /// <summary>Volle Bedenkzeit dieser Wahl (für den Balken), 0 ohne Uhr.</summary>
+    public float CurrentLimit => Untimed ? 0f : Limit;
     /// <summary>Spieler (0/1), der gerade das Kapitäns-Token hat.</summary>
     public int Captain { get; private set; }
     /// <summary>Wie viele Wahlen schon entschieden wurden (für Anzeige-Wechsel beim Gast).</summary>
@@ -103,7 +120,8 @@ public sealed class CardDraft
         for (int s = 0; s < _offer.Length; s++) _offer[s] = s < offer.Length ? offer[s] : -1;
         Active = true;
         Solo = solo;
-        TimeLeft = Duration;
+        Untimed = Limit <= 0f || (FirstWithoutTimer && Round == 0);
+        TimeLeft = Untimed ? 0f : Limit;
         for (int p = 0; p < 2; p++)
         {
             _vote[p] = NoVote;
@@ -133,11 +151,19 @@ public sealed class CardDraft
     public DraftResult? Update(float realDt)
     {
         if (!Active) return null;
+        int cap = Captain, partner = 1 - Captain;
+        if (Untimed)
+        {
+            // Ohne Uhr: warten, bis beide gewählt haben; uneinig entscheidet der Kapitän sofort.
+            if (Solo || _vote[0] == NoVote || _vote[1] == NoVote) return null;
+            var u = Finish(_vote[cap], DraftResolution.Captain, cap);
+            Captain = partner;
+            return u;
+        }
         TimeLeft -= realDt;
         if (TimeLeft > 0f) return null;
         TimeLeft = 0f;
 
-        int cap = Captain, partner = 1 - Captain;
         if (Solo) return Finish(_vote[cap] != NoVote ? _vote[cap] : _cursor[cap], DraftResolution.Solo, cap);
         bool capVoted = _vote[cap] != NoVote, partnerVoted = _vote[partner] != NoVote;
         if (capVoted && partnerVoted)
@@ -197,7 +223,7 @@ public sealed class CardDraft
     /// <summary>Zustand fürs Netz (Host → Gast).</summary>
     public void Write(Net.ByteWriter w)
     {
-        byte flags = (byte)((Active ? 1 : 0) | (Solo ? 2 : 0) | (_vetoAvailable[0] ? 4 : 0) | (_vetoAvailable[1] ? 8 : 0) | (Captain == 1 ? 16 : 0));
+        byte flags = (byte)((Active ? 1 : 0) | (Solo ? 2 : 0) | (_vetoAvailable[0] ? 4 : 0) | (_vetoAvailable[1] ? 8 : 0) | (Captain == 1 ? 16 : 0) | (Untimed ? 32 : 0));
         w.Byte(flags);
         w.Byte((byte)Round);
         w.Half(TimeLeft);
@@ -219,8 +245,10 @@ public sealed class CardDraft
         _vetoAvailable[0] = (flags & 4) != 0;
         _vetoAvailable[1] = (flags & 8) != 0;
         Captain = (flags & 16) != 0 ? 1 : 0;
+        Untimed = (flags & 32) != 0;
         Round = r.Byte();
         TimeLeft = r.Half();
+        Limit = Untimed ? Limit : Math.Max(Limit, TimeLeft);
         for (int s = 0; s < 3; s++) _offer[s] = r.Byte() - 1;
         for (int p = 0; p < 2; p++)
         {

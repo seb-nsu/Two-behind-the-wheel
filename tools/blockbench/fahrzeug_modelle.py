@@ -246,18 +246,18 @@ def pizza_turret():
 
 
 def fire_engine():
-    """Feuerwehr-Oldtimer (2,4 x 6,6 m): rote Haube mit Messingkühler, offene Kabine mit Glocke, Aufbau, Holzleiter."""
+    """Feuerwehr-Oldtimer (2,4 x 6,6 m): dunkelrot (seit 11.12.2026, Pink bleibt dem Eiswagen), Haube mit Messingkühler, offene Kabine mit Glocke, Aufbau, Holzleiter."""
     c = [
         cube("rahmen", SCHATTEN, [-16, 6, -52], [16, 10, 52]),
-        cube("haube", ERDBEERE, [-12, 10, -52], [12, 26, -30]),
-        cube("haube_falz", ERDBEERE_D, [-0.5, 26, -52], [0.5, 26.4, -30]),
+        cube("haube", ERDBEERE_D, [-12, 10, -52], [12, 26, -30]),
+        cube("haube_falz", TINTE, [-0.5, 26, -52], [0.5, 26.4, -30]),
         cube("kuehler", GOLD, [-11, 11, -52.6], [11, 26, -52]),
         cube("kuehlergrill", B_DUNKEL, [-9, 13, -53], [9, 24, -52.6]),
         *sym(cube("scheinwerfer_r", ZITRONE, [12, 20, -51], [17, 25, -46]),
-             cube("kotfluegel_v_r", ERDBEERE_D, [12, 12, -50], [20, 15, -28]),
+             cube("kotfluegel_v_r", SCHATTEN, [12, 12, -50], [20, 15, -28]),
              cube("trittbrett_r", BETON, [17, 8, -28], [21, 10, -12])),
         # Offene Kabine mit Windschutzscheibe, Glocke und Blaulicht
-        cube("kabine", ERDBEERE, [-17, 10, -30], [17, 24, -14]),
+        cube("kabine", ERDBEERE_D, [-17, 10, -30], [17, 24, -14]),
         cube("scheibe", HIMMEL_H, [-15, 26, -30.5], [15, 36, -29.5]),
         cube("scheiben_rahmen", GOLD, [-15.5, 36, -31], [15.5, 37, -29]),
         cube("sitzbank", TINTE, [-15, 24, -22], [15, 28, -15]),
@@ -266,8 +266,8 @@ def fire_engine():
         cube("glocke_halter", ASPHALT, [14, 26, -32.5], [15, 30, -31.5]),
         cube("blaulicht", BLAU, [-2.5, 37, -31], [2.5, 41, -28]),
         # Aufbau mit Rollläden und Messing-Zierlinie
-        cube("aufbau", ERDBEERE, [-18, 10, -14], [18, 32, 50]),
-        cube("aufbau_dach", ERDBEERE_D, [-17, 32, -14], [17, 34, 50]),
+        cube("aufbau", ERDBEERE_D, [-18, 10, -14], [18, 32, 50]),
+        cube("aufbau_dach", SCHATTEN, [-17, 32, -14], [17, 34, 50]),
         *sym(cube("rolladen_r", BETON, [18, 13, -10], [18.4, 29, 44]),
              cube("zierlinie_r", GOLD, [18.3, 29.5, -14], [18.7, 31, 50]),
              cube("schlauch_r", SAHNE, [18.2, 16, 46], [21, 26, 49])),
@@ -289,7 +289,7 @@ def fire_turret():
     """Wasserwerfer: Drehteller, rotes Gehäuse, Messingrohr nach -Z, Handrad."""
     return [
         cube("teller", ASPHALT, [-5, -2, -5], [5, 2, 5]),
-        cube("gehaeuse", ERDBEERE, [-3.5, 2, -3], [3.5, 9, 4]),
+        cube("gehaeuse", ERDBEERE_D, [-3.5, 2, -3], [3.5, 9, 4]),
         cube("rohr", GOLD, [-1.5, 4.5, -20], [1.5, 7.5, -3]),
         cube("duese", GOLD, [-2.5, 4, -23], [2.5, 8, -20]),
         cube("handrad", TINTE, [3.5, 3.5, -1], [4.5, 8.5, 4]),

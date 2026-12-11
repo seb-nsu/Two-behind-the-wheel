@@ -41,7 +41,7 @@ public partial class Main
     /// <summary>Zeitfaktor dieses Ticks: 1, Kartenwahl-Zeitlupe oder Hit-Stop. Zählt den Hit-Stop herunter.</summary>
     private float TickTimeScale()
     {
-        if (_draft.Active) return CardDraft.TimeScale;
+        if (_draft.Active) return _draft.CurrentTimeScale;
         if (_hitStopTicks > 0)
         {
             _hitStopTicks--;

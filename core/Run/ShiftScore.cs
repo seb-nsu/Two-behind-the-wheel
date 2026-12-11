@@ -65,7 +65,8 @@ public struct ShiftSignals
 /// <summary>
 /// Schicht-Wertung (Richtung A „Lieferdienst mit Ketten“, docs/review/SPIELGEFUEHL-2026-12.md):
 /// <list type="bullet">
-/// <item><b>Trinkgeld-Kette:</b> Kunden, Drift-Turbos, Würfe, Lieferstopps und Bosse sind Glieder; Ramm-Kills geben Punkte und kühlen nach.
+/// <item><b>Trinkgeld-Kette:</b> Kunden, Lieferstopps und Bosse sind Glieder. Drift-Turbos, Würfe und Ramm-Kills geben Punkte und
+/// kühlen nach, halten die Kette aber nicht allein (KI-Gutachten 11.12.2026: sonst lohnt es, am Kunden vorbeizufahren).
 /// Jedes Glied füllt die Kühlung wieder auf; danach schmilzt sie. Schaden am Wagen lässt sie schneller schmelzen.
 /// Ist sie leer, reißt die Kette. Je länger die Kette, desto höher der Multiplikator (bis ×5) und desto kürzer das Fenster.</item>
 /// <item><b>Tagesaufträge:</b> drei feste Ziele pro Runde, jedes gibt einen Stern und Trinkgeld.</item>
@@ -84,6 +85,9 @@ public sealed class ShiftScore
     public const float MeltPerDamage = 0.3f;
     /// <summary>Sekunden Kühlung pro Ramm-Kill während einer Kette (höchstens bis zum vollen Fenster).</summary>
     public const float CoolingPerRamKill = 0.15f;
+    /// <summary>Sekunden Kühlung pro Drift-Turbo oder Wurf während einer Kette. Ein Turbo braucht 1,5 s Drift, also schmilzt
+    /// die Kette auch bei Dauer-Drift netto weiter: Nur Kunden, Lieferstopps und Bosse füllen sie ganz.</summary>
+    public const float CoolingPerManeuver = 1.0f;
     public const float MaxMultiplier = 5f;
     public const int TipsPerStar = 20;
 
@@ -105,11 +109,20 @@ public sealed class ShiftScore
     /// <summary>Am Ende der Nachspielzeit ist nur noch dieser Anteil übrig (das Eis ist halb geschmolzen).</summary>
     public const float LateMinFactor = 0.4f;
 
+    /// <summary>Lieferaufträge: der erste Tagesauftrag kommt immer von hier, damit die Schicht ums Liefern geht (11.12.2026).</summary>
+    private static readonly DailyGoal[] DeliveryPool =
+    {
+        DailyGoal.ServeCustomers, DailyGoal.ChainLength, DailyGoal.Deliveries,
+    };
+
     private static readonly DailyGoal[] Pool =
     {
         DailyGoal.ChainLength, DailyGoal.ServeCustomers, DailyGoal.RamKills, DailyGoal.DriftTurbos,
         DailyGoal.Deliveries, DailyGoal.HookThrows, DailyGoal.Boss, DailyGoal.Score,
     };
+
+    /// <summary>Gehört der Auftrag zum Liefern (Kunden, Kette, Lieferstopps)?</summary>
+    public static bool IsDeliveryGoal(DailyGoal g) => Array.IndexOf(DeliveryPool, g) >= 0;
 
     private ShiftSignals _last;
     private bool _hasLast;
@@ -204,9 +217,13 @@ public sealed class ShiftScore
         _ => 0,
     };
 
-    /// <summary>Drei verschiedene Aufträge aus dem Pool ziehen (zu Rundenbeginn, gleich auf Host und lokal).</summary>
+    /// <summary>
+    /// Drei verschiedene Aufträge ziehen (zu Rundenbeginn, gleich auf Host und lokal). Der erste ist immer ein Lieferauftrag,
+    /// die beiden anderen kommen aus dem ganzen Pool.
+    /// </summary>
     public void PickGoals(DeterministicRandom rng)
     {
+        Goals[0] = DeliveryPool[(int)(rng.NextFloat() * DeliveryPool.Length) % DeliveryPool.Length];
         Span<int> idx = stackalloc int[Pool.Length];
         for (int i = 0; i < idx.Length; i++) idx[i] = i;
         for (int i = idx.Length - 1; i > 0; i--)
@@ -214,11 +231,13 @@ public sealed class ShiftScore
             int j = (int)(rng.NextFloat() * (i + 1)) % (i + 1);
             (idx[i], idx[j]) = (idx[j], idx[i]);
         }
-        for (int k = 0; k < GoalCount; k++)
+        int k = 1;
+        for (int i = 0; i < idx.Length && k < GoalCount; i++)
         {
-            Goals[k] = Pool[idx[k]];
-            GoalDone[k] = false;
+            if (Pool[idx[i]] == Goals[0]) continue;
+            Goals[k++] = Pool[idx[i]];
         }
+        Array.Clear(GoalDone);
     }
 
     /// <summary>Fortschritt eines Auftrags (für die Anzeige).</summary>
@@ -255,8 +274,9 @@ public sealed class ShiftScore
         }
         int chimed = s.ChimeServes - _last.ChimeServes;
         if (chimed > 0) Score += (int)(chimed * PointsChimeCustomer * Multiplier);
-        for (int i = 0; i < s.DriftTurbos - _last.DriftTurbos; i++) Link(1, PointsDriftTurbo);
-        for (int i = 0; i < s.HookThrows - _last.HookThrows; i++) Link(1, PointsHookThrow);
+        // Drift-Turbos und Würfe: Punkte und etwas Kühlung, aber kein Glied (KI-Gutachten 11.12.2026).
+        for (int i = 0; i < s.DriftTurbos - _last.DriftTurbos; i++) Maneuver(PointsDriftTurbo);
+        for (int i = 0; i < s.HookThrows - _last.HookThrows; i++) Maneuver(PointsHookThrow);
         for (int i = 0; i < s.Delivered - _last.Delivered; i++) Link(2, PointsDelivery);
         for (int i = 0; i < s.Bosses - _last.Bosses; i++) Link(3, PointsBoss);
 
@@ -299,6 +319,12 @@ public sealed class ShiftScore
         BestChain = Math.Max(BestChain, Chain);
         CoolingMax = MathF.Max(MinWindow, BaseWindow - Chain * WindowPerLink) + WindowBonus;
         Cooling = CoolingMax;
+    }
+
+    private void Maneuver(int points)
+    {
+        Score += (int)(points * Multiplier);
+        if (Chain > 0) Cooling = MathF.Min(CoolingMax, Cooling + CoolingPerManeuver);
     }
 
     private void Break()

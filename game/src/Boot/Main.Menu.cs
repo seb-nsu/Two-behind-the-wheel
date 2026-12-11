@@ -161,6 +161,11 @@ public partial class Main
             case MainMenu.Streamer:
                 Clips.ClipSettings.ToggleStreamer();
                 break;
+            case MainMenu.CardTime:
+                Profile.CycleCardTime();
+                _draft.Limit = Profile.CardTimeSeconds;
+                if (_script == null) ProfileStore.Save(Profile);
+                break;
             case MainMenu.Hints:
                 Profile.ToggleHints();
                 _hints.Enabled = !Profile.HintsOff && _zm == null;
@@ -221,6 +226,7 @@ public partial class Main
         MainMenu.Replay => Loc.T(Clips.ClipSettings.ReplayEnabled ? "MENU_REPLAY_ON" : "MENU_REPLAY_OFF"),
         MainMenu.Streamer => Loc.T(Clips.ClipSettings.StreamerMode ? "MENU_STREAMER_ON" : "MENU_STREAMER_OFF"),
         MainMenu.Hints => Loc.T(Profile.HintsOff ? "MENU_HINTS_OFF" : "MENU_HINTS_ON"),
+        MainMenu.CardTime => Loc.T("MENU_CARDTIME_" + Profile.CardTime),
         MainMenu.Shadows => Loc.T("MENU_SHADOWS_" + World.GraphicsSettings.Shadows.ToString().ToUpperInvariant()),
         MainMenu.Workshop => Loc.F("MENU_WORKSHOP", Profile.Tips),
         MainMenu.WorkshopHeader => WorkshopHeaderText(),
