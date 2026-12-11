@@ -75,7 +75,7 @@ public sealed partial class CombatWorld
         e.LastHit = DamageSource.Other;
         JellyBursts++;
         SlipTimer = JellySlipSeconds;
-        if (!v.Invulnerable && !GodMode && InvulnerableTime <= 0f) TakeHit(e.Def.ContactDamage * Stats[StatId.CollisionDamageTaken]);
+        if (!v.Invulnerable && !GodMode && InvulnerableTime <= 0f) TakeHit(e.Def.ContactDamage * Stats[StatId.CollisionDamageTaken], Run.HarmSource.Sea);
     }
 
     /// <summary>Krake berührt den Wagen: hält sich fest, wenn noch Platz ist und sie nicht gerade abgeschüttelt wurde.</summary>
@@ -126,7 +126,7 @@ public sealed partial class CombatWorld
             // Saugt: kleiner Schaden je Sekunde, dafür bremst sie (ClingSpeedFactor).
             if (e.ContactCooldown > 0f || e.FrozenTimer > 0f || e.StunTimer > 0f) continue;
             e.ContactCooldown = 1f;
-            if (!v.Invulnerable && !GodMode && InvulnerableTime <= 0f) TakeHit(e.Def.ContactDamage * Stats[StatId.CollisionDamageTaken]);
+            if (!v.Invulnerable && !GodMode && InvulnerableTime <= 0f) TakeHit(e.Def.ContactDamage * Stats[StatId.CollisionDamageTaken], Run.HarmSource.Sea);
         }
     }
 

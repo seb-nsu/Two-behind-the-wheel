@@ -91,7 +91,7 @@ public partial class MusicPlayer : Node
         var state = Source();
         var cue = MusicDirector.Pick(state);
         Wanted = cue;
-        UpdateMuffle(MusicDirector.Muffled(state), delta);
+        UpdateMuffle(MusicDirector.Muffled(state), MusicDirector.Tempo(state), delta);
         UpdateGain(MusicDirector.GainDb(state), delta);
         CountBeats();
 
@@ -201,11 +201,14 @@ public partial class MusicPlayer : Node
         return ogg;
     }
 
-    private void UpdateMuffle(bool muffled, double delta)
+    private float _tempo = 1f;
+
+    private void UpdateMuffle(bool muffled, float tempo, double delta)
     {
         float target = muffled ? 1f : 0f;
         _muffle = Mathf.MoveToward(_muffle, target, (float)delta * 4f);
-        float pitch = Mathf.Lerp(1f, MusicDirector.MuffledPitch, _muffle);
+        _tempo = Mathf.MoveToward(_tempo, tempo, (float)delta * 0.1f); // in knapp einer Sekunde, ohne Ruck
+        float pitch = Mathf.Lerp(_tempo, MusicDirector.MuffledPitch, _muffle);
         foreach (var p in _players) p.PitchScale = pitch;
         AudioSettings.SetLowPassEnabled(_muffle > 0.001f);
         if (AudioSettings.MusicLowPass() is { } lp)

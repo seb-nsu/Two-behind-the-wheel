@@ -52,6 +52,7 @@ public partial class CombatRenderer
             DrivingSign.Left => "←",
             DrivingSign.Right => "→",
             DrivingSign.Stop => "STOP",
+            DrivingSign.Fork => "← ?  →",
             _ => "",
         };
         // Wartend (nur der Schütze weiß Bescheid): klein und grau. Hochgehalten: groß, rot bei Stopp, sonst blau.

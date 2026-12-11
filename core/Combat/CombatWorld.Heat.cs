@@ -25,6 +25,12 @@ public sealed partial class CombatWorld
 
     private bool _fireWasDown, _reloadTried;
 
+    /// <summary>
+    /// Überhitzung an (Standard). Aus nur für den Bot-Vergleich (Gutachten 11.12.2026, Punkt 6: Schütze überladen,
+    /// Überhitzung ist erster Streichkandidat). Aus bleibt der Werfer kalt und feuert ohne Pause.
+    /// </summary>
+    public bool HeatEnabled { get; set; } = true;
+
     /// <summary>0 = kalt, 1 = überhitzt.</summary>
     public float Heat { get; private set; }
     public bool Overheated { get; private set; }
@@ -90,6 +96,7 @@ public sealed partial class CombatWorld
     /// <summary>Nach jedem Softeis-Schuss.</summary>
     private void AddShotHeat()
     {
+        if (!HeatEnabled) return;
         Heat = Math.Min(1f, Heat + HeatPerShot);
         if (Heat < 1f) return;
         Overheated = true;

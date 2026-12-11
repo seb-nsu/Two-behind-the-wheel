@@ -132,14 +132,51 @@ public sealed partial class CombatWorld
         _customerTimer = Rng.Range(CustomerIntervalMin, CustomerIntervalMax);
         // Von der Bimmel gerufen: näher am Wagen und hat sie schon gehört.
         bool called = TakeChimeCall(out float callMin, out float callMax);
-        if (Customers.Waiting >= MaxWaitingCustomers) return;
-        float a = Rng.Range(0f, MathF.Tau);
-        float r = called ? Rng.Range(callMin, callMax) : Rng.Range(24f, 42f);
-        var p = v.Pos + new Vector2(MathF.Cos(a), MathF.Sin(a)) * r;
+        int waiting = Customers.Waiting;
+        if (waiting >= MaxWaitingCustomers) return;
+        float patience = IsFireEngine ? FirePatience : CustomerField.Patience; // Feuerwehr: Lauben brennen länger
+        var flavor = IceFlavors.FromIndex((int)Rng.Range(0f, IceFlavors.Count));
+        if (called)
+        {
+            float a = Rng.Range(0f, MathF.Tau);
+            SpawnCustomerAt(v.Pos + new Vector2(MathF.Cos(a), MathF.Sin(a)) * Rng.Range(callMin, callMax), flavor, patience, true);
+            return;
+        }
+        // Zwei Kunden auf verschiedenen Seiten (Gutachten 11.12.2026, Punkt 6): Der Schütze wählt, wen er bedient,
+        // und damit, wohin der Fahrer lenkt. Wartet schon einer, kommt der neue auf die andere Seite.
+        float side = waiting == 1 ? -WaitingSide(v) : Rng.NextFloat() < 0.5f ? -1f : 1f;
+        SpawnCustomerAt(SidePos(v, side), flavor, patience, false);
+        if (waiting == 0 && PairedCustomers)
+        {
+            // Index der Sorte ist (int)flavor − 1; +1 oder +2 ergibt immer eine andere Sorte.
+            var other = IceFlavors.FromIndex((int)flavor + Math.Min(1, (int)Rng.Range(0f, 2f)));
+            SpawnCustomerAt(SidePos(v, -side), other, patience, false);
+        }
+    }
+
+    /// <summary>Kunden kommen als Paar links und rechts des Wagens (Standard). Aus nur für Bot-Vergleiche.</summary>
+    public bool PairedCustomers { get; set; } = true;
+
+    private void SpawnCustomerAt(Vector2 p, IceFlavor flavor, float patience, bool heard)
+    {
         float lim = ArenaHalfExtent - 6f;
-        p = Vector2.Clamp(p, new Vector2(-lim), new Vector2(lim));
-        // Feuerwehr: statt Kunden fangen Gartenlauben Feuer und brennen länger.
-        Customers.Spawn(p, IceFlavors.FromIndex((int)Rng.Range(0f, IceFlavors.Count)), IsFireEngine ? FirePatience : CustomerField.Patience, heard: called);
+        Customers.Spawn(Vector2.Clamp(p, new Vector2(-lim), new Vector2(lim)), flavor, patience, heard);
+    }
+
+    /// <summary>Stelle 24–42 m vom Wagen auf einer Seite (+1 rechts, −1 links), eher schräg voraus als hinten.</summary>
+    private Vector2 SidePos(in VehicleSnapshot v, float side)
+    {
+        float t = Rng.Range(-0.35f, 1.05f); // von leicht zurück bis gut 60° voraus
+        Vector2 dir = v.Right * side * MathF.Cos(t) + v.Forward * MathF.Sin(t);
+        return v.Pos + dir * Rng.Range(24f, 42f);
+    }
+
+    /// <summary>Seite des (ersten) wartenden Kunden: +1 rechts, −1 links.</summary>
+    private float WaitingSide(in VehicleSnapshot v)
+    {
+        foreach (ref readonly var c in Customers.Items)
+            if (c.State == CustomerState.Waiting) return Vector2.Dot(c.Pos - v.Pos, v.Right) >= 0f ? 1f : -1f;
+        return 1f;
     }
 
     /// <summary>

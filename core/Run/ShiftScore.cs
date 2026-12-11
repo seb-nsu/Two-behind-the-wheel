@@ -101,6 +101,11 @@ public sealed class ShiftScore
     public const int PointsHookThrow = 40;
     public const int PointsDelivery = 300;
     public const int PointsBoss = 500;
+    /// <summary>
+    /// Glieder für einen besiegten Boss (vorher 3): Die Kühlung ist danach voll, der Multiplikator steigt um 0,5.
+    /// Damit lohnt sich der zweite Boss vor der Schlusslieferung (Gutachten 11.12.2026, Punkt 19).
+    /// </summary>
+    public const int BossLinks = 5;
     public const int PointsPerStar = 500;
     public const int PointsPerDelivery = 300;
     /// <summary>Schlusslieferung (Final-Sprint): Grundwert vor Multiplikator.</summary>
@@ -279,7 +284,7 @@ public sealed class ShiftScore
         for (int i = 0; i < s.DriftTurbos - _last.DriftTurbos; i++) Maneuver(PointsDriftTurbo);
         for (int i = 0; i < s.HookThrows - _last.HookThrows; i++) Maneuver(PointsHookThrow);
         for (int i = 0; i < s.Delivered - _last.Delivered; i++) Link(2, PointsDelivery);
-        for (int i = 0; i < s.Bosses - _last.Bosses; i++) Link(3, PointsBoss);
+        for (int i = 0; i < s.Bosses - _last.Bosses; i++) Link(BossLinks, PointsBoss);
 
         // Rammen zählt nicht als Glied (sonst hält Dauerrammen jede Kette, Bot-Test 06.12.2026), kühlt aber etwas nach.
         int rams = s.RamKills - _last.RamKills;
