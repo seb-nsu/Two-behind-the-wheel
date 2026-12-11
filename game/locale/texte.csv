@@ -14,7 +14,7 @@ CARD_PANZERUNG_TEXT,+25 maximale HP,+25 max HP
 CARD_DRIFT_SCHARFSCHUETZE_NAME,Drift-Scharfschütze,Drift Sniper
 CARD_DRIFT_SCHARFSCHUETZE_TEXT,"Duo: +100 % Krit-Schaden, solange der Fahrer driftet. +10 % Krit-Chance",Duo: +100% crit damage while the driver drifts. +10% crit chance
 CARD_FRITTENFETT_NAME,Frittenfett-Einspritzung,Fryer-Oil Injection
-CARD_FRITTENFETT_TEXT,"Fahrer: +35 % Tempo, längerer Turbo. Schütze: +50 % Schaden. RISIKO: brennbare Ölspur, längerer Bremsweg","Driver: +35% speed, longer turbo. Gunner: +50% damage. RISK: flammable oil trail, longer braking distance"
+CARD_FRITTENFETT_TEXT,"Fahrer: +35 % Tempo, längerer Turbo. Schütze: +50 % Schaden. RISIKO: brennbare Ölspur, +25 % Spritverbrauch","Driver: +35% speed, longer turbo. Gunner: +50% damage. RISK: flammable oil trail, +25% fuel consumption"
 CARD_OFFENES_VERDECK_NAME,Offenes Verdeck,Open Roof
 CARD_OFFENES_VERDECK_TEXT,Schütze: +50 % Krit-Chance. RISIKO: +25 % Kollisionsschaden,Gunner: +50% crit chance. RISK: +25% collision damage
 CARD_KONDENSATOR_NAME,Überladener Kondensator,Overcharged Capacitor
@@ -34,6 +34,8 @@ KIND_1,Kompromiss-Karte,Trade-off Card
 KIND_2,Duo-Synergie,Duo Synergy
 KIND_3,Chaotische Sonderkarte,Chaotic Special Card
 DRAFT_TITLE,KARTENWAHL  {0} s,CARD PICK  {0} s
+DRAFT_TITLE_UNTIMED,KARTENWAHL  ohne Uhr,CARD PICK  no timer
+CARD_EVOLUTION_HINT,→ Evolution: {0},→ Evolves into: {0}
 DRAFT_HELP,Links/rechts: Karte · A/Leertaste: wählen · Y/Q: Veto (1× pro Runde),Left/right: card · A/Space: pick · Y/Q: veto (once per run)
 DRAFT_CAPTAIN,Kapitäns-Token: Spieler {0},Captain token: Player {0}
 DRAFT_VETOS,Veto übrig – Spieler 1: {0} · Spieler 2: {1},Veto left – Player 1: {0} · Player 2: {1}
@@ -858,6 +860,7 @@ SHIFT_START,{0}! {1},{0}! {1}
 BRIEF_SHIFT,{0} (Schichtzulage +{1} % Trinkgeld):,{0} (shift bonus +{1}% tips):
 REPORT_SHIFT_BONUS,(mit Schichtzulage {0} +{1} %),(incl. {0} bonus +{1}%)
 REPORT_SHIFT_UNLOCKED,Neue Schicht frei: {0}! (Hauptmenü: „Schicht fahren …“),"New shift unlocked: {0}! (main menu: ""Start a shift …"")"
+REPORT_VEHICLE_GIFT,"Die Chefin ist zufrieden: Der Müllwagen gehört jetzt euch (Fuhrpark in der Firmenzentrale).","The boss is pleased: the garbage truck is yours now (fleet in the head office)."
 CONTROLS_PHOTO,"Fotomodus mit Kamerafahrten: P (Tasten im Fotomodus: F1)","Photo mode with camera moves: P (keys in photo mode: F1)"
 PHOTO_STATUS,"FOTOMODUS · {0} · {1} · Tempo {2} %","PHOTO MODE · {0} · {1} · speed {2}%"
 PHOTO_MOVE_FREE,1 Freie Kamera,1 Free camera
@@ -898,7 +901,7 @@ HINT_TASK_PIZZA,"Pizza-Roller: Geworfen wird nur nach rechts. Der Ofen backt Piz
 HINT_TASK_FIRE,"Feuerwehr: Der Wasserwerfer schiebt Gegner weg. Schütze: Druck pumpen mit E · Steuerkreuz, im Takt der Musik am besten. Brennende Lauben löschen, bevor sie abbrennen.","Fire engine: the water cannon pushes enemies away. Gunner: pump pressure with E · D-pad, best to the beat. Put out burning sheds before they burn down."
 HINT_TASK_SCHOOL,"Fahrschule: Der Prüfungsbogen nennt die nächste Ansage. Schütze: Schild hochhalten (E · Steuerkreuz), dann hat der Fahrer 4 s. Der Fahrlehrer bremst mit (Leertaste · A).","Driving school: the test sheet shows the next instruction. Gunner: raise the sign (E · D-pad), then the driver has 4 s. The instructor can brake too (Space · A)."
 HINT_CAPS,"Bunte Mützen: Die Sorte in Mützenfarbe macht doppelten Schaden. Schütze: Sorte passend wechseln.","Coloured hats: the flavour matching the hat does double damage. Gunner: switch flavours to match."
-HINT_CHAIN,"Kette! Jeder bediente Kunde, Drift-Turbo und Wurf ist ein Glied und füllt die Kühlung (rosa Balken oben rechts). Ist sie leer, reißt die Kette. Lange Ketten vervielfachen die Punkte.","Chain! Every served customer, drift turbo and throw is a link and refills the cooling (pink bar top right). When it runs out, the chain breaks. Long chains multiply your points."
+HINT_CHAIN,"Kette! Jeder bediente Kunde, Lieferstopp und Boss ist ein Glied und füllt die Kühlung (rosa Balken oben rechts). Drift-Turbos und Würfe kühlen nur nach. Ist sie leer, reißt die Kette. Lange Ketten vervielfachen die Punkte.","Chain! Every served customer, delivery stop and boss is a link and refills the cooling (pink bar top right). Drift turbos and throws only top it up a little. When it runs out, the chain breaks. Long chains multiply your points."
 HINT_DRAFT,"Kartenwahl: Jeder zeigt auf eine Karte. Seid ihr uneins, entscheidet der Kapitän. Jeder hat ein Veto pro Runde (Q · Y).","Card pick: each of you points at a card. If you disagree, the captain decides. Each of you has one veto per run (Q · Y)."
 HINT_STOP,"Lieferstopp: Folgt dem Pfeil und bleibt 15 s in der grünen Zone. Dafür gibt es vollen Tank, Reparatur und eine Gratis-Karte. Verpasst ihr ihn, kommt das Ordnungsamt.","Delivery stop: follow the arrow and stay in the green zone for 15 s. You get a full tank, repairs and a free card. Miss it and the inspector comes."
 HINT_FUEL,"Der Tank wird leer: Bediente Kunden und Lieferstopps füllen ihn auf. Leer fährt der Wagen nur halb so schnell.","Fuel is running low: served customers and delivery stops refill it. Empty, the truck only drives at half speed."
@@ -911,6 +914,10 @@ HINT_FINAL,"Der Schlusskunde ruft! Fahrt zur rosa Zone und bleibt 10 s drin. Wer
 HINT_SWAP,"Rollen tauschen geht jederzeit: Tausch-Taste (Tab · B), der andere bestätigt. Der Wagen springt dann übers Dach.","You can swap roles any time: swap button (Tab · B), the other one confirms. The truck then jumps over its roof."
 MENU_HINTS_ON,Einsteiger-Tipps: an,Beginner tips: on
 MENU_HINTS_OFF,Einsteiger-Tipps: aus,Beginner tips: off
+MENU_CARDTIME_0,Kartenwahl: 6 Sekunden,Card pick: 6 seconds
+MENU_CARDTIME_1,Kartenwahl: 12 Sekunden,Card pick: 12 seconds
+MENU_CARDTIME_2,Kartenwahl: ohne Uhr,Card pick: no timer
+MENU_CARDTIME_DETAIL,"Bedenkzeit beim Level-up. Ohne Uhr steht das Spiel, bis beide gewählt haben; seid ihr uneinig, entscheidet der Kapitän. Die erste Wahl jeder Schicht läuft immer ohne Uhr. Online gilt die Einstellung des Gastgebers.","Thinking time at level-up. With no timer the game stands still until both have picked; if you disagree, the captain decides. The first pick of each shift never has a timer. Online, the host's setting applies."
 MENU_SHADOWS_HIGH,Schatten: hoch,Shadows: high
 MENU_SHADOWS_LOW,Schatten: niedrig,Shadows: low
 MENU_SHADOWS_OFF,Schatten: aus,Shadows: off

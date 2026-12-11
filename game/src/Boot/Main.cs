@@ -166,7 +166,8 @@ public partial class Main : Node3D
 
         // Woche 3: Karten, Lieferstopp, Timer
         _pool = new CardPool(CardLibrary.LoadAll());
-        _draft = new CardDraft();
+        // Testskripte wählen nicht von selbst: Ohne Zeitlimit bliebe die erste Kartenwahl dort offen (Netz-Test blieb stehen).
+        _draft = new CardDraft { Limit = Profile.CardTimeSeconds, FirstWithoutTimer = _script == null };
         _special = new SpecialSlot();
         _director = new RunDirector { Avoid = p => ZweiAmSteuer.Core.World.Biomes.IsWater(NetSession.Biome, p) };
         _chef = new ChefRadio();

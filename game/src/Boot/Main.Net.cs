@@ -354,7 +354,7 @@ public partial class Main
         if (fresh) ApplyLatestSnapshot();
         if (!_haveSnapshot) { _script?.Check(_tick); return; }
 
-        _timeScale = _draft.Active ? CardDraft.TimeScale : 1f;
+        _timeScale = _draft.Active ? _draft.CurrentTimeScale : 1f;
         float dt = realDt * _timeScale;
         bool guestDrives = _seats.DriverPeer == PeerTwo && _vehicle.RoofJump.State != RoofJumpState.Jumping;
         ApplyStatsToTuning();
@@ -464,7 +464,7 @@ public partial class Main
         {
             // Zurücksetzen auf den Host-Stand nach Gast-Eingabe „ack“, dann alles Neuere nachrechnen.
             int n = _prediction.ReplayTicks(header.AckGuestTick, header.HostRepeats, _tick, _replay);
-            float scale = _draft.Active ? CardDraft.TimeScale : 1f;
+            float scale = _draft.Active ? _draft.CurrentTimeScale : 1f;
             for (int k = 0; k < n; k++) _vehicle.PredictStep(_replay[k], Dt * scale, scale);
         }
         _prediction.AddCorrection(ToNum(displayedBefore), ToNum(_vehicle.GlobalPosition));

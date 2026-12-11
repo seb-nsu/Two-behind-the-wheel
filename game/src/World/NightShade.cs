@@ -15,8 +15,11 @@ public partial class NightShade : CanvasLayer
     public const float ClearRadius = 0.27f;
     public const float FadeWidth = 0.2f;
     public const float Darkness = 0.82f;
-    /// <summary>So weit um den Wagen zeigt die Minikarte in der Nacht Kleingegner (etwa der helle Kreis).</summary>
-    public const float MapEnemyRange = 25f;
+    /// <summary>
+    /// So weit um den Wagen zeigt die Minikarte in der Nacht Gegner (Bosse immer). Kleiner als der helle Kreis
+    /// (Prüfpaket 11.12.2026, Punkt 28): Die Karte soll die Dunkelheit nicht verraten, nur das Gedränge am Wagen.
+    /// </summary>
+    public const float MapEnemyRange = 15f;
 
     private const string ShaderCode = @"
 shader_type canvas_item;

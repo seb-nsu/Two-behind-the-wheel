@@ -133,7 +133,7 @@ public partial class VehicleController : CharacterBody3D
             if (Kind == VehicleKind.GarbageTruck) BuildGarbageTruck();
             else BuildGreyboxFor(Kind);
         }
-        Dressing = new TruckDressing { Position = new Vector3(0, -BodySize.Y / 2f, 0) };
+        Dressing = new TruckDressing { Position = new Vector3(0, -BodySize.Y / 2f, 0), Kind = Kind };
         _visual.AddChild(Dressing);
 
         // Turbo-Flamme hinten (flackert), Drift-Funken an den Hinterrädern: orange beim Driften,

@@ -233,43 +233,53 @@ def vulki():
     return c
 
 
+def ruhig(cubes):
+    """Ruhige Pixeltextur für alle Würfel (nur Kante und Licht von oben, kein Dither, kein Glanz; pixeltextur.py)."""
+    for c in cubes:
+        c["mat"] = "ruhig"
+    return cubes
+
+
 def kunde():
     """Der Kunde, Finalboss (10.12.2026), 6,3 m: dicker Mutant im Hawaiihemd mit Lätzchen, drittem Auge vom Meteoriten,
-    grünen Flecken, Sonnenbrille in der Stirn und Bauchtasche voller Kassenbons. Arme, Unterkiefer und Krone extra."""
-    return [
+    einem großen grünen Fleck, Sonnenbrille in der Stirn und Bauchtasche mit langem Kassenbon. Arme, Unterkiefer und
+    Krone extra. Nachgeschärft 11.12. (Gutachten Punkt 30): wenige große Formen statt vieler kleiner Sprenkel, ruhige
+    Flächen, Blumen und Bon groß genug, dass man sie aus der Spielkamera erkennt."""
+    return ruhig([
         *sym(cube("latsche_r", SCHOKO, [8, 0, -18], [26, 5, 6]), cube("socke_r", SAHNE, [11, 5, -8], [23, 12, 4]),
-             cube("bein_r", HAUT, [11, 12, -7], [23, 24, 5]), cube("fleck_bein_r", GRUEN, [22, 15, -4], [23.5, 20, 1])),
+             cube("bein_r", HAUT, [11, 12, -7], [23, 24, 5])),
         cube("shorts", NACHT, [-28, 22, -18], [28, 34, 16]),
         cube("bauch", HIMMEL, [-32, 32, -22], [32, 76, 20]),
         cube("bauch_wulst", HIMMEL_H, [-26, 36, -28], [26, 64, -22]),
-        # Hawaiihemd: Blumen vorn und am Rücken.
-        cube("blume1", ERDBEERE, [-20, 56, -28.6], [-12, 63, -28]),
-        cube("blume1_kern", ZITRONE, [-17.5, 58.5, -29], [-14.5, 60.5, -28.6]),
-        cube("blume2", ZITRONE, [12, 40, -28.6], [20, 47, -28]),
-        cube("blume2_kern", SIGNAL, [14.5, 42.5, -29], [17.5, 44.5, -28.6]),
-        cube("blume3", ERDBEERE, [-6, 70, 20], [4, 76, 20.6]),
-        cube("blume4", ZITRONE, [-24, 44, 20], [-16, 50, 20.6]),
-        cube("knopfleiste", SAHNE, [-1.5, 36, -28.8], [1.5, 64, -28.3]),
-        cube("bauchtasche", ERDBEERE_D, [-14, 30, -31], [14, 38, -25]),
-        cube("bauchtasche_zipper", GOLD, [-10, 35, -31.5], [-6, 36.5, -31]),
-        cube("kassenbon", SAHNE, [6, 38, -30], [10, 52, -29]),
+        # Hawaiihemd: zwei große Blüten vorn (Blätter um einen Kern), eine am Rücken.
+        cube("blume1", ERDBEERE, [-22, 52, -28.6], [-10, 62, -28]),
+        cube("blume1_blatt", ERDBEERE, [-20, 50, -28.6], [-12, 64, -28]),
+        cube("blume1_kern", ZITRONE, [-18, 55, -29], [-14, 59, -28.6]),
+        cube("blume2", ZITRONE, [10, 40, -28.6], [22, 50, -28]),
+        cube("blume2_blatt", ZITRONE, [12, 38, -28.6], [20, 52, -28]),
+        cube("blume2_kern", SIGNAL, [14, 43, -29], [18, 47, -28.6]),
+        cube("blume3", ERDBEERE, [-8, 60, 20], [6, 72, 20.6]),
+        cube("blume3_kern", ZITRONE, [-3, 64, 20.6], [1, 68, 21]),
+        cube("bauchtasche", ERDBEERE_D, [-14, 28, -31], [14, 38, -25]),
+        cube("bauchtasche_zipper", GOLD, [-12, 36, -31.5], [12, 37.5, -31]),
+        # Kassenbon: lang, hängt aus der Tasche bis über die Shorts (eine ganze Bestellung), schwarze Zeilen.
+        cube("kassenbon", SAHNE, [3, 14, -32], [11, 38, -31]),
+        cube("kassenbon_zeilen", TINTE, [5, 20, -32.4], [9, 21.5, -32]),
+        cube("kassenbon_zeilen2", TINTE, [5, 26, -32.4], [9, 27.5, -32]),
         cube("laetzchen", SAHNE, [-16, 62, -29], [16, 78, -27]),
         cube("laetzchen_rand", ERDBEERE, [-16, 62, -29.4], [16, 64, -29]),
-        cube("laetzchen_kleks", ERDBEERE_H, [-6, 68, -29.4], [0, 72, -29]),
         cube("kragen", HIMMEL_H, [-22, 74, -20], [22, 79, 16]),
         cube("hals", HAUT, [-16, 76, -14], [16, 80, 12]),
         # Kopf: oben voll, unten zurückgesetzt, davor sitzt der Unterkiefer (eigene Datei, Scharnier y = 88, z = -6).
         cube("kopf", HAUT, [-20, 88, -18], [20, 110, 16]),
         cube("kopf_unten", HAUT, [-20, 78, -10], [20, 88, 16]),
         cube("mundhoehle", TINTE, [-14, 79, -10.5], [14, 88, -10]),
-        cube("fleck_kopf", GRUEN, [12, 98, -18.6], [19, 104, -18]),
-        cube("fleck_wange", GRUEN, [-19, 88, -18.6], [-14, 91, -18]),
+        cube("fleck_kopf", GRUEN, [10, 96, -18.6], [20, 106, -18]),
         cube("oberlippe", ERDBEERE_D, [-14, 88, -19.2], [14, 90, -18]),
         cube("nase", ERDBEERE_H, [-4, 89, -24], [4, 96, -18]),
         *sym(cube("auge_r", SAHNE, [5, 93, -19], [15, 100, -18]),
              cube("pupille_r", TINTE, [8, 94, -19.5], [12, 98, -19]),
              cube("braue_r", TINTE, [4, 100, -19.6], [16, 103, -18]),
-             cube("zornfalte_r", TINTE, [3, 102, -19.8], [7, 105, -19.4]),
              cube("ohr_r", HAUT, [20, 90, -6], [24, 100, 4])),
         # Drittes Auge vom Meteoriten.
         cube("drittes_auge", ZITRONE, [-3.5, 103, -19], [3.5, 108, -18]),
@@ -278,46 +288,51 @@ def kunde():
         cube("glatze", HAUT, [-16, 110, -12], [16, 113, 14]),
         cube("haarkranz", SCHOKO, [-21, 94, -6], [21, 108, 17]),
         cube("scheitel", SCHOKO, [-16, 113, -4], [8, 115, 10]),
-    ]
+    ])
 
 
 def kunde_arm():
-    """Rechter Arm des Kunden ab der Schulter (x = 0, y = 0), hängt nach unten; hält einen Riesenlöffel."""
-    return [
+    """Rechter Arm des Kunden ab der Schulter (x = 0, y = 0), hängt nach unten; hält einen Riesen-Eislöffel: Stiel,
+    ovale Kelle und eine dicke Kugel Erdbeereis darauf, damit er nicht wie ein Hammer aussieht."""
+    return ruhig([
         cube("aermel", HIMMEL, [0, -16, -8], [14, 4, 8]),
-        cube("aermel_blume", ERDBEERE, [14, -8, -4], [14.6, -2, 2]),
         cube("oberarm", HAUT, [2, -30, -6], [12, -16, 6]),
-        cube("fleck_arm", GRUEN, [11.5, -26, -2], [12.5, -20, 3]),
         cube("unterarm", HAUT, [2, -44, -6], [12, -30, 6]),
         cube("uhr", GOLD, [1.5, -40, -6.5], [12.5, -37, 6.5]),
         cube("hand", HAUT, [0, -54, -8], [14, -44, 8]),
-        cube("loeffel_stiel", BETON, [5, -70, -2], [9, -54, 2]),
-        cube("loeffel_kelle", HELLGRAU, [1, -82, -6], [13, -70, 6]),
-    ]
+        cube("loeffel_stiel", HELLGRAU, [5, -66, -2], [9, -52, 2]),
+        # Kelle: rundes Oval aus drei Stufen, Eiskugel vorn und hinten (der linke Arm ist um 180° gedreht).
+        cube("loeffel_kelle", HELLGRAU, [-2, -84, -2], [16, -68, 2]),
+        cube("loeffel_kelle_rund", HELLGRAU, [0, -86, -2], [14, -66, 2]),
+        cube("loeffel_kelle_spitze", HELLGRAU, [3, -88, -2], [11, -64, 2]),
+        cube("eiskugel_vorn", ERDBEERE_H, [1, -83, -8], [13, -69, -2]),
+        cube("eiskugel_vorn_kuppe", ERDBEERE_H, [3, -81, -11], [11, -71, -8]),
+        cube("eiskugel_hinten", ERDBEERE_H, [1, -83, 2], [13, -69, 8]),
+        cube("eiskugel_hinten_kuppe", ERDBEERE_H, [3, -81, 8], [11, -71, 11]),
+    ])
 
 
 def kunde_jaw():
     """Unterkiefer, Scharnier am Ursprung (hinten oben), vorn bei -Z. Zähne und Zunge sieht man nur offen."""
-    return [
+    return ruhig([
         cube("kiefer", HAUT, [-17, -9, -12], [17, 0, 4]),
         cube("kinn", HAUT, [-13, -11, -13], [13, -8, 0]),
         cube("unterlippe", ERDBEERE_D, [-14, -2, -12.8], [14, 0, -12]),
         cube("zunge", ERDBEERE, [-8, 0, -10], [8, 1.5, 2]),
         *sym(cube("zahn_r", SAHNE, [3, 0, -12], [7, 3, -10]), cube("zahn2_r", SAHNE, [9, 0, -12], [12, 3, -10])),
-        cube("fleck_kinn", GRUEN, [6, -8, -12.6], [11, -4, -12]),
-    ]
+    ])
 
 
 def kunde_crown():
     """Papierkrone aus der Burgerbude: Der Kunde ist König (Phase 2)."""
-    return [
+    return ruhig([
         cube("reif", GOLD, [-15, 0, -15], [15, 6, 15]),
         *sym(cube("zacke_vorn_r", GOLD, [7, 6, -15.4], [13, 12, -14.6]), cube("zacke_hinten_r", GOLD, [7, 6, 14.6], [13, 12, 15.4])),
         cube("zacke_vorn", GOLD, [-3, 6, -15.4], [3, 14, -14.6]),
         cube("zacke_hinten", GOLD, [-3, 6, 14.6], [3, 14, 15.4]),
         cube("stein", ERDBEERE, [-2, 2, -15.8], [2, 5, -15.2]),
         cube("aufdruck", SIGNAL, [-12, 2, -15.6], [-6, 4, -15.2]),
-    ]
+    ])
 
 
 MODELS = {

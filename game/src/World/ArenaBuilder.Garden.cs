@@ -114,9 +114,15 @@ public partial class ArenaBuilder
         BuildDepots(rng, GardenLayout.Depots);
     }
 
-    /// <summary>Hecken und Zäune in Stücken von höchstens 5 m: wer eins durchbricht, hat eine wagenbreite Lücke.</summary>
+    /// <summary>
+    /// Hecken und Zäune in Stücken von höchstens 5 m: wer eins durchbricht, hat eine wagenbreite Lücke.
+    /// Hecken wirken gewachsen statt gezogen (Gutachten 11.12., Punkt 29): drei Modellvarianten, zufällig gespiegelt,
+    /// Höhe ±12 %, etwas versetzt und nicht ganz auf Stoß, dazu einzelne Sträucher auf der Parzellenseite.
+    /// Alles davon ist nur Darstellung; Kollision und Abkürzungen bleiben wie im Layout.
+    /// </summary>
     private void BuildGardenWalls()
     {
+        var look = new RandomNumberGenerator { Seed = Seed + 11 };
         foreach (var w in GardenLayout.Walls())
         {
             int n = Mathf.Max(1, Mathf.CeilToInt(w.Length / GardenLayout.WallSegment - 0.01f));
@@ -127,9 +133,35 @@ public partial class ArenaBuilder
             for (int k = 0; k < n; k++)
             {
                 var at = a + step * (k + 0.5f);
-                Place(w.Kind == GardenLayout.WallKind.Hedge ? HedgeSegment(seg, alongX) : GardenFence(seg, alongX), at);
+                if (w.Kind != GardenLayout.WallKind.Hedge)
+                {
+                    Place(GardenFence(seg, alongX), at);
+                    continue;
+                }
+                Place(HedgeSegment(seg, alongX, look), at);
+                if (look.Randf() < 0.22f) HedgeBush(at, alongX, seg, look);
             }
         }
+    }
+
+    /// <summary>Strauch vor einem Heckenstück, nur auf der Parzellenseite (nicht auf dem Weg) und nicht am Tor.</summary>
+    private void HedgeBush(Vector3 at, bool alongX, float seg, RandomNumberGenerator look)
+    {
+        var across = alongX ? new Vector3(0, 0, 1) : new Vector3(1, 0, 0);
+        var along = alongX ? new Vector3(1, 0, 0) : new Vector3(0, 0, 1);
+        float side = look.Randf() < 0.5f ? -1f : 1f;
+        var p = at + across * side * look.RandfRange(1.2f, 1.6f) + along * look.RandfRange(-0.4f, 0.4f) * seg;
+        var p2 = new System.Numerics.Vector2(p.X, p.Z);
+        if (!GardenLayout.InParcel(p2, -0.8f))
+        {
+            p = at - across * side * look.RandfRange(1.2f, 1.6f) + along * look.RandfRange(-0.4f, 0.4f) * seg;
+            p2 = new System.Numerics.Vector2(p.X, p.Z);
+            if (!GardenLayout.InParcel(p2, -0.8f)) return;
+        }
+        foreach (var pc in GardenLayout.Parcels())
+            if (System.Numerics.Vector2.Distance(pc.Gate, p2) < 4.5f) return;
+        float r = look.Randf();
+        Decor(r < 0.45f ? "garten_busch" : r < 0.75f ? "garten_busch_rose" : "garten_busch_flach", p, look.RandfRange(0f, 360f));
     }
 
     /// <summary>Inhalt je Parzelle nach Viertel; Beete liegen schon am Boden.</summary>
@@ -275,7 +307,7 @@ public partial class ArenaBuilder
     // ---------- Bausteine ----------
 
     /// <summary>Blockbench-Modell mit eigener Skalierung je Achse (Hecken und Zäune sind verschieden lang).</summary>
-    private static BreakableProp WithModelScaled(BreakableProp prop, string name, float yaw, Vector3 scale)
+    private static BreakableProp WithModelScaled(BreakableProp prop, string name, float yaw, Vector3 scale, Vector3 offset = default)
     {
         var m = Ps1Model.Load($"res://assets/modelle/{name}.glb");
         if (m == null) return prop;
@@ -284,18 +316,30 @@ public partial class ArenaBuilder
             if (child is MeshInstance3D mi) mi.Visible = false;
         m.RotationDegrees = new Vector3(0, yaw, 0);
         m.Scale = scale;
+        m.Position = offset;
         prop.AddChild(m);
         return prop;
     }
 
-    /// <summary>Heckenstück (mittel): bremst, im Drift oder Turbo durchbrochen. Modell ist 5 m lang (längs X).</summary>
-    private static BreakableProp HedgeSegment(float length, bool alongX)
+    private static readonly string[] HedgeModels = { "garten_hecke", "garten_hecke_b", "garten_hecke_c" };
+
+    /// <summary>
+    /// Heckenstück (mittel): bremst, im Drift oder Turbo durchbrochen. Modell ist 5 m lang (längs X). Die Kollision
+    /// bleibt ein gerader Block; Variante, Spiegelung, Höhe, Tiefe und ein kleiner Versatz kommen nur ins Modell.
+    /// </summary>
+    private static BreakableProp HedgeSegment(float length, bool alongX, RandomNumberGenerator look)
     {
         var size = alongX ? new Vector3(length, 1.8f, 1.1f) : new Vector3(1.1f, 1.8f, length);
         var prop = BreakableProp.Create(CollisionTier.Medium, size, HedgeGreen)
             .With(Greybox.Box(size + new Vector3(0.1f, 0f, 0.1f) with { Y = 0.25f }, HedgeTop, new Vector3(0, 1.85f, 0)));
         prop.Name = "Hecke";
-        return WithModelScaled(prop, "garten_hecke", alongX ? 0f : 90f, new Vector3(length / 5f, 1f, 1f));
+        string model = HedgeModels[look.RandiRange(0, HedgeModels.Length - 1)];
+        float yaw = (alongX ? 0f : 90f) + (look.Randf() < 0.5f ? 180f : 0f) + look.RandfRange(-1.5f, 1.5f);
+        // Nicht ganz auf Stoß (0,97–1,0 der Länge): zwischen zwei Stücken bleibt mal ein Spalt, wie bei echten Pflanzen.
+        var scale = new Vector3(length / 5f * look.RandfRange(0.97f, 1f), look.RandfRange(0.88f, 1.12f), look.RandfRange(0.92f, 1.08f));
+        float across = look.RandfRange(-0.1f, 0.1f), shift = look.RandfRange(-0.1f, 0.1f);
+        var offset = alongX ? new Vector3(shift, 0, across) : new Vector3(across, 0, shift);
+        return WithModelScaled(prop, model, yaw, scale, offset);
     }
 
     /// <summary>Gartenzaun (leicht). Modell ist 5 m lang (längs X).</summary>

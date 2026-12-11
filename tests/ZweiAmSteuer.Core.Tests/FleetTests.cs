@@ -66,4 +66,25 @@ public class FleetTests
         Assert.False(back.IsVehicleUnlocked(VehicleKind.GarbageTruck));
         Assert.Equal(p.Tips, back.Tips);
     }
+
+    [Fact]
+    public void Erster_Schlusskunde_schenkt_den_Muellwagen()
+    {
+        var p = new MetaProfile();
+        p.BookRun(new RunSummary(false, 40, 2, false, false, 100, 'C', default, 900f));
+        Assert.False(p.IsVehicleUnlocked(MetaProfile.GiftVehicle));
+        Assert.False(p.VehicleGiftedByLastRun);
+
+        p.BookRun(new RunSummary(false, 40, 3, true, false, 200, 'B', default, 900f));
+        Assert.True(p.IsVehicleUnlocked(VehicleKind.GarbageTruck));
+        Assert.True(p.VehicleGiftedByLastRun);
+        Assert.Equal(80, p.Tips);
+
+        // Nur einmal melden, und nach dem Laden bleibt er da.
+        p.BookRun(new RunSummary(false, 40, 3, true, false, 200, 'B', default, 900f));
+        Assert.False(p.VehicleGiftedByLastRun);
+        var q = MetaProfile.FromValues(p.ToValues());
+        Assert.True(q.IsVehicleUnlocked(VehicleKind.GarbageTruck));
+        Assert.False(q.TryUnlockVehicle(VehicleKind.GarbageTruck));
+    }
 }

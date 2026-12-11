@@ -153,6 +153,21 @@ public partial class Main
         _hud.Flash(Loc.T("DEBUG_SKIP"), 1.0);
     }
 
+    /// <summary>Anfahrt auf eine offene Zone (Lieferstopp oder Schlusskunde) gilt ab diesem Abstand.</summary>
+    private const float ChefHushDistance = 40f;
+
+    /// <summary>Prüfpaket 11.12.2026 (Punkt 21): Funkstille bei Anfahrt, Lieferung und Bosswarnung.</summary>
+    private bool ChefShouldHush()
+    {
+        var pos = new System.Numerics.Vector2(_vehicle.GlobalPosition.X, _vehicle.GlobalPosition.Z);
+        if (_director.Phase == StopPhase.Open && System.Numerics.Vector2.Distance(pos, _director.ZonePos) < ChefHushDistance) return true;
+        if (_director.Final is FinalPhase.Open or FinalPhase.Boss
+            && System.Numerics.Vector2.Distance(pos, _director.FinalPos) < ChefHushDistance) return true;
+        foreach (ref readonly var h in _combat.Hazards.Items)
+            if (h.Kind == HazardKind.BossWarning) return true;
+        return false;
+    }
+
     private void TickChef(float dt, in DriverControls driver)
     {
         var s = new ChefSignals
@@ -173,6 +188,7 @@ public partial class Main
             ChimeServes = _combat.Report.ChimeServes,
             ChimesWasted = _combat.Report.ChimesWasted,
             Honks = _honks,
+            Busy = ChefShouldHush(),
         };
         _chef.Tick(dt, _director.Time, s, _runRng, _seats.IsSolo);
     }

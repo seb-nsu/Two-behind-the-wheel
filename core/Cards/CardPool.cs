@@ -56,6 +56,26 @@ public sealed class CardPool
     public bool IsAvailable(int index) => !_excluded[index] &&
         (_cards[index].Kind == CardKind.Special || _taken[index] < _cards[index].MaxStacks) && RequirementsMet(index);
 
+    /// <summary>
+    /// Offene Evolution, zu der diese Karte beiträgt (Waffe oder Passiv-Modul aus ihrem Rezept), sonst -1. Für den Hinweis
+    /// auf der Karte (KI-Gutachten 11.12.2026: Spieler sollen sehen, wohin ein Build führt).
+    /// </summary>
+    public int EvolutionFor(int index)
+    {
+        if (index < 0 || index >= _cards.Length || _cards[index].Kind == CardKind.Evolution) return -1;
+        string id = _cards[index].Id;
+        for (int i = 0; i < _cards.Length; i++)
+        {
+            if (_cards[i].Kind != CardKind.Evolution || _taken[i] > 0) continue;
+            foreach (string req in _cards[i].Requires)
+            {
+                int colon = req.IndexOf(':');
+                if ((colon < 0 ? req : req[..colon]) == id) return i;
+            }
+        }
+        return -1;
+    }
+
     /// <summary>Alle Voraussetzungen erfüllt (z. B. Evolution: Waffe Stufe 5 + Passiv-Modul).</summary>
     public bool RequirementsMet(int index)
     {
