@@ -12,6 +12,7 @@ Alles hier läuft **gleich auf Sebastians Windows-Rechner und in der Cloud**. F�
 | **gdUnit4Net** (API 5.0.0, Adapter 3.0.0, MIT) | Godot-Tests in C# (`game/test/`) | NuGet, kommt beim Build | `tools\test.ps1` | `tools/test.sh` | Schritt „Godot-Tests“ |
 | **Schriften** (fontTools, Noto Sans CJK 2.004, OFL) | CJK-Teilmenge für alle Spieltexte neu schneiden (Plan 5.9) | Quelle in `tools/bin/noto/` (nicht eingecheckt), Ergebnis `game/assets/schriften/` | `tools\schriften.ps1` | `tools/schriften.sh` | Texte-Test prüft die Abdeckung |
 | **Übersetzungsentwürfe** (`tools/entwurf.py`) | Stand, offene und veraltete Texte, Einspielen, Abnahme (Plan 5.10/5.11) | im Repo | `python tools\entwurf.py status` | `python3 tools/entwurf.py status` | Kern-Test `Uebersetzungsentwuerfe_sind_sauber` |
+| **Leitmotiv-Hörproben** (`tools/Leitmotiv`) | Eiswagen-Leitmotiv in allen Varianten und Biom-Tonarten als WAV | im Repo | `dotnet run --project tools\Leitmotiv -- --ziel=leitmotiv` | `dotnet run --project tools/Leitmotiv -- --ziel=leitmotiv` | – |
 | **Bot-Simulation** (`tools/Simulation`) | Balancing, Rollen-Auslastung, Solo-Prüfung | im Repo | `dotnet run -c Release -- --runs=16` | dasselbe | Job „Bot-Simulation“, Bericht als Artefakt |
 
 ## Einmalig einrichten

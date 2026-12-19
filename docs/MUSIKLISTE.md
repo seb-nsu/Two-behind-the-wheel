@@ -254,8 +254,8 @@ Kurze Klänge unter etwa 5 s erzeugt ACE-Step schlecht (Mindestlänge 10 s, und 
 
 | ID | Was | Länge | Quelle | Hinweis |
 | :--- | :--- | :--- | :--- | :--- |
-| `bimmel_eiswagen` | **Eiswagen-Bimmel**, Sonderfähigkeit „lockt Gegner an“ (GDD 9), Musik-Build (7.4), Bimmel-Mega-Magnet (8.1) | 4–8 Takte, 3–6 s | **selbst** | Eigene Melodie komponieren (kein bekanntes Eiswagen-Lied), Glockenspiel/Spieluhr-Klang, leicht verstimmt. Wichtigstes Wiedererkennungs-Motiv des Spiels: taucht auch in `menu_titel` und `trailer` auf. Als MIDI und in allen sechs Tonarten ablegen, damit sie im Takt über der Musik liegt |
-| `bimmel_lockvogel` | Lockvogel-Bimmel im Duell (Sabotage) | 2–3 s | selbst | Bimmel-Motiv schief und schneller |
+| `bimmel_eiswagen` | **Eiswagen-Bimmel**, Sonderfähigkeit „lockt Gegner an“ (GDD 9), Musik-Build (7.4), Bimmel-Mega-Magnet (8.1) | 4–8 Takte, 3–6 s | **selbst** | Eigene Melodie komponieren (kein bekanntes Eiswagen-Lied), Glockenspiel/Spieluhr-Klang, leicht verstimmt. Wichtigstes Wiedererkennungs-Motiv des Spiels: taucht auch in `menu_titel` und `trailer` auf. Als MIDI und in allen sechs Tonarten ablegen, damit sie im Takt über der Musik liegt. **Umgesetzt 19.12.2026** als Leitmotiv im Code (`core/Audio/Leitmotiv.cs`) mit Varianten für Menü, Boss, Sieg, Wrack und Lockvogel, Tonart folgt dem Biom (PROTOTYP.md) |
+| `bimmel_lockvogel` | Lockvogel-Bimmel im Duell (Sabotage) | 2–3 s | selbst | Bimmel-Motiv schief und schneller (umgesetzt 19.12.2026, Variante „Lockvogel“) |
 | `stinger_levelup` | Level-up, Kartenwahl beginnt | 1–1,5 s | selbst | aufsteigendes Glockenspiel-Arpeggio |
 | `stinger_karte_gewaehlt` | Karte gewählt | 0,5 s | selbst | |
 | `stinger_kompromiss` | Kompromiss-Karte durchgedrückt (Kapitänstoken) | 1 s | selbst | schiefer Akkord, Augenzwinkern |
@@ -270,7 +270,7 @@ Kurze Klänge unter etwa 5 s erzeugt ACE-Step schlecht (Mindestlänge 10 s, und 
 | `stinger_boss_besiegt` | Boss besiegt | 3 s | Schnitt | Schlussakkord aus `stufe3` + Gong |
 | `stinger_chefin_funk` | Funkgerät der Chefin an/aus | 0,3 s | selbst | Knacken und Rauschen, gleiche Filterkette wie die Sprachaufnahmen (FFmpeg) |
 | `stinger_auftrag_ok` / `_fail` | Zusatzauftrag der Chefin erfüllt / gescheitert | 1 s | selbst | |
-| `stinger_wrack` | Fahrzeug wird zum Wrack | 2–3 s | kaufen + selbst | Crash und Blech (kaufen), danach absteigendes Spieluhr-Motiv |
+| `stinger_wrack` | Fahrzeug wird zum Wrack | 2–3 s | kaufen + selbst | Crash und Blech (kaufen), danach absteigendes Spieluhr-Motiv (Spieluhr umgesetzt 19.12.2026: Leitmotiv läuft in Moll ab; Crash aus dem SFX-Modell) |
 | `stinger_auslieferung` | Auslieferung beim Kunden | 2 s | Schnitt | Anfang von `ergebnis_lieferung` |
 | `stinger_tor_auf` | Onboarding: Tor öffnet sich nach gemeinsamem Hupen | 2 s | selbst | |
 | `stinger_zm_welle` | Zombiemeister lässt eine Welle los | 1 s | selbst | Marschtrommel-Wirbel |

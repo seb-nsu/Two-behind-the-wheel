@@ -198,6 +198,7 @@ public partial class Main : Node3D
         SetUpPings();
         _hud.AddChild(_miniMap);
         _sfx = new Sfx { Name = "Sfx" };
+        _sfx.SetMotifKey(ZweiAmSteuer.Core.Audio.MusicCatalog.ForBiome((int)NetSession.Biome));
         AddChild(_sfx);
         _sfx.SetVehicle(NetSession.Vehicle);
         _sfx.StartAmbience(NetSession.Biome);
@@ -757,7 +758,7 @@ public partial class Main : Node3D
             {
                 MarkEnd();
                 _hud.ShowEnd(_zm != null ? ZombieMasterEnd() + "\n\n" + EndText() : EndText());
-                if (_director.Finished) _sfx.Play(SfxId.RunDone);
+                if (_director.Finished) _sfx.Play(SfxId.MotifVictory);
             }
             _endAnnounced = true;
             if (_mode == SessionMode.Host) HostSend();

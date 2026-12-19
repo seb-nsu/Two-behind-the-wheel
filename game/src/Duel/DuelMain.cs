@@ -519,7 +519,7 @@ public partial class DuelMain : Node3D
             case DuelEventKind.ShotHit: _shake = Mathf.Max(_shake, 0.15f); break;
             case DuelEventKind.OilDropped: _sfx.Play(SfxId.Jam); break;
             case DuelEventKind.OilSlip: Flash(Loc.F("DUEL_SLIP", Team(e.Team)), 1.0); break;
-            case DuelEventKind.BellRung: _sfx.Play(SfxId.Chime); break;
+            case DuelEventKind.BellRung: _sfx.Play(SfxId.Decoy); break;
             case DuelEventKind.Lured: Flash(Loc.F("DUEL_LURED", e.Points, Team(e.Team)), 1.5); break;
             case DuelEventKind.CanisterStolen: Flash(Loc.F("DUEL_STOLEN", Team(e.Team)), 1.2); _sfx.Play(SfxId.Swap); break;
             case DuelEventKind.ZoneOpened: Flash(Loc.T("DUEL_ZONE_OPEN"), 2.0); _sfx.Play(SfxId.StopOpen); break;

@@ -256,6 +256,25 @@ Bot-Test danach (16 Runden): Schütze mit Sorten und Kunden 1.521 Kills, 12,6 Ku
 - **Funksprüche der Chefin:** je 114 Aufnahmen auf Deutsch (`game/audio/voice/de/`) und Englisch (`game/audio/voice/en/`), erzeugt mit Fish Audio (Modell drama-3, Stimme „Two-Chefin“ aus Voice Design) und durch `tools/sfx/funkfilter.sh`. Das Sprechskript baut `tools/funk/skript.py` aus `texte.csv`: Sprüche mit Spieler bekommen `_p1`, `_p2` und `_x` (ohne Namen, Solo), Ketten-Lob `_10`/`_20`/`_30`/`_x`, gerissene Kette nur `_x`. Welche Datei passt, sagt `ChefRadio.VoiceIds`. Fehlt eine Aufnahme in der Spielsprache, bleibt das Platzhalter-Geplapper (eine deutsche Stimme läuft nicht unter englischem Text). Die Sprache folgt der Spielsprache (F8); für die übrigen fünf Sprachen gibt es keine Aufnahmen, dort bleibt das Geplapper. Der Kern-Test `SprechskriptInSprache_JedeAufnahmeLiegtAlsDateiVor` verlangt jede Aufnahme des Skripts in `de` und `en`. Neue Sprüche: `skript.py --fish de|en`, nur die neuen Zeilen erzeugen, durch den Funkfilter.
 - **Geräusche aus dem SFX-Modell** (Stable Audio 3 Small SFX, lokal; Aufträge in `tools/sfx/ki_geraeusche.json`, Retro-Klang per `tools/sfx/ki_retro.sh`) in `game/assets/sfx/ki/`: Hupe je Wagen (`horn_<wagen>`), Kasse zur Lieferung und Pfeife zum verpassten Kunden als Schicht unter dem Retro-Ton, Blech-Crash beim Wrack, leise Umgebung je Biom (`ambience_<biom>`). Fehlt eine Datei, bleibt der Retro-Ton.
 
+**Eiswagen-Leitmotiv in Varianten (19.12.2026, Gutachten 18.12.2026, Punkt 24):**
+
+- Die Bimmel-Melodie steht genau einmal im Code (`core/Audio/Leitmotiv.cs`, 36 Sechzehntel) und kehrt in sechs Varianten wieder, gerechnet von `core/Audio/MotifSynth.cs` (ohne Godot, mit xUnit getestet):
+
+| Variante | Wann | Klang |
+| :--- | :--- | :--- |
+| Bimmel | Eiswagen bimmelt (Hupe) | Glockenspiel, leicht verstimmt |
+| Menü | Hauptmenü geht auf | leise Spieluhr eine Oktave tiefer, langsam, am Ende verzögert, in der Tonart des Menü-Titels (B-Dur) |
+| Boss | ein Boss erscheint (ersetzt den Pfeifton) | Moll mit kleiner Sekunde, zwei Oktaven tiefer und langsam, übersteuert, pulsierend, durch Tiefpass gedunkelt und grob aufgelöst, über einem Bordun in zwei Oktaven mit reibender kleiner Sekunde |
+| Sieg | Schicht vorbei (ersetzt den Rundenende-Ton) | Glockenspiel über weichen Terzen (Fläche eine Oktave tiefer), endet mit Lauf zur Oktave über einem gehaltenen Dur-Akkord |
+| Wrack | Wagen wird zum Wrack, nach dem Blech-Crash | Spieluhr in Moll, die träge abläuft: jeder Ton 12 % langsamer und tiefer, langer Nachklang, bleibt vor dem Grundton stehen (gut 7 s) |
+| Lockvogel | Bimmel-Sabotage im Duell | Bimmel schneller und schief |
+
+- **Tonart:** Das Motiv folgt der Biom-Musik (`Leitmotiv.TonicFor`): Dur-Varianten in Moll-Bioms in der parallelen Dur-Tonart (Strand e-Moll → Bimmel in G-Dur), Boss und Wrack in Dur-Bioms in der parallelen Moll-Tonart. So passt es zu denselben Akkorden wie die Musik.
+- **Eigener Spieler:** Die Varianten (außer Lockvogel) laufen auf einem eigenen Spieler, werden nicht von anderen Tönen abgeschnitten, und die Musik duckt sich solange um 6 dB wie beim Funk. Nach Sebastians erstem Anhören (19.12.) sind Menü leiser, Boss langsamer und dunkler, Sieg neu und Wrack träger. Gerechnet wird einmal je Variante und Tonart (32 kHz), danach aus dem Zwischenspeicher.
+- `game/assets/sfx/chime.wav` und `s_chime` in `tools/sfx/sfx.py` sind entfallen, damit es nur eine Quelle gibt.
+- **Hörproben:** `dotnet run --project tools/Leitmotiv -- --ziel=ORDNER` schreibt alle Varianten und die Bimmel und den Boss in jeder Biom-Tonart als WAV.
+- Tests: Kern `LeitmotivTests`, `--musik-test` (Bimmel in der Biom-Tonart, Boss-Motiv auf eigenem Spieler), `--ende-test` (Sieg bzw. Wrack-Motiv).
+
 ### Strandpromenade (Phase 3: 3.8, 04.12.2026)
 
 Die Arena ist jetzt in Zonen gebaut statt zufällig gestreut (`game/src/World/ArenaBuilder.cs`, Zonen in `core/World/BeachLayout.cs`):
