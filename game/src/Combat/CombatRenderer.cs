@@ -892,7 +892,8 @@ public partial class CombatRenderer : Node3D
             }
             var basis = Basis.Identity.Scaled(new Vector3(radius, height, radius));
             _hazards.SetInstanceTransform(i, new Transform3D(basis, new Vector3(h.Pos.X, fire ? 0.12f : stink ? 0.8f : acid ? 0.4f : spray ? 2f : 0.03f, h.Pos.Y)));
-            var hc = h.Kind switch { HazardKind.Fire => FireOrange, HazardKind.Sunscreen => SunscreenCream, HazardKind.Stink => StinkGreen, HazardKind.Jelly => JellyBlue, HazardKind.Acid => AcidYellow, HazardKind.Spray => SprayBlue, HazardKind.FishBait => BaitSilver, HazardKind.Hose => SprayBlue, _ => OilBrown };
+            var hc = h.Kind switch { HazardKind.Fire => FireOrange, HazardKind.Sunscreen => SunscreenCream, HazardKind.Stink => StinkGreen, HazardKind.Jelly => JellyBlue, HazardKind.Acid => AcidYellow, HazardKind.Spray => SprayBlue, HazardKind.FishBait => BaitSilver, HazardKind.Hose => SprayBlue,
+                HazardKind.Sprinkles => Color.FromHsv(Mathf.PosMod(i * 0.13f + _time * 0.25f, 1f), 0.65f, 1f), _ => OilBrown };
             _hazards.SetInstanceColor(i, hc * new Color(1f, 1f, 1f, fade));
         }
         _hazards.VisibleInstanceCount = hz.Length;

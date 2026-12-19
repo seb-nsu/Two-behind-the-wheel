@@ -89,7 +89,9 @@ public partial class CardDraftView : CanvasLayer
             int card = draft.Offer[s];
             var def = card >= 0 && card < pool.Count ? pool[card] : null;
             int evo = def == null ? -1 : pool.EvolutionFor(card);
-            _cards[s].SetCard(def, def == null ? 0 : pool.TakenCount(card), evo >= 0 ? Loc.T(pool[evo].NameKey) : null);
+            string? family = def == null || def.Family == CardFamily.None ? null
+                : Loc.F("CARD_FAMILY", Loc.T($"FAMILY_{(int)def.Family}"), pool.FamilyCount(def.Family), pool.FamilySize(def.Family));
+            _cards[s].SetCard(def, def == null ? 0 : pool.TakenCount(card), evo >= 0 ? Loc.T(pool[evo].NameKey) : null, family);
 
             bool p1Here = draft.CursorOf(0) == s, p2Here = !draft.Solo && draft.CursorOf(1) == s;
             bool p1Vote = draft.VoteOf(0) == s, p2Vote = !draft.Solo && draft.VoteOf(1) == s;

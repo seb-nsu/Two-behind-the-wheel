@@ -600,6 +600,9 @@ public static class PixelIcons
         ["lautsprecher_stufe"] = "speaker", ["frontschild"] = "shield", ["rammbock_nachlader"] = "ram",
         ["greifhaken_katapult"] = "hook", ["geister_abschlepper"] = "ghost", ["finanzamt_luftschlag"] = "letter",
         ["flammenwaffel"] = "flame", ["hirnfrost_kanone"] = "snow", ["pannendienst"] = "wrench",
+        ["driftreifen"] = "wheel", ["regenbogen_spur"] = "sprinkles", ["eisbrecher"] = "snow", ["schrottsammler"] = "hook",
+        ["abrissbirne"] = "hook", ["glockenspiel"] = "bell", ["bimmel_bass"] = "speaker", ["stammkundschaft"] = "bell",
+        ["knallzucker"] = "candy", ["sahne_streubombe"] = "mortar", ["kettenreaktion"] = "bolt",
     };
 
     private static readonly Dictionary<string, ImageTexture> Cache = new();

@@ -53,7 +53,7 @@ public partial class CardFace : Control
 
     private Panel _frame = null!;
     private Control _band = null!;
-    private Label _kind = null!, _name = null!, _text = null!, _stamp = null!;
+    private Label _kind = null!, _family = null!, _name = null!, _text = null!, _stamp = null!;
     private TextureRect _kindIcon = null!, _icon = null!;
     private Panel _iconBox = null!;
     private Control _pips = null!;
@@ -73,6 +73,8 @@ public partial class CardFace : Control
         _kindIcon = PixelIcons.Rect("star", 1, new Vector2(10, 9));
         AddChild(_kindIcon);
         _kind = HudStyle.Label(this, new Vector2(28, 4), new Vector2(CardSize.X - 36, 22), 12, HudStyle.Ink, HorizontalAlignment.Left, 0);
+        // Kartenfamilie rechts im Kopfband (Gutachten 18.12.2026, Punkt 16): Name und wie viele schon genommen sind.
+        _family = HudStyle.Label(this, new Vector2(CardSize.X - 112, 6), new Vector2(102, 18), 11, HudStyle.Cream, HorizontalAlignment.Right, 4);
 
         _iconBox = HudStyle.Panel(this, new Vector2(10, 33), new Vector2(56, 56), HudStyle.PlateBox(shadow: 0));
         _icon = PixelIcons.Rect("star", 4, new Vector2(14, 37));
@@ -96,10 +98,14 @@ public partial class CardFace : Control
         _stamp.Visible = false;
     }
 
-    /// <summary>Karte zeigen. <paramref name="def"/> null: gestrichen (Veto).</summary>
-    public void SetCard(CardDefinition? def, int taken, string? evolution = null)
+    /// <summary>
+    /// Karte zeigen. <paramref name="def"/> null: gestrichen (Veto). <paramref name="family"/>: Kartenfamilie mit Stand,
+    /// z. B. „Drift 2/5“, leer bei Karten ohne Familie.
+    /// </summary>
+    public void SetCard(CardDefinition? def, int taken, string? evolution = null, string? family = null)
     {
         bool vetoed = def == null;
+        _family.Text = vetoed ? "" : family ?? "";
         _grey.Visible = _stamp.Visible = vetoed;
         _stamp.Text = vetoed ? Loc.T("VETOED") : "";
         if (vetoed)

@@ -41,6 +41,7 @@ public sealed partial class CombatWorld
     /// </summary>
     public float ThrowImpact(ThrowableKind kind, Vector2 pos, Vector2 dir, float blastScale = 1f)
     {
+        blastScale *= BlastScale; // Knallzucker
         float r;
         switch (kind)
         {
@@ -86,6 +87,7 @@ public sealed partial class CombatWorld
                 Explode(pos, r, 25f, 12f, DamageSource.Hook);
                 break;
         }
+        OnThrowImpact(pos, dir, r);
         return r;
     }
 

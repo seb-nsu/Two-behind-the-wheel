@@ -657,6 +657,35 @@ DUEL_HUD_CAR,HP {0} · Sprit {1} % · Sorte {2},HP {0} · fuel {1}% · flavor {2
 DUEL_HUD_TOOLS,Öl {0} · Bimmel {1} · Haken {2},Oil {0} · chime {1} · hook {2}
 CARD_PANNENDIENST_NAME,Pannendienst,Roadside Assist
 CARD_PANNENDIENST_TEXT,"Sonderkarte: Der Pannendienst repariert sofort 50 % und macht 2 s unverwundbar. Beide gleichzeitig hupen!","Special: roadside assist repairs 50% at once and makes you invulnerable for 2 s. Both honk at once!"
+CARD_DRIFTREIFEN_NAME,Driftreifen,Drift Tyres
+CARD_DRIFTREIFEN_TEXT,"Passiv: 40 % weniger Kontaktschaden, solange der Fahrer driftet. Streusel 20 % schneller",Passive: 40% less contact damage while the driver drifts. Sprinkles fire 20% faster
+CARD_REGENBOGEN_SPUR_NAME,EVOLUTION: Regenbogen-Spur,EVOLUTION: Rainbow Trail
+CARD_REGENBOGEN_SPUR_TEXT,"Driften zieht eine Spur aus Streuseln, die Gegner bremst und verletzt. +60 % Streusel-Schaden",Drifting leaves a trail of sprinkles that slows and hurts enemies. +60% sprinkle damage
+CARD_EISBRECHER_NAME,Eisbrecher,Icebreaker
+CARD_EISBRECHER_TEXT,"Duo: Wer den Stoß überlebt, friert ein, Splitter frieren Umstehende ein. Der nächste Stoß zersplittert sie","Duo: enemies that survive a ram freeze solid, shards freeze bystanders. The next hit shatters them"
+CARD_SCHROTTSAMMLER_NAME,Schrottsammler,Scrap Collector
+CARD_SCHROTTSAMMLER_TEXT,Passiv: Jeder Wurf mit dem Greifhaken lädt die Sonderwaffe um 6 % und den Sahne-Mörser um 15 %,Passive: every grappling hook throw charges the special weapon by 6% and the cream mortar by 15%
+CARD_ABRISSBIRNE_NAME,EVOLUTION: Abrissbirne,EVOLUTION: Wrecking Ball
+CARD_ABRISSBIRNE_TEXT,Geworfenes prallt nach dem Einschlag 6 m weiter und schlägt ein zweites Mal ein. +25 % Wurf-Radius,Thrown things bounce 6 m on after impact and hit a second time. +25% throw radius
+CARD_GLOCKENSPIEL_NAME,Glockenspiel,Glockenspiel
+CARD_GLOCKENSPIEL_TEXT,Passiv: Die Bimmel ist 30 % schneller wieder bereit,Passive: the jingle is ready again 30% sooner
+CARD_BIMMEL_BASS_NAME,EVOLUTION: Bimmel-Bass,EVOLUTION: Jingle Bass
+CARD_BIMMEL_BASS_TEXT,"Der Lautsprecher knallt im Takt der Bimmel: 4 Schockwellen pro Melodie, 30 % größer. +25 % Schaden","The loudspeaker blasts to the jingle's beat: 4 shockwaves per tune, 30% larger. +25% damage"
+CARD_STAMMKUNDSCHAFT_NAME,Stammkundschaft,Regulars
+CARD_STAMMKUNDSCHAFT_TEXT,Duo: Jeder bediente Bimmel-Kunde lädt die Sonderwaffe um 20 % und den Sahne-Mörser um 25 %,Duo: every jingle customer served charges the special weapon by 20% and the cream mortar by 25%
+CARD_KNALLZUCKER_NAME,Knallzucker,Popping Candy
+CARD_KNALLZUCKER_TEXT,"Passiv: Eigene Explosionen (Mörser, Fettbrand, Würfe) 30 % größer, +10 % Mörser-Schaden","Passive: your explosions (mortar, grease fire, throws) are 30% larger, +10% mortar damage"
+CARD_SAHNE_STREUBOMBE_NAME,EVOLUTION: Sahne-Streubombe,EVOLUTION: Cream Cluster Bomb
+CARD_SAHNE_STREUBOMBE_TEXT,Mörser-Granaten zerplatzen in 4 Nachzügler rund um den Einschlag. Mörser lädt 25 % schneller,Mortar shells burst into 4 bomblets around the impact. Mortar recharges 25% faster
+CARD_KETTENREAKTION_NAME,Kettenreaktion,Chain Reaction
+CARD_KETTENREAKTION_TEXT,"Wer durch Explosion, Feuer oder Wurf stirbt, explodiert oft selbst. RISIKO: Explosionen in Wagennähe schubsen ihn","Enemies killed by blasts, fire or throws often explode too. RISK: blasts near the truck shove it"
+FAMILY_1,Drift,Drift
+FAMILY_2,Frost,Frost
+FAMILY_3,Haken,Hook
+FAMILY_4,Bimmel,Jingle
+FAMILY_5,Bumm,Boom
+CARD_FAMILY,{0} {1}/{2},{0} {1}/{2}
+REPORT_BUILD,"Build {0} · Evolutionen {1}","Build {0} · evolutions {1}"
 REPAIR_KIT_PICKED,Werkzeugkasten! +{0} % Wagen,Toolbox! +{0}% truck
 MENU_PLAY,Schicht fahren …,Start a shift …
 MENU_PLAY_TITLE,Schicht fahren,Start a shift

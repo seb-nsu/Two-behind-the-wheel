@@ -16,11 +16,15 @@ public partial class CardResource : Resource
     [Export] public string Id { get; set; } = "";
     [Export(PropertyHint.Enum, "Standard,Kompromiss,Duo,Sonderkarte,Evolution")] public int Kind { get; set; }
     [Export] public string[] Effects { get; set; } = System.Array.Empty<string>();
-    [Export(PropertyHint.Enum, "Keine,Heilige Handgranate,Zuckerschock-Overdrive,Geister-Abschleppwagen,Finanzamt-Luftschlag")] public int Special { get; set; }
+    [Export(PropertyHint.Enum, "Keine,Heilige Handgranate,Zuckerschock-Overdrive,Geister-Abschleppwagen,Finanzamt-Luftschlag,Pannendienst")] public int Special { get; set; }
     [Export(PropertyHint.Range, "1,5,1")] public int MaxStacks { get; set; } = 1;
     [Export(PropertyHint.Range, "0.1,5,0.1")] public float Weight { get; set; } = 1f;
     /// <summary>Voraussetzungen, z. B. <c>waffelrad_plus:4</c> oder <c>sahne_moerser</c>.</summary>
     [Export] public string[] Requires { get; set; } = System.Array.Empty<string>();
+    /// <summary>Build-Richtung (Kartenfamilie, GDD 7.4).</summary>
+    [Export(PropertyHint.Enum, "Keine,Drift,Frost und Rammen,Greifhaken,Bimmel,Explosionen")] public int Family { get; set; }
+    /// <summary>Nur mit Bimmel (Eiswagen ab der zweiten Runde) im Angebot.</summary>
+    [Export] public bool NeedsChime { get; set; }
 
     public CardDefinition ToCore() => new()
     {
@@ -31,5 +35,7 @@ public partial class CardResource : Resource
         MaxStacks = MaxStacks,
         Weight = Weight,
         Requires = Requires,
+        Family = (CardFamily)Family,
+        NeedsChime = NeedsChime,
     };
 }

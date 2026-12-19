@@ -38,6 +38,8 @@ public enum HazardKind : byte
     Ink,
     /// <summary>Lava-Pfütze des Magma-Maskottchens: wie Lava, entzündet die Stoßstange.</summary>
     Magma,
+    /// <summary>Regenbogen-Spur (Evolution der Streuselkanone): Streusel am Boden bremsen und verletzen Gegner.</summary>
+    Sprinkles,
 }
 
 public struct Hazard
@@ -55,6 +57,8 @@ public sealed class HazardField
     public const float FireDps = 14f;
     /// <summary>Lava-Pfütze des Magma-Maskottchens: so schnell verbrennen Gegner am Boden darin.</summary>
     public const float MagmaEnemyDps = 18f;
+    /// <summary>Regenbogen-Spur: Schaden je Sekunde für Gegner am Boden darin.</summary>
+    public const float SprinkleDps = 16f;
     public const float GreaseFireRadius = 4.5f;
     public const float GreaseFireDamage = 45f;
     /// <summary>So lange bleibt ein Gegner nach dem Ausrutschen langsam.</summary>
@@ -169,6 +173,19 @@ public sealed class HazardField
                     ref var en = ref enemies[e];
                     if (en.Immune(EnemyImmunity.Stun)) continue;
                     en.StunTimer = Math.Max(en.StunTimer, StinkStunSeconds);
+                }
+                continue;
+            }
+            if (h.Kind == HazardKind.Sprinkles)
+            {
+                // Streusel kleben: Gegner werden langsam und nehmen Schaden, Fliegendes bleibt unberührt.
+                enemies.QueryRadius(h.Pos, h.Radius, _query);
+                foreach (int e in _query)
+                {
+                    ref var en = ref enemies[e];
+                    if (en.Aloft) continue;
+                    if (!en.Immune(EnemyImmunity.Slow)) en.SlowTimer = Math.Max(en.SlowTimer, SunscreenSlowSeconds);
+                    enemies.Damage(e, SprinkleDps * dt, DamageSource.Sprinkle);
                 }
                 continue;
             }

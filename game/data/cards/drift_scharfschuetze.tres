@@ -10,3 +10,4 @@ Effects = PackedStringArray("DriftCritDamage:flat:1", "CritChance:flat:0.1")
 Special = 0
 MaxStacks = 1
 Weight = 1.0
+Family = 1

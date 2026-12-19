@@ -11,3 +11,4 @@ Special = 0
 MaxStacks = 4
 Weight = 1.0
 Requires = PackedStringArray("sahne_moerser")
+Family = 5

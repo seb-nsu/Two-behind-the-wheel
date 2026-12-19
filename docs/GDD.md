@@ -271,12 +271,18 @@ Bis zu **sechs Waffen** gleichzeitig, montiert an Dach, Seiten, Front und Heck. 
 | Lautsprecher | Dach, automatisch | Schockwelle im Takt der Musik, betäubt |
 | Frontschild | Front, passiv | Mehr Rammschaden, weniger Schaden beim Aufprall |
 
-**Evolutionen (Beispiele)**
+**Evolutionen (je zentrale Waffe eine, gebaut 19.12.2026)**
 
-| Waffe (Stufe 5) | Passiv-Modul | Evolution |
-| :--- | :--- | :--- |
-| Waffelrad | Turbo | **Flammenwaffel:** zieht eine Feuerspur |
-| Softeis-Werfer | Kühlbox | **Hirnfrost-Kanone:** friert Gegner ein, Zersplittern beim Rammen |
+| Waffe (Stufe 5) | Passiv-Modul | Evolution | Familie (7.4) |
+| :--- | :--- | :--- | :--- |
+| Waffelrad | Turbo-Modul | **Flammenwaffel:** zieht eine Feuerspur, Feuer auf Öl gibt Fettbrand | Explosionen |
+| Softeis-Werfer | Kühlbox | **Hirnfrost-Kanone:** friert Gegner ein, Zersplittern beim Rammen | Frost und Rammen |
+| Streuselkanone | Driftreifen | **Regenbogen-Spur:** Driften hinterlässt Streusel am Boden, die bremsen und verletzen; +60 % Streusel-Schaden | Drift |
+| Sahne-Mörser | Knallzucker | **Sahne-Streubombe:** jede Granate zerplatzt in vier Nachzügler rund um den Einschlag | Explosionen |
+| Lautsprecher | Glockenspiel | **Bimmel-Bass:** knallt im Takt der Bimmel, vier größere Schockwellen pro Melodie (nur Eiswagen, ab Runde 2) | Bimmel |
+| Greifhaken (Katapult) | Schrottsammler | **Abrissbirne:** Geworfenes prallt 6 m weiter und schlägt ein zweites Mal ein | Greifhaken |
+
+Die Passiv-Module nennen ihre Evolution nicht im eigenen Text; den Hinweis „→ Evolution: …“ setzt die Kartenwahl selbst darunter.
 
 **Evolutions-Kiste** (Belohnung des 1. Bosses): hebt eine Waffe eurer Wahl sofort auf Stufe 5 oder liefert das passende Passiv-Modul. Die Evolutions-Bedingung bleibt bestehen, die Kiste bringt euch nur schneller hin.
 
@@ -309,10 +315,25 @@ Bis zu **sechs Waffen** gleichzeitig, montiert an Dach, Seiten, Front und Heck. 
 | Überladener Kondensator | Sahne-Mörser und eingebaute Sonderwaffe laden doppelt so schnell | 4 % Treibstoff pro Mörser-Schuss |
 | Zweiter Tank (aus dem Konzept, bleibt) | doppelte Reichweite (Tankgröße) | eine Waffen-Halterung weniger |
 | Schwerer Unterboden (aus dem Konzept, neuer Nachteil) | Rammen schadet doppelt | +30 % Treibstoffverbrauch (ersetzt „Sicht nach hinten blockiert“) |
+| Kettenreaktion (19.12.2026) | Wer durch Explosion, Feuer oder Wurf stirbt, explodiert mit 35 % Chance selbst (2,6 m) | Folge-Explosionen in Wagennähe schubsen den Wagen. Zuerst 4 HP Schaden je Folge-Explosion; das kostete den Explosions-Build in der Bot-Messung gut eine Minute und war damit eine Falle statt einer Wahl |
 
 Für den Prototyp werden 6 Kompromiss-Karten gebraucht; Frittenfett-Einspritzung, Offenes Verdeck und Überladener Kondensator ersetzen die alten Karten Turbo-Einspritzung, Glasdach und Großes Magazin.
 
 ### 7.4 Builds
+
+**Kartenfamilien (Gutachten 18.12.2026, Punkt 16, gebaut 19.12.2026):** Jede Karte, die zu einer Build-Richtung gehört, trägt ihre Familie rechts im Kopfband mit Stand („Drift 2/5“). Jede schon genommene Karte einer Familie macht die übrigen Karten dieser Familie um 35 % wahrscheinlicher, höchstens dreifach gestapelt. So entsteht eine Richtung, ohne dass das Angebot erzwungen wird. Der Endbildschirm nennt die Familie mit den meisten Karten und die Zahl der Evolutionen.
+
+| Familie | Karten | Regel, die sich ändert |
+| :--- | :--- | :--- |
+| **Drift** | Streuselkanone +, Turbo-Modul, Drift-Scharfschütze, Driftreifen, Evolution Regenbogen-Spur | Driften ist Verteidigung (40 % weniger Kontaktschaden) und legt eine Schadensspur |
+| **Frost und Rammen** | Softeis-Werfer +, Kühlbox, Hirnfrost-Kanone, Frontschild, Schwerer Unterboden, Rammbock-Nachlader, Eisbrecher | Eisbrecher (Duo): Wer einen Stoß überlebt, friert ein; Splitter frieren Umstehende ein, der nächste Stoß zersplittert sie |
+| **Greifhaken** | Greifhaken-Katapult, Schrottsammler, Evolution Abrissbirne | Würfe laden Sonderwaffe (6 %) und Sahne-Mörser (15 %), geworfene Dinge prallen nach |
+| **Bimmel** (nur Eiswagen, ab Runde 2) | Lockvogel-Bimmel, Lautsprecher, Lautsprecher +, Glockenspiel, Evolution Bimmel-Bass, Stammkundschaft | Die Bimmel wird zur Waffe (Schockwellen im Takt); Stammkundschaft (Duo): bediente Bimmel-Kunden laden Sonderwaffe und Mörser |
+| **Explosionen** | Sahne-Mörser, Sahne-Mörser +, Überladener Kondensator, Frittenfett, Flammenwaffel, Knallzucker, Evolution Sahne-Streubombe, Kettenreaktion | Eigene Explosionen 30 % größer, Granaten streuen, Opfer explodieren weiter |
+
+Neu gesperrt in der Firmenzentrale (wie die anderen regelverändernden Karten): Eisbrecher, Stammkundschaft, Kettenreaktion. Die Passiv-Module und Evolutionen sind im Startpool. Bimmel-Karten erscheinen nur, wo die Bimmel spielt.
+
+Bot-Messung 19.12.2026 (je 96 Runden am Strand, Überlebenszeit): „Beide spielen gut“ main 8,1 min, mit allen neuen Karten 7,8 min (mehr Karten verdünnen das Angebot; Greifhaken-Karten nehmen die Bots nicht, weil sie den Haken nicht simulieren). Startpool eines neuen Profils 7,7 → 7,5 min. Bots, die eine Familie bevorzugen (`--build=`): Drift 7,3, Frost 8,1, Bimmel 7,3, Explosionen 7,2 min. „Solo entspannt“: main 6,7, neu 6,7 min; dort ist der Explosions-Build mit 5,3 min deutlich schwächer (Ursache offen, im Solo-Test beobachten). Die Builds sind damit keine Fallen; ob sie Spaß machen, zeigt erst der Duo-Test.
 
 - **Ramm-Build:** Frontschild + Schwerer Unterboden + Müllwagen + Rammbock-Nachlader. Der Fahrer macht den Schaden, der Schütze schützt das Heck und lädt Stoßstangen-Bomben.
 - **Artillerie-Build:** Sahne-Mörser + Überladener Kondensator + Offenes Verdeck. Der Schütze macht den Schaden, der Fahrer hält Abstand und sorgt für Treibstoff.
@@ -804,6 +825,7 @@ Die Schwellen sind eigene Zielwerte, keine Branchenstandards.
 | Voxel-Paletten-Look (08.12.2026) | Der Look ist offiziell Voxel aus Blockbench mit den Farben der 32er-Palette (statt glatter PS1-Modelle mit Pixeltexturen). Böden bekommen Pixelmuster aus dem Boden-Shader, jedes Biom eigenes Licht, Himmel, Nebel und Umland. Meshy und Asset-Packs sind kein Hauptweg (Stilbruch). Reihenfolge des Grafikplans: Umgebung und Licht, Requisiten per Blockbench-Skript, Lebendigkeit, zuletzt Pixeltexturen | 3, [ART-BIBLE.md](ART-BIBLE.md) |
 | Gutachten Paket D (11.12.2026) | Sebastian setzt die Punkte 6, 17, 19, 20 und 31 der Gutachten-Auswertung um: Kunden kommen als Paar links und rechts; Fahrschul-Schild „Abzweigung“ (Fahrer wählt); Lieferstopps 2 und 3 als Durchfahrt und Wahl; Boss-Sieg 5 Kettenglieder; Evolution mit eigenem Jubel; Endbildschirm nach dem Wrack mit Hauptursache, Tipp und Build-Vorschlag; Final-Sprint mit Fanfare, schnellerer Musik und großem Pfeil. Überhitzung bleibt bis zum Duo-Test (Bot-Vergleich ohne klaren Unterschied) | 5.3, 11.2.1, [PROTOTYP.md](PROTOTYP.md) |
 
+| Evolutionen und Kartenfamilien (19.12.2026, Gutachten 18.12., Punkt 16) | Je zentrale Waffe eine Evolution (neu: Regenbogen-Spur, Sahne-Streubombe, Bimmel-Bass, Abrissbirne), fünf Kartenfamilien Drift, Frost und Rammen, Greifhaken, Bimmel, Explosionen mit 11 neuen Karten und Familien-Gewichtung im Angebot | 7.1, 7.3, 7.4 |
 | Einstieg und Solo (11.12.2026, Gutachten 7 und 8) | Hof-Tor öffnet erst nach der ersten Bestellung; Systeme kommen über die ersten drei Runden (Tagesaufträge, Funk-Aufträge und Bimmel ab Runde 2, Kompromiss- und Sonderkarten ab Runde 3); Solo ist standardmäßig „entspannt“ (nur fahren, Wagen schießt und bedient selbst), Doppelsteuerung bleibt Option | 11.3, 12 |
 
 Die Mechanik-Punkte hat Claude empfohlen, Sebastian hat sie am selben Tag bestätigt.

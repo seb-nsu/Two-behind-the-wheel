@@ -25,6 +25,8 @@ public static class CardFiles
                 MaxStacks = int.Parse(kv.GetValueOrDefault("MaxStacks", "1"), CultureInfo.InvariantCulture),
                 Weight = float.Parse(kv.GetValueOrDefault("Weight", "1"), CultureInfo.InvariantCulture),
                 Requires = Strings(kv.GetValueOrDefault("Requires")).ToArray(),
+                Family = (CardFamily)int.Parse(kv.GetValueOrDefault("Family", "0"), CultureInfo.InvariantCulture),
+                NeedsChime = kv.GetValueOrDefault("NeedsChime") == "true",
             });
         }
         return list;

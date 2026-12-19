@@ -45,7 +45,9 @@ public partial class Main
         _chef.OrdersEnabled = _onboarding.ChefOrders;
         _combat.ChimeEnabled = _onboarding.Chime;
         var excluded = _script != null ? Enumerable.Empty<string>() : Profile.ExcludedCards();
-        _pool.Exclude(excluded.Concat(_onboarding.LockedCards(_pool.Cards)));
+        // Bimmel-Karten nur, wo es eine Bimmel gibt (Eiswagen, ab der zweiten Runde).
+        var noChime = _pool.Cards.Where(c => c.NeedsChime && !_combat.HasChime).Select(c => c.Id);
+        _pool.Exclude(excluded.Concat(_onboarding.LockedCards(_pool.Cards)).Concat(noChime));
     }
 
     private static int ForcedOnboardingStage()

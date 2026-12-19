@@ -100,11 +100,14 @@ public sealed partial class CombatWorld
             t -= dt;
             if (t > 0f) { _shells[k] = (target, t); continue; }
             _shells.RemoveAt(k);
-            Explode(target, MortarRadius, MortarDamage * Stats[StatId.MortarDamage], 14f, DamageSource.Mortar);
-            Blasts.Add(new BlastEvent(target, MortarRadius, BlastKind.Mortar));
+            float shellDamage = MortarDamage * Stats[StatId.MortarDamage];
+            Explode(target, MortarRadius * BlastScale, shellDamage, 14f, DamageSource.Mortar);
+            Blasts.Add(new BlastEvent(target, MortarRadius * BlastScale, BlastKind.Mortar));
+            QueueCluster(target, shellDamage);
         }
 
         TickSpeaker(v, dt);
+        TickBuilds(v, dt);
 
         // Frittenfett: Ölspur hinter dem Fahrzeug, solange es fährt.
         float speed = v.Velocity.Length();
@@ -133,8 +136,8 @@ public sealed partial class CombatWorld
         Hazards.Update(Enemies, dt, _greaseFires);
         foreach (var p in _greaseFires)
         {
-            Explode(p, HazardField.GreaseFireRadius, HazardField.GreaseFireDamage, 10f, DamageSource.Fire);
-            Blasts.Add(new BlastEvent(p, HazardField.GreaseFireRadius, BlastKind.GreaseFire));
+            Explode(p, HazardField.GreaseFireRadius * BlastScale, HazardField.GreaseFireDamage, 10f, DamageSource.Fire);
+            Blasts.Add(new BlastEvent(p, HazardField.GreaseFireRadius * BlastScale, BlastKind.GreaseFire));
         }
     }
 
@@ -146,8 +149,15 @@ public sealed partial class CombatWorld
         Vector2 pos = e.Pos;
         bool standard = !e.Immune(EnemyImmunity.Shatter);
         float dmg = standard ? e.Hp + 1f : ramDamage * 2f;
+        bool shards = Stats[StatId.FrostRam] >= 0.5f;
         foreach (int j in QueryCopy(pos, ShatterRadius))
-            if (j != index) Enemies.Damage(j, ShatterDamage, DamageSource.Ram);
+        {
+            if (j == index) continue;
+            Enemies.Damage(j, ShatterDamage, DamageSource.Ram);
+            // Eisbrecher: Splitter frieren Umstehende ein, der nächste Stoß zersplittert auch sie.
+            ref var o = ref Enemies[j];
+            if (shards && o.Hp > 0f && !o.Immune(EnemyImmunity.Freeze)) o.FrozenTimer = MathF.Max(o.FrozenTimer, FrostShardSeconds);
+        }
         Blasts.Add(new BlastEvent(pos, ShatterRadius, BlastKind.Shatter));
         return dmg;
     }
@@ -218,13 +228,20 @@ public sealed partial class CombatWorld
         _speakerPending -= dt;
         if (_speakerPending > 0f) return;
         _speakerPending = -1f;
-        Enemies.QueryRadius(v.Pos, SpeakerRadius, _query);
+        SpeakerWave(v.Pos);
+    }
+
+    /// <summary>Eine Schockwelle des Lautsprechers (Drift-Turbo oder Bimmel-Bass); mit Bimmel-Bass größer.</summary>
+    private void SpeakerWave(Vector2 pos)
+    {
+        float radius = SpeakerRadius * (Stats[StatId.ChimeBass] >= 0.5f ? ChimeBassRadius : 1f);
+        Enemies.QueryRadius(pos, radius, _query);
         foreach (int i in _query)
         {
             ref var e = ref Enemies[i];
             Enemies.Damage(i, SpeakerDamage * Stats[StatId.SpeakerDamage], DamageSource.Speaker);
             if (!e.Immune(EnemyImmunity.Stun)) e.StunTimer = SpeakerStun;
         }
-        Blasts.Add(new BlastEvent(v.Pos, SpeakerRadius, BlastKind.Speaker));
+        Blasts.Add(new BlastEvent(pos, radius, BlastKind.Speaker));
     }
 }
