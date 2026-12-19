@@ -134,6 +134,7 @@ public partial class VehicleGauges : Control
         _drive.Visible = _driveIcon.Visible = _drivePlate.Visible = d.Drive.Length > 0;
         if (_drive.Visible) _drivePlate.Size = new Vector2(Mathf.Min(_drive.GetThemeFont("font").GetStringSize(d.Drive, HorizontalAlignment.Left, -1, 12).X, 150f) + 30f, 24);
 
+        // Gutachten 18.12.2026: „Solo entspannt“ hieß hier noch „Solo-Doppelsteuerung“.
         _driver.Text = d.Solo ? Loc.F(d.Relaxed ? "HUD_SEAT_SOLO_RELAXED" : "HUD_SEAT_SOLO", d.DriverDevice) : Loc.F("HUD_SEAT_DRIVER", d.DriverPeer, d.DriverDevice);
         _gunner.Text = d.Solo ? "" : Loc.F("HUD_SEAT_GUNNER", d.GunnerPeer, d.GunnerDevice);
         _gunner.Visible = _gunnerIcon.Visible = !d.Solo;

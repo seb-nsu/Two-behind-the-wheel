@@ -460,6 +460,21 @@ je Profil (`tipps_gesehen`), der Wagen-Tipp einmal je Wagen. Einstellungen: **Ei
 einmal. Nicht im Zombiemeister; Testskripte nur mit `--tipps`. Code: `core/Run/ShiftHints.cs`, `game/src/Boot/Main.Hints.cs`, Texte
 `HINT_*`. Test: `--tipps-test`.
 
+**Eine große Meldung in der Mitte (19.12.2026, ChatGPT-Gutachten Punkt 6):** Banner und Einsteiger-Tipp teilen sich die Bildmitte, es
+steht immer nur eins. Jede Meldung hat einen Rang: System (Pause, Neustart, Verbindung, Einstellungen) > Gefahr (Boss, Schlussbestellung,
+Überstunden, Tausch-Anfrage, Rollenkarte) > Bestellung (Kunde, Lieferstopp, Schicht, Hof) > Hinweis (Stufe, Karte, Requisiten) > Tipp
+(erster Auftritt eines Gegners, Einstieg). Gleicher oder höherer Rang ersetzt sofort, niedrigerer wartet (je Rang die neueste, höchstens
+3 s, Tipps 8 s). Eine verdrängte Bestellung oder Gefahr mit mehr als 1 s Rest stellt sich wieder an. Der Einsteiger-Tipp-Kasten ist
+ausgeblendet und hält seine Zeit an, solange ein Banner steht. Farbe von Schrift und Rand zeigt den Rang (Gefahr rot, Bestellung gold,
+Tipp hellblau). Steht der Boss-Balken tiefer (Förderband), rückt das Banner darunter. Code: `core/Run/CenterMessages.cs`,
+`PrototypeHud.Flash(text, sekunden, rang)`.
+
+**Dachsprung für Zuschauer (19.12.2026, Gutachten Punkt 20):** Bei Anfrage, im Sprung und 1,6 s nach der Landung stehen über dem Wagen
+zwei Marken in Spielerfarbe (S1 rot, S2 blau) mit Lenkrad bzw. Fadenkreuz; wer fragt, pulsiert. Im Sprung fliegen sie im Bogen
+aneinander vorbei, das Symbol wechselt in der Mitte (`game/src/Vehicle/RoleMarkers.cs`). Nach der Landung zeigt die Rollenkarte 1,8 s
+„Spieler 2 fährt / Spieler 1 schießt“ in Spielerfarben mit den Tasten der neuen Aufgabe je Gerät (online „Du fährst jetzt“, Tasten nur
+fürs eigene Gerät). Die Tausch-Anfrage verschwindet mit der Bestätigung. „Solo entspannt“ heißt auch in der Sitzzeile so.
+
 ### Trinkgeld-Kette und Treffer-Gefühl (06.12.2026)
 
 - **Kette** oben rechts unter der Eiskugel: Zahl mit Multiplikator, darunter der rosa Schmelzbalken. Kunden (bzw. die Schützen-Aufgabe des Wagens), Lieferstopps und Bosse verlängern sie. Drift-Turbos und Greifhaken-Würfe geben nur Punkte und kühlen eine laufende Kette 1,5 s nach; das Fenster ist dafür 20 s statt 10 s lang und schrumpft bis 10 s (seit 11.12.2026). Der erste Tagesauftrag ist immer ein Lieferauftrag. Treffer am Wagen lassen sie schneller schmelzen. Ab Kette 5 gibt es beim Reißen ein Banner.

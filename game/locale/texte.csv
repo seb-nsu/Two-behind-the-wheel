@@ -241,7 +241,15 @@ DRIFT_TURBO,DRIFT-TURBO!,DRIFT TURBO!
 ROLE_DRIVER,Fahrer,driver
 ROLE_GUNNER,Schütze,gunner
 SWAP_REQUEST,Spieler {0} will tauschen. {1}: Tausch-Taste!,Player {0} wants to swap. {1}: press swap!
-SWAP_DONE,Rollentausch! Jetzt fährt Spieler {0},Role swap! Player {0} drives now
+ROLE_CARD_DRIVES,Spieler {0} fährt,Player {0} drives
+ROLE_CARD_SHOOTS,Spieler {0} schießt,Player {0} shoots
+ROLE_CARD_YOU_DRIVE,Du fährst jetzt,You drive now
+ROLE_CARD_YOU_SHOOT,Du schießt jetzt,You shoot now
+ROLE_KEYS_DRIVE_PAD,Linker Stick lenken · RT Gas · A Drift,Left stick steer · RT gas · A drift
+ROLE_KEYS_DRIVE_KB,WASD lenken und Gas · Leertaste Drift,WASD steer and gas · Space drift
+ROLE_KEYS_SHOOT_PAD,Rechter Stick zielen · RT feuern,Right stick aim · RT fire
+ROLE_KEYS_SHOOT_KB,Maus zielen · Linksklick feuern,Mouse aim · left click fire
+HUD_PLAYER_SHORT,S{0},P{0}
 SOLO_ON,Solo-Doppelsteuerung AN (Sorte wechselt automatisch · Mausrad/E von Hand),Solo dual control ON (flavor switches automatically · mouse wheel/E by hand)
 SOLO_OFF,Koop (zwei Spieler),Co-op (two players)
 PAUSED,PAUSE · Esc / Start: weiter · Rücktaste / Select: neu starten · M / Y: Hauptmenü,PAUSED · Esc / Start: resume · Backspace / Select: restart · M / Y: main menu
@@ -923,7 +931,7 @@ HUD_GAUGE_DRIFT_READY,DRIFT – loslassen!,DRIFT – let go!
 HUD_SEAT_DRIVER,Fahrer: Spieler {0} · {1},Driver: Player {0} · {1}
 HUD_SEAT_GUNNER,Schütze: Spieler {0} · {1},Gunner: Player {0} · {1}
 HUD_SEAT_SOLO,Solo-Doppelsteuerung · {0},Solo dual control · {0}
-HUD_SEAT_SOLO_RELAXED,Solo entspannt · {0},Solo relaxed · {0}
+HUD_SEAT_SOLO_RELAXED,"Solo entspannt: du fährst, der Wagen schießt · {0}","Solo relaxed: you drive, the truck shoots · {0}"
 CARD_LEVEL,Stufe,Level
 HINT_PREFIX,TIPP: {0},TIP: {0}
 HINT_ROLES,"Fahrer: Zwerge umfahren, Drift (Leertaste · A) lädt Turbo. Schütze: zielen mit Maus · rechtem Stick, feuern mit Linksklick · RT.","Driver: run gnomes over, drifting (Space · A) charges turbo. Gunner: aim with mouse · right stick, fire with left click · RT."

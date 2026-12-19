@@ -153,7 +153,7 @@ public partial class Main
         {
             _waitingForGuest = false;
             _reconnects++;
-            _hud.Flash(Loc.T("NET_BACK"), 2.0);
+            _hud.Flash(Loc.T("NET_BACK"), 2.0, MessagePriority.System);
         }
     }
 
@@ -198,7 +198,7 @@ public partial class Main
             case NetSession.RejoinResult.SameRun:
                 _guestReconnecting = false;
                 _reconnects++;
-                _hud.Flash(Loc.T("NET_BACK"), 2.0);
+                _hud.Flash(Loc.T("NET_BACK"), 2.0, MessagePriority.System);
                 return true;
             case NetSession.RejoinResult.NewRun:
                 // Host hat inzwischen eine neue Runde: als Gast neu laden.
@@ -219,7 +219,7 @@ public partial class Main
         int left = Mathf.CeilToInt(_reconnectLeft);
         if (left == _reconnectShown) return;
         _reconnectShown = left;
-        _hud.Flash(Loc.F(key, left), 1.5);
+        _hud.Flash(Loc.F(key, left), 1.5, MessagePriority.System);
     }
 
     private readonly PlayerInputPacket[] _inputScratch = new PlayerInputPacket[Protocol.InputRedundancy];
@@ -321,7 +321,7 @@ public partial class Main
         _combat.Drops.LoadReplica(System.ReadOnlySpan<Core.Combat.Drop>.Empty);
         _seats.Set(PeerOne, PeerTwo);
         InitGuestOnboarding();
-        _hud.Flash(Loc.F("NET_CONNECTING", NetSession.Status), 2.0);
+        _hud.Flash(Loc.F("NET_CONNECTING", NetSession.Status), 2.0, MessagePriority.System);
     }
 
     private void GuestTick(float realDt)

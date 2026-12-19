@@ -139,7 +139,7 @@ public sealed class HudPresenter
         _hintWait -= 1f / 60f;
         if (_hintWait <= 0f && _hints.Count > 0)
         {
-            Hud.Flash(_hints.Dequeue(), 3.0);
+            Hud.Flash(_hints.Dequeue(), 3.0, MessagePriority.Tip);
             _hintWait = 3.5f;
         }
     }

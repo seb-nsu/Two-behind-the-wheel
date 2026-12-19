@@ -167,7 +167,15 @@ public partial class VehicleController : CharacterBody3D
             Visible = false,
         };
         AddChild(_swapIcon);
+        RoleMarkers = new RoleMarkers { Name = "RoleMarkers" };
+        AddChild(RoleMarkers);
     }
+
+    /// <summary>Spielermarken über dem Wagen beim Dachsprung (Gutachten 18.12.2026, Punkt 20).</summary>
+    public RoleMarkers RoleMarkers { get; private set; } = null!;
+
+    /// <summary>Spielermarken nachführen (Main, jeden Tick auf Host, lokal und Gast).</summary>
+    public void TickRoleMarkers(float dt, int driverPeer, bool hidden) => RoleMarkers.Tick(dt, driverPeer, hidden, RoofJump, _modelTop);
 
     /// <summary>
     /// Blockbench-Modell (C-19/S-09): Karosserie und Räder in <c>fahrzeug_eiswagen.glb</c>, die drehbare Tüte in
@@ -545,9 +553,8 @@ public partial class VehicleController : CharacterBody3D
             _turret.GlobalRotation = new Vector3(0, yaw, 0);
         }
 
+        // Wer fragt, zeigen die pulsierenden Spielermarken (RoleMarkers); hier nur das Tausch-Zeichen dazwischen.
         _swapIcon.Visible = RoofJump.State == RoofJumpState.Requested;
-        if (_swapIcon.Visible)
-            _swapIcon.Text = RoofJump.Requester == SeatRole.Driver ? "⇄ ? (Fahrer)" : "⇄ ? (Schütze)";
     }
 
     private void OnRoofJumpStarted()
