@@ -90,7 +90,7 @@ public static class SessionSnapshot
         w.Byte((byte)c.OvenCount);
         w.Byte((byte)(c.OvenHeat * 255f));
         w.Byte((byte)(c.WaterPressure * 255f));
-        // Düse der Feuerwehr (Bit 0–1) und Traktor presst gerade einen Heuballen (Bit 4), Protokoll 31.
+        // Düse der Feuerwehr (Bit 0–1) und Traktor presst gerade einen Heuballen (Bit 4), Protokoll 33.
         w.Byte((byte)((byte)c.Nozzle | (c.BalePressing ? 16 : 0)));
         // Fahrschulwagen (Protokoll 23): Ansage (Schild, Phase), Restzeit in Zehntelsekunden, Leitkegel (Bit 0: fliegt).
         w.Byte((byte)((byte)c.Sign | (byte)c.SignPhase << 4));
