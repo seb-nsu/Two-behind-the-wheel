@@ -1,4 +1,5 @@
 using Godot;
+using ZweiAmSteuer.Core.Run;
 
 namespace ZweiAmSteuer.UI;
 
@@ -40,7 +41,9 @@ public partial class PrototypeHud : CanvasLayer
     private bool _chargeReady;
     private double _pulse;
     private double _radioTime;
-    private double _bannerTime;
+    // Nur eine große Meldung in der Mitte (Gutachten 18.12.2026, Punkt 6): Vorrang Gefahr > Bestellung > Hinweis > Tipp.
+    private readonly ZweiAmSteuer.Core.Run.CenterMessages _messages = new();
+    private float _bannerY = 138f;
 
     // Sonnencreme auf der Scheibe (C-08): Flecken über der Bildmitte, blendet den Schützen.
     private readonly System.Collections.Generic.List<Panel> _cream = new();
@@ -66,7 +69,7 @@ public partial class PrototypeHud : CanvasLayer
         _stagePlate = Plate(HudStyle.PlateBox(HudStyle.Dim, border: 1, shadow: 2));
         _orderPlate = Plate(HudStyle.PlateBox(HudStyle.Orange, border: 1, shadow: 2));
         _chargePlate = Plate(HudStyle.PlateBox(HudStyle.Sky));
-        _bannerPlate = Plate(HudStyle.PlateBox(HudStyle.Gold, new Color(0.11f, 0.08f, 0.17f, 0.86f)));
+        _bannerPlate = Plate(BannerBox(MessagePriority.Info));
         _chainPlate = Plate(HudStyle.PlateBox(HudStyle.Pink));
         _goalsPlate = Plate(HudStyle.PlateBox(HudStyle.Dim, border: 1, shadow: 2));
         _specialPlate = Plate(HudStyle.PlateBox(HudStyle.Violet));
@@ -185,6 +188,8 @@ public partial class PrototypeHud : CanvasLayer
         AddChild(_flavors);
         _flavors.Position = new Vector2(480 - _flavors.Size.X / 2f, 478 - _flavors.Size.Y);
         Group(new Vector2(480, 138), TopScale, _bannerPlate, _banner);
+        BuildRoleCard();
+        _messages.Changed += ShowMessage;
         RefreshHelp();
     }
 
@@ -214,7 +219,8 @@ public partial class PrototypeHud : CanvasLayer
             _hint.Text = text;
             _hintBox.Size = new Vector2(408, 10); // Höhe neu an den Text anpassen
         }
-        _hintBox.Visible = on && !EndShown;
+        // Nur eine große Meldung in der Mitte: Steht eine, wartet der Tipp (ShiftHints hält seine Zeit an).
+        _hintBox.Visible = on && !EndShown && !MessageShowing;
         // Unter Förderband und Boss-Tafel rücken, damit nichts übereinanderliegt.
         float y = 76f;
         if (_band is { Visible: true }) y = 128f;
@@ -524,6 +530,20 @@ public partial class PrototypeHud : CanvasLayer
         _chainIcon.Position = new Vector2(750, 90);
     }
 
+    /// <summary>Meldung unter die Boss-Tafel rücken, wenn die bis in die Mitte reicht (Schlusskunde unter dem Förderband).</summary>
+    private void PlaceBanner()
+    {
+        if (EndShown) return;
+        float screenY = 138f;
+        if (_boss is { Visible: true }) screenY = Mathf.Max(screenY, _boss.Position.Y + 58f * TopScale + 6f);
+        // Das Banner hängt in einer um (480, 138) verkleinerten Gruppe: Bildschirm-Y in Gruppen-Y umrechnen.
+        float y = 138f + (screenY - 138f) / TopScale;
+        if (Mathf.IsEqualApprox(y, _bannerY)) return;
+        _bannerY = y;
+        _banner.Position = new Vector2(30, y);
+        _roleCard.Position = new Vector2(480f - RoleCardW / 2f, y);
+    }
+
     private Label MakeLabel(Vector2 pos, int fontSize)
     {
         var l = new Label { Position = pos };
@@ -565,15 +585,122 @@ public partial class PrototypeHud : CanvasLayer
 
     public void SetNet(string text) => _net.Text = Clips.ClipSettings.Clean(text);
 
-    public string BannerText => _banner.Text;
+    /// <summary>Text in der Mitte: Endbildschirm, sonst die laufende Meldung (bei der Rollenkarte deren Kurzfassung).</summary>
+    public string BannerText => EndShown ? _banner.Text : _messages.Text;
 
-    public void Flash(string text, double seconds = 1.5)
+    /// <summary>Rang der Meldung, die gerade in der Mitte steht (für Tests).</summary>
+    public MessagePriority? BannerPriority => _messages.Current?.Priority;
+
+    /// <summary>In der Mitte steht eine große Meldung (Einsteiger-Tipps warten so lange).</summary>
+    public bool MessageShowing => _messages.Current != null;
+
+    /// <summary>Für Tests: Meldungen, die auf eine freie Mitte warten.</summary>
+    public int MessagesWaiting => _messages.WaitingCount;
+
+    /// <summary>
+    /// Große Meldung in der Mitte. Es steht immer nur eine: Gleich- oder höherrangige ersetzen die laufende, niedrigere
+    /// warten (<see cref="CenterMessages"/>). Leerer Text räumt die Mitte.
+    /// </summary>
+    public void Flash(string text, double seconds = 1.5, MessagePriority priority = MessagePriority.Info)
     {
         // Nach Rundenende bleibt der Endbildschirm stehen. Vorher überschrieben spätere Banner
         // (Level, Bestellung, Final-Sprint, F7) den Endtext, und nach ihrer Zeit war das Banner leer (Bot-Test 05.12.2026).
         if (EndShown) return;
-        _banner.Text = Clips.ClipSettings.Clean(text);
-        _bannerTime = seconds;
+        if (text.Length == 0) { _messages.Clear(); return; }
+        _messages.Post(Clips.ClipSettings.Clean(text), (float)seconds, priority);
+    }
+
+    /// <summary>Meldung zurückziehen, wenn sie sich erledigt hat (die nächste wartende rückt nach).</summary>
+    public void Withdraw(string text) => _messages.Withdraw(Clips.ClipSettings.Clean(text));
+
+    private void ShowMessage(CenterMessage? msg)
+    {
+        if (EndShown) return;
+        bool card = msg is { Card: RoleCardId };
+        _roleCard.Visible = card;
+        if (card) _roleCardPop = 1f;
+        _banner.Text = card ? "" : msg?.Text ?? "";
+        if (msg is not { } m || card) return;
+        _banner.Modulate = BannerColor(m.Priority);
+        _bannerPlate.AddThemeStyleboxOverride("panel", BannerBox(m.Priority));
+    }
+
+    // Rollenkarte nach dem Dachsprung (Gutachten 18.12.2026, Punkt 20): wer fährt, wer schießt, in Spielerfarben,
+    // darunter die Tasten der neuen Aufgabe. Belegt die eine große Meldung in der Mitte (Rang Gefahr, kurz).
+    private const int RoleCardId = 1;
+    /// <summary>So lange steht die Rollenkarte.</summary>
+    public const float RoleCardSeconds = 1.8f;
+    private const float RoleCardW = 460f, RoleRowH = 28f;
+    private Control _roleCard = null!;
+    private readonly (TextureRect Icon, Label Name, Label Keys)[] _roleRows = new (TextureRect, Label, Label)[2];
+    private float _roleCardPop;
+
+    /// <summary>Eine Zeile der Rollenkarte: Spieler, Rolle, Name („Spieler 2 fährt“ / „Du fährst jetzt“), Tasten oder leer.</summary>
+    public readonly record struct RoleLine(int Peer, bool Drives, string Name, string Keys);
+
+    private void BuildRoleCard()
+    {
+        _roleCard = new Control { Size = new Vector2(RoleCardW, 2 * RoleRowH + 8f), Visible = false, MouseFilter = Control.MouseFilterEnum.Ignore };
+        _roleCard.PivotOffset = _roleCard.Size / 2f;
+        _roleCard.Position = new Vector2(480f - RoleCardW / 2f, _bannerY);
+        HudStyle.Panel(_roleCard, Vector2.Zero, _roleCard.Size, BannerBox(MessagePriority.Order));
+        for (int i = 0; i < 2; i++)
+        {
+            // Eine Zeile je Rolle, flach gehalten, damit die Karte den Wagen in der Bildmitte nicht verdeckt.
+            float y = 4f + i * RoleRowH;
+            var icon = PixelIcons.Rect(i == 0 ? "wheel" : "crosshair", 2, new Vector2(10, y + 2));
+            _roleCard.AddChild(icon);
+            var name = HudStyle.Label(_roleCard, new Vector2(42, y), new Vector2(170, RoleRowH), 17, Colors.White, HorizontalAlignment.Left, 5);
+            var keys = HudStyle.Label(_roleCard, new Vector2(214, y + 1), new Vector2(RoleCardW - 222, RoleRowH), 11, HudStyle.Cream, HorizontalAlignment.Right, 3);
+            name.TextOverrunBehavior = keys.TextOverrunBehavior = TextServer.OverrunBehavior.TrimEllipsis;
+            _roleRows[i] = (icon, name, keys);
+        }
+        // In dieselbe verkleinerte Gruppe wie das Banner, damit beide gleich groß wirken.
+        _banner.GetParent().AddChild(_roleCard);
+    }
+
+    /// <summary>Rollenkarte zeigen: oben der Fahrer, unten der Schütze, jeweils in der Farbe des Spielers.</summary>
+    public void ShowRoles(RoleLine driver, RoleLine gunner)
+    {
+        if (EndShown) return;
+        int k = 0;
+        foreach (var line in new[] { driver, gunner })
+        {
+            var row = _roleRows[k++];
+            row.Icon.Texture = PixelIcons.Get(line.Drives ? "wheel" : "crosshair");
+            row.Name.Text = line.Name;
+            row.Name.AddThemeColorOverride("font_color", line.Peer == 2 ? HudStyle.P2 : HudStyle.P1);
+            row.Keys.Text = line.Keys;
+        }
+        _messages.Post($"{driver.Name} · {gunner.Name}", RoleCardSeconds, MessagePriority.Danger, RoleCardId);
+    }
+
+    /// <summary>Für Tests: die Rollenkarte steht und zeigt diese Namen (Fahrer zuerst).</summary>
+    public (bool Visible, string Driver, string Gunner) RoleCard => (_roleCard.Visible, _roleRows[0].Name.Text, _roleRows[1].Name.Text);
+
+    /// <summary>Farbe je Rang: Gefahr rot, Bestellung gold, Hinweis creme, Tipp hellblau, System weiß.</summary>
+    public static Color BannerColor(MessagePriority p) => p switch
+    {
+        MessagePriority.Danger => new Color(1f, 0.55f, 0.45f),
+        MessagePriority.Order => new Color(1f, 0.9f, 0.3f),
+        MessagePriority.Tip => new Color(0.75f, 0.92f, 1f),
+        MessagePriority.System => Colors.White,
+        _ => new Color(1f, 0.95f, 0.7f),
+    };
+
+    private static readonly System.Collections.Generic.Dictionary<MessagePriority, StyleBox> BannerBoxes = new();
+
+    private static StyleBox BannerBox(MessagePriority p)
+    {
+        if (BannerBoxes.TryGetValue(p, out var box)) return box;
+        var border = p switch
+        {
+            MessagePriority.Danger => HudStyle.Red,
+            MessagePriority.Tip => HudStyle.Sky,
+            MessagePriority.System => HudStyle.Dim,
+            _ => HudStyle.Gold,
+        };
+        return BannerBoxes[p] = HudStyle.PlateBox(border, new Color(0.11f, 0.08f, 0.17f, 0.86f));
     }
 
     /// <summary>True, sobald der Endbildschirm steht. Danach ändern Flash-Aufrufe das Banner nicht mehr.</summary>
@@ -582,9 +709,13 @@ public partial class PrototypeHud : CanvasLayer
     /// <summary>Endbildschirm (Feierabend oder Wrack) mit Statistik. Bleibt bis zum Neustart (Szene lädt neu) stehen.</summary>
     public void ShowEnd(string text)
     {
+        _messages.Clear();
+        _roleCard.Visible = false;
         EndShown = true;
         _banner.Text = text;
-        _bannerTime = 0;
+        _banner.Modulate = BannerColor(MessagePriority.Order);
+        _bannerPlate.AddThemeStyleboxOverride("panel", BannerBox(MessagePriority.Info));
+        _banner.Position = new Vector2(30, 138);
     }
 
     public override void _Process(double delta)
@@ -609,10 +740,12 @@ public partial class PrototypeHud : CanvasLayer
             _chain.Scale = Vector2.One * (1f + 0.35f * _chainPunch);
         }
         if (_radioTime > 0) { _radioTime -= delta; if (_radioTime <= 0) _radio.Text = ""; }
-        if (_bannerTime > 0)
+        _messages.Tick((float)delta);
+        PlaceBanner();
+        if (_roleCardPop > 0f)
         {
-            _bannerTime -= delta;
-            if (_bannerTime <= 0) _banner.Text = "";
+            _roleCardPop = Mathf.Max(0f, _roleCardPop - (float)delta * 5f);
+            _roleCard.Scale = Vector2.One * (1f + 0.2f * _roleCardPop);
         }
     }
 }

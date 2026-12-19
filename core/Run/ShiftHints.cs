@@ -59,6 +59,8 @@ public struct HintSignals
     public bool FinalOpen;
     /// <summary>Gegner mit farbiger Mütze sind unterwegs.</summary>
     public bool CapsAround;
+    /// <summary>In der Bildmitte steht gerade eine große Meldung (<see cref="CenterMessages"/>): der Tipp wartet.</summary>
+    public bool MessageShowing;
 }
 
 /// <summary>
@@ -133,7 +135,8 @@ public sealed class ShiftHints
         }
         if (Current is { } cur)
         {
-            _left -= dt;
+            // Gutachten 18.12.2026: nur eine große Meldung in der Mitte. Der Tipp ist dann ausgeblendet und hält an.
+            if (!s.MessageShowing) _left -= dt;
             // Kartenwahl-Tipp verschwindet mit der Wahl.
             if (cur == HintId.Draft && !s.DraftActive) _left = 0f;
             if (_left <= 0f)
@@ -151,7 +154,7 @@ public sealed class ShiftHints
             Show(u, s.Vehicle);
             return;
         }
-        if (Current != null || _gap > 0f || s.DraftActive) return;
+        if (Current != null || _gap > 0f || s.DraftActive || s.MessageShowing) return;
         var next = Next(s);
         if (next is { } n) Show(n, s.Vehicle);
     }

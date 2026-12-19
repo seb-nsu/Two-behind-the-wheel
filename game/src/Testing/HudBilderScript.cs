@@ -31,6 +31,9 @@ internal sealed class HudBilderScript : RunScript
         packets[1] = new PlayerInputPacket { Tick = tick };
         // P2 streicht die rechte Karte (Veto = Sonder-Taste während der Wahl).
         if (tick == 205) packets[1].Buttons |= InputButtons.Special;
+        // Dachsprung mit Tausch (Gutachten 18.12.2026, Punkt 20): P1 fragt, P2 bestätigt.
+        if (_bossAt > 0 && tick == _bossAt + 170) packets[0].Buttons |= InputButtons.Swap;
+        if (_bossAt > 0 && tick == _bossAt + 175) packets[1].Buttons |= InputButtons.Swap;
         return true;
     }
 
@@ -79,6 +82,15 @@ internal sealed class HudBilderScript : RunScript
         if (_bossAt > 0 && t == _bossAt + 150)
         {
             Save("04_boss");
+            // Eine große Meldung: Gefahr steht, der Hinweis wartet; das Banner rückt unter die Boss-Tafel.
+            m.Hud.Flash(ZweiAmSteuer.UI.Loc.T("BOSS_SPAWN"), 2.0, ZweiAmSteuer.Core.Run.MessagePriority.Danger);
+            m.Hud.Flash(ZweiAmSteuer.UI.Loc.F("LEVEL_UP", 5), 1.2);
+        }
+        if (_bossAt > 0 && t == _bossAt + 160) Save("06_meldung_gefahr");
+        if (_bossAt > 0 && t == _bossAt + 176 + 22) Save("07_dachsprung");
+        if (_bossAt > 0 && t == _bossAt + 176 + 60) Save("08_rollenkarte");
+        if (_bossAt > 0 && t == _bossAt + 176 + 61)
+        {
             GD.Print($"HUD-BILDER OK: ordner={ProjectSettings.GlobalizePath(_dir)}");
             m.GetTree().Quit();
         }

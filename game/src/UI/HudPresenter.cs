@@ -139,13 +139,13 @@ public sealed class HudPresenter
         _hintWait -= 1f / 60f;
         if (_hintWait <= 0f && _hints.Count > 0)
         {
-            Hud.Flash(_hints.Dequeue(), 3.0);
+            Hud.Flash(_hints.Dequeue(), 3.0, MessagePriority.Tip);
             _hintWait = 3.5f;
         }
     }
 
 /// <summary>Sitzplätze für die Wagen-Tafel: Fahrer und Schütze mit Gerät, oder Solo.</summary>
-    public readonly record struct Seats(int Driver, string DriverDevice, int Gunner, string GunnerDevice, bool Solo);
+    public readonly record struct Seats(int Driver, string DriverDevice, int Gunner, string GunnerDevice, bool Solo, bool Relaxed = false);
 
     private readonly System.Collections.Generic.List<TakenCard> _taken = new();
 
@@ -168,7 +168,7 @@ public sealed class HudPresenter
         Hud.SetGauges(new GaugeData(
             r.Hp, r.MaxHp, r.Fuel, r.IsLowFuel, r.IsReserve, r.Level, r.Xp, r.XpToNext, r.Kills, Combat.Enemies.Count, m.Speed * 3.6f,
             Loc.F("HUD_JUMP", jumpText), jump.State == RoofJumpState.Ready, drive,
-            seats.Driver, seats.DriverDevice, seats.Gunner, seats.GunnerDevice, seats.Solo));
+            seats.Driver, seats.DriverDevice, seats.Gunner, seats.GunnerDevice, seats.Solo, seats.Relaxed));
 
         _taken.Clear();
         for (int i = 0; i < Pool.Count; i++)

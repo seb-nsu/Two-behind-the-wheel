@@ -151,7 +151,7 @@ public partial class Main : Node3D
         Vehicles.Apply(NetSession.Vehicle, _combat.Stats);
         _combat.Resources.SetMaxHp(_combat.Stats[StatId.MaxHp]);
         _combat.ScatterFuelCanisters(25);
-        _combat.SortingInspector += () => _hud.Flash(Loc.T("SORT_INSPECTOR"), 2.5);
+        _combat.SortingInspector += () => _hud.Flash(Loc.T("SORT_INSPECTOR"), 2.5, MessagePriority.Order);
         _renderer = new CombatRenderer { Name = "CombatRenderer" };
         AddChild(_renderer);
         // Sorte über der Klappe bzw. leuchtende Tonne am Müllwagen (Lesbarkeit 11.12.2026).
@@ -253,7 +253,7 @@ public partial class Main : Node3D
         if (NetSession.PendingBanner is { } banner)
         {
             var parts = banner.Split('|');
-            _hud.Flash(parts.Length > 1 ? Loc.F(parts[0], parts[1]) : Loc.T(parts[0]), 3.0);
+            _hud.Flash(parts.Length > 1 ? Loc.F(parts[0], parts[1]) : Loc.T(parts[0]), 3.0, MessagePriority.System);
             NetSession.PendingBanner = null;
         }
     }
@@ -288,8 +288,8 @@ public partial class Main : Node3D
         _rig.Snap();
         hof.DriftDone += () => _sfx.Play(SfxId.CardLock);
         hof.SwitchDone += () => _sfx.Play(SfxId.CardLock);
-        hof.OrderDone += () => { _sfx.Play(SfxId.Delivered); _hud.Flash(Loc.T("HOF_ORDER_DONE"), 1.5); };
-        hof.GateOpened += () => { _sfx.Play(SfxId.TeamSpirit); _hud.Flash(Loc.T("HOF_GO"), 2.0); };
+        hof.OrderDone += () => { _sfx.Play(SfxId.Delivered); _hud.Flash(Loc.T("HOF_ORDER_DONE"), 1.5, MessagePriority.Order); };
+        hof.GateOpened += () => { _sfx.Play(SfxId.TeamSpirit); _hud.Flash(Loc.T("HOF_GO"), 2.0, MessagePriority.Order); };
         hof.Left += () =>
         {
             // Durchs Tor: an den Start der Arena, mit dem Tempo von eben.
@@ -486,9 +486,9 @@ public partial class Main : Node3D
         if (_mode == SessionMode.Local && !_endAnnounced)
         {
             _paused = true;
-            _hud.Flash($"{head}\n{Loc.F("DEVICES_CHANGED", _devices[0], _devices[1])}", 999);
+            _hud.Flash($"{head}\n{Loc.F("DEVICES_CHANGED", _devices[0], _devices[1])}", 999, MessagePriority.System);
         }
-        else _hud.Flash(head);
+        else _hud.Flash(head, 1.5, MessagePriority.System);
     }
 
     /// <summary>
@@ -549,26 +549,26 @@ public partial class Main : Node3D
         {
             s_soloForced = !s_soloForced;
             UpdateSolo();
-            _hud.Flash(Loc.T(!_solo ? "SOLO_OFF" : SoloRelaxed ? "SOLO_ON_RELAXED" : "SOLO_ON"));
+            _hud.Flash(Loc.T(!_solo ? "SOLO_OFF" : SoloRelaxed ? "SOLO_ON_RELAXED" : "SOLO_ON"), 1.5, MessagePriority.System);
         }
         else if (InputActions.Pressed(e, InputActions.TogglePs1))
         {
             _ps1.Toggle();
-            _hud.Flash(Loc.T(_ps1.Enabled ? "PS1_ON" : "PS1_OFF"));
+            _hud.Flash(Loc.T(_ps1.Enabled ? "PS1_ON" : "PS1_OFF"), 1.5, MessagePriority.System);
         }
         else if (InputActions.Pressed(e, InputActions.ToggleLanguage))
         {
             Loc.Toggle();
             s_language = Loc.Current;
             _hud.RefreshHelp();
-            _hud.Flash(Loc.T("LANGUAGE"));
+            _hud.Flash(Loc.T("LANGUAGE"), 1.5, MessagePriority.System);
         }
         else if (InputActions.Pressed(e, InputActions.HostSteam) && _mode == SessionMode.Local && BuildInfo.Allows(PlayMode.OnlineHost))
-            _hud.Flash(HostSteamMessage(), 4.0);
+            _hud.Flash(HostSteamMessage(), 4.0, MessagePriority.System);
         else if (InputActions.Pressed(e, InputActions.HostLan) && _mode == SessionMode.Local && BuildInfo.Allows(PlayMode.OnlineHost))
-            _hud.Flash(HostLanMessage(), 4.0);
+            _hud.Flash(HostLanMessage(), 4.0, MessagePriority.System);
         else if (InputActions.Pressed(e, InputActions.JoinLan) && _mode == SessionMode.Local)
-            _hud.Flash(JoinLanMessage(), 4.0);
+            _hud.Flash(JoinLanMessage(), 4.0, MessagePriority.System);
         else if (InputActions.Pressed(e, InputActions.LeaveSession) && NetSession.Transport != null)
         {
             NetSession.Close(silent: false);
@@ -582,12 +582,12 @@ public partial class Main : Node3D
         {
             s_devicesSwapped = !s_devicesSwapped;
             AssignDevices();
-            _hud.Flash($"Spieler 1: {_devices[0]} · Spieler 2: {_devices[1]}");
+            _hud.Flash($"Spieler 1: {_devices[0]} · Spieler 2: {_devices[1]}", 1.5, MessagePriority.System);
         }
         else if (test && InputActions.Pressed(e, InputActions.DebugStress) && _mode != SessionMode.Guest)
         {
             _combat.StressTest = !_combat.StressTest;
-            _hud.Flash(_combat.StressTest ? "Stresstest: 300 Gegner" : "Stresstest aus");
+            _hud.Flash(_combat.StressTest ? "Stresstest: 300 Gegner" : "Stresstest aus", 1.5, MessagePriority.System);
         }
         else if (test && InputActions.Pressed(e, InputActions.DebugSkipMinute) && _mode != SessionMode.Guest && !_endAnnounced)
             SkipMinute();
@@ -606,7 +606,7 @@ public partial class Main : Node3D
         }
         if (_mode != SessionMode.Local)
         {
-            _hud.Flash(Loc.T("NET_NO_PAUSE"), 2.5);
+            _hud.Flash(Loc.T("NET_NO_PAUSE"), 2.5, MessagePriority.System);
             return;
         }
         // Gamepad-Wechsel pausiert ohne Menü (Hinweis im Banner); Start geht dann direkt weiter.
@@ -627,7 +627,7 @@ public partial class Main : Node3D
     {
         if (_endAnnounced) return;
         if (_mode == SessionMode.Local) OpenPause(help: true);
-        else _hud.Flash($"{Loc.T("HELP_1")}\n{Loc.T("HELP_2")}", 8.0);
+        else _hud.Flash($"{Loc.T("HELP_1")}\n{Loc.T("HELP_2")}", 8.0, MessagePriority.System);
     }
 
     private bool _paused;
@@ -649,7 +649,7 @@ public partial class Main : Node3D
             return;
         }
         _restartArmedUntilMs = now + RestartConfirmMs;
-        _hud.Flash(Loc.T("RESTART_CONFIRM"), RestartConfirmMs / 1000.0);
+        _hud.Flash(Loc.T("RESTART_CONFIRM"), RestartConfirmMs / 1000.0, MessagePriority.System);
     }
 
     private bool IsAssignedPad(int joyId)
@@ -902,6 +902,8 @@ public partial class Main : Node3D
         if (_mode == SessionMode.Host) HostPackets(scripted);
     }
 
+    private string _swapRequestText = "";
+
     private void HandleSwapButtons()
     {
         int peers = _solo ? 1 : 2;
@@ -919,8 +921,11 @@ public partial class Main : Node3D
             if (before == RoofJumpState.Ready && _vehicle.RoofJump.State == RoofJumpState.Requested)
             {
                 string partner = Loc.T(role == SeatRole.Driver ? "ROLE_GUNNER" : "ROLE_DRIVER");
-                _hud.Flash(Loc.F("SWAP_REQUEST", peer, partner), RoofJumpController.RequestWindow);
+                _swapRequestText = Loc.F("SWAP_REQUEST", peer, partner);
+                _hud.Flash(_swapRequestText, RoofJumpController.RequestWindow, MessagePriority.Danger);
             }
+            // Bestätigt: Die Anfrage hat sich erledigt, die Mitte ist frei für die Rollenkarte nach der Landung.
+            else if (before == RoofJumpState.Requested && _vehicle.RoofJump.IsJumping) _hud.Withdraw(_swapRequestText);
         }
     }
 
@@ -1175,6 +1180,7 @@ public partial class Main : Node3D
     private void UpdateHud()
     {
         _hudPresenter.Update(SeatsText, NetHudText, _combatMsAvg, Dt);
+        _vehicle.TickRoleMarkers(Dt, _seats.DriverPeer, _solo || _zm != null || InMenu);
         UpdateFireRam();
         TickHints();
     }
@@ -1186,7 +1192,7 @@ public partial class Main : Node3D
             SessionMode.Local => _devices[peer - 1].ToString(),
             _ => (peer == PeerOne) == (_mode == SessionMode.Host) ? _devices[0].ToString() : "online",
         };
-        return new HudPresenter.Seats(_seats.DriverPeer, Device(_seats.DriverPeer), _seats.GunnerPeer, Device(_seats.GunnerPeer), _solo);
+        return new HudPresenter.Seats(_seats.DriverPeer, Device(_seats.DriverPeer), _seats.GunnerPeer, Device(_seats.GunnerPeer), _solo, SoloRelaxed);
     }
 
     public static string FlavorKey(IceFlavor f) => HudPresenter.FlavorKey(f);

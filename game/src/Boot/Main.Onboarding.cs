@@ -59,7 +59,7 @@ public partial class Main
     private void AnnounceOnboarding()
     {
         string key = _onboarding.NewSystemsKey;
-        if (key.Length > 0) _hud.Flash(Loc.T(key), 5.0);
+        if (key.Length > 0) _hud.Flash(Loc.T(key), 5.0, MessagePriority.Tip);
     }
 
     /// <summary>

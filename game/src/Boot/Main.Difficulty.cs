@@ -127,7 +127,7 @@ public partial class Main
     {
         var rules = ShiftRules;
         if (rules.Level == ShiftLevel.Early) return;
-        _hud.Flash(Loc.F("SHIFT_START", ShiftName(rules.Level), ShiftRuleText(rules.Level)), 3.5);
+        _hud.Flash(Loc.F("SHIFT_START", ShiftName(rules.Level), ShiftRuleText(rules.Level)), 3.5, MessagePriority.Order);
     }
 
     /// <summary>Trinkgeld der Runde mit Schichtzulage (fürs Profil).</summary>

@@ -5,6 +5,7 @@ using ZweiAmSteuer.Core.World;
 using ZweiAmSteuer.Net;
 using ZweiAmSteuer.Run;
 using ZweiAmSteuer.UI;
+using ZweiAmSteuer.Core.Run;
 
 namespace ZweiAmSteuer.Boot;
 
@@ -91,7 +92,7 @@ public partial class Main
                 return;
             case MainMenu.StartShift:
                 CloseMenuAndPlay();
-                if (_solo && !s_soloForced) _hud.Flash(Loc.T("MENU_COUCH_ONE_DEVICE"), 5.0);
+                if (_solo && !s_soloForced) _hud.Flash(Loc.T("MENU_COUCH_ONE_DEVICE"), 5.0, MessagePriority.System);
                 return;
             case MainMenu.Resume:
                 ClosePause();
@@ -106,7 +107,7 @@ public partial class Main
                 return;
             case MainMenu.Race:
                 // Rennmodus (GDD 12.2): Game tauscht den Run gegen das Rennen; das Menü kommt danach wieder.
-                if (Game.Current == null) { _hud.Flash(Loc.T("MENU_RACE_NEEDS_GAME"), 3.0); return; }
+                if (Game.Current == null) { _hud.Flash(Loc.T("MENU_RACE_NEEDS_GAME"), 3.0, MessagePriority.System); return; }
                 Game.RaceMode = true;
                 ReloadRun();
                 return;
@@ -116,7 +117,7 @@ public partial class Main
                 return;
             case MainMenu.Duel:
                 // Duell (GDD 12.1): Game tauscht den Run gegen die Duell-Arena; das Menü kommt danach wieder.
-                if (Game.Current == null) { _hud.Flash(Loc.T("MENU_RACE_NEEDS_GAME"), 3.0); return; }
+                if (Game.Current == null) { _hud.Flash(Loc.T("MENU_RACE_NEEDS_GAME"), 3.0, MessagePriority.System); return; }
                 Game.DuelMode = true;
                 ReloadRun();
                 return;

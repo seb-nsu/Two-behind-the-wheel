@@ -150,7 +150,7 @@ public partial class Main
     {
         var pos = new System.Numerics.Vector2(_vehicle.GlobalPosition.X, _vehicle.GlobalPosition.Z);
         _director.SkipAhead(60f, pos, _runRng, _combat.ArenaHalfExtent);
-        _hud.Flash(Loc.T("DEBUG_SKIP"), 1.0);
+        _hud.Flash(Loc.T("DEBUG_SKIP"), 1.0, MessagePriority.System);
     }
 
     /// <summary>Anfahrt auf eine offene Zone (Lieferstopp oder Schlusskunde) gilt ab diesem Abstand.</summary>
@@ -208,6 +208,30 @@ public partial class Main
             _ => _chef.LinePeer > 0 ? Loc.F("PLAYER_N", _chef.LinePeer) : "",
         };
         return Loc.F("CHEF_PREFIX", Loc.F(key, arg));
+    }
+
+    /// <summary>
+    /// Rollenkarte nach dem Tausch (Gutachten 18.12.2026, Punkt 20): wer jetzt fährt und wer schießt, in Spielerfarben,
+    /// mit den Tasten der neuen Aufgabe. Online heißt die eigene Zeile „Du fährst jetzt“; Tasten nur für eigene Geräte.
+    /// </summary>
+    private void AnnounceRoles()
+    {
+        int localPeer = _mode switch { SessionMode.Host => PeerOne, SessionMode.Guest => PeerTwo, _ => 0 };
+        PrototypeHud.RoleLine Line(int peer, bool drives)
+        {
+            bool own = peer == localPeer;
+            string name = own ? Loc.T(drives ? "ROLE_CARD_YOU_DRIVE" : "ROLE_CARD_YOU_SHOOT")
+                : Loc.F(drives ? "ROLE_CARD_DRIVES" : "ROLE_CARD_SHOOTS", peer);
+            string keys = "";
+            if (_mode == SessionMode.Local || own)
+            {
+                var device = _mode == SessionMode.Local ? _devices[peer - 1] : _devices[0];
+                string kind = device.Kind == Controls.InputDeviceKind.Gamepad ? "PAD" : "KB";
+                keys = Loc.T($"ROLE_KEYS_{(drives ? "DRIVE" : "SHOOT")}_{kind}");
+            }
+            return new PrototypeHud.RoleLine(peer, drives, name, keys);
+        }
+        _hud.ShowRoles(Line(_seats.DriverPeer, true), Line(_seats.GunnerPeer, false));
     }
 
     private string OrderHudText()
@@ -327,9 +351,9 @@ public partial class Main
 
         // Bestellungen und Sortenwechsel.
         var rep = c.Report;
-        if (rep.OrdersServed > _wServed) { _sfx.Play(SfxId.Delivered); _hud.Flash(Loc.F("ORDER_SERVED", CombatWorld.CustomerTips), 1.5); }
-        if (rep.OrdersMissed > _wLost) { _sfx.Play(SfxId.Missed); _hud.Flash(Loc.T("ORDER_LOST"), 1.5); }
-        if (rep.WrongOrders > _wWrong) _hud.Flash(Loc.T("ORDER_WRONG"), 1.0);
+        if (rep.OrdersServed > _wServed) { _sfx.Play(SfxId.Delivered); _hud.Flash(Loc.F("ORDER_SERVED", CombatWorld.CustomerTips), 1.5, MessagePriority.Order); }
+        if (rep.OrdersMissed > _wLost) { _sfx.Play(SfxId.Missed); _hud.Flash(Loc.T("ORDER_LOST"), 1.5, MessagePriority.Order); }
+        if (rep.WrongOrders > _wWrong) _hud.Flash(Loc.T("ORDER_WRONG"), 1.0, MessagePriority.Order);
         if (c.Flavor != _wFlavor) _sfx.Play(SfxId.CardLock);
         _wServed = rep.OrdersServed;
         _wLost = rep.OrdersMissed;
@@ -387,7 +411,7 @@ public partial class Main
                         StopKind.Choice => "STOP_OPEN_CHOICE",
                         _ => "STOP_OPEN",
                     };
-                    _hud.Flash(Loc.F(open, _director.Stop), 3.5);
+                    _hud.Flash(Loc.F(open, _director.Stop), 3.5, MessagePriority.Order);
                     _sfx.Play(SfxId.StopOpen);
                     break;
                 case StopPhase.Completed:
@@ -397,11 +421,11 @@ public partial class Main
                         StopReward.BigOrder => "STOP_DONE_BIG_ORDER",
                         _ => "STOP_DONE",
                     };
-                    _hud.Flash(Loc.F(done, (int)(RunDirector.RepairWorkshop * 100f), RunDirector.TipsBigOrder + 10), 3.0);
+                    _hud.Flash(Loc.F(done, (int)(RunDirector.RepairWorkshop * 100f), RunDirector.TipsBigOrder + 10), 3.0, MessagePriority.Order);
                     _sfx.Play(SfxId.Delivered);
                     break;
                 case StopPhase.Missed:
-                    _hud.Flash(Loc.T("STOP_MISSED"), 3.0);
+                    _hud.Flash(Loc.T("STOP_MISSED"), 3.0, MessagePriority.Order);
                     _sfx.Play(SfxId.Missed);
                     break;
             }
@@ -410,7 +434,7 @@ public partial class Main
         }
         if (_director.SwappedThisStop && !_wSwapped && !_seats.IsSolo) _hud.Flash(Loc.T("STOP_SWAP"), 2.0);
         _wSwapped = _director.SwappedThisStop;
-        if (_director.Stage != _wStage && _director.FinalSprint) _hud.Flash(Loc.T("FINAL_START"), 3.0);
+        if (_director.Stage != _wStage && _director.FinalSprint) _hud.Flash(Loc.T("FINAL_START"), 3.0, MessagePriority.Order);
         _wStage = _director.Stage;
         WatchFinal();
         if (_director.Finished && !_wFinished && _mode == SessionMode.Guest)
@@ -429,19 +453,18 @@ public partial class Main
             if (!_seats.IsSolo)
             {
                 _sfx.Play(SfxId.Swap);
-                if (!_director.SwappedThisStop || _director.Phase != StopPhase.Open)
-                    _hud.Flash(Loc.F("SWAP_DONE", _seats.DriverPeer));
+                AnnounceRoles();
             }
         }
 
         bool boss = _combat.BossAlive;
         // Abschlussbosse stellen sich mit ihrem eigenen Hinweis vor (HudPresenter), die Krabbe mit dem allgemeinen.
-        if (boss && !_wBoss) { if (_combat.MainBossIndex() is int bi && bi >= 0 && _combat.Enemies[bi].CrabBoss) _hud.Flash(Loc.T("BOSS_SPAWN"), 4.0); _sfx.Play(SfxId.Missed); }
+        if (boss && !_wBoss) { if (_combat.MainBossIndex() is int bi && bi >= 0 && _combat.Enemies[bi].CrabBoss) _hud.Flash(Loc.T("BOSS_SPAWN"), 4.0, MessagePriority.Danger); _sfx.Play(SfxId.Missed); }
         _wBoss = boss;
         WatchFinalBoss();
         if (_combat.Report.BossesDefeated > _wBossesDefeated)
         {
-            _hud.Flash(Loc.T(_combat.Report.BossesDefeated == 1 ? "BOSS_DOWN_CRATE" : "BOSS_DOWN"), 4.0);
+            _hud.Flash(Loc.T(_combat.Report.BossesDefeated == 1 ? "BOSS_DOWN_CRATE" : "BOSS_DOWN"), 4.0, MessagePriority.Order);
             _sfx.Play(SfxId.Delivered);
         }
         _wBossesDefeated = _combat.Report.BossesDefeated;
@@ -459,7 +482,7 @@ public partial class Main
         _armorFlashCooldown -= Dt;
         if (_combat.Enemies.ArmorHits > _wArmorHits + 4 && _armorFlashCooldown <= 0)
         {
-            _hud.Flash(Loc.T("BOSS_ARMOR"), 1.2);
+            _hud.Flash(Loc.T("BOSS_ARMOR"), 1.2, MessagePriority.Danger);
             _armorFlashCooldown = 6.0;
             _wArmorHits = _combat.Enemies.ArmorHits;
         }
@@ -506,14 +529,14 @@ public partial class Main
                     // Final-Sprint inszenieren (Gutachten 11.12.2026, Punkt 31): Fanfare, Kamera-Ruck, großer Pfeil
                     // (DeliveryZoneView) und schnellere Musik (MusicDirector.Tempo).
                     bool boss = _zm == null && CombatWorld.HasCustomerBoss(NetSession.Biome);
-                    _hud.Flash(Loc.T(boss ? "FINAL_CALL_BOSS" : "FINAL_CALL"), 4.0);
+                    _hud.Flash(Loc.T(boss ? "FINAL_CALL_BOSS" : "FINAL_CALL"), 4.0, MessagePriority.Danger);
                     _hud.Radio(Loc.F("CHEF_PREFIX", Loc.T("CHEF_FINAL_CALL")), ChefRadio.LineShowTime);
                     _sfx.ChefVoice(ChefMood.Neutral, 80, new[] { ChefRadio.FinalCallVoiceId });
                     _sfx.Play(SfxId.Fanfare);
                     _rig.AddTrauma(0.35f);
                     break;
                 case FinalPhase.Delivered:
-                    _hud.Flash(Loc.F("FINAL_BONUS_FLASH", _shift.FinalBonus.ToString("N0")), 4.0);
+                    _hud.Flash(Loc.F("FINAL_BONUS_FLASH", _shift.FinalBonus.ToString("N0")), 4.0, MessagePriority.Order);
                     _sfx.Play(SfxId.Delivered);
                     _rig.AddTrauma(0.5f);
                     break;
@@ -529,7 +552,7 @@ public partial class Main
         bool overtime = _director.InOvertime;
         if (overtime && !_wOvertime)
         {
-            _hud.Flash(Loc.F("OVERTIME", (int)RunDirector.OvertimeLength), 3.5);
+            _hud.Flash(Loc.F("OVERTIME", (int)RunDirector.OvertimeLength), 3.5, MessagePriority.Danger);
             _sfx.Play(SfxId.Missed);
         }
         _wOvertime = overtime;

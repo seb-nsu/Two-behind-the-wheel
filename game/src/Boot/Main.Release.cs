@@ -7,6 +7,7 @@ using ZweiAmSteuer.Core.Release;
 using ZweiAmSteuer.Core.World;
 using ZweiAmSteuer.Net;
 using ZweiAmSteuer.UI;
+using ZweiAmSteuer.Core.Run;
 
 namespace ZweiAmSteuer.Boot;
 
@@ -73,7 +74,7 @@ public partial class Main
         if (_photo.Active) { _photo.Exit(); return; }
         if (_mode != SessionMode.Local)
         {
-            _hud.Flash(Loc.T("PHOTO_LOCAL_ONLY"), 2.5);
+            _hud.Flash(Loc.T("PHOTO_LOCAL_ONLY"), 2.5, MessagePriority.System);
             return;
         }
         _photo.Enter(GetNode<Camera3D>("CameraRig/Camera3D"), _vehicle);
@@ -131,7 +132,7 @@ public partial class Main
                 _endWishText = Loc.T("WISHLIST_SOON");
                 _hud.ShowEnd(EndText());
             }
-            else _hud.Flash(Loc.T("WISHLIST_SOON"), 3.0);
+            else _hud.Flash(Loc.T("WISHLIST_SOON"), 3.0, MessagePriority.System);
             return;
         }
         if (_script != null) return; // Tests öffnen nichts.
