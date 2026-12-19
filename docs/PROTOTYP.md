@@ -550,7 +550,7 @@ Ab der Spätschicht passiert in jeder Runde etwas, das Weg oder Aufgabe ändert,
 | Feierabendwelle | 40 s lang kommen Kunden alle 2,5–4 s einzeln, bis zu vier warten gleichzeitig, Geduld höchstens 18 s, +2 Trinkgeld je Kunde. | |
 | Kühlungsdefekt | Die Kette schmilzt doppelt so schnell, der Softeis-Werfer kühlt nur mit 60 %. 25–40 m entfernt liegt ein Werkzeugkasten; jeder aufgesammelte Werkzeugkasten repariert sofort. Sonst vorbei nach 60 s. | |
 
-Fahrschulwagen (keine Kunden): nur Baustelle und Kühlungsdefekt. Zombiemeister, Demo, Rennen und Duell: keine Ereignisse (dort gibt es keine Schicht). Online: Protokoll 31 (laufendes Ereignis und VIP-Gänge im Snapshot). Test: `--schicht-test --schicht=5` löst eine Baustelle aus; Bot-Vergleich mit `--ohne-ereignisse`.
+Fahrschulwagen (keine Kunden): nur Baustelle und Kühlungsdefekt. Zombiemeister, Demo, Rennen und Duell: keine Ereignisse (dort gibt es keine Schicht). Online: Protokoll 32 (laufendes Ereignis und VIP-Gänge im Snapshot). Test: `--schicht-test --schicht=5` löst eine Baustelle aus; Bot-Vergleich mit `--ohne-ereignisse`.
 
 Nicht gebaut: **Abschleppauftrag** mit Anhänger (aus dem Gutachten). Braucht ein zweites Physik-Gelenk im Jolt-Fahrzeug und ein Gefühl fürs Fahren, das sich nur am echten Spiel prüfen lässt; Kandidat für später.
 - Testen: `--schicht=N` überschreibt die Wahl (auch ohne Freischaltung), `--schicht-test --schicht=5`. Bilder der Nacht: `xvfb-run godot --path game --rendering-driver opengl3 -- --schicht-test --schicht=5 --capture=ordner`.

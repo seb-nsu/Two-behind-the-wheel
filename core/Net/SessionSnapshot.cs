@@ -108,9 +108,9 @@ public static class SessionSnapshot
             w.Byte((byte)((byte)k.Wants | (byte)k.State << 4 | (k.Heard ? 64 : 0) | (k.Vip ? 128 : 0)));
             w.Byte((byte)Math.Clamp(k.Patience / Math.Max(1f, k.MaxPatience) * 255f, 0f, 255f));
             w.Byte(k.Id);
-            if (k.Vip) w.Byte(k.Courses); // Protokoll 31: VIP-Kunde mit offenen Gängen
+            if (k.Vip) w.Byte(k.Courses); // Protokoll 32: VIP-Kunde mit offenen Gängen
         }
-        // Schichtereignis (Protokoll 31): laufendes, Restzeit in Sekunden, Zähler und Art des zuletzt beendeten.
+        // Schichtereignis (Protokoll 32): laufendes, Restzeit in Sekunden, Zähler und Art des zuletzt beendeten.
         w.Byte((byte)c.ActiveEvent);
         w.Byte((byte)Math.Clamp(MathF.Ceiling(c.EventTimeLeft), 0f, 255f));
         w.Byte(c.EventEndSeq);
