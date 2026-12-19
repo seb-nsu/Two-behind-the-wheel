@@ -5,7 +5,7 @@ namespace ZweiAmSteuer.Core.Audio;
 /// <summary>
 /// Klang des Leitmotivs ohne Godot: rechnet die Töne einer <see cref="MotifVariant"/> in Abtastwerte (Mono, −1 bis 1).
 /// Glockenspiel und Spieluhr mit unharmonischen Obertönen und Ausklang, der Boss mit verstimmtem Rechteck und
-/// Sägezahn, Übersteuerung und grober Auflösung, der Sieg mit Blech aus Obertönen. <c>Sfx</c> macht daraus WAV-Ströme,
+/// Sägezahn, Übersteuerung, Tiefpass und grober Auflösung, der Sieg mit Glockenspiel über einer weichen Fläche. <c>Sfx</c> macht daraus WAV-Ströme,
 /// <c>tools/Leitmotiv</c> Hörproben.
 /// </summary>
 public static class MotifSynth
@@ -23,8 +23,14 @@ public static class MotifSynth
         foreach (var n in notes) end = MathF.Max(end, n.Start + n.Duration);
         var buf = new float[(int)((end + Tail) * rate)];
         foreach (var n in notes) AddNote(buf, n, rate);
-        if (v == MotifVariant.Boss) Crush(buf, 24f);
-        Normalize(buf, Peak);
+        if (v == MotifVariant.Boss)
+        {
+            // Dunkel statt kreischend: Tiefpass vor der groben Auflösung.
+            LowPass(buf, 900f, rate);
+            LowPass(buf, 900f, rate);
+            Crush(buf, 32f);
+        }
+        Normalize(buf, Peak * Leitmotiv.Spec(v).Level);
         return buf;
     }
 
@@ -33,13 +39,14 @@ public static class MotifSynth
     {
         MotifTimbre.Bell => 0.7f,
         MotifTimbre.MusicBox => 0.6f,
+        MotifTimbre.Pad => 0.4f,
         _ => 0.08f,
     };
 
     private static void AddNote(float[] buf, MotifNote n, int rate)
     {
         int start = (int)(n.Start * rate);
-        int len = (int)((n.Duration + Ring(n.Timbre)) * rate);
+        int len = (int)((n.Duration + Ring(n.Timbre) / Math.Max(0.1f, n.Decay)) * rate);
         for (int k = 0; k < len; k++)
         {
             int i = start + k;
@@ -48,11 +55,12 @@ public static class MotifSynth
             // Phase mit Gleiten: f(t) = f0 · (1 − g·t) → Phase = 2π f0 (t − g t²/2).
             float tg = t - n.Glide * t * t * 0.5f;
             float ph = MathF.Tau * n.Hz * tg;
-            buf[i] += n.Gain * Voice(n.Timbre, ph, t, n.Duration);
+            buf[i] += n.Gain * Voice(n.Timbre, ph, t * n.Decay, t, n.Duration);
         }
     }
 
-    private static float Voice(MotifTimbre timbre, float ph, float t, float dur)
+    /// <summary>Abtastwert einer Stimme; <paramref name="t"/> ist die Zeit für den Ausklang (mit Decay gestreckt), <paramref name="tr"/> die echte.</summary>
+    private static float Voice(MotifTimbre timbre, float ph, float t, float tr, float dur)
     {
         switch (timbre)
         {
@@ -74,22 +82,20 @@ public static class MotifSynth
             }
             case MotifTimbre.Distorted:
             {
-                // Rechteck und Sägezahn, leicht schwankend, durch eine harte Übersteuerung.
-                float vib = 1f + 0.004f * MathF.Sin(MathF.Tau * 5.5f * t);
+                // Grundton mit etwas Rechteck und Sägezahn und Unteroktave, übersteuert, mit langsamem Pulsieren.
+                float vib = 1f + 0.003f * MathF.Sin(MathF.Tau * 4f * tr);
                 float p = ph * vib;
                 float sq = MathF.Sin(p) >= 0f ? 1f : -1f;
                 float saw = 2f * Frac(p / MathF.Tau) - 1f;
-                float x = 0.5f * sq + 0.5f * saw + 0.4f * MathF.Sin(0.5f * p);
-                return Sustain(t, dur, 0.006f, 0.06f) * MathF.Tanh(2.5f * x) * 0.6f;
+                float x = 0.7f * MathF.Sin(p) + 0.3f * sq + 0.25f * saw + 0.5f * MathF.Sin(0.5f * p);
+                float throb = 0.85f + 0.15f * MathF.Sin(MathF.Tau * 3f * tr);
+                return Sustain(tr, dur, 0.02f, 0.12f) * throb * MathF.Tanh(2.2f * x) * 0.6f;
             }
             default:
             {
-                // Blech: Obertöne 1–8 mit 1/n, weicher Einsatz, Vibrato erst bei langen Tönen.
-                float vib = t > 0.15f ? 1f + 0.006f * MathF.Sin(MathF.Tau * 6f * t) : 1f;
-                float p = ph * vib;
-                float x = 0f;
-                for (int h = 1; h <= 8; h++) x += MathF.Sin(h * p) / h;
-                return Sustain(t, dur, 0.025f, 0.08f) * x * 0.55f;
+                // Fläche: Sinus mit zwei leisen Obertönen, weicher Einsatz und langer Ausklang.
+                float x = MathF.Sin(ph) + 0.25f * MathF.Sin(2f * ph) + 0.08f * MathF.Sin(3f * ph);
+                return Sustain(tr, dur, 0.06f, 0.4f) * x * 0.6f;
             }
         }
     }
@@ -105,6 +111,14 @@ public static class MotifSynth
     }
 
     private static float Frac(float x) => x - MathF.Floor(x);
+
+    /// <summary>Einfacher Tiefpass erster Ordnung.</summary>
+    private static void LowPass(float[] buf, float cutoff, int rate)
+    {
+        float a = 1f - MathF.Exp(-MathF.Tau * cutoff / rate);
+        float y = 0f;
+        for (int i = 0; i < buf.Length; i++) { y += a * (buf[i] - y); buf[i] = y; }
+    }
 
     /// <summary>Grobe Auflösung (Bitcrusher) für den verzerrten Boss-Klang.</summary>
     private static void Crush(float[] buf, float levels)

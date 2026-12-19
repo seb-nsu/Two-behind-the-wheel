@@ -53,15 +53,28 @@ public class LeitmotivTests
     }
 
     [Fact]
-    public void Sieg_hat_Terzen_darunter_und_endet_mit_Dreiklang()
+    public void Sieg_hat_weiche_Terzen_darunter_und_endet_mit_Dur_Akkord()
     {
         var notes = Leitmotiv.Notes(MotifVariant.Victory);
-        float baseHz = Leitmotiv.DefaultTonic * 0.5f;
-        Assert.Contains(notes, n => n.Gain == 0.5f);
+        float tonic = Leitmotiv.DefaultTonic;
+        // Melodie als Glockenspiel, Begleitung als Fläche eine Oktave tiefer.
+        Assert.Equal(ScoreSemis()[..^1], Melody(MotifVariant.Victory).Where(n => n.Timbre == MotifTimbre.Bell).Select(n => Semis(n.Hz, tonic)).Take(ScoreSemis().Length - 1).ToArray());
+        Assert.Contains(notes, n => n.Timbre == MotifTimbre.Pad && n.Gain == 0.35f);
         float last = notes.Max(n => n.Start);
-        var chord = notes.Where(n => n.Start == last).Select(n => Semis(n.Hz, baseHz)).OrderBy(s => s).ToArray();
-        Assert.Equal(new[] { 0, 4, 7, 12 }, chord);
-        Assert.All(notes, n => Assert.Equal(MotifTimbre.Brass, n.Timbre));
+        var top = notes.Single(n => n.Start == last);
+        Assert.Equal(12, Semis(top.Hz, tonic));
+        float chordStart = notes.Where(n => n.Timbre == MotifTimbre.Pad).Max(n => n.Start);
+        var chord = notes.Where(n => n.Timbre == MotifTimbre.Pad && n.Start == chordStart).Select(n => Semis(n.Hz, tonic * 0.5f)).OrderBy(x => x).ToArray();
+        Assert.Equal(new[] { 0, 4, 7 }, chord);
+    }
+
+    [Fact]
+    public void Menue_ist_leiser_und_langsamer_als_die_Bimmel()
+    {
+        Assert.Equal(0.6f, Leitmotiv.Spec(MotifVariant.Menu).Level);
+        Assert.Equal(-12, Leitmotiv.Spec(MotifVariant.Menu).Octave);
+        Assert.True(Leitmotiv.Length(MotifVariant.Menu) > Leitmotiv.Length(MotifVariant.Bimmel) * 1.8f);
+        Assert.True(Leitmotiv.Length(MotifVariant.Boss) > Leitmotiv.Length(MotifVariant.Bimmel) * 1.8f);
     }
 
     [Fact]
@@ -80,6 +93,7 @@ public class LeitmotivTests
         // Gleicher Ton (Grundton bei 1, 5, 8): jedes Mal tiefer.
         Assert.True(mel[5].Hz < mel[1].Hz && mel[8].Hz < mel[5].Hz);
         Assert.True(mel[^1].Glide > 0f);
+        Assert.Equal(0.45f, mel[^1].Decay);
         Assert.NotEqual(0, Leitmotiv.ToMinor(Leitmotiv.Score[10].Semi));
         Assert.True(Leitmotiv.Length(MotifVariant.Wreck) > Leitmotiv.Length(MotifVariant.Bimmel));
     }
@@ -135,7 +149,7 @@ public class LeitmotivTests
         var buf = MotifSynth.Render(v, Leitmotiv.DefaultTonic, rate);
         Assert.Equal((int)((Leitmotiv.Length(v) + MotifSynth.Tail) * rate), buf.Length);
         Assert.All(buf, x => Assert.False(float.IsNaN(x)));
-        Assert.Equal(MotifSynth.Peak, MotifSynth.MaxAbs(buf), 3);
+        Assert.Equal(MotifSynth.Peak * Leitmotiv.Spec(v).Level, MotifSynth.MaxAbs(buf), 3);
         // In der ersten Sekunde klingt durchgehend etwas (keine Lücken von mehr als 0,1 s außer der Pause im Motiv).
         float rms = MathF.Sqrt(buf.Take(rate).Sum(x => x * x) / rate);
         Assert.True(rms > 0.05f, $"zu leise: {rms}");
@@ -145,7 +159,7 @@ public class LeitmotivTests
     public void Boss_klingt_grob_aufgeloest()
     {
         var buf = MotifSynth.Render(MotifVariant.Boss);
-        Assert.InRange(buf.Select(x => MathF.Round(x, 4)).Distinct().Count(), 3, 49);
+        Assert.InRange(buf.Select(x => MathF.Round(x, 4)).Distinct().Count(), 3, 65);
     }
 
     [Fact]

@@ -259,14 +259,14 @@ Bot-Test danach (16 Runden): Schütze mit Sorten und Kunden 1.521 Kills, 12,6 Ku
 | Variante | Wann | Klang |
 | :--- | :--- | :--- |
 | Bimmel | Eiswagen bimmelt (Hupe) | Glockenspiel, leicht verstimmt |
-| Menü | Hauptmenü geht auf | Spieluhr, langsamer, am Ende verzögert, in der Tonart des Menü-Titels (B-Dur) |
-| Boss | ein Boss erscheint (ersetzt den Pfeifton) | Moll mit kleiner Sekunde, zwei Oktaven tiefer, verstimmtes Rechteck und Sägezahn, übersteuert und grob aufgelöst, mit Bordun |
-| Sieg | Schicht vorbei (ersetzt den Rundenende-Ton) | Blech mit Terzen darunter, endet mit Lauf und gehaltenem Dreiklang |
-| Wrack | Wagen wird zum Wrack, nach dem Blech-Crash | Spieluhr in Moll, die abläuft: jeder Ton 9 % langsamer und tiefer, bleibt vor dem Grundton stehen |
+| Menü | Hauptmenü geht auf | leise Spieluhr eine Oktave tiefer, langsam, am Ende verzögert, in der Tonart des Menü-Titels (B-Dur) |
+| Boss | ein Boss erscheint (ersetzt den Pfeifton) | Moll mit kleiner Sekunde, zwei Oktaven tiefer und langsam, übersteuert, pulsierend, durch Tiefpass gedunkelt und grob aufgelöst, über einem Bordun in zwei Oktaven mit reibender kleiner Sekunde |
+| Sieg | Schicht vorbei (ersetzt den Rundenende-Ton) | Glockenspiel über weichen Terzen (Fläche eine Oktave tiefer), endet mit Lauf zur Oktave über einem gehaltenen Dur-Akkord |
+| Wrack | Wagen wird zum Wrack, nach dem Blech-Crash | Spieluhr in Moll, die träge abläuft: jeder Ton 12 % langsamer und tiefer, langer Nachklang, bleibt vor dem Grundton stehen (gut 7 s) |
 | Lockvogel | Bimmel-Sabotage im Duell | Bimmel schneller und schief |
 
 - **Tonart:** Das Motiv folgt der Biom-Musik (`Leitmotiv.TonicFor`): Dur-Varianten in Moll-Bioms in der parallelen Dur-Tonart (Strand e-Moll → Bimmel in G-Dur), Boss und Wrack in Dur-Bioms in der parallelen Moll-Tonart. So passt es zu denselben Akkorden wie die Musik.
-- **Eigener Spieler:** Die Varianten (außer Lockvogel) laufen auf einem eigenen Spieler, werden nicht von anderen Tönen abgeschnitten, und die Musik duckt sich solange um 6 dB wie beim Funk. Gerechnet wird einmal je Variante und Tonart (32 kHz), danach aus dem Zwischenspeicher.
+- **Eigener Spieler:** Die Varianten (außer Lockvogel) laufen auf einem eigenen Spieler, werden nicht von anderen Tönen abgeschnitten, und die Musik duckt sich solange um 6 dB wie beim Funk. Nach Sebastians erstem Anhören (19.12.) sind Menü leiser, Boss langsamer und dunkler, Sieg neu und Wrack träger. Gerechnet wird einmal je Variante und Tonart (32 kHz), danach aus dem Zwischenspeicher.
 - `game/assets/sfx/chime.wav` und `s_chime` in `tools/sfx/sfx.py` sind entfallen, damit es nur eine Quelle gibt.
 - **Hörproben:** `dotnet run --project tools/Leitmotiv -- --ziel=ORDNER` schreibt alle Varianten und die Bimmel und den Boss in jeder Biom-Tonart als WAV.
 - Tests: Kern `LeitmotivTests`, `--musik-test` (Bimmel in der Biom-Tonart, Boss-Motiv auf eigenem Spieler), `--ende-test` (Sieg bzw. Wrack-Motiv).

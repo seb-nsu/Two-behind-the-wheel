@@ -8,13 +8,13 @@ public enum MotifVariant : byte
 {
     /// <summary>Bimmel des Eiswagens: Glockenspiel, leicht verstimmt, in der Tonart des Bioms.</summary>
     Bimmel,
-    /// <summary>Hauptmenü: Spieluhr, langsamer, am Ende verzögert.</summary>
+    /// <summary>Hauptmenü: leise Spieluhr eine Oktave tiefer, langsam, am Ende verzögert.</summary>
     Menu,
-    /// <summary>Abschlussboss erscheint: Moll, zwei Oktaven tiefer, verzerrt, mit Bordun.</summary>
+    /// <summary>Abschlussboss erscheint: Moll, zwei Oktaven tiefer, langsam, dunkel verzerrt, über einem schweren Bordun.</summary>
     Boss,
-    /// <summary>Schicht geschafft: Blech mit Terzen darunter, endet mit Dreiklang statt Grundton.</summary>
+    /// <summary>Schicht geschafft: Glockenspiel über weichen Terzen, endet mit Lauf und gehaltenem Dur-Akkord.</summary>
     Victory,
-    /// <summary>Wrack: Spieluhr in Moll, die abläuft (immer langsamer und tiefer) und vor dem Grundton stehen bleibt.</summary>
+    /// <summary>Wrack: Spieluhr in Moll, die träge abläuft (immer langsamer und tiefer), lange nachklingt und vor dem Grundton stehen bleibt.</summary>
     Wreck,
     /// <summary>Lockvogel-Bimmel im Duell: schneller und schief (MUSIKLISTE 6).</summary>
     Decoy,
@@ -26,11 +26,15 @@ public enum MotifTimbre : byte
     Bell,
     MusicBox,
     Distorted,
-    Brass,
+    /// <summary>Weiche Fläche aus Sinustönen (Begleitung und Schlussakkord des Siegs).</summary>
+    Pad,
 }
 
-/// <summary>Ein Ton des Leitmotivs: Frequenz, Beginn und Länge (s), Klangfarbe, Lautstärke und Abwärtsgleiten (Anteil je Sekunde).</summary>
-public readonly record struct MotifNote(float Hz, float Start, float Duration, MotifTimbre Timbre, float Gain = 1f, float Glide = 0f);
+/// <summary>
+/// Ein Ton des Leitmotivs: Frequenz, Beginn und Länge (s), Klangfarbe, Lautstärke, Abwärtsgleiten (Anteil je Sekunde)
+/// und Ausklang (1 = normal, kleiner = klingt länger nach).
+/// </summary>
+public readonly record struct MotifNote(float Hz, float Start, float Duration, MotifTimbre Timbre, float Gain = 1f, float Glide = 0f, float Decay = 1f);
 
 /// <summary>Einstellungen einer Variante.</summary>
 public sealed record MotifSpec(
@@ -46,7 +50,11 @@ public sealed record MotifSpec(
     bool Drone = false,
     bool TriadEnding = false,
     float WobbleCents = 0f,
-    float SlowEnding = 1f);
+    float SlowEnding = 1f,
+    float Level = 1f,
+    float Decay = 1f,
+    float LastHold = 3f,
+    MotifTimbre? HarmonyTimbre = null);
 
 /// <summary>
 /// Das Eiswagen-Leitmotiv (Gutachten 18.12.2026, Punkt 24; MUSIKLISTE 6 „bimmel_eiswagen“): eine eigene Melodie,
@@ -78,10 +86,12 @@ public static class Leitmotiv
 
     public static MotifSpec Spec(MotifVariant v) => v switch
     {
-        MotifVariant.Menu => new(MotifTimbre.MusicBox, 0.095f, 0, false, DetuneCents: 6f, SlowEnding: 1.45f),
-        MotifVariant.Boss => new(MotifTimbre.Distorted, 0.072f, -24, true, DetuneCents: 22f, Drone: true, WobbleCents: 30f),
-        MotifVariant.Victory => new(MotifTimbre.Brass, 0.065f, -12, false, Harmony: true, TriadEnding: true),
-        MotifVariant.Wreck => new(MotifTimbre.MusicBox, 0.075f, 0, true, Ritardando: 1.09f, SagCents: 28f, DetuneCents: 10f, Notes: 11),
+        // Rückmeldung Sebastian 19.12.2026: Menü nicht so nervig, Boss langsamer und bedrohlicher, Sieg neu, Wrack träger.
+        MotifVariant.Menu => new(MotifTimbre.MusicBox, 0.115f, -12, false, SlowEnding: 1.5f, Level: 0.6f, Decay: 0.8f),
+        MotifVariant.Boss => new(MotifTimbre.Distorted, 0.11f, -24, true, DetuneCents: 14f, Drone: true, SlowEnding: 1.3f),
+        MotifVariant.Victory => new(MotifTimbre.Bell, 0.058f, 0, false, Harmony: true, TriadEnding: true, HarmonyTimbre: MotifTimbre.Pad),
+        MotifVariant.Wreck => new(MotifTimbre.MusicBox, 0.095f, 0, true, Ritardando: 1.12f, SagCents: 35f, DetuneCents: 10f, Notes: 11,
+            Decay: 0.45f, LastHold: 5f),
         MotifVariant.Decoy => new(MotifTimbre.Bell, 0.045f, 0, false, DetuneCents: 35f, WobbleCents: 45f),
         _ => new(MotifTimbre.Bell, 0.06f, 0, false, DetuneCents: 8f),
     };
@@ -159,36 +169,39 @@ public static class Leitmotiv
                 float hz = baseHz * Semitone(m + cents / 100f);
                 // Wrack: Der letzte Ton der ablaufenden Spieluhr klingt lang aus und sackt weiter ab.
                 float glide = s.SagCents > 0f && last ? 0.12f : 0f;
-                float dur = s.SagCents > 0f && last ? len * 3f : len;
-                if (s.TriadEnding && last) AddTriad(list, baseHz, t, s.Timbre);
-                else list.Add(new MotifNote(hz, t, dur, s.Timbre, 1f, glide));
+                float dur = s.SagCents > 0f && last ? len * s.LastHold : len;
+                if (s.TriadEnding && last) AddTriad(list, baseHz, t, s.Timbre, s.HarmonyTimbre ?? s.Timbre);
+                else list.Add(new MotifNote(hz, t, dur, s.Timbre, 1f, glide, s.Decay));
                 if (s.DetuneCents > 0f && !(s.TriadEnding && last))
-                    list.Add(new MotifNote(hz * Semitone(s.DetuneCents / 100f), t, dur, s.Timbre, 0.45f, glide));
+                    list.Add(new MotifNote(hz * Semitone(s.DetuneCents / 100f), t, dur, s.Timbre, 0.45f, glide, s.Decay));
+                // Begleitung eine Oktave unter der Melodie, als Terz darunter.
                 if (s.Harmony && !last)
-                    list.Add(new MotifNote(baseHz * Semitone(ThirdBelow(m)), t, len, s.Timbre, 0.5f));
+                    list.Add(new MotifNote(baseHz * 0.5f * Semitone(ThirdBelow(m)), t, len, s.HarmonyTimbre ?? s.Timbre, 0.35f));
             }
             t += len;
             stretch *= s.Ritardando;
         }
         if (s.Drone)
         {
-            // Bordun: Grundton eine Oktave unter der Melodie, über die ganze Länge, darüber die Quinte schwach.
-            list.Add(new MotifNote(baseHz * 0.5f, 0f, t, MotifTimbre.Distorted, 0.55f));
-            list.Add(new MotifNote(baseHz * 0.5f * Semitone(7), 0f, t, MotifTimbre.Distorted, 0.25f));
+            // Bordun: Grundton eine und zwei Oktaven unter der Melodie über die ganze Länge, dazu leise die kleine Sekunde (reibt).
+            list.Add(new MotifNote(baseHz * 0.5f, 0f, t, MotifTimbre.Distorted, 0.5f));
+            list.Add(new MotifNote(baseHz * 0.25f, 0f, t, MotifTimbre.Distorted, 0.6f));
+            list.Add(new MotifNote(baseHz * 0.5f * Semitone(1), 0f, t, MotifTimbre.Distorted, 0.12f));
         }
         return list;
     }
 
-    private static void AddTriad(List<MotifNote> list, float baseHz, float t, MotifTimbre timbre)
+    private static void AddTriad(List<MotifNote> list, float baseHz, float t, MotifTimbre timbre, MotifTimbre pad)
     {
-        // Sieg: kurzer Lauf über den Dreiklang zur Oktave, dann alle Töne zusammen gehalten.
+        // Sieg: Glockenspiel-Lauf über den Dreiklang, oben die Oktave lang; darunter der Dur-Akkord als weiche Fläche.
         int[] run = { 0, 4, 7 };
-        float step = 0.07f;
+        float step = 0.08f;
         for (int k = 0; k < run.Length; k++)
-            list.Add(new MotifNote(baseHz * Semitone(run[k]), t + k * step, step, timbre, 0.9f));
+            list.Add(new MotifNote(baseHz * Semitone(run[k]), t + k * step, step, timbre, 0.8f));
         float hold = t + run.Length * step;
-        foreach (int semi in new[] { 0, 4, 7, 12 })
-            list.Add(new MotifNote(baseHz * Semitone(semi), hold, 0.9f, timbre, semi == 12 ? 1f : 0.6f));
+        list.Add(new MotifNote(baseHz * 2f, hold, 0.9f, timbre, 1f, 0f, 0.6f));
+        foreach (int semi in new[] { 0, 4, 7 })
+            list.Add(new MotifNote(baseHz * 0.5f * Semitone(semi), t, 1.4f, pad, 0.4f));
     }
 
     /// <summary>Gesamtlänge der Variante in Sekunden (bis der letzte Ton endet, ohne Nachklang).</summary>
