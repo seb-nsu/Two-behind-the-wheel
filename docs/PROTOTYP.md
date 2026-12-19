@@ -102,7 +102,7 @@ Verpasst ihr den Stopp, kommt der Ordnungsamt-Inspektor (große orange Kapsel, 9
 - **Evolution feiern:** Eigener Jubel-Ton, Standbild-Ruck, Kamera, Rumble und ein Banner mit dem, was die Waffe jetzt kann.
 - **Wrack-Endbildschirm:** „Daran ist es gescheitert“ mit der Hauptursache des Schadens (Gedränge, Rammen ohne Schwung, Spucker, Böller, Quallen/Kraken, Lava, Bosse) und ihrem Anteil, ein Tipp, ein Build-Vorschlag (eine passende Karte, die das Duo noch nicht voll hatte) und die verpassten Lieferstopps. Code `core/Run/WreckAdvice.cs`.
 - **Final-Sprint inszeniert:** Fanfare, Kamera-Ruck, Musik 8 % schneller solange der Kunde wartet, großer rosa Pfeil, der im Takt pumpt.
-- **Überhitzung geprüft:** `--ohne-hitze` schaltet sie ab (Spiel und Bot-Simulation). Bot-Vergleich je 64 Runden, „Beide spielen gut“: mit Überhitzung 8,0 min, 2.780 Kills, 618 Softeis-Kills; ohne 8,2 min, 3.110 Kills, 724 Softeis-Kills. Der Unterschied liegt fast im Rauschen (±0,3 min). Bots laden perfekt nach und spüren die Last nicht, die Gutachter beim Schützen sehen; das klärt nur der Duo-Test.
+- **Überhitzung geprüft:** `--ohne-hitze` schaltete sie ab (Spiel und Bot-Simulation; seit 19.12.2026 ist sie ohnehin aus, `--mit-hitze` schaltet sie wie früher ein). Bot-Vergleich je 64 Runden, „Beide spielen gut“: mit Überhitzung 8,0 min, 2.780 Kills, 618 Softeis-Kills; ohne 8,2 min, 3.110 Kills, 724 Softeis-Kills. Der Unterschied liegt fast im Rauschen (±0,3 min). Bots laden perfekt nach und spüren die Last nicht, die Gutachter beim Schützen sehen; das klärt nur der Duo-Test.
 - Bilder: `--koop-bilder=ORDNER` (braucht ein Fenster). Bot-Vergleich zum alten Stand: `--wie-vorher` (Kunden einzeln, alle Stopps als Boxenstopp).
 
 **Abschlussbosse je Biom (08.12.2026).** In Minute 14 kommt statt der zweiten Krabbe der Boss des Bioms: König der Möwen (Strand), Grillkönig (Camping), Zwergenkönig (Kleingarten), Hafenkrake (Hafen), Vulki (Vulkan). Werte und Schwächen in GDD 10.3, Code `core/Combat/CombatWorld.Bosses.cs`, Darstellung `game/src/Combat/CombatRenderer.Bosses.cs`, Meldungen `game/src/Boot/Main.Bosses.cs`. Angriffe warnen mit rotem Zielkreis vor, ab halben HP Phase 2 („WÜTEND“ in der Leiste). Die Boss-Leiste oben zeigt Name, Phase, eine Anzeige (Hitze, Garde, Deckel) und den Hinweis, was gerade hilft. Online rechnet der Host, der Gast bekommt Ablauf und Anzeige im Snapshot (Protokoll 24). Spieltest `--boss-test` (alle fünf nacheinander, `--capture=ORDNER` speichert Bilder). Bot-Simulation: `--boss-ab=SEKUNDEN` holt den Boss früher, z. B. `--unverwundbar --boss-ab=720` misst die Kampfdauer.
@@ -213,6 +213,10 @@ Erste Messung (16 Runden je Szenario):
 - Die Bots sind schwächer als Menschen (ohne Unverwundbarkeit sterben sie nach etwa 5 Minuten), die Zahlen taugen also zum Vergleich der Szenarien, nicht als absolute Werte.
 
 ### Überhitzung mit aktivem Nachladen (Folge des Bot-Tests)
+
+**Seit 19.12.2026 nur mit Karte:** Die Überhitzung ist standardmäßig aus und kommt mit der Kompromiss-Karte **Überdruck-Ventil** (+40 % Softeis-Feuerrate, ab der dritten Schicht eines Profils im Pool). Die Kühlbox kühlt dann 50 % schneller. `--mit-hitze` (Spiel und Bot-Simulation) spielt wie früher immer mit Überhitzung. Dazu die Krabbe in Minute 7 mit 1.600 statt 2.500 HP und halbem Gedränge, solange sie lebt, und der Takt der Kartenwahl (höchstens alle 22 s, Gesammeltes als Doppel-Aufwertung). Bot-Bericht: `docs/review/SCHUETZE-ENTLASTEN-2026-12-19.md`.
+
+Bis 18.12.2026 galt:
 
 Damit der Schütze mehr tun muss als die Taste zu halten, heizt Dauerfeuer den Softeis-Werfer auf: nach etwa 4 s (28 Schüsse) ist er überhitzt und schießt 2,5 s nicht. Wer vorher loslässt, kühlt ab. Während er überhitzt ist, läuft der Hitzebalken durch einen grünen Bereich (Ton „Ping“, HUD „JETZT FEUER DRÜCKEN!“). Ein Feuer-Druck dort kühlt sofort und gibt 4 s lang +30 % Schaden. Daneben gedrückt klemmt er und kühlt halb so schnell. Die Kühlbox kühlt jetzt 50 % schneller (statt +10 % Feuerrate). Protokoll Version 6.
 
@@ -405,7 +409,7 @@ Test: `--fahrschule-test --wagen=fahrschule` (Werte, Fuhrpark-Kauf, Links/Stopp 
 
 ### Onboarding im Hof (Phase 3: 3.12, 04.12.2026)
 
-Jede Runde beginnt im Innenhof von Speedy Späti (GDD 11.3), ohne Text-Tutorial. Die Uhr steht, es kommen keine Gegner. Der Softeis-Werfer schießt trotzdem schon (zum Üben, mit Überhitzung); Automatik-Waffen, Kunden und Sprit laufen erst in der Arena (seit 05.12.2026, vorher tat ein Klick im Hof nichts). Unten im Bild steht die nächste offene Aufgabe mit den Tasten; **Enter** überspringt den Hof. Den Schalter trifft man mit einem geworfenen Fass oder indem man mit einem Fass an der Stoßstange (Haken gedrückt halten) daraufzufährt.
+Jede Runde beginnt im Innenhof von Speedy Späti (GDD 11.3), ohne Text-Tutorial. Die Uhr steht, es kommen keine Gegner. Der Softeis-Werfer schießt trotzdem schon (zum Üben; Überhitzung gibt es seit 19.12.2026 nur mit dem Überdruck-Ventil); Automatik-Waffen, Kunden und Sprit laufen erst in der Arena (seit 05.12.2026, vorher tat ein Klick im Hof nichts). Unten im Bild steht die nächste offene Aufgabe mit den Tasten; **Enter** überspringt den Hof. Den Schalter trifft man mit einem geworfenen Fass oder indem man mit einem Fass an der Stoßstange (Haken gedrückt halten) daraufzufährt.
 
 1. **Fahrer:** durch die Pappkarton-Barriere driften (gelbe Pfeile auf dem Asphalt, Schild mit der Drift-Taste). Einfach durchrammen zählt nicht.
 2. **Schütze:** ein Fass mit dem Greifhaken packen und auf den roten Schalter neben dem Tor schleudern (roter Kreis am Boden). Gehen die Fässer aus, kommt Nachschub.

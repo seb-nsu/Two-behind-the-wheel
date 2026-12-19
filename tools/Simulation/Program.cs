@@ -49,9 +49,10 @@ public static class Program
         bool god = args.Contains("--unverwundbar");
         // --ohne-bimmel: Bots läuten die Bimmel nie (Vergleich, Spielgefühl Maßnahme 5).
         Run.ChimeEnabled = !args.Contains("--ohne-bimmel");
-        // --ohne-hitze: Softeis-Werfer ohne Überhitzung (Gutachten 11.12.2026, Punkt 6: Streichkandidat prüfen).
-        Run.HeatEnabled = !args.Contains("--ohne-hitze");
-        // --wie-vorher: Kunden einzeln und alle Lieferstopps als Boxenstopp (Vergleich zu Paket D vom 11.12.2026).
+        // --mit-hitze: Softeis-Werfer überhitzt immer, wie bis 18.12.2026 (seitdem nur mit dem Überdruck-Ventil, Gutachten Punkt 10).
+        Run.HeatAlways = args.Contains("--mit-hitze");
+        // --wie-vorher: Kunden einzeln, alle Lieferstopps als Boxenstopp (Vergleich zu Paket D vom 11.12.2026) und jede
+        // Kartenwahl sofort ohne Takt (Vergleich zu Punkt 17 vom 18.12.2026).
         Run.Before = args.Contains("--wie-vorher");
         // --werkstatt=N: alle vier Werkstatt-Verbesserungen auf Stufe N (Firmenzentrale, Plan 5.5).
         int workshop = Math.Clamp(Arg(args, "--werkstatt", 0), 0, ZweiAmSteuer.Core.Run.MetaProfile.MaxLevel);
@@ -106,7 +107,7 @@ public static class Program
         // --out=ORDNER: z. B. für CI-Artefakte. Ohne Angabe der eingecheckte Referenzbericht unter tools/Simulation/out.
         string outDir = args.FirstOrDefault(a => a.StartsWith("--out="))?[6..] ?? Path.Combine(root, "tools/Simulation/out");
         Directory.CreateDirectory(outDir);
-        string suffix = (Run.ZombieMasterMode ? "-zombiemeister" : "") + (vehicle == VehicleKind.IceCreamTruck ? "" : "-" + Vehicles.Slug(vehicle)) + (god ? "-unverwundbar" : "") + (workshop > 0 ? $"-werkstatt{workshop}" : "") + (Run.ChimeEnabled ? "" : "-ohne-bimmel") + (Run.HeatEnabled ? "" : "-ohne-hitze") + (Run.Before ? "-wie-vorher" : "") + (startPool ? "-startpool" : "") + (Run.Shift > 0 ? $"-schicht{(int)Run.Shift}" : "");
+        string suffix = (Run.ZombieMasterMode ? "-zombiemeister" : "") + (vehicle == VehicleKind.IceCreamTruck ? "" : "-" + Vehicles.Slug(vehicle)) + (god ? "-unverwundbar" : "") + (workshop > 0 ? $"-werkstatt{workshop}" : "") + (Run.ChimeEnabled ? "" : "-ohne-bimmel") + (Run.HeatAlways ? "-mit-hitze" : "") + (Run.Before ? "-wie-vorher" : "") + (startPool ? "-startpool" : "") + (Run.Shift > 0 ? $"-schicht{(int)Run.Shift}" : "");
         File.WriteAllText(Path.Combine(outDir, $"bericht{suffix}.md"), report);
         File.WriteAllText(Path.Combine(outDir, $"runs{suffix}.csv"), Report.Csv(results));
         return 0;
@@ -192,6 +193,11 @@ public sealed class RunResult
     /// <summary>Pizza-Roller: Familienpizzen, Abpraller, heiß / kalt geliefert. Feuerwehr: Schaumfluten, gelöschte Lauben, Feuer-Zwerge, Pumpstöße im Takt / gesamt.</summary>
     public int FamilyPizzaShots, FamilyPizzaHits, PizzasHot, PizzasCold, FoamShots, FiresOut, FireGnomes, PumpsInBeat, Pumps;
     public float DamageTaken;
+    /// <summary>Kartenwahlen der Runde (Level-up, Lieferstopp, Kiste) und davon durch Level-up (Gutachten 18.12.2026, Punkt 17).</summary>
+    public int Drafts, LevelDrafts;
+    /// <summary>Schaden am Wagen je Quelle (<see cref="HarmSource"/>) und ob beim Wrack gerade ein Boss lebte (Punkt 14).</summary>
+    public readonly float[] HarmBy = new float[WreckAdvice.SourceCount];
+    public bool BossAliveAtEnd;
     public readonly int[] KillsBy = new int[RunReport.SourceCount];
     /// <summary>Eingabe-Wechsel pro Rolle (Lenkstufe, Gas/Bremse, Drift; Zielwechsel, Feuer, Mörser, Hupe).</summary>
     public int DriverActions, GunnerActions;
@@ -235,7 +241,8 @@ public sealed class Run
     private readonly DeterministicRandom _botRng;
     private readonly RunResult _r;
     private Vector2 _pos;
-    private int _pendingDrafts, _pendingCrates, _statsVersion = -1;
+    private int _pendingCrates, _statsVersion = -1;
+    private readonly DraftPacer _drafts = new();
 
     // Bot-Zustand
     private bool _drift;
@@ -259,8 +266,9 @@ public sealed class Run
     {
         _sc = sc;
         _biome = biome;
-        _combat = new CombatWorld(seed) { GodMode = god, AutoFlavor = sc.Solo is SoloMode.AutoFlavor or SoloMode.Relaxed, Biome = biome, Vehicle = vehicle, HeatEnabled = HeatEnabled, PairedCustomers = !Before };
+        _combat = new CombatWorld(seed) { GodMode = god, AutoFlavor = sc.Solo is SoloMode.AutoFlavor or SoloMode.Relaxed, Biome = biome, Vehicle = vehicle, HeatAlways = HeatAlways, PairedCustomers = !Before };
         _director.VariedStops = !Before;
+        _drafts.Enabled = !Before;
         Vehicles.Apply(vehicle, _combat.Stats);
         _combat.Resources.SetMaxHp(_combat.Stats[StatId.MaxHp]);
         _garbage = vehicle == VehicleKind.GarbageTruck;
@@ -280,7 +288,7 @@ public sealed class Run
         _director.Avoid = p => ZweiAmSteuer.Core.World.Biomes.IsWater(biome, p);
         _combat.ScatterFuelCanisters(25);
 
-        _combat.Resources.LevelUp += _ => _pendingDrafts++;
+        _combat.Resources.LevelUp += _ => { _drafts.Add(); _r.LevelDrafts++; };
         _combat.CratePicked += () => _pendingCrates++;
         if (ZombieMasterMode)
         {
@@ -295,7 +303,7 @@ public sealed class Run
             _combat.Resources.Repair(_rules.RepairFor(_director.Reward));
             _combat.Report.Delivered++;
             _combat.AddSpecialCharge(CombatWorld.SpecialChargePerDelivery);
-            _pendingDrafts += ShiftRules.DraftsFor(_director.Reward);
+            _drafts.Add(ShiftRules.DraftsFor(_director.Reward));
         };
         _director.StopMissed += _ =>
         {
@@ -344,6 +352,7 @@ public sealed class Run
     {
         while (!_director.Finished && (_director.Time < RunDirector.RunLength + RunDirector.OvertimeLength + 1f || _director.CustomerBossActive))
         {
+            _drafts.Tick(Dt);
             Draft();
             ApplyStats();
             bool reserve = _combat.Resources.IsReserve;
@@ -466,17 +475,23 @@ public sealed class Run
             _pendingCrates--;
             var crate = _pool.EvolutionCrateOffer();
             if (crate.Length > 0) _pool.TakeToMax(crate[0], _combat.Stats);
-            else _pendingDrafts++;
+            else _drafts.Add();
         }
-        while (_pendingDrafts > 0)
+        // Takt der Kartenwahl wie im Spiel (Gutachten 18.12.2026, Punkt 17): höchstens eine Wahl je DraftPacer.MinGap,
+        // gesammelte Aufwertungen werden zur Doppel-Aufwertung. Ohne Takt (--wie-vorher) jede sofort.
+        while (_drafts.Ready)
         {
-            _pendingDrafts--;
+            int times = _drafts.Take();
             var offer = _pool.DrawOffer(_rng);
             if (offer.Length == 0) return;
+            _r.Drafts++;
             int pick = PickCard(offer);
             var card = _pool[pick];
-            _pool.Take(pick, _combat.Stats);
+            int n = DraftPacer.Times(card, _pool.TakenCount(pick), times);
+            _drafts.Refund(times - n);
+            for (int k = 0; k < n; k++) _pool.Take(pick, _combat.Stats);
             if (card.Kind == CardKind.Special) _special.Load(pick, card.Special);
+            if (_drafts.Enabled) break;
         }
     }
 
@@ -491,7 +506,7 @@ public sealed class Run
 
     /// <summary>Für den Vergleich mit/ohne Bimmel (--ohne-bimmel).</summary>
     public static bool ChimeEnabled = true;
-    public static bool HeatEnabled = true;
+    public static bool HeatAlways;
     public static bool Before;
 
     /// <summary>
@@ -937,6 +952,8 @@ public sealed class Run
         _r.Missed = rep.Missed;
         _r.Bosses = _combat.BossesDefeated;
         _r.DamageTaken = rep.DamageTaken;
+        for (int s = 0; s < WreckAdvice.SourceCount; s++) _r.HarmBy[s] = rep.HarmBy((HarmSource)s);
+        _r.BossAliveAtEnd = _combat.BossAlive;
         _r.MortarShots = _combat.MortarShots;
         _r.IceBallShots = _combat.IceBallShots;
         _r.Overheats = _combat.Overheats;
@@ -1197,6 +1214,30 @@ public static class Report
             }
             sb.AppendLine();
         }
+        sb.AppendLine("Kartenwahl (Gutachten 18.12.2026, Punkt 17): Wahlen je Runde / davon Level-up / alle wie viele Sekunden (Median der Runden):");
+        sb.AppendLine();
+        foreach (var sc in scenarios)
+        {
+            var rs = all.Where(r => r.Scenario == sc).ToList();
+            if (rs.Count == 0) continue;
+            var gaps = rs.Where(r => r.Drafts > 0).Select(r => r.Seconds / r.Drafts).OrderBy(x => x).ToList();
+            string median = gaps.Count == 0 ? "–" : gaps[gaps.Count / 2].ToString("0", ci);
+            sb.AppendLine($"- {sc.Label}: {rs.Average(r => r.Drafts):0.0} / {rs.Average(r => r.LevelDrafts):0.0} / {median} s");
+        }
+        sb.AppendLine();
+        sb.AppendLine("Wracks (Punkt 14): Anzahl / davon zwischen Minute 6:30 und 8:30 / davon mit lebender Krabbe / Schaden je Quelle im Mittel der Wracks:");
+        sb.AppendLine();
+        foreach (var sc in scenarios)
+        {
+            var rs = all.Where(r => r.Scenario == sc && r.Wrecked).ToList();
+            if (rs.Count == 0) { sb.AppendLine($"- {sc.Label}: 0"); continue; }
+            int mid = rs.Count(r => r.Seconds is >= 390f and <= 510f);
+            int boss = rs.Count(r => r.BossAliveAtEnd);
+            var harm = Enum.GetValues<HarmSource>().Select(h => (h, v: rs.Average(r => r.HarmBy[(int)h]))).Where(x => x.v >= 1f)
+                .OrderByDescending(x => x.v).Select(x => $"{x.h} {x.v:0}");
+            sb.AppendLine($"- {sc.Label}: {rs.Count} / {mid} / {boss} / {string.Join(", ", harm)}");
+        }
+        sb.AppendLine();
         sb.AppendLine("Überhitzungen / perfekt nachgeladen pro Minute:");
         sb.AppendLine();
         foreach (var sc in scenarios)

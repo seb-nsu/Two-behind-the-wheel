@@ -79,6 +79,8 @@ public sealed class CardDraft
 
     /// <summary>Volle Bedenkzeit dieser Wahl (für den Balken), 0 ohne Uhr.</summary>
     public float CurrentLimit => Untimed ? 0f : Limit;
+    /// <summary>Wie oft die gewählte Karte zählt: 2 = Doppel-Aufwertung (<see cref="DraftPacer"/>, Gutachten 18.12.2026, Punkt 17).</summary>
+    public int Multiplier { get; private set; } = 1;
     /// <summary>Spieler (0/1), der gerade das Kapitäns-Token hat.</summary>
     public int Captain { get; private set; }
     /// <summary>Wie viele Wahlen schon entschieden wurden (für Anzeige-Wechsel beim Gast).</summary>
@@ -114,9 +116,10 @@ public sealed class CardDraft
         _vetoAvailable[0] = _vetoAvailable[1] = true;
     }
 
-    public void Begin(ReadOnlySpan<int> offer, bool solo)
+    public void Begin(ReadOnlySpan<int> offer, bool solo, int multiplier = 1)
     {
         if (offer.Length == 0) throw new ArgumentException("Keine Karten im Angebot", nameof(offer));
+        Multiplier = Math.Clamp(multiplier, 1, DraftPacer.MaxMultiplier);
         for (int s = 0; s < _offer.Length; s++) _offer[s] = s < offer.Length ? offer[s] : -1;
         Active = true;
         Solo = solo;
@@ -223,7 +226,7 @@ public sealed class CardDraft
     /// <summary>Zustand fürs Netz (Host → Gast).</summary>
     public void Write(Net.ByteWriter w)
     {
-        byte flags = (byte)((Active ? 1 : 0) | (Solo ? 2 : 0) | (_vetoAvailable[0] ? 4 : 0) | (_vetoAvailable[1] ? 8 : 0) | (Captain == 1 ? 16 : 0) | (Untimed ? 32 : 0));
+        byte flags = (byte)((Active ? 1 : 0) | (Solo ? 2 : 0) | (_vetoAvailable[0] ? 4 : 0) | (_vetoAvailable[1] ? 8 : 0) | (Captain == 1 ? 16 : 0) | (Untimed ? 32 : 0) | (Multiplier >= 2 ? 64 : 0));
         w.Byte(flags);
         w.Byte((byte)Round);
         w.Half(TimeLeft);
@@ -246,6 +249,7 @@ public sealed class CardDraft
         _vetoAvailable[1] = (flags & 8) != 0;
         Captain = (flags & 16) != 0 ? 1 : 0;
         Untimed = (flags & 32) != 0;
+        Multiplier = (flags & 64) != 0 ? 2 : 1;
         Round = r.Byte();
         TimeLeft = r.Half();
         Limit = Untimed ? Limit : Math.Max(Limit, TimeLeft);

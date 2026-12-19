@@ -252,7 +252,7 @@ internal sealed class SmokeScript : RunScript
         bool ramOk = combat.TotalRamHits > 0;
         bool hookOk = Main.Hooks.Throws > 0;
         bool killOk = combat.Resources.Kills > 0 && combat.Resources.Xp + combat.Resources.Level > 1;
-        bool cardsOk = Main.Pool.Count == 29; // 07.12.2026: +Pannendienst
+        bool cardsOk = Main.Pool.Count == 30; // 07.12.2026: +Pannendienst; 19.12.2026: +Überdruck-Ventil
         string de = Loc.T("LANGUAGE");
         string before = TranslationServer.GetLocale();
         Loc.Toggle();
