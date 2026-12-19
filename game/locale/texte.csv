@@ -985,3 +985,49 @@ CONTROLS_PING,"Pings über dem Wagen und auf der Minikarte: Steuerkreuz links �
 PING_HERE,"Hier lang!","This way!"
 PING_DANGER,"Achtung!","Watch out!"
 PING_FUEL,"Tanken!","Refuel!"
+ENEMY_RACCOON,Waschbär Langfinger,Sticky-Fingers the Raccoon
+ENEMY_RACCOON_HINT,"ZWISCHENBOSS: Waschbär Langfinger! Klaut er Sprit, hinterher: rammen oder Haken!","MID-BOSS: Sticky-Fingers the Raccoon! If he steals fuel, chase him: ram or hook!"
+ENEMY_RACCOON_ENRAGED,Langfinger wirft mit Bananenschalen! Glatte Flecken umfahren.,Sticky-Fingers is throwing banana peels! Steer around the slippery spots.
+ENEMY_RACCOON_HOOKED,Am Schwanz gepackt! Beute fällt!,Grabbed by the tail! He drops the loot!
+CODEX_RACCOON,"Waschbär Langfinger, Zwischenboss des Campingplatzes. Schleicht flink um den Wagen und nimmt so wenig Schaden. Mit Anlauf (rote Linie) schnappt er sich Sprit und flieht zu seinem Bau: Mit Beute ist er langsamer und verwundbar. Rammen, der Greifhaken oder genug Treffer lassen ihn die Beute fallen. Entkommt er, frisst er sie und heilt sich. Weicht ihr aus, stolpert er. Stinkwolken hauen ihn um.","Sticky-Fingers the Raccoon, mid-boss of the campsite. Prowls nimbly around the truck and takes little damage. With a run-up (red line) he grabs fuel and flees to his den: carrying loot he is slower and vulnerable. Ramming, the grappling hook or enough hits make him drop it. If he gets away he eats it and heals. Dodge him and he trips. Stink clouds knock him over."
+ENEMY_MOWER,Mähroboter Robbi,Robbie the Robo-Mower
+ENEMY_MOWER_HINT,"ZWISCHENBOSS: Mähroboter Robbi! Akku leer? Stellt euch auf seine Ladestation!","MID-BOSS: Robbie the Robo-Mower! Battery low? Park on his charging dock!"
+ENEMY_MOWER_ENRAGED,Robbi mäht schneller und schleudert Steine!,Robbie mows faster and flings stones!
+ENEMY_MOWER_HOOKED,Not-Aus gedrückt! Robbi steht still!,Emergency stop! Robbie is shut down!
+CODEX_MOWER,"Mähroboter Robbi, Zwischenboss der Kleingartenkolonie. Sein Stahlgehäuse schluckt fast die Hälfte des Schadens. Mäht mit Ausfallschritten auf den Wagen zu (rote Spur: rausfahren oder springen). Ist der Akku leer, fährt er zur Ladestation. Steht der Wagen darauf oder fährt er drauf, während Robbi lädt, ist der Akku leer und er liegt lange offen da. Rasensprenger und der Greifhaken (Not-Aus) legen ihn kurz still.","Robbie the Robo-Mower, mid-boss of the allotments. His steel shell soaks up almost half the damage. Lunges at the truck (red track: get out or jump). When his battery runs low he heads for his charging dock. If the truck is parked on it, or drives onto it while he charges, his battery dies and he lies open for a long time. Sprinklers and the grappling hook (emergency stop) shut him down briefly."
+ENEMY_FISHMONGER,Hein und Fiete,Hein and Fiete
+ENEMY_FISHMONGER_HINT,"ZWISCHENBOSS: Hein und Fiete! Nicht zwischen die beiden, und beide kurz nacheinander umhauen!","MID-BOSS: Hein and Fiete! Don't get caught between them, and take both down close together!"
+ENEMY_FISHMONGER_ENRAGED,Jetzt fliegen Fische! Die Möwen kommen!,Now the fish are flying! Here come the gulls!
+ENEMY_FISHMONGER_HOOKED,Im eigenen Netz verheddert!,Tangled in his own net!
+CODEX_FISHMONGER,"Hein und Fiete, Zwischenboss des Hafens: zwei Fischhändler. Sie nehmen den Wagen in die Zange und werfen ein Netz quer über eure Fahrspur (rote Linie): Tempo oder Richtung ändern oder drüberspringen. Wer im Netz hängt, fährt langsam. Verfehlen sie, verheddern sie sich und nehmen mehr Schaden. Fällt einer, belebt der andere ihn in zehn Sekunden wieder. Ab halben HP werfen sie Fische, die Möwen anlocken.","Hein and Fiete, mid-boss of the harbour: two fishmongers. They flank the truck and throw a net across your path (red line): change speed or direction, or jump over it. Caught in the net, you drive slowly. If they miss, they get tangled and take more damage. If one falls, the other revives him within ten seconds. Below half health they throw fish that attract gulls."
+ENEMY_GHOST,"Buhuu, das Geisterbahn-Gespenst","Booboo the Ghost Train Spook"
+ENEMY_GHOST_HINT,"ZWISCHENBOSS: Buhuu! Nur im Scheinwerfer verwundbar: Fahrer, Nase drauf!","MID-BOSS: Booboo! Only vulnerable in your headlights: driver, point the nose at it!"
+ENEMY_GHOST_ENRAGED,Buhuu spukt jetzt hinter euch auf!,Booboo now pops up behind you!
+ENEMY_GHOST_HOOKED,Bettlaken am Haken! Gebannt!,Bedsheet on the hook! Banished!
+CODEX_GHOST,"Buhuu, das Geisterbahn-Gespenst, Zwischenboss des Vulkan-Freizeitparks. Im Dunkeln geht fast alles durch es hindurch, nur im Scheinwerferkegel vor dem Wagen nimmt es vollen Schaden. Deshalb schleicht es sich hinter den Wagen. Lange genug angestrahlt, ist es gebannt: doppelter Schaden, und es lässt sich rammen. Fliegt mit Vorwarnung buhend durch den Wagen (Scheibe beschlagen). Ab halben HP taucht es hinter euch auf.","Booboo the Ghost Train Spook, mid-boss of the volcano theme park. In the dark almost everything passes through it; only in the headlight cone in front of the truck does it take full damage. So it sneaks up behind you. Keep it lit long enough and it is banished: double damage, and it can be rammed. Swoops through the truck with a warning, booing (windscreen fogs up). Below half health it pops up behind you."
+BOSS_NOTE_PROWL,Flink: schwer zu treffen,Nimble: hard to hit
+BOSS_NOTE_FLEE,"Hat euren Sprit! Hinterher: rammen, Haken, schießen!","He has your fuel! Chase him: ram, hook, shoot!"
+BOSS_NOTE_STUMBLED,Gestolpert: rammen!,Tripped: ram him!
+BOSS_NOTE_FEAST,Frisst eure Beute!,Eating your loot!
+BOSS_NOTE_SHELL,Stahlgehäuse: Akku leer abwarten,Steel shell: wait for the battery to run down
+BOSS_NOTE_HOMING,Fährt zur Ladestation: Wagen draufstellen!,Heading for the dock: park the truck on it!
+BOSS_NOTE_DOCKED,Lädt: gepanzert,Charging: armoured
+BOSS_NOTE_DRAINED,Akku leer: doppelter Schaden,Battery dead: double damage
+BOSS_NOTE_FLANK,"Netz droht: nicht zwischen die beiden!","Net incoming: don't get caught between them!"
+BOSS_NOTE_TANGLED,Verheddert: draufhalten!,Tangled: let them have it!
+BOSS_NOTE_MOURN,"Belebt den anderen wieder: schnell umhauen!","Reviving the other one: take him down fast!"
+BOSS_NOTE_DARK,"Im Dunkeln: Scheinwerfer drauf!","In the dark: get it in your headlights!"
+BOSS_NOTE_LIT,Im Licht: draufhalten!,In the light: let it have it!
+BOSS_NOTE_BANISHED,Gebannt: doppelter Schaden und rammen!,Banished: double damage and ram it!
+BOSS_RACCOON_STOLE,Langfinger hat Sprit geklaut! Hinterher!,Sticky-Fingers stole fuel! After him!
+BOSS_RACCOON_DROP,Beute fallen gelassen! Kanister einsammeln!,He dropped the loot! Grab the can!
+BOSS_RACCOON_FEAST,Entkommen! Er frisst euren Sprit.,He got away! He's eating your fuel.
+BOSS_RACCOON_STUMBLED,Daneben! Er stolpert – rammen!,Missed! He trips – ram him!
+BOSS_MOWER_HOMING,Akku leer! Robbi will zur Ladestation!,Battery low! Robbie wants his dock!
+BOSS_MOWER_DRAINED,Station besetzt! Robbi liegt still – draufhalten!,Dock taken! Robbie is dead in the water – let him have it!
+BOSS_MOWER_DOCKED,Robbi lädt. Nächstes Mal die Station blockieren!,Robbie is charging. Block the dock next time!
+BOSS_FISH_TANGLED,Daneben! Die zwei hängen im eigenen Netz!,Missed! The two are stuck in their own net!
+BOSS_FISH_MOURN,Einer liegt! Den anderen schnell umhauen!,One is down! Take the other one out fast!
+BOSS_FISH_REVIVED,Zu spät: wieder auf den Beinen!,Too late: back on his feet!
+BOSS_GHOST_BANISHED,Gebannt! Draufhalten und rammen!,Banished! Let it have it and ram it!
+BOSS_GHOST_BOO,Buh! Raus aus der Linie!,Boo! Get out of the line!

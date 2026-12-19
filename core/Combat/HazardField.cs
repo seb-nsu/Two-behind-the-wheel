@@ -40,6 +40,10 @@ public enum HazardKind : byte
     Magma,
     /// <summary>Baken einer Baustelle (Schichtereignis): der Wagen fährt darin Schritttempo.</summary>
     Roadworks,
+    /// <summary>Fischernetz von Hein und Fiete: der Wagen hängt darin fest und fährt langsam.</summary>
+    Net,
+    /// <summary>Ladestation des Mähroboters: wirkt selbst nicht; steht der Wagen darauf, kann er nicht laden.</summary>
+    Dock,
 }
 
 public struct Hazard
@@ -84,6 +88,13 @@ public sealed class HazardField
     public ReadOnlySpan<Hazard> Items => _items.AsSpan(0, Count);
 
     public void Clear() => Count = 0;
+
+    /// <summary>Alle Flächen einer Art entfernen (Ladestation, wenn der Mähroboter besiegt ist).</summary>
+    public void RemoveKind(HazardKind kind)
+    {
+        for (int i = Count - 1; i >= 0; i--)
+            if (_items[i].Kind == kind) _items[i] = _items[--Count];
+    }
 
     public void Spawn(Vector2 pos, HazardKind kind, float radius, float life)
     {

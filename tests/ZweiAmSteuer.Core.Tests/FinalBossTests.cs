@@ -48,10 +48,10 @@ public class FinalBossTests
         Assert.True(e.Boss);
         Assert.False(e.CrabBoss);
         Assert.Equal(1, w.BossesSpawned);
-        // Der erste Boss bleibt die Krabbe.
+        // Der erste Boss ist der Zwischenboss des Bioms (am Strand die Krabbe).
         var w1 = new CombatWorld { SpawningEnabled = false, Biome = biome };
         w1.SpawnBoss(1, At(Vector2.Zero));
-        Assert.Equal(EnemyArchetype.CrabBoss, w1.Enemies[0].Type);
+        Assert.Equal(CombatWorld.MidBossFor(biome), w1.Enemies[0].Type);
     }
 
     [Fact]
@@ -400,7 +400,7 @@ public class FinalBossTests
         var v = At(Vector2.Zero);
         w.ExecuteMasterOrder(new ZweiAmSteuer.Core.Run.MasterPurchase(ZweiAmSteuer.Core.Run.MasterOrder.Boss, new Vector2(20f, 0f), IceFlavor.None, Vector2.Zero), v);
         w.ExecuteMasterOrder(new ZweiAmSteuer.Core.Run.MasterPurchase(ZweiAmSteuer.Core.Run.MasterOrder.Boss, new Vector2(-20f, 0f), IceFlavor.None, Vector2.Zero), v);
-        Assert.Contains(w.Enemies.Items.ToArray(), e => e.Type == EnemyArchetype.CrabBoss);
+        Assert.Contains(w.Enemies.Items.ToArray(), e => e.Type == EnemyArchetype.Fishmonger);
         Assert.Contains(w.Enemies.Items.ToArray(), e => e.Type == EnemyArchetype.Kraken);
     }
 }

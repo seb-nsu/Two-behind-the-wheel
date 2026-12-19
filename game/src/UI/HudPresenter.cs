@@ -96,6 +96,46 @@ public sealed class HudPresenter
                 gc = new Color(1f, 0.5f, 0.1f);
                 note = e.Move == BossMove.Cooled ? Loc.T("BOSS_NOTE_COOLED") : Loc.T("BOSS_NOTE_HOT");
                 break;
+            case EnemyArchetype.Raccoon:
+                gauge = e.Gauge > 0f ? e.Gauge : -1f;
+                gc = new Color(1f, 0.75f, 0.2f);
+                note = e.Move switch
+                {
+                    BossMove.Fleeing => Loc.T("BOSS_NOTE_FLEE"),
+                    BossMove.Stumbled => Loc.T("BOSS_NOTE_STUMBLED"),
+                    BossMove.Feasting => Loc.T("BOSS_NOTE_FEAST"),
+                    _ => Loc.T("BOSS_NOTE_PROWL"),
+                };
+                break;
+            case EnemyArchetype.Mower:
+                // Balken = Akku.
+                gauge = e.Gauge;
+                gc = e.Gauge <= CombatWorld.MowerLowBattery ? new Color(1f, 0.3f, 0.2f) : new Color(0.5f, 1f, 0.4f);
+                note = e.Move switch
+                {
+                    BossMove.Homing => Loc.T("BOSS_NOTE_HOMING"),
+                    BossMove.Docked => Loc.T("BOSS_NOTE_DOCKED"),
+                    BossMove.Drained => Loc.T("BOSS_NOTE_DRAINED"),
+                    _ => Loc.T("BOSS_NOTE_SHELL"),
+                };
+                break;
+            case EnemyArchetype.Fishmonger:
+                gauge = e.Move == BossMove.Mourning ? e.Gauge : -1f;
+                gc = new Color(1f, 0.35f, 0.3f);
+                note = e.Move switch
+                {
+                    BossMove.Tangled => Loc.T("BOSS_NOTE_TANGLED"),
+                    BossMove.Mourning => Loc.T("BOSS_NOTE_MOURN"),
+                    _ => Loc.T("BOSS_NOTE_FLANK"),
+                };
+                break;
+            case EnemyArchetype.Ghost:
+                // Balken = Bann (wie lange schon im Scheinwerfer).
+                gauge = e.Gauge;
+                gc = new Color(0.75f, 0.95f, 1f);
+                note = e.Move == BossMove.Banished ? Loc.T("BOSS_NOTE_BANISHED")
+                    : InHeadlights(e.Pos) ? Loc.T("BOSS_NOTE_LIT") : Loc.T("BOSS_NOTE_DARK");
+                break;
             case EnemyArchetype.Customer:
                 // Balken = wie lange er noch schmollt bzw. schlingt; Notiz nennt Phase und Wunschsorte.
                 gauge = e.Move is BossMove.Sulking or BossMove.Gobbling ? e.Gauge : -1f;
@@ -110,7 +150,25 @@ public sealed class HudPresenter
                 };
                 break;
         }
-        Hud.SetBoss(true, name, e.Hp / System.Math.Max(1f, e.MaxHp), e.Enraged, gauge, gc, note, Hud.BandShown.Visible);
+        float hp = e.Hp / System.Math.Max(1f, e.MaxHp);
+        if (e.Type == EnemyArchetype.Fishmonger)
+        {
+            // Hein und Fiete teilen sich den Balken: beide zusammen, ein Gefallener zählt null.
+            float sum = 0f;
+            foreach (ref readonly var f in Combat.Enemies.Items) if (f.Type == EnemyArchetype.Fishmonger) sum += f.Hp;
+            hp = sum / System.Math.Max(1f, 2f * e.MaxHp);
+        }
+        Hud.SetBoss(true, name, hp, e.Enraged, gauge, gc, note, Hud.BandShown.Visible);
+    }
+
+    /// <summary>Gespenst im Scheinwerferkegel? Aus dem Wagen-Knoten, gilt also auch beim Gast.</summary>
+    private bool InHeadlights(System.Numerics.Vector2 p)
+    {
+        var t = Vehicle.GlobalTransform;
+        var fwd = -t.Basis.Z;
+        var f = new System.Numerics.Vector2(fwd.X, fwd.Z);
+        if (f.LengthSquared() < 1e-4f) return false;
+        return CombatWorld.InHeadlights(new System.Numerics.Vector2(t.Origin.X, t.Origin.Z), System.Numerics.Vector2.Normalize(f), p);
     }
 
     private readonly bool[] _announced = new bool[EnemyArchetypes.All.Length];

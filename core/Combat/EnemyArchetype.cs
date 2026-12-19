@@ -43,6 +43,14 @@ public enum EnemyArchetype : byte
     MagmaMascot,
     /// <summary>Der Kunde (Finalboss im Vulkan-Freizeitpark, 7.2): ist die Schlussbestellung. Wechselt zwischen Verfolgung und Abwehr.</summary>
     Customer,
+    /// <summary>Waschbär Langfinger (Zwischenboss Campingplatz): klaut Sprit und flieht, Verfolgung holt ihn ein.</summary>
+    Raccoon,
+    /// <summary>Mähroboter Robbi (Zwischenboss Kleingarten): Stahlgehäuse, muss zur Ladestation; Wagen darauf = Akku leer.</summary>
+    Mower,
+    /// <summary>Hein und Fiete (Zwischenboss Hafen): zwei Fischhändler mit Netz, beleben sich gegenseitig wieder.</summary>
+    Fishmonger,
+    /// <summary>Buhuu, das Geisterbahn-Gespenst (Zwischenboss Vulkan): nur im Scheinwerferkegel verwundbar.</summary>
+    Ghost,
 }
 
 /// <summary>Wie sich ein Typ bewegt. Eine schlichte Zustandsmaschine pro Verhalten statt eines Baums je Gegner.</summary>
@@ -186,6 +194,15 @@ public static class EnemyArchetypes
         // 10.12.2026: Finalboss „Der Kunde“ (Plan 7.2). Kein Biom-Boss für Minute 14, sondern die Schlussbestellung im Vulkan.
         new(EnemyArchetype.Customer, "ENEMY_CUSTOMER", Hp: 12000f, Radius: 3.0f, Speed: 9.5f, ContactDamage: 14f, Tough: true, EnemyMovement.Boss,
             BossImmune, IsBoss: true),
+        // 19.12.2026: je Biom ein eigener Zwischenboss für Minute 7 statt der Krabbe (am Strand bleibt sie).
+        new(EnemyArchetype.Raccoon, "ENEMY_RACCOON", Hp: 1800f, Radius: 1.5f, Speed: 7f, ContactDamage: 10f, Tough: true, EnemyMovement.Boss,
+            BossImmune, IsBoss: true),
+        new(EnemyArchetype.Mower, "ENEMY_MOWER", Hp: 1800f, Radius: 2.0f, Speed: 5f, ContactDamage: 14f, Tough: true, EnemyMovement.Boss,
+            BossImmune, IsBoss: true),
+        new(EnemyArchetype.Fishmonger, "ENEMY_FISHMONGER", Hp: 1400f, Radius: 1.4f, Speed: 6.5f, ContactDamage: 10f, Tough: true, EnemyMovement.Boss,
+            BossImmune, IsBoss: true),
+        new(EnemyArchetype.Ghost, "ENEMY_GHOST", Hp: 2100f, Radius: 1.7f, Speed: 8f, ContactDamage: 10f, Tough: true, EnemyMovement.Boss,
+            BossImmune, EnemyTraits.Flying, IsBoss: true),
     };
 
     /// <summary>Abschlussbosse lassen sich nicht wegstoßen, einfrieren, betäuben, bremsen, verwandeln oder zersplittern.</summary>

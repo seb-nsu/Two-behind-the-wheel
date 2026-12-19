@@ -10,8 +10,8 @@ using ZweiAmSteuer.UI;
 namespace ZweiAmSteuer.Testing;
 
 /// <summary>
-/// Abschlussboss-Test (<c>--boss-test</c>, 08.12.2026): Die fünf Abschlussbosse und der Finalboss „Der Kunde“ (10.12.2026)
-/// erscheinen nacheinander vor dem Wagen.
+/// Abschlussboss-Test (<c>--boss-test</c>, 08.12.2026): Die fünf Abschlussbosse, der Finalboss „Der Kunde“ (10.12.2026)
+/// und die vier Zwischenbosse (19.12.2026, je einmal mit dem Greifhaken) erscheinen nacheinander vor dem Wagen.
 /// Je Boss: eigenes Modell im Renderer, Lebensbalken mit Namen, mindestens ein Angriff mit Vorwarnung (Zielkreis) oder
 /// Ablaufwechsel, danach wird er besiegt und sein Knoten verschwindet. Mit <c>--capture=ordner</c> je ein Bild.
 /// </summary>
@@ -19,11 +19,11 @@ internal sealed class BossScript : RunScript
 {
     private static readonly EnemyArchetype[] Order =
         { EnemyArchetype.GullKing, EnemyArchetype.GrillKing, EnemyArchetype.GnomeKing, EnemyArchetype.Kraken, EnemyArchetype.MagmaMascot,
-          EnemyArchetype.Customer };
+          EnemyArchetype.Customer, EnemyArchetype.Raccoon, EnemyArchetype.Mower, EnemyArchetype.Fishmonger, EnemyArchetype.Ghost };
     private const uint Start = 30, Each = 480;
 
     private string _error = "";
-    private readonly HashSet<EnemyArchetype> _node = new(), _bar = new(), _warned = new(), _moved = new(), _gone = new(), _marked = new();
+    private readonly HashSet<EnemyArchetype> _node = new(), _bar = new(), _warned = new(), _moved = new(), _gone = new(), _marked = new(), _hooked = new();
     private BossMove _firstMove;
     private int _defeatedBefore;
     private readonly string? _capture = OS.GetCmdlineUserArgs().FirstOrDefault(a => a.StartsWith("--capture="))?["--capture=".Length..];
@@ -59,7 +59,9 @@ internal sealed class BossScript : RunScript
         {
             _defeatedBefore = c.BossesDefeated;
             var v = m.VehicleSnapForTest();
-            if (!c.SpawnFinalBoss(type, v, v.Pos + v.Forward * (_capture != null ? 12f : 22f))) Fail($"{type} erscheint nicht");
+            var at = v.Pos + v.Forward * (_capture != null ? 12f : 22f);
+            bool mid = CombatWorld.IsMidBoss(type);
+            if (!(mid ? c.SpawnMidBoss(type, v, at) : c.SpawnFinalBoss(type, v, at))) Fail($"{type} erscheint nicht");
             _firstMove = Boss(c)?.Move ?? BossMove.None;
             return;
         }
@@ -80,6 +82,8 @@ internal sealed class BossScript : RunScript
                 for (int j = 0; j < c.Enemies.Count; j++) if (c.Enemies[j].Type == EnemyArchetype.Bucket) c.Enemies[j].Hp = 0f;
                 c.FlushDeaths();
             }
+            // Zwischenbosse: einmal den Greifhaken ansetzen (Waschbär lässt fallen, Not-Aus, verheddert, gebannt).
+            if (CombatWorld.IsMidBoss(type) && local >= 240 && !_hooked.Contains(type) && c.FlipBoss(c.MainBossIndex())) _hooked.Add(type);
             // Für die Bilder: Boss kurz vor dem Wagen festhalten, damit er im Ausschnitt ist.
             if (_capture != null && local is (> 135 and <= 150) or (> 285 and <= 300))
             {
@@ -95,7 +99,7 @@ internal sealed class BossScript : RunScript
             c.Enemies.DamageFrom(i, 100000f, DamageSource.Special, null);
             c.FlushDeaths();
             c.Hazards.Clear();
-            for (int j = 0; j < c.Enemies.Count; j++) c.Enemies[j].Hp = 0f; // Garde und gerufene Möwen weg
+            for (int j = 0; j < c.Enemies.Count; j++) c.Enemies[j].Hp = 0f; // Garde, gerufene Möwen und Fietes Bruder weg
             c.FlushDeaths();
         }
         else if (local == Each - 2)
@@ -120,6 +124,7 @@ internal sealed class BossScript : RunScript
             if (!_warned.Contains(type)) Fail($"{type}: kein Angriff mit Vorwarnung");
             if (!_moved.Contains(type)) Fail($"{type}: Ablauf wechselt nie");
             if (!_gone.Contains(type)) Fail($"{type}: Knoten bleibt nach dem Sieg");
+            if (CombatWorld.IsMidBoss(type) && !_hooked.Contains(type)) Fail($"{type}: Haken wirkt nicht");
             // Möwenkönig (nur am Boden) und Kunde (nur beim Schlingen, Stolpern, Schmollen) zeigen sie nicht immer.
             if (!_marked.Contains(type) && type is not (EnemyArchetype.GullKing or EnemyArchetype.Customer)) Fail($"{type}: keine Schwäche-Marke");
         }

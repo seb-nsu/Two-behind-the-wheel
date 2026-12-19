@@ -78,7 +78,8 @@ public static class Protocol
     /// <summary>31: Einstiegsstufe des Hosts im Welcome und im Snapshot des Rundenablaufs (18.12.2026, Gutachten Punkt 5).</summary>
     /// <summary>32: Schichtereignisse (19.12.2026): laufendes Ereignis im Snapshot, VIP-Kunden mit Gängen (31 belegt der Online-Einstieg, PR 75).</summary>
     /// <summary>33: Düse der Feuerwehr und Pressen des Traktors im Snapshot, kleiner Heuballen als Ereignis (19.12.2026; 31 belegt PR 75, 32 PR 77).</summary>
-    public const ushort Version = 33;
+    /// <summary>34: Zwischenbosse je Biom (19.12.2026): neue Gegnertypen, Boss-Abläufe, Netz und Ladestation als Flächen. 31–33 belegen parallele PRs (75, 77, 78).</summary>
+    public const ushort Version = 34;
     /// <summary>GDD 15.2: Snapshots mit 30 Hz (jeder zweite 60-Hz-Tick).</summary>
     public const int SnapshotEveryTicks = 2;
     /// <summary>So viele der letzten Eingaben schickt der Gast in jedem Paket mit.</summary>
