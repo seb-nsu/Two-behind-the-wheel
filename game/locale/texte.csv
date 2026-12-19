@@ -35,7 +35,8 @@ KIND_2,Duo-Synergie,Duo Synergy
 KIND_3,Chaotische Sonderkarte,Chaotic Special Card
 DRAFT_TITLE,KARTENWAHL  {0} s,CARD PICK  {0} s
 DRAFT_TITLE_UNTIMED,KARTENWAHL  ohne Uhr,CARD PICK  no timer
-CARD_EVOLUTION_HINT,→ Evolution: {0},→ Evolves into: {0}
+CARD_EVOLUTION_HINT,→ {0},→ {0}
+CARD_EVOLUTION_RECIPE,{0} ({1}),{0} ({1})
 DRAFT_HELP,Links/rechts: Karte · A/Leertaste: wählen · Y/Q: Veto (1× pro Runde),Left/right: card · A/Space: pick · Y/Q: veto (once per run)
 DRAFT_CAPTAIN,Kapitäns-Token: Spieler {0},Captain token: Player {0}
 DRAFT_VETOS,Veto übrig – Spieler 1: {0} · Spieler 2: {1},Veto left – Player 1: {0} · Player 2: {1}
@@ -132,9 +133,9 @@ REPORT_RUN,"Lieferungen {0}, verpasst {1} · Bosse besiegt {4} · Rollentausche 
 REPORT_DRAFT,"Kartenwahl: Teamgeist {0} · Kapitän {1} · Veto {2} · Sonderkarten gezündet {3}","Card picks: team spirit {0} · captain {1} · veto {2} · specials fired {3}"
 REPORT_TIME,"Zeit {0}:{1} · Level {2}","Time {0}:{1} · level {2}"
 CARD_TURBO_MODUL_NAME,Turbo-Modul,Turbo Module
-CARD_TURBO_MODUL_TEXT,"Passiv: +40 % Turbo-Dauer, +5 % Tempo. Mit Waffelrad Stufe 5: Evolution Flammenwaffel","Passive: +40% turbo duration, +5% speed. With waffle wheel level 5: evolves into Flame Waffle"
+CARD_TURBO_MODUL_TEXT,"Passiv: +40 % Turbo-Dauer, +5 % Tempo","Passive: +40% turbo duration, +5% speed"
 CARD_KUEHLBOX_NAME,Kühlbox,Cooler Box
-CARD_KUEHLBOX_TEXT,"Passiv: Softeis verlangsamt 60 % länger, Werfer kühlt 50 % schneller ab. Mit Softeis Stufe 5: Evolution Hirnfrost-Kanone","Passive: soft serve slows 60% longer, launcher cools 50% faster. With soft serve level 5: evolves into Brain Freeze Cannon"
+CARD_KUEHLBOX_TEXT,"Passiv: Softeis verlangsamt 60 % länger, Werfer kühlt 50 % schneller ab","Passive: soft serve slows 60% longer, launcher cools 50% faster"
 CARD_SAHNE_MOERSER_NAME,Sahne-Mörser,Cream Mortar
 CARD_SAHNE_MOERSER_TEXT,"Sonderwaffe des Schützen: Y/Q schießt eine große Sahne-Explosion an die Zielstelle. Lädt 8 s","Gunner special weapon: Y/Q fires a big cream explosion at the aim point. Recharges in 8 s"
 CARD_MOERSER_STUFE_NAME,Sahne-Mörser +,Cream Mortar +
@@ -230,6 +231,7 @@ HOF_HINT_GO,"Tor offen: durchfahren!","Gate open: drive through!"
 HOF_HINT_SKIP,Enter: Hof überspringen,Enter: skip the yard
 HOF_GO,"Tor auf! Ab in die Strandpromenade!","Gate open! Off to the beach promenade!"
 HOF_ORDER_DONE,Erste Bestellung geliefert!,First order delivered!
+HOF_NO_DRIFT,"Ohne Drift zählt das nicht: quer durch die Kartons!","No drift, no count: go through the boxes sideways!"
 HOF_SIGN_ORDER,"ERSTE BESTELLUNG!\nIn Wurfweite fahren","FIRST ORDER!\nGet within range"
 HOF_HINT_ORDER_RELAXED,"Hof {0}/{1}: Erste Bestellung! Fahr nah an den Kunden im gelben Kreis, der Wagen bedient ihn von selbst","Yard {0}/{1}: First order! Drive close to the customer in the yellow circle, the truck serves them by itself"
 HOF_HINT_ORDER_SOLO,Hof {0}/{1}: Erste Bestellung! Fahr zum Kunden im gelben Kreis und schieß auf ihn. Die passende Sorte stellt sich von selbst ein,Yard {0}/{1}: First order! Drive to the customer in the yellow circle and shoot them. The right flavour is picked for you
@@ -312,7 +314,7 @@ DUO_TITLE,Zwei am Steuer · Duo-Statistik,Two Behind The Wheel · Duo stats
 DUO_RUNS,"Runden zu zweit: {0} · {1} Minuten gemeinsam · Bestwert {2}","Runs as a duo: {0} · {1} minutes together · best score {2}"
 DUO_DELIVERIES,"Lieferstopps: {0} · Schlussbestellungen ausgeliefert: {1}","Delivery stops: {0} · last orders delivered: {1}"
 DUO_DRIVE,"Am Steuer: Spieler 1 {0} % {2} Spieler 2 {1} %","At the wheel: player 1 {0}% {2} player 2 {1}%"
-DUO_WRECKS,"Wrack mit Spieler 1 am Steuer: {0} · mit Spieler 2: {1} · Rollentausche: {2}","Wrecked with player 1 driving: {0} · with player 2: {1} · role swaps: {2}"
+DUO_WRECKS,"Gemeinsam geschrottet: {0} Wagen · Plätze getauscht: {1}","Trucks wrecked together: {0} · seats swapped: {1}"
 DUO_TROPHIES,"Trophäen-Vitrine {0}/{1}: {2}","Trophy shelf {0}/{1}: {2}"
 DUO_TROPHIES_NONE,noch leer,still empty
 MENU_COUCH_ONE_DEVICE,Nur ein Gerät gefunden: Solo-Steuerung. Gamepad anstecken für zu zweit.,Only one device found: solo controls. Plug in a gamepad to play as two.
@@ -695,7 +697,7 @@ BRIEF_CAMPING,"Campingplatz am Badesee. Zwischen Zelten und Wohnwagen lauern Bö
 BRIEF_GARDEN,"Kleingartenkolonie: enge Heckengänge, Gemüsebeete und die Festwiese. Umgefahrene Rasensprenger holen Möwen vom Himmel.","Allotment gardens: narrow hedge lanes, vegetable beds and the fair meadow. Knocked-over sprinklers bring gulls down from the sky."
 BRIEF_HARBOUR,"Hafen mit Kaistraße, Stegen und Fischmarkt. Hier wimmelt es von Möwen. Fischfässer locken sie auf den Boden. Wer neben den Steg fährt, geht baden.","Harbour with quay road, jetties and fish market. It's swarming with gulls. Fish barrels lure them to the ground. Drive off a jetty and you go for a swim."
 BRIEF_VOLCANO,"Vulkan-Freizeitpark: Lava-Bäche, Dämme, Kirmes und Achterbahn. Böller-Zwerge gibt es hier früh und viele. Nicht in die Lava fahren!","Volcano theme park: lava streams, dams, fair and roller coaster. Firecracker gnomes show up early and in numbers. Don't drive into the lava!"
-BRIEF_GOALS,"Auftrag: 15 Minuten Schicht. Lieferstopps anfahren und 15 s in der Zone bleiben (voller Tank, +25 % Reparatur, Gratis-Karte). Bosse kommen um 7:00 und 14:00, danach wartet der Schlusskunde. Werkzeugkästen und die Sonderkarte Pannendienst reparieren den Wagen.","Job: a 15-minute shift. Reach delivery stops and stay 15 s in the zone (full tank, +25% repair, free card). Bosses arrive at 7:00 and 14:00, then the final customer is waiting. Toolboxes and the Roadside Assist special card repair the truck."
+BRIEF_GOALS,"Auftrag: 15 Minuten Schicht. Drei Lieferstopps: Am ersten 15 s in der Zone bleiben, später auch durch drei Tore fahren oder eine Belohnung wählen (Tank, Reparatur, Gratis-Karte). Bosse kommen um 7:00 und 14:00, danach wartet der Schlusskunde. Werkzeugkästen und die Sonderkarte Pannendienst reparieren den Wagen.","Job: a 15-minute shift. Three delivery stops: hold the zone for 15 s at the first, later ones may ask you to drive through three gates or pick a reward (fuel, repairs, free card). Bosses arrive at 7:00 and 14:00, then the final customer is waiting. Toolboxes and the Roadside Assist special card repair the truck."
 BRIEF_ENEMIES,"Gegner hier: {0}, davon neu: {1}. Links durchblättern für Bild und Gegenmittel.","Enemies here: {0}, new to you: {1}. Browse on the left for picture and counter."
 BRIEF_FROM,ab {0},from {0}
 BRIEF_BOSS,Boss ab {0},boss from {0}
@@ -893,6 +895,7 @@ HUD_GAUGE_DRIFT_READY,DRIFT – loslassen!,DRIFT – let go!
 HUD_SEAT_DRIVER,Fahrer: Spieler {0} · {1},Driver: Player {0} · {1}
 HUD_SEAT_GUNNER,Schütze: Spieler {0} · {1},Gunner: Player {0} · {1}
 HUD_SEAT_SOLO,Solo-Doppelsteuerung · {0},Solo dual control · {0}
+HUD_SEAT_SOLO_RELAXED,Solo entspannt · {0},Solo relaxed · {0}
 CARD_LEVEL,Stufe,Level
 HINT_PREFIX,TIPP: {0},TIP: {0}
 HINT_ROLES,"Fahrer: Zwerge umfahren, Drift (Leertaste · A) lädt Turbo. Schütze: zielen mit Maus · rechtem Stick, feuern mit Linksklick · RT.","Driver: run gnomes over, drifting (Space · A) charges turbo. Gunner: aim with mouse · right stick, fire with left click · RT."
@@ -905,7 +908,7 @@ HINT_TASK_LIMO,"Limousine: Geworfen wird nur nach hinten. Hochzeitsgäste wollen
 HINT_TASK_PIZZA,"Pizza-Roller: Geworfen wird nur nach rechts. Der Ofen backt Pizzen, E · Steuerkreuz rechts wirft die älteste zum Besteller. Heiß geliefert gibt es mehr Trinkgeld.","Pizza scooter: you only throw to the right. The oven bakes pizzas, E · D-pad right throws the oldest to the customer. Delivered hot pays more tips."
 HINT_TASK_FIRE,"Feuerwehr: Der Wasserwerfer schiebt Gegner weg. Schütze: Druck pumpen mit E · Steuerkreuz rechts, im Takt der Musik am besten. Brennende Lauben löschen, bevor sie abbrennen.","Fire engine: the water cannon pushes enemies away. Gunner: pump pressure with E · D-pad right, best to the beat. Put out burning sheds before they burn down."
 HINT_TASK_SCHOOL,"Fahrschule: Der Prüfungsbogen nennt die nächste Ansage. Schütze: Schild hochhalten (E · Steuerkreuz rechts), dann hat der Fahrer 4 s. Der Fahrlehrer bremst mit (Leertaste · A).","Driving school: the test sheet shows the next instruction. Gunner: raise the sign (E · D-pad right), then the driver has 4 s. The instructor can brake too (Space · A)."
-HINT_CAPS,"Bunte Mützen: Die Sorte in Mützenfarbe macht doppelten Schaden. Schütze: Sorte passend wechseln.","Coloured hats: the flavour matching the hat does double damage. Gunner: switch flavours to match."
+HINT_CAPS,"Bunte Mützen: Die Sorte in Mützenfarbe macht mehr Schaden, bei Bossen sogar doppelt. Schütze: Sorte passend wechseln.","Coloured hats: the flavour matching the hat does extra damage, double against bosses. Gunner: switch flavours to match."
 HINT_CHAIN,"Kette! Jeder bediente Kunde, Lieferstopp und Boss ist ein Glied und füllt die Kühlung (rosa Balken oben rechts). Drift-Turbos und Würfe kühlen nur nach. Ist sie leer, reißt die Kette. Lange Ketten vervielfachen die Punkte.","Chain! Every served customer, delivery stop and boss is a link and refills the cooling (pink bar top right). Drift turbos and throws only top it up a little. When it runs out, the chain breaks. Long chains multiply your points."
 HINT_DRAFT,"Kartenwahl: Jeder zeigt auf eine Karte. Seid ihr uneins, entscheidet der Kapitän. Jeder hat ein Veto pro Runde (Q · Y).","Card pick: each of you points at a card. If you disagree, the captain decides. Each of you has one veto per run (Q · Y)."
 HINT_STOP,"Lieferstopp: Folgt dem Pfeil und bleibt 15 s in der grünen Zone. Dafür gibt es vollen Tank, Reparatur und eine Gratis-Karte. Verpasst ihr ihn, kommt das Ordnungsamt.","Delivery stop: follow the arrow and stay in the green zone for 15 s. You get a full tank, repairs and a free card. Miss it and the inspector comes."
@@ -923,6 +926,9 @@ MENU_CARDTIME_0,Kartenwahl: 6 Sekunden,Card pick: 6 seconds
 MENU_CARDTIME_1,Kartenwahl: 12 Sekunden,Card pick: 12 seconds
 MENU_CARDTIME_2,Kartenwahl: ohne Uhr,Card pick: no timer
 MENU_CARDTIME_DETAIL,"Bedenkzeit beim Level-up. Ohne Uhr steht das Spiel, bis beide gewählt haben; seid ihr uneinig, entscheidet der Kapitän. Die erste Wahl jeder Schicht läuft immer ohne Uhr. Online gilt die Einstellung des Gastgebers.","Thinking time at level-up. With no timer the game stands still until both have picked; if you disagree, the captain decides. The first pick of each shift never has a timer. Online, the host's setting applies."
+MENU_STOPSWAP_ON,Rollentausch am Lieferstopp: automatisch,Role swap at delivery stops: automatic
+MENU_STOPSWAP_OFF,Rollentausch am Lieferstopp: frei,Role swap at delivery stops: free
+MENU_STOPSWAP_DETAIL,"Automatisch: Beim Einfahren in einen Lieferstopp springt der Wagen übers Dach und ihr tauscht die Plätze, bei der Durchfahrt erst nach dem letzten Tor. Frei: Ihr bleibt auf euren Plätzen und tauscht nur, wenn einer die Tausch-Taste drückt und der andere bestätigt. Online gilt die Einstellung des Gastgebers.","Automatic: when you enter a delivery stop, the truck jumps over its roof and you swap seats; at a drive-thru only after the last gate. Free: you keep your seats and only swap when one of you presses the swap button and the other confirms. Online, the host's setting applies."
 MENU_SHADOWS_HIGH,Schatten: hoch,Shadows: high
 MENU_SHADOWS_LOW,Schatten: niedrig,Shadows: low
 MENU_SHADOWS_OFF,Schatten: aus,Shadows: off

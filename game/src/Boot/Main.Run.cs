@@ -34,7 +34,8 @@ public partial class Main
         _director.StopEntered += _ =>
         {
             // GDD 5.3: Einfahren tauscht sofort die Rollen, mit Dachsprung, ohne Abklingzeit zu verbrauchen.
-            if (!_seats.IsSolo) _vehicle.RoofJump.ForceSwapJump();
+            // Einstellung „Rollentausch am Stopp: frei“ (Gutachten 18.12.2026, Punkt 12): nur per Tausch-Taste.
+            if (!_seats.IsSolo && !Profile.StopSwapOff) _vehicle.RoofJump.ForceSwapJump();
         };
         _director.StopCompleted += stop =>
         {

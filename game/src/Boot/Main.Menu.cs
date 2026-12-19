@@ -171,6 +171,10 @@ public partial class Main
                 _draft.Limit = Profile.CardTimeSeconds;
                 if (_script == null) ProfileStore.Save(Profile);
                 break;
+            case MainMenu.StopSwap:
+                Profile.ToggleStopSwap();
+                if (_script == null) ProfileStore.Save(Profile);
+                break;
             case MainMenu.Hints:
                 Profile.ToggleHints();
                 _hints.Enabled = !Profile.HintsOff && _zm == null;
@@ -233,6 +237,7 @@ public partial class Main
         MainMenu.Hints => Loc.T(Profile.HintsOff ? "MENU_HINTS_OFF" : "MENU_HINTS_ON"),
         MainMenu.SoloStyle => Loc.T(Profile.SoloDualControl ? "MENU_SOLO_DUAL" : "MENU_SOLO_RELAXED"),
         MainMenu.CardTime => Loc.T("MENU_CARDTIME_" + Profile.CardTime),
+        MainMenu.StopSwap => Loc.T(Profile.StopSwapOff ? "MENU_STOPSWAP_OFF" : "MENU_STOPSWAP_ON"),
         MainMenu.Shadows => Loc.T("MENU_SHADOWS_" + World.GraphicsSettings.Shadows.ToString().ToUpperInvariant()),
         MainMenu.Workshop => Loc.F("MENU_WORKSHOP", Profile.Tips),
         MainMenu.WorkshopHeader => WorkshopHeaderText(),

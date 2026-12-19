@@ -100,7 +100,7 @@ public sealed partial class CombatWorld
 
     public int TargetEnemyCount => StressTest
         ? MaxEnemiesTarget
-        : Math.Min(EnemyField.Capacity - 10, (int)(Math.Min(NormalEnemyCap * Rush, SpawnBase + (int)(Time * SpawnPerSecond)) * Stats[StatId.EnemySpawnRate] * CrowdFactor(Biome) * AmbientSpawnFactor));
+        : Math.Min(EnemyField.Capacity - 10, (int)(Math.Min(NormalEnemyCap * Rush, SpawnBase + (int)(Time * SpawnPerSecond)) * Stats[StatId.EnemySpawnRate] * CrowdFactor(Biome) * AmbientSpawnFactor * (RoutTimer > 0f ? RoutSpawnFactor : 1f)));
 
     /// <summary>Final-Sprint: hebt die Obergrenze der Gegner an (1 = normal). Nur Host/lokal, der Gast sieht die Folgen.</summary>
     public float Rush { get; set; } = 1f;
@@ -137,6 +137,7 @@ public sealed partial class CombatWorld
     public void Tick(in VehicleSnapshot v, Vector2 aimWorldXZ, bool fire, float dt, bool special = false, bool flavor = false)
     {
         Time += dt;
+        if (RoutTimer > 0f) RoutTimer = MathF.Max(0f, RoutTimer - dt);
         _vehicle = v;
         RamHitsThisTick = 0;
         VehiclePush = Vector2.Zero;

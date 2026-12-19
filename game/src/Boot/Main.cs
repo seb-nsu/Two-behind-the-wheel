@@ -287,6 +287,7 @@ public partial class Main : Node3D
         _vehicle.Teleport(new Vector3(Courtyard.StartPos.X, 0.3f, Courtyard.StartPos.Y), 0f, 0f);
         _rig.Snap();
         hof.DriftDone += () => _sfx.Play(SfxId.CardLock);
+        hof.BarrierWithoutDrift += () => _hud.Flash(Loc.T("HOF_NO_DRIFT"), 1.8);
         hof.SwitchDone += () => _sfx.Play(SfxId.CardLock);
         hof.OrderDone += () => { _sfx.Play(SfxId.Delivered); _hud.Flash(Loc.T("HOF_ORDER_DONE"), 1.5); };
         hof.GateOpened += () => { _sfx.Play(SfxId.TeamSpirit); _hud.Flash(Loc.T("HOF_GO"), 2.0); };
@@ -1186,7 +1187,7 @@ public partial class Main : Node3D
             SessionMode.Local => _devices[peer - 1].ToString(),
             _ => (peer == PeerOne) == (_mode == SessionMode.Host) ? _devices[0].ToString() : "online",
         };
-        return new HudPresenter.Seats(_seats.DriverPeer, Device(_seats.DriverPeer), _seats.GunnerPeer, Device(_seats.GunnerPeer), _solo);
+        return new HudPresenter.Seats(_seats.DriverPeer, Device(_seats.DriverPeer), _seats.GunnerPeer, Device(_seats.GunnerPeer), _solo, SoloRelaxed);
     }
 
     public static string FlavorKey(IceFlavor f) => HudPresenter.FlavorKey(f);

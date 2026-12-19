@@ -55,6 +55,12 @@ public sealed class Courtyard
     public event Action? SwitchDone;
     public event Action? OrderDone;
     public event Action? GateOpened;
+    /// <summary>
+    /// Durch die Pappkarton-Wand gefahren, ohne zu driften: zählt nicht, das Spiel sagt es (KI-Gutachten 18.12.2026,
+    /// Punkt 8: die Wand war passierbar, ohne dass klar wurde, warum die Aufgabe offen bleibt).
+    /// </summary>
+    public event Action? BarrierWithoutDrift;
+    private bool _inBarrier;
     /// <summary>Durchs Tor gefahren: Runde starten.</summary>
     public event Action? Left;
 
@@ -63,7 +69,7 @@ public sealed class Courtyard
     {
         Active = true;
         HasOrder = withOrder;
-        Drifted = SwitchHit = Honked = Served = false;
+        Drifted = SwitchHit = Honked = Served = _inBarrier = false;
         _hornAt[0] = _hornAt[1] = -99f;
         _time = 0f;
     }
@@ -78,11 +84,14 @@ public sealed class Courtyard
     {
         if (!Active) return;
         _time += dt;
-        if (!Drifted && drifting && InBarrier(vehiclePos))
+        bool inBarrier = InBarrier(vehiclePos);
+        if (!Drifted && drifting && inBarrier)
         {
             Drifted = true;
             DriftDone?.Invoke();
         }
+        if (_inBarrier && !inBarrier && !Drifted) BarrierWithoutDrift?.Invoke();
+        _inBarrier = inBarrier;
         if (GateOpen && vehiclePos.Y < ExitZ)
         {
             Active = false;

@@ -49,9 +49,40 @@ public sealed partial class CombatWorld
     /// <summary>Zweiter Boss = Abschlussboss des Bioms (aus: zweimal Krabbe wie bis 07.12.2026).</summary>
     public bool FinalBosses { get; set; } = true;
 
+    /// <summary>
+    /// Abschlussboss besiegt: Die Horde stiebt auseinander und für ein paar Sekunden kommen weniger nach, damit der
+    /// Weg zum Schlusskunden frei ist (KI-Gutachten 18.12.2026, Punkt 15: sichtbarer Grund, den Boss zu legen).
+    /// </summary>
+    public const float RoutRadius = 40f, RoutStun = 3f, RoutPush = 14f, RoutSeconds = 8f, RoutSpawnFactor = 0.4f;
+    /// <summary>Restzeit, in der nach dem Abschlussboss weniger Gegner nachkommen.</summary>
+    public float RoutTimer { get; private set; }
+
+    private void Rout(Vector2 center)
+    {
+        RoutTimer = RoutSeconds;
+        Enemies.QueryRadius(center, RoutRadius, _query);
+        foreach (int i in _query)
+        {
+            ref var e = ref Enemies[i];
+            if (e.Boss) continue;
+            if (!e.Immune(EnemyImmunity.Stun)) e.StunTimer = MathF.Max(e.StunTimer, RoutStun);
+            if (!e.Immune(EnemyImmunity.Knockback))
+            {
+                var away = e.Pos - center;
+                float len = away.Length();
+                e.Knock += (len > 0.01f ? away / len : Vector2.UnitX) * RoutPush;
+            }
+        }
+        Blasts.Add(new BlastEvent(center, RoutRadius, BlastKind.Speaker));
+    }
+
     private void OnBossDied(EnemyDeath d)
     {
-        if (d.Type != EnemyArchetype.CrabBoss) OnFinalBossDied(d);
+        if (d.Type != EnemyArchetype.CrabBoss)
+        {
+            OnFinalBossDied(d);
+            Rout(_vehicle.Pos);
+        }
         BossesDefeated++;
         Report.BossesDefeated++;
         for (int k = 0; k < 6; k++)

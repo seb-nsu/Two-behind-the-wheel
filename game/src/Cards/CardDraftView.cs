@@ -89,7 +89,7 @@ public partial class CardDraftView : CanvasLayer
             int card = draft.Offer[s];
             var def = card >= 0 && card < pool.Count ? pool[card] : null;
             int evo = def == null ? -1 : pool.EvolutionFor(card);
-            _cards[s].SetCard(def, def == null ? 0 : pool.TakenCount(card), evo >= 0 ? Loc.T(pool[evo].NameKey) : null);
+            _cards[s].SetCard(def, def == null ? 0 : pool.TakenCount(card), evo >= 0 ? EvolutionHint(pool, evo) : null);
 
             bool p1Here = draft.CursorOf(0) == s, p2Here = !draft.Solo && draft.CursorOf(1) == s;
             bool p1Vote = draft.VoteOf(0) == s, p2Vote = !draft.Solo && draft.VoteOf(1) == s;
@@ -109,4 +109,13 @@ public partial class CardDraftView : CanvasLayer
     internal CardFace[] Faces => _cards;
 
     private static string YesNo(bool b) => Loc.T(b ? "YES" : "NO");
+
+    /// <summary>„EVOLUTION: Flammenwaffel (Waffelrad + ×4 + Turbo-Modul)“: Ziel und Rezept in einer Zeile.</summary>
+    private static string EvolutionHint(CardPool pool, int evo)
+    {
+        var parts = new System.Collections.Generic.List<string>();
+        foreach (var (card, count) in pool.Recipe(evo))
+            parts.Add(count > 1 ? $"{Loc.T(pool[card].NameKey)} ×{count}" : Loc.T(pool[card].NameKey));
+        return Loc.F("CARD_EVOLUTION_RECIPE", Loc.T(pool[evo].NameKey), string.Join(" + ", parts));
+    }
 }

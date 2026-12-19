@@ -72,7 +72,11 @@ messen (nur Software-Rendering). **Bitte einmal auf deinem Rechner messen:** `Go
 | 1.17 | 15-Minuten-Lauf in 3 Etappen, Lieferstopp-Zone, Platzhalter-Töne, DE/EN-Texte | fertig | `core/Run/RunDirector.cs`, `game/src/Run/`, `game/locale/texte.csv` |
 | 1.18 | Echter Online-Test über zwei Steam-Accounts | **Sebastian** | siehe unten |
 
-**Kartenwahl.** Jedes Level-up (und jeder erledigte Lieferstopp) zeigt drei Karten. Die Zeit läuft 6 s lang zehnmal langsamer. Die erste Wahl einer Runde hat keine Uhr (das Spiel steht, bis beide gewählt haben); danach gilt Einstellungen → „Bedenkzeit“ (6 s, 12 s oder ohne Uhr; online die des Gastgebers). Karten, die zu einer offenen Evolution gehören, nennen sie unten („→ Evolution: …“). Seit 11.12.2026.
+**Kartenwahl.** Jedes Level-up (und jeder erledigte Lieferstopp) zeigt drei Karten. Die Zeit läuft 6 s lang zehnmal langsamer. Die erste Wahl einer Runde hat keine Uhr (das Spiel steht, bis beide gewählt haben); danach gilt Einstellungen → „Bedenkzeit“ (6 s, 12 s oder ohne Uhr; online die des Gastgebers). Karten, die zu einer offenen Evolution gehören, nennen sie unten mit Rezept („→ EVOLUTION: Flammenwaffel (Waffelrad + ×4 + Turbo-Modul)“, seit 19.12.2026; der Kartentext selbst nennt die Evolution nicht mehr). Seit 11.12.2026.
+
+**Rollentausch am Lieferstopp (19.12.2026).** Einstellungen → „Rollentausch am Lieferstopp“: automatisch (Standard, Dachsprung beim Einfahren, bei der Durchfahrt erst nach dem dritten Tor) oder frei (nur Tausch-Taste plus Bestätigung). Online gilt die Einstellung des Gastgebers.
+
+**Abschlussboss besiegt (19.12.2026).** Gegner in 40 m sind 3 s betäubt und werden weggestoßen, 8 s lang kommen nur 40 % nach: Der Weg zum Schlusskunden ist frei.
 Beide wählen mit Stick links/rechts (A/D) und bestätigen mit A (Leertaste).
 - Gleiche Wahl: **Teamgeist**, die Karte und dazu 10 % eines Levels als XP.
 - Verschiedene Wahl oder Zeit um: der **Kapitän** entscheidet. Das Token wandert danach zum Partner, aber nur, wenn ihr euch uneinig wart.
@@ -456,7 +460,7 @@ einmal. Nicht im Zombiemeister; Testskripte nur mit `--tipps`. Code: `core/Run/S
 - Code: `core/Run/Workshop.cs` (`MetaProfile`, Tests `WorkshopTests`), `game/src/Boot/Main.Meta.cs`, `game/src/Run/ProfileStore.cs`. Bot-Simulation: `--werkstatt=N` setzt alle Verbesserungen auf Stufe N, der Bericht zeigt Trinkgeld je Runde.
 - Zweite Stufe: Firmenzentrale → „Kartenpool“ listet alle Karten außer Evolutionen, gesperrte oben. Enter/A schaltet eine gesperrte Karte für 80 Trinkgeld frei, nimmt eine freie Karte heraus (Sperrliste, höchstens 3) oder legt sie zurück. Testläufe ziehen immer aus dem vollen Pool.
 - Biom-Eintrag im Hauptmenü wechselt nur zwischen offenen Biomen; der Campingplatz öffnet nach 3 Lieferstopps. `--biom=camping` auf der Kommandozeile geht immer.
-- „Duo-Statistik als Bild speichern“ zeichnet die Karte (`game/src/UI/DuoCard.cs`) und öffnet den Ordner `user://bilder/`. Ohne Fenster (headless) meldet der Eintrag, dass es nicht ging. Gezählt wird nur in Runden zu zweit: Fahrzeit je Spieler, wer beim Wrack am Steuer saß, Rollentausche. Code `core/Run/HeadOffice.cs`, Tests `HeadOfficeTests`. Bot-Simulation: `--startpool` spielt ohne die gesperrten Karten.
+- „Duo-Statistik als Bild speichern“ zeichnet die Karte (`game/src/UI/DuoCard.cs`) und öffnet den Ordner `user://bilder/`. Ohne Fenster (headless) meldet der Eintrag, dass es nicht ging. Gezählt wird nur in Runden zu zweit: Fahrzeit je Spieler, Wracks (gemeinsam gezählt; wer am Steuer saß, steht nur noch im Profil), Rollentausche. Code `core/Run/HeadOffice.cs`, Tests `HeadOfficeTests`. Bot-Simulation: `--startpool` spielt ohne die gesperrten Karten.
 
 ### Quallen-Pfütze und Klammer-Krake (07.12.2026, GDD 10.1)
 

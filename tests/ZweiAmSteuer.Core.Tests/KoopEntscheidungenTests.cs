@@ -179,6 +179,7 @@ public class KoopEntscheidungenTests
         for (int g = 0; g < gates.Length; g++)
         {
             Assert.Equal(g, d.Gate);
+            Assert.Equal(0, entered); // Rollentausch erst nach dem letzten Tor (Gutachten 18.12., Punkt 2)
             gates[g] = d.ZonePos;
             d.Tick(Dt, d.ZonePos, rng, 175f); // ein Bild im Tor reicht
         }

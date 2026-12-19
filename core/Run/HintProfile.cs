@@ -34,11 +34,20 @@ public sealed partial class MetaProfile
         _ => Cards.CardDraft.Duration,
     };
 
+    /// <summary>
+    /// Rollentausch am Lieferstopp (KI-Gutachten 18.12.2026, Punkt 12): false = automatisch beim Einfahren
+    /// (GDD 5.3), true = frei, getauscht wird nur per Tausch-Taste und Bestätigung. Online gilt die des Gastgebers.
+    /// </summary>
+    public bool StopSwapOff { get; private set; }
+
+    public void ToggleStopSwap() => StopSwapOff = !StopSwapOff;
+
     private void WriteHints(System.Collections.Generic.Dictionary<string, int> v)
     {
         v["tipps_gesehen"] = HintsSeen;
         v["tipps_aus"] = HintsOff ? 1 : 0;
         v["kartenwahl_zeit"] = CardTime;
+        v["stopp_tausch_aus"] = StopSwapOff ? 1 : 0;
     }
 
     private void ReadHints(System.Func<string, int> get)
@@ -46,5 +55,6 @@ public sealed partial class MetaProfile
         HintsSeen = get("tipps_gesehen");
         HintsOff = get("tipps_aus") != 0;
         CardTime = System.Math.Min(CardTimeOptions - 1, get("kartenwahl_zeit"));
+        StopSwapOff = get("stopp_tausch_aus") != 0;
     }
 }

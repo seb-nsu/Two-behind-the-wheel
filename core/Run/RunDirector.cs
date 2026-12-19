@@ -167,7 +167,7 @@ public sealed class RunDirector
     public float StopTimeLeft => Phase == StopPhase.Open ? Math.Max(0f, Stop * StageLength - Time) : 0f;
 
     public event Action<int>? StopOpened;
-    /// <summary>Fahrzeug fährt erstmals in die Zone: Rollen tauschen (mit Dachsprung, ohne Abklingzeit).</summary>
+    /// <summary>Fahrzeug fährt erstmals in die Zone, bei der Durchfahrt nach dem letzten Tor: Rollen tauschen (mit Dachsprung, ohne Abklingzeit).</summary>
     public event Action<int>? StopEntered;
     public event Action<int>? StopCompleted;
     /// <summary>Stopp ignoriert: Ordnungsamt-Inspektor erscheint.</summary>
@@ -206,11 +206,8 @@ public sealed class RunDirector
             if (InsideZone)
             {
                 if (SecondOpen) SecondOpen = false; // Wahl: Werkstatt gewählt
-                if (!SwappedThisStop)
-                {
-                    SwappedThisStop = true;
-                    StopEntered?.Invoke(Stop);
-                }
+                // Durchfahrt: erst nach dem letzten Tor tauschen, nicht mitten im Slalom (KI-Gutachten 18.12.2026, Punkt 2).
+                if (Kind != StopKind.DriveThru) EnterOnce();
                 if (Kind == StopKind.DriveThru)
                 {
                     // Tor durchfahren: das nächste steht schon.
@@ -322,8 +319,16 @@ public sealed class RunDirector
         Complete();
     }
 
+    private void EnterOnce()
+    {
+        if (SwappedThisStop) return;
+        SwappedThisStop = true;
+        StopEntered?.Invoke(Stop);
+    }
+
     private void CompleteStop()
     {
+        EnterOnce();
         Phase = StopPhase.Completed;
         InsideZone = false;
         SecondOpen = false;

@@ -686,7 +686,7 @@ public sealed partial class DuelSimulation
             var g = _gnomes[i];
             float r = GnomeRadius + 0.35f;
             if (Vector2.DistanceSquared(g.Pos, s.Pos) > r * r) continue;
-            g.Hp -= ShotDamageGnome * IceFlavors.Multiplier(s.Flavor, g.Cap);
+            g.Hp -= ShotDamageGnome * IceFlavors.Multiplier(s.Flavor, g.Cap, strict: false);
             g.Knock += Vector2.Normalize(s.Vel) * 3f;
             _gnomes[i] = g;
             if (g.Hp <= 0f) KillGnome(i, shooter);

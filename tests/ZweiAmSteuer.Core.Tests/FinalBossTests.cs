@@ -55,6 +55,23 @@ public class FinalBossTests
     }
 
     [Fact]
+    public void Abschlussboss_besiegt_raeumt_den_Weg_frei()
+    {
+        // KI-Gutachten 18.12.2026, Punkt 15: Horde betäubt und weggestoßen, eine Weile kommen weniger nach.
+        var w = World(BiomeId.Camping);
+        w.Enemies.Spawn(new Vector2(8f, 0f), EnemyArchetype.Gnome);
+        Assert.Equal(0f, w.RoutTimer);
+        w.Enemies.Damage(Boss(w), 1e7f);
+        Run(w, At(Vector2.Zero), 0.1f);
+        Assert.True(w.RoutTimer > 0f);
+        int g = Enumerable.Range(0, w.Enemies.Count).First(i => w.Enemies[i].Type == EnemyArchetype.Gnome);
+        Assert.True(w.Enemies[g].StunTimer > 0f);
+        Assert.True(w.Enemies[g].Pos.X > 8f);
+        Run(w, At(Vector2.Zero), CombatWorld.RoutSeconds);
+        Assert.Equal(0f, w.RoutTimer);
+    }
+
+    [Fact]
     public void Volles_Gegnerfeld_macht_Platz_fuer_Boss_und_Leibgarde()
     {
         var w = new CombatWorld { SpawningEnabled = false, Biome = BiomeId.Garden };

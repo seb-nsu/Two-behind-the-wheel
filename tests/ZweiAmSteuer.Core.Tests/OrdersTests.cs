@@ -92,10 +92,10 @@ public class OrdersTests
     }
 
     [Theory]
-    [InlineData(IceFlavor.Strawberry, IceFlavor.Strawberry, 2f)]
-    [InlineData(IceFlavor.Pistachio, IceFlavor.Strawberry, 0.5f)]
+    [InlineData(IceFlavor.Strawberry, IceFlavor.Strawberry, IceFlavors.MildMatchMultiplier)]
+    [InlineData(IceFlavor.Pistachio, IceFlavor.Strawberry, IceFlavors.MildWrongMultiplier)]
     [InlineData(IceFlavor.Blueberry, IceFlavor.None, 1f)]
-    public void Passende_Sorte_trifft_doppelt(IceFlavor shot, IceFlavor cap, float factor)
+    public void Passende_Sorte_trifft_normale_Gegner_milder(IceFlavor shot, IceFlavor cap, float factor)
     {
         var enemies = new EnemyField();
         enemies.Spawn(new Vector2(0f, -3f), cap: cap);
@@ -105,6 +105,15 @@ public class OrdersTests
         pool.Fire(new Projectile { Pos = new Vector2(0f, -2.8f), Vel = new Vector2(0f, -1f), Life = 1f, Damage = 10f, Radius = 0.35f, Kind = ProjectileKind.SoftServe, Flavor = shot });
         pool.Update(enemies, Dt);
         Assert.Equal(100f - 10f * factor, enemies[0].Hp, 2);
+    }
+
+    [Fact]
+    public void Bosse_bleiben_streng_bei_der_Sorte()
+    {
+        // KI-Gutachten 18.12.2026, Punkt 11: nur normale Gegner milder, Bosse weiter ×2 / ×0,5.
+        Assert.Equal(IceFlavors.MatchMultiplier, IceFlavors.Multiplier(IceFlavor.Pistachio, IceFlavor.Pistachio));
+        Assert.Equal(IceFlavors.WrongMultiplier, IceFlavors.Multiplier(IceFlavor.Blueberry, IceFlavor.Pistachio));
+        Assert.Equal(IceFlavors.MildMatchMultiplier, IceFlavors.Multiplier(IceFlavor.Pistachio, IceFlavor.Pistachio, strict: false));
     }
 
     [Fact]

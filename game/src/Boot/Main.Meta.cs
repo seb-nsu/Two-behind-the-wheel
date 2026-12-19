@@ -259,7 +259,8 @@ public partial class Main
             Loc.F("DUO_RUNS", p.RunsDuo, duoMinutes, p.BestDuo),
             Loc.F("DUO_DELIVERIES", p.Stops, p.FinalDeliveries),
             Loc.F("DUO_DRIVE", share, 100 - share, DuoCard.Bar(share)),
-            Loc.F("DUO_WRECKS", p.DriverWrecks(0), p.DriverWrecks(1), p.Swaps),
+            // Gemeinsame Zahl statt Wracks je Fahrer (KI-Gutachten 18.12.2026, Punkt 19: keine Schuld beim Fahrer).
+            Loc.F("DUO_WRECKS", p.DriverWrecks(0) + p.DriverWrecks(1), p.Swaps),
             Loc.F("DUO_TROPHIES", p.TrophiesEverCount, ShiftScore.AllTrophies.Length,
                 trophies.Count > 0 ? Loc.List(trophies) : Loc.T("DUO_TROPHIES_NONE")),
         };

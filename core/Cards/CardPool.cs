@@ -76,6 +76,24 @@ public sealed class CardPool
         return -1;
     }
 
+    /// <summary>
+    /// Rezept einer Evolution: Karte und nötige Anzahl je Voraussetzung, für den Hinweis auf der Karte
+    /// (KI-Gutachten 18.12.2026, Punkt 4: Bedingung steht nur noch im Hinweis, nicht im Kartentext).
+    /// </summary>
+    public IReadOnlyList<(int Card, int Count)> Recipe(int evolution)
+    {
+        var list = new List<(int, int)>();
+        if (evolution < 0 || evolution >= _cards.Length) return list;
+        foreach (string req in _cards[evolution].Requires)
+        {
+            int colon = req.IndexOf(':');
+            int i = IndexOf(colon < 0 ? req : req[..colon]);
+            int need = colon < 0 ? 1 : int.Parse(req[(colon + 1)..], System.Globalization.CultureInfo.InvariantCulture);
+            if (i >= 0) list.Add((i, need));
+        }
+        return list;
+    }
+
     /// <summary>Alle Voraussetzungen erfüllt (z. B. Evolution: Waffe Stufe 5 + Passiv-Modul).</summary>
     public bool RequirementsMet(int index)
     {
