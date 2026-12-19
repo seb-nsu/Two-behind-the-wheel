@@ -247,6 +247,8 @@ public partial class Main : Node3D
         bool showMenu = _mode == SessionMode.Local && !skipHof && !s_menuDone && NetSession.Transport == null;
         if (showMenu) OpenMenu();
         else if (_mode != SessionMode.Guest && !skipHof) StartHof();
+        // Ohne Hof (Tests, --ohne-hof) gilt die Einstiegsstufe trotzdem, online geht sie an den Gast.
+        else if (_mode != SessionMode.Guest) ApplyOnboarding();
 
         HookMusic();
 
@@ -729,6 +731,7 @@ public partial class Main : Node3D
             GuestTick((float)delta);
             return;
         }
+        if (_mode == SessionMode.Local && NetSession.Transport != null) PrepareWelcomeOnboarding();
         if (_mode == SessionMode.Local && NetSession.PumpLobby())
         {
             // Der Host hat ein Duell gewählt: der Gast wechselt in die Duell-Szene (Protokoll 27).

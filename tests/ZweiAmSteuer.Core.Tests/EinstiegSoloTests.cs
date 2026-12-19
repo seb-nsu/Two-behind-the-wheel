@@ -51,13 +51,12 @@ public class EinstiegSoloTests
         var one = new OnboardingRules(1, true);
         Assert.False(one.DailyGoals);
         Assert.False(one.ChefOrders);
-        Assert.False(one.Chime);
         Assert.False(one.CompromiseCards);
         Assert.False(one.SpecialCards);
         Assert.Equal("ONBOARDING_1", one.NewSystemsKey);
 
         var two = new OnboardingRules(2, true);
-        Assert.True(two.DailyGoals && two.ChefOrders && two.Chime);
+        Assert.True(two.DailyGoals && two.ChefOrders);
         Assert.False(two.CompromiseCards || two.SpecialCards);
         Assert.Equal("ONBOARDING_2", two.NewSystemsKey);
 
@@ -65,6 +64,45 @@ public class EinstiegSoloTests
         Assert.True(three.CompromiseCards && three.SpecialCards && three.IsFull);
         Assert.Equal("ONBOARDING_3", three.NewSystemsKey);
         Assert.Equal("", OnboardingRules.Full.NewSystemsKey);
+    }
+
+    [Theory]
+    [InlineData(1, true)]
+    [InlineData(2, false)]
+    [InlineData(3, true)]
+    public void Stufe_geht_als_ein_Byte_uebers_Netz(int stage, bool fresh)
+    {
+        var r = new OnboardingRules(stage, fresh);
+        Assert.Equal(r, OnboardingRules.FromByte(r.ToByte()));
+        // 0 = unbekannt (alter Host, Duell): alles an, ohne Ansage.
+        Assert.Equal(OnboardingRules.Full, OnboardingRules.FromByte(0));
+    }
+
+    [Fact]
+    public void Welcome_traegt_die_Einstiegsstufe_des_Hosts()
+    {
+        var w = new ByteWriter(64);
+        var stage = OnboardingRules.For(runsBefore: 0, experienced: false);
+        Protocol.WriteWelcome(w, 5u, onboarding: stage.ToByte());
+        var r = new ByteReader(w.Written);
+        Assert.Equal(NetMessage.Welcome, (NetMessage)r.Byte());
+        Assert.Equal(Protocol.Version, r.UShort());
+        var welcome = Protocol.ReadWelcome(ref r);
+        Assert.Equal(stage, OnboardingRules.FromByte(welcome.Onboarding));
+        Assert.Equal(0, r.Remaining);
+    }
+
+    [Fact]
+    public void Rundenablauf_bringt_die_Stufe_zum_Gast()
+    {
+        var host = new RunDirector { Onboarding = new OnboardingRules(2, true).ToByte() };
+        var w = new ByteWriter(256);
+        host.Write(w);
+        var guest = new RunDirector();
+        Assert.True(OnboardingRules.FromByte(guest.Onboarding).IsFull);
+        var r = new ByteReader(w.Written);
+        guest.Read(ref r);
+        Assert.Equal(new OnboardingRules(2, true), OnboardingRules.FromByte(guest.Onboarding));
     }
 
     [Fact]

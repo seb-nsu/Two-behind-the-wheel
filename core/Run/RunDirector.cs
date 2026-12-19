@@ -139,6 +139,12 @@ public sealed class RunDirector
     /// <summary>Onboarding im Hof vor der Runde (Aufgabe 3.12). Solange es läuft, steht die Uhr.</summary>
     public Courtyard Hof { get; } = new();
 
+    /// <summary>
+    /// Einstiegsstufe der Runde (<see cref="OnboardingRules.ToByte"/>). Der Host setzt sie, der Gast übernimmt sie aus
+    /// dem Snapshot (seit Protokoll 31), damit sie auch nach einem Neustart zur Stufe des Hosts passt.
+    /// </summary>
+    public byte Onboarding { get; set; } = OnboardingRules.Full.ToByte();
+
     /// <summary>Orte, an die kein Lieferziel soll (Wasser des Bioms). Ohne Angabe ist überall erlaubt.</summary>
     public Func<Vector2, bool>? Avoid { get; set; }
 
@@ -448,6 +454,7 @@ public sealed class RunDirector
         w.Float(CustomerArrivedAt);
         w.Byte((byte)((byte)Kind | (byte)Reward << 2 | Gate << 4 | (SecondOpen ? 0x80 : 0)));
         w.Pos(SecondPos);
+        w.Byte(Onboarding);
     }
 
     public void Read(ref Net.ByteReader r)
@@ -478,5 +485,6 @@ public sealed class RunDirector
         Gate = k >> 4 & 7;
         SecondOpen = (k & 0x80) != 0;
         SecondPos = r.Pos();
+        Onboarding = r.Byte();
     }
 }

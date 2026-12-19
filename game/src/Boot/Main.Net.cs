@@ -145,7 +145,7 @@ public partial class Main
 
     private void GreetReturningGuest(INetTransport t)
     {
-        Protocol.WriteWelcome(_writer, NetSession.Seed, (byte)NetSession.Biome, (byte)NetSession.Vehicle, (byte)NetSession.Shift, NetSession.GameMode, NetSession.ModeArg);
+        Protocol.WriteWelcome(_writer, NetSession.Seed, (byte)NetSession.Biome, (byte)NetSession.Vehicle, (byte)NetSession.Shift, NetSession.GameMode, NetSession.ModeArg, NetSession.Onboarding);
         t.Send(_writer.Written, reliable: true);
         _remote.Reset();
         NetSession.PeerBack();
@@ -320,6 +320,7 @@ public partial class Main
         _combat.SpawningEnabled = false;
         _combat.Drops.LoadReplica(System.ReadOnlySpan<Core.Combat.Drop>.Empty);
         _seats.Set(PeerOne, PeerTwo);
+        InitGuestOnboarding();
         _hud.Flash(Loc.F("NET_CONNECTING", NetSession.Status), 2.0);
     }
 
@@ -456,6 +457,7 @@ public partial class Main
         if (er.Remaining > 0) ReadMasterBlock(ref er);
         _snapshotsReceived++;
         _haveSnapshot = true;
+        SyncGuestOnboarding();
         _remoteState = vs;
         _remoteAge = 0f;
         if (_sendTimeUsec.TryGetValue(header.AckGuestTick, out var sentAt))
