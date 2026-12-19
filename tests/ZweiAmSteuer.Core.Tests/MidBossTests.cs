@@ -52,6 +52,9 @@ public class MidBossTests
         var w = World(biome);
         Assert.Equal(type, w.Enemies[Boss(w)].Type);
         Assert.Equal(1, w.BossesSpawned);
+        // HP ziehen mit der Krabbe mit (gemessen gegen 2500).
+        float hp = type == EnemyArchetype.CrabBoss ? CombatWorld.Boss1Hp : CombatWorld.MidBossHp(type);
+        Assert.Equal(hp * w.Enemies.HpScale, w.Enemies[Boss(w)].MaxHp, 1);
         Assert.True(CombatWorld.IsMidBoss(type));
         Assert.Contains(Bestiary.ForBiome(biome), e => e.Type == type && e.Boss);
     }

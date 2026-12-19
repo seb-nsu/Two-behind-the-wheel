@@ -78,6 +78,13 @@ public sealed partial class CombatWorld
     public const float GhostBooEvery = 7f;
     public const float GhostBooSpeed = 28f;
 
+    /// <summary>
+    /// HP eines Zwischenbosses: Grundwert aus <see cref="EnemyArchetypes"/>, gemessen gegen die Krabbe mit 2500 HP. Bekommt
+    /// die Krabbe andere HP (<see cref="Boss1Hp"/>), ziehen die Zwischenbosse im selben Verhältnis mit.
+    /// </summary>
+    public static float MidBossHp(EnemyArchetype t) => EnemyArchetypes.Get(t).Hp * (Boss1Hp / MidBossCrabReference);
+    private const float MidBossCrabReference = 2500f;
+
     /// <summary>Erster Boss = Zwischenboss des Bioms (aus: überall die Krabbe wie bis 18.12.2026).</summary>
     public bool MidBosses { get; set; } = true;
 
@@ -136,6 +143,10 @@ public sealed partial class CombatWorld
 
     private void InitMidBoss(ref Enemy e, BossBrain b, Vector2 spawn)
     {
+        float scale = MidBossHp(e.Type) / e.Def.Hp;
+        e.Hp *= scale;
+        e.MaxHp *= scale;
+        b.LastHp = e.Hp;
         switch (e.Type)
         {
             case EnemyArchetype.Raccoon:

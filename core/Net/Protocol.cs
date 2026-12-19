@@ -73,8 +73,8 @@ public static class Protocol
     /// <summary>28: Duell 2:2 online (Zusatzwert im Welcome trägt das Format, Gast meldet Computer-Schützen).</summary>
     /// <summary>29: Pings (11.12.2026): Ereignis mit Spieler, Art und Ziel; Ping-Tasten im Eingabepaket.</summary>
     /// <summary>30: Lieferstopp-Arten (Durchfahrt, Wahl) im Snapshot des Rundenablaufs (11.12.2026).</summary>
-    /// <summary>31: Zwischenbosse je Biom (19.12.2026): neue Gegnertypen, Boss-Abläufe, Netz und Ladestation als Flächen.</summary>
-    public const ushort Version = 31;
+    /// <summary>34: Zwischenbosse je Biom (19.12.2026): neue Gegnertypen, Boss-Abläufe, Netz und Ladestation als Flächen. 31–33 belegen parallele PRs (75, 77, 78).</summary>
+    public const ushort Version = 34;
     /// <summary>GDD 15.2: Snapshots mit 30 Hz (jeder zweite 60-Hz-Tick).</summary>
     public const int SnapshotEveryTicks = 2;
     /// <summary>So viele der letzten Eingaben schickt der Gast in jedem Paket mit.</summary>

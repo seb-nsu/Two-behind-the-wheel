@@ -87,7 +87,7 @@ public partial class Main
         string where = Loc.F("CODEX_WHERE", Loc.List(Bestiary.BiomesOf(t).Select(b => Loc.T(Biomes.NameKey(b)))));
         if (!briefing && !Profile.HasSeen(t)) return $"{Loc.T("CODEX_NOT_MET")}\n\n{where}";
         var def = EnemyArchetypes.Get(t);
-        float hp = t == EnemyArchetype.CrabBoss ? CombatWorld.Boss1Hp : def.Hp;
+        float hp = t == EnemyArchetype.CrabBoss ? CombatWorld.Boss1Hp : CombatWorld.IsMidBoss(t) ? CombatWorld.MidBossHp(t) : def.Hp;
         string stats = Loc.F("CODEX_STATS", (int)hp, def.Speed.ToString("0.#"), def.ContactDamage.ToString("0.#"));
         if (EnemyArchetypes.Has(t, EnemyTraits.Flying)) stats += "\n" + Loc.T("CODEX_FLYING");
         string text = Loc.T("CODEX_" + CodexKey(t));
