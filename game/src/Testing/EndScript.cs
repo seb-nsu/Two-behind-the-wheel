@@ -112,8 +112,11 @@ internal sealed class EndScript : RunScript
         var lb = m.LastLeaderboard;
         bool boardOk = lb is { } r && r.Board.Biome == ZweiAmSteuer.Net.NetSession.Biome && (r.Place > 0 || m.Shift.FinalPoints(m.Director.Delivered) <= 0)
                        && !banner.Contains("REPORT_BEST") && !banner.Contains('{');
-        bool ok = endedOk && bannerOk && frozenOk && aliveOk && boardOk;
-        string report = $"variante={(_wreck ? "wrack" : _deliver ? (vulkan ? "finalboss" : "kunde") : "feierabend")} finalboss={_customerSeen} ende={endedOk} schluss={m.Director.Final}/{m.Shift.FinalBonus} endtext={bannerOk} sim-steht={frozenOk} takt={aliveOk} bestenliste={(lb is { } b ? $"{b.Board.Id}/{b.Place}" : "keine")} " +
+        // Leitmotiv zum Ende (Gutachten 18.12.2026, Punkt 24): Sieg mit Dreiklang, Wrack als ablaufende Spieluhr.
+        var motif = m.Sounds.LastMotif;
+        bool motifOk = motif == (_wreck ? ZweiAmSteuer.Run.SfxId.MotifWreck : ZweiAmSteuer.Run.SfxId.MotifVictory);
+        bool ok = endedOk && bannerOk && frozenOk && aliveOk && boardOk && motifOk;
+        string report = $"variante={(_wreck ? "wrack" : _deliver ? (vulkan ? "finalboss" : "kunde") : "feierabend")} finalboss={_customerSeen} ende={endedOk} schluss={m.Director.Final}/{m.Shift.FinalBonus} endtext={bannerOk} sim-steht={frozenOk} takt={aliveOk} motiv={motif} bestenliste={(lb is { } b ? $"{b.Board.Id}/{b.Place}" : "keine")} " +
                         $"f7={_f7Sent} hp={m.Combat.Resources.Hp:0} zeit={m.Director.Time:0} banner=\"{banner.Split('\n')[0]}\"";
         if (ok) GD.Print($"ENDE-TEST OK: {t} Ticks. {report}");
         else GD.PrintErr($"ENDE-TEST FEHLER: {report}");

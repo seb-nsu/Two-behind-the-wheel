@@ -18,6 +18,7 @@ namespace ZweiAmSteuer.Testing;
 /// <c>godot --headless --path game -- --net-smoke-guest --join=127.0.0.1 --port=24690</c>, optional mit
 /// <c>--net-latency=100</c>. Ablauf: Host fährt, Gast schießt; Gast fragt Tausch an, Host bestätigt; Gast fährt
 /// (Vorhersage); erzwungenes Level-up, beide wählen dieselbe Karte (Teamgeist über das Netz).
+/// Mit <c>--einstieg=N</c> (nur beim Host wirksam) muss der Gast die Stufe N im Welcome und im Spiel haben (Protokoll 31).
 /// Jeder Prozess prüft seine Seite und endet mit 0 (OK) oder 1.
 /// </summary>
 internal sealed class NetSmoke : RunScript
@@ -118,6 +119,13 @@ internal sealed class NetSmoke : RunScript
         if (t >= End) Finish("Ende");
     }
 
+    /// <summary><c>--einstieg=N</c> beim Host, sonst gilt im Test alles.</summary>
+    private static int ExpectedStage()
+    {
+        string? a = OS.GetCmdlineUserArgs().FirstOrDefault(x => x.StartsWith("--einstieg="));
+        return a != null && int.TryParse(a["--einstieg=".Length..], out int n) ? System.Math.Clamp(n, 1, OnboardingRules.FullStage) : OnboardingRules.FullStage;
+    }
+
     /// <summary>Auswerten und beenden (am Ende oder wenn die Gegenseite schon fertig ist).</summary>
     public override void PeerGone(string why) => Finish(why);
 
@@ -130,10 +138,14 @@ internal sealed class NetSmoke : RunScript
         bool drove = _sawGuestDriver && _guestDriveDistance > 10f;
         bool predictionOk = _host || m.CorrectionAvg < 1.0f;
         bool reconnectOk = _dropAt == 0 || m.Reconnects == 1;
-        bool ok = receivedOk && drove && _sawDraft && _teamSpirit && predictionOk && reconnectOk;
+        int stage = ExpectedStage();
+        bool onboardingOk = m.Onboarding.Stage == stage
+            && (_host || OnboardingRules.FromByte(NetSession.Onboarding).Stage == stage);
+        bool ok = receivedOk && drove && _sawDraft && _teamSpirit && predictionOk && reconnectOk && onboardingOk;
         string report = $"[{(_host ? "Host" : "Gast")}] grund={why} empfangen={_maxReceived} gast-faehrt={_sawGuestDriver} " +
                         $"strecke-gast={_guestDriveDistance:0.0} m kartenwahl={_sawDraft} teamgeist={_teamSpirit} " +
-                        $"korrektur-schnitt={m.CorrectionAvg:0.000} m rewind={m.LagCompensated} wiederverbunden={m.Reconnects}";
+                        $"korrektur-schnitt={m.CorrectionAvg:0.000} m rewind={m.LagCompensated} wiederverbunden={m.Reconnects} " +
+                        $"einstieg={m.Onboarding.Stage} welcome={(_host ? "-" : OnboardingRules.FromByte(NetSession.Onboarding).Stage.ToString())} erwartet={stage}";
         if (ok) GD.Print($"NET-SMOKE OK {report}");
         else GD.PrintErr($"NET-SMOKE FEHLER {report}");
         NetSession.Close(silent: true);

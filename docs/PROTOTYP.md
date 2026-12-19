@@ -72,7 +72,11 @@ messen (nur Software-Rendering). **Bitte einmal auf deinem Rechner messen:** `Go
 | 1.17 | 15-Minuten-Lauf in 3 Etappen, Lieferstopp-Zone, Platzhalter-Töne, DE/EN-Texte | fertig | `core/Run/RunDirector.cs`, `game/src/Run/`, `game/locale/texte.csv` |
 | 1.18 | Echter Online-Test über zwei Steam-Accounts | **Sebastian** | siehe unten |
 
-**Kartenwahl.** Jedes Level-up (und jeder erledigte Lieferstopp) zeigt drei Karten. Die Zeit läuft 6 s lang zehnmal langsamer. Die erste Wahl einer Runde hat keine Uhr (das Spiel steht, bis beide gewählt haben); danach gilt Einstellungen → „Bedenkzeit“ (6 s, 12 s oder ohne Uhr; online die des Gastgebers). Karten, die zu einer offenen Evolution gehören, nennen sie unten („→ Evolution: …“). Seit 11.12.2026.
+**Kartenwahl.** Jedes Level-up (und jeder erledigte Lieferstopp) zeigt drei Karten. Die Zeit läuft 6 s lang zehnmal langsamer. Die erste Wahl einer Runde hat keine Uhr (das Spiel steht, bis beide gewählt haben); danach gilt Einstellungen → „Bedenkzeit“ (6 s, 12 s oder ohne Uhr; online die des Gastgebers). Karten, die zu einer offenen Evolution gehören, nennen sie unten mit Rezept („→ EVOLUTION: Flammenwaffel (Waffelrad + ×4 + Turbo-Modul)“, seit 19.12.2026; der Kartentext selbst nennt die Evolution nicht mehr). Seit 11.12.2026.
+
+**Rollentausch am Lieferstopp (19.12.2026).** Einstellungen → „Rollentausch am Lieferstopp“: automatisch (Standard, Dachsprung beim Einfahren, bei der Durchfahrt erst nach dem dritten Tor) oder frei (nur Tausch-Taste plus Bestätigung). Online gilt die Einstellung des Gastgebers.
+
+**Abschlussboss besiegt (19.12.2026).** Gegner in 40 m sind 3 s betäubt und werden weggestoßen, 8 s lang kommen nur 40 % nach: Der Weg zum Schlusskunden ist frei.
 Beide wählen mit Stick links/rechts (A/D) und bestätigen mit A (Leertaste).
 - Gleiche Wahl: **Teamgeist**, die Karte und dazu 10 % eines Levels als XP.
 - Verschiedene Wahl oder Zeit um: der **Kapitän** entscheidet. Das Token wandert danach zum Partner, aber nur, wenn ihr euch uneinig wart.
@@ -100,12 +104,15 @@ Verpasst ihr den Stopp, kommt der Ordnungsamt-Inspektor (große orange Kapsel, 9
 - **Boss-Sieg in der Kette:** 5 statt 3 Glieder, Kühlung voll, Multiplikator +0,5. Der zweite Boss lohnt sich so vor der Schlusslieferung.
 - **Fahrschulwagen:** Knapp ein Drittel der Ansagen ist eine *Abzweigung* („← ? →“): Der Fahrer wählt links oder rechts, beides besteht.
 - **Evolution feiern:** Eigener Jubel-Ton, Standbild-Ruck, Kamera, Rumble und ein Banner mit dem, was die Waffe jetzt kann.
+- **Evolutionen und Kartenfamilien (19.12.2026, Gutachten Punkt 16):** Sechs Evolutionen statt zwei: neu Regenbogen-Spur (Streusel Stufe 5 + Driftreifen), Sahne-Streubombe (Mörser Stufe 5 + Knallzucker), Bimmel-Bass (Lautsprecher Stufe 5 + Glockenspiel, nur Eiswagen) und Abrissbirne (Greifhaken-Katapult + Schrottsammler). Karten tragen ihre Familie rechts im Kopfband („Drift 2/5“), schon genommene Familienkarten machen die übrigen wahrscheinlicher. Neue Regelkarten: Eisbrecher (Duo, Gerammte frieren ein), Stammkundschaft (Duo, Bimmel-Kunden laden die Sonderwaffe), Kettenreaktion (Kompromiss, Explosionsopfer explodieren, Wagen wird geschubst); alle drei kosten in der Firmenzentrale Trinkgeld. Der Endbildschirm nennt Build und Evolutionen. Code `core/Combat/CombatWorld.Builds.cs`, Tests `BuildTests`. Bot-Simulation: `--build=drift|frost|haken|bimmel|explosion` lässt die Bots eine Familie bevorzugen, `--ohne-karte=id,id` nimmt Karten heraus.
 - **Wrack-Endbildschirm:** „Daran ist es gescheitert“ mit der Hauptursache des Schadens (Gedränge, Rammen ohne Schwung, Spucker, Böller, Quallen/Kraken, Lava, Bosse) und ihrem Anteil, ein Tipp, ein Build-Vorschlag (eine passende Karte, die das Duo noch nicht voll hatte) und die verpassten Lieferstopps. Code `core/Run/WreckAdvice.cs`.
 - **Final-Sprint inszeniert:** Fanfare, Kamera-Ruck, Musik 8 % schneller solange der Kunde wartet, großer rosa Pfeil, der im Takt pumpt.
-- **Überhitzung geprüft:** `--ohne-hitze` schaltet sie ab (Spiel und Bot-Simulation). Bot-Vergleich je 64 Runden, „Beide spielen gut“: mit Überhitzung 8,0 min, 2.780 Kills, 618 Softeis-Kills; ohne 8,2 min, 3.110 Kills, 724 Softeis-Kills. Der Unterschied liegt fast im Rauschen (±0,3 min). Bots laden perfekt nach und spüren die Last nicht, die Gutachter beim Schützen sehen; das klärt nur der Duo-Test.
+- **Überhitzung geprüft:** `--ohne-hitze` schaltete sie ab (Spiel und Bot-Simulation; seit 19.12.2026 ist sie ohnehin aus, `--mit-hitze` schaltet sie wie früher ein). Bot-Vergleich je 64 Runden, „Beide spielen gut“: mit Überhitzung 8,0 min, 2.780 Kills, 618 Softeis-Kills; ohne 8,2 min, 3.110 Kills, 724 Softeis-Kills. Der Unterschied liegt fast im Rauschen (±0,3 min). Bots laden perfekt nach und spüren die Last nicht, die Gutachter beim Schützen sehen; das klärt nur der Duo-Test.
 - Bilder: `--koop-bilder=ORDNER` (braucht ein Fenster). Bot-Vergleich zum alten Stand: `--wie-vorher` (Kunden einzeln, alle Stopps als Boxenstopp).
 
 **Abschlussbosse je Biom (08.12.2026).** In Minute 14 kommt statt der zweiten Krabbe der Boss des Bioms: König der Möwen (Strand), Grillkönig (Camping), Zwergenkönig (Kleingarten), Hafenkrake (Hafen), Vulki (Vulkan). Werte und Schwächen in GDD 10.3, Code `core/Combat/CombatWorld.Bosses.cs`, Darstellung `game/src/Combat/CombatRenderer.Bosses.cs`, Meldungen `game/src/Boot/Main.Bosses.cs`. Angriffe warnen mit rotem Zielkreis vor, ab halben HP Phase 2 („WÜTEND“ in der Leiste). Die Boss-Leiste oben zeigt Name, Phase, eine Anzeige (Hitze, Garde, Deckel) und den Hinweis, was gerade hilft. Online rechnet der Host, der Gast bekommt Ablauf und Anzeige im Snapshot (Protokoll 24). Spieltest `--boss-test` (alle fünf nacheinander, `--capture=ORDNER` speichert Bilder). Bot-Simulation: `--boss-ab=SEKUNDEN` holt den Boss früher, z. B. `--unverwundbar --boss-ab=720` misst die Kampfdauer.
+
+**Zwischenbosse je Biom (19.12.2026).** In Minute 7 kommt nur am Strand die Krabbe; Camping hat Waschbär Langfinger (klaut Sprit, Verfolgung), der Kleingarten Mähroboter Robbi (Ladestation besetzen), der Hafen Hein und Fiete (Netz, beleben sich gegenseitig), der Vulkan Buhuu, das Geisterbahn-Gespenst (nur im Scheinwerfer verwundbar). Werte in GDD 10.3, Code `core/Combat/CombatWorld.MidBosses.cs`, Tests `MidBossTests`, Spieltest `--boss-test` (zeigt sie nach den Abschlussbossen, je einmal mit Haken). Bot-Simulation: `--zwischenboss-ab=SEKUNDEN` holt den Zwischenboss früher und misst die Kampfdauer, z. B. `--unverwundbar --zwischenboss-ab=60 --only=duo`. Online Protokoll 34.
 
 **Final-Sprint und Schlussbestellung (07.12.2026).** In Minute 14 kommt mit dem zweiten Boss der Anruf des Kunden: Ein rosa Ziel mit Riesenwaffel liegt 120–180 m entfernt, rosa Pfeil am Bildrand und rosa Ring auf der Minikarte. 10 s in seinem Ring (12 m) liefern aus, die Runde endet sofort mit „AUSGELIEFERT!“. Bis zum Ende gibt es bis zu 25 % mehr Gegner. Schlusswertung: 1.500 Punkte plus 10 pro Sekunde vor 15:00, mal Ketten-Multiplikator, also lohnt es sich, die Kette bis zum Kunden zu halten. Ab 15:00 läuft 60 s Nachspielzeit (Timer rot, „Nachspielzeit“), in der die Wertung bis auf 40 % schmilzt; danach ist der Kunde weg. Ob ihr erst den Boss erledigt (Kettenglieder, Punkte) oder gleich losfahrt, entscheidet ihr. Der Endbildschirm zeigt die Schlusswertung als eigene Zeile.
 
@@ -214,6 +221,10 @@ Erste Messung (16 Runden je Szenario):
 
 ### Überhitzung mit aktivem Nachladen (Folge des Bot-Tests)
 
+**Seit 19.12.2026 nur mit Karte:** Die Überhitzung ist standardmäßig aus und kommt mit der Kompromiss-Karte **Überdruck-Ventil** (+40 % Softeis-Feuerrate, ab der dritten Schicht eines Profils im Pool). Die Kühlbox kühlt dann 50 % schneller. `--mit-hitze` (Spiel und Bot-Simulation) spielt wie früher immer mit Überhitzung. Dazu die Krabbe in Minute 7 mit 1.600 statt 2.500 HP und halbem Gedränge, solange sie lebt, und der Takt der Kartenwahl (höchstens alle 22 s, Gesammeltes als Doppel-Aufwertung). Bot-Bericht: `docs/review/SCHUETZE-ENTLASTEN-2026-12-19.md`.
+
+Bis 18.12.2026 galt:
+
 Damit der Schütze mehr tun muss als die Taste zu halten, heizt Dauerfeuer den Softeis-Werfer auf: nach etwa 4 s (28 Schüsse) ist er überhitzt und schießt 2,5 s nicht. Wer vorher loslässt, kühlt ab. Während er überhitzt ist, läuft der Hitzebalken durch einen grünen Bereich (Ton „Ping“, HUD „JETZT FEUER DRÜCKEN!“). Ein Feuer-Druck dort kühlt sofort und gibt 4 s lang +30 % Schaden. Daneben gedrückt klemmt er und kühlt halb so schnell. Die Kühlbox kühlt jetzt 50 % schneller (statt +10 % Feuerrate). Protokoll Version 6.
 
 Bot-Test danach (16 Runden): Dauerfeuer nach vorn bringt nichts mehr (388 Kills, Schütze untätig: 400), gutes Zielen mit Nachladen 1.394 Kills. Der Ziel-Bot lädt etwa 2,5-mal pro Minute nach, bei dichtem Mob bis 17-mal.
@@ -252,6 +263,25 @@ Bot-Test danach (16 Runden): Schütze mit Sorten und Kunden 1.521 Kills, 12,6 Ku
 - **Funksprüche der Chefin:** je 114 Aufnahmen auf Deutsch (`game/audio/voice/de/`) und Englisch (`game/audio/voice/en/`), erzeugt mit Fish Audio (Modell drama-3, Stimme „Two-Chefin“ aus Voice Design) und durch `tools/sfx/funkfilter.sh`. Das Sprechskript baut `tools/funk/skript.py` aus `texte.csv`: Sprüche mit Spieler bekommen `_p1`, `_p2` und `_x` (ohne Namen, Solo), Ketten-Lob `_10`/`_20`/`_30`/`_x`, gerissene Kette nur `_x`. Welche Datei passt, sagt `ChefRadio.VoiceIds`. Fehlt eine Aufnahme in der Spielsprache, bleibt das Platzhalter-Geplapper (eine deutsche Stimme läuft nicht unter englischem Text). Die Sprache folgt der Spielsprache (F8); für die übrigen fünf Sprachen gibt es keine Aufnahmen, dort bleibt das Geplapper. Der Kern-Test `SprechskriptInSprache_JedeAufnahmeLiegtAlsDateiVor` verlangt jede Aufnahme des Skripts in `de` und `en`. Neue Sprüche: `skript.py --fish de|en`, nur die neuen Zeilen erzeugen, durch den Funkfilter.
 - **Geräusche aus dem SFX-Modell** (Stable Audio 3 Small SFX, lokal; Aufträge in `tools/sfx/ki_geraeusche.json`, Retro-Klang per `tools/sfx/ki_retro.sh`) in `game/assets/sfx/ki/`: Hupe je Wagen (`horn_<wagen>`), Kasse zur Lieferung und Pfeife zum verpassten Kunden als Schicht unter dem Retro-Ton, Blech-Crash beim Wrack, leise Umgebung je Biom (`ambience_<biom>`). Fehlt eine Datei, bleibt der Retro-Ton.
 
+**Eiswagen-Leitmotiv in Varianten (19.12.2026, Gutachten 18.12.2026, Punkt 24):**
+
+- Die Bimmel-Melodie steht genau einmal im Code (`core/Audio/Leitmotiv.cs`, 36 Sechzehntel) und kehrt in sechs Varianten wieder, gerechnet von `core/Audio/MotifSynth.cs` (ohne Godot, mit xUnit getestet):
+
+| Variante | Wann | Klang |
+| :--- | :--- | :--- |
+| Bimmel | Eiswagen bimmelt (Hupe) | Glockenspiel, leicht verstimmt |
+| Menü | Hauptmenü geht auf | leise Spieluhr eine Oktave tiefer, langsam, am Ende verzögert, in der Tonart des Menü-Titels (B-Dur) |
+| Boss | ein Boss erscheint (ersetzt den Pfeifton) | Moll mit kleiner Sekunde, zwei Oktaven tiefer und langsam, übersteuert, pulsierend, durch Tiefpass gedunkelt und grob aufgelöst, über einem Bordun in zwei Oktaven mit reibender kleiner Sekunde |
+| Sieg | Schicht vorbei (ersetzt den Rundenende-Ton) | Glockenspiel über weichen Terzen (Fläche eine Oktave tiefer), endet mit Lauf zur Oktave über einem gehaltenen Dur-Akkord |
+| Wrack | Wagen wird zum Wrack, nach dem Blech-Crash | Spieluhr in Moll, die träge abläuft: jeder Ton 12 % langsamer und tiefer, langer Nachklang, bleibt vor dem Grundton stehen (gut 7 s) |
+| Lockvogel | Bimmel-Sabotage im Duell | Bimmel schneller und schief |
+
+- **Tonart:** Das Motiv folgt der Biom-Musik (`Leitmotiv.TonicFor`): Dur-Varianten in Moll-Bioms in der parallelen Dur-Tonart (Strand e-Moll → Bimmel in G-Dur), Boss und Wrack in Dur-Bioms in der parallelen Moll-Tonart. So passt es zu denselben Akkorden wie die Musik.
+- **Eigener Spieler:** Die Varianten (außer Lockvogel) laufen auf einem eigenen Spieler, werden nicht von anderen Tönen abgeschnitten, und die Musik duckt sich solange um 6 dB wie beim Funk. Nach Sebastians erstem Anhören (19.12.) sind Menü leiser, Boss langsamer und dunkler, Sieg neu und Wrack träger. Gerechnet wird einmal je Variante und Tonart (32 kHz), danach aus dem Zwischenspeicher.
+- `game/assets/sfx/chime.wav` und `s_chime` in `tools/sfx/sfx.py` sind entfallen, damit es nur eine Quelle gibt.
+- **Hörproben:** `dotnet run --project tools/Leitmotiv -- --ziel=ORDNER` schreibt alle Varianten und die Bimmel und den Boss in jeder Biom-Tonart als WAV.
+- Tests: Kern `LeitmotivTests`, `--musik-test` (Bimmel in der Biom-Tonart, Boss-Motiv auf eigenem Spieler), `--ende-test` (Sieg bzw. Wrack-Motiv).
+
 ### Strandpromenade (Phase 3: 3.8, 04.12.2026)
 
 Die Arena ist jetzt in Zonen gebaut statt zufällig gestreut (`game/src/World/ArenaBuilder.cs`, Zonen in `core/World/BeachLayout.cs`):
@@ -279,7 +309,7 @@ Die Arena ist jetzt in Zonen gebaut statt zufällig gestreut (`game/src/World/Ar
 - **Wurfteile am Campingplatz** (07.12.2026): 18 feste Lagerplätze (`CampingLayout.Depots`): Gasflaschen am Gastausch des Platzladens, an den Waschhäusern und in jedem Viertel, Ölfässer an den Holzlagern, Kühlboxen an Laden, Grill und See, Wasserbälle am Spielplatz und an der Liegewiese. Sie füllen sich wie am Strand langsam wieder auf; Abwürfe fallen auf freien Rasen oder Gassen, nie in den See, den Wald oder eine Stellplatz-Gruppe. Die Minikarte zeigt Wald, See, Gassen, Gruppen, Gebäude, Dixi-Reihen und die Gas-/Fass-Lager.
 - **Modelle** (07.12.2026): Wohnwagen, ausgebrannter Wohnwagen, Zelt in vier Farben, Dixi-Klo und Tanne als Blockbench-Modelle aus `tools/blockbench/camping_modelle.py` (wie die Strand-Modelle). Bilder: `--bilder=<Ordner> --biom=camping` macht zusätzlich Schrägblicke auf die Viertel.
 - **Interaktiv (GDD 10.2):** Propangas-Flaschen (grau mit rotem Ventil) explodieren und zünden Flaschen und Fässer im Umkreis von 6 m kurz danach mit (Kettenreaktion). Dixi-Klos (blau) hinterlassen umgefahren eine grüne Stinkwolke (5,5 m, 8 s), in der Gegner betäubt stehen.
-- **Gegnermix** (`CombatWorld.CampingSpawnPlan`): Böller-Zwerge ab 75 s und als Dreiertrupp (jeder 29. Spawn, nach Bot-Test vom 07.12.2026 seltener als vorher), Maulwürfe und Eimer-Zwerge häufiger, Möwen seltener, Spucker selten; keine Strandkrabben und Rettungsschwimmer. Minute 7 die Krabbe, Minute 14 der Grillkönig (siehe Abschlussbosse).
+- **Gegnermix** (`CombatWorld.CampingSpawnPlan`): Böller-Zwerge ab 75 s und als Dreiertrupp (jeder 29. Spawn, nach Bot-Test vom 07.12.2026 seltener als vorher), Maulwürfe und Eimer-Zwerge häufiger, Möwen seltener, Spucker selten; keine Strandkrabben und Rettungsschwimmer. Minute 7 Waschbär Langfinger (siehe Zwischenbosse), Minute 14 der Grillkönig (siehe Abschlussbosse).
 - **Musik:** eigener Rahmen (132 BPM, G-Dur, Track-IDs `b2_camping_*`); bis Stücke da sind, spielt der Platzhalter im Campingplatz-Tempo.
 - Keine Modelle und Texturen (kommen nach der Zeitmessung aus S-09). Fahrzeug 2 ist der Müllwagen (siehe unten).
 - Test: `--camping-test --biom=camping` (Arena und Kampf kennen das Biom, Gas-Kette, Stinkwolke, Fahrt durch die Gassen); mit Grafik und `--capture=<Ordner>` Bilder.
@@ -340,8 +370,12 @@ Damit sind die vier Wagen des Early-Access-Starts (GDD 9) spielbar. Menü „Wag
 - **Fahren:** langsam (13,5 m/s), sehr wendig (Lenkrate 2,9, volle Lenkung schon ab 4 m/s), driftet weit. 90 HP, 20 % weniger Kontaktschaden (das Mähwerk schirmt ab), 15 % weniger Sprit.
 - **Schussfeld rundum, kurze Reichweite:** Laubbläser auf dem Korb, Wurfweite 75 % des Eiswagens, dafür +30 % Schaden.
 - **Mähwerk** (Fahrer): Kleingegner direkt vor und unter dem Traktor werden gemäht (240 Schaden/s), solange er rollt. Größere Gegner rammt er normal.
-- **Grasfangkorb** (Schützen-Aufgabe, ersetzt Eissorten): Gemähtes und Gerammtes füllt den Korb (3 % je Kleingegner, Elite 15 %). Taste der Eissorte (E, Mausrad, Steuerkreuz) leert ihn als **Schnittgut-Wolke** auf den Zielpunkt (bis 16 m, Radius 3 bis 7 m je nach Füllung): Gegner geblendet 0,6 s und 2,5 s gebremst. Voller Korb: **Mähwerk verstopft**, bis der Schütze leert. Solo leert die Automatik bei wartenden Gärtnern oder fast vollem Korb.
-- **Kleingärtner** statt Eiskunden: wollen Mulch, die Wolke bedient sie (Softeis nicht).
+- **Grasfangkorb** (Schützen-Aufgabe, ersetzt Eissorten): Gemähtes und Gerammtes füllt den Korb (3 % je Kleingegner, Elite 15 %). Voller Korb: **Mähwerk verstopft**, bis der Schütze ihn nutzt. Seit 19.12.2026 drei Wege (Gutachten-Punkt 23):
+  - **Mulch sofort:** Taste der Eissorte (E, Mausrad, Steuerkreuz) **tippen** wirft den Korb beim Loslassen als **Schnittgut-Wolke** auf den Zielpunkt (bis 16 m, Radius 3 bis 7 m je nach Füllung): Gegner geblendet 0,6 s und 2,5 s gebremst.
+  - **Heuballen:** Taste **halten** (ab 0,35 s, Korb mindestens halb voll; HUD „Heuballen gepresst!“), beim Loslassen rollt der ganze Korb als Ballen in Zielrichtung (24 m, 2,2 m breit, bis 60 Schaden nach Füllung, kleiner Wolkenplatzer am Ende). Lädt die Walze wie die Wolke. Mit dem Mausrad geht nur Tippen.
+  - **Lieferung:** Korb aufheben und nah (5 m) an einem wartenden Kleingärtner vorbeifahren: eine Portion (25 % Korb) mit 2 Trinkgeld und 15 % Ladung extra.
+  - Solo: Die Automatik wirft Gärtnern die Wolke erst zu, wenn sie bald gehen (unter 12 s) oder der Korb fast voll ist, sonst bleibt Zeit für die Lieferung. Fast voller Korb ohne Gärtner: Heuballen in einen Pulk ab 5 Gegnern, sonst Wolke.
+- **Kleingärtner** statt Eiskunden: wollen Mulch, Wolke und Lieferung bedienen sie (Softeis nicht).
 - **Heuballen-Walze** (Sonderwaffe, Y/Q): rollt in Zielrichtung 38 m, 3,4 m breit, 75 Schaden, schiebt Überlebende vor sich her und zerplatzt (5 m, 30 Schaden) zu einer großen Wolke. Lädt über geleerte Körbe (voller Korb 30 %), Gärtner (8 %), Lieferstopps (50 %).
 
 **Hochzeitslimousine** (`DriveTuning.WeddingLimo`, `limousine_tuning.tres`):
@@ -356,7 +390,7 @@ Damit sind die vier Wagen des Early-Access-Starts (GDD 9) spielbar. Menü „Wag
 
 **Bot-Abgleich** (`tools/Simulation`, `--wagen=traktor|limo`, Berichte `out/bericht-traktor.md`, `out/bericht-limo.md`, je 16 Runden; „Beide spielen gut“): Eiswagen 6,5 min, Müllwagen 5,9, Traktor 7,2, Limousine 5,5. Beim Traktor hängt fast alles am Schützen: Wer den Korb nicht leert, hält nur 4,2 min (Mähwerk verstopft). Die Limousine lebt von der Dosenkette (über 400 Kills je Runde). Lehre aus dem Abgleich: Der Traktor-Bot, der in Pulks fährt, starb nach 3 min; zum Mähen reicht es, Pulks zu streifen. Werte geschätzt, Menschen-Test steht aus.
 
-Tests: `--traktor-test --wagen=traktor` (Werte, Mähen, Korb im HUD, Wolke, Heuballen), `--limo-test --wagen=limo` (Schussfeld hinten, Dosenkette, Brautstrauß); mit Grafik und `--capture=<Ordner>` Bilder.
+Tests: `--traktor-test --wagen=traktor` (Werte, Mähen, Korb im HUD, Wolke getippt, Heuballen gehalten, Walze), `--limo-test --wagen=limo` (Schussfeld hinten, Dosenkette, Brautstrauß); mit Grafik und `--capture=<Ordner>` Bilder.
 
 ### Pizza-Roller und Feuerwehr-Oldtimer (08.12.2026, Plan 6.8)
 
@@ -372,8 +406,12 @@ Die beiden Wagen, die laut GDD 9 während des Early Access dazukommen, sind spie
 **Feuerwehr-Oldtimer** (`DriveTuning.FireEngine`, `feuerwehr_tuning.tres`):
 - **Fahren:** Tempo wie der Eiswagen (16 m/s), etwas zäher beim Anfahren, **bremst fast doppelt so hart** (52 statt 30), klebt. 140 HP, 30 % weniger Kontaktschaden, **Rammbügel** (Rammschaden ×1,5), 5 % mehr Sprit (Ausgleich 10.12.2026).
 - **Schussfeld ±120° um vorn:** Der Wasserwerfer steht hinter der Kabine, nach hinten versperrt die Leiter.
-- **Wasserwerfer** statt Softeis: 60 % Schaden, aber 3,5-facher Rückstoß und kurz gebremst. Stärke und Schub hängen am **Wasserdruck**: jeder Strahl kostet 2,5 % (voller Druck reicht für knapp 6 s Dauerfeuer), ohne Druck spritzt ein Rinnsal (35 %).
-- **Pumpen im Takt** (Schützen-Aufgabe, gleiche Taste): Ein Stoß 0,3 bis 0,8 s nach dem letzten bringt 14 % Druck, hektisch oder verschleppt nur 5 %. Das HUD zeigt „im Takt!“. Solo pumpt die Automatik gleichmäßig bis 75 % (7 % alle 0,6 s).
+- **Wasserwerfer** statt Softeis: 60 % Schaden, aber 3,5-facher Rückstoß und kurz gebremst. Stärke und Schub hängen am **Wasserdruck**; ohne Druck spritzt ein Rinnsal (35 %). Die Pumpe füllt von selbst 12 % je Sekunde nach.
+- **Düse wählen** (Schützen-Aufgabe, gleiche Taste, seit 19.12.2026 statt Pumpen im Takt, Gutachten-Punkt 23), HUD zeigt Druck und Düse:
+  - **breit:** Fächer aus drei Strahlen (±11°), je 45 % Schaden und voller Schub, 3 % Druck je Salve (Dauerfeuer leert den Druck in gut 12 s). Zum Freiräumen.
+  - **gebündelt:** ein Strahl, 35 % weiter, 160 % Schaden, 30 % Schub, löscht Lauben 1,6-mal so schnell wie früher, 2 % Druck je Strahl (hält fast endlos).
+  - **Stoß:** spritzt nicht, die Pumpe lädt 1,6-mal so schnell. Ab 50 % Druck löst Feuern einen Schwall aus und verbraucht den ganzen Druck: Kegel bis 10 m (±29°), 40 Schaden × Druck, betäubt 0,5 s, schiebt weit, löscht 60 % einer Laube.
+  - Solo wählt die Automatik alle 0,5 s: Laube in Reichweite gebündelt, Pulk (5 in 8 m) Stoß, sonst breit. Im Hof lassen sich die Düsen schon umschalten.
 - **Brennende Gartenlauben** statt Eiskunden: brennen 40 s. Alle 7 s (solo alle 14 s) springt ein **Feuer-Zwerg** (Böller-Zwerg) heraus. Der Strahl löscht sie (etwa 12 Treffer bei vollem Druck), abgebrannt zählt wie ein verpasster Kunde.
 - **Löschschaum-Flut** (Sonderwaffe, Y/Q): Kegel 15 m in Zielrichtung (±34°), 20 Schaden, schiebt kräftig weg, 4 s rutschig gebremst, löscht alle Lauben im Kegel und füllt den Druck. Lädt über gelöschte Lauben (28 %), Lieferstopps (50 %).
 
@@ -381,7 +419,9 @@ Die beiden Wagen, die laut GDD 9 während des Early Access dazukommen, sind spie
 
 **Bot-Abgleich** (`tools/Simulation`, `--wagen=pizza|feuerwehr`, Berichte `out/bericht-pizza.md`, `out/bericht-feuerwehr.md`, je 16 Runden; „Beide spielen gut“): Pizza-Roller 5,7 min, Feuerwehr 7,3 min (Eiswagen 7,4, Müllwagen 5,8, Limousine 5,5). Familienpizza etwa alle 100 s, Löschschaum alle 70 s. Lehren: Mit 75 HP, schwachem Rammen und mehr Kontaktschaden hielt der Roller nur 3,5 min, mit ±70° Schussfeld traf der Schütze zu selten. Ein Schütze, der die Lauben ignoriert, holt rund 60 Feuer-Zwerge je Runde in den Pulk. Werte geschätzt, Menschen-Test steht aus.
 
-Tests: `--pizza-test --wagen=pizza` (Schussfeld rechts, Ofen im HUD, heiße Lieferung, Familienpizza), `--feuerwehr-test --wagen=feuerwehr` (Schussfeld, Druck, Pumpen im Takt, Laube löschen, Löschschaum); mit Grafik und `--capture=<Ordner>` Bilder.
+**Bot-Abgleich Schützen-Wahl** (19.12.2026, je 16 Runden in allen fünf Biomen, Mittel „Beide spielen gut“ / „Solo mit automatischer Sorte“, vorher → nachher): Feuerwehr 7,2 / 6,0 → 7,0 / 6,9 min, Traktor 8,4 / 7,0 → 7,7 / 7,5 min (Eiswagen zum Vergleich 7,2 / 6,8). Solo-Feuerwehr gewinnt, weil die alte Automatik nur halb so ergiebig pumpte und die Pumpe jetzt für alle gleich läuft. Der Traktor zu zweit verliert etwas von seinem Vorsprung, weil Wolke und Ballen den Korb ganz leeren. Der Bot-Schütze wechselt die Düse sehr oft (rund 500-mal je Runde) und wirft je Runde etwa 75 Wolken und 8 Ballen; Lieferungen holt fast nur Solo (gut 2 je Runde), weil der Bot-Fahrer keine Gärtner ansteuert. Ob die Wahl Menschen Spaß macht, zeigt erst der Duo-Test.
+
+Tests: `--pizza-test --wagen=pizza` (Schussfeld rechts, Ofen im HUD, heiße Lieferung, Familienpizza), `--feuerwehr-test --wagen=feuerwehr` (Schussfeld, Druck, Düsenwechsel im HUD, Druckstoß, Laube löschen, Löschschaum); mit Grafik und `--capture=<Ordner>` Bilder.
 
 ### Fahrschulwagen und Fuhrpark (08.12.2026, Plan 6.9)
 
@@ -405,7 +445,7 @@ Test: `--fahrschule-test --wagen=fahrschule` (Werte, Fuhrpark-Kauf, Links/Stopp 
 
 ### Onboarding im Hof (Phase 3: 3.12, 04.12.2026)
 
-Jede Runde beginnt im Innenhof von Speedy Späti (GDD 11.3), ohne Text-Tutorial. Die Uhr steht, es kommen keine Gegner. Der Softeis-Werfer schießt trotzdem schon (zum Üben, mit Überhitzung); Automatik-Waffen, Kunden und Sprit laufen erst in der Arena (seit 05.12.2026, vorher tat ein Klick im Hof nichts). Unten im Bild steht die nächste offene Aufgabe mit den Tasten; **Enter** überspringt den Hof. Den Schalter trifft man mit einem geworfenen Fass oder indem man mit einem Fass an der Stoßstange (Haken gedrückt halten) daraufzufährt.
+Jede Runde beginnt im Innenhof von Speedy Späti (GDD 11.3), ohne Text-Tutorial. Die Uhr steht, es kommen keine Gegner. Der Softeis-Werfer schießt trotzdem schon (zum Üben; Überhitzung gibt es seit 19.12.2026 nur mit dem Überdruck-Ventil); Automatik-Waffen, Kunden und Sprit laufen erst in der Arena (seit 05.12.2026, vorher tat ein Klick im Hof nichts). Unten im Bild steht die nächste offene Aufgabe mit den Tasten; **Enter** überspringt den Hof. Den Schalter trifft man mit einem geworfenen Fass oder indem man mit einem Fass an der Stoßstange (Haken gedrückt halten) daraufzufährt.
 
 1. **Fahrer:** durch die Pappkarton-Barriere driften (gelbe Pfeile auf dem Asphalt, Schild mit der Drift-Taste). Einfach durchrammen zählt nicht.
 2. **Schütze:** ein Fass mit dem Greifhaken packen und auf den roten Schalter neben dem Tor schleudern (roter Kreis am Boden). Gehen die Fässer aus, kommt Nachschub.
@@ -414,7 +454,7 @@ Jede Runde beginnt im Innenhof von Speedy Späti (GDD 11.3), ohne Text-Tutorial.
 
 Das Tor fährt hoch, wer hindurchfährt, steht am Start der Strandpromenade und die 15 Minuten laufen. Der Hof liegt außerhalb der Arena (`game/src/World/CourtyardBuilder.cs`), die Regeln stehen in `core/Run/Courtyard.cs` und laufen online mit (Protokoll Version 9). `--ohne-hof` startet direkt in der Arena.
 
-**Einstieg über drei Schichten (11.12.2026):** Runde 1 eines Profils ohne Tagesaufträge, Funk-Aufträge der Chefin, Bimmel, Kompromiss- und Sonderkarten; Runde 2 bringt Tagesaufträge, Funk-Aufträge und Bimmel, Runde 3 die Karten. Banner nach dem Hof. Erfahrene (Schlusslieferung geschafft oder höhere Schicht) und Online-Runden haben immer alles. `--einstieg=N` erzwingt Stufe N, Test `--einstieg-test --einstieg=1` (prüft auch „Solo entspannt“).
+**Einstieg über drei Schichten (11.12.2026, geändert 18.12.):** Runde 1 eines Profils ohne Tagesaufträge, Funk-Aufträge der Chefin, Kompromiss- und Sonderkarten (die Bimmel ist seit 18.12. schon dabei); Runde 2 bringt Tagesaufträge und Funk-Aufträge, Runde 3 die Karten. Banner nach dem Hof. Erfahrene (Schlusslieferung geschafft oder höhere Schicht) haben immer alles. Online gilt seit 18.12. die Stufe aus dem Profil des Hosts: Sie geht im Welcome und im Rundenablauf an den Gast (Protokoll 31), der Gast sieht dasselbe Banner. Zombiemeister und Duell haben alles. `--einstieg=N` erzwingt Stufe N, Test `--einstieg-test --einstieg=1` (prüft auch „Solo entspannt“), online `spieltests.sh netz-einstieg`.
 
 **Solo entspannt (11.12.2026):** Standard für Einzelspieler. Du fährst nur (RT Gas, LT Bremse, A/LB Drift bzw. WASD, Leertaste), der Wagen zielt, feuert, wechselt Sorten und bedient Kunden selbst. RB · rechte Maustaste: Greifhaken, gezielt mit rechtem Stick bzw. Maus. Y · Q: Sonderwaffe (zündet auch selbst). Umschalten unter „Schicht fahren“ → „Solo-Steuerung“ (im Profil gespeichert); „Doppelsteuerung“ ist die alte Belegung mit Auto-Gas.
 
@@ -426,6 +466,21 @@ Höchstens einer gleichzeitig, 10 s Pause dazwischen; Kartenwahl, Lieferstopp, B
 je Profil (`tipps_gesehen`), der Wagen-Tipp einmal je Wagen. Einstellungen: **Einsteiger-Tipps an/aus**, Einschalten zeigt alle noch
 einmal. Nicht im Zombiemeister; Testskripte nur mit `--tipps`. Code: `core/Run/ShiftHints.cs`, `game/src/Boot/Main.Hints.cs`, Texte
 `HINT_*`. Test: `--tipps-test`.
+
+**Eine große Meldung in der Mitte (19.12.2026, ChatGPT-Gutachten Punkt 6):** Banner und Einsteiger-Tipp teilen sich die Bildmitte, es
+steht immer nur eins. Jede Meldung hat einen Rang: System (Pause, Neustart, Verbindung, Einstellungen) > Gefahr (Boss, Schlussbestellung,
+Überstunden, Tausch-Anfrage, Rollenkarte) > Bestellung (Kunde, Lieferstopp, Schicht, Hof) > Hinweis (Stufe, Karte, Requisiten) > Tipp
+(erster Auftritt eines Gegners, Einstieg). Gleicher oder höherer Rang ersetzt sofort, niedrigerer wartet (je Rang die neueste, höchstens
+3 s, Tipps 8 s). Eine verdrängte Bestellung oder Gefahr mit mehr als 1 s Rest stellt sich wieder an. Der Einsteiger-Tipp-Kasten ist
+ausgeblendet und hält seine Zeit an, solange ein Banner steht. Farbe von Schrift und Rand zeigt den Rang (Gefahr rot, Bestellung gold,
+Tipp hellblau). Steht der Boss-Balken tiefer (Förderband), rückt das Banner darunter. Code: `core/Run/CenterMessages.cs`,
+`PrototypeHud.Flash(text, sekunden, rang)`.
+
+**Dachsprung für Zuschauer (19.12.2026, Gutachten Punkt 20):** Bei Anfrage, im Sprung und 1,6 s nach der Landung stehen über dem Wagen
+zwei Marken in Spielerfarbe (S1 rot, S2 blau) mit Lenkrad bzw. Fadenkreuz; wer fragt, pulsiert. Im Sprung fliegen sie im Bogen
+aneinander vorbei, das Symbol wechselt in der Mitte (`game/src/Vehicle/RoleMarkers.cs`). Nach der Landung zeigt die Rollenkarte 1,8 s
+„Spieler 2 fährt / Spieler 1 schießt“ in Spielerfarben mit den Tasten der neuen Aufgabe je Gerät (online „Du fährst jetzt“, Tasten nur
+fürs eigene Gerät). Die Tausch-Anfrage verschwindet mit der Bestätigung. „Solo entspannt“ heißt auch in der Sitzzeile so.
 
 ### Trinkgeld-Kette und Treffer-Gefühl (06.12.2026)
 
@@ -456,7 +511,7 @@ einmal. Nicht im Zombiemeister; Testskripte nur mit `--tipps`. Code: `core/Run/S
 - Code: `core/Run/Workshop.cs` (`MetaProfile`, Tests `WorkshopTests`), `game/src/Boot/Main.Meta.cs`, `game/src/Run/ProfileStore.cs`. Bot-Simulation: `--werkstatt=N` setzt alle Verbesserungen auf Stufe N, der Bericht zeigt Trinkgeld je Runde.
 - Zweite Stufe: Firmenzentrale → „Kartenpool“ listet alle Karten außer Evolutionen, gesperrte oben. Enter/A schaltet eine gesperrte Karte für 80 Trinkgeld frei, nimmt eine freie Karte heraus (Sperrliste, höchstens 3) oder legt sie zurück. Testläufe ziehen immer aus dem vollen Pool.
 - Biom-Eintrag im Hauptmenü wechselt nur zwischen offenen Biomen; der Campingplatz öffnet nach 3 Lieferstopps. `--biom=camping` auf der Kommandozeile geht immer.
-- „Duo-Statistik als Bild speichern“ zeichnet die Karte (`game/src/UI/DuoCard.cs`) und öffnet den Ordner `user://bilder/`. Ohne Fenster (headless) meldet der Eintrag, dass es nicht ging. Gezählt wird nur in Runden zu zweit: Fahrzeit je Spieler, wer beim Wrack am Steuer saß, Rollentausche. Code `core/Run/HeadOffice.cs`, Tests `HeadOfficeTests`. Bot-Simulation: `--startpool` spielt ohne die gesperrten Karten.
+- „Duo-Statistik als Bild speichern“ zeichnet die Karte (`game/src/UI/DuoCard.cs`) und öffnet den Ordner `user://bilder/`. Ohne Fenster (headless) meldet der Eintrag, dass es nicht ging. Gezählt wird nur in Runden zu zweit: Fahrzeit je Spieler, Wracks (gemeinsam gezählt; wer am Steuer saß, steht nur noch im Profil), Rollentausche. Code `core/Run/HeadOffice.cs`, Tests `HeadOfficeTests`. Bot-Simulation: `--startpool` spielt ohne die gesperrten Karten.
 
 ### Quallen-Pfütze und Klammer-Krake (07.12.2026, GDD 10.1)
 
@@ -538,6 +593,21 @@ Hauptmenü → „Schicht fahren …“ → „Schicht: …“ schaltet mit Ente
 - Zulage: Trinkgeld der Runde × (1 + 0,15 × Stufe), aufgerundet; der Endbildschirm nennt sie und eine neu geöffnete Schicht. Briefing und Ansage beim Verlassen des Hofs nennen die Schicht.
 - Online gilt die Schicht des Gastgebers (Welcome, Protokoll Version 25). Zombiemeister und Demo laufen immer als Frühschicht (die Demo zeigt den Eintrag nicht), Rennen und Duell kennen keine Schichten.
 - Bestenliste: Einträge merken sich die Schicht (Spalte 12 im Textformat, 13. Wert der Steam-Details); alte Einträge gelten als Frühschicht.
+
+#### Schichtereignisse (19.12.2026, ChatGPT-Gutachten Punkt 27)
+
+Ab der Spätschicht passiert in jeder Runde etwas, das Weg oder Aufgabe ändert, nicht nur Zahlen: Spät und Nacht ein Ereignis, Doppel und Wochenende zwei, Feiertag drei (nie dasselbe zweimal). Welche und wann, legt der Seed fest (gleich auf Host und Gast); die Startzeiten liegen um 1:35, 4:30, 8:20 und 12:15 (±15 s, vor den Lieferstopps und weg von den Bossen). Es läuft höchstens eins zugleich, das nächste wartet. Briefing („Heute auf dem Plan“ mit Uhrzeit) und Schicht-Erklärtext nennen sie, die Chefin funkt beim Start, über den Tagesaufträgen steht die Restzeit, beim Ende kommt ein Banner, der Endbildschirm zählt „x von y gut ausgegangen“. Code: `core/Run/ShiftEvents.cs`, `core/Combat/CombatWorld.ShiftEvents.cs`, `game/src/Boot/Main.ShiftEvents.cs`.
+
+| Ereignis | Was passiert | Werte |
+|---|---|---|
+| Baustelle | Sieben rot-weiße Baken (Warnleuchten blinken, auf der Minikarte orange) quer auf dem Weg zum offenen Lieferstopp bzw. Schlusskunden, sonst voraus. Darin fährt der Wagen 30 % Tempo. Zieht nach 30 s um, insgesamt 90 s. | 28–40 m voraus, 24 m breit |
+| VIP-Kunde | Großer Kunde mit goldenem Schild „VIP ×3“ (goldener Ring auf der Minikarte) will drei Gänge in wechselnden Sorten. Jeder Gang zählt als Kunde (Kette, Trinkgeld) und gibt 12 s Geduld zurück; der letzte bringt +20 Trinkgeld. Geht er leer aus, zählt er als verpasster Kunde. | Geduld 40 s (Wochenende ×0,65) |
+| Feierabendwelle | 40 s lang kommen Kunden alle 2,5–4 s einzeln, bis zu vier warten gleichzeitig, Geduld höchstens 18 s, +2 Trinkgeld je Kunde. | |
+| Kühlungsdefekt | Die Kette schmilzt doppelt so schnell, der Softeis-Werfer kühlt nur mit 60 %. 25–40 m entfernt liegt ein Werkzeugkasten; jeder aufgesammelte Werkzeugkasten repariert sofort. Sonst vorbei nach 60 s. | |
+
+Fahrschulwagen (keine Kunden): nur Baustelle und Kühlungsdefekt. Zombiemeister, Demo, Rennen und Duell: keine Ereignisse (dort gibt es keine Schicht). Online: Protokoll 32 (laufendes Ereignis und VIP-Gänge im Snapshot). Test: `--schicht-test --schicht=5` löst eine Baustelle aus; Bot-Vergleich mit `--ohne-ereignisse`.
+
+Nicht gebaut: **Abschleppauftrag** mit Anhänger (aus dem Gutachten). Braucht ein zweites Physik-Gelenk im Jolt-Fahrzeug und ein Gefühl fürs Fahren, das sich nur am echten Spiel prüfen lässt; Kandidat für später.
 - Testen: `--schicht=N` überschreibt die Wahl (auch ohne Freischaltung), `--schicht-test --schicht=5`. Bilder der Nacht: `xvfb-run godot --path game --rendering-driver opengl3 -- --schicht-test --schicht=5 --capture=ordner`.
 
 Bot-Messung (48 Runden je Stufe, Werkstatt Stufe 3, Strand, Eiswagen; die Nacht merken Bots nicht, sie läuft wie die Spätschicht), Überlebenszeit und Trinkgeld je Runde mit Zulage:
@@ -567,6 +637,13 @@ Ohne den Erfahrungs-Ausgleich hielten die Bots in der Spätschicht länger durch
 - **Karten:** Rahmen und Kopfband in der Farbe der Kartenart (Kompromiss mit Warnstreifen, Sonderkarte mit Glitzer), Pixel-Symbol je Karte, Name und Text verkleinern sich bei langen Übersetzungen statt abgeschnitten zu werden, Stufen als Kästchen (das nächste umrandet). Spieler-Marken P1/P2 als farbige Pillen, gewählte Karte hebt sich, gestrichene Karte grau mit VETO-Stempel, Zeitbalken unter dem Titel.
 - Technik-Zeile (Projektile, FPS, Rechenzeit, Kamerawinkel) nur noch in Entwickler-Builds.
 - Code: `game/src/UI/HudStyle.cs` (Tafeln, Balken), `PixelIcons.cs` (Symbole als Zeichenraster, Vorschau `python3 tools/ui/pixel_icons.py bogen.png`), `VehicleGauges.cs`, `CardLook.cs` (CardFace). Bilder: `xvfb-run godot --path game --rendering-driver opengl3 -- --hud-bilder=ordner`.
+
+### Greif-Poller, Strand-Start und Garten-Wahrzeichen (19.12.2026, Gutachten 18.12., Punkte 21, 25, 26)
+
+- **Greif-Poller:** je Biom drei gelb-schwarz geringelte Poller mit Ring und gelbem Bodenkreis an Kurven und Einmündungen (`core/World/HookPosts.cs`, Bau `game/src/World/ArenaBuilder.HookPosts.cs`). Schwer, also Greifhaken-Anker; im Kreis von 2,6 m entsteht kein anderes Prop und kein Abwurf. Minikarte: gelbe Punkte.
+- **Strand-Start:** Nach dem Hof beginnt die Runde am Strand an der Wasserkante (`BeachLayout.ArenaStart`, 117/28) statt mitten im Sand: Meer rechts, Strandkiosk, Schirme und Liegen links, Rettungsstation voraus. Die anderen Biome starten weiter in der Mitte (`Biomes.ArenaStart`). Tests, die den Hof überspringen, starten wie bisher bei 0/0.
+- **Garten-Wahrzeichen:** drei Parzellen an den Kreuzungen der Gartenwege (`GardenLayout.LandmarkParcels`): Riesenzwerg in der Alten Kolonie (7-facher Gartenzwerg, über alle Hecken sichtbar, Anker), Gartenparty bei den Laubenpiepern (Pavillons, Lichterkette, Luftballons, Grill mit Gasflaschen) und verwilderter Rasen bei den Gemüsebeeten (hohes Gras, Wildblumen, Badewanne, schiefe Laube). Bau `game/src/World/ArenaBuilder.GardenLandmarks.cs`, auf der Minikarte farbig.
+- Bilder: `--bilder=ORDNER` zeigt jetzt auch die Greif-Poller (`greifpoller_1..3`) und im Garten die drei Wahrzeichen.
 
 ## Starten
 

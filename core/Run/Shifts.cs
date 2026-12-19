@@ -60,6 +60,18 @@ public readonly record struct ShiftRules(ShiftLevel Level)
     public float DamageTakenFactor => Level >= ShiftLevel.Holiday ? HolidayDamageFactor : 1f;
     public float RepairFactor => Level >= ShiftLevel.Holiday ? HolidayRepairFactor : 1f;
 
+    /// <summary>
+    /// Schichtereignisse pro Runde (<see cref="ShiftEvent"/>, Gutachten 18.12.2026, Punkt 27): Früh keine, Spät und
+    /// Nacht eins, Doppel und Wochenende zwei, Feiertag drei.
+    /// </summary>
+    public int EventCount => Level switch
+    {
+        ShiftLevel.Early => 0,
+        ShiftLevel.Late or ShiftLevel.Night => 1,
+        ShiftLevel.Double or ShiftLevel.Weekend => 2,
+        _ => 3,
+    };
+
     /// <summary>Reparatur am Lieferstopp als Anteil der Höchst-HP.</summary>
     public float RepairOnDelivery => RunDirector.RepairOnDelivery * RepairFactor;
 
@@ -108,6 +120,7 @@ public readonly record struct ShiftRules(ShiftLevel Level)
             w.Stats.Add(StatId.CollisionDamageTaken, new StatModifier(StatModifierKind.PercentMultiplicative, DamageTakenFactor - 1f, Source));
         w.Enemies.HpScale = EnemyHpFactor;
         w.Customers.PatienceScale = PatienceFactor;
+        w.EventPlan = ShiftEventPlan.For(Level, w.Seed, !w.IsDrivingSchool);
     }
 }
 

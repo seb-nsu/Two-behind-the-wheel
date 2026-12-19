@@ -48,10 +48,27 @@ public class FinalBossTests
         Assert.True(e.Boss);
         Assert.False(e.CrabBoss);
         Assert.Equal(1, w.BossesSpawned);
-        // Der erste Boss bleibt die Krabbe.
+        // Der erste Boss ist der Zwischenboss des Bioms (am Strand die Krabbe).
         var w1 = new CombatWorld { SpawningEnabled = false, Biome = biome };
         w1.SpawnBoss(1, At(Vector2.Zero));
-        Assert.Equal(EnemyArchetype.CrabBoss, w1.Enemies[0].Type);
+        Assert.Equal(CombatWorld.MidBossFor(biome), w1.Enemies[0].Type);
+    }
+
+    [Fact]
+    public void Abschlussboss_besiegt_raeumt_den_Weg_frei()
+    {
+        // KI-Gutachten 18.12.2026, Punkt 15: Horde betäubt und weggestoßen, eine Weile kommen weniger nach.
+        var w = World(BiomeId.Camping);
+        w.Enemies.Spawn(new Vector2(8f, 0f), EnemyArchetype.Gnome);
+        Assert.Equal(0f, w.RoutTimer);
+        w.Enemies.Damage(Boss(w), 1e7f);
+        Run(w, At(Vector2.Zero), 0.1f);
+        Assert.True(w.RoutTimer > 0f);
+        int g = Enumerable.Range(0, w.Enemies.Count).First(i => w.Enemies[i].Type == EnemyArchetype.Gnome);
+        Assert.True(w.Enemies[g].StunTimer > 0f);
+        Assert.True(w.Enemies[g].Pos.X > 8f);
+        Run(w, At(Vector2.Zero), CombatWorld.RoutSeconds);
+        Assert.Equal(0f, w.RoutTimer);
     }
 
     [Fact]
@@ -383,7 +400,7 @@ public class FinalBossTests
         var v = At(Vector2.Zero);
         w.ExecuteMasterOrder(new ZweiAmSteuer.Core.Run.MasterPurchase(ZweiAmSteuer.Core.Run.MasterOrder.Boss, new Vector2(20f, 0f), IceFlavor.None, Vector2.Zero), v);
         w.ExecuteMasterOrder(new ZweiAmSteuer.Core.Run.MasterPurchase(ZweiAmSteuer.Core.Run.MasterOrder.Boss, new Vector2(-20f, 0f), IceFlavor.None, Vector2.Zero), v);
-        Assert.Contains(w.Enemies.Items.ToArray(), e => e.Type == EnemyArchetype.CrabBoss);
+        Assert.Contains(w.Enemies.Items.ToArray(), e => e.Type == EnemyArchetype.Fishmonger);
         Assert.Contains(w.Enemies.Items.ToArray(), e => e.Type == EnemyArchetype.Kraken);
     }
 }

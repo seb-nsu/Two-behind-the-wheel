@@ -5,6 +5,7 @@ using ZweiAmSteuer.Core.World;
 using ZweiAmSteuer.Net;
 using ZweiAmSteuer.Run;
 using ZweiAmSteuer.UI;
+using ZweiAmSteuer.Core.Run;
 
 namespace ZweiAmSteuer.Boot;
 
@@ -43,6 +44,7 @@ public partial class Main
         _menu.Adjusted += OnMenuAdjusted;
         AddChild(_menu);
         _hud.Visible = false;
+        if (root == MenuPage.Main) _sfx.Play(Run.SfxId.MotifMenu); // Leitmotiv als Spieluhr zum Titel
     }
 
     /// <summary>Pause mit Hilfe (Testrunde 07.12.2026): dasselbe Menü mit eigener Startseite, die Simulation steht.</summary>
@@ -91,7 +93,7 @@ public partial class Main
                 return;
             case MainMenu.StartShift:
                 CloseMenuAndPlay();
-                if (_solo && !s_soloForced) _hud.Flash(Loc.T("MENU_COUCH_ONE_DEVICE"), 5.0);
+                if (_solo && !s_soloForced) _hud.Flash(Loc.T("MENU_COUCH_ONE_DEVICE"), 5.0, MessagePriority.System);
                 return;
             case MainMenu.Resume:
                 ClosePause();
@@ -106,7 +108,7 @@ public partial class Main
                 return;
             case MainMenu.Race:
                 // Rennmodus (GDD 12.2): Game tauscht den Run gegen das Rennen; das Menü kommt danach wieder.
-                if (Game.Current == null) { _hud.Flash(Loc.T("MENU_RACE_NEEDS_GAME"), 3.0); return; }
+                if (Game.Current == null) { _hud.Flash(Loc.T("MENU_RACE_NEEDS_GAME"), 3.0, MessagePriority.System); return; }
                 Game.RaceMode = true;
                 ReloadRun();
                 return;
@@ -116,7 +118,7 @@ public partial class Main
                 return;
             case MainMenu.Duel:
                 // Duell (GDD 12.1): Game tauscht den Run gegen die Duell-Arena; das Menü kommt danach wieder.
-                if (Game.Current == null) { _hud.Flash(Loc.T("MENU_RACE_NEEDS_GAME"), 3.0); return; }
+                if (Game.Current == null) { _hud.Flash(Loc.T("MENU_RACE_NEEDS_GAME"), 3.0, MessagePriority.System); return; }
                 Game.DuelMode = true;
                 ReloadRun();
                 return;
@@ -169,6 +171,10 @@ public partial class Main
             case MainMenu.CardTime:
                 Profile.CycleCardTime();
                 _draft.Limit = Profile.CardTimeSeconds;
+                if (_script == null) ProfileStore.Save(Profile);
+                break;
+            case MainMenu.StopSwap:
+                Profile.ToggleStopSwap();
                 if (_script == null) ProfileStore.Save(Profile);
                 break;
             case MainMenu.Hints:
@@ -233,6 +239,7 @@ public partial class Main
         MainMenu.Hints => Loc.T(Profile.HintsOff ? "MENU_HINTS_OFF" : "MENU_HINTS_ON"),
         MainMenu.SoloStyle => Loc.T(Profile.SoloDualControl ? "MENU_SOLO_DUAL" : "MENU_SOLO_RELAXED"),
         MainMenu.CardTime => Loc.T("MENU_CARDTIME_" + Profile.CardTime),
+        MainMenu.StopSwap => Loc.T(Profile.StopSwapOff ? "MENU_STOPSWAP_OFF" : "MENU_STOPSWAP_ON"),
         MainMenu.Shadows => Loc.T("MENU_SHADOWS_" + World.GraphicsSettings.Shadows.ToString().ToUpperInvariant()),
         MainMenu.Workshop => Loc.F("MENU_WORKSHOP", Profile.Tips),
         MainMenu.WorkshopHeader => WorkshopHeaderText(),

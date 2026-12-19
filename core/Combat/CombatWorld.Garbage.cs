@@ -5,8 +5,8 @@ using ZweiAmSteuer.Core.Vehicle;
 
 namespace ZweiAmSteuer.Core.Combat;
 
-/// <summary>Was da rollt: Müllblock (Müllwagen) oder Heuballen (Traktor).</summary>
-public enum RollKind : byte { Press, HayBale }
+/// <summary>Was da rollt: Müllblock (Müllwagen), Heuballen-Walze (Sonderwaffe Traktor) oder kleiner Heuballen aus dem Korb.</summary>
+public enum RollKind : byte { Press, HayBale, Bale }
 
 /// <summary>Ein rollender Block auf seiner Bahn: Müllblock der Pressladung oder Heuballen-Walze.</summary>
 public struct PressBlock
@@ -15,6 +15,8 @@ public struct PressBlock
     public Vector2 Pos;
     public Vector2 Dir;
     public float Life;
+    /// <summary>Kleiner Heuballen: Stärke nach Korbfüllung (sonst 1).</summary>
+    public float Power;
     /// <summary>Ids der Gegner, die der Block schon getroffen hat (jeder nur einmal).</summary>
     public List<ushort> Hit;
 }
@@ -195,11 +197,12 @@ public sealed partial class CombatWorld
         for (int k = _press.Count - 1; k >= 0; k--)
         {
             var b = _press[k];
-            bool hay = b.Kind == RollKind.HayBale;
-            float speed = hay ? HayBaleSpeed : PressSpeed;
-            float halfWidth = hay ? HayBaleHalfWidth : PressHalfWidth;
-            float damage = hay ? HayBaleDamage : PressDamage;
-            var source = hay ? DamageSource.HayBale : DamageSource.Press;
+            bool small = b.Kind == RollKind.Bale;
+            bool hay = b.Kind == RollKind.HayBale || small;
+            float speed = small ? BaleSpeed : hay ? HayBaleSpeed : PressSpeed;
+            float halfWidth = small ? BaleHalfWidth : hay ? HayBaleHalfWidth : PressHalfWidth;
+            float damage = small ? BaleDamage * b.Power : hay ? HayBaleDamage : PressDamage;
+            var source = small ? DamageSource.Bale : hay ? DamageSource.HayBale : DamageSource.Press;
             b.Pos += b.Dir * speed * dt;
             b.Life -= dt;
             Vector2 side = new(-b.Dir.Y, b.Dir.X);
@@ -217,7 +220,7 @@ public sealed partial class CombatWorld
                 if (hay)
                 {
                     // Die Walze drückt platt und schiebt mit: Überlebende kullern vor dem Ballen her.
-                    e.Knock += b.Dir * HayBaleKnockback;
+                    e.Knock += b.Dir * (small ? BaleKnockback : HayBaleKnockback);
                     if (!e.Immune(EnemyImmunity.Stun)) e.StunTimer = MathF.Max(e.StunTimer, 0.6f);
                     continue;
                 }
@@ -227,6 +230,14 @@ public sealed partial class CombatWorld
             }
             if (b.Life > 0f) { _press[k] = b; continue; }
             _press.RemoveAt(k);
+            if (small)
+            {
+                // Kleiner Ballen: platzt zu einer kleinen Schnittgut-Wolke.
+                Explode(b.Pos, BaleBurstRadius, BaleBurstDamage * b.Power, 4f, DamageSource.Bale);
+                Clippings(b.Pos, BaleBurstRadius + 1f);
+                Blasts.Add(new BlastEvent(b.Pos, BaleBurstRadius, BlastKind.Bale));
+                continue;
+            }
             if (hay)
             {
                 Explode(b.Pos, HayBaleBurstRadius, HayBaleBurstDamage, 6f, DamageSource.HayBale);

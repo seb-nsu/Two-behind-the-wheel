@@ -108,7 +108,7 @@ public sealed class ProjectilePool
                         ProjectileKind.Water => DamageSource.Water,
                         _ => DamageSource.Sprinkle,
                     };
-                    enemies.DamageFrom(target, p.Damage * damageMultiplier * (capsMatter ? IceFlavors.Multiplier(p.Flavor, enemies[target].Cap) : 1f), source,
+                    enemies.DamageFrom(target, p.Damage * damageMultiplier * (capsMatter ? IceFlavors.Multiplier(p.Flavor, enemies[target].Cap, enemies[target].Boss) : 1f), source,
                         p.Pos - Vector2.Normalize(p.Vel) * 3f);
                     if (p.Kind == ProjectileKind.SoftServe)
                     {

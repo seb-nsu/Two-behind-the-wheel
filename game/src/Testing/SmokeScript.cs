@@ -23,7 +23,7 @@ internal sealed class SmokeScript : RunScript
     private const uint End = 760;
     private Vector3 _start;
     private bool _turboOk, _jumpOk, _swapOk, _launchOk, _movedOk;
-    private bool _draftOpened, _teamSpiritOk, _grenadeOk, _stopSwapOk, _bossOk, _flameOk, _ordersOk, _beachOk, _varietyOk, _supplyOk, _iceBallOk, _contactGrabbed, _contactGraceOk, _contactOk, _driveLoadOk;
+    private bool _draftOpened, _teamSpiritOk, _grenadeOk, _stopSwapOk, _bossOk, _flameOk, _ordersOk, _beachOk, _varietyOk, _supplyOk, _iceBallOk, _contactGrabbed, _contactGraceOk, _contactOk, _driveLoadOk, _markersOk, _roleCardOk;
     private int _loadedBefore;
     private int _propsBeforeSupply, _depotBefore;
     private int _tipsBefore;
@@ -77,6 +77,15 @@ internal sealed class SmokeScript : RunScript
             Main.GetViewport().GetTexture().GetImage().SavePng($"{_captureDir}/smoke_{t:000}.png");
         if (t is >= 292 and <= 300 && v.Model.IsTurbo) _turboOk = true;
         if (t is >= 341 and <= 345 && v.RoofJump.IsJumping) _jumpOk = true;
+        // Gutachten 18.12.2026, Punkt 20: Spielermarken über dem Wagen im Sprung, Symbol wechselt in der Mitte;
+        // nach der Landung die Rollenkarte „Spieler 2 fährt / Spieler 1 schießt“ als einzige Meldung in der Mitte.
+        if (t is >= 341 and <= 350 && v.RoofJump.IsJumping && v.RoofJump.JumpProgress < 0.4f)
+            _markersOk = v.RoleMarkers.Shown && v.RoleMarkers.IconOf(1) == "wheel" && v.RoleMarkers.IconOf(2) == "crosshair";
+        if (t is > 350 and < 420 && v.RoofJump.IsJumping && v.RoofJump.JumpProgress > 0.6f)
+            _markersOk &= v.RoleMarkers.IconOf(1) == "crosshair" && v.RoleMarkers.IconOf(2) == "wheel";
+        if (t is > 350 and < 420 && !_roleCardOk && Main.Hud.RoleCard.Visible)
+            _roleCardOk = Main.Hud.RoleCard.Driver == Loc.F("ROLE_CARD_DRIVES", 2) && Main.Hud.RoleCard.Gunner == Loc.F("ROLE_CARD_SHOOTS", 1)
+                          && Main.Hud.BannerPriority == ZweiAmSteuer.Core.Run.MessagePriority.Danger && v.RoleMarkers.Shown;
         if (t < 420) _maxDistance = Mathf.Max(_maxDistance, (v.GlobalPosition - _start).Length());
         if (t == 400)
         {
@@ -252,7 +261,7 @@ internal sealed class SmokeScript : RunScript
         bool ramOk = combat.TotalRamHits > 0;
         bool hookOk = Main.Hooks.Throws > 0;
         bool killOk = combat.Resources.Kills > 0 && combat.Resources.Xp + combat.Resources.Level > 1;
-        bool cardsOk = Main.Pool.Count == 29; // 07.12.2026: +Pannendienst
+        bool cardsOk = Main.Pool.Count == 41; // 07.12.2026: +Pannendienst; 19.12.2026: +Überdruck-Ventil, +11 Kartenfamilien und Evolutionen
         string de = Loc.T("LANGUAGE");
         string before = TranslationServer.GetLocale();
         Loc.Toggle();
@@ -261,10 +270,15 @@ internal sealed class SmokeScript : RunScript
         bool textOk = Loc.Loaded && de != en;
         bool timerOk = Main.Director.Time > 170f && Main.Director.TimeLeft < RunDirector.RunLength;
         string end = Main.EndTextForTest();
+        // Endbildschirm nennt Build und Evolutionen (Flammenwaffel ist genommen).
+        var lead = Main.Pool.LeadingFamily();
+        string buildLine = Loc.F("REPORT_BUILD", lead == ZweiAmSteuer.Core.Cards.CardFamily.None ? "–" : Loc.T($"FAMILY_{(int)lead}"), Main.Pool.EvolutionsTaken());
+        cardsOk &= Main.Pool.EvolutionsTaken() >= 1 && Main.EndTextForTest().Contains(buildLine);
         bool reportOk = combat.Report.TotalKills == combat.Resources.Kills && combat.Report.Swaps > 0 && combat.Report.TeamSpirit > 0
                         && end.Contains(combat.Report.TotalKills.ToString()) && !end.Contains('{');
         bool chefOk = Main.Chef.LineSeq > 0 && Main.ChefTextForTest().Length > 0 && !Main.ChefTextForTest().Contains('{');
-        bool sfxOk = Main.Sounds.LoadedFiles == System.Enum.GetValues<ZweiAmSteuer.Run.SfxId>().Length;
+        // Jeder Ton aus einer Datei, außer dem Leitmotiv und seinen Varianten: die kommen aus dem Code (Punkt 24, 19.12.2026).
+        bool sfxOk = Main.Sounds.LoadedFiles == System.Enum.GetValues<ZweiAmSteuer.Run.SfxId>().Count(id => ZweiAmSteuer.Run.Sfx.MotifOf(id) == null);
         bool phase3 = _bossOk && _flameOk && _ordersOk && sfxOk && _beachOk && _varietyOk && _supplyOk && _iceBallOk;
         bool week3 = phase3 && cardsOk && _draftOpened && _teamSpiritOk && _grenadeOk && _stopSwapOk && textOk && timerOk && reportOk && chefOk;
         bool feelOk = Main.Renderer.TotalPops > 0;
@@ -289,8 +303,8 @@ internal sealed class SmokeScript : RunScript
         // Chefin spricht mit Platzhalter-Stimme.
         bool chimeOk = combat.Report.Chimes >= 1 && Main.Hud.ChimeText.Length > 0 && !Main.Hud.ChimeText.Contains('{')
                        && !Main.Hud.ChimeText.StartsWith("HUD_") && end.Contains(Loc.T("REPORT_CHIME").Split(':')[0]) && Main.Sounds.VoicesPlayed > 0;
-        bool ok = chimeOk && metaOk && dressOk && _driveLoadOk && _contactOk && feelOk && shiftOk && coreOk && tickOk && _turboOk && _jumpOk && _swapOk && _launchOk && _movedOk && smashOk && ramOk && killOk && hookOk && week3;
-        string report = $"core={coreOk} takt60={tickOk} turbo={_turboOk} dachsprung={_jumpOk} tausch={_swapOk} " +
+        bool ok = chimeOk && metaOk && dressOk && _driveLoadOk && _contactOk && feelOk && shiftOk && coreOk && tickOk && _turboOk && _jumpOk && _swapOk && _markersOk && _roleCardOk && _launchOk && _movedOk && smashOk && ramOk && killOk && hookOk && week3;
+        string report = $"core={coreOk} takt60={tickOk} turbo={_turboOk} dachsprung={_jumpOk} tausch={_swapOk} rollenmarken={_markersOk} rollenkarte={_roleCardOk} " +
                         $"katapult={_launchOk} gefahren={_movedOk} zerlegt={v.PropsBroken} gerammt={combat.TotalRamHits} " +
                         $"haken-wurf={hookOk} erledigt={combat.Resources.Kills} level={combat.Resources.Level} hp={combat.Resources.Hp:0} gegner={combat.Enemies.Count} " +
                         $"karten={cardsOk} kartenwahl={_draftOpened} teamgeist={_teamSpiritOk} handgranate={_grenadeOk} lieferstopp-tausch={_stopSwapOk} " +

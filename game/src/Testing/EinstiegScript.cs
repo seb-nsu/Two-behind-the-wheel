@@ -9,7 +9,8 @@ namespace ZweiAmSteuer.Testing;
 
 /// <summary>
 /// Einstieg und Solo entspannt (<c>--einstieg-test --einstieg=1</c>, Gutachten 11.12.2026, Punkte 7 und 8):
-/// Solo im Hof der ersten Schicht. Geprüft wird: keine Tagesaufträge, keine Funk-Aufträge, keine Bimmel, keine
+/// Solo im Hof der ersten Schicht. Geprüft wird: keine Tagesaufträge, keine Funk-Aufträge, die Bimmel ist da (seit
+/// 18.12.2026 schon in der ersten Runde), keine
 /// Kompromiss- und Sonderkarten im Angebot; der Hof-Kunde wartet und wird vom Automaten bedient, ohne dass der Spieler
 /// zielt oder feuert; danach in der Arena trifft der Automat einen Zwerg vor dem Wagen.
 /// </summary>
@@ -51,7 +52,7 @@ internal sealed class EinstiegScript : RunScript
             m.SkipHofForTest();
             _killsAtSkip = m.Combat.Report.TotalKills;
             m.Combat.SpawningEnabled = false;
-            m.Combat.Enemies.Spawn(new System.Numerics.Vector2(0f, -10f));
+            m.Combat.Enemies.Spawn(ZweiAmSteuer.Core.World.Biomes.ArenaStart(ZweiAmSteuer.Net.NetSession.Biome) + new System.Numerics.Vector2(0f, -10f)); // vor dem Wagen am Start
         }
         // Der Spieler fährt nicht, zielt nicht und feuert nicht: alles macht der Automat.
         packets[0] = new PlayerInputPacket { Tick = t };
@@ -71,7 +72,7 @@ internal sealed class EinstiegScript : RunScript
             var o = m.Onboarding;
             if (o.Stage != 1) Fail($"Stufe {o.Stage} statt 1");
             if (!m.SoloRelaxed) Fail("Solo entspannt nicht aktiv");
-            if (m.Combat.HasChime) Fail("Bimmel in der ersten Schicht");
+            if (!m.Combat.HasChime) Fail("keine Bimmel in der ersten Schicht");
             if (m.Chef.OrdersEnabled) Fail("Funk-Aufträge in der ersten Schicht");
             if (m.Shift.Goals[0] != DailyGoal.None) Fail("Tagesaufträge in der ersten Schicht");
             for (int i = 0; i < m.Pool.Count; i++)

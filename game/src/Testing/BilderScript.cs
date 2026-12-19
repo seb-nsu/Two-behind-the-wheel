@@ -13,14 +13,27 @@ internal sealed class BilderScript : RunScript
 {
     private readonly string _dir;
 
-    private static (string Name, Vector3 Pos, float Heading)[] Spots => ZweiAmSteuer.Net.NetSession.Biome switch
+    private static (string Name, Vector3 Pos, float Heading)[]? s_spots;
+
+    /// <summary>Feste Orte je Biom, dahinter die Greif-Poller (Wagen 7 m südlich davon).</summary>
+    private static (string Name, Vector3 Pos, float Heading)[] Spots => s_spots ??= BuildSpots();
+
+    private static (string Name, Vector3 Pos, float Heading)[] BuildSpots()
     {
-        ZweiAmSteuer.Core.World.BiomeId.Camping => CampingSpots,
-        ZweiAmSteuer.Core.World.BiomeId.Garden => GardenSpots,
-        ZweiAmSteuer.Core.World.BiomeId.Harbour => HarbourSpots,
-        ZweiAmSteuer.Core.World.BiomeId.Volcano => VolcanoSpots,
-        _ => BeachSpots,
-    };
+        var biome = ZweiAmSteuer.Net.NetSession.Biome;
+        var list = new System.Collections.Generic.List<(string Name, Vector3 Pos, float Heading)>(biome switch
+        {
+            ZweiAmSteuer.Core.World.BiomeId.Camping => CampingSpots,
+            ZweiAmSteuer.Core.World.BiomeId.Garden => GardenSpots,
+            ZweiAmSteuer.Core.World.BiomeId.Harbour => HarbourSpots,
+            ZweiAmSteuer.Core.World.BiomeId.Volcano => VolcanoSpots,
+            _ => BeachSpots,
+        });
+        var posts = ZweiAmSteuer.Core.World.HookPosts.For(biome);
+        for (int i = 0; i < posts.Count; i++)
+            list.Add(($"greifpoller_{i + 1}", new Vector3(posts[i].X, 0.3f, posts[i].Y + 7f), 0f));
+        return list.ToArray();
+    }
 
     private static readonly (string Name, Vector3 Pos, float Heading)[] VolcanoSpots =
     {
@@ -80,7 +93,8 @@ internal sealed class BilderScript : RunScript
 
     private static readonly (string Name, Vector3 Pos, float Heading)[] BeachSpots =
     {
-        ("start", new Vector3(0, 0.3f, 0), 0f),
+        ("start", new Vector3(ZweiAmSteuer.Core.World.BeachLayout.ArenaStart.X, 0.3f, ZweiAmSteuer.Core.World.BeachLayout.ArenaStart.Y), 0f),
+        ("start_alt", new Vector3(0, 0.3f, 0), 0f),
         ("promenade", new Vector3(-122f, 0.3f, 30f), 0f),
         ("duenen_weg", new Vector3(-100f, 0.3f, 78f), 0f),
         ("strandkoerbe", new Vector3(-70f, 0.3f, 40f), 0f),
@@ -112,6 +126,9 @@ internal sealed class BilderScript : RunScript
         ("blick_laubenpieper", new Vector3(-60f, 45f, 140f), new Vector3(-80f, 0, 80f)),
         ("blick_teich_festwiese", new Vector3(20f, 50f, 140f), new Vector3(70f, 0, 70f)),
         ("blick_start", new Vector3(0f, 40f, 75f), new Vector3(0f, 0, 25f)),
+        ("blick_riesenzwerg", new Vector3(-64f, 22f, -50f), new Vector3(-80f, 3f, -80f)),
+        ("blick_gartenparty", new Vector3(-64f, 22f, 108f), new Vector3(-80f, 0, 80f)),
+        ("blick_wildnis", new Vector3(64f, 22f, -50f), new Vector3(80f, 0, -80f)),
     };
 
     private static readonly (string Name, Vector3 From, Vector3 At)[] VolcanoViews =

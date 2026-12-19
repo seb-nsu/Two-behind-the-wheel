@@ -108,6 +108,7 @@ public partial class Main
         {
             HitStop(HitStopBig);
             _sfx.PlayKi("crash_metal", -8f); // Blech und Glas aus dem SFX-Modell; ohne Datei still
+            _sfx.Play(SfxId.MotifWreck); // danach läuft die Bimmel als Spieluhr ab (MUSIKLISTE 6, stinger_wrack)
         }
         _feelWrecked = wrecked;
 

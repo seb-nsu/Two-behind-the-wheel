@@ -81,13 +81,14 @@ public partial class Main
         if (id == MainMenu.Streamer) return Loc.F("MENU_STREAMER_DETAIL", Clips.StreamOverlay.GlobalDir);
         if (id == MainMenu.Hints) return Loc.T("MENU_HINTS_DETAIL");
         if (id == MainMenu.CardTime) return Loc.T("MENU_CARDTIME_DETAIL");
+        if (id == MainMenu.StopSwap) return Loc.T("MENU_STOPSWAP_DETAIL");
         if (id == MainMenu.Shadows) return Loc.T("MENU_SHADOWS_DETAIL");
         if (CodexType(id) is not { } t) return null;
         bool briefing = _menu?.Page == MenuPage.Briefing;
         string where = Loc.F("CODEX_WHERE", Loc.List(Bestiary.BiomesOf(t).Select(b => Loc.T(Biomes.NameKey(b)))));
         if (!briefing && !Profile.HasSeen(t)) return $"{Loc.T("CODEX_NOT_MET")}\n\n{where}";
         var def = EnemyArchetypes.Get(t);
-        float hp = t == EnemyArchetype.CrabBoss ? CombatWorld.Boss1Hp : def.Hp;
+        float hp = t == EnemyArchetype.CrabBoss ? CombatWorld.Boss1Hp : CombatWorld.IsMidBoss(t) ? CombatWorld.MidBossHp(t) : def.Hp;
         string stats = Loc.F("CODEX_STATS", (int)hp, def.Speed.ToString("0.#"), def.ContactDamage.ToString("0.#"));
         if (EnemyArchetypes.Has(t, EnemyTraits.Flying)) stats += "\n" + Loc.T("CODEX_FLYING");
         string text = Loc.T("CODEX_" + CodexKey(t));

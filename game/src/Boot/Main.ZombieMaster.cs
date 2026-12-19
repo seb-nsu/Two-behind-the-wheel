@@ -170,7 +170,7 @@ public partial class Main
         {
             int n = _combat.ExecuteMasterOrder(p, v);
             string name = Loc.T(ZombieMaster.Catalog[System.Array.FindIndex(ZombieMaster.Catalog, o => o.Order == p.Order)].NameKey);
-            if (p.Order == MasterOrder.Boss) { _hud.Flash(Loc.T("ZM_BOSS_SENT"), 3.0); _sfx.Play(SfxId.Missed); }
+            if (p.Order == MasterOrder.Boss) { _hud.Flash(Loc.T("ZM_BOSS_SENT"), 3.0, MessagePriority.Danger); _sfx.Play(SfxId.Missed); }
             else ZmSay(Loc.F("ZM_SENT", name), 1.5);
             if (n > 0 || p.Order is MasterOrder.Oil or MasterOrder.Hose) _sfx.Play(SfxId.TimerTick);
         }

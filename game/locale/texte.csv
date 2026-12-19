@@ -19,6 +19,8 @@ CARD_OFFENES_VERDECK_NAME,Offenes Verdeck,Open Roof
 CARD_OFFENES_VERDECK_TEXT,Schütze: +50 % Krit-Chance. RISIKO: +25 % Kollisionsschaden,Gunner: +50% crit chance. RISK: +25% collision damage
 CARD_KONDENSATOR_NAME,Überladener Kondensator,Overcharged Capacitor
 CARD_KONDENSATOR_TEXT,Sahne-Mörser und Eiskugel laden doppelt so schnell. RISIKO: 4 % Treibstoff pro Mörser-Schuss,Cream mortar and ice ball charge twice as fast. RISK: 4% fuel per mortar shot
+CARD_UEBERDRUCK_VENTIL_NAME,Überdruck-Ventil,Pressure Valve
+CARD_UEBERDRUCK_VENTIL_TEXT,"Softeis +40 % Feuerrate. RISIKO: Der Werfer überhitzt bei Dauerfeuer. Im grünen Bereich Feuer drücken: sofort kalt, kurz +30 % Schaden","Soft serve +40% fire rate. RISK: the launcher overheats under sustained fire. Fire in the green zone: instantly cool, briefly +30% damage"
 CARD_ZWEITER_TANK_NAME,Zweiter Tank,Second Tank
 CARD_ZWEITER_TANK_TEXT,Doppelte Reichweite. RISIKO: Streuselkanone muss für den Tank weichen,Double range. RISK: the sprinkle cannon makes room for the tank
 CARD_SCHWERER_UNTERBODEN_NAME,Schwerer Unterboden,Heavy Underbody
@@ -35,7 +37,9 @@ KIND_2,Duo-Synergie,Duo Synergy
 KIND_3,Chaotische Sonderkarte,Chaotic Special Card
 DRAFT_TITLE,KARTENWAHL  {0} s,CARD PICK  {0} s
 DRAFT_TITLE_UNTIMED,KARTENWAHL  ohne Uhr,CARD PICK  no timer
-CARD_EVOLUTION_HINT,→ Evolution: {0},→ Evolves into: {0}
+DRAFT_DOUBLE,"Doppel-Aufwertung: Die gewählte Karte zählt zweimal","Double upgrade: the chosen card counts twice"
+CARD_EVOLUTION_HINT,→ {0},→ {0}
+CARD_EVOLUTION_RECIPE,{0} ({1}),{0} ({1})
 DRAFT_HELP,Links/rechts: Karte · A/Leertaste: wählen · Y/Q: Veto (1× pro Runde),Left/right: card · A/Space: pick · Y/Q: veto (once per run)
 DRAFT_CAPTAIN,Kapitäns-Token: Spieler {0},Captain token: Player {0}
 DRAFT_VETOS,Veto übrig – Spieler 1: {0} · Spieler 2: {1},Veto left – Player 1: {0} · Player 2: {1}
@@ -132,9 +136,9 @@ REPORT_RUN,"Lieferungen {0}, verpasst {1} · Bosse besiegt {4} · Rollentausche 
 REPORT_DRAFT,"Kartenwahl: Teamgeist {0} · Kapitän {1} · Veto {2} · Sonderkarten gezündet {3}","Card picks: team spirit {0} · captain {1} · veto {2} · specials fired {3}"
 REPORT_TIME,"Zeit {0}:{1} · Level {2}","Time {0}:{1} · level {2}"
 CARD_TURBO_MODUL_NAME,Turbo-Modul,Turbo Module
-CARD_TURBO_MODUL_TEXT,"Passiv: +40 % Turbo-Dauer, +5 % Tempo. Mit Waffelrad Stufe 5: Evolution Flammenwaffel","Passive: +40% turbo duration, +5% speed. With waffle wheel level 5: evolves into Flame Waffle"
+CARD_TURBO_MODUL_TEXT,"Passiv: +40 % Turbo-Dauer, +5 % Tempo","Passive: +40% turbo duration, +5% speed"
 CARD_KUEHLBOX_NAME,Kühlbox,Cooler Box
-CARD_KUEHLBOX_TEXT,"Passiv: Softeis verlangsamt 60 % länger, Werfer kühlt 50 % schneller ab. Mit Softeis Stufe 5: Evolution Hirnfrost-Kanone","Passive: soft serve slows 60% longer, launcher cools 50% faster. With soft serve level 5: evolves into Brain Freeze Cannon"
+CARD_KUEHLBOX_TEXT,"Passiv: Softeis verlangsamt 60 % länger, mit Überdruck-Ventil kühlt der Werfer 50 % schneller","Passive: soft serve slows 60% longer, with Pressure Valve the launcher cools 50% faster"
 CARD_SAHNE_MOERSER_NAME,Sahne-Mörser,Cream Mortar
 CARD_SAHNE_MOERSER_TEXT,"Sonderwaffe des Schützen: Y/Q schießt eine große Sahne-Explosion an die Zielstelle. Lädt 8 s","Gunner special weapon: Y/Q fires a big cream explosion at the aim point. Recharges in 8 s"
 CARD_MOERSER_STUFE_NAME,Sahne-Mörser +,Cream Mortar +
@@ -230,6 +234,7 @@ HOF_HINT_GO,"Tor offen: durchfahren!","Gate open: drive through!"
 HOF_HINT_SKIP,Enter: Hof überspringen,Enter: skip the yard
 HOF_GO,"Tor auf! Ab in die Strandpromenade!","Gate open! Off to the beach promenade!"
 HOF_ORDER_DONE,Erste Bestellung geliefert!,First order delivered!
+HOF_NO_DRIFT,"Ohne Drift zählt das nicht: quer durch die Kartons!","No drift, no count: go through the boxes sideways!"
 HOF_SIGN_ORDER,"ERSTE BESTELLUNG!\nIn Wurfweite fahren","FIRST ORDER!\nGet within range"
 HOF_HINT_ORDER_RELAXED,"Hof {0}/{1}: Erste Bestellung! Fahr nah an den Kunden im gelben Kreis, der Wagen bedient ihn von selbst","Yard {0}/{1}: First order! Drive close to the customer in the yellow circle, the truck serves them by itself"
 HOF_HINT_ORDER_SOLO,Hof {0}/{1}: Erste Bestellung! Fahr zum Kunden im gelben Kreis und schieß auf ihn. Die passende Sorte stellt sich von selbst ein,Yard {0}/{1}: First order! Drive to the customer in the yellow circle and shoot them. The right flavour is picked for you
@@ -239,7 +244,15 @@ DRIFT_TURBO,DRIFT-TURBO!,DRIFT TURBO!
 ROLE_DRIVER,Fahrer,driver
 ROLE_GUNNER,Schütze,gunner
 SWAP_REQUEST,Spieler {0} will tauschen. {1}: Tausch-Taste!,Player {0} wants to swap. {1}: press swap!
-SWAP_DONE,Rollentausch! Jetzt fährt Spieler {0},Role swap! Player {0} drives now
+ROLE_CARD_DRIVES,Spieler {0} fährt,Player {0} drives
+ROLE_CARD_SHOOTS,Spieler {0} schießt,Player {0} shoots
+ROLE_CARD_YOU_DRIVE,Du fährst jetzt,You drive now
+ROLE_CARD_YOU_SHOOT,Du schießt jetzt,You shoot now
+ROLE_KEYS_DRIVE_PAD,Linker Stick lenken · RT Gas · A Drift,Left stick steer · RT gas · A drift
+ROLE_KEYS_DRIVE_KB,WASD lenken und Gas · Leertaste Drift,WASD steer and gas · Space drift
+ROLE_KEYS_SHOOT_PAD,Rechter Stick zielen · RT feuern,Right stick aim · RT fire
+ROLE_KEYS_SHOOT_KB,Maus zielen · Linksklick feuern,Mouse aim · left click fire
+HUD_PLAYER_SHORT,S{0},P{0}
 SOLO_ON,Solo-Doppelsteuerung AN (Sorte wechselt automatisch · Mausrad/E von Hand),Solo dual control ON (flavor switches automatically · mouse wheel/E by hand)
 SOLO_OFF,Koop (zwei Spieler),Co-op (two players)
 PAUSED,PAUSE · Esc / Start: weiter · Rücktaste / Select: neu starten · M / Y: Hauptmenü,PAUSED · Esc / Start: resume · Backspace / Select: restart · M / Y: main menu
@@ -312,7 +325,7 @@ DUO_TITLE,Zwei am Steuer · Duo-Statistik,Two Behind The Wheel · Duo stats
 DUO_RUNS,"Runden zu zweit: {0} · {1} Minuten gemeinsam · Bestwert {2}","Runs as a duo: {0} · {1} minutes together · best score {2}"
 DUO_DELIVERIES,"Lieferstopps: {0} · Schlussbestellungen ausgeliefert: {1}","Delivery stops: {0} · last orders delivered: {1}"
 DUO_DRIVE,"Am Steuer: Spieler 1 {0} % {2} Spieler 2 {1} %","At the wheel: player 1 {0}% {2} player 2 {1}%"
-DUO_WRECKS,"Wrack mit Spieler 1 am Steuer: {0} · mit Spieler 2: {1} · Rollentausche: {2}","Wrecked with player 1 driving: {0} · with player 2: {1} · role swaps: {2}"
+DUO_WRECKS,"Gemeinsam geschrottet: {0} Wagen · Plätze getauscht: {1}","Trucks wrecked together: {0} · seats swapped: {1}"
 DUO_TROPHIES,"Trophäen-Vitrine {0}/{1}: {2}","Trophy shelf {0}/{1}: {2}"
 DUO_TROPHIES_NONE,noch leer,still empty
 MENU_COUCH_ONE_DEVICE,Nur ein Gerät gefunden: Solo-Steuerung. Gamepad anstecken für zu zweit.,Only one device found: solo controls. Plug in a gamepad to play as two.
@@ -552,9 +565,9 @@ PRESS_READY_FLASH,"Pressladung voll! Fahrer, Nase in die Menge!","Compactor char
 SORT_INSPECTOR,Fehlwürfe! Das Ordnungsamt kontrolliert die Mülltrennung.,Misthrows! The council is checking your recycling.
 VEHICLE_TRACTOR,Rasenmäher-Traktor,Lawn tractor
 VEHICLE_LIMO,Hochzeitslimousine,Wedding limo
-HUD_BASKET,Grasfangkorb: {0} (E / Mausrad / Steuerkreuz rechts: auf den Zielpunkt leeren),Grass catcher: {0} (E / mouse wheel / D-pad right: empty at the aim point)
-HUD_BASKET_CLOGGED,"KORB VOLL, MÄHWERK VERSTOPFT! Schütze: E leert ihn","CATCHER FULL, MOWER CLOGGED! Gunner: E empties it"
-HUD_GARDENER,"Kleingärtner will Mulch, {0} m","Allotment gardener wants mulch, {0} m"
+HUD_BASKET,Grasfangkorb {0} · E / Steuerkreuz rechts tippen: Mulch-Wolke · halten: Heuballen,Grass catcher {0} · tap E / D-pad right: mulch cloud · hold: hay bale
+HUD_BASKET_CLOGGED,"KORB VOLL, MÄHWERK VERSTOPFT! Schütze: E tippen (Wolke) oder halten (Heuballen)","CATCHER FULL, MOWER CLOGGED! Gunner: tap E (cloud) or hold (hay bale)"
+HUD_GARDENER,"Kleingärtner will Mulch, {0} m · nah vorbeifahren liefert mit Trinkgeld","Allotment gardener wants mulch, {0} m · drive close by to deliver for a tip"
 MOWER_CLOGGED_FLASH,"Grasfangkorb voll! Schütze, Schnittgut in die Menge!","Grass catcher full! Gunner, dump the clippings on the crowd!"
 HUD_HAYBALE,Heuballen-Walze: {0},Hay bale roller: {0}
 HAYBALE_READY,HEUBALLEN BEREIT (Schütze: Y/Q),HAY BALE READY (gunner: Y/Q)
@@ -576,8 +589,11 @@ HUD_PIZZA_ORDER,"Bestellung an der Haustür, {0} m (heiß gibt Trinkgeld)","Orde
 HUD_FAMILYPIZZA,Familienpizza: {0},Family pizza: {0}
 FAMILYPIZZA_READY,FAMILIENPIZZA BEREIT (Schütze: Y/Q),FAMILY PIZZA READY (gunner: Y/Q)
 FAMILYPIZZA_READY_FLASH,"Familienpizza fertig! Fahrer, Beiwagen zur Menge!","Family pizza ready! Driver, sidecar towards the crowd!"
-HUD_PRESSURE,Wasserdruck {0} {1} (E / Mausrad / Steuerkreuz rechts im Takt pumpen),Water pressure {0} {1} (E / mouse wheel / D-pad right: pump in rhythm)
-HUD_PRESSURE_BEAT,Wasserdruck {0} {1} · im Takt!,Water pressure {0} {1} · in rhythm!
+HUD_PRESSURE,Wasserdruck {0} {1} · Düse: {2} (E / Steuerkreuz rechts wechselt),Water pressure {0} {1} · nozzle: {2} (E / D-pad right switches)
+HUD_BALE_PRESSING,Heuballen gepresst! Loslassen: rollt auf den Zielpunkt,Hay bale pressed! Let go: it rolls to the aim point
+HUD_NOZZLE_WIDE,breit,wide
+HUD_NOZZLE_FOCUSED,gebündelt,focused
+HUD_NOZZLE_SURGE,Stoß (feuert ab 50 %),surge (fires from 50 %)
 HUD_FIRE,"Gartenlaube brennt, {0} m (Feuer-Zwerge!)","Garden shed on fire, {0} m (fire gnomes!)"
 HUD_FOAM,Löschschaum: {0},Foam flood: {0}
 FOAM_READY,LÖSCHSCHAUM BEREIT (Schütze: Y/Q),FOAM FLOOD READY (gunner: Y/Q)
@@ -657,6 +673,35 @@ DUEL_HUD_CAR,HP {0} · Sprit {1} % · Sorte {2},HP {0} · fuel {1}% · flavor {2
 DUEL_HUD_TOOLS,Öl {0} · Bimmel {1} · Haken {2},Oil {0} · chime {1} · hook {2}
 CARD_PANNENDIENST_NAME,Pannendienst,Roadside Assist
 CARD_PANNENDIENST_TEXT,"Sonderkarte: Der Pannendienst repariert sofort 50 % und macht 2 s unverwundbar. Beide gleichzeitig hupen!","Special: roadside assist repairs 50% at once and makes you invulnerable for 2 s. Both honk at once!"
+CARD_DRIFTREIFEN_NAME,Driftreifen,Drift Tyres
+CARD_DRIFTREIFEN_TEXT,"Passiv: 40 % weniger Kontaktschaden, solange der Fahrer driftet. Streusel 20 % schneller",Passive: 40% less contact damage while the driver drifts. Sprinkles fire 20% faster
+CARD_REGENBOGEN_SPUR_NAME,EVOLUTION: Regenbogen-Spur,EVOLUTION: Rainbow Trail
+CARD_REGENBOGEN_SPUR_TEXT,"Driften zieht eine Spur aus Streuseln, die Gegner bremst und verletzt. +60 % Streusel-Schaden",Drifting leaves a trail of sprinkles that slows and hurts enemies. +60% sprinkle damage
+CARD_EISBRECHER_NAME,Eisbrecher,Icebreaker
+CARD_EISBRECHER_TEXT,"Duo: Wer den Stoß überlebt, friert ein, Splitter frieren Umstehende ein. Der nächste Stoß zersplittert sie","Duo: enemies that survive a ram freeze solid, shards freeze bystanders. The next hit shatters them"
+CARD_SCHROTTSAMMLER_NAME,Schrottsammler,Scrap Collector
+CARD_SCHROTTSAMMLER_TEXT,Passiv: Jeder Wurf mit dem Greifhaken lädt die Sonderwaffe um 6 % und den Sahne-Mörser um 15 %,Passive: every grappling hook throw charges the special weapon by 6% and the cream mortar by 15%
+CARD_ABRISSBIRNE_NAME,EVOLUTION: Abrissbirne,EVOLUTION: Wrecking Ball
+CARD_ABRISSBIRNE_TEXT,Geworfenes prallt nach dem Einschlag 6 m weiter und schlägt ein zweites Mal ein. +25 % Wurf-Radius,Thrown things bounce 6 m on after impact and hit a second time. +25% throw radius
+CARD_GLOCKENSPIEL_NAME,Glockenspiel,Glockenspiel
+CARD_GLOCKENSPIEL_TEXT,Passiv: Die Bimmel ist 30 % schneller wieder bereit,Passive: the jingle is ready again 30% sooner
+CARD_BIMMEL_BASS_NAME,EVOLUTION: Bimmel-Bass,EVOLUTION: Jingle Bass
+CARD_BIMMEL_BASS_TEXT,"Der Lautsprecher knallt im Takt der Bimmel: 4 Schockwellen pro Melodie, 30 % größer. +25 % Schaden","The loudspeaker blasts to the jingle's beat: 4 shockwaves per tune, 30% larger. +25% damage"
+CARD_STAMMKUNDSCHAFT_NAME,Stammkundschaft,Regulars
+CARD_STAMMKUNDSCHAFT_TEXT,Duo: Jeder bediente Bimmel-Kunde lädt die Sonderwaffe um 20 % und den Sahne-Mörser um 25 %,Duo: every jingle customer served charges the special weapon by 20% and the cream mortar by 25%
+CARD_KNALLZUCKER_NAME,Knallzucker,Popping Candy
+CARD_KNALLZUCKER_TEXT,"Passiv: Eigene Explosionen (Mörser, Fettbrand, Würfe) 30 % größer, +10 % Mörser-Schaden","Passive: your explosions (mortar, grease fire, throws) are 30% larger, +10% mortar damage"
+CARD_SAHNE_STREUBOMBE_NAME,EVOLUTION: Sahne-Streubombe,EVOLUTION: Cream Cluster Bomb
+CARD_SAHNE_STREUBOMBE_TEXT,Mörser-Granaten zerplatzen in 4 Nachzügler rund um den Einschlag. Mörser lädt 25 % schneller,Mortar shells burst into 4 bomblets around the impact. Mortar recharges 25% faster
+CARD_KETTENREAKTION_NAME,Kettenreaktion,Chain Reaction
+CARD_KETTENREAKTION_TEXT,"Wer durch Explosion, Feuer oder Wurf stirbt, explodiert oft selbst. RISIKO: Explosionen in Wagennähe schubsen ihn","Enemies killed by blasts, fire or throws often explode too. RISK: blasts near the truck shove it"
+FAMILY_1,Drift,Drift
+FAMILY_2,Frost,Frost
+FAMILY_3,Haken,Hook
+FAMILY_4,Bimmel,Jingle
+FAMILY_5,Bumm,Boom
+CARD_FAMILY,{0} {1}/{2},{0} {1}/{2}
+REPORT_BUILD,"Build {0} · Evolutionen {1}","Build {0} · evolutions {1}"
 REPAIR_KIT_PICKED,Werkzeugkasten! +{0} % Wagen,Toolbox! +{0}% truck
 MENU_PLAY,Schicht fahren …,Start a shift …
 MENU_PLAY_TITLE,Schicht fahren,Start a shift
@@ -695,7 +740,7 @@ BRIEF_CAMPING,"Campingplatz am Badesee. Zwischen Zelten und Wohnwagen lauern Bö
 BRIEF_GARDEN,"Kleingartenkolonie: enge Heckengänge, Gemüsebeete und die Festwiese. Umgefahrene Rasensprenger holen Möwen vom Himmel.","Allotment gardens: narrow hedge lanes, vegetable beds and the fair meadow. Knocked-over sprinklers bring gulls down from the sky."
 BRIEF_HARBOUR,"Hafen mit Kaistraße, Stegen und Fischmarkt. Hier wimmelt es von Möwen. Fischfässer locken sie auf den Boden. Wer neben den Steg fährt, geht baden.","Harbour with quay road, jetties and fish market. It's swarming with gulls. Fish barrels lure them to the ground. Drive off a jetty and you go for a swim."
 BRIEF_VOLCANO,"Vulkan-Freizeitpark: Lava-Bäche, Dämme, Kirmes und Achterbahn. Böller-Zwerge gibt es hier früh und viele. Nicht in die Lava fahren!","Volcano theme park: lava streams, dams, fair and roller coaster. Firecracker gnomes show up early and in numbers. Don't drive into the lava!"
-BRIEF_GOALS,"Auftrag: 15 Minuten Schicht. Lieferstopps anfahren und 15 s in der Zone bleiben (voller Tank, +25 % Reparatur, Gratis-Karte). Bosse kommen um 7:00 und 14:00, danach wartet der Schlusskunde. Werkzeugkästen und die Sonderkarte Pannendienst reparieren den Wagen.","Job: a 15-minute shift. Reach delivery stops and stay 15 s in the zone (full tank, +25% repair, free card). Bosses arrive at 7:00 and 14:00, then the final customer is waiting. Toolboxes and the Roadside Assist special card repair the truck."
+BRIEF_GOALS,"Auftrag: 15 Minuten Schicht. Drei Lieferstopps: Am ersten 15 s in der Zone bleiben, später auch durch drei Tore fahren oder eine Belohnung wählen (Tank, Reparatur, Gratis-Karte). Bosse kommen um 7:00 und 14:00, danach wartet der Schlusskunde. Werkzeugkästen und die Sonderkarte Pannendienst reparieren den Wagen.","Job: a 15-minute shift. Three delivery stops: hold the zone for 15 s at the first, later ones may ask you to drive through three gates or pick a reward (fuel, repairs, free card). Bosses arrive at 7:00 and 14:00, then the final customer is waiting. Toolboxes and the Roadside Assist special card repair the truck."
 BRIEF_ENEMIES,"Gegner hier: {0}, davon neu: {1}. Links durchblättern für Bild und Gegenmittel.","Enemies here: {0}, new to you: {1}. Browse on the left for picture and counter."
 BRIEF_FROM,ab {0},from {0}
 BRIEF_BOSS,Boss ab {0},boss from {0}
@@ -863,6 +908,31 @@ SHIFT_NEXT_OPENS,"{0} öffnet, wenn ihr in der {1} die Schlussbestellung auslief
 SHIFT_ONLINE,Online gilt die Schicht des Gastgebers.,Online the host's shift applies.
 SHIFT_START,{0}! {1},{0}! {1}
 BRIEF_SHIFT,{0} (Schichtzulage +{1} % Trinkgeld):,{0} (shift bonus +{1}% tips):
+EVENT_1,Baustelle,Roadworks
+EVENT_2,VIP-Kunde,VIP customer
+EVENT_3,Feierabendwelle,After-work rush
+EVENT_4,Kühlungsdefekt,Cooling fault
+EVENT_DESC_1,Eine Absperrung steht quer auf eurem Weg und zieht zweimal um. Drumherum geht es schneller als durch.,A barrier blocks your route and moves twice. Going around is faster than going through.
+EVENT_DESC_2,Will {0} Gänge in wechselnden Sorten. Zum Schluss +{1} Trinkgeld.,Wants {0} courses in changing flavours. +{1} tips at the end.
+EVENT_DESC_3,"{0} Sekunden lang Kunden im Sekundentakt, bis zu vier auf einmal. +{1} Trinkgeld je Kunde.","For {0} seconds customers keep coming, up to four at once. +{1} tips each."
+EVENT_DESC_4,Die Kette schmilzt doppelt so schnell. Ein Werkzeugkasten in der Nähe repariert die Kühlung.,Your chain melts twice as fast. A toolbox nearby fixes the cooling.
+EVENT_START_1,"Baustelle voraus! Fahrt drumherum, durch die Baken geht es nur im Schritttempo.","Roadworks ahead! Go around, through the barriers you'll crawl."
+EVENT_START_2,"VIP-Kundschaft! Drei Gänge, und keiner geht schief, verstanden?","VIP on the line! Three courses, and none of them goes wrong, understood?"
+EVENT_START_3,Feierabend! Gleich stehen überall Leute an der Straße.,Clocking-off time! People are about to line every street.
+EVENT_START_4,"Die Kühlung spinnt! Holt den Werkzeugkasten, sonst schmilzt euch die Kette weg.",The cooling's acting up! Grab the toolbox or your chain melts away.
+EVENT_END_OK_1,Baustelle geräumt.,Roadworks cleared.
+EVENT_END_FAIL_1,Baustelle geräumt.,Roadworks cleared.
+EVENT_END_OK_2,VIP zufrieden! +{0} Trinkgeld,VIP happy! +{0} tips
+EVENT_END_FAIL_2,Der VIP ist gegangen. Die Chefin tobt.,The VIP left. The boss is fuming.
+EVENT_END_OK_3,Feierabendwelle vorbei: {0} Kunden bedient,Rush is over: {0} customers served
+EVENT_END_FAIL_3,"Feierabendwelle vorbei, keiner bedient.","Rush is over, nobody served."
+EVENT_END_OK_4,Kühlung repariert!,Cooling fixed!
+EVENT_END_FAIL_4,Die Kühlung läuft wieder von allein.,The cooling recovered on its own.
+HUD_EVENT,{0}: noch {1} s,{0}: {1} s left
+HUD_EVENT_VIP,"VIP-Kunde: {0} Gänge, noch {1} s","VIP customer: {0} courses, {1} s left"
+BRIEF_EVENTS,Heute auf dem Plan:,On today's schedule:
+SHIFT_EVENTS,Schichtereignisse je Runde: {0},Shift events per run: {0}
+REPORT_EVENTS,Schichtereignisse: {0} von {1} gut ausgegangen,Shift events: {0} of {1} went well
 REPORT_SHIFT_BONUS,(mit Schichtzulage {0} +{1} %),(incl. {0} bonus +{1}%)
 REPORT_SHIFT_UNLOCKED,Neue Schicht frei: {0}! (Hauptmenü: „Schicht fahren …“),"New shift unlocked: {0}! (main menu: ""Start a shift …"")"
 REPORT_VEHICLE_GIFT,"Die Chefin ist zufrieden: Der Müllwagen gehört jetzt euch (Fuhrpark in der Firmenzentrale).","The boss is pleased: the garbage truck is yours now (fleet in the head office)."
@@ -893,6 +963,7 @@ HUD_GAUGE_DRIFT_READY,DRIFT – loslassen!,DRIFT – let go!
 HUD_SEAT_DRIVER,Fahrer: Spieler {0} · {1},Driver: Player {0} · {1}
 HUD_SEAT_GUNNER,Schütze: Spieler {0} · {1},Gunner: Player {0} · {1}
 HUD_SEAT_SOLO,Solo-Doppelsteuerung · {0},Solo dual control · {0}
+HUD_SEAT_SOLO_RELAXED,"Solo entspannt: du fährst, der Wagen schießt · {0}","Solo relaxed: you drive, the truck shoots · {0}"
 CARD_LEVEL,Stufe,Level
 HINT_PREFIX,TIPP: {0},TIP: {0}
 HINT_ROLES,"Fahrer: Zwerge umfahren, Drift (Leertaste · A) lädt Turbo. Schütze: zielen mit Maus · rechtem Stick, feuern mit Linksklick · RT.","Driver: run gnomes over, drifting (Space · A) charges turbo. Gunner: aim with mouse · right stick, fire with left click · RT."
@@ -900,12 +971,12 @@ HINT_ROLES_SOLO,"Solo fährst und schießt du: lenken mit WASD · linkem Stick, 
 HINT_TASK_ICECREAM,"Kunde mit Waffel über dem Kopf! Er will die Sorte in Farbe und Form seiner Blase. Schütze: Sorte wechseln (E · Mausrad · Steuerkreuz rechts) und ihn mit der passenden Sorte treffen.","Customer with a cone overhead! They want the flavour in the colour and shape of their bubble. Gunner: switch flavour (E · mouse wheel · D-pad right) and hit them with the matching one."
 HINT_TASK_ICECREAM_SOLO,"Kunde mit Waffel über dem Kopf! Fahr in Wurfweite und schieß auf ihn. Die passende Sorte stellt sich solo von selbst ein (von Hand: E · Mausrad).","Customer with a cone overhead! Get within throwing range and shoot them. Solo, the right flavour is picked for you (manually: E · mouse wheel)."
 HINT_TASK_GARBAGE,"Müllwagen: Anwohner wollen ihre Tonne geleert haben. Schütze: Klappe in ihrer Farbe öffnen (E · Steuerkreuz rechts) und treffen. Geschossen wird nur nach vorn, also Nase zum Anwohner.","Garbage truck: residents want their bin emptied. Gunner: open the lid in their colour (E · D-pad right) and hit them. You only shoot forward, so point the nose at them."
-HINT_TASK_TRACTOR,"Traktor: Das Mähwerk mäht alles vor dir und füllt den Grasfangkorb. Schütze: Korb mit E · Steuerkreuz rechts auf den Zielpunkt leeren. Die Wolke bremst Gegner und bedient Kleingärtner.","Tractor: the mower cuts everything in front and fills the grass catcher. Gunner: empty it onto the aim point with E · D-pad right. The cloud slows enemies and serves gardeners."
+HINT_TASK_TRACTOR,"Traktor: Das Mähwerk mäht alles vor dir und füllt den Grasfangkorb. Schütze: E · Steuerkreuz rechts tippen wirft eine Mulch-Wolke, halten presst einen Heuballen. Wer den Korb aufhebt, liefert Kleingärtnern im Vorbeifahren mit Trinkgeld.","Tractor: the mower cuts everything in front and fills the grass catcher. Gunner: tap E · D-pad right for a mulch cloud, hold it to press a hay bale. Keep the catcher full and you deliver to gardeners as you drive by, for a tip."
 HINT_TASK_LIMO,"Limousine: Geworfen wird nur nach hinten. Hochzeitsgäste wollen eine Gabe (Rosen, Reis, Konfetti, wechseln mit E · Steuerkreuz rechts). Fahrer: an ihnen vorbeifahren.","Limo: you only throw backwards. Wedding guests want a gift (roses, rice, confetti, switch with E · D-pad right). Driver: drive past them."
 HINT_TASK_PIZZA,"Pizza-Roller: Geworfen wird nur nach rechts. Der Ofen backt Pizzen, E · Steuerkreuz rechts wirft die älteste zum Besteller. Heiß geliefert gibt es mehr Trinkgeld.","Pizza scooter: you only throw to the right. The oven bakes pizzas, E · D-pad right throws the oldest to the customer. Delivered hot pays more tips."
-HINT_TASK_FIRE,"Feuerwehr: Der Wasserwerfer schiebt Gegner weg. Schütze: Druck pumpen mit E · Steuerkreuz rechts, im Takt der Musik am besten. Brennende Lauben löschen, bevor sie abbrennen.","Fire engine: the water cannon pushes enemies away. Gunner: pump pressure with E · D-pad right, best to the beat. Put out burning sheds before they burn down."
+HINT_TASK_FIRE,"Feuerwehr: Der Wasserwerfer schiebt Gegner weg. Schütze: E · Steuerkreuz rechts wechselt die Düse: breit räumt frei, gebündelt trifft und löscht, Stoß sammelt Druck für einen Schwall. Brennende Lauben löschen, bevor sie abbrennen.","Fire engine: the water cannon pushes enemies away. Gunner: E · D-pad right switches the nozzle: wide clears space, focused hits hard and puts out fires, surge saves pressure for one big blast. Put out burning sheds before they burn down."
 HINT_TASK_SCHOOL,"Fahrschule: Der Prüfungsbogen nennt die nächste Ansage. Schütze: Schild hochhalten (E · Steuerkreuz rechts), dann hat der Fahrer 4 s. Der Fahrlehrer bremst mit (Leertaste · A).","Driving school: the test sheet shows the next instruction. Gunner: raise the sign (E · D-pad right), then the driver has 4 s. The instructor can brake too (Space · A)."
-HINT_CAPS,"Bunte Mützen: Die Sorte in Mützenfarbe macht doppelten Schaden. Schütze: Sorte passend wechseln.","Coloured hats: the flavour matching the hat does double damage. Gunner: switch flavours to match."
+HINT_CAPS,"Bunte Mützen: Die Sorte in Mützenfarbe macht mehr Schaden, bei Bossen sogar doppelt. Schütze: Sorte passend wechseln.","Coloured hats: the flavour matching the hat does extra damage, double against bosses. Gunner: switch flavours to match."
 HINT_CHAIN,"Kette! Jeder bediente Kunde, Lieferstopp und Boss ist ein Glied und füllt die Kühlung (rosa Balken oben rechts). Drift-Turbos und Würfe kühlen nur nach. Ist sie leer, reißt die Kette. Lange Ketten vervielfachen die Punkte.","Chain! Every served customer, delivery stop and boss is a link and refills the cooling (pink bar top right). Drift turbos and throws only top it up a little. When it runs out, the chain breaks. Long chains multiply your points."
 HINT_DRAFT,"Kartenwahl: Jeder zeigt auf eine Karte. Seid ihr uneins, entscheidet der Kapitän. Jeder hat ein Veto pro Runde (Q · Y).","Card pick: each of you points at a card. If you disagree, the captain decides. Each of you has one veto per run (Q · Y)."
 HINT_STOP,"Lieferstopp: Folgt dem Pfeil und bleibt 15 s in der grünen Zone. Dafür gibt es vollen Tank, Reparatur und eine Gratis-Karte. Verpasst ihr ihn, kommt das Ordnungsamt.","Delivery stop: follow the arrow and stay in the green zone for 15 s. You get a full tank, repairs and a free card. Miss it and the inspector comes."
@@ -923,13 +994,16 @@ MENU_CARDTIME_0,Kartenwahl: 6 Sekunden,Card pick: 6 seconds
 MENU_CARDTIME_1,Kartenwahl: 12 Sekunden,Card pick: 12 seconds
 MENU_CARDTIME_2,Kartenwahl: ohne Uhr,Card pick: no timer
 MENU_CARDTIME_DETAIL,"Bedenkzeit beim Level-up. Ohne Uhr steht das Spiel, bis beide gewählt haben; seid ihr uneinig, entscheidet der Kapitän. Die erste Wahl jeder Schicht läuft immer ohne Uhr. Online gilt die Einstellung des Gastgebers.","Thinking time at level-up. With no timer the game stands still until both have picked; if you disagree, the captain decides. The first pick of each shift never has a timer. Online, the host's setting applies."
+MENU_STOPSWAP_ON,Rollentausch am Lieferstopp: automatisch,Role swap at delivery stops: automatic
+MENU_STOPSWAP_OFF,Rollentausch am Lieferstopp: frei,Role swap at delivery stops: free
+MENU_STOPSWAP_DETAIL,"Automatisch: Beim Einfahren in einen Lieferstopp springt der Wagen übers Dach und ihr tauscht die Plätze, bei der Durchfahrt erst nach dem letzten Tor. Frei: Ihr bleibt auf euren Plätzen und tauscht nur, wenn einer die Tausch-Taste drückt und der andere bestätigt. Online gilt die Einstellung des Gastgebers.","Automatic: when you enter a delivery stop, the truck jumps over its roof and you swap seats; at a drive-thru only after the last gate. Free: you keep your seats and only swap when one of you presses the swap button and the other confirms. Online, the host's setting applies."
 MENU_SHADOWS_HIGH,Schatten: hoch,Shadows: high
 MENU_SHADOWS_LOW,Schatten: niedrig,Shadows: low
 MENU_SHADOWS_OFF,Schatten: aus,Shadows: off
 MENU_HINTS_DETAIL,"Kurze Tipps in den ersten Schichten: Jede Mechanik wird einmal erklärt, wenn sie zum ersten Mal auftaucht (Kunden, Kette, Kartenwahl, Lieferstopp, Sonderwaffe …), jeder Wagen beim ersten Einsatz.\n\nWieder einschalten zeigt alle Tipps noch einmal.","Short tips in your first shifts: each mechanic is explained once, the first time it shows up (customers, chain, card pick, delivery stop, special weapon …), and each vehicle on its first run.\n\nTurning them back on shows all tips again."
 MENU_SHADOWS_DETAIL,"Hoch: weiche Schatten bis weit voraus.\nNiedrig: nur große Dinge werfen Schatten, kürzere Sicht. Für Steam Deck und schwächere Grafikkarten.\nAus: keine Schatten, am schnellsten.","High: soft shadows far ahead.\nLow: only large objects cast shadows, shorter range. For Steam Deck and weaker graphics cards.\nOff: no shadows, fastest."
-ONBOARDING_1,"Erste Schicht: Kunden bedienen, Lieferstopps anfahren, Wagen heil halten. Mehr kommt in den nächsten Schichten.","First shift: serve customers, reach the delivery stops, keep the truck in one piece. More comes in the next shifts."
-ONBOARDING_2,"Neu in dieser Schicht: Tagesaufträge, Funk-Aufträge der Chefin und die Bimmel (H · X).","New this shift: daily goals, the boss's radio orders and the chime (H · X)."
+ONBOARDING_1,"Erste Schicht: Kunden bedienen, Lieferstopps anfahren, Wagen heil halten. Die Bimmel (H · X) lockt Kunden. Mehr kommt in den nächsten Schichten.","First shift: serve customers, reach the delivery stops, keep the truck in one piece. The chime (H · X) draws customers. More comes in the next shifts."
+ONBOARDING_2,"Neu in dieser Schicht: Tagesaufträge und Funk-Aufträge der Chefin.","New this shift: daily goals and the boss's radio orders."
 ONBOARDING_3,"Neu in dieser Schicht: Kompromiss-Karten (stark, mit Haken) und Sonderkarten (beide hupen).","New this shift: compromise cards (strong, with a catch) and special cards (both honk)."
 HINT_ROLES_RELAXED,"Solo entspannt: Du fährst nur (WASD · linker Stick, RT Gas, LT Bremse). Der Wagen zielt, schießt und bedient Kunden selbst. Greifhaken: rechte Maustaste · RB.","Solo relaxed: you only drive (WASD · left stick, RT gas, LT brake). The truck aims, shoots and serves customers by itself. Grappling hook: right mouse · RB."
 HINT_TASK_ICECREAM_RELAXED,"Kunde mit Waffel über dem Kopf! Fahr in Wurfweite, der Wagen wirft ihm das passende Eis selbst zu.","Customer with a cone overhead! Get within throwing range, the truck throws them the right ice cream by itself."
@@ -940,3 +1014,49 @@ CONTROLS_PING,"Pings über dem Wagen und auf der Minikarte: Steuerkreuz links �
 PING_HERE,"Hier lang!","This way!"
 PING_DANGER,"Achtung!","Watch out!"
 PING_FUEL,"Tanken!","Refuel!"
+ENEMY_RACCOON,Waschbär Langfinger,Sticky-Fingers the Raccoon
+ENEMY_RACCOON_HINT,"ZWISCHENBOSS: Waschbär Langfinger! Klaut er Sprit, hinterher: rammen oder Haken!","MID-BOSS: Sticky-Fingers the Raccoon! If he steals fuel, chase him: ram or hook!"
+ENEMY_RACCOON_ENRAGED,Langfinger wirft mit Bananenschalen! Glatte Flecken umfahren.,Sticky-Fingers is throwing banana peels! Steer around the slippery spots.
+ENEMY_RACCOON_HOOKED,Am Schwanz gepackt! Beute fällt!,Grabbed by the tail! He drops the loot!
+CODEX_RACCOON,"Waschbär Langfinger, Zwischenboss des Campingplatzes. Schleicht flink um den Wagen und nimmt so wenig Schaden. Mit Anlauf (rote Linie) schnappt er sich Sprit und flieht zu seinem Bau: Mit Beute ist er langsamer und verwundbar. Rammen, der Greifhaken oder genug Treffer lassen ihn die Beute fallen. Entkommt er, frisst er sie und heilt sich. Weicht ihr aus, stolpert er. Stinkwolken hauen ihn um.","Sticky-Fingers the Raccoon, mid-boss of the campsite. Prowls nimbly around the truck and takes little damage. With a run-up (red line) he grabs fuel and flees to his den: carrying loot he is slower and vulnerable. Ramming, the grappling hook or enough hits make him drop it. If he gets away he eats it and heals. Dodge him and he trips. Stink clouds knock him over."
+ENEMY_MOWER,Mähroboter Robbi,Robbie the Robo-Mower
+ENEMY_MOWER_HINT,"ZWISCHENBOSS: Mähroboter Robbi! Akku leer? Stellt euch auf seine Ladestation!","MID-BOSS: Robbie the Robo-Mower! Battery low? Park on his charging dock!"
+ENEMY_MOWER_ENRAGED,Robbi mäht schneller und schleudert Steine!,Robbie mows faster and flings stones!
+ENEMY_MOWER_HOOKED,Not-Aus gedrückt! Robbi steht still!,Emergency stop! Robbie is shut down!
+CODEX_MOWER,"Mähroboter Robbi, Zwischenboss der Kleingartenkolonie. Sein Stahlgehäuse schluckt fast die Hälfte des Schadens. Mäht mit Ausfallschritten auf den Wagen zu (rote Spur: rausfahren oder springen). Ist der Akku leer, fährt er zur Ladestation. Steht der Wagen darauf oder fährt er drauf, während Robbi lädt, ist der Akku leer und er liegt lange offen da. Rasensprenger und der Greifhaken (Not-Aus) legen ihn kurz still.","Robbie the Robo-Mower, mid-boss of the allotments. His steel shell soaks up almost half the damage. Lunges at the truck (red track: get out or jump). When his battery runs low he heads for his charging dock. If the truck is parked on it, or drives onto it while he charges, his battery dies and he lies open for a long time. Sprinklers and the grappling hook (emergency stop) shut him down briefly."
+ENEMY_FISHMONGER,Hein und Fiete,Hein and Fiete
+ENEMY_FISHMONGER_HINT,"ZWISCHENBOSS: Hein und Fiete! Nicht zwischen die beiden, und beide kurz nacheinander umhauen!","MID-BOSS: Hein and Fiete! Don't get caught between them, and take both down close together!"
+ENEMY_FISHMONGER_ENRAGED,Jetzt fliegen Fische! Die Möwen kommen!,Now the fish are flying! Here come the gulls!
+ENEMY_FISHMONGER_HOOKED,Im eigenen Netz verheddert!,Tangled in his own net!
+CODEX_FISHMONGER,"Hein und Fiete, Zwischenboss des Hafens: zwei Fischhändler. Sie nehmen den Wagen in die Zange und werfen ein Netz quer über eure Fahrspur (rote Linie): Tempo oder Richtung ändern oder drüberspringen. Wer im Netz hängt, fährt langsam. Verfehlen sie, verheddern sie sich und nehmen mehr Schaden. Fällt einer, belebt der andere ihn in zehn Sekunden wieder. Ab halben HP werfen sie Fische, die Möwen anlocken.","Hein and Fiete, mid-boss of the harbour: two fishmongers. They flank the truck and throw a net across your path (red line): change speed or direction, or jump over it. Caught in the net, you drive slowly. If they miss, they get tangled and take more damage. If one falls, the other revives him within ten seconds. Below half health they throw fish that attract gulls."
+ENEMY_GHOST,"Buhuu, das Geisterbahn-Gespenst","Booboo the Ghost Train Spook"
+ENEMY_GHOST_HINT,"ZWISCHENBOSS: Buhuu! Nur im Scheinwerfer verwundbar: Fahrer, Nase drauf!","MID-BOSS: Booboo! Only vulnerable in your headlights: driver, point the nose at it!"
+ENEMY_GHOST_ENRAGED,Buhuu spukt jetzt hinter euch auf!,Booboo now pops up behind you!
+ENEMY_GHOST_HOOKED,Bettlaken am Haken! Gebannt!,Bedsheet on the hook! Banished!
+CODEX_GHOST,"Buhuu, das Geisterbahn-Gespenst, Zwischenboss des Vulkan-Freizeitparks. Im Dunkeln geht fast alles durch es hindurch, nur im Scheinwerferkegel vor dem Wagen nimmt es vollen Schaden. Deshalb schleicht es sich hinter den Wagen. Lange genug angestrahlt, ist es gebannt: doppelter Schaden, und es lässt sich rammen. Fliegt mit Vorwarnung buhend durch den Wagen (Scheibe beschlagen). Ab halben HP taucht es hinter euch auf.","Booboo the Ghost Train Spook, mid-boss of the volcano theme park. In the dark almost everything passes through it; only in the headlight cone in front of the truck does it take full damage. So it sneaks up behind you. Keep it lit long enough and it is banished: double damage, and it can be rammed. Swoops through the truck with a warning, booing (windscreen fogs up). Below half health it pops up behind you."
+BOSS_NOTE_PROWL,Flink: schwer zu treffen,Nimble: hard to hit
+BOSS_NOTE_FLEE,"Hat euren Sprit! Hinterher: rammen, Haken, schießen!","He has your fuel! Chase him: ram, hook, shoot!"
+BOSS_NOTE_STUMBLED,Gestolpert: rammen!,Tripped: ram him!
+BOSS_NOTE_FEAST,Frisst eure Beute!,Eating your loot!
+BOSS_NOTE_SHELL,Stahlgehäuse: Akku leer abwarten,Steel shell: wait for the battery to run down
+BOSS_NOTE_HOMING,Fährt zur Ladestation: Wagen draufstellen!,Heading for the dock: park the truck on it!
+BOSS_NOTE_DOCKED,Lädt: gepanzert,Charging: armoured
+BOSS_NOTE_DRAINED,Akku leer: doppelter Schaden,Battery dead: double damage
+BOSS_NOTE_FLANK,"Netz droht: nicht zwischen die beiden!","Net incoming: don't get caught between them!"
+BOSS_NOTE_TANGLED,Verheddert: draufhalten!,Tangled: let them have it!
+BOSS_NOTE_MOURN,"Belebt den anderen wieder: schnell umhauen!","Reviving the other one: take him down fast!"
+BOSS_NOTE_DARK,"Im Dunkeln: Scheinwerfer drauf!","In the dark: get it in your headlights!"
+BOSS_NOTE_LIT,Im Licht: draufhalten!,In the light: let it have it!
+BOSS_NOTE_BANISHED,Gebannt: doppelter Schaden und rammen!,Banished: double damage and ram it!
+BOSS_RACCOON_STOLE,Langfinger hat Sprit geklaut! Hinterher!,Sticky-Fingers stole fuel! After him!
+BOSS_RACCOON_DROP,Beute fallen gelassen! Kanister einsammeln!,He dropped the loot! Grab the can!
+BOSS_RACCOON_FEAST,Entkommen! Er frisst euren Sprit.,He got away! He's eating your fuel.
+BOSS_RACCOON_STUMBLED,Daneben! Er stolpert – rammen!,Missed! He trips – ram him!
+BOSS_MOWER_HOMING,Akku leer! Robbi will zur Ladestation!,Battery low! Robbie wants his dock!
+BOSS_MOWER_DRAINED,Station besetzt! Robbi liegt still – draufhalten!,Dock taken! Robbie is dead in the water – let him have it!
+BOSS_MOWER_DOCKED,Robbi lädt. Nächstes Mal die Station blockieren!,Robbie is charging. Block the dock next time!
+BOSS_FISH_TANGLED,Daneben! Die zwei hängen im eigenen Netz!,Missed! The two are stuck in their own net!
+BOSS_FISH_MOURN,Einer liegt! Den anderen schnell umhauen!,One is down! Take the other one out fast!
+BOSS_FISH_REVIVED,Zu spät: wieder auf den Beinen!,Too late: back on his feet!
+BOSS_GHOST_BANISHED,Gebannt! Draufhalten und rammen!,Banished! Let it have it and ram it!
+BOSS_GHOST_BOO,Buh! Raus aus der Linie!,Boo! Get out of the line!

@@ -90,6 +90,8 @@ public static class SessionSnapshot
         w.Byte((byte)c.OvenCount);
         w.Byte((byte)(c.OvenHeat * 255f));
         w.Byte((byte)(c.WaterPressure * 255f));
+        // Düse der Feuerwehr (Bit 0–1) und Traktor presst gerade einen Heuballen (Bit 4), Protokoll 33.
+        w.Byte((byte)((byte)c.Nozzle | (c.BalePressing ? 16 : 0)));
         // Fahrschulwagen (Protokoll 23): Ansage (Schild, Phase), Restzeit in Zehntelsekunden, Leitkegel (Bit 0: fliegt).
         w.Byte((byte)((byte)c.Sign | (byte)c.SignPhase << 4));
         w.Byte((byte)Math.Clamp(c.SignTimeLeft * 10f, 0f, 255f));
@@ -105,10 +107,16 @@ public static class SessionSnapshot
         foreach (ref readonly var k in customers)
         {
             w.Pos(k.Pos);
-            w.Byte((byte)((byte)k.Wants | (byte)k.State << 4 | (k.Heard ? 64 : 0)));
+            w.Byte((byte)((byte)k.Wants | (byte)k.State << 4 | (k.Heard ? 64 : 0) | (k.Vip ? 128 : 0)));
             w.Byte((byte)Math.Clamp(k.Patience / Math.Max(1f, k.MaxPatience) * 255f, 0f, 255f));
             w.Byte(k.Id);
+            if (k.Vip) w.Byte(k.Courses); // Protokoll 32: VIP-Kunde mit offenen Gängen
         }
+        // Schichtereignis (Protokoll 32): laufendes, Restzeit in Sekunden, Zähler und Art des zuletzt beendeten.
+        w.Byte((byte)c.ActiveEvent);
+        w.Byte((byte)Math.Clamp(MathF.Ceiling(c.EventTimeLeft), 0f, 255f));
+        w.Byte(c.EventEndSeq);
+        w.Byte((byte)((byte)c.LastEndedEvent | (c.LastEventSucceeded ? 128 : 0)));
         var enemies = c.Enemies.Items;
         w.UShort((ushort)enemies.Length);
         foreach (ref readonly var e in enemies)
@@ -254,10 +262,13 @@ public sealed class CombatReplica
         for (int i = 0; i < bandCount; i++) band[i] = (IceFlavor)r.Byte();
         int sorted = r.UShort();
         w.SetReplicaBand(band[..bandCount], sorted, r.UShort());
-        w.SetReplicaBasket(r.Byte() / 255f);
+        float basket = r.Byte() / 255f;
         int oven = r.Byte();
         w.SetReplicaOven(oven, r.Byte() / 255f);
-        w.SetReplicaPressure(r.Byte() / 255f);
+        float pressure = r.Byte() / 255f;
+        byte tools = r.Byte();
+        w.SetReplicaBasket(basket, (tools & 16) != 0);
+        w.SetReplicaPressure(pressure, (WaterNozzle)(tools & 3));
         byte sign = r.Byte();
         w.SetReplicaSign((DrivingSign)(sign & 0x0F), (SignPhase)(sign >> 4 & 3), r.Byte() / 10f);
         int coneCount = r.Byte();
@@ -276,10 +287,16 @@ public sealed class CombatReplica
             byte kb = r.Byte();
             float patience = r.Byte() / 255f * CustomerField.Patience;
             byte id = r.Byte();
+            byte courses = (kb & 128) != 0 ? r.Byte() : (byte)0;
             if (i < _customers.Length)
-                _customers[i] = new Customer { Pos = pos, Wants = (IceFlavor)(kb & 0x0F), State = (CustomerState)(kb >> 4 & 3), Heard = (kb & 64) != 0, Patience = patience, MaxPatience = CustomerField.Patience, Id = id };
+                _customers[i] = new Customer { Pos = pos, Wants = (IceFlavor)(kb & 0x0F), State = (CustomerState)(kb >> 4 & 3), Heard = (kb & 64) != 0, Patience = patience, MaxPatience = CustomerField.Patience, Id = id, Courses = courses };
         }
         w.Customers.LoadReplica(_customers.AsSpan(0, Math.Min(customers, _customers.Length)));
+        var activeEvent = (ShiftEvent)r.Byte();
+        float eventLeft = r.Byte();
+        byte endSeq = r.Byte();
+        byte ended = r.Byte();
+        w.SetReplicaShiftEvent(activeEvent, eventLeft, endSeq, (ShiftEvent)(ended & 0x7F), (ended & 128) != 0);
 
         // Bisherige Anzeige-Positionen merken, damit neue Ziele weich angefahren werden.
         _previous.Clear();

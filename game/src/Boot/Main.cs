@@ -82,7 +82,10 @@ public partial class Main : Node3D
     private SessionParts _parts = null!;
     private DriveTuning _baseTuning = null!;
     private int _statsVersion = -1;
-    private int _pendingLevelUps;
+    /// <summary>Gesammelte Aufwertungen und Takt der Kartenwahl (Gutachten 18.12.2026, Punkt 17).</summary>
+    private readonly DraftPacer _drafts = new();
+    /// <summary>Wie oft die Karte der laufenden Wahl zählt (Doppel-Aufwertung).</summary>
+    private int _draftTimes = 1;
     private int _pendingCrates;
     private bool _crateDraft;
 
@@ -146,12 +149,13 @@ public partial class Main : Node3D
 
         // Woche 2: Kampf (Gegner, Waffen, Drops) und Greifhaken
         _combat = new CombatWorld(NetSession.Seed) { Biome = NetSession.Biome, Vehicle = NetSession.Vehicle };
-        // Duo-Test (Gutachten 11.12.2026, Punkt 6): --ohne-hitze spielt den Softeis-Werfer ohne Überhitzung (Host rechnet).
-        _combat.HeatEnabled = !args.Contains("--ohne-hitze");
+        // Überhitzung ist seit dem Gutachten vom 18.12.2026 (Punkt 10) aus und kommt nur mit dem Überdruck-Ventil.
+        // Duo-Vergleich: --mit-hitze spielt den Softeis-Werfer wie früher immer mit Überhitzung (Host rechnet).
+        _combat.HeatAlways = args.Contains("--mit-hitze");
         Vehicles.Apply(NetSession.Vehicle, _combat.Stats);
         _combat.Resources.SetMaxHp(_combat.Stats[StatId.MaxHp]);
         _combat.ScatterFuelCanisters(25);
-        _combat.SortingInspector += () => _hud.Flash(Loc.T("SORT_INSPECTOR"), 2.5);
+        _combat.SortingInspector += () => _hud.Flash(Loc.T("SORT_INSPECTOR"), 2.5, MessagePriority.Order);
         _renderer = new CombatRenderer { Name = "CombatRenderer" };
         AddChild(_renderer);
         // Sorte über der Klappe bzw. leuchtende Tonne am Müllwagen (Lesbarkeit 11.12.2026).
@@ -198,6 +202,7 @@ public partial class Main : Node3D
         SetUpPings();
         _hud.AddChild(_miniMap);
         _sfx = new Sfx { Name = "Sfx" };
+        _sfx.SetMotifKey(ZweiAmSteuer.Core.Audio.MusicCatalog.ForBiome((int)NetSession.Biome));
         AddChild(_sfx);
         _sfx.SetVehicle(NetSession.Vehicle);
         _sfx.StartAmbience(NetSession.Biome);
@@ -247,13 +252,15 @@ public partial class Main : Node3D
         bool showMenu = _mode == SessionMode.Local && !skipHof && !s_menuDone && NetSession.Transport == null;
         if (showMenu) OpenMenu();
         else if (_mode != SessionMode.Guest && !skipHof) StartHof();
+        // Ohne Hof (Tests, --ohne-hof) gilt die Einstiegsstufe trotzdem, online geht sie an den Gast.
+        else if (_mode != SessionMode.Guest) ApplyOnboarding();
 
         HookMusic();
 
         if (NetSession.PendingBanner is { } banner)
         {
             var parts = banner.Split('|');
-            _hud.Flash(parts.Length > 1 ? Loc.F(parts[0], parts[1]) : Loc.T(parts[0]), 3.0);
+            _hud.Flash(parts.Length > 1 ? Loc.F(parts[0], parts[1]) : Loc.T(parts[0]), 3.0, MessagePriority.System);
             NetSession.PendingBanner = null;
         }
     }
@@ -287,13 +294,14 @@ public partial class Main : Node3D
         _vehicle.Teleport(new Vector3(Courtyard.StartPos.X, 0.3f, Courtyard.StartPos.Y), 0f, 0f);
         _rig.Snap();
         hof.DriftDone += () => _sfx.Play(SfxId.CardLock);
+        hof.BarrierWithoutDrift += () => _hud.Flash(Loc.T("HOF_NO_DRIFT"), 1.8);
         hof.SwitchDone += () => _sfx.Play(SfxId.CardLock);
-        hof.OrderDone += () => { _sfx.Play(SfxId.Delivered); _hud.Flash(Loc.T("HOF_ORDER_DONE"), 1.5); };
-        hof.GateOpened += () => { _sfx.Play(SfxId.TeamSpirit); _hud.Flash(Loc.T("HOF_GO"), 2.0); };
+        hof.OrderDone += () => { _sfx.Play(SfxId.Delivered); _hud.Flash(Loc.T("HOF_ORDER_DONE"), 1.5, MessagePriority.Order); };
+        hof.GateOpened += () => { _sfx.Play(SfxId.TeamSpirit); _hud.Flash(Loc.T("HOF_GO"), 2.0, MessagePriority.Order); };
         hof.Left += () =>
         {
             // Durchs Tor: an den Start der Arena, mit dem Tempo von eben.
-            _vehicle.Teleport(new Vector3(0f, 0.3f, 0f), 0f, Mathf.Max(0f, _vehicle.Model.ForwardSpeed));
+            _vehicle.Teleport(ArenaStart, 0f, Mathf.Max(0f, _vehicle.Model.ForwardSpeed));
             _rig.Snap();
             _sfx.Play(SfxId.StopOpen);
             _combat.Customers.Clear();
@@ -311,6 +319,16 @@ public partial class Main : Node3D
             && new Vector2(p.X - Courtyard.SwitchPos.X, p.Z - Courtyard.SwitchPos.Y).Length() < Courtyard.SwitchRadius;
     }
 
+    /// <summary>Start der Arena nach dem Hof (Strand an der Wasserkante, Gutachten 18.12.2026, Punkt 25).</summary>
+    private static Vector3 ArenaStart
+    {
+        get
+        {
+            var p = ZweiAmSteuer.Core.World.Biomes.ArenaStart(NetSession.Biome);
+            return new Vector3(p.X, 0.3f, p.Y);
+        }
+    }
+
     /// <summary>Hof überspringen (Enter): direkt an den Start der Arena, die Runde beginnt.</summary>
     private void SkipHof()
     {
@@ -318,7 +336,7 @@ public partial class Main : Node3D
         if (!hof.Active) return;
         hof.Skip();
         _combat.Customers.Clear();
-        _vehicle.Teleport(new Vector3(0f, 0.3f, 0f), 0f, 0f);
+        _vehicle.Teleport(ArenaStart, 0f, 0f);
         _rig.Snap();
         _sfx.Play(SfxId.StopOpen);
         AnnounceOnboarding();
@@ -486,9 +504,9 @@ public partial class Main : Node3D
         if (_mode == SessionMode.Local && !_endAnnounced)
         {
             _paused = true;
-            _hud.Flash($"{head}\n{Loc.F("DEVICES_CHANGED", _devices[0], _devices[1])}", 999);
+            _hud.Flash($"{head}\n{Loc.F("DEVICES_CHANGED", _devices[0], _devices[1])}", 999, MessagePriority.System);
         }
-        else _hud.Flash(head);
+        else _hud.Flash(head, 1.5, MessagePriority.System);
     }
 
     /// <summary>
@@ -549,26 +567,26 @@ public partial class Main : Node3D
         {
             s_soloForced = !s_soloForced;
             UpdateSolo();
-            _hud.Flash(Loc.T(!_solo ? "SOLO_OFF" : SoloRelaxed ? "SOLO_ON_RELAXED" : "SOLO_ON"));
+            _hud.Flash(Loc.T(!_solo ? "SOLO_OFF" : SoloRelaxed ? "SOLO_ON_RELAXED" : "SOLO_ON"), 1.5, MessagePriority.System);
         }
         else if (InputActions.Pressed(e, InputActions.TogglePs1))
         {
             _ps1.Toggle();
-            _hud.Flash(Loc.T(_ps1.Enabled ? "PS1_ON" : "PS1_OFF"));
+            _hud.Flash(Loc.T(_ps1.Enabled ? "PS1_ON" : "PS1_OFF"), 1.5, MessagePriority.System);
         }
         else if (InputActions.Pressed(e, InputActions.ToggleLanguage))
         {
             Loc.Toggle();
             s_language = Loc.Current;
             _hud.RefreshHelp();
-            _hud.Flash(Loc.T("LANGUAGE"));
+            _hud.Flash(Loc.T("LANGUAGE"), 1.5, MessagePriority.System);
         }
         else if (InputActions.Pressed(e, InputActions.HostSteam) && _mode == SessionMode.Local && BuildInfo.Allows(PlayMode.OnlineHost))
-            _hud.Flash(HostSteamMessage(), 4.0);
+            _hud.Flash(HostSteamMessage(), 4.0, MessagePriority.System);
         else if (InputActions.Pressed(e, InputActions.HostLan) && _mode == SessionMode.Local && BuildInfo.Allows(PlayMode.OnlineHost))
-            _hud.Flash(HostLanMessage(), 4.0);
+            _hud.Flash(HostLanMessage(), 4.0, MessagePriority.System);
         else if (InputActions.Pressed(e, InputActions.JoinLan) && _mode == SessionMode.Local)
-            _hud.Flash(JoinLanMessage(), 4.0);
+            _hud.Flash(JoinLanMessage(), 4.0, MessagePriority.System);
         else if (InputActions.Pressed(e, InputActions.LeaveSession) && NetSession.Transport != null)
         {
             NetSession.Close(silent: false);
@@ -582,12 +600,12 @@ public partial class Main : Node3D
         {
             s_devicesSwapped = !s_devicesSwapped;
             AssignDevices();
-            _hud.Flash($"Spieler 1: {_devices[0]} · Spieler 2: {_devices[1]}");
+            _hud.Flash($"Spieler 1: {_devices[0]} · Spieler 2: {_devices[1]}", 1.5, MessagePriority.System);
         }
         else if (test && InputActions.Pressed(e, InputActions.DebugStress) && _mode != SessionMode.Guest)
         {
             _combat.StressTest = !_combat.StressTest;
-            _hud.Flash(_combat.StressTest ? "Stresstest: 300 Gegner" : "Stresstest aus");
+            _hud.Flash(_combat.StressTest ? "Stresstest: 300 Gegner" : "Stresstest aus", 1.5, MessagePriority.System);
         }
         else if (test && InputActions.Pressed(e, InputActions.DebugSkipMinute) && _mode != SessionMode.Guest && !_endAnnounced)
             SkipMinute();
@@ -606,7 +624,7 @@ public partial class Main : Node3D
         }
         if (_mode != SessionMode.Local)
         {
-            _hud.Flash(Loc.T("NET_NO_PAUSE"), 2.5);
+            _hud.Flash(Loc.T("NET_NO_PAUSE"), 2.5, MessagePriority.System);
             return;
         }
         // Gamepad-Wechsel pausiert ohne Menü (Hinweis im Banner); Start geht dann direkt weiter.
@@ -627,7 +645,7 @@ public partial class Main : Node3D
     {
         if (_endAnnounced) return;
         if (_mode == SessionMode.Local) OpenPause(help: true);
-        else _hud.Flash($"{Loc.T("HELP_1")}\n{Loc.T("HELP_2")}", 8.0);
+        else _hud.Flash($"{Loc.T("HELP_1")}\n{Loc.T("HELP_2")}", 8.0, MessagePriority.System);
     }
 
     private bool _paused;
@@ -649,7 +667,7 @@ public partial class Main : Node3D
             return;
         }
         _restartArmedUntilMs = now + RestartConfirmMs;
-        _hud.Flash(Loc.T("RESTART_CONFIRM"), RestartConfirmMs / 1000.0);
+        _hud.Flash(Loc.T("RESTART_CONFIRM"), RestartConfirmMs / 1000.0, MessagePriority.System);
     }
 
     private bool IsAssignedPad(int joyId)
@@ -729,6 +747,7 @@ public partial class Main : Node3D
             GuestTick((float)delta);
             return;
         }
+        if (_mode == SessionMode.Local && NetSession.Transport != null) PrepareWelcomeOnboarding();
         if (_mode == SessionMode.Local && NetSession.PumpLobby())
         {
             // Der Host hat ein Duell gewählt: der Gast wechselt in die Duell-Szene (Protokoll 27).
@@ -753,7 +772,7 @@ public partial class Main : Node3D
             {
                 MarkEnd();
                 _hud.ShowEnd(_zm != null ? ZombieMasterEnd() + "\n\n" + EndText() : EndText());
-                if (_director.Finished) _sfx.Play(SfxId.RunDone);
+                if (_director.Finished) _sfx.Play(SfxId.MotifVictory);
             }
             _endAnnounced = true;
             if (_mode == SessionMode.Host) HostSend();
@@ -770,6 +789,7 @@ public partial class Main : Node3D
         if (_draft.Active) DraftTick(realDt);
         _timeScale = TickTimeScale();
         float dt = realDt * _timeScale;
+        _drafts.Tick(dt);
 
         HandleHorns(dt);
         HandlePings();
@@ -815,6 +835,7 @@ public partial class Main : Node3D
         {
             TickZombieMaster(dt, snap);
             _combat.SpeakerBeatWait = (float)(Game.Current?.Music?.UntilEighth() ?? 0.0);
+            _combat.RouteGoal = _director.RouteGoal;
             _combat.Tick(snap, gunner.AimWorldXZ, gunner.Fire && !_draft.Active, dt, gunner.Special && !_draft.Active, gunner.Flavor && !_draft.Active);
             if (_combat.VehiclePush != System.Numerics.Vector2.Zero) _vehicle.Shove(_combat.VehiclePush * dt * 6f);
             if (_combat.VehicleKick != System.Numerics.Vector2.Zero) _vehicle.Shove(_combat.VehicleKick); // Schockwelle, Tentakel, Gasflasche
@@ -902,6 +923,8 @@ public partial class Main : Node3D
         if (_mode == SessionMode.Host) HostPackets(scripted);
     }
 
+    private string _swapRequestText = "";
+
     private void HandleSwapButtons()
     {
         int peers = _solo ? 1 : 2;
@@ -919,8 +942,11 @@ public partial class Main : Node3D
             if (before == RoofJumpState.Ready && _vehicle.RoofJump.State == RoofJumpState.Requested)
             {
                 string partner = Loc.T(role == SeatRole.Driver ? "ROLE_GUNNER" : "ROLE_DRIVER");
-                _hud.Flash(Loc.F("SWAP_REQUEST", peer, partner), RoofJumpController.RequestWindow);
+                _swapRequestText = Loc.F("SWAP_REQUEST", peer, partner);
+                _hud.Flash(_swapRequestText, RoofJumpController.RequestWindow, MessagePriority.Danger);
             }
+            // Bestätigt: Die Anfrage hat sich erledigt, die Mitte ist frei für die Rollenkarte nach der Landung.
+            else if (before == RoofJumpState.Requested && _vehicle.RoofJump.IsJumping) _hud.Withdraw(_swapRequestText);
         }
     }
 
@@ -1085,13 +1111,25 @@ public partial class Main : Node3D
         _sfx.Play(SfxId.Special);
     }
 
-    /// <summary>Pressladung (Müllblock) oder Heuballen-Walze rollt vom Wagen los (nur Optik; Treffer rechnet der Kampf).</summary>
+    /// <summary>
+    /// Pressladung (Müllblock), Heuballen-Walze oder kleiner Heuballen aus dem Korb rollt vom Wagen los (nur Optik;
+    /// Treffer rechnet der Kampf).
+    /// </summary>
     private void SpawnPressBlock(PressLaunch p)
     {
-        bool hay = p.Kind == RollKind.HayBale;
-        var block = new Node3D { Name = hay ? "Heuballen" : "Pressblock" };
+        bool small = p.Kind == RollKind.Bale;
+        bool hay = p.Kind == RollKind.HayBale || small;
+        var block = new Node3D { Name = small ? "Heuballen_klein" : hay ? "Heuballen" : "Pressblock" };
         AddChild(block);
-        if (hay)
+        if (small)
+        {
+            // Kleiner Ballen: halb so groß wie die Walze, eine Schnur.
+            var bale = Greybox.Cylinder(0.85f, 1.9f, new Color(0.9f, 0.8f, 0.4f), Vector3.Zero);
+            bale.RotationDegrees = new Vector3(0, 0, 90);
+            block.AddChild(bale);
+            block.AddChild(Greybox.Box(new Vector3(0.1f, 1.75f, 1.75f), new Color(0.55f, 0.36f, 0.24f), Vector3.Zero));
+        }
+        else if (hay)
         {
             // Runder Heuballen: liegender Zylinder mit Schnur.
             var bale = Greybox.Cylinder(1.5f, 3.2f, new Color(0.96f, 0.84f, 0.42f), Vector3.Zero);
@@ -1108,9 +1146,9 @@ public partial class Main : Node3D
             block.AddChild(Greybox.Box(new Vector3(0.6f, 0.6f, 2.05f), new Color(0.3f, 0.75f, 0.3f), new Vector3(0.6f, -0.3f, 0f)));
             block.AddChild(Greybox.Box(new Vector3(2.0f, 0.3f, 2.05f), new Color(0.3f, 0.45f, 1f), new Vector3(0.2f, 0.75f, 0f)));
         }
-        float range = hay ? CombatWorld.HayBaleRange : CombatWorld.PressRange;
-        float speed = hay ? CombatWorld.HayBaleSpeed : CombatWorld.PressSpeed;
-        var from = new Vector3(p.From.X, 1f, p.From.Y);
+        float range = small ? CombatWorld.BaleRange : hay ? CombatWorld.HayBaleRange : CombatWorld.PressRange;
+        float speed = small ? CombatWorld.BaleSpeed : hay ? CombatWorld.HayBaleSpeed : CombatWorld.PressSpeed;
+        var from = new Vector3(p.From.X, small ? 0.6f : 1f, p.From.Y);
         var dir = new Vector3(p.Dir.X, 0f, p.Dir.Y);
         float seconds = range / speed;
         block.GlobalPosition = from;
@@ -1146,13 +1184,15 @@ public partial class Main : Node3D
             BlastKind.Fire => new Color(1f, 0.45f, 0.08f, 0.85f),
             BlastKind.Extinguish => new Color(0.8f, 0.85f, 0.9f, 0.6f),
             BlastKind.Cones => new Color(1f, 0.5f, 0.1f, 0.7f),
+            BlastKind.WaterSurge => new Color(0.45f, 0.75f, 1f, 0.7f),
+            BlastKind.Bale => new Color(0.9f, 0.8f, 0.4f, 0.8f),
             _ => new Color(1f, 1f, 1f, 0.7f),
         };
         // Familienpizza: jeder Abpraller lenkt die fliegende Pizza zur Trefferstelle.
         if (kind == BlastKind.Pizza) MoveFamilyPizza(new Vector3(p.X, 1.2f, p.Y), 0.08f);
         SpawnExplosion(new Vector3(p.X, 0.3f, p.Y), r, c);
         if (kind is BlastKind.Mortar or BlastKind.GreaseFire or BlastKind.IceBall or BlastKind.Press or BlastKind.HayBale) _sfx.Play(SfxId.Explosion);
-        else if (kind is BlastKind.Clippings or BlastKind.Bouquet or BlastKind.Pizza or BlastKind.Extinguish or BlastKind.Cones) _sfx.Play(SfxId.Pop);
+        else if (kind is BlastKind.Clippings or BlastKind.Bouquet or BlastKind.Pizza or BlastKind.Extinguish or BlastKind.Cones or BlastKind.Bale or BlastKind.WaterSurge) _sfx.Play(SfxId.Pop);
         else if (kind == BlastKind.Fire) _sfx.Play(SfxId.Explosion);
     }
 
@@ -1175,6 +1215,7 @@ public partial class Main : Node3D
     private void UpdateHud()
     {
         _hudPresenter.Update(SeatsText, NetHudText, _combatMsAvg, Dt);
+        _vehicle.TickRoleMarkers(Dt, _seats.DriverPeer, _solo || _zm != null || InMenu);
         UpdateFireRam();
         TickHints();
     }
@@ -1186,7 +1227,7 @@ public partial class Main : Node3D
             SessionMode.Local => _devices[peer - 1].ToString(),
             _ => (peer == PeerOne) == (_mode == SessionMode.Host) ? _devices[0].ToString() : "online",
         };
-        return new HudPresenter.Seats(_seats.DriverPeer, Device(_seats.DriverPeer), _seats.GunnerPeer, Device(_seats.GunnerPeer), _solo);
+        return new HudPresenter.Seats(_seats.DriverPeer, Device(_seats.DriverPeer), _seats.GunnerPeer, Device(_seats.GunnerPeer), _solo, SoloRelaxed);
     }
 
     public static string FlavorKey(IceFlavor f) => HudPresenter.FlavorKey(f);

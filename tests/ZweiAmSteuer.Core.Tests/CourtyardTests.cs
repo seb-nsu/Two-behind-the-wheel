@@ -24,6 +24,21 @@ public class CourtyardTests
     }
 
     [Fact]
+    public void Durchfahrt_ohne_Drift_meldet_sich()
+    {
+        var h = new Courtyard();
+        h.Begin();
+        int missed = 0;
+        h.BarrierWithoutDrift += () => missed++;
+        h.Update(InBarrier, drifting: false, Dt);
+        h.Update(Courtyard.StartPos, drifting: false, Dt);
+        Assert.Equal(1, missed);
+        h.Update(InBarrier, drifting: true, Dt);
+        h.Update(Courtyard.StartPos, drifting: false, Dt);
+        Assert.Equal(1, missed);
+    }
+
+    [Fact]
     public void Schalter_nur_bei_Treffer_in_der_Naehe()
     {
         var h = new Courtyard();

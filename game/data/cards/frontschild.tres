@@ -11,3 +11,4 @@ Special = 0
 MaxStacks = 1
 Weight = 0.8
 Requires = PackedStringArray()
+Family = 2

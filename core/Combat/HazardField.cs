@@ -38,6 +38,14 @@ public enum HazardKind : byte
     Ink,
     /// <summary>Lava-Pfütze des Magma-Maskottchens: wie Lava, entzündet die Stoßstange.</summary>
     Magma,
+    /// <summary>Baken einer Baustelle (Schichtereignis): der Wagen fährt darin Schritttempo.</summary>
+    Roadworks,
+    /// <summary>Fischernetz von Hein und Fiete: der Wagen hängt darin fest und fährt langsam.</summary>
+    Net,
+    /// <summary>Ladestation des Mähroboters: wirkt selbst nicht; steht der Wagen darauf, kann er nicht laden.</summary>
+    Dock,
+    /// <summary>Regenbogen-Spur (Evolution der Streuselkanone): Streusel am Boden bremsen und verletzen Gegner.</summary>
+    Sprinkles,
 }
 
 public struct Hazard
@@ -55,6 +63,8 @@ public sealed class HazardField
     public const float FireDps = 14f;
     /// <summary>Lava-Pfütze des Magma-Maskottchens: so schnell verbrennen Gegner am Boden darin.</summary>
     public const float MagmaEnemyDps = 18f;
+    /// <summary>Regenbogen-Spur: Schaden je Sekunde für Gegner am Boden darin.</summary>
+    public const float SprinkleDps = 16f;
     public const float GreaseFireRadius = 4.5f;
     public const float GreaseFireDamage = 45f;
     /// <summary>So lange bleibt ein Gegner nach dem Ausrutschen langsam.</summary>
@@ -82,6 +92,13 @@ public sealed class HazardField
     public ReadOnlySpan<Hazard> Items => _items.AsSpan(0, Count);
 
     public void Clear() => Count = 0;
+
+    /// <summary>Alle Flächen einer Art entfernen (Ladestation, wenn der Mähroboter besiegt ist).</summary>
+    public void RemoveKind(HazardKind kind)
+    {
+        for (int i = Count - 1; i >= 0; i--)
+            if (_items[i].Kind == kind) _items[i] = _items[--Count];
+    }
 
     public void Spawn(Vector2 pos, HazardKind kind, float radius, float life)
     {
@@ -169,6 +186,19 @@ public sealed class HazardField
                     ref var en = ref enemies[e];
                     if (en.Immune(EnemyImmunity.Stun)) continue;
                     en.StunTimer = Math.Max(en.StunTimer, StinkStunSeconds);
+                }
+                continue;
+            }
+            if (h.Kind == HazardKind.Sprinkles)
+            {
+                // Streusel kleben: Gegner werden langsam und nehmen Schaden, Fliegendes bleibt unberührt.
+                enemies.QueryRadius(h.Pos, h.Radius, _query);
+                foreach (int e in _query)
+                {
+                    ref var en = ref enemies[e];
+                    if (en.Aloft) continue;
+                    if (!en.Immune(EnemyImmunity.Slow)) en.SlowTimer = Math.Max(en.SlowTimer, SunscreenSlowSeconds);
+                    enemies.Damage(e, SprinkleDps * dt, DamageSource.Sprinkle);
                 }
                 continue;
             }

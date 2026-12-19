@@ -1,6 +1,7 @@
 using ZweiAmSteuer.Core.Combat;
 using ZweiAmSteuer.Run;
 using ZweiAmSteuer.UI;
+using ZweiAmSteuer.Core.Run;
 
 namespace ZweiAmSteuer.Boot;
 
@@ -23,11 +24,11 @@ public partial class Main
                     _sfx.Play(SfxId.Pop);
                     break;
                 case SignOutcome.TeacherBraked:
-                    _hud.Flash(Loc.T("SIGN_TEACHER_BRAKED"), 2.2);
+                    _hud.Flash(Loc.T("SIGN_TEACHER_BRAKED"), 2.2, MessagePriority.Order);
                     _sfx.Play(SfxId.Missed);
                     break;
                 case SignOutcome.Failed:
-                    _hud.Flash(Loc.F("SIGN_FAILED", name), 1.8);
+                    _hud.Flash(Loc.F("SIGN_FAILED", name), 1.8, MessagePriority.Order);
                     _sfx.Play(SfxId.Missed);
                     break;
             }

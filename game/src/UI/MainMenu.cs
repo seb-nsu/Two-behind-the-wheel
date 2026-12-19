@@ -73,6 +73,7 @@ public partial class MainMenu : CanvasLayer
     public const string Shadows = "shadows";
     /// <summary>Bedenkzeit der Kartenwahl (KI-Gutachten 11.12.2026).</summary>
     public const string CardTime = "card_time";
+    public const string StopSwap = "stop_swap";
     /// <summary>Steuerungs-Seite: je Rolle ein Eintrag, der Text dazu steht rechts.</summary>
     public const string ControlsDriver = "controls_driver";
     public const string ControlsGunner = "controls_gunner";
@@ -127,7 +128,7 @@ public partial class MainMenu : CanvasLayer
         [MenuPage.Play] = new[] { Single, Couch, Online, Vehicle, Biome, Shift, SoloStyle, Back },
         [MenuPage.Modes] = new[] { Race, ZombieMaster, Duel, Back },
         [MenuPage.Online] = new[] { HostSteam, HostLan, JoinLan, Back },
-        [MenuPage.Settings] = new[] { Language, Retro, Shadows, Music, Sfx, Controls, Hints, CardTime, Replay, Streamer, Back },
+        [MenuPage.Settings] = new[] { Language, Retro, Shadows, Music, Sfx, Controls, Hints, CardTime, StopSwap, Replay, Streamer, Back },
         [MenuPage.Workshop] = BuildWorkshopPage(),
         [MenuPage.Controls] = new[] { ControlsDriver, ControlsGunner, ControlsBoth, ControlsGame, Back },
         [MenuPage.Pause] = new[] { Resume, Controls, CodexPage, RestartRun, ToMainMenu },

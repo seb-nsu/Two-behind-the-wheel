@@ -11,7 +11,7 @@ namespace ZweiAmSteuer.Testing;
 /// Musik-Test (<c>--musik-test</c>, Aufgabe 3.14): ersetzt den Zustand des Runs durch einen gesteuerten und prüft
 /// den Musik-Spieler in <c>Game</c>: Start mit Stufe 1, Stufe 2 erst am nächsten Takt, Boss am nächsten Schlag,
 /// dumpf in der Kartenwahl, Wrack sofort, Schläge werden gezählt, musikalische Töne fallen auf den Takt, Lautstärke
-/// wirkt auf den Bus. Ohne Musikdateien läuft der Code-Platzhalter, mit Dateien dieselben Prüfungen.
+/// wirkt auf den Bus, das Leitmotiv steht in der Tonart des Bioms und spielt auf eigenem Spieler. Ohne Musikdateien läuft der Code-Platzhalter, mit Dateien dieselben Prüfungen.
 /// </summary>
 internal sealed class MusicScript : RunScript
 {
@@ -22,6 +22,7 @@ internal sealed class MusicScript : RunScript
     private long _beatsAtStart;
     private int _quantizedBefore;
     private bool _stage1File;
+    private int _motifsBefore;
 
     public MusicScript(Main main) : base(main) { }
 
@@ -52,6 +53,20 @@ internal sealed class MusicScript : RunScript
                 if (music.BeatsSeen <= _beatsAtStart) Fail("keine Schläge gezählt (Wiedergabe steht?)");
                 _state = _state with { Stage = 2 };
                 _stage2Asked = _frame;
+                break;
+            case 160:
+                // Leitmotiv (Gutachten 18.12.2026, Punkt 24): Bimmel in der Tonart des Bioms, Boss-Variante auf eigenem Spieler.
+                var set = MusicCatalog.ForBiome((int)ZweiAmSteuer.Net.NetSession.Biome);
+                float tonic = Leitmotiv.TonicFor(MotifVariant.Bimmel, set.RootHz, set.Minor);
+                if (Mathf.Abs(Main.Sounds.ChimeTonic - tonic) > 0.5f) Fail($"Bimmel auf {Main.Sounds.ChimeTonic:0} Hz statt {tonic:0} Hz");
+                _motifsBefore = Main.Sounds.MotifsPlayed;
+                Main.Sounds.Play(SfxId.MotifBoss);
+                break;
+            case 162:
+                if (!Main.Sounds.MotifPlaying || Main.Sounds.MotifsPlayed != _motifsBefore + 1 || Main.Sounds.LastMotif != SfxId.MotifBoss)
+                    Fail("Boss-Motiv spielt nicht");
+                Main.Sounds.Play(SfxId.Decoy);
+                if (Main.Sounds.MotifsPlayed != _motifsBefore + 1) Fail("Lockvogel läuft über den Motiv-Spieler");
                 break;
             case 400:
                 _state = _state with { BossAlive = true };

@@ -114,7 +114,39 @@ public partial class ArenaBuilder
         BuildShore(rng, inner);
         BuildWaterProps(rng, inner);
         BuildLandmarks(rng);
+        BuildStartBay();
         BuildDepots(rng, BeachLayout.Depots);
+    }
+
+    /// <summary>
+    /// Erstes Bild am Strand (Gutachten 18.12.2026, Punkt 25): der Wagen steht an der Wasserkante, rechts das Meer,
+    /// links ein Strandkiosk mit Schirmen und Liegen, vorn Handtücher und Sandburg, voraus die Rettungsstation.
+    /// Fahrspur nach vorn (−Z) und zum Wasser bleibt frei. Eigener Zufall, damit der Rest des Strands gleich bleibt.
+    /// </summary>
+    private void BuildStartBay()
+    {
+        var rng = new RandomNumberGenerator { Seed = Seed + 25 };
+        var s = new Vector3(BeachLayout.ArenaStart.X, 0, BeachLayout.ArenaStart.Y);
+        var k = BeachLayout.StartKiosk;
+        var kiosk = Booth(rng);
+        kiosk.RotationDegrees = new Vector3(0, 90f, 0); // Theke zum Wasser
+        Place(kiosk, new Vector3(k.X, 0, k.Y));
+        Place(Bench(), new Vector3(k.X + 3.5f, 0, k.Y + 3.5f));
+        Place(Cooler(), new Vector3(k.X + 2.6f, 0, k.Y - 2.8f));
+        // Schirme mit Liegen in zwei Reihen links vor dem Wagen.
+        for (int i = 0; i < 4; i++)
+        {
+            var p = s + new Vector3(-10.5f + (i % 2) * 4.2f, 0, -6f - (i / 2) * 7f + (i % 2) * 1.5f);
+            Place(Umbrella(UmbrellaColors[i % UmbrellaColors.Length]), p);
+            Place(Lounger(LoungerColors[i % LoungerColors.Length]), p + new Vector3(1.6f, 0, 0.4f));
+            AddChild(Towel(rng, p + new Vector3(-1.6f, 0, rng.RandfRange(-0.6f, 0.6f))));
+        }
+        // Am nassen Sand: Sandburg, Eimer, Wasserball, Surfbretter.
+        Place(Sandcastle(), s + new Vector3(6.5f, 0, -9f));
+        AddBucket(rng, s + new Vector3(5f, 0, -7f));
+        Place(BeachBall(), s + new Vector3(8f, 0, 4f));
+        SurfRack(s + new Vector3(-3.5f, 0, 9f), 3);
+        Place(BeachFlag(StripeColors[0]), s + new Vector3(10f, 0, 8f));
     }
 
     /// <summary>
@@ -421,6 +453,7 @@ public partial class ArenaBuilder
     {
         foreach (float z in BeachLayout.LifeguardTowerZ) if (Mathf.Abs(p.Z - z) < 8f) return false;
         if (Mathf.Abs(p.Z - BeachLayout.LifeguardStation.Y) < 12f || Mathf.Abs(p.Z - BeachLayout.PierZ) < 8f || OnPathMargin(p.Z, 3f)) return false;
+        if (Mathf.Abs(p.Z - BeachLayout.ArenaStart.Y) < 14f) return false; // Start an der Wasserkante bleibt frei
         return true;
     }
 
@@ -459,8 +492,7 @@ public partial class ArenaBuilder
             for (int k = 0; k < d.Count; k++)
             {
                 var prop = ThrowableProp(d.Kind);
-                Place(prop, DepotSlot(d, k));
-                _depotProps[i].Add(prop);
+                if (Place(prop, DepotSlot(d, k))) _depotProps[i].Add(prop);
             }
             // Fahne neben Fass- und Gas-Lagern, damit man sie von weitem findet.
             if (d.Kind is DepotKind.Barrels or DepotKind.Propane or DepotKind.Fertilizer or DepotKind.FishBarrels or DepotKind.Magma)

@@ -15,6 +15,13 @@ public sealed class CardPool
     /// <summary>GDD 7.3: Chaotische Sonderkarten erscheinen mit ca. 10 % Chance.</summary>
     public const float SpecialChance = 0.10f;
     public const int OfferSize = 3;
+    /// <summary>
+    /// Kartenfamilien (Gutachten 18.12.2026, Punkt 16): Jede schon genommene Karte einer Familie macht die übrigen
+    /// Karten dieser Familie um so viel wahrscheinlicher, höchstens <see cref="FamilyBoostMax"/>-mal. So entsteht
+    /// eine Build-Richtung, ohne dass das Angebot erzwungen wird.
+    /// </summary>
+    public const float FamilyBoost = 0.35f;
+    public const int FamilyBoostMax = 3;
 
     private readonly CardDefinition[] _cards;
     private readonly int[] _taken;
@@ -74,6 +81,24 @@ public sealed class CardPool
             }
         }
         return -1;
+    }
+
+    /// <summary>
+    /// Rezept einer Evolution: Karte und nötige Anzahl je Voraussetzung, für den Hinweis auf der Karte
+    /// (KI-Gutachten 18.12.2026, Punkt 4: Bedingung steht nur noch im Hinweis, nicht im Kartentext).
+    /// </summary>
+    public IReadOnlyList<(int Card, int Count)> Recipe(int evolution)
+    {
+        var list = new List<(int, int)>();
+        if (evolution < 0 || evolution >= _cards.Length) return list;
+        foreach (string req in _cards[evolution].Requires)
+        {
+            int colon = req.IndexOf(':');
+            int i = IndexOf(colon < 0 ? req : req[..colon]);
+            int need = colon < 0 ? 1 : int.Parse(req[(colon + 1)..], System.Globalization.CultureInfo.InvariantCulture);
+            if (i >= 0) list.Add((i, need));
+        }
+        return list;
     }
 
     /// <summary>Alle Voraussetzungen erfüllt (z. B. Evolution: Waffe Stufe 5 + Passiv-Modul).</summary>
@@ -160,7 +185,53 @@ public sealed class CardPool
         while (_taken[index] < _cards[index].MaxStacks) Take(index, stats);
     }
 
-    private float EffectiveWeight(int i) => _cards[i].Weight * (_cards[i].Kind == CardKind.Standard ? 1f : 0.6f);
+    /// <summary>Wie viele verschiedene Karten dieser Familie schon genommen sind (Evolutionen zählen mit).</summary>
+    public int FamilyCount(CardFamily family)
+    {
+        if (family == CardFamily.None) return 0;
+        int n = 0;
+        for (int i = 0; i < _cards.Length; i++)
+            if (_cards[i].Family == family && _cards[i].Kind != CardKind.Special && _taken[i] > 0) n++;
+        return n;
+    }
+
+    /// <summary>Alle Karten einer Familie (ohne Sonderkarten), für die Anzeige „2 von 5“.</summary>
+    public int FamilySize(CardFamily family)
+    {
+        if (family == CardFamily.None) return 0;
+        int n = 0;
+        foreach (var c in _cards) if (c.Family == family && c.Kind != CardKind.Special) n++;
+        return n;
+    }
+
+    /// <summary>Familie mit den meisten genommenen Karten (Endbildschirm: „euer Build“); None bei weniger als zwei.</summary>
+    public CardFamily LeadingFamily()
+    {
+        var best = CardFamily.None;
+        int bestCount = 1;
+        foreach (var f in Enum.GetValues<CardFamily>())
+        {
+            int n = FamilyCount(f);
+            if (n > bestCount) { best = f; bestCount = n; }
+        }
+        return best;
+    }
+
+    /// <summary>Genommene Evolutionen.</summary>
+    public int EvolutionsTaken()
+    {
+        int n = 0;
+        for (int i = 0; i < _cards.Length; i++) if (_cards[i].Kind == CardKind.Evolution && _taken[i] > 0) n++;
+        return n;
+    }
+
+    private float EffectiveWeight(int i)
+    {
+        var c = _cards[i];
+        float w = c.Weight * (c.Kind == CardKind.Standard ? 1f : 0.6f);
+        if (c.Family != CardFamily.None) w *= 1f + FamilyBoost * Math.Min(FamilyBoostMax, FamilyCount(c.Family));
+        return w;
+    }
 
     private int WeightedPick(List<int> candidates, DeterministicRandom rng)
     {

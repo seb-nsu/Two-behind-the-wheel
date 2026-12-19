@@ -59,7 +59,12 @@ public sealed partial class CombatWorld
     public CombatWorld(uint seed = 2026)
     {
         Rng = new DeterministicRandom(seed);
+        Seed = seed;
+        _eventRng = new DeterministicRandom(seed ^ 0xE7E47u);
     }
+
+    /// <summary>Seed der Runde (für Pläne, die eigene Zufallsfolgen brauchen, ohne <see cref="Rng"/> zu verschieben).</summary>
+    public uint Seed { get; }
 
     public EnemyField Enemies { get; } = new();
     public ProjectilePool Projectiles { get; } = new();
@@ -100,7 +105,20 @@ public sealed partial class CombatWorld
 
     public int TargetEnemyCount => StressTest
         ? MaxEnemiesTarget
-        : Math.Min(EnemyField.Capacity - 10, (int)(Math.Min(NormalEnemyCap * Rush, SpawnBase + (int)(Time * SpawnPerSecond)) * Stats[StatId.EnemySpawnRate] * CrowdFactor(Biome) * AmbientSpawnFactor));
+        : Math.Min(EnemyField.Capacity - 10, (int)(Math.Min(NormalEnemyCap * Rush, SpawnBase + (int)(Time * SpawnPerSecond)) * Stats[StatId.EnemySpawnRate] * CrowdFactor(Biome) * AmbientSpawnFactor * (CrabAlive ? CrabStageCrowd : 1f) * (RoutTimer > 0f ? RoutSpawnFactor : 1f)));
+
+    /// <summary>
+    /// Bühne für die Krabbe in Minute 7 (zweites ChatGPT-Gutachten 18.12.2026, Punkt 14): Solange sie lebt, kommen nur so
+    /// viele normale Gegner wie sonst zur Hälfte nach. Bots scheiterten gehäuft genau dort, weil das Gedränge um Minute 6
+    /// seine Obergrenze erreicht und der Boss den Wagen dann hineinschiebt.
+    /// </summary>
+    public const float CrabStageCrowd = 0.5f;
+
+    /// <summary>Lebt gerade die Riesen-Strandkorb-Krabbe (nicht ein Abschlussboss)?</summary>
+    public bool CrabAlive
+    {
+        get { foreach (ref readonly var e in Enemies.Items) if (e.CrabBoss) return true; return false; }
+    }
 
     /// <summary>Final-Sprint: hebt die Obergrenze der Gegner an (1 = normal). Nur Host/lokal, der Gast sieht die Folgen.</summary>
     public float Rush { get; set; } = 1f;
@@ -137,6 +155,7 @@ public sealed partial class CombatWorld
     public void Tick(in VehicleSnapshot v, Vector2 aimWorldXZ, bool fire, float dt, bool special = false, bool flavor = false)
     {
         Time += dt;
+        if (RoutTimer > 0f) RoutTimer = MathF.Max(0f, RoutTimer - dt);
         _vehicle = v;
         RamHitsThisTick = 0;
         VehiclePush = Vector2.Zero;
@@ -153,6 +172,7 @@ public sealed partial class CombatWorld
         Enemies.RebuildGrid();
 
         TickOrders(v, aimWorldXZ, flavor, dt);
+        TickShiftEvents(v, dt);
         FireWeapons(v, aimWorldXZ, fire, dt);
         Projectiles.Update(Enemies, dt, 1f, ProjectilePool.SoftServeSlowSeconds * Stats[StatId.SoftServeSlowTime],
             Stats[StatId.BrainFreeze] >= 0.5f ? BrainFreezeSeconds : 0f, ShotsServe ? Customers : null, _serve ??= Serve, CapsMatter, SlipGift, ServeKind);
@@ -160,6 +180,7 @@ public sealed partial class CombatWorld
         TickEnemyAttacks(v, dt);
         TickVolcano(v, dt);
         TickMower(v, dt); // vor dem Rammen: Gemähtes fliegt nicht erst weg
+        TickDelivery(v);
         TickOven(dt);
         TickFires(dt);
         Ram(v);
@@ -216,6 +237,8 @@ public sealed partial class CombatWorld
     {
         bool pressed = flavorButton && !_flavorWasDown;
         _flavorWasDown = flavorButton;
+        // Feuerwehr: im Hof schon die Düsen ausprobieren (keine Bestellung, aber derselbe Werfer).
+        if (pressed && IsFireEngine) CycleNozzle();
         if (!HasPracticeOrder) return;
         if (pressed)
         {
@@ -254,6 +277,7 @@ public sealed partial class CombatWorld
     {
         // Softeis-Werfer
         _softCooldown -= dt;
+        if (IsFireEngine) RefillWater(dt);
         bool canFire = UpdateHeat(fire, dt);
         if (fire && canFire && _softCooldown <= 0f)
         {
@@ -267,27 +291,32 @@ public sealed partial class CombatWorld
                     LastSoftServeMultiplier = Arc.DamageMultiplier(rel);
                     float damage = SoftServeDamage * LastSoftServeMultiplier * Stats[StatId.SoftServeDamage]
                         * (HotStreak > 0f ? PerfectReloadDamage : 1f);
-                    // Feuerwehr: der Strahl hängt am Wasserdruck, den der Schütze pumpt.
-                    float jet = IsFireEngine ? TakeWaterPressure() : 1f;
-                    damage *= jet;
                     if (Rng.NextFloat() < Stats[StatId.CritChance])
                     {
                         damage *= Stats[StatId.CritDamage] + (v.Drifting ? Stats[StatId.DriftCritDamage] : 0f);
                         Crits++;
                     }
-                    Projectiles.Fire(new Projectile
+                    // Feuerwehr: der Strahl hängt an Düse und Wasserdruck (Stoß ohne genug Druck: nichts).
+                    bool shot = true;
+                    if (IsFireEngine) shot = FireWater(v, dir, damage);
+                    else
                     {
-                        Pos = v.Pos + dir * 1.5f,
-                        Vel = dir * SoftServeSpeed + v.Velocity * 0.5f,
-                        Life = 0.8f * ShotRangeFactor,
-                        Damage = damage,
-                        Radius = 0.35f,
-                        Kind = IsFireEngine ? ProjectileKind.Water : ProjectileKind.SoftServe,
-                        Flavor = Flavor,
-                        Push = IsFireEngine ? WaterPush * jet : 0f,
-                    });
-                    AddShotHeat();
-                    SoftServeShots++;
+                        Projectiles.Fire(new Projectile
+                        {
+                            Pos = v.Pos + dir * 1.5f,
+                            Vel = dir * SoftServeSpeed + v.Velocity * 0.5f,
+                            Life = 0.8f * ShotRangeFactor,
+                            Damage = damage,
+                            Radius = 0.35f,
+                            Kind = ProjectileKind.SoftServe,
+                            Flavor = Flavor,
+                        });
+                    }
+                    if (shot)
+                    {
+                        AddShotHeat();
+                        SoftServeShots++;
+                    }
                 }
                 else
                 {
@@ -339,7 +368,7 @@ public sealed partial class CombatWorld
                     Pos = v.Pos + dir * 2.2f,
                     Vel = dir * 15f,
                     Life = 0.55f,
-                    Damage = SprinkleDamage,
+                    Damage = SprinkleDamage * Stats[StatId.SprinkleDamage],
                     Radius = 0.3f,
                     Kind = ProjectileKind.Sprinkle,
                 });
@@ -370,11 +399,12 @@ public sealed partial class CombatWorld
             if (FireRamTimer > 0f) dmg = FireRam(i, dmg);
             if (e.FrozenTimer > 0f) dmg = Shatter(i, dmg);
             Enemies.DamageFrom(i, dmg, DamageSource.Ram, v.Pos);
+            FreezeOnRam(ref e);
             // Wer den Stoß überlebt, wehrt sich: Rammen ist nicht gratis.
             if (e.Hp > 0f && e.ContactCooldown <= 0f && !v.Invulnerable && !GodMode && InvulnerableTime <= 0f)
             {
                 e.ContactCooldown = 1f;
-                TakeHit(ContactDamage(e) * RamRetaliation * Stats[StatId.CollisionDamageTaken], e.Boss ? Run.HarmSource.Boss : Run.HarmSource.RamBack);
+                TakeHit(ContactDamage(e) * RamRetaliation * Stats[StatId.CollisionDamageTaken] * DriftHarm(v), e.Boss ? Run.HarmSource.Boss : Run.HarmSource.RamBack);
             }
             float side = l >= 0f ? 1f : -1f;
             if (!e.Immune(EnemyImmunity.Knockback)) e.Knock = (fwd * 0.7f + right * side * (v.Drifting ? 1.3f : 0.5f)) * speed * 0.9f;
@@ -431,7 +461,7 @@ public sealed partial class CombatWorld
             if (charging) EnemyField.EndCharge(ref e);
             if (e.Has(EnemyTraits.Flying) && !e.Boss) { e.State = EnemyState.Idle; e.AttackTimer = 3.5f + e.Id % 5 * 0.4f; } // Möwe steigt nach dem Treffer wieder auf
             if (!v.Invulnerable && !GodMode && InvulnerableTime <= 0f)
-                TakeHit(damage * Stats[StatId.CollisionDamageTaken], e.Boss ? Run.HarmSource.Boss : Run.HarmSource.Crowd);
+                TakeHit(damage * Stats[StatId.CollisionDamageTaken] * DriftHarm(v), e.Boss ? Run.HarmSource.Boss : Run.HarmSource.Crowd);
         }
     }
 
@@ -502,6 +532,7 @@ public sealed partial class CombatWorld
         Report.AddKill(d.Source);
         OnSeaCreatureDied(d);
         if (d.Source == DamageSource.Ram) OnRamKill();
+        MaybeChainBlast(d);
         ChargeIceBallFromKill(d);
         FeedBand(d);
         FeedBasket(d);
@@ -565,7 +596,7 @@ public sealed partial class CombatWorld
         {
             case DropKind.Fuel: Resources.AddFuel(0.30f); break;
             case DropKind.ReserveFuel: Resources.AddFuel(0.10f); break;
-            case DropKind.RepairKit: Resources.Repair(RepairKitFraction * RepairKitBaseHp / Resources.MaxHp); RepairKitsPicked++; break;
+            case DropKind.RepairKit: Resources.Repair(RepairKitFraction * RepairKitBaseHp / Resources.MaxHp); RepairKitsPicked++; RepairKitForEvents(); break;
             case DropKind.EvolutionCrate: CratesPicked++; CratePicked?.Invoke(); break;
             default:
                 // XP-Faktor aus Karten (Lockvogel-Bimmel): Bruchteile sammeln, damit +50 % auch bei 1-XP-Würfeln wirkt.

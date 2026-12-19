@@ -145,7 +145,7 @@ public partial class Main
 
     private void GreetReturningGuest(INetTransport t)
     {
-        Protocol.WriteWelcome(_writer, NetSession.Seed, (byte)NetSession.Biome, (byte)NetSession.Vehicle, (byte)NetSession.Shift, NetSession.GameMode, NetSession.ModeArg);
+        Protocol.WriteWelcome(_writer, NetSession.Seed, (byte)NetSession.Biome, (byte)NetSession.Vehicle, (byte)NetSession.Shift, NetSession.GameMode, NetSession.ModeArg, NetSession.Onboarding);
         t.Send(_writer.Written, reliable: true);
         _remote.Reset();
         NetSession.PeerBack();
@@ -153,7 +153,7 @@ public partial class Main
         {
             _waitingForGuest = false;
             _reconnects++;
-            _hud.Flash(Loc.T("NET_BACK"), 2.0);
+            _hud.Flash(Loc.T("NET_BACK"), 2.0, MessagePriority.System);
         }
     }
 
@@ -198,7 +198,7 @@ public partial class Main
             case NetSession.RejoinResult.SameRun:
                 _guestReconnecting = false;
                 _reconnects++;
-                _hud.Flash(Loc.T("NET_BACK"), 2.0);
+                _hud.Flash(Loc.T("NET_BACK"), 2.0, MessagePriority.System);
                 return true;
             case NetSession.RejoinResult.NewRun:
                 // Host hat inzwischen eine neue Runde: als Gast neu laden.
@@ -219,7 +219,7 @@ public partial class Main
         int left = Mathf.CeilToInt(_reconnectLeft);
         if (left == _reconnectShown) return;
         _reconnectShown = left;
-        _hud.Flash(Loc.F(key, left), 1.5);
+        _hud.Flash(Loc.F(key, left), 1.5, MessagePriority.System);
     }
 
     private readonly PlayerInputPacket[] _inputScratch = new PlayerInputPacket[Protocol.InputRedundancy];
@@ -306,7 +306,7 @@ public partial class Main
 
     private void QueuePressEvent(PressLaunch p)
     {
-        _events.Byte((byte)(p.Kind == RollKind.HayBale ? NetEvent.HayBaleLaunch : NetEvent.PressLaunch));
+        _events.Byte((byte)(p.Kind switch { RollKind.HayBale => NetEvent.HayBaleLaunch, RollKind.Bale => NetEvent.BaleLaunch, _ => NetEvent.PressLaunch }));
         _events.Pos(p.From);
         _events.Half(p.Dir.X);
         _events.Half(p.Dir.Y);
@@ -320,7 +320,8 @@ public partial class Main
         _combat.SpawningEnabled = false;
         _combat.Drops.LoadReplica(System.ReadOnlySpan<Core.Combat.Drop>.Empty);
         _seats.Set(PeerOne, PeerTwo);
-        _hud.Flash(Loc.F("NET_CONNECTING", NetSession.Status), 2.0);
+        InitGuestOnboarding();
+        _hud.Flash(Loc.F("NET_CONNECTING", NetSession.Status), 2.0, MessagePriority.System);
     }
 
     private void GuestTick(float realDt)
@@ -456,6 +457,7 @@ public partial class Main
         if (er.Remaining > 0) ReadMasterBlock(ref er);
         _snapshotsReceived++;
         _haveSnapshot = true;
+        SyncGuestOnboarding();
         _remoteState = vs;
         _remoteAge = 0f;
         if (_sendTimeUsec.TryGetValue(header.AckGuestTick, out var sentAt))
@@ -518,9 +520,11 @@ public partial class Main
                     break;
                 case NetEvent.PressLaunch:
                 case NetEvent.HayBaleLaunch:
+                case NetEvent.BaleLaunch:
                     var pf = r.Pos();
                     float dx = r.Half();
-                    SpawnPressBlock(new PressLaunch(pf, new System.Numerics.Vector2(dx, r.Half()), ev == NetEvent.HayBaleLaunch ? RollKind.HayBale : RollKind.Press));
+                    var roll = ev switch { NetEvent.HayBaleLaunch => RollKind.HayBale, NetEvent.BaleLaunch => RollKind.Bale, _ => RollKind.Press };
+                    SpawnPressBlock(new PressLaunch(pf, new System.Numerics.Vector2(dx, r.Half()), roll));
                     break;
                 case NetEvent.BouquetLaunch:
                     SpawnBouquetFlight(r.Pos());

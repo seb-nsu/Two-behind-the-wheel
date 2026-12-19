@@ -26,7 +26,8 @@ public sealed partial class CombatWorld
     public int MasterSpawned { get; private set; }
 
     /// <summary>Tempo-Faktor aus Fallen des Meisters (Gartenschlauch-Sperre).</summary>
-    public float TrapSpeedFactor(Vector2 pos) => (Hazards.Contains(pos, HazardKind.Hose) ? HoseSpeedFactor : 1f) * BossSpeedFactor(pos);
+    public float TrapSpeedFactor(Vector2 pos) => (Hazards.Contains(pos, HazardKind.Hose) ? HoseSpeedFactor : 1f)
+        * (Hazards.Contains(pos, HazardKind.Roadworks) ? RoadworksSpeedFactor : 1f) * BossSpeedFactor(pos);
 
     /// <summary>Haftung aus Fallen des Meisters (Ölfleck).</summary>
     public float TrapGripFactor(Vector2 pos) => (Hazards.Contains(pos, HazardKind.Slick) ? SlickGripFactor : 1f) * BossGripFactor(pos);
@@ -59,9 +60,11 @@ public sealed partial class CombatWorld
             case MasterOrder.Boss:
                 // Der zweite gekaufte Boss ist der Abschlussboss des Bioms.
                 if (BossesSpawned >= 1 && FinalBosses && SpawnFinalBoss(FinalBossFor(Biome), v, pos)) { n = 1; break; }
+                // Der erste ist der Zwischenboss des Bioms (am Strand die Krabbe).
+                if (BossesSpawned == 0 && MidBosses && SpawnMidBoss(MidBossFor(Biome), v, pos)) { n = 1; break; }
                 Vector2 to = v.Pos - pos;
                 float heading = MathF.Atan2(-to.X, -to.Y);
-                if (Enemies.SpawnBoss(pos, BossesSpawned >= 1 ? Boss2Hp : Boss1Hp, heading))
+                if (Enemies.SpawnBoss(pos, BossesSpawned >= 1 ? Boss2Hp : MasterCrabHp, heading))
                 {
                     BossesSpawned++;
                     n = 1;

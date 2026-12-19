@@ -76,6 +76,9 @@ public partial class CardDraftView : CanvasLayer
         _info.Text = draft.Solo
             ? Loc.T("DRAFT_SOLO")
             : $"{Loc.F("DRAFT_CAPTAIN", draft.Captain + 1)}   ·   {Loc.F("DRAFT_VETOS", YesNo(draft.VetoAvailable(0)), YesNo(draft.VetoAvailable(1)))}";
+        // Doppel-Aufwertung (Gutachten 18.12.2026, Punkt 17): seltener wählen, dafür zählt die Karte zweimal.
+        if (draft.Multiplier >= 2) _info.Text = $"{Loc.T("DRAFT_DOUBLE")}   ·   {_info.Text}";
+        _info.Modulate = draft.Multiplier >= 2 ? HudStyle.Gold : Colors.White;
         float w = Mathf.Min(900f, _info.GetMinimumSize().X + 28f);
         _infoPlate.Position = new Vector2(480f - w / 2f, 100);
         _infoPlate.Size = new Vector2(w, 22);
@@ -89,7 +92,9 @@ public partial class CardDraftView : CanvasLayer
             int card = draft.Offer[s];
             var def = card >= 0 && card < pool.Count ? pool[card] : null;
             int evo = def == null ? -1 : pool.EvolutionFor(card);
-            _cards[s].SetCard(def, def == null ? 0 : pool.TakenCount(card), evo >= 0 ? Loc.T(pool[evo].NameKey) : null);
+            string? family = def == null || def.Family == CardFamily.None ? null
+                : Loc.F("CARD_FAMILY", Loc.T($"FAMILY_{(int)def.Family}"), pool.FamilyCount(def.Family), pool.FamilySize(def.Family));
+            _cards[s].SetCard(def, def == null ? 0 : pool.TakenCount(card), evo >= 0 ? EvolutionHint(pool, evo) : null, family);
 
             bool p1Here = draft.CursorOf(0) == s, p2Here = !draft.Solo && draft.CursorOf(1) == s;
             bool p1Vote = draft.VoteOf(0) == s, p2Vote = !draft.Solo && draft.VoteOf(1) == s;
@@ -109,4 +114,13 @@ public partial class CardDraftView : CanvasLayer
     internal CardFace[] Faces => _cards;
 
     private static string YesNo(bool b) => Loc.T(b ? "YES" : "NO");
+
+    /// <summary>„EVOLUTION: Flammenwaffel (Waffelrad + ×4 + Turbo-Modul)“: Ziel und Rezept in einer Zeile.</summary>
+    private static string EvolutionHint(CardPool pool, int evo)
+    {
+        var parts = new System.Collections.Generic.List<string>();
+        foreach (var (card, count) in pool.Recipe(evo))
+            parts.Add(count > 1 ? $"{Loc.T(pool[card].NameKey)} ×{count}" : Loc.T(pool[card].NameKey));
+        return Loc.F("CARD_EVOLUTION_RECIPE", Loc.T(pool[evo].NameKey), string.Join(" + ", parts));
+    }
 }

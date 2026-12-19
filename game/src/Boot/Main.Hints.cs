@@ -59,6 +59,7 @@ public partial class Main
                 BossActive = _combat.BossAlive,
                 FinalOpen = _director.Final == FinalPhase.Open,
                 CapsAround = _director.Time >= CombatWorld.FlavorCapsFrom,
+                MessageShowing = _hud.MessageShowing,
             };
             _hints.Tick(Dt, s);
         }

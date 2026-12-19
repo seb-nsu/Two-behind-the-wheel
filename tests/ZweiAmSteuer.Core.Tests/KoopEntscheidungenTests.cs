@@ -66,7 +66,7 @@ public class KoopEntscheidungenTests
     [Fact]
     public void Ohne_Ueberhitzung_feuert_der_Werfer_durch()
     {
-        var w = new CombatWorld { SpawningEnabled = false, HeatEnabled = false };
+        var w = new CombatWorld { SpawningEnabled = false };
         for (int i = 0; i < 60 * 10; i++) w.Tick(Still, new Vector2(0f, -10f), true, Dt);
         Assert.False(w.Overheated);
         Assert.Equal(0f, w.Heat);
@@ -179,6 +179,7 @@ public class KoopEntscheidungenTests
         for (int g = 0; g < gates.Length; g++)
         {
             Assert.Equal(g, d.Gate);
+            Assert.Equal(0, entered); // Rollentausch erst nach dem letzten Tor (Gutachten 18.12., Punkt 2)
             gates[g] = d.ZonePos;
             d.Tick(Dt, d.ZonePos, rng, 175f); // ein Bild im Tor reicht
         }

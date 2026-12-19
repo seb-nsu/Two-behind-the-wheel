@@ -31,7 +31,7 @@ internal sealed class MenuScript : RunScript
 
     private const string WsBumper = MainMenu.WorkshopPrefix + "bumper";
     /// <summary>Erste gesperrte Karte nach Id-Reihenfolge des Pools.</summary>
-    private const string FirstCardId = "finanzamt_luftschlag";
+    private const string FirstCardId = "eisbrecher"; // seit 19.12.2026 (vorher finanzamt_luftschlag)
     private const string FirstCard = MainMenu.CardPrefix + FirstCardId;
 
     public MenuScript(Main main) : base(main) { }
@@ -287,7 +287,8 @@ internal sealed class MenuScript : RunScript
                     if (m.Menu?.Focused != MainMenu.Controls) Fail($"Fokus {m.Menu?.Focused} statt Steuerung (zurück)");
                     Ui("ui_down"); // Steuerung → Einsteiger-Tipps
                     Ui("ui_down"); // Einsteiger-Tipps → Bedenkzeit
-                    Ui("ui_down"); // Bedenkzeit → Replay-Taste
+                    Ui("ui_down"); // Bedenkzeit → Rollentausch am Stopp
+                    Ui("ui_down"); // Rollentausch am Stopp → Replay-Taste
                     break;
                 case 83:
                 {

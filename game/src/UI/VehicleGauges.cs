@@ -8,7 +8,7 @@ public readonly record struct GaugeData(
     float Hp, float MaxHp, float Fuel, bool LowFuel, bool Reserve,
     int Level, int Xp, int XpToNext, int Kills, int Enemies, float SpeedKmh,
     string Jump, bool JumpReady, string Drive,
-    int DriverPeer, string DriverDevice, int GunnerPeer, string GunnerDevice, bool Solo);
+    int DriverPeer, string DriverDevice, int GunnerPeer, string GunnerDevice, bool Solo, bool Relaxed = false);
 
 /// <summary>Eine genommene Karte als Mini-Karte unter der Tafel.</summary>
 public readonly record struct TakenCard(string Id, int Kind, int Count);
@@ -134,7 +134,8 @@ public partial class VehicleGauges : Control
         _drive.Visible = _driveIcon.Visible = _drivePlate.Visible = d.Drive.Length > 0;
         if (_drive.Visible) _drivePlate.Size = new Vector2(Mathf.Min(_drive.GetThemeFont("font").GetStringSize(d.Drive, HorizontalAlignment.Left, -1, 12).X, 150f) + 30f, 24);
 
-        _driver.Text = d.Solo ? Loc.F("HUD_SEAT_SOLO", d.DriverDevice) : Loc.F("HUD_SEAT_DRIVER", d.DriverPeer, d.DriverDevice);
+        // Gutachten 18.12.2026: „Solo entspannt“ hieß hier noch „Solo-Doppelsteuerung“.
+        _driver.Text = d.Solo ? Loc.F(d.Relaxed ? "HUD_SEAT_SOLO_RELAXED" : "HUD_SEAT_SOLO", d.DriverDevice) : Loc.F("HUD_SEAT_DRIVER", d.DriverPeer, d.DriverDevice);
         _gunner.Text = d.Solo ? "" : Loc.F("HUD_SEAT_GUNNER", d.GunnerPeer, d.GunnerDevice);
         _gunner.Visible = _gunnerIcon.Visible = !d.Solo;
         _driver.AddThemeColorOverride("font_color", d.DriverPeer == 2 ? HudStyle.P2 : HudStyle.P1);

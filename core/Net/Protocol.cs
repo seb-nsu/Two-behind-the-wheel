@@ -48,6 +48,8 @@ public enum NetEvent : byte
     FoamLaunch = 11,
     /// <summary>Ping eines Spielers: Spieler, Art, Ziel (seit Version 29, Lesbarkeit 11.12.2026).</summary>
     Ping = 12,
+    /// <summary>Kleiner Heuballen aus dem Grasfangkorb: Start und Richtung wie <see cref="PressLaunch"/> (seit Version 33).</summary>
+    BaleLaunch = 13,
 }
 
 /// <summary>Spielmodus der Online-Runde, steht im Welcome (seit Version 27).</summary>
@@ -73,7 +75,11 @@ public static class Protocol
     /// <summary>28: Duell 2:2 online (Zusatzwert im Welcome trägt das Format, Gast meldet Computer-Schützen).</summary>
     /// <summary>29: Pings (11.12.2026): Ereignis mit Spieler, Art und Ziel; Ping-Tasten im Eingabepaket.</summary>
     /// <summary>30: Lieferstopp-Arten (Durchfahrt, Wahl) im Snapshot des Rundenablaufs (11.12.2026).</summary>
-    public const ushort Version = 30;
+    /// <summary>31: Einstiegsstufe des Hosts im Welcome und im Snapshot des Rundenablaufs (18.12.2026, Gutachten Punkt 5).</summary>
+    /// <summary>32: Schichtereignisse (19.12.2026): laufendes Ereignis im Snapshot, VIP-Kunden mit Gängen (31 belegt der Online-Einstieg, PR 75).</summary>
+    /// <summary>33: Düse der Feuerwehr und Pressen des Traktors im Snapshot, kleiner Heuballen als Ereignis (19.12.2026; 31 belegt PR 75, 32 PR 77).</summary>
+    /// <summary>34: Zwischenbosse je Biom (19.12.2026): neue Gegnertypen, Boss-Abläufe, Netz und Ladestation als Flächen. 31–33 belegen parallele PRs (75, 77, 78).</summary>
+    public const ushort Version = 34;
     /// <summary>GDD 15.2: Snapshots mit 30 Hz (jeder zweite 60-Hz-Tick).</summary>
     public const int SnapshotEveryTicks = 2;
     /// <summary>So viele der letzten Eingaben schickt der Gast in jedem Paket mit.</summary>
@@ -91,9 +97,10 @@ public static class Protocol
     /// <summary>
     /// Welcome: Version, Seed, Peer-Nummer des Gasts, Biom (seit Version 12, Campingplatz C-38), Wagen (seit Version 18,
     /// Müllwagen), Schicht (seit Version 25, Schwierigkeitsstufen 7.3: online gilt die Schicht des Hosts), Spielmodus und
-    /// Zusatzwert (seit Version 27: Zombiemeister-Runde bzw. Wagen des Gasts im Duell).
+    /// Zusatzwert (seit Version 27: Zombiemeister-Runde bzw. Wagen des Gasts im Duell), Einstiegsstufe (seit Version 31:
+    /// online gilt die Stufe aus dem Profil des Hosts, <see cref="Run.OnboardingRules.ToByte"/>; 0 = alles an).
     /// </summary>
-    public static void WriteWelcome(ByteWriter w, uint seed, byte biome = 1, byte vehicle = 1, byte shift = 0, NetGameMode mode = NetGameMode.Coop, byte modeArg = 0)
+    public static void WriteWelcome(ByteWriter w, uint seed, byte biome = 1, byte vehicle = 1, byte shift = 0, NetGameMode mode = NetGameMode.Coop, byte modeArg = 0, byte onboarding = 0)
     {
         w.Clear();
         w.Byte((byte)NetMessage.Welcome);
@@ -105,10 +112,11 @@ public static class Protocol
         w.Byte(shift);
         w.Byte((byte)mode);
         w.Byte(modeArg);
+        w.Byte(onboarding);
     }
 
-    /// <summary>Liest ein Welcome nach dem Typ-Byte und der Version: Seed, Biom, Wagen, Schicht, Modus und Zusatzwert.</summary>
-    public static (uint Seed, byte Biome, byte Vehicle, byte Shift, NetGameMode Mode, byte ModeArg) ReadWelcome(scoped ref ByteReader r)
+    /// <summary>Liest ein Welcome nach dem Typ-Byte und der Version: Seed, Biom, Wagen, Schicht, Modus, Zusatzwert und Einstiegsstufe.</summary>
+    public static (uint Seed, byte Biome, byte Vehicle, byte Shift, NetGameMode Mode, byte ModeArg, byte Onboarding) ReadWelcome(scoped ref ByteReader r)
     {
         uint seed = r.UInt();
         r.Byte(); // Peer-Nummer des Gasts, heute immer 2
@@ -116,7 +124,8 @@ public static class Protocol
         byte vehicle = r.Byte();
         byte shift = r.Byte();
         var mode = (NetGameMode)r.Byte();
-        return (seed, biome, vehicle, shift, mode, r.Byte());
+        byte modeArg = r.Byte();
+        return (seed, biome, vehicle, shift, mode, modeArg, r.Byte());
     }
 
     /// <summary>Schreibt die letzten bis zu <see cref="InputRedundancy"/> Pakete, ältestes zuerst.</summary>

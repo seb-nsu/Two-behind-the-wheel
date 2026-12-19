@@ -73,6 +73,12 @@ public static class NetSession
     public static NetGameMode GameMode { get; set; } = NetGameMode.Coop;
     public static byte ModeArg { get; set; }
 
+    /// <summary>
+    /// Einstiegsstufe (<see cref="ZweiAmSteuer.Core.Run.OnboardingRules.ToByte"/>, Protokoll 31). Der Host trägt hier die
+    /// Stufe aus seinem Profil ein (Main.ApplyOnboarding) und schickt sie im Welcome; der Gast übernimmt sie. 0 = alles an.
+    /// </summary>
+    public static byte Onboarding { get; set; }
+
     public static string Status { get; private set; } = "";
     /// <summary>Wurde gerade verbunden bzw. getrennt: Main zeigt das einmal an.</summary>
     public static string? PendingBanner { get; set; }
@@ -213,7 +219,8 @@ public static class NetSession
             var r = new ByteReader(m);
             r.Byte();
             if (r.UShort() != Protocol.Version) return RejoinResult.WrongVersion;
-            var (seed, biome, vehicle, shift, mode, arg) = Protocol.ReadWelcome(ref r);
+            var (seed, biome, vehicle, shift, mode, arg, onboarding) = Protocol.ReadWelcome(ref r);
+            Onboarding = onboarding;
             var kind = ZweiAmSteuer.Core.Vehicle.Vehicles.FromByte(vehicle);
             var level = ZweiAmSteuer.Core.Run.ShiftRules.Clamp(shift);
             if (seed == Seed && Biomes.FromByte(biome) == Biome && kind == Vehicle && level == Shift && mode == GameMode) return RejoinResult.SameRun;
@@ -291,7 +298,7 @@ public static class NetSession
             if (type == NetMessage.Hello && isHostSide)
             {
                 Seed = (uint)(Time.GetTicksUsec() & 0x7FFFFFFF) | 1u;
-                Protocol.WriteWelcome(s_writer, Seed, (byte)Biome, (byte)Vehicle, (byte)Shift, GameMode, ModeArg);
+                Protocol.WriteWelcome(s_writer, Seed, (byte)Biome, (byte)Vehicle, (byte)Shift, GameMode, ModeArg, Onboarding);
                 Transport.Send(s_writer.Written, reliable: true);
                 Mode = SessionMode.Host;
                 PendingBanner = "NET_CONNECTED";
@@ -299,8 +306,9 @@ public static class NetSession
             }
             if (type == NetMessage.Welcome && !isHostSide)
             {
-                var (seed, biome, vehicle, shift, mode, arg) = Protocol.ReadWelcome(ref r);
+                var (seed, biome, vehicle, shift, mode, arg, onboarding) = Protocol.ReadWelcome(ref r);
                 Seed = seed;
+                Onboarding = onboarding;
                 Shift = ZweiAmSteuer.Core.Run.ShiftRules.Clamp(shift);
                 Biome = Biomes.FromByte(biome);
                 Vehicle = ZweiAmSteuer.Core.Vehicle.Vehicles.FromByte(vehicle);
@@ -331,7 +339,7 @@ public static class NetSession
             if (!silent) PendingBanner = "NET_LOST";
         }
         // Der Gast spielt nach dem Trennen wieder seinen eigenen Modus, der Host behält seine Wahl.
-        if (!s_isHost) { GameMode = NetGameMode.Coop; ModeArg = 0; }
+        if (!s_isHost) { GameMode = NetGameMode.Coop; ModeArg = 0; Onboarding = 0; }
         Mode = SessionMode.Local;
         Status = "";
         Seed = 2026;

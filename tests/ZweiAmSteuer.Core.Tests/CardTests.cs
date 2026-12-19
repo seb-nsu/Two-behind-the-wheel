@@ -122,6 +122,17 @@ public class CardTests
     }
 
     [Fact]
+    public void Profil_merkt_sich_Rollentausch_am_Stopp()
+    {
+        var p = new MetaProfile();
+        Assert.False(p.StopSwapOff);
+        p.ToggleStopSwap();
+        Assert.True(MetaProfile.FromValues(p.ToValues()).StopSwapOff);
+        p.ToggleStopSwap();
+        Assert.False(p.StopSwapOff);
+    }
+
+    [Fact]
     public void Karte_nennt_ihre_offene_Evolution()
     {
         var pool = new CardPool(new[]

@@ -36,7 +36,7 @@ public partial class Main
     /// <summary>Ansage, wenn der Kunde da ist (Host, lokal und Gast).</summary>
     private void AnnounceCustomer()
     {
-        _hud.Flash(Loc.T("CUSTOMER_ARRIVED"), 4.0);
+        _hud.Flash(Loc.T("CUSTOMER_ARRIVED"), 4.0, MessagePriority.Order);
         _hud.Radio(Loc.F("CHEF_PREFIX", Loc.T("CHEF_CUSTOMER_ARRIVED")), ChefRadio.LineShowTime);
         _sfx.Play(SfxId.Missed);
         _rig.AddTrauma(0.6f);

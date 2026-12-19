@@ -139,11 +139,20 @@ public sealed class RunDirector
     /// <summary>Onboarding im Hof vor der Runde (Aufgabe 3.12). Solange es läuft, steht die Uhr.</summary>
     public Courtyard Hof { get; } = new();
 
+    /// <summary>
+    /// Einstiegsstufe der Runde (<see cref="OnboardingRules.ToByte"/>). Der Host setzt sie, der Gast übernimmt sie aus
+    /// dem Snapshot (seit Protokoll 31), damit sie auch nach einem Neustart zur Stufe des Hosts passt.
+    /// </summary>
+    public byte Onboarding { get; set; } = OnboardingRules.Full.ToByte();
+
     /// <summary>Orte, an die kein Lieferziel soll (Wasser des Bioms). Ohne Angabe ist überall erlaubt.</summary>
     public Func<Vector2, bool>? Avoid { get; set; }
 
     public FinalPhase Final { get; private set; }
     public Vector2 FinalPos { get; private set; }
+
+    /// <summary>Wohin der Wagen gerade soll (offener Stopp oder wartender Schlusskunde), sonst null. Für die Baustelle.</summary>
+    public Vector2? RouteGoal => Phase == StopPhase.Open ? ZonePos : Final == FinalPhase.Open ? FinalPos : null;
     public float FinalHold { get; private set; }
     public bool InsideFinal { get; private set; }
     /// <summary>Rundenzeit beim Ausliefern (für die Schlusswertung), sonst 0.</summary>
@@ -167,7 +176,7 @@ public sealed class RunDirector
     public float StopTimeLeft => Phase == StopPhase.Open ? Math.Max(0f, Stop * StageLength - Time) : 0f;
 
     public event Action<int>? StopOpened;
-    /// <summary>Fahrzeug fährt erstmals in die Zone: Rollen tauschen (mit Dachsprung, ohne Abklingzeit).</summary>
+    /// <summary>Fahrzeug fährt erstmals in die Zone, bei der Durchfahrt nach dem letzten Tor: Rollen tauschen (mit Dachsprung, ohne Abklingzeit).</summary>
     public event Action<int>? StopEntered;
     public event Action<int>? StopCompleted;
     /// <summary>Stopp ignoriert: Ordnungsamt-Inspektor erscheint.</summary>
@@ -206,11 +215,8 @@ public sealed class RunDirector
             if (InsideZone)
             {
                 if (SecondOpen) SecondOpen = false; // Wahl: Werkstatt gewählt
-                if (!SwappedThisStop)
-                {
-                    SwappedThisStop = true;
-                    StopEntered?.Invoke(Stop);
-                }
+                // Durchfahrt: erst nach dem letzten Tor tauschen, nicht mitten im Slalom (KI-Gutachten 18.12.2026, Punkt 2).
+                if (Kind != StopKind.DriveThru) EnterOnce();
                 if (Kind == StopKind.DriveThru)
                 {
                     // Tor durchfahren: das nächste steht schon.
@@ -322,8 +328,16 @@ public sealed class RunDirector
         Complete();
     }
 
+    private void EnterOnce()
+    {
+        if (SwappedThisStop) return;
+        SwappedThisStop = true;
+        StopEntered?.Invoke(Stop);
+    }
+
     private void CompleteStop()
     {
+        EnterOnce();
         Phase = StopPhase.Completed;
         InsideZone = false;
         SecondOpen = false;
@@ -448,6 +462,7 @@ public sealed class RunDirector
         w.Float(CustomerArrivedAt);
         w.Byte((byte)((byte)Kind | (byte)Reward << 2 | Gate << 4 | (SecondOpen ? 0x80 : 0)));
         w.Pos(SecondPos);
+        w.Byte(Onboarding);
     }
 
     public void Read(ref Net.ByteReader r)
@@ -478,5 +493,6 @@ public sealed class RunDirector
         Gate = k >> 4 & 7;
         SecondOpen = (k & 0x80) != 0;
         SecondPos = r.Pos();
+        Onboarding = r.Byte();
     }
 }

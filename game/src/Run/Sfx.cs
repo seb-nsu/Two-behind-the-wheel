@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using Godot;
 using ZweiAmSteuer.Audio;
+using ZweiAmSteuer.Core.Audio;
 
 namespace ZweiAmSteuer.Run;
 
@@ -37,6 +38,16 @@ public enum SfxId
     Fanfare,
     /// <summary>Waffen-Evolution genommen: aufsteigender Jubel (Gutachten 11.12.2026, Punkt 20).</summary>
     Evolution,
+    /// <summary>Leitmotiv als Spieluhr, wenn das Hauptmenü aufgeht (Gutachten 18.12.2026, Punkt 24).</summary>
+    MotifMenu,
+    /// <summary>Leitmotiv verzerrt in Moll, wenn ein Boss erscheint.</summary>
+    MotifBoss,
+    /// <summary>Leitmotiv als Blech mit Dreiklang, wenn die Schicht geschafft ist.</summary>
+    MotifVictory,
+    /// <summary>Leitmotiv als ablaufende Spieluhr beim Wrack.</summary>
+    MotifWreck,
+    /// <summary>Lockvogel-Bimmel im Duell: Leitmotiv schneller und schief.</summary>
+    Decoy,
 }
 
 /// <summary>
@@ -78,9 +89,8 @@ public partial class Sfx : Node
         _streams[SfxId.RamHit] = Tones((120, 0.06f));
         _streams[SfxId.SoftServe] = Tones((700, 0.03f));
         _streams[SfxId.Pop] = Tones((1300, 0.018f), (1900, 0.03f));
-        // Eigenes Bimmel-Motiv (kein bekanntes Eiswagen-Lied): hüpft hoch, fällt zurück, endet auf dem Grundton.
-        _streams[SfxId.Chime] = Tones((784, 0.12f), (1047, 0.12f), (1319, 0.12f), (1568, 0.2f), (1319, 0.12f), (1047, 0.12f),
-            (1175, 0.12f), (988, 0.2f), (1047, 0.12f), (1319, 0.12f), (1175, 0.12f), (1047, 0.12f), (784, 0.16f), (0, 0.06f), (1047, 0.36f));
+        // Bimmel und ihre Varianten kommen aus dem Leitmotiv (core/Audio/Leitmotiv.cs), nicht aus Dateien.
+        if (!_motifKeySet) SetMotifKey(null);
         _streams[SfxId.GullScreech] = Tones((2400, 0.04f), (2100, 0.04f), (2600, 0.05f), (1900, 0.06f), (1500, 0.08f));
         _streams[SfxId.Fanfare] = Tones((523, 0.1f), (0, 0.03f), (523, 0.1f), (0, 0.03f), (523, 0.1f), (659, 0.14f), (784, 0.14f), (0, 0.05f), (659, 0.1f), (784, 0.1f), (1047, 0.5f));
         _streams[SfxId.Evolution] = Tones((392, 0.06f), (523, 0.06f), (659, 0.06f), (784, 0.06f), (1047, 0.06f), (1319, 0.06f), (1568, 0.08f), (0, 0.04f), (1568, 0.08f), (2093, 0.45f));
@@ -89,6 +99,7 @@ public partial class Sfx : Node
 
         foreach (SfxId id in Enum.GetValues<SfxId>())
         {
+            if (MotifOf(id) != null) continue;
             string path = $"res://assets/sfx/{SnakeCase(id.ToString())}.wav";
             if (ResourceLoader.Exists(path) && GD.Load<AudioStream>(path) is AudioStreamWav wav) { _streams[id] = wav; LoadedFiles++; }
         }
@@ -96,6 +107,8 @@ public partial class Sfx : Node
         _shotPlayer = new AudioStreamPlayer { VolumeDb = -24f, Bus = AudioSettings.SfxBus, Stream = _streams[SfxId.SoftServe] };
         _ramPlayer = new AudioStreamPlayer { VolumeDb = -14f, Bus = AudioSettings.SfxBus, Stream = _streams[SfxId.RamHit] };
         _popPlayer = new AudioStreamPlayer { VolumeDb = -20f, Bus = AudioSettings.SfxBus, Stream = _streams[SfxId.Pop] };
+        _motifPlayer = new AudioStreamPlayer { VolumeDb = MotifDb, Bus = AudioSettings.SfxBus };
+        AddChild(_motifPlayer);
         AddChild(_popPlayer);
         AddChild(_shotPlayer);
         AddChild(_ramPlayer);
@@ -168,10 +181,86 @@ public partial class Sfx : Node
         if (id == SfxId.RamHit) { if (!_ramPlayer.Playing || _ramPlayer.GetPlaybackPosition() > 0.06f) { _ramPlayer.PitchScale = RamPitch; _ramPlayer.Play(); } return; }
         if (id == SfxId.Pop) { _popPlayer.PitchScale = 0.85f + _rng.Randf() * 0.4f; _popPlayer.Play(); return; }
         if (!_streams.TryGetValue(id, out var s)) return;
+        if (id != SfxId.Decoy && MotifOf(id) != null)
+        {
+            // Eigener Spieler: Das Motiv wird nicht von anderen Tönen abgeschnitten, und die Musik duckt sich darunter.
+            _motifPlayer.Stream = s;
+            _motifPlayer.Play();
+            MotifsPlayed++;
+            LastMotif = id;
+            return;
+        }
         var p = _players[_next];
         _next = (_next + 1) % _players.Length;
         p.Stream = s;
         p.Play();
+    }
+
+    // ---------- Eiswagen-Leitmotiv in Varianten (Gutachten 18.12.2026, Punkt 24) ----------
+
+    /// <summary>Lautstärke des Leitmotivs (dB), wie die übrigen Töne.</summary>
+    private const float MotifDb = -12f;
+
+    /// <summary>Abtastrate des Motivs: hoch genug für die Obertöne des Glockenspiels (bis gut 12 kHz).</summary>
+    private const int MotifRate = 32000;
+
+    private AudioStreamPlayer _motifPlayer = null!;
+
+    /// <summary>Bereits gerechnete Motive je Variante und Grundton, über Runden hinweg.</summary>
+    private static readonly Dictionary<(MotifVariant, int), AudioStreamWav> s_motifs = new();
+
+    /// <summary>Gespielte Leitmotive (ohne Lockvogel) und das letzte davon (für Tests).</summary>
+    public int MotifsPlayed { get; private set; }
+    public SfxId? LastMotif { get; private set; }
+
+    /// <summary>Ein Leitmotiv klingt gerade: Die Musik duckt sich wie beim Funk.</summary>
+    public bool MotifPlaying => _motifPlayer is { Playing: true };
+
+    /// <summary>Welche Variante des Leitmotivs ein Ton ist; <c>null</c> für alle anderen.</summary>
+    public static MotifVariant? MotifOf(SfxId id) => id switch
+    {
+        SfxId.Chime => MotifVariant.Bimmel,
+        SfxId.MotifMenu => MotifVariant.Menu,
+        SfxId.MotifBoss => MotifVariant.Boss,
+        SfxId.MotifVictory => MotifVariant.Victory,
+        SfxId.MotifWreck => MotifVariant.Wreck,
+        SfxId.Decoy => MotifVariant.Decoy,
+        _ => null,
+    };
+
+    /// <summary>
+    /// Setzt das Leitmotiv in die Tonart der Biom-Musik (<c>null</c>: C-Dur wie bisher). Das Menü bleibt in der Tonart
+    /// des Menü-Titels, weil es vor der Runde läuft. Vor dem Einhängen aufrufen, dann rechnet <c>_Ready</c> nichts doppelt.
+    /// </summary>
+    public void SetMotifKey(MusicSet? set)
+    {
+        foreach (SfxId id in Enum.GetValues<SfxId>())
+        {
+            if (MotifOf(id) is not { } v) continue;
+            float tonic = v == MotifVariant.Menu ? Leitmotiv.TonicFor(v, MusicCatalog.Menu.RootHz, MusicCatalog.Menu.Minor)
+                : set != null ? Leitmotiv.TonicFor(v, set.RootHz, set.Minor) : Leitmotiv.DefaultTonic;
+            _streams[id] = Motif(v, tonic);
+            if (v == MotifVariant.Bimmel) ChimeTonic = tonic;
+        }
+        _motifKeySet = true;
+    }
+
+    private bool _motifKeySet;
+
+    /// <summary>Grundton der Bimmel in der gesetzten Tonart (Hz, für Tests).</summary>
+    public float ChimeTonic { get; private set; } = Leitmotiv.DefaultTonic;
+
+    private static AudioStreamWav Motif(MotifVariant v, float tonic)
+    {
+        var key = (v, (int)MathF.Round(tonic));
+        if (s_motifs.TryGetValue(key, out var s)) return s;
+        s = new AudioStreamWav
+        {
+            Format = AudioStreamWav.FormatEnum.Format16Bits, MixRate = MotifRate, Stereo = false,
+            Data = MotifSynth.ToPcm16(MotifSynth.Render(v, tonic, MotifRate)),
+        };
+        s_motifs[key] = s;
+        return s;
     }
 
     // ---------- Geräusche aus dem SFX-Modell (Stable Audio 3 Small SFX, tools/sfx/ki_geraeusche.json) ----------

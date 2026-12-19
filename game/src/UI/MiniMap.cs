@@ -27,6 +27,8 @@ public partial class MiniMap : Control
     private static readonly Color GrassC = new(0.42f, 0.62f, 0.3f);
     private static readonly Color GravelC = new(0.62f, 0.6f, 0.54f);
     private static readonly Color EnemyC = new(0.95f, 0.15f, 0.15f);
+    private static readonly Color RoadworksC = new(1f, 0.5f, 0.1f);
+    private static readonly Color VipC = new(1f, 0.82f, 0.2f);
     private static readonly Color VehicleC = new(1f, 0.45f, 0.75f);
 
     private CombatWorld? _combat;
@@ -84,6 +86,14 @@ public partial class MiniMap : Control
         else if (_biome == BiomeId.Volcano) DrawVolcano();
         else DrawBeach();
 
+        // Greif-Poller (Gutachten 18.12.2026, Punkt 21): gelbe Punkte mit dunklem Rand.
+        foreach (var hp in HookPosts.For(_biome))
+        {
+            var q = M(hp.X, hp.Y);
+            DrawCircle(q, 2.6f, new Color(0.1f, 0.1f, 0.12f));
+            DrawCircle(q, 1.7f, new Color(1f, 0.82f, 0.1f));
+        }
+
         // Lieferzone.
         if (_director.Phase == StopPhase.Open)
         {
@@ -130,11 +140,19 @@ public partial class MiniMap : Control
             DrawRect(new Rect2(p - new Vector2(r, r), new Vector2(r * 2f, r * 2f)), EnemyC);
         }
 
+        // Baustelle (Schichtereignis): Baken als rot-weiße Punkte, damit man drumherum planen kann.
+        foreach (ref readonly var h in _combat.Hazards.Items)
+        {
+            if (h.Kind != ZweiAmSteuer.Core.Combat.HazardKind.Roadworks) continue;
+            DrawCircle(M(h.Pos.X, h.Pos.Y), 2.6f, RoadworksC);
+        }
+
         // Wartende Kunden in ihrer Eissorte, mit weißem Rand.
         foreach (ref readonly var c in _combat.Customers.Items)
         {
             if (c.State != CustomerState.Waiting) continue;
             var p = M(c.Pos.X, c.Pos.Y);
+            if (c.Vip) DrawArc(p, 7.5f, 0, Mathf.Tau, 16, VipC, 2f); // VIP-Kunde: goldener Ring
             if (ZweiAmSteuer.Combat.CombatRenderer.FlavorShapes)
             {
                 // Form und Farbe der Wunschsorte wie über dem Kunden (Lesbarkeit 11.12.2026).
@@ -281,6 +299,24 @@ public partial class MiniMap : Control
             DrawRect(new Rect2(a, b - a), GravelC);
         }
         Ellipse(GardenLayout.PondCenter, GardenLayout.PondRadius, ShallowC);
+        // Wahrzeichen-Parzellen (Gutachten 18.12.2026, Punkt 26): Riesenzwerg rot, Gartenparty rosa, Wildnis gelbgrün.
+        foreach (var (kind, pc) in GardenLayout.LandmarkParcels())
+        {
+            var a = M(pc.Area.Min.X, pc.Area.Min.Y);
+            var b = M(pc.Area.Max.X, pc.Area.Max.Y);
+            var col = kind switch
+            {
+                GardenLayout.LandmarkKind.GiantGnome => new Color(0.85f, 0.2f, 0.2f),
+                GardenLayout.LandmarkKind.GardenParty => new Color(1f, 0.45f, 0.7f),
+                _ => new Color(0.7f, 0.72f, 0.3f),
+            };
+            DrawRect(new Rect2(a, b - a), col);
+            if (kind == GardenLayout.LandmarkKind.GiantGnome)
+            {
+                var q = M(pc.Area.Center.X, pc.Area.Center.Y);
+                DrawColoredPolygon(new[] { q + new Vector2(0, -4f), q + new Vector2(3f, 3f), q + new Vector2(-3f, 3f) }, new Color(1f, 0.95f, 0.9f));
+            }
+        }
         var houseC = new Color(0.95f, 0.92f, 0.85f);
         foreach (var h in new[] { GardenLayout.Clubhouse, GardenLayout.FestTent })
             DrawRect(new Rect2(M(h.X, h.Y) - new Vector2(3f, 2f), new Vector2(6f, 4f)), houseC);

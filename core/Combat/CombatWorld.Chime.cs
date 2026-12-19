@@ -1,5 +1,6 @@
 using System;
 using System.Numerics;
+using ZweiAmSteuer.Core.Stats;
 
 namespace ZweiAmSteuer.Core.Combat;
 
@@ -60,7 +61,7 @@ public sealed partial class CombatWorld
     public bool ChimeReady => HasChime && ChimeCooldownLeft <= 0f;
     /// <summary>Nur der Eiswagen hat die Bimmel; andere Wagen bekommen eigene Eigenheiten (GDD 4.2).</summary>
     public bool HasChime => IsIceCreamTruck && ChimeEnabled;
-    /// <summary>Bimmel freigegeben (Einstieg über drei Schichten, 11.12.2026: erst ab der zweiten Runde im Profil).</summary>
+    /// <summary>Bimmel freigegeben (Schalter für Tests; seit 18.12.2026 gehört sie schon zur ersten Runde im Profil).</summary>
     public bool ChimeEnabled { get; set; } = true;
     /// <summary>Zählt hoch, wenn die Melodie angestimmt wird (Ton auf Host und Gast).</summary>
     public byte ChimeSeq { get; private set; }
@@ -81,7 +82,8 @@ public sealed partial class CombatWorld
         if (!ChimeReady) return ChimeResult.CoolingDown;
         CalmCustomer(truckPos, true);
         ChimeTime = ChimeDuration;
-        ChimeCooldownLeft = ChimeCooldown;
+        ChimeCooldownLeft = ChimeCooldown * Stats[StatId.ChimeCooldown];
+        StartChimeBass();
         _chimeWindow = ChimeServeWindow;
         _chimeServesAtRing = Report.ChimeServes;
         ChimeSeq++;
@@ -156,6 +158,7 @@ public sealed partial class CombatWorld
     private void OnChimeCustomerServed()
     {
         Report.ChimeServes++;
+        OnRegularServed();
         ChimeCustomerServed?.Invoke();
     }
 

@@ -42,6 +42,9 @@ public static class Program
         }
         string root = FindRepoRoot();
         var cards = CardFiles.Load(Path.Combine(root, "game/data/cards"));
+        // --ohne-karte=id,id: diese Karten fehlen im Pool (Vergleich einzelner Karten).
+        string? without = args.FirstOrDefault(a => a.StartsWith("--ohne-karte="))?[13..];
+        if (without != null) cards = cards.Where(c => !without.Split(',').Contains(c.Id)).ToList();
         var scenarios = Scenario.All;
         string? only = args.FirstOrDefault(a => a.StartsWith("--only="))?[7..];
         if (only != null) scenarios = scenarios.Where(s => only.Split(',').Contains(s.Name)).ToArray();
@@ -49,9 +52,10 @@ public static class Program
         bool god = args.Contains("--unverwundbar");
         // --ohne-bimmel: Bots läuten die Bimmel nie (Vergleich, Spielgefühl Maßnahme 5).
         Run.ChimeEnabled = !args.Contains("--ohne-bimmel");
-        // --ohne-hitze: Softeis-Werfer ohne Überhitzung (Gutachten 11.12.2026, Punkt 6: Streichkandidat prüfen).
-        Run.HeatEnabled = !args.Contains("--ohne-hitze");
-        // --wie-vorher: Kunden einzeln und alle Lieferstopps als Boxenstopp (Vergleich zu Paket D vom 11.12.2026).
+        // --mit-hitze: Softeis-Werfer überhitzt immer, wie bis 18.12.2026 (seitdem nur mit dem Überdruck-Ventil, Gutachten Punkt 10).
+        Run.HeatAlways = args.Contains("--mit-hitze");
+        // --wie-vorher: Kunden einzeln, alle Lieferstopps als Boxenstopp (Vergleich zu Paket D vom 11.12.2026) und jede
+        // Kartenwahl sofort ohne Takt (Vergleich zu Punkt 17 vom 18.12.2026).
         Run.Before = args.Contains("--wie-vorher");
         // --werkstatt=N: alle vier Werkstatt-Verbesserungen auf Stufe N (Firmenzentrale, Plan 5.5).
         int workshop = Math.Clamp(Arg(args, "--werkstatt", 0), 0, ZweiAmSteuer.Core.Run.MetaProfile.MaxLevel);
@@ -63,6 +67,9 @@ public static class Program
         var vehicle = Vehicles.Parse(args.FirstOrDefault(a => a.StartsWith("--wagen="))?[8..]);
         // --boss-ab=SEKUNDEN: der Abschlussboss des Bioms kommt schon zu dieser Zeit (Messung Kampfdauer, z. B. mit --unverwundbar).
         Run.FinalBossAt = Arg(args, "--boss-ab", 0);
+        // --zwischenboss-ab=SEKUNDEN: dasselbe für den Zwischenboss des Bioms (19.12.2026).
+        Run.MidBossAt = Arg(args, "--zwischenboss-ab", 0);
+        if (Run.MidBossAt > 0) Run.FinalBossAt = Run.MidBossAt;
         // --ohne-finalboss: Im Vulkan bleibt die Schlussbestellung ein normaler Schlusskunde (Vergleich zum Finalboss „Der Kunde“).
         Run.CustomerBossEnabled = !args.Contains("--ohne-finalboss");
         // --modus=zombiemeister: Solo-Fahrer (automatische Sorte) gegen den Computer-Meister (GDD 12.1); feste Bosse aus,
@@ -71,6 +78,9 @@ public static class Program
         if (Run.ZombieMasterMode) scenarios = scenarios.Where(s => s.Name == "solo-auto-sorte").ToArray();
         // --schicht=N: Schwierigkeitsstufe (Plan 7.3). Die Nachtschicht wirkt nur auf die Darstellung, Bots merken sie nicht.
         Run.Shift = ZweiAmSteuer.Core.Run.ShiftRules.Clamp(Arg(args, "--schicht", 0));
+        Run.NoEvents = args.Contains("--ohne-ereignisse");
+        // --build=drift|frost|haken|bimmel|explosion: Bots nehmen Karten dieser Familie bevorzugt (Gutachten 18.12.2026, Punkt 16).
+        Run.BuildFocus = ParseFamily(args.FirstOrDefault(a => a.StartsWith("--build="))?[8..]);
         var results = new List<RunResult>();
         foreach (var sc in scenarios)
         {
@@ -87,9 +97,13 @@ public static class Program
             if (Run.FinalBossAt > 0)
             {
                 var killed = batch.Where(r => r.BossKill >= 0f).ToArray();
-                Console.Error.WriteLine($"  Abschlussboss {CombatWorld.FinalBossFor(biome)}: besiegt {killed.Length}/{batch.Length}, " +
+                Console.Error.WriteLine($"  {(Run.MidBossAt > 0 ? "Zwischenboss " + CombatWorld.MidBossFor(biome) : "Abschlussboss " + CombatWorld.FinalBossFor(biome))}: besiegt {killed.Length}/{batch.Length}, " +
                     $"Dauer Ø {(killed.Length > 0 ? killed.Average(r => r.BossKill) : 0f):0} s, Treffer Zielkreise Ø {batch.Average(r => r.BossStrikeHits):0.0}, ausgewichen Ø {batch.Average(r => r.BossDodged):0.0}, Rest-HP {string.Join(" ", batch.Select(r => r.BossHpLeft.ToString("0.00")))}, Abstand {string.Join(" ", batch.Select(r => r.BossDist.ToString("0")))}, Zeit {string.Join(" ", batch.Select(r => r.BossWindow.ToString("0")))}");
             }
+            if (batch.Any(r => r.EventsStarted > 0))
+                Console.Error.WriteLine(string.Create(CultureInfo.InvariantCulture,
+                    $"  Schichtereignisse: gestartet Ø {batch.Average(r => r.EventsStarted):0.0}, Baustellen Ø {batch.Average(r => r.RoadworksPlaced):0.0} (in den Baken Ø {batch.Average(r => r.RoadworksTime):0.0} s), " +
+                    $"VIP satt {batch.Sum(r => r.VipsServed)}/verloren {batch.Sum(r => r.VipsLost)}, Feierabendwelle bedient Ø {batch.Average(r => r.RushServed):0.0}, Kühlung repariert {batch.Sum(r => r.CoolingRepairs)}"));
             var met = batch.Where(r => r.CustomerAt >= 0f).ToArray();
             if (met.Length > 0)
             {
@@ -106,7 +120,7 @@ public static class Program
         // --out=ORDNER: z. B. für CI-Artefakte. Ohne Angabe der eingecheckte Referenzbericht unter tools/Simulation/out.
         string outDir = args.FirstOrDefault(a => a.StartsWith("--out="))?[6..] ?? Path.Combine(root, "tools/Simulation/out");
         Directory.CreateDirectory(outDir);
-        string suffix = (Run.ZombieMasterMode ? "-zombiemeister" : "") + (vehicle == VehicleKind.IceCreamTruck ? "" : "-" + Vehicles.Slug(vehicle)) + (god ? "-unverwundbar" : "") + (workshop > 0 ? $"-werkstatt{workshop}" : "") + (Run.ChimeEnabled ? "" : "-ohne-bimmel") + (Run.HeatEnabled ? "" : "-ohne-hitze") + (Run.Before ? "-wie-vorher" : "") + (startPool ? "-startpool" : "") + (Run.Shift > 0 ? $"-schicht{(int)Run.Shift}" : "");
+        string suffix = (Run.BuildFocus != CardFamily.None ? "-build-" + Run.BuildFocus.ToString().ToLowerInvariant() : "") + (Run.ZombieMasterMode ? "-zombiemeister" : "") + (vehicle == VehicleKind.IceCreamTruck ? "" : "-" + Vehicles.Slug(vehicle)) + (god ? "-unverwundbar" : "") + (workshop > 0 ? $"-werkstatt{workshop}" : "") + (Run.ChimeEnabled ? "" : "-ohne-bimmel") + (Run.HeatAlways ? "-mit-hitze" : "") + (Run.Before ? "-wie-vorher" : "") + (startPool ? "-startpool" : "") + (Run.Shift > 0 ? $"-schicht{(int)Run.Shift}" : "") + (Run.NoEvents ? "-ohne-ereignisse" : "");
         File.WriteAllText(Path.Combine(outDir, $"bericht{suffix}.md"), report);
         File.WriteAllText(Path.Combine(outDir, $"runs{suffix}.csv"), Report.Csv(results));
         return 0;
@@ -117,6 +131,16 @@ public static class Program
         var a = args.FirstOrDefault(x => x.StartsWith(name + "="));
         return a == null ? fallback : int.Parse(a[(name.Length + 1)..], CultureInfo.InvariantCulture);
     }
+
+    private static CardFamily ParseFamily(string? s) => s switch
+    {
+        "drift" => CardFamily.Drift,
+        "frost" or "rammen" => CardFamily.FrostRam,
+        "haken" or "greifhaken" => CardFamily.Hook,
+        "bimmel" => CardFamily.Chime,
+        "explosion" or "explosionen" => CardFamily.Blast,
+        _ => CardFamily.None,
+    };
 
     private static string FindRepoRoot()
     {
@@ -182,6 +206,9 @@ public sealed class RunResult
     /// <summary>Zombiemeister (--modus=zombiemeister): Käufe, ausgegeben, über dem Deckel verfallen, gekaufte Bosse, gesetzte Gegner.</summary>
     public int MasterPurchases, MasterBosses, MasterSpawned;
     public float MasterSpent, MasterWasted;
+    /// <summary>Schichtereignisse (Gutachten 18.12.2026, Punkt 27).</summary>
+    public int EventsStarted, RoadworksPlaced, VipsServed, VipsLost, RushServed, CoolingRepairs;
+    public float RoadworksTime;
     public int Kills, Level, Delivered, Missed, Bosses, Specials, MortarShots, IceBallShots, Overheats, PerfectReloads, Served, Lost, FlavorSwitches;
     /// <summary>Bimmel geläutet / Bimmel-Kunden bedient / Bimmel ohne Verkauf.</summary>
     public int Chimes, ChimeServes, ChimesWasted;
@@ -189,9 +216,17 @@ public sealed class RunResult
     public int PressShots, Sorted, WrongSorts, Overflow, SortInspectors;
     /// <summary>Traktor: Heuballen, gemäht, Körbe geleert, Sekunden verstopft. Limousine: Sträuße, Dosenketten-Kills, bediente Gäste.</summary>
     public int HayBaleShots, MowKills, BasketsEmptied, ClogSeconds, BouquetShots, CansKills, GuestsServed, SignsPassed, SignsFailed, ConeShots, ConesKicked;
-    /// <summary>Pizza-Roller: Familienpizzen, Abpraller, heiß / kalt geliefert. Feuerwehr: Schaumfluten, gelöschte Lauben, Feuer-Zwerge, Pumpstöße im Takt / gesamt.</summary>
-    public int FamilyPizzaShots, FamilyPizzaHits, PizzasHot, PizzasCold, FoamShots, FiresOut, FireGnomes, PumpsInBeat, Pumps;
+    /// <summary>Pizza-Roller: Familienpizzen, Abpraller, heiß / kalt geliefert. Feuerwehr: Schaumfluten, gelöschte Lauben, Feuer-Zwerge, Salven je Düse, Druckstöße, Düsenwechsel. Traktor: Heuballen aus dem Korb, Lieferungen.</summary>
+    public int FamilyPizzaShots, FamilyPizzaHits, PizzasHot, PizzasCold, FoamShots, FiresOut, FireGnomes, WideShots, FocusedShots, Surges, NozzleSwitches, BalesPressed, MulchDeliveries;
     public float DamageTaken;
+    /// <summary>Kartenwahlen der Runde (Level-up, Lieferstopp, Kiste) und davon durch Level-up (Gutachten 18.12.2026, Punkt 17).</summary>
+    public int Drafts, LevelDrafts;
+    /// <summary>Schaden am Wagen je Quelle (<see cref="HarmSource"/>) und ob beim Wrack gerade ein Boss lebte (Punkt 14).</summary>
+    public readonly float[] HarmBy = new float[WreckAdvice.SourceCount];
+    public bool BossAliveAtEnd;
+    /// <summary>Evolutionen und Build-Richtung (Gutachten 18.12.2026, Punkt 16).</summary>
+    public int Evolutions, ChainBlasts, Bomblets, BassWaves, RamFreezes;
+    public CardFamily Family;
     public readonly int[] KillsBy = new int[RunReport.SourceCount];
     /// <summary>Eingabe-Wechsel pro Rolle (Lenkstufe, Gas/Bremse, Drift; Zielwechsel, Feuer, Mörser, Hupe).</summary>
     public int DriverActions, GunnerActions;
@@ -235,7 +270,8 @@ public sealed class Run
     private readonly DeterministicRandom _botRng;
     private readonly RunResult _r;
     private Vector2 _pos;
-    private int _pendingDrafts, _pendingCrates, _statsVersion = -1;
+    private int _pendingCrates, _statsVersion = -1;
+    private readonly DraftPacer _drafts = new();
 
     // Bot-Zustand
     private bool _drift;
@@ -246,11 +282,16 @@ public sealed class Run
 
     private readonly ZweiAmSteuer.Core.World.BiomeId _biome;
     public static int FinalBossAt;
+    /// <summary>--zwischenboss-ab: misst statt des Abschlussbosses den Zwischenboss (FinalBossAt trägt dieselbe Zeit).</summary>
+    public static int MidBossAt;
     public static bool CustomerBossEnabled = true;
     public static bool ZombieMasterMode;
     private readonly ZombieMaster? _zm;
     private readonly MasterBot? _zmBot;
     public static ZweiAmSteuer.Core.Run.ShiftLevel Shift;
+    /// <summary>--ohne-ereignisse: Schicht ohne Schichtereignisse (Vergleich, wie die Schichten vor dem 19.12.2026 waren).</summary>
+    public static bool NoEvents;
+    private float _roadworksTime;
     private readonly ZweiAmSteuer.Core.Run.ShiftRules _rules = new(Shift);
     private float _bossSpawnedAt = -1f;
 
@@ -259,8 +300,9 @@ public sealed class Run
     {
         _sc = sc;
         _biome = biome;
-        _combat = new CombatWorld(seed) { GodMode = god, AutoFlavor = sc.Solo is SoloMode.AutoFlavor or SoloMode.Relaxed, Biome = biome, Vehicle = vehicle, HeatEnabled = HeatEnabled, PairedCustomers = !Before };
+        _combat = new CombatWorld(seed) { GodMode = god, AutoFlavor = sc.Solo is SoloMode.AutoFlavor or SoloMode.Relaxed, Biome = biome, Vehicle = vehicle, HeatAlways = HeatAlways, PairedCustomers = !Before };
         _director.VariedStops = !Before;
+        _drafts.Enabled = !Before;
         Vehicles.Apply(vehicle, _combat.Stats);
         _combat.Resources.SetMaxHp(_combat.Stats[StatId.MaxHp]);
         _garbage = vehicle == VehicleKind.GarbageTruck;
@@ -272,7 +314,12 @@ public sealed class Run
         _base = Vehicles.Tuning(vehicle);
         _model = new ArcadeDriveModel(_base);
         _pool = new CardPool(cards);
-        if (startPool) _pool.Exclude(MetaProfile.LockedAtStart);
+        // Bimmel-Karten nur mit Bimmel (wie im Spiel, Main.Onboarding).
+        var excluded = (startPool ? MetaProfile.LockedAtStart : Array.Empty<string>())
+            .Concat(cards.Where(c => c.NeedsChime && (vehicle != VehicleKind.IceCreamTruck || !ChimeEnabled)).Select(c => c.Id))
+            // Den Greifhaken simulieren die Bots nicht: seine Karten wären für sie tote Karten im Angebot.
+            .Concat(cards.Where(c => c.Family == CardFamily.Hook).Select(c => c.Id));
+        _pool.Exclude(excluded);
         _rng = new DeterministicRandom(seed ^ 0xA5A5u);
         _botRng = new DeterministicRandom(seed ^ 0x5A5Au);
         _r = new RunResult { Scenario = sc, Seed = seed };
@@ -280,7 +327,7 @@ public sealed class Run
         _director.Avoid = p => ZweiAmSteuer.Core.World.Biomes.IsWater(biome, p);
         _combat.ScatterFuelCanisters(25);
 
-        _combat.Resources.LevelUp += _ => _pendingDrafts++;
+        _combat.Resources.LevelUp += _ => { _drafts.Add(); _r.LevelDrafts++; };
         _combat.CratePicked += () => _pendingCrates++;
         if (ZombieMasterMode)
         {
@@ -295,7 +342,7 @@ public sealed class Run
             _combat.Resources.Repair(_rules.RepairFor(_director.Reward));
             _combat.Report.Delivered++;
             _combat.AddSpecialCharge(CombatWorld.SpecialChargePerDelivery);
-            _pendingDrafts += ShiftRules.DraftsFor(_director.Reward);
+            _drafts.Add(ShiftRules.DraftsFor(_director.Reward));
         };
         _director.StopMissed += _ =>
         {
@@ -335,6 +382,7 @@ public sealed class Run
             _shift.WindowBonus = profile.CoolingBonus;
         }
         _rules.Apply(_combat);
+        if (NoEvents) _combat.EventPlan = ShiftEventPlan.Empty;
     }
 
     private VehicleSnapshot Snap(float throttle) =>
@@ -344,11 +392,13 @@ public sealed class Run
     {
         while (!_director.Finished && (_director.Time < RunDirector.RunLength + RunDirector.OvertimeLength + 1f || _director.CustomerBossActive))
         {
+            _drafts.Tick(Dt);
             Draft();
             ApplyStats();
             bool reserve = _combat.Resources.IsReserve;
             _model.ExternalSpeedMultiplier = (reserve ? 0.5f : 1f) * _combat.ClingSpeedFactor * _combat.TrapSpeedFactor(_pos);
             _model.ExternalGripMultiplier = _combat.VehicleGripFactor(_pos) * _combat.TrapGripFactor(_pos);
+            if (_combat.Hazards.Contains(_pos, HazardKind.Roadworks)) _roadworksTime += Dt;
             _model.DriftTurboEnabled = !reserve;
 
             var drive = DriverControls();
@@ -358,6 +408,7 @@ public sealed class Run
 
             var (aim, fire, mortar, flavor) = GunnerControls();
             var snap = Snap(drive.Throttle);
+            _combat.RouteGoal = _director.RouteGoal;
             float hpBefore = _combat.Resources.Hp;
             _combat.Tick(snap, aim, fire, Dt, mortar, flavor);
             if (_zm != null && _zmBot != null)
@@ -386,6 +437,7 @@ public sealed class Run
             _director.Tick(Dt, _pos, _rng, _combat.ArenaHalfExtent);
             if (_model.IsTurbo && !_wasTurbo) _turbos++;
             _wasTurbo = _model.IsTurbo;
+            _shift.MeltFactor = _combat.ChainMeltFactor;
             _shift.Tick(Dt, new ShiftSignals
             {
                 Served = _combat.Report.OrdersServed, RamKills = _combat.Report.KillsBy(DamageSource.Ram), DriftTurbos = _turbos,
@@ -420,7 +472,8 @@ public sealed class Run
         if (_bossSpawnedAt < 0f)
         {
             if (_director.Time < FinalBossAt) return;
-            _combat.SpawnFinalBoss(CombatWorld.FinalBossFor(_biome), Snap(0f));
+            if (MidBossAt > 0) _combat.SpawnBoss(1, Snap(0f));
+            else _combat.SpawnFinalBoss(CombatWorld.FinalBossFor(_biome), Snap(0f));
             _bossSpawnedAt = _director.Time;
             return;
         }
@@ -428,7 +481,7 @@ public sealed class Run
         _r.BossWindow = _director.Time - _bossSpawnedAt;
         _r.BossStrikeHits = _combat.BossStrikeHits;
         _r.BossDodged = _combat.BossStrikesDodged;
-        var type = CombatWorld.FinalBossFor(_biome);
+        var type = MidBossAt > 0 ? CombatWorld.MidBossFor(_biome) : CombatWorld.FinalBossFor(_biome);
         foreach (var e in _combat.Enemies.Items) if (e.Type == type) { _r.BossHpLeft = e.Hp / e.MaxHp; _r.BossDist = Vector2.Distance(e.Pos, _pos); }
         if (!_combat.Enemies.Items.ToArray().Any(e => e.Type == type && e.Hp > 0f)) _r.BossKill = _director.Time - _bossSpawnedAt;
     }
@@ -466,32 +519,48 @@ public sealed class Run
             _pendingCrates--;
             var crate = _pool.EvolutionCrateOffer();
             if (crate.Length > 0) _pool.TakeToMax(crate[0], _combat.Stats);
-            else _pendingDrafts++;
+            else _drafts.Add();
         }
-        while (_pendingDrafts > 0)
+        // Takt der Kartenwahl wie im Spiel (Gutachten 18.12.2026, Punkt 17): höchstens eine Wahl je DraftPacer.MinGap,
+        // gesammelte Aufwertungen werden zur Doppel-Aufwertung. Ohne Takt (--wie-vorher) jede sofort.
+        while (_drafts.Ready)
         {
-            _pendingDrafts--;
+            int times = _drafts.Take();
             var offer = _pool.DrawOffer(_rng);
             if (offer.Length == 0) return;
+            _r.Drafts++;
             int pick = PickCard(offer);
             var card = _pool[pick];
-            _pool.Take(pick, _combat.Stats);
+            int n = DraftPacer.Times(card, _pool.TakenCount(pick), times);
+            _drafts.Refund(times - n);
+            for (int k = 0; k < n; k++) _pool.Take(pick, _combat.Stats);
             if (card.Kind == CardKind.Special) _special.Load(pick, card.Special);
+            if (_drafts.Enabled) break;
         }
     }
 
-    /// <summary>Evolution vor allem, Sonderkarte nur bei leerem Slot, sonst zufällig.</summary>
+    /// <summary>Familie, die die Bots bevorzugen (<c>--build=</c>); None = zufällig wie bisher.</summary>
+    public static CardFamily BuildFocus;
+
+    /// <summary>Evolution vor allem, Sonderkarte nur bei leerem Slot, sonst zufällig (mit --build bevorzugt aus der Familie).</summary>
     private int PickCard(int[] offer)
     {
         foreach (int i in offer) if (_pool[i].Kind == CardKind.Evolution) return i;
         var choices = offer.Where(i => _pool[i].Kind != CardKind.Special || _special.CardIndex < 0).ToArray();
         if (choices.Length == 0) choices = offer;
+        if (BuildFocus != CardFamily.None)
+        {
+            // Zuerst Familienkarten, dann die Waffen, die eine Familien-Evolution braucht (Stufen), sonst zufällig.
+            var family = choices.Where(i => _pool[i].Family == BuildFocus).ToArray();
+            if (family.Length == 0) family = choices.Where(i => _pool.EvolutionFor(i) is int e && e >= 0 && _pool[e].Family == BuildFocus).ToArray();
+            if (family.Length > 0) choices = family;
+        }
         return choices[(int)(_botRng.NextFloat() * choices.Length) % choices.Length];
     }
 
     /// <summary>Für den Vergleich mit/ohne Bimmel (--ohne-bimmel).</summary>
     public static bool ChimeEnabled = true;
-    public static bool HeatEnabled = true;
+    public static bool HeatAlways;
     public static bool Before;
 
     /// <summary>
@@ -614,6 +683,8 @@ public sealed class Run
             Vector2 tangent = new(-toFinal.Y, toFinal.X);
             return _director.FinalPos + Vector2.Normalize(tangent + new Vector2(1e-3f)) * 6f;
         }
+        // Zwischenboss mit Ablauf (Beute, Ladestation, Scheinwerfer) geht vor Kunden; Zielkreisen weicht er trotzdem aus.
+        if (MidBossTarget(out bool park) is { } mid && !InStrike()) { careful = park; return mid; }
         // Kunden: den Schützen in Wurfweite bringen.
         if (res.Fuel >= 0.25f)
         {
@@ -672,7 +743,40 @@ public sealed class Run
     }
 
     private static bool BossOpen(in Enemy e) => e.Move is BossMove.Grounded or BossMove.Overheated or BossMove.Gagging
-        or BossMove.Exposed or BossMove.Guarded or BossMove.Cooled or BossMove.Up or BossMove.Gobbling or BossMove.Tripped;
+        or BossMove.Exposed or BossMove.Guarded or BossMove.Cooled or BossMove.Up or BossMove.Gobbling or BossMove.Tripped
+        or BossMove.Stumbled or BossMove.Feasting or BossMove.Drained or BossMove.Tangled or BossMove.Banished;
+
+    /// <summary>
+    /// Zwischenbosse (19.12.2026) wie ein Mensch: dem Waschbären mit Beute hinterher, beim Mähroboter auf dem Weg zur
+    /// Station die Station besetzen, das Gespenst mit der Nase anfahren (Scheinwerfer). Zielkreise weicht der Bot vorher aus.
+    /// </summary>
+    private bool InStrike()
+    {
+        foreach (var st in _combat.Strikes) if (Vector2.Distance(_pos, st.Pos) <= st.Radius + 3f) return true;
+        return false;
+    }
+
+    private Vector2? MidBossTarget(out bool park)
+    {
+        park = false;
+        foreach (var e in _combat.Enemies.Items)
+        {
+            if (Vector2.Distance(e.Pos, _pos) > 70f) continue;
+            switch (e.Type)
+            {
+                case EnemyArchetype.Raccoon when e.Move == BossMove.Fleeing:
+                    return e.Pos;
+                case EnemyArchetype.Mower when e.Move is BossMove.Homing or BossMove.Docked or BossMove.Drained:
+                    // Auf der Station parken (bremsen statt durchfahren), solange er heim will, lädt oder leer daliegt.
+                    park = true;
+                    foreach (var h in _combat.Hazards.Items) if (h.Kind == HazardKind.Dock) return h.Pos;
+                    break;
+                case EnemyArchetype.Ghost when e.Move is BossMove.Haunting or BossMove.Vanishing:
+                    return e.Pos;
+            }
+        }
+        return null;
+    }
 
     private Vector2? Sulking()
     {
@@ -937,11 +1041,26 @@ public sealed class Run
         _r.Missed = rep.Missed;
         _r.Bosses = _combat.BossesDefeated;
         _r.DamageTaken = rep.DamageTaken;
+        for (int s = 0; s < WreckAdvice.SourceCount; s++) _r.HarmBy[s] = rep.HarmBy((HarmSource)s);
+        _r.BossAliveAtEnd = _combat.BossAlive;
+        _r.Evolutions = _pool.EvolutionsTaken();
+        _r.Family = _pool.LeadingFamily();
+        _r.ChainBlasts = _combat.ChainBlasts;
+        _r.Bomblets = _combat.Bomblets;
+        _r.BassWaves = _combat.BassWaves;
+        _r.RamFreezes = _combat.RamFreezes;
         _r.MortarShots = _combat.MortarShots;
         _r.IceBallShots = _combat.IceBallShots;
         _r.Overheats = _combat.Overheats;
         _r.PerfectReloads = _combat.PerfectReloads;
         _r.Served = rep.OrdersServed;
+        _r.EventsStarted = _combat.EventsStarted;
+        _r.RoadworksPlaced = _combat.RoadworksPlaced;
+        _r.VipsServed = _combat.VipsServed;
+        _r.VipsLost = _combat.VipsLost;
+        _r.RushServed = _combat.RushServed;
+        _r.CoolingRepairs = _combat.CoolingRepairs;
+        _r.RoadworksTime = _roadworksTime;
         _r.Chimes = rep.Chimes;
         _r.ChimeServes = rep.ChimeServes;
         _r.ChimesWasted = rep.ChimesWasted;
@@ -966,8 +1085,12 @@ public sealed class Run
         _r.FoamShots = _combat.FoamShots;
         _r.FiresOut = _combat.FiresOut;
         _r.FireGnomes = _combat.FireGnomes;
-        _r.PumpsInBeat = _combat.PumpsInBeat;
-        _r.Pumps = _combat.Pumps;
+        _r.WideShots = _combat.WideShots;
+        _r.FocusedShots = _combat.FocusedShots;
+        _r.Surges = _combat.Surges;
+        _r.NozzleSwitches = _combat.NozzleSwitches;
+        _r.BalesPressed = _combat.BalesPressed;
+        _r.MulchDeliveries = _combat.MulchDeliveries;
         _r.SignsPassed = _combat.SignsPassed;
         _r.SignsFailed = _combat.SignsFailed;
         _r.ConeShots = _combat.ConeShots;
@@ -1034,6 +1157,16 @@ public static class Report
                 (rs.Sum(r => r.AimTravel) / (min * 60f) * 180f / MathF.PI).ToString("0", ci),
                 (rs.Sum(r => r.FireTime) / (min * 60f) * 100f).ToString("0", ci) + " % |",
             }));
+        }
+        sb.AppendLine();
+        sb.AppendLine("Evolutionen und Build-Richtung (Mittel je Runde): Evolutionen / Runden mit Build (2+ Karten einer Familie) / häufigste Familie / Kettenreaktionen / Streubomben / Bass-Wellen / Ramm-Einfrierer");
+        sb.AppendLine();
+        foreach (var sc in scenarios)
+        {
+            var rs = all.Where(r => r.Scenario == sc).ToList();
+            if (rs.Count == 0) continue;
+            var top = rs.Where(r => r.Family != CardFamily.None).GroupBy(r => r.Family).OrderByDescending(g => g.Count()).FirstOrDefault();
+            sb.AppendLine($"- {sc.Label}: {rs.Average(r => r.Evolutions):0.0} / {rs.Count(r => r.Family != CardFamily.None)}/{rs.Count} / {(top == null ? "–" : $"{top.Key} ({top.Count()})")} / {rs.Average(r => r.ChainBlasts):0} / {rs.Average(r => r.Bomblets):0} / {rs.Average(r => r.BassWaves):0} / {rs.Average(r => r.RamFreezes):0}");
         }
         sb.AppendLine();
         sb.AppendLine("Schaden genommen nach Lage (Mittel je Runde): Rammen / Lieferzone / langsam / sonst");
@@ -1129,7 +1262,7 @@ public static class Report
         }
         if (vehicle == VehicleKind.LawnTractor)
         {
-            sb.AppendLine("Traktor: Heuballen / gemäht / Körbe geleert / Sekunden verstopft (Mittel je Runde), Sonderwaffe alle … s:");
+            sb.AppendLine("Traktor: Heuballen-Walze / gemäht / Mulch-Wolken / Heuballen aus dem Korb / Lieferungen / Sekunden verstopft (Mittel je Runde), Sonderwaffe alle … s:");
             sb.AppendLine();
             foreach (var sc in scenarios)
             {
@@ -1137,7 +1270,7 @@ public static class Report
                 if (rs.Count == 0) continue;
                 float shots = rs.Sum(r => (float)r.HayBaleShots);
                 string every = shots == 0 ? "–" : (rs.Sum(r => r.Seconds) / shots).ToString("0", ci);
-                sb.AppendLine($"- {sc.Label}: {rs.Average(r => r.HayBaleShots):0.0} / {rs.Average(r => r.MowKills):0} / {rs.Average(r => r.BasketsEmptied):0.0} / {rs.Average(r => r.ClogSeconds):0}, alle {every} s");
+                sb.AppendLine($"- {sc.Label}: {rs.Average(r => r.HayBaleShots):0.0} / {rs.Average(r => r.MowKills):0} / {rs.Average(r => r.BasketsEmptied):0.0} / {rs.Average(r => r.BalesPressed):0.0} / {rs.Average(r => r.MulchDeliveries):0.0} / {rs.Average(r => r.ClogSeconds):0}, alle {every} s");
             }
             sb.AppendLine();
         }
@@ -1171,7 +1304,7 @@ public static class Report
         }
         if (vehicle == VehicleKind.FireEngine)
         {
-            sb.AppendLine("Feuerwehr: Schaumfluten / gelöschte Lauben / Feuer-Zwerge / Pumpstöße im Takt von allen (Mittel je Runde), Sonderwaffe alle … s:");
+            sb.AppendLine("Feuerwehr: Schaumfluten / gelöschte Lauben / Feuer-Zwerge / Salven breit / Strahlen gebündelt / Druckstöße / Düsenwechsel (Mittel je Runde), Sonderwaffe alle … s:");
             sb.AppendLine();
             foreach (var sc in scenarios)
             {
@@ -1179,7 +1312,7 @@ public static class Report
                 if (rs.Count == 0) continue;
                 float shots = rs.Sum(r => (float)r.FoamShots);
                 string every = shots == 0 ? "–" : (rs.Sum(r => r.Seconds) / shots).ToString("0", ci);
-                sb.AppendLine($"- {sc.Label}: {rs.Average(r => r.FoamShots):0.0} / {rs.Average(r => r.FiresOut):0.0} / {rs.Average(r => r.FireGnomes):0.0} / {rs.Average(r => r.PumpsInBeat):0} von {rs.Average(r => r.Pumps):0}, alle {every} s");
+                sb.AppendLine($"- {sc.Label}: {rs.Average(r => r.FoamShots):0.0} / {rs.Average(r => r.FiresOut):0.0} / {rs.Average(r => r.FireGnomes):0.0} / {rs.Average(r => r.WideShots):0} / {rs.Average(r => r.FocusedShots):0} / {rs.Average(r => r.Surges):0.0} / {rs.Average(r => r.NozzleSwitches):0}, alle {every} s");
             }
             sb.AppendLine();
         }
@@ -1197,6 +1330,30 @@ public static class Report
             }
             sb.AppendLine();
         }
+        sb.AppendLine("Kartenwahl (Gutachten 18.12.2026, Punkt 17): Wahlen je Runde / davon Level-up / alle wie viele Sekunden (Median der Runden):");
+        sb.AppendLine();
+        foreach (var sc in scenarios)
+        {
+            var rs = all.Where(r => r.Scenario == sc).ToList();
+            if (rs.Count == 0) continue;
+            var gaps = rs.Where(r => r.Drafts > 0).Select(r => r.Seconds / r.Drafts).OrderBy(x => x).ToList();
+            string median = gaps.Count == 0 ? "–" : gaps[gaps.Count / 2].ToString("0", ci);
+            sb.AppendLine($"- {sc.Label}: {rs.Average(r => r.Drafts):0.0} / {rs.Average(r => r.LevelDrafts):0.0} / {median} s");
+        }
+        sb.AppendLine();
+        sb.AppendLine("Wracks (Punkt 14): Anzahl / davon zwischen Minute 6:30 und 8:30 / davon mit lebender Krabbe / Schaden je Quelle im Mittel der Wracks:");
+        sb.AppendLine();
+        foreach (var sc in scenarios)
+        {
+            var rs = all.Where(r => r.Scenario == sc && r.Wrecked).ToList();
+            if (rs.Count == 0) { sb.AppendLine($"- {sc.Label}: 0"); continue; }
+            int mid = rs.Count(r => r.Seconds is >= 390f and <= 510f);
+            int boss = rs.Count(r => r.BossAliveAtEnd);
+            var harm = Enum.GetValues<HarmSource>().Select(h => (h, v: rs.Average(r => r.HarmBy[(int)h]))).Where(x => x.v >= 1f)
+                .OrderByDescending(x => x.v).Select(x => $"{x.h} {x.v:0}");
+            sb.AppendLine($"- {sc.Label}: {rs.Count} / {mid} / {boss} / {string.Join(", ", harm)}");
+        }
+        sb.AppendLine();
         sb.AppendLine("Überhitzungen / perfekt nachgeladen pro Minute:");
         sb.AppendLine();
         foreach (var sc in scenarios)
