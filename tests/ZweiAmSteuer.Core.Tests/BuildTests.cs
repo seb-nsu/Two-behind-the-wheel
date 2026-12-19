@@ -84,10 +84,11 @@ public class BuildTests
     }
 
     [Fact]
-    public void Bimmel_Karten_erst_mit_Bimmel()
+    public void Bimmel_Karten_schon_in_Runde_1()
     {
+        // Seit Punkt 13 (Gutachten 18.12.2026) gehört die Bimmel zur ersten Runde, ihre Karten also auch.
         var card = new CardDefinition { Id = "glockenspiel", NeedsChime = true, Family = CardFamily.Chime };
-        Assert.True(new OnboardingRules(1).Locks(card));
+        Assert.False(new OnboardingRules(1).Locks(card));
         Assert.False(new OnboardingRules(2).Locks(card));
         Assert.False(OnboardingRules.Full.Locks(card));
         Assert.False(new OnboardingRules(1).Locks(new CardDefinition { Id = "x" }));

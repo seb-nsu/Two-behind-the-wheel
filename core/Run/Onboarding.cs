@@ -40,7 +40,7 @@ public readonly record struct OnboardingRules(int Stage, bool Fresh = false)
     public bool SpecialCards => Stage >= 3;
 
     /// <summary>Gilt diese Karte in dieser Stufe als gesperrt?</summary>
-    public bool Locks(CardDefinition card) => (card.NeedsChime && !Chime) || card.Kind switch
+    public bool Locks(CardDefinition card) => card.Kind switch
     {
         CardKind.Compromise => !CompromiseCards,
         CardKind.Special => !SpecialCards,

@@ -215,6 +215,8 @@ public class ShiftEventTests
     {
         var w = World(ShiftEvent.CoolingFault);
         var normal = World(ShiftEvent.None);
+        // Überhitzung gibt es seit Punkt 10 nur noch mit dem Überdruck-Ventil; hier für beide an.
+        w.HeatAlways = normal.HeatAlways = true;
         Run(w, 1f);
         Run(normal, 1f);
         // Beide heiß schießen, dann loslassen: im Defekt bleibt mehr Hitze übrig.
