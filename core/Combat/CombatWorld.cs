@@ -368,7 +368,7 @@ public sealed partial class CombatWorld
                     Pos = v.Pos + dir * 2.2f,
                     Vel = dir * 15f,
                     Life = 0.55f,
-                    Damage = SprinkleDamage,
+                    Damage = SprinkleDamage * Stats[StatId.SprinkleDamage],
                     Radius = 0.3f,
                     Kind = ProjectileKind.Sprinkle,
                 });
@@ -399,11 +399,12 @@ public sealed partial class CombatWorld
             if (FireRamTimer > 0f) dmg = FireRam(i, dmg);
             if (e.FrozenTimer > 0f) dmg = Shatter(i, dmg);
             Enemies.DamageFrom(i, dmg, DamageSource.Ram, v.Pos);
+            FreezeOnRam(ref e);
             // Wer den Stoß überlebt, wehrt sich: Rammen ist nicht gratis.
             if (e.Hp > 0f && e.ContactCooldown <= 0f && !v.Invulnerable && !GodMode && InvulnerableTime <= 0f)
             {
                 e.ContactCooldown = 1f;
-                TakeHit(ContactDamage(e) * RamRetaliation * Stats[StatId.CollisionDamageTaken], e.Boss ? Run.HarmSource.Boss : Run.HarmSource.RamBack);
+                TakeHit(ContactDamage(e) * RamRetaliation * Stats[StatId.CollisionDamageTaken] * DriftHarm(v), e.Boss ? Run.HarmSource.Boss : Run.HarmSource.RamBack);
             }
             float side = l >= 0f ? 1f : -1f;
             if (!e.Immune(EnemyImmunity.Knockback)) e.Knock = (fwd * 0.7f + right * side * (v.Drifting ? 1.3f : 0.5f)) * speed * 0.9f;
@@ -460,7 +461,7 @@ public sealed partial class CombatWorld
             if (charging) EnemyField.EndCharge(ref e);
             if (e.Has(EnemyTraits.Flying) && !e.Boss) { e.State = EnemyState.Idle; e.AttackTimer = 3.5f + e.Id % 5 * 0.4f; } // Möwe steigt nach dem Treffer wieder auf
             if (!v.Invulnerable && !GodMode && InvulnerableTime <= 0f)
-                TakeHit(damage * Stats[StatId.CollisionDamageTaken], e.Boss ? Run.HarmSource.Boss : Run.HarmSource.Crowd);
+                TakeHit(damage * Stats[StatId.CollisionDamageTaken] * DriftHarm(v), e.Boss ? Run.HarmSource.Boss : Run.HarmSource.Crowd);
         }
     }
 
@@ -531,6 +532,7 @@ public sealed partial class CombatWorld
         Report.AddKill(d.Source);
         OnSeaCreatureDied(d);
         if (d.Source == DamageSource.Ram) OnRamKill();
+        MaybeChainBlast(d);
         ChargeIceBallFromKill(d);
         FeedBand(d);
         FeedBasket(d);

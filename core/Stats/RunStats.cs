@@ -71,6 +71,32 @@ public enum StatId : byte
     /// Seit dem Gutachten vom 18.12.2026 (Punkt 10) ist die Überhitzung sonst aus.
     /// </summary>
     SoftServeOverheat,
+
+    // ---- Evolutionen und Kartenfamilien (Gutachten 18.12.2026, Punkt 16) ----
+    /// <summary>Erlittener Kontakt- und Rückstoßschaden, solange der Fahrer driftet (Faktor; Driftreifen).</summary>
+    DriftDamageTaken,
+    /// <summary>Streusel-Schaden (Faktor; Evolution Regenbogen-Spur).</summary>
+    SprinkleDamage,
+    /// <summary>1 = Evolution Regenbogen-Spur: Driften hinterlässt eine Streusel-Spur, die Gegner bremst und verletzt.</summary>
+    RainbowTrail,
+    /// <summary>1 = Duo-Karte Eisbrecher: Gerammte, die überleben, frieren ein; Splitter frieren Umstehende ein.</summary>
+    FrostRam,
+    /// <summary>1 = Schrottsammler: Jeder Greifhaken-Wurf lädt Sonderwaffe und Sahne-Mörser.</summary>
+    HookCharge,
+    /// <summary>1 = Evolution Abrissbirne: Geworfenes prallt einmal weiter und schlägt ein zweites Mal ein.</summary>
+    WreckingBall,
+    /// <summary>Pause der Bimmel (Faktor; Glockenspiel).</summary>
+    ChimeCooldown,
+    /// <summary>1 = Evolution Bimmel-Bass: Der Lautsprecher knallt im Takt der Bimmel-Melodie.</summary>
+    ChimeBass,
+    /// <summary>1 = Duo-Karte Stammkundschaft: Bimmel-Kunden laden die Sonderwaffe.</summary>
+    ChimeRegulars,
+    /// <summary>Radius eigener Explosionen: Mörser, Fettbrand, Würfe (Faktor; Knallzucker).</summary>
+    BlastRadius,
+    /// <summary>1 = Evolution Sahne-Streubombe: Mörser-Granaten zerplatzen in vier Nachzügler.</summary>
+    ClusterMortar,
+    /// <summary>1 = Kompromiss-Karte Kettenreaktion: Gegner, die durch Explosionen sterben, explodieren selbst.</summary>
+    ChainReaction,
 }
 
 /// <summary>Alle <see cref="StatId"/>-Werte einer Runde als <see cref="ModifiableStat"/>.</summary>
@@ -113,7 +139,9 @@ public sealed class RunStats
         StatId.SprinkleFuelCost => 0f,
         StatId.MaxHp => 100f,
         StatId.MortarMounted or StatId.MortarFuelCost or StatId.SpeakerMounted or StatId.OilTrail
-            or StatId.RamReload or StatId.FlameWaffle or StatId.BrainFreeze or StatId.SoftServeOverheat => 0f,
+            or StatId.RamReload or StatId.FlameWaffle or StatId.BrainFreeze or StatId.SoftServeOverheat
+            or StatId.RainbowTrail or StatId.FrostRam or StatId.HookCharge or StatId.WreckingBall
+            or StatId.ChimeBass or StatId.ChimeRegulars or StatId.ClusterMortar or StatId.ChainReaction => 0f,
         _ => 1f,
     };
 }

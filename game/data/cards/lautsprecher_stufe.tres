@@ -11,3 +11,4 @@ Special = 0
 MaxStacks = 4
 Weight = 0.8
 Requires = PackedStringArray("lautsprecher")
+Family = 4

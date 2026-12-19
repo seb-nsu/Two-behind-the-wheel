@@ -11,3 +11,4 @@ Special = 0
 MaxStacks = 1
 Weight = 1.0
 Requires = PackedStringArray("softeis_stufe:4", "kuehlbox")
+Family = 2

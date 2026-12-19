@@ -1,5 +1,6 @@
 using System;
 using System.Numerics;
+using ZweiAmSteuer.Core.Stats;
 
 namespace ZweiAmSteuer.Core.Combat;
 
@@ -81,7 +82,8 @@ public sealed partial class CombatWorld
         if (!ChimeReady) return ChimeResult.CoolingDown;
         CalmCustomer(truckPos, true);
         ChimeTime = ChimeDuration;
-        ChimeCooldownLeft = ChimeCooldown;
+        ChimeCooldownLeft = ChimeCooldown * Stats[StatId.ChimeCooldown];
+        StartChimeBass();
         _chimeWindow = ChimeServeWindow;
         _chimeServesAtRing = Report.ChimeServes;
         ChimeSeq++;
@@ -156,6 +158,7 @@ public sealed partial class CombatWorld
     private void OnChimeCustomerServed()
     {
         Report.ChimeServes++;
+        OnRegularServed();
         ChimeCustomerServed?.Invoke();
     }
 

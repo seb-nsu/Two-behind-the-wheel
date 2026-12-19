@@ -293,7 +293,7 @@ public partial class Main
                 rep.KillsBy(DamageSource.Special)),
             Loc.F("REPORT_RUN", rep.Delivered, rep.Missed, rep.Swaps, (int)rep.DamageTaken, rep.BossesDefeated),
             Loc.F("REPORT_DRAFT", rep.TeamSpirit, rep.CaptainDecisions, rep.Vetos, rep.SpecialsFired),
-            Loc.F("REPORT_TIME", sec / 60, (sec % 60).ToString("00"), _combat.Resources.Level),
+            Loc.F("REPORT_TIME", sec / 60, (sec % 60).ToString("00"), _combat.Resources.Level) + BuildText(),
             Loc.F("REPORT_CHEF", _chef.OrdersDone, _chef.OrdersDone + _chef.OrdersFailed, _director.Tips),
             Loc.F("REPORT_CUSTOMERS", rep.OrdersServed, rep.OrdersServed + rep.OrdersMissed, rep.WrongOrders),
             Loc.F("REPORT_CHIME", rep.Chimes, rep.ChimeServes),
@@ -301,6 +301,16 @@ public partial class Main
                 ? Loc.F("REPORT_BLAME", _chef.WorstDriver, (int)_chef.DamageWhileDriving[_chef.WorstDriver])
                 : Loc.T("REPORT_BLAME_EVEN"));
         return text + DemoEndText();
+    }
+
+    /// <summary>Build der Runde für den Endbildschirm (Kartenfamilie mit den meisten Karten, Evolutionen); leer ohne Build.</summary>
+    private string BuildText()
+    {
+        var family = _pool.LeadingFamily();
+        int evolutions = _pool.EvolutionsTaken();
+        if (family == CardFamily.None && evolutions == 0) return "";
+        string name = family == CardFamily.None ? "–" : Loc.T($"FAMILY_{(int)family}");
+        return " · " + Loc.F("REPORT_BUILD", name, evolutions);
     }
 
     /// <summary>

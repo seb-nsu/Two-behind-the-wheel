@@ -10,3 +10,4 @@ Effects = PackedStringArray("SprinkleCount:flat:3", "SprinkleFireRate:pct:0.15")
 Special = 0
 MaxStacks = 5
 Weight = 1.0
+Family = 1

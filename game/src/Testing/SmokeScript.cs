@@ -261,7 +261,7 @@ internal sealed class SmokeScript : RunScript
         bool ramOk = combat.TotalRamHits > 0;
         bool hookOk = Main.Hooks.Throws > 0;
         bool killOk = combat.Resources.Kills > 0 && combat.Resources.Xp + combat.Resources.Level > 1;
-        bool cardsOk = Main.Pool.Count == 30; // 07.12.2026: +Pannendienst; 19.12.2026: +Überdruck-Ventil
+        bool cardsOk = Main.Pool.Count == 41; // 07.12.2026: +Pannendienst; 19.12.2026: +Überdruck-Ventil, +11 Kartenfamilien und Evolutionen
         string de = Loc.T("LANGUAGE");
         string before = TranslationServer.GetLocale();
         Loc.Toggle();
@@ -270,6 +270,10 @@ internal sealed class SmokeScript : RunScript
         bool textOk = Loc.Loaded && de != en;
         bool timerOk = Main.Director.Time > 170f && Main.Director.TimeLeft < RunDirector.RunLength;
         string end = Main.EndTextForTest();
+        // Endbildschirm nennt Build und Evolutionen (Flammenwaffel ist genommen).
+        var lead = Main.Pool.LeadingFamily();
+        string buildLine = Loc.F("REPORT_BUILD", lead == ZweiAmSteuer.Core.Cards.CardFamily.None ? "–" : Loc.T($"FAMILY_{(int)lead}"), Main.Pool.EvolutionsTaken());
+        cardsOk &= Main.Pool.EvolutionsTaken() >= 1 && Main.EndTextForTest().Contains(buildLine);
         bool reportOk = combat.Report.TotalKills == combat.Resources.Kills && combat.Report.Swaps > 0 && combat.Report.TeamSpirit > 0
                         && end.Contains(combat.Report.TotalKills.ToString()) && !end.Contains('{');
         bool chefOk = Main.Chef.LineSeq > 0 && Main.ChefTextForTest().Length > 0 && !Main.ChefTextForTest().Contains('{');

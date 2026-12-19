@@ -31,7 +31,7 @@ internal sealed class MenuScript : RunScript
 
     private const string WsBumper = MainMenu.WorkshopPrefix + "bumper";
     /// <summary>Erste gesperrte Karte nach Id-Reihenfolge des Pools.</summary>
-    private const string FirstCardId = "finanzamt_luftschlag";
+    private const string FirstCardId = "eisbrecher"; // seit 19.12.2026 (vorher finanzamt_luftschlag)
     private const string FirstCard = MainMenu.CardPrefix + FirstCardId;
 
     public MenuScript(Main main) : base(main) { }

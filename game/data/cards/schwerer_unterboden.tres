@@ -10,3 +10,4 @@ Effects = PackedStringArray("RamDamage:mul:1", "FuelConsumption:pct:0.3")
 Special = 0
 MaxStacks = 1
 Weight = 1.0
+Family = 2

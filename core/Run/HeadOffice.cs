@@ -29,6 +29,8 @@ public sealed partial class MetaProfile
     public static readonly string[] LockedAtStart =
     {
         "frittenfett", "offenes_verdeck", "schwerer_unterboden", "greifhaken_katapult", "geister_abschlepper", "finanzamt_luftschlag",
+        // Regelverändernde Familienkarten (Gutachten 18.12.2026, Punkt 16): erst nach dem Kauf im Pool.
+        "eisbrecher", "stammkundschaft", "kettenreaktion",
     };
     public const int CardUnlockCost = 80;
     /// <summary>Höchstens so viele Karten auf der Sperrliste (GDD 7.2: gezielt, nicht den halben Pool).</summary>

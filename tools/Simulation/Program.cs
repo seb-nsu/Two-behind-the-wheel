@@ -42,6 +42,9 @@ public static class Program
         }
         string root = FindRepoRoot();
         var cards = CardFiles.Load(Path.Combine(root, "game/data/cards"));
+        // --ohne-karte=id,id: diese Karten fehlen im Pool (Vergleich einzelner Karten).
+        string? without = args.FirstOrDefault(a => a.StartsWith("--ohne-karte="))?[13..];
+        if (without != null) cards = cards.Where(c => !without.Split(',').Contains(c.Id)).ToList();
         var scenarios = Scenario.All;
         string? only = args.FirstOrDefault(a => a.StartsWith("--only="))?[7..];
         if (only != null) scenarios = scenarios.Where(s => only.Split(',').Contains(s.Name)).ToArray();
@@ -76,6 +79,8 @@ public static class Program
         // --schicht=N: Schwierigkeitsstufe (Plan 7.3). Die Nachtschicht wirkt nur auf die Darstellung, Bots merken sie nicht.
         Run.Shift = ZweiAmSteuer.Core.Run.ShiftRules.Clamp(Arg(args, "--schicht", 0));
         Run.NoEvents = args.Contains("--ohne-ereignisse");
+        // --build=drift|frost|haken|bimmel|explosion: Bots nehmen Karten dieser Familie bevorzugt (Gutachten 18.12.2026, Punkt 16).
+        Run.BuildFocus = ParseFamily(args.FirstOrDefault(a => a.StartsWith("--build="))?[8..]);
         var results = new List<RunResult>();
         foreach (var sc in scenarios)
         {
@@ -115,7 +120,7 @@ public static class Program
         // --out=ORDNER: z. B. für CI-Artefakte. Ohne Angabe der eingecheckte Referenzbericht unter tools/Simulation/out.
         string outDir = args.FirstOrDefault(a => a.StartsWith("--out="))?[6..] ?? Path.Combine(root, "tools/Simulation/out");
         Directory.CreateDirectory(outDir);
-        string suffix = (Run.ZombieMasterMode ? "-zombiemeister" : "") + (vehicle == VehicleKind.IceCreamTruck ? "" : "-" + Vehicles.Slug(vehicle)) + (god ? "-unverwundbar" : "") + (workshop > 0 ? $"-werkstatt{workshop}" : "") + (Run.ChimeEnabled ? "" : "-ohne-bimmel") + (Run.HeatAlways ? "-mit-hitze" : "") + (Run.Before ? "-wie-vorher" : "") + (startPool ? "-startpool" : "") + (Run.Shift > 0 ? $"-schicht{(int)Run.Shift}" : "") + (Run.NoEvents ? "-ohne-ereignisse" : "");
+        string suffix = (Run.BuildFocus != CardFamily.None ? "-build-" + Run.BuildFocus.ToString().ToLowerInvariant() : "") + (Run.ZombieMasterMode ? "-zombiemeister" : "") + (vehicle == VehicleKind.IceCreamTruck ? "" : "-" + Vehicles.Slug(vehicle)) + (god ? "-unverwundbar" : "") + (workshop > 0 ? $"-werkstatt{workshop}" : "") + (Run.ChimeEnabled ? "" : "-ohne-bimmel") + (Run.HeatAlways ? "-mit-hitze" : "") + (Run.Before ? "-wie-vorher" : "") + (startPool ? "-startpool" : "") + (Run.Shift > 0 ? $"-schicht{(int)Run.Shift}" : "") + (Run.NoEvents ? "-ohne-ereignisse" : "");
         File.WriteAllText(Path.Combine(outDir, $"bericht{suffix}.md"), report);
         File.WriteAllText(Path.Combine(outDir, $"runs{suffix}.csv"), Report.Csv(results));
         return 0;
@@ -126,6 +131,16 @@ public static class Program
         var a = args.FirstOrDefault(x => x.StartsWith(name + "="));
         return a == null ? fallback : int.Parse(a[(name.Length + 1)..], CultureInfo.InvariantCulture);
     }
+
+    private static CardFamily ParseFamily(string? s) => s switch
+    {
+        "drift" => CardFamily.Drift,
+        "frost" or "rammen" => CardFamily.FrostRam,
+        "haken" or "greifhaken" => CardFamily.Hook,
+        "bimmel" => CardFamily.Chime,
+        "explosion" or "explosionen" => CardFamily.Blast,
+        _ => CardFamily.None,
+    };
 
     private static string FindRepoRoot()
     {
@@ -209,6 +224,9 @@ public sealed class RunResult
     /// <summary>Schaden am Wagen je Quelle (<see cref="HarmSource"/>) und ob beim Wrack gerade ein Boss lebte (Punkt 14).</summary>
     public readonly float[] HarmBy = new float[WreckAdvice.SourceCount];
     public bool BossAliveAtEnd;
+    /// <summary>Evolutionen und Build-Richtung (Gutachten 18.12.2026, Punkt 16).</summary>
+    public int Evolutions, ChainBlasts, Bomblets, BassWaves, RamFreezes;
+    public CardFamily Family;
     public readonly int[] KillsBy = new int[RunReport.SourceCount];
     /// <summary>Eingabe-Wechsel pro Rolle (Lenkstufe, Gas/Bremse, Drift; Zielwechsel, Feuer, Mörser, Hupe).</summary>
     public int DriverActions, GunnerActions;
@@ -296,7 +314,12 @@ public sealed class Run
         _base = Vehicles.Tuning(vehicle);
         _model = new ArcadeDriveModel(_base);
         _pool = new CardPool(cards);
-        if (startPool) _pool.Exclude(MetaProfile.LockedAtStart);
+        // Bimmel-Karten nur mit Bimmel (wie im Spiel, Main.Onboarding).
+        var excluded = (startPool ? MetaProfile.LockedAtStart : Array.Empty<string>())
+            .Concat(cards.Where(c => c.NeedsChime && (vehicle != VehicleKind.IceCreamTruck || !ChimeEnabled)).Select(c => c.Id))
+            // Den Greifhaken simulieren die Bots nicht: seine Karten wären für sie tote Karten im Angebot.
+            .Concat(cards.Where(c => c.Family == CardFamily.Hook).Select(c => c.Id));
+        _pool.Exclude(excluded);
         _rng = new DeterministicRandom(seed ^ 0xA5A5u);
         _botRng = new DeterministicRandom(seed ^ 0x5A5Au);
         _r = new RunResult { Scenario = sc, Seed = seed };
@@ -516,12 +539,22 @@ public sealed class Run
         }
     }
 
-    /// <summary>Evolution vor allem, Sonderkarte nur bei leerem Slot, sonst zufällig.</summary>
+    /// <summary>Familie, die die Bots bevorzugen (<c>--build=</c>); None = zufällig wie bisher.</summary>
+    public static CardFamily BuildFocus;
+
+    /// <summary>Evolution vor allem, Sonderkarte nur bei leerem Slot, sonst zufällig (mit --build bevorzugt aus der Familie).</summary>
     private int PickCard(int[] offer)
     {
         foreach (int i in offer) if (_pool[i].Kind == CardKind.Evolution) return i;
         var choices = offer.Where(i => _pool[i].Kind != CardKind.Special || _special.CardIndex < 0).ToArray();
         if (choices.Length == 0) choices = offer;
+        if (BuildFocus != CardFamily.None)
+        {
+            // Zuerst Familienkarten, dann die Waffen, die eine Familien-Evolution braucht (Stufen), sonst zufällig.
+            var family = choices.Where(i => _pool[i].Family == BuildFocus).ToArray();
+            if (family.Length == 0) family = choices.Where(i => _pool.EvolutionFor(i) is int e && e >= 0 && _pool[e].Family == BuildFocus).ToArray();
+            if (family.Length > 0) choices = family;
+        }
         return choices[(int)(_botRng.NextFloat() * choices.Length) % choices.Length];
     }
 
@@ -1010,6 +1043,12 @@ public sealed class Run
         _r.DamageTaken = rep.DamageTaken;
         for (int s = 0; s < WreckAdvice.SourceCount; s++) _r.HarmBy[s] = rep.HarmBy((HarmSource)s);
         _r.BossAliveAtEnd = _combat.BossAlive;
+        _r.Evolutions = _pool.EvolutionsTaken();
+        _r.Family = _pool.LeadingFamily();
+        _r.ChainBlasts = _combat.ChainBlasts;
+        _r.Bomblets = _combat.Bomblets;
+        _r.BassWaves = _combat.BassWaves;
+        _r.RamFreezes = _combat.RamFreezes;
         _r.MortarShots = _combat.MortarShots;
         _r.IceBallShots = _combat.IceBallShots;
         _r.Overheats = _combat.Overheats;
@@ -1118,6 +1157,16 @@ public static class Report
                 (rs.Sum(r => r.AimTravel) / (min * 60f) * 180f / MathF.PI).ToString("0", ci),
                 (rs.Sum(r => r.FireTime) / (min * 60f) * 100f).ToString("0", ci) + " % |",
             }));
+        }
+        sb.AppendLine();
+        sb.AppendLine("Evolutionen und Build-Richtung (Mittel je Runde): Evolutionen / Runden mit Build (2+ Karten einer Familie) / häufigste Familie / Kettenreaktionen / Streubomben / Bass-Wellen / Ramm-Einfrierer");
+        sb.AppendLine();
+        foreach (var sc in scenarios)
+        {
+            var rs = all.Where(r => r.Scenario == sc).ToList();
+            if (rs.Count == 0) continue;
+            var top = rs.Where(r => r.Family != CardFamily.None).GroupBy(r => r.Family).OrderByDescending(g => g.Count()).FirstOrDefault();
+            sb.AppendLine($"- {sc.Label}: {rs.Average(r => r.Evolutions):0.0} / {rs.Count(r => r.Family != CardFamily.None)}/{rs.Count} / {(top == null ? "–" : $"{top.Key} ({top.Count()})")} / {rs.Average(r => r.ChainBlasts):0} / {rs.Average(r => r.Bomblets):0} / {rs.Average(r => r.BassWaves):0} / {rs.Average(r => r.RamFreezes):0}");
         }
         sb.AppendLine();
         sb.AppendLine("Schaden genommen nach Lage (Mittel je Runde): Rammen / Lieferzone / langsam / sonst");

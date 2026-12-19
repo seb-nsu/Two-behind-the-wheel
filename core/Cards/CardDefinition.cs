@@ -20,6 +20,25 @@ public enum CardKind : byte
     Evolution,
 }
 
+/// <summary>
+/// Build-Richtung einer Karte (Kartenfamilie, Gutachten 18.12.2026 Punkt 16, GDD 7.4). Karten einer Familie greifen
+/// ineinander; wer schon welche hat, bekommt die übrigen öfter angeboten (<see cref="CardPool.FamilyBoost"/>).
+/// </summary>
+public enum CardFamily : byte
+{
+    None,
+    /// <summary>Drift: Streusel, Turbo, Drift-Krits, Regenbogen-Spur.</summary>
+    Drift,
+    /// <summary>Frost und Rammen: Kühlbox, Hirnfrost, Frontschild, Zersplittern.</summary>
+    FrostRam,
+    /// <summary>Greifhaken: Würfe, Katapult, Abrissbirne.</summary>
+    Hook,
+    /// <summary>Bimmel: Lockvogel, Lautsprecher, Bimmel-Bass, Stammkundschaft.</summary>
+    Chime,
+    /// <summary>Explosionen: Sahne-Mörser, Fettbrand, Knallzucker, Kettenreaktion.</summary>
+    Blast,
+}
+
 /// <summary>Wirkung einer Sonderkarte (GDD 7.3).</summary>
 public enum SpecialEffect : byte
 {
@@ -79,6 +98,10 @@ public sealed record CardDefinition
     public float Weight { get; init; } = 1f;
     /// <summary>Voraussetzungen: Karten-Ids, optional mit Mindestanzahl (<c>waffelrad_plus:4</c>). Erst dann wird die Karte angeboten.</summary>
     public IReadOnlyList<string> Requires { get; init; } = Array.Empty<string>();
+    /// <summary>Build-Richtung (Kartenfamilie); <see cref="CardFamily.None"/> für allgemeine Karten.</summary>
+    public CardFamily Family { get; init; }
+    /// <summary>Wirkt nur mit der Bimmel (Eiswagen, ab der zweiten Runde); sonst wird die Karte nicht angeboten.</summary>
+    public bool NeedsChime { get; init; }
 
     public string NameKey => $"CARD_{Id.ToUpperInvariant()}_NAME";
     public string TextKey => $"CARD_{Id.ToUpperInvariant()}_TEXT";
