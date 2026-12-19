@@ -267,9 +267,15 @@ public sealed class HudPresenter
         if (c.IsDrivingSchool) return SignText(c);
         if (!c.IsTractor && !c.IsPizza && !c.IsFireEngine) return "";
         string text = c.IsTractor
-            ? (c.MowerClogged ? Loc.T("HUD_BASKET_CLOGGED") : Loc.F("HUD_BASKET", $"{c.Basket * 100f:0} %"))
+            ? (c.BalePressing ? Loc.T("HUD_BALE_PRESSING")
+                : c.MowerClogged ? Loc.T("HUD_BASKET_CLOGGED") : Loc.F("HUD_BASKET", $"{c.Basket * 100f:0} %"))
             : c.IsPizza ? OvenText(c)
-            : Loc.F(c.LastPumpInBeat ? "HUD_PRESSURE_BEAT" : "HUD_PRESSURE", HeatBar(c.WaterPressure), $"{c.WaterPressure * 100f:0} %");
+            : Loc.F("HUD_PRESSURE", HeatBar(c.WaterPressure), $"{c.WaterPressure * 100f:0} %", Loc.T(c.Nozzle switch
+            {
+                WaterNozzle.Focused => "HUD_NOZZLE_FOCUSED",
+                WaterNozzle.Surge => "HUD_NOZZLE_SURGE",
+                _ => "HUD_NOZZLE_WIDE",
+            }));
         var (wants, best) = NearestOrder();
         if (wants != IceFlavor.None)
             text += "\n" + (c.IsTractor ? Loc.F("HUD_GARDENER", best.ToString("0"))

@@ -10,14 +10,14 @@ namespace ZweiAmSteuer.Testing;
 
 /// <summary>
 /// Traktor-Test (<c>--traktor-test --wagen=traktor</c>, 07.12.2026): Wagen, Fahrwerte und Grundwerte stimmen, das
-/// Mähwerk mäht einen Trupp, der Korb füllt sich (HUD), der Schütze leert ihn als Schnittgut-Wolke, die Heuballen-Walze
+/// Mähwerk mäht einen Trupp, der Korb füllt sich (HUD), der Schütze leert ihn getippt als Schnittgut-Wolke und presst ihn gehalten zum Heuballen (19.12.), die Heuballen-Walze
 /// rollt in Zielrichtung durch eine Reihe. Mit <c>--capture=ordner</c> (nur mit Fenster) Bilder für die Doku.
 /// </summary>
 internal sealed class TraktorScript : RunScript
 {
     private Vector3 _start;
     private string _error = "";
-    private bool _hudOk, _readyOk;
+    private bool _hudOk, _readyOk, _pressOk;
     private float _basketBefore;
 
     private readonly string? _capture = OS.GetCmdlineUserArgs().FirstOrDefault(a => a.StartsWith("--capture="))?["--capture=".Length..];
@@ -32,8 +32,9 @@ internal sealed class TraktorScript : RunScript
         var p2 = new PlayerInputPacket { Tick = t, AimWorldXZ = Ahead(12f) };
         if (t == 1) _start = Main.Vehicle.GlobalPosition;
         if (t < 400) p1.Primary = t < 180 ? 0.5f : 1f; // erst langsam (mähen), dann geradeaus
-        if (t == 200) p2.Buttons |= InputButtons.Flavor; // Korb leeren
-        if (t == 300) p2.Buttons |= InputButtons.Special; // Heuballen
+        if (t == 200) p2.Buttons |= InputButtons.Flavor; // Korb leeren (getippt: Mulch-Wolke)
+        if (t is >= 215 and <= 245) p2.Buttons |= InputButtons.Flavor; // gehalten: Heuballen pressen
+        if (t == 350) p2.Buttons |= InputButtons.Special; // Heuballen-Walze (nach dem kleinen Ballen)
         packets[0] = p1;
         packets[1] = p2;
         return true;
@@ -76,15 +77,18 @@ internal sealed class TraktorScript : RunScript
             _basketBefore = c.Basket;
             for (int k = 0; k < 5; k++) c.Enemies.Spawn(Ahead(12f) + new System.Numerics.Vector2(k * 0.5f, 0f));
         }
-        if (t == 280)
+        if (t == 212)
+            for (int k = 0; k < 40; k++) c.OnEnemyDied(new EnemyDeath(System.Numerics.Vector2.Zero, false, DamageSource.Ram));
+        if (t == 240) _pressOk = c.BalePressing && m.Hud.SpecialText.Contains("gepresst");
+        if (t == 340)
         {
             c.AddSpecialCharge(1f);
             for (int k = 0; k < 6; k++) c.Enemies.Spawn(Ahead(8f + k * 3.5f));
         }
-        if (t == 295) _readyOk = c.HayBaleReady && m.Hud.SpecialChargeText.Contains("HEUBALLEN");
-        if (_capture != null && t is 120 or 205 or 312 or 330)
+        if (t == 345) _readyOk = c.HayBaleReady && m.Hud.SpecialChargeText.Contains("HEUBALLEN");
+        if (_capture != null && t is 120 or 205 or 250 or 362 or 380)
             m.GetViewport().GetTexture().GetImage().SavePng($"{_capture}/traktor_{t:000}.png");
-        if (t < 420) return;
+        if (t < 480) return;
 
         float moved = (m.Vehicle.GlobalPosition - _start).Length();
         int hayKills = c.Report.KillsBy(DamageSource.HayBale);
@@ -92,6 +96,8 @@ internal sealed class TraktorScript : RunScript
         if (c.MowKills < 3) Fail($"Mähwerk mähte nur {c.MowKills}");
         if (_basketBefore < CombatWorld.BasketMinEmpty) Fail($"Korb vor dem Leeren nur {_basketBefore:0.00}");
         if (c.BasketsEmptied != 1) Fail($"Korb {c.BasketsEmptied}-mal geleert");
+        if (!_pressOk) Fail("Pressen nicht im HUD");
+        if (c.BalesPressed != 1) Fail($"{c.BalesPressed} Heuballen aus dem Korb");
         if (!_readyOk) Fail($"Heuballen nicht bereit angezeigt ('{m.Hud.SpecialChargeText}')");
         if (c.HayBaleShots != 1) Fail($"{c.HayBaleShots} Heuballen");
         if (hayKills < 3) Fail($"Heuballen erledigte nur {hayKills}");

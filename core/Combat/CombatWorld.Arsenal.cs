@@ -6,7 +6,7 @@ using ZweiAmSteuer.Core.Stats;
 namespace ZweiAmSteuer.Core.Combat;
 
 /// <summary>Was die Optik zeigen soll: eine Explosion, eine Schockwelle, ein Zersplittern.</summary>
-public enum BlastKind : byte { Explosion, GreaseFire, Mortar, Speaker, Shatter, IceBall, Press, HayBale, Bouquet, Clippings, Pizza, Foam, Fire, Extinguish, Cones }
+public enum BlastKind : byte { Explosion, GreaseFire, Mortar, Speaker, Shatter, IceBall, Press, HayBale, Bouquet, Clippings, Pizza, Foam, Fire, Extinguish, Cones, WaterSurge, Bale }
 
 public readonly record struct BlastEvent(Vector2 Pos, float Radius, BlastKind Kind);
 

@@ -90,6 +90,8 @@ public static class SessionSnapshot
         w.Byte((byte)c.OvenCount);
         w.Byte((byte)(c.OvenHeat * 255f));
         w.Byte((byte)(c.WaterPressure * 255f));
+        // Düse der Feuerwehr (Bit 0–1) und Traktor presst gerade einen Heuballen (Bit 4), Protokoll 31.
+        w.Byte((byte)((byte)c.Nozzle | (c.BalePressing ? 16 : 0)));
         // Fahrschulwagen (Protokoll 23): Ansage (Schild, Phase), Restzeit in Zehntelsekunden, Leitkegel (Bit 0: fliegt).
         w.Byte((byte)((byte)c.Sign | (byte)c.SignPhase << 4));
         w.Byte((byte)Math.Clamp(c.SignTimeLeft * 10f, 0f, 255f));
@@ -254,10 +256,13 @@ public sealed class CombatReplica
         for (int i = 0; i < bandCount; i++) band[i] = (IceFlavor)r.Byte();
         int sorted = r.UShort();
         w.SetReplicaBand(band[..bandCount], sorted, r.UShort());
-        w.SetReplicaBasket(r.Byte() / 255f);
+        float basket = r.Byte() / 255f;
         int oven = r.Byte();
         w.SetReplicaOven(oven, r.Byte() / 255f);
-        w.SetReplicaPressure(r.Byte() / 255f);
+        float pressure = r.Byte() / 255f;
+        byte tools = r.Byte();
+        w.SetReplicaBasket(basket, (tools & 16) != 0);
+        w.SetReplicaPressure(pressure, (WaterNozzle)(tools & 3));
         byte sign = r.Byte();
         w.SetReplicaSign((DrivingSign)(sign & 0x0F), (SignPhase)(sign >> 4 & 3), r.Byte() / 10f);
         int coneCount = r.Byte();

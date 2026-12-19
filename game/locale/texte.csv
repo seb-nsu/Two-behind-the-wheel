@@ -552,9 +552,9 @@ PRESS_READY_FLASH,"Pressladung voll! Fahrer, Nase in die Menge!","Compactor char
 SORT_INSPECTOR,Fehlwürfe! Das Ordnungsamt kontrolliert die Mülltrennung.,Misthrows! The council is checking your recycling.
 VEHICLE_TRACTOR,Rasenmäher-Traktor,Lawn tractor
 VEHICLE_LIMO,Hochzeitslimousine,Wedding limo
-HUD_BASKET,Grasfangkorb: {0} (E / Mausrad / Steuerkreuz rechts: auf den Zielpunkt leeren),Grass catcher: {0} (E / mouse wheel / D-pad right: empty at the aim point)
-HUD_BASKET_CLOGGED,"KORB VOLL, MÄHWERK VERSTOPFT! Schütze: E leert ihn","CATCHER FULL, MOWER CLOGGED! Gunner: E empties it"
-HUD_GARDENER,"Kleingärtner will Mulch, {0} m","Allotment gardener wants mulch, {0} m"
+HUD_BASKET,Grasfangkorb {0} · E / Steuerkreuz rechts tippen: Mulch-Wolke · halten: Heuballen,Grass catcher {0} · tap E / D-pad right: mulch cloud · hold: hay bale
+HUD_BASKET_CLOGGED,"KORB VOLL, MÄHWERK VERSTOPFT! Schütze: E tippen (Wolke) oder halten (Heuballen)","CATCHER FULL, MOWER CLOGGED! Gunner: tap E (cloud) or hold (hay bale)"
+HUD_GARDENER,"Kleingärtner will Mulch, {0} m · nah vorbeifahren liefert mit Trinkgeld","Allotment gardener wants mulch, {0} m · drive close by to deliver for a tip"
 MOWER_CLOGGED_FLASH,"Grasfangkorb voll! Schütze, Schnittgut in die Menge!","Grass catcher full! Gunner, dump the clippings on the crowd!"
 HUD_HAYBALE,Heuballen-Walze: {0},Hay bale roller: {0}
 HAYBALE_READY,HEUBALLEN BEREIT (Schütze: Y/Q),HAY BALE READY (gunner: Y/Q)
@@ -576,8 +576,11 @@ HUD_PIZZA_ORDER,"Bestellung an der Haustür, {0} m (heiß gibt Trinkgeld)","Orde
 HUD_FAMILYPIZZA,Familienpizza: {0},Family pizza: {0}
 FAMILYPIZZA_READY,FAMILIENPIZZA BEREIT (Schütze: Y/Q),FAMILY PIZZA READY (gunner: Y/Q)
 FAMILYPIZZA_READY_FLASH,"Familienpizza fertig! Fahrer, Beiwagen zur Menge!","Family pizza ready! Driver, sidecar towards the crowd!"
-HUD_PRESSURE,Wasserdruck {0} {1} (E / Mausrad / Steuerkreuz rechts im Takt pumpen),Water pressure {0} {1} (E / mouse wheel / D-pad right: pump in rhythm)
-HUD_PRESSURE_BEAT,Wasserdruck {0} {1} · im Takt!,Water pressure {0} {1} · in rhythm!
+HUD_PRESSURE,Wasserdruck {0} {1} · Düse: {2} (E / Steuerkreuz rechts wechselt),Water pressure {0} {1} · nozzle: {2} (E / D-pad right switches)
+HUD_BALE_PRESSING,Heuballen gepresst! Loslassen: rollt auf den Zielpunkt,Hay bale pressed! Let go: it rolls to the aim point
+HUD_NOZZLE_WIDE,breit,wide
+HUD_NOZZLE_FOCUSED,gebündelt,focused
+HUD_NOZZLE_SURGE,Stoß (feuert ab 50 %),surge (fires from 50 %)
 HUD_FIRE,"Gartenlaube brennt, {0} m (Feuer-Zwerge!)","Garden shed on fire, {0} m (fire gnomes!)"
 HUD_FOAM,Löschschaum: {0},Foam flood: {0}
 FOAM_READY,LÖSCHSCHAUM BEREIT (Schütze: Y/Q),FOAM FLOOD READY (gunner: Y/Q)
@@ -900,10 +903,10 @@ HINT_ROLES_SOLO,"Solo fährst und schießt du: lenken mit WASD · linkem Stick, 
 HINT_TASK_ICECREAM,"Kunde mit Waffel über dem Kopf! Er will die Sorte in Farbe und Form seiner Blase. Schütze: Sorte wechseln (E · Mausrad · Steuerkreuz rechts) und ihn mit der passenden Sorte treffen.","Customer with a cone overhead! They want the flavour in the colour and shape of their bubble. Gunner: switch flavour (E · mouse wheel · D-pad right) and hit them with the matching one."
 HINT_TASK_ICECREAM_SOLO,"Kunde mit Waffel über dem Kopf! Fahr in Wurfweite und schieß auf ihn. Die passende Sorte stellt sich solo von selbst ein (von Hand: E · Mausrad).","Customer with a cone overhead! Get within throwing range and shoot them. Solo, the right flavour is picked for you (manually: E · mouse wheel)."
 HINT_TASK_GARBAGE,"Müllwagen: Anwohner wollen ihre Tonne geleert haben. Schütze: Klappe in ihrer Farbe öffnen (E · Steuerkreuz rechts) und treffen. Geschossen wird nur nach vorn, also Nase zum Anwohner.","Garbage truck: residents want their bin emptied. Gunner: open the lid in their colour (E · D-pad right) and hit them. You only shoot forward, so point the nose at them."
-HINT_TASK_TRACTOR,"Traktor: Das Mähwerk mäht alles vor dir und füllt den Grasfangkorb. Schütze: Korb mit E · Steuerkreuz rechts auf den Zielpunkt leeren. Die Wolke bremst Gegner und bedient Kleingärtner.","Tractor: the mower cuts everything in front and fills the grass catcher. Gunner: empty it onto the aim point with E · D-pad right. The cloud slows enemies and serves gardeners."
+HINT_TASK_TRACTOR,"Traktor: Das Mähwerk mäht alles vor dir und füllt den Grasfangkorb. Schütze: E · Steuerkreuz rechts tippen wirft eine Mulch-Wolke, halten presst einen Heuballen. Wer den Korb aufhebt, liefert Kleingärtnern im Vorbeifahren mit Trinkgeld.","Tractor: the mower cuts everything in front and fills the grass catcher. Gunner: tap E · D-pad right for a mulch cloud, hold it to press a hay bale. Keep the catcher full and you deliver to gardeners as you drive by, for a tip."
 HINT_TASK_LIMO,"Limousine: Geworfen wird nur nach hinten. Hochzeitsgäste wollen eine Gabe (Rosen, Reis, Konfetti, wechseln mit E · Steuerkreuz rechts). Fahrer: an ihnen vorbeifahren.","Limo: you only throw backwards. Wedding guests want a gift (roses, rice, confetti, switch with E · D-pad right). Driver: drive past them."
 HINT_TASK_PIZZA,"Pizza-Roller: Geworfen wird nur nach rechts. Der Ofen backt Pizzen, E · Steuerkreuz rechts wirft die älteste zum Besteller. Heiß geliefert gibt es mehr Trinkgeld.","Pizza scooter: you only throw to the right. The oven bakes pizzas, E · D-pad right throws the oldest to the customer. Delivered hot pays more tips."
-HINT_TASK_FIRE,"Feuerwehr: Der Wasserwerfer schiebt Gegner weg. Schütze: Druck pumpen mit E · Steuerkreuz rechts, im Takt der Musik am besten. Brennende Lauben löschen, bevor sie abbrennen.","Fire engine: the water cannon pushes enemies away. Gunner: pump pressure with E · D-pad right, best to the beat. Put out burning sheds before they burn down."
+HINT_TASK_FIRE,"Feuerwehr: Der Wasserwerfer schiebt Gegner weg. Schütze: E · Steuerkreuz rechts wechselt die Düse: breit räumt frei, gebündelt trifft und löscht, Stoß sammelt Druck für einen Schwall. Brennende Lauben löschen, bevor sie abbrennen.","Fire engine: the water cannon pushes enemies away. Gunner: E · D-pad right switches the nozzle: wide clears space, focused hits hard and puts out fires, surge saves pressure for one big blast. Put out burning sheds before they burn down."
 HINT_TASK_SCHOOL,"Fahrschule: Der Prüfungsbogen nennt die nächste Ansage. Schütze: Schild hochhalten (E · Steuerkreuz rechts), dann hat der Fahrer 4 s. Der Fahrlehrer bremst mit (Leertaste · A).","Driving school: the test sheet shows the next instruction. Gunner: raise the sign (E · D-pad right), then the driver has 4 s. The instructor can brake too (Space · A)."
 HINT_CAPS,"Bunte Mützen: Die Sorte in Mützenfarbe macht doppelten Schaden. Schütze: Sorte passend wechseln.","Coloured hats: the flavour matching the hat does double damage. Gunner: switch flavours to match."
 HINT_CHAIN,"Kette! Jeder bediente Kunde, Lieferstopp und Boss ist ein Glied und füllt die Kühlung (rosa Balken oben rechts). Drift-Turbos und Würfe kühlen nur nach. Ist sie leer, reißt die Kette. Lange Ketten vervielfachen die Punkte.","Chain! Every served customer, delivery stop and boss is a link and refills the cooling (pink bar top right). Drift turbos and throws only top it up a little. When it runs out, the chain breaks. Long chains multiply your points."

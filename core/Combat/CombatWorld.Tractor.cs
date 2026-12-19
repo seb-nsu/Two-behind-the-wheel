@@ -13,10 +13,18 @@ public readonly record struct ClippingCloud(Vector2 Pos, float Radius);
 /// <list type="bullet">
 /// <item><b>Mähwerk:</b> Kleingegner direkt vor und unter dem Traktor werden gemäht, solange er rollt (Fahrer-Werkzeug
 /// neben dem Rammen).</item>
-/// <item><b>Grasfangkorb:</b> Was gemäht oder gerammt wird, füllt den Korb. Der Schütze leert ihn mit der Sortentaste
-/// gezielt als Schnittgut-Wolke auf den Zielpunkt: blendet (kurz betäubt) und bremst lange. Ist der Korb voll, verstopft
-/// das Mähwerk, bis er geleert ist. Ein voller Korb lädt die Heuballen-Walze am meisten.</item>
-/// <item><b>Kleingärtner</b> statt Eiskunden: wollen Mulch. Die Wolke bedient sie, der Softeis-Schuss nicht.</item>
+/// <item><b>Grasfangkorb:</b> Was gemäht oder gerammt wird, füllt den Korb. Ist er voll, verstopft das Mähwerk. Seit
+/// 19.12.2026 (Gutachten, Punkt 23) entscheidet der Schütze, was aus dem Schnittgut wird:
+/// <list type="number">
+/// <item><b>Mulch sofort</b> (Sortentaste tippen): ganzer Korb als Schnittgut-Wolke auf den Zielpunkt, blendet kurz,
+/// bremst lange, bedient Kleingärtner darin.</item>
+/// <item><b>Heuballen</b> (Sortentaste halten, ab <see cref="BaleMinBasket"/>): ganzer Korb gepresst, rollt beim
+/// Loslassen in Zielrichtung und walzt eine Gasse, stärker je voller der Korb.</item>
+/// <item><b>Lieferung</b> (aufbewahren): Fährt der Traktor nah an einem Kleingärtner vorbei, bekommt der eine Portion
+/// Mulch direkt aus dem Korb (<see cref="DeliveryCost"/>) mit Trinkgeld und Ladung extra. Dafür muss man mit vollem
+/// Korb und verstopftem Mähwerk rechnen.</item>
+/// </list></item>
+/// <item><b>Kleingärtner</b> statt Eiskunden: wollen Mulch. Wolke und Lieferung bedienen sie, der Softeis-Schuss nicht.</item>
 /// <item><b>Heuballen-Walze</b> (Sonderwaffe): rollt in Zielrichtung (Schussfeld rundum), walzt platt, schiebt die
 /// Überlebenden vor sich her und zerplatzt am Ende zu einer großen Wolke.</item>
 /// </list>
@@ -44,6 +52,25 @@ public sealed partial class CombatWorld
     /// <summary>Ladung der Walze bei vollem Korb (anteilig bei weniger).</summary>
     public const float HayChargePerFullBasket = 0.3f;
 
+    /// <summary>So lange muss die Taste gehalten werden, damit gepresst statt ausgeworfen wird.</summary>
+    public const float BaleHoldSeconds = 0.35f;
+    /// <summary>Unter dieser Füllung reicht es nicht für einen Heuballen (dann gibt es beim Loslassen die Wolke).</summary>
+    public const float BaleMinBasket = 0.5f;
+    public const float BaleSpeed = 17f;
+    public const float BaleRange = 24f;
+    public const float BaleHalfWidth = 1.1f;
+    /// <summary>Schaden bei vollem Korb (anteilig nach Füllung).</summary>
+    public const float BaleDamage = 60f;
+    public const float BaleKnockback = 6f;
+    public const float BaleBurstRadius = 3f;
+    public const float BaleBurstDamage = 20f;
+
+    /// <summary>Lieferung: so nah muss der Traktor am Kleingärtner vorbei, so viel kostet eine Portion.</summary>
+    public const float DeliveryRadius = 5f;
+    public const float DeliveryCost = 0.25f;
+    public const int DeliveryTips = 2;
+    public const float DeliveryCharge = 0.15f;
+
     public const float HayBaleSpeed = 15f;
     public const float HayBaleRange = 38f;
     public const float HayBaleHalfWidth = 1.7f;
@@ -60,15 +87,72 @@ public sealed partial class CombatWorld
     public int ClogSeconds => (int)_clogTime;
     public int HayBaleShots { get; private set; }
     public bool HayBaleReady => VehicleSpecial == VehicleSpecialWeapon.HayBale && SpecialCharge >= 1f;
+    public int BalesPressed { get; private set; }
+    public int MulchDeliveries { get; private set; }
+    /// <summary>Der Schütze hält die Taste lange genug und der Korb reicht: beim Loslassen rollt ein Heuballen (HUD).</summary>
+    public bool BalePressing => IsTractor && _basketHold >= BaleHoldSeconds && Basket >= BaleMinBasket;
     private float _clogTime;
+    private float _basketHold;
 
     /// <summary>Wolken dieses Ticks für die Optik (Aufrufer leert).</summary>
     public List<ClippingCloud> ClippingClouds { get; } = new(2);
     /// <summary>Korb ist gerade vollgelaufen (Aufrufer leert): Hinweis „Mähwerk verstopft“.</summary>
     public bool ClogStarted { get; set; }
 
-    /// <summary>Gast: Korb vom Host.</summary>
-    public void SetReplicaBasket(float fill) => Basket = fill;
+    /// <summary>Gast: Korb vom Host, und ob der Schütze gerade presst (für das HUD).</summary>
+    public void SetReplicaBasket(float fill, bool pressing = false)
+    {
+        Basket = fill;
+        _basketHold = pressing ? BaleHoldSeconds : 0f;
+    }
+
+    /// <summary>
+    /// Sortentaste beim Traktor: gehalten wird gepresst, beim Loslassen rollt ein Heuballen (lange gehalten, genug im
+    /// Korb) oder fliegt die Mulch-Wolke (kurz getippt).
+    /// </summary>
+    private void BasketButton(Vector2 origin, Vector2 aim, bool down, bool released, float dt)
+    {
+        if (down) { _basketHold += dt; return; }
+        if (!released) return;
+        bool bale = _basketHold >= BaleHoldSeconds && Basket >= BaleMinBasket;
+        _basketHold = 0f;
+        if (bale) PressBale(origin, aim);
+        else EmptyBasket(origin, aim);
+    }
+
+    /// <summary>Ganzer Korb als Heuballen in Zielrichtung. False, wenn zu wenig im Korb ist.</summary>
+    public bool PressBale(Vector2 origin, Vector2 aim)
+    {
+        if (!IsTractor || Basket < BaleMinBasket) return false;
+        Vector2 dir = aim - origin;
+        dir = dir.LengthSquared() > 0.01f ? Vector2.Normalize(dir) : _vehicle.Forward;
+        var from = origin + dir * 2.2f;
+        _press.Add(new PressBlock { Kind = RollKind.Bale, Pos = from, Dir = dir, Life = BaleRange / BaleSpeed, Power = Basket, Hit = new List<ushort>(16) });
+        PressLaunches.Add(new PressLaunch(from, dir, RollKind.Bale));
+        AddSpecialCharge(HayChargePerFullBasket * Basket);
+        Basket = 0f;
+        BalesPressed++;
+        return true;
+    }
+
+    /// <summary>Lieferung: nah vorbei an einem wartenden Kleingärtner, eine Portion Mulch aus dem Korb (mit Bonus).</summary>
+    private void TickDelivery(in VehicleSnapshot v)
+    {
+        if (!IsTractor || Basket < DeliveryCost) return;
+        for (int i = 0; i < Customers.Count; i++)
+        {
+            ref var c = ref Customers[i];
+            if (c.State != CustomerState.Waiting || Vector2.DistanceSquared(c.Pos, v.Pos) > DeliveryRadius * DeliveryRadius) continue;
+            Basket -= DeliveryCost;
+            MulchDeliveries++;
+            _serveBonusTips = DeliveryTips;
+            Serve(i, c.Wants);
+            _serveBonusTips = 0;
+            AddSpecialCharge(DeliveryCharge);
+            Blasts.Add(new BlastEvent(c.Pos, 1.5f, BlastKind.Clippings));
+            return; // eine Portion je Tick
+        }
+    }
 
     private void FillBasket(float amount)
     {
@@ -144,13 +228,21 @@ public sealed partial class CombatWorld
         Blasts.Add(new BlastEvent(at, r, BlastKind.Clippings));
     }
 
-    /// <summary>Solo-Automatik beim Traktor: Kleingärtner in Wurfweite zuerst, sonst bei fast vollem Korb in den dichtesten Pulk.</summary>
+    /// <summary>Solo: Unter dieser Restgeduld wirft die Automatik dem Kleingärtner Mulch zu, statt auf die Lieferung zu warten.</summary>
+    public const float AutoMulchPatience = 12f;
+
+    /// <summary>
+    /// Solo-Automatik beim Traktor: Kleingärtner in Wurfweite bekommen die Wolke, wenn sie bald gehen oder der Korb fast
+    /// voll ist (sonst bleibt Zeit für eine Lieferung im Vorbeifahren). Fast voller Korb ohne Gärtner: Heuballen in einen
+    /// Pulk, sonst Wolke in den dichtesten Haufen.
+    /// </summary>
     private void AutoEmptyBasket(Vector2 origin, Vector2 aim)
     {
         if (Basket < BasketMinEmpty) return;
         foreach (ref readonly var c in Customers.Items)
         {
-            if (c.State == CustomerState.Waiting && Vector2.Distance(c.Pos, origin) <= ClippingRange)
+            if (c.State == CustomerState.Waiting && Vector2.Distance(c.Pos, origin) <= ClippingRange
+                && (c.Patience < AutoMulchPatience || Basket >= 0.8f || Basket < DeliveryCost))
             {
                 EmptyBasket(origin, c.Pos);
                 return;
@@ -167,8 +259,12 @@ public sealed partial class CombatWorld
             Enemies.QueryRadius(e.Pos, ClippingRadiusFull * 0.7f, _query);
             if (_query.Count > best) { best = _query.Count; target = e.Pos; }
         }
-        EmptyBasket(origin, target);
+        if (best >= AutoBaleCrowd) PressBale(origin, target);
+        else EmptyBasket(origin, target);
     }
+
+    /// <summary>Ab so vielen Gegnern im Pulk presst die Solo-Automatik einen Heuballen statt die Wolke zu werfen.</summary>
+    public const int AutoBaleCrowd = 5;
 
     /// <summary>Sondertaste: Heuballen-Walze in Zielrichtung (Schussfeld rundum).</summary>
     private bool TryFireHayBale(in VehicleSnapshot v, Vector2 aim)

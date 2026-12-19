@@ -189,8 +189,8 @@ public sealed class RunResult
     public int PressShots, Sorted, WrongSorts, Overflow, SortInspectors;
     /// <summary>Traktor: Heuballen, gemäht, Körbe geleert, Sekunden verstopft. Limousine: Sträuße, Dosenketten-Kills, bediente Gäste.</summary>
     public int HayBaleShots, MowKills, BasketsEmptied, ClogSeconds, BouquetShots, CansKills, GuestsServed, SignsPassed, SignsFailed, ConeShots, ConesKicked;
-    /// <summary>Pizza-Roller: Familienpizzen, Abpraller, heiß / kalt geliefert. Feuerwehr: Schaumfluten, gelöschte Lauben, Feuer-Zwerge, Pumpstöße im Takt / gesamt.</summary>
-    public int FamilyPizzaShots, FamilyPizzaHits, PizzasHot, PizzasCold, FoamShots, FiresOut, FireGnomes, PumpsInBeat, Pumps;
+    /// <summary>Pizza-Roller: Familienpizzen, Abpraller, heiß / kalt geliefert. Feuerwehr: Schaumfluten, gelöschte Lauben, Feuer-Zwerge, Salven je Düse, Druckstöße, Düsenwechsel. Traktor: Heuballen aus dem Korb, Lieferungen.</summary>
+    public int FamilyPizzaShots, FamilyPizzaHits, PizzasHot, PizzasCold, FoamShots, FiresOut, FireGnomes, WideShots, FocusedShots, Surges, NozzleSwitches, BalesPressed, MulchDeliveries;
     public float DamageTaken;
     public readonly int[] KillsBy = new int[RunReport.SourceCount];
     /// <summary>Eingabe-Wechsel pro Rolle (Lenkstufe, Gas/Bremse, Drift; Zielwechsel, Feuer, Mörser, Hupe).</summary>
@@ -966,8 +966,12 @@ public sealed class Run
         _r.FoamShots = _combat.FoamShots;
         _r.FiresOut = _combat.FiresOut;
         _r.FireGnomes = _combat.FireGnomes;
-        _r.PumpsInBeat = _combat.PumpsInBeat;
-        _r.Pumps = _combat.Pumps;
+        _r.WideShots = _combat.WideShots;
+        _r.FocusedShots = _combat.FocusedShots;
+        _r.Surges = _combat.Surges;
+        _r.NozzleSwitches = _combat.NozzleSwitches;
+        _r.BalesPressed = _combat.BalesPressed;
+        _r.MulchDeliveries = _combat.MulchDeliveries;
         _r.SignsPassed = _combat.SignsPassed;
         _r.SignsFailed = _combat.SignsFailed;
         _r.ConeShots = _combat.ConeShots;
@@ -1129,7 +1133,7 @@ public static class Report
         }
         if (vehicle == VehicleKind.LawnTractor)
         {
-            sb.AppendLine("Traktor: Heuballen / gemäht / Körbe geleert / Sekunden verstopft (Mittel je Runde), Sonderwaffe alle … s:");
+            sb.AppendLine("Traktor: Heuballen-Walze / gemäht / Mulch-Wolken / Heuballen aus dem Korb / Lieferungen / Sekunden verstopft (Mittel je Runde), Sonderwaffe alle … s:");
             sb.AppendLine();
             foreach (var sc in scenarios)
             {
@@ -1137,7 +1141,7 @@ public static class Report
                 if (rs.Count == 0) continue;
                 float shots = rs.Sum(r => (float)r.HayBaleShots);
                 string every = shots == 0 ? "–" : (rs.Sum(r => r.Seconds) / shots).ToString("0", ci);
-                sb.AppendLine($"- {sc.Label}: {rs.Average(r => r.HayBaleShots):0.0} / {rs.Average(r => r.MowKills):0} / {rs.Average(r => r.BasketsEmptied):0.0} / {rs.Average(r => r.ClogSeconds):0}, alle {every} s");
+                sb.AppendLine($"- {sc.Label}: {rs.Average(r => r.HayBaleShots):0.0} / {rs.Average(r => r.MowKills):0} / {rs.Average(r => r.BasketsEmptied):0.0} / {rs.Average(r => r.BalesPressed):0.0} / {rs.Average(r => r.MulchDeliveries):0.0} / {rs.Average(r => r.ClogSeconds):0}, alle {every} s");
             }
             sb.AppendLine();
         }
@@ -1171,7 +1175,7 @@ public static class Report
         }
         if (vehicle == VehicleKind.FireEngine)
         {
-            sb.AppendLine("Feuerwehr: Schaumfluten / gelöschte Lauben / Feuer-Zwerge / Pumpstöße im Takt von allen (Mittel je Runde), Sonderwaffe alle … s:");
+            sb.AppendLine("Feuerwehr: Schaumfluten / gelöschte Lauben / Feuer-Zwerge / Salven breit / Strahlen gebündelt / Druckstöße / Düsenwechsel (Mittel je Runde), Sonderwaffe alle … s:");
             sb.AppendLine();
             foreach (var sc in scenarios)
             {
@@ -1179,7 +1183,7 @@ public static class Report
                 if (rs.Count == 0) continue;
                 float shots = rs.Sum(r => (float)r.FoamShots);
                 string every = shots == 0 ? "–" : (rs.Sum(r => r.Seconds) / shots).ToString("0", ci);
-                sb.AppendLine($"- {sc.Label}: {rs.Average(r => r.FoamShots):0.0} / {rs.Average(r => r.FiresOut):0.0} / {rs.Average(r => r.FireGnomes):0.0} / {rs.Average(r => r.PumpsInBeat):0} von {rs.Average(r => r.Pumps):0}, alle {every} s");
+                sb.AppendLine($"- {sc.Label}: {rs.Average(r => r.FoamShots):0.0} / {rs.Average(r => r.FiresOut):0.0} / {rs.Average(r => r.FireGnomes):0.0} / {rs.Average(r => r.WideShots):0} / {rs.Average(r => r.FocusedShots):0} / {rs.Average(r => r.Surges):0.0} / {rs.Average(r => r.NozzleSwitches):0}, alle {every} s");
             }
             sb.AppendLine();
         }

@@ -340,8 +340,12 @@ Damit sind die vier Wagen des Early-Access-Starts (GDD 9) spielbar. Menü „Wag
 - **Fahren:** langsam (13,5 m/s), sehr wendig (Lenkrate 2,9, volle Lenkung schon ab 4 m/s), driftet weit. 90 HP, 20 % weniger Kontaktschaden (das Mähwerk schirmt ab), 15 % weniger Sprit.
 - **Schussfeld rundum, kurze Reichweite:** Laubbläser auf dem Korb, Wurfweite 75 % des Eiswagens, dafür +30 % Schaden.
 - **Mähwerk** (Fahrer): Kleingegner direkt vor und unter dem Traktor werden gemäht (240 Schaden/s), solange er rollt. Größere Gegner rammt er normal.
-- **Grasfangkorb** (Schützen-Aufgabe, ersetzt Eissorten): Gemähtes und Gerammtes füllt den Korb (3 % je Kleingegner, Elite 15 %). Taste der Eissorte (E, Mausrad, Steuerkreuz) leert ihn als **Schnittgut-Wolke** auf den Zielpunkt (bis 16 m, Radius 3 bis 7 m je nach Füllung): Gegner geblendet 0,6 s und 2,5 s gebremst. Voller Korb: **Mähwerk verstopft**, bis der Schütze leert. Solo leert die Automatik bei wartenden Gärtnern oder fast vollem Korb.
-- **Kleingärtner** statt Eiskunden: wollen Mulch, die Wolke bedient sie (Softeis nicht).
+- **Grasfangkorb** (Schützen-Aufgabe, ersetzt Eissorten): Gemähtes und Gerammtes füllt den Korb (3 % je Kleingegner, Elite 15 %). Voller Korb: **Mähwerk verstopft**, bis der Schütze ihn nutzt. Seit 19.12.2026 drei Wege (Gutachten-Punkt 23):
+  - **Mulch sofort:** Taste der Eissorte (E, Mausrad, Steuerkreuz) **tippen** wirft den Korb beim Loslassen als **Schnittgut-Wolke** auf den Zielpunkt (bis 16 m, Radius 3 bis 7 m je nach Füllung): Gegner geblendet 0,6 s und 2,5 s gebremst.
+  - **Heuballen:** Taste **halten** (ab 0,35 s, Korb mindestens halb voll; HUD „Heuballen gepresst!“), beim Loslassen rollt der ganze Korb als Ballen in Zielrichtung (24 m, 2,2 m breit, bis 60 Schaden nach Füllung, kleiner Wolkenplatzer am Ende). Lädt die Walze wie die Wolke. Mit dem Mausrad geht nur Tippen.
+  - **Lieferung:** Korb aufheben und nah (5 m) an einem wartenden Kleingärtner vorbeifahren: eine Portion (25 % Korb) mit 2 Trinkgeld und 15 % Ladung extra.
+  - Solo: Die Automatik wirft Gärtnern die Wolke erst zu, wenn sie bald gehen (unter 12 s) oder der Korb fast voll ist, sonst bleibt Zeit für die Lieferung. Fast voller Korb ohne Gärtner: Heuballen in einen Pulk ab 5 Gegnern, sonst Wolke.
+- **Kleingärtner** statt Eiskunden: wollen Mulch, Wolke und Lieferung bedienen sie (Softeis nicht).
 - **Heuballen-Walze** (Sonderwaffe, Y/Q): rollt in Zielrichtung 38 m, 3,4 m breit, 75 Schaden, schiebt Überlebende vor sich her und zerplatzt (5 m, 30 Schaden) zu einer großen Wolke. Lädt über geleerte Körbe (voller Korb 30 %), Gärtner (8 %), Lieferstopps (50 %).
 
 **Hochzeitslimousine** (`DriveTuning.WeddingLimo`, `limousine_tuning.tres`):
@@ -356,7 +360,7 @@ Damit sind die vier Wagen des Early-Access-Starts (GDD 9) spielbar. Menü „Wag
 
 **Bot-Abgleich** (`tools/Simulation`, `--wagen=traktor|limo`, Berichte `out/bericht-traktor.md`, `out/bericht-limo.md`, je 16 Runden; „Beide spielen gut“): Eiswagen 6,5 min, Müllwagen 5,9, Traktor 7,2, Limousine 5,5. Beim Traktor hängt fast alles am Schützen: Wer den Korb nicht leert, hält nur 4,2 min (Mähwerk verstopft). Die Limousine lebt von der Dosenkette (über 400 Kills je Runde). Lehre aus dem Abgleich: Der Traktor-Bot, der in Pulks fährt, starb nach 3 min; zum Mähen reicht es, Pulks zu streifen. Werte geschätzt, Menschen-Test steht aus.
 
-Tests: `--traktor-test --wagen=traktor` (Werte, Mähen, Korb im HUD, Wolke, Heuballen), `--limo-test --wagen=limo` (Schussfeld hinten, Dosenkette, Brautstrauß); mit Grafik und `--capture=<Ordner>` Bilder.
+Tests: `--traktor-test --wagen=traktor` (Werte, Mähen, Korb im HUD, Wolke getippt, Heuballen gehalten, Walze), `--limo-test --wagen=limo` (Schussfeld hinten, Dosenkette, Brautstrauß); mit Grafik und `--capture=<Ordner>` Bilder.
 
 ### Pizza-Roller und Feuerwehr-Oldtimer (08.12.2026, Plan 6.8)
 
@@ -372,8 +376,12 @@ Die beiden Wagen, die laut GDD 9 während des Early Access dazukommen, sind spie
 **Feuerwehr-Oldtimer** (`DriveTuning.FireEngine`, `feuerwehr_tuning.tres`):
 - **Fahren:** Tempo wie der Eiswagen (16 m/s), etwas zäher beim Anfahren, **bremst fast doppelt so hart** (52 statt 30), klebt. 140 HP, 30 % weniger Kontaktschaden, **Rammbügel** (Rammschaden ×1,5), 5 % mehr Sprit (Ausgleich 10.12.2026).
 - **Schussfeld ±120° um vorn:** Der Wasserwerfer steht hinter der Kabine, nach hinten versperrt die Leiter.
-- **Wasserwerfer** statt Softeis: 60 % Schaden, aber 3,5-facher Rückstoß und kurz gebremst. Stärke und Schub hängen am **Wasserdruck**: jeder Strahl kostet 2,5 % (voller Druck reicht für knapp 6 s Dauerfeuer), ohne Druck spritzt ein Rinnsal (35 %).
-- **Pumpen im Takt** (Schützen-Aufgabe, gleiche Taste): Ein Stoß 0,3 bis 0,8 s nach dem letzten bringt 14 % Druck, hektisch oder verschleppt nur 5 %. Das HUD zeigt „im Takt!“. Solo pumpt die Automatik gleichmäßig bis 75 % (7 % alle 0,6 s).
+- **Wasserwerfer** statt Softeis: 60 % Schaden, aber 3,5-facher Rückstoß und kurz gebremst. Stärke und Schub hängen am **Wasserdruck**; ohne Druck spritzt ein Rinnsal (35 %). Die Pumpe füllt von selbst 12 % je Sekunde nach.
+- **Düse wählen** (Schützen-Aufgabe, gleiche Taste, seit 19.12.2026 statt Pumpen im Takt, Gutachten-Punkt 23), HUD zeigt Druck und Düse:
+  - **breit:** Fächer aus drei Strahlen (±11°), je 45 % Schaden und voller Schub, 3 % Druck je Salve (Dauerfeuer leert den Druck in gut 12 s). Zum Freiräumen.
+  - **gebündelt:** ein Strahl, 35 % weiter, 160 % Schaden, 30 % Schub, löscht Lauben 1,6-mal so schnell wie früher, 2 % Druck je Strahl (hält fast endlos).
+  - **Stoß:** spritzt nicht, die Pumpe lädt 1,6-mal so schnell. Ab 50 % Druck löst Feuern einen Schwall aus und verbraucht den ganzen Druck: Kegel bis 10 m (±29°), 40 Schaden × Druck, betäubt 0,5 s, schiebt weit, löscht 60 % einer Laube.
+  - Solo wählt die Automatik alle 0,5 s: Laube in Reichweite gebündelt, Pulk (5 in 8 m) Stoß, sonst breit. Im Hof lassen sich die Düsen schon umschalten.
 - **Brennende Gartenlauben** statt Eiskunden: brennen 40 s. Alle 7 s (solo alle 14 s) springt ein **Feuer-Zwerg** (Böller-Zwerg) heraus. Der Strahl löscht sie (etwa 12 Treffer bei vollem Druck), abgebrannt zählt wie ein verpasster Kunde.
 - **Löschschaum-Flut** (Sonderwaffe, Y/Q): Kegel 15 m in Zielrichtung (±34°), 20 Schaden, schiebt kräftig weg, 4 s rutschig gebremst, löscht alle Lauben im Kegel und füllt den Druck. Lädt über gelöschte Lauben (28 %), Lieferstopps (50 %).
 
@@ -381,7 +389,9 @@ Die beiden Wagen, die laut GDD 9 während des Early Access dazukommen, sind spie
 
 **Bot-Abgleich** (`tools/Simulation`, `--wagen=pizza|feuerwehr`, Berichte `out/bericht-pizza.md`, `out/bericht-feuerwehr.md`, je 16 Runden; „Beide spielen gut“): Pizza-Roller 5,7 min, Feuerwehr 7,3 min (Eiswagen 7,4, Müllwagen 5,8, Limousine 5,5). Familienpizza etwa alle 100 s, Löschschaum alle 70 s. Lehren: Mit 75 HP, schwachem Rammen und mehr Kontaktschaden hielt der Roller nur 3,5 min, mit ±70° Schussfeld traf der Schütze zu selten. Ein Schütze, der die Lauben ignoriert, holt rund 60 Feuer-Zwerge je Runde in den Pulk. Werte geschätzt, Menschen-Test steht aus.
 
-Tests: `--pizza-test --wagen=pizza` (Schussfeld rechts, Ofen im HUD, heiße Lieferung, Familienpizza), `--feuerwehr-test --wagen=feuerwehr` (Schussfeld, Druck, Pumpen im Takt, Laube löschen, Löschschaum); mit Grafik und `--capture=<Ordner>` Bilder.
+**Bot-Abgleich Schützen-Wahl** (19.12.2026, je 16 Runden in allen fünf Biomen, Mittel „Beide spielen gut“ / „Solo mit automatischer Sorte“, vorher → nachher): Feuerwehr 7,2 / 6,0 → 7,0 / 6,9 min, Traktor 8,4 / 7,0 → 7,7 / 7,5 min (Eiswagen zum Vergleich 7,2 / 6,8). Solo-Feuerwehr gewinnt, weil die alte Automatik nur halb so ergiebig pumpte und die Pumpe jetzt für alle gleich läuft. Der Traktor zu zweit verliert etwas von seinem Vorsprung, weil Wolke und Ballen den Korb ganz leeren. Der Bot-Schütze wechselt die Düse sehr oft (rund 500-mal je Runde) und wirft je Runde etwa 75 Wolken und 8 Ballen; Lieferungen holt fast nur Solo (gut 2 je Runde), weil der Bot-Fahrer keine Gärtner ansteuert. Ob die Wahl Menschen Spaß macht, zeigt erst der Duo-Test.
+
+Tests: `--pizza-test --wagen=pizza` (Schussfeld rechts, Ofen im HUD, heiße Lieferung, Familienpizza), `--feuerwehr-test --wagen=feuerwehr` (Schussfeld, Druck, Düsenwechsel im HUD, Druckstoß, Laube löschen, Löschschaum); mit Grafik und `--capture=<Ordner>` Bilder.
 
 ### Fahrschulwagen und Fuhrpark (08.12.2026, Plan 6.9)
 
