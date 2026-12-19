@@ -416,7 +416,7 @@ public partial class Main
         if (_director.Finished && !_wFinished && _mode == SessionMode.Guest)
         {
             _hud.ShowEnd(EndText());
-            _sfx.Play(SfxId.RunDone);
+            _sfx.Play(SfxId.MotifVictory);
         }
         _wFinished = _director.Finished;
         int sec = (int)_director.TimeLeft;
@@ -436,7 +436,7 @@ public partial class Main
 
         bool boss = _combat.BossAlive;
         // Abschlussbosse stellen sich mit ihrem eigenen Hinweis vor (HudPresenter), die Krabbe mit dem allgemeinen.
-        if (boss && !_wBoss) { if (_combat.MainBossIndex() is int bi && bi >= 0 && _combat.Enemies[bi].CrabBoss) _hud.Flash(Loc.T("BOSS_SPAWN"), 4.0); _sfx.Play(SfxId.Missed); }
+        if (boss && !_wBoss) { if (_combat.MainBossIndex() is int bi && bi >= 0 && _combat.Enemies[bi].CrabBoss) _hud.Flash(Loc.T("BOSS_SPAWN"), 4.0); _sfx.Play(SfxId.MotifBoss); }
         _wBoss = boss;
         WatchFinalBoss();
         if (_combat.Report.BossesDefeated > _wBossesDefeated)

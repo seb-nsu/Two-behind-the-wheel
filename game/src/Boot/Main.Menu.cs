@@ -43,6 +43,7 @@ public partial class Main
         _menu.Adjusted += OnMenuAdjusted;
         AddChild(_menu);
         _hud.Visible = false;
+        if (root == MenuPage.Main) _sfx.Play(Run.SfxId.MotifMenu); // Leitmotiv als Spieluhr zum Titel
     }
 
     /// <summary>Pause mit Hilfe (Testrunde 07.12.2026): dasselbe Menü mit eigener Startseite, die Simulation steht.</summary>

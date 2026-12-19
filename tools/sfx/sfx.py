@@ -216,18 +216,7 @@ def s_pop():
     return crush(blip * 0.6 + fizz, bits=5)
 
 
-def s_chime():
-    # Bimmel-Melodie des Eiswagens (eigenes Motiv, 07.12.2026): Glockenspiel-artig, jede Note klingt kurz nach.
-    melody = [(784, 0.12), (1047, 0.12), (1319, 0.12), (1568, 0.2), (1319, 0.12), (1047, 0.12),
-              (1175, 0.12), (988, 0.2), (1047, 0.12), (1319, 0.12), (1175, 0.12), (1047, 0.12), (784, 0.16), (0, 0.06), (1047, 0.4)]
-    parts = []
-    for f, sec in melody:
-        if f <= 0:
-            parts.append(np.zeros(int(sec * RATE)))
-            continue
-        bell = 0.55 * osc("triangle", f, sec) + 0.3 * osc("square", f * 2, sec, duty=0.25) + 0.15 * osc("triangle", f * 3.01, sec)
-        parts.append(exp_decay(bell, sec * 0.6))
-    return crush(seq(*parts), bits=7)
+# Die Bimmel (chime) kommt seit 19.12.2026 aus dem Leitmotiv im Code (core/Audio/Leitmotiv.cs), nicht mehr von hier.
 
 
 def s_gull_screech():
@@ -278,7 +267,6 @@ RECIPES = {
     "ram_hit": s_ram_hit,
     "soft_serve": s_soft_serve,
     "pop": s_pop,
-    "chime": s_chime,
     "gull_screech": s_gull_screech,
     "fanfare": s_fanfare,
     "evolution": s_evolution,
