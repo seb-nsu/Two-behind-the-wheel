@@ -8,7 +8,7 @@ using ZweiAmSteuer.Core.Vehicle;
 
 namespace ZweiAmSteuer.Core.Tests;
 
-/// <summary>Rasenmäher-Traktor (07.12.2026): Werte, Reichweite, Mähwerk, Grasfangkorb, Schnittgut-Wolke, Heuballen-Walze, Netz.</summary>
+/// <summary>Rasenmäher-Traktor (07.12.2026): Werte, Reichweite, Mähwerk, Grasfangkorb, Schnittgut-Wolke, Heuballen und Lieferung (19.12.), Heuballen-Walze, Netz.</summary>
 public class TractorTests
 {
     private const float Dt = 1f / 60f;
@@ -150,7 +150,11 @@ public class TractorTests
         for (int i = 0; i < Full / 2; i++) w.OnEnemyDied(new EnemyDeath(Vector2.Zero, false, DamageSource.Ram));
         var flavor = w.Flavor;
         w.Tick(Still(), new Vector2(0f, -8f), false, Dt, flavor: true);
+        Assert.True(w.Basket > 0f); // erst beim Loslassen
+        w.Tick(Still(), new Vector2(0f, -8f), false, Dt, flavor: false);
         Assert.Equal(0f, w.Basket);
+        Assert.Equal(1, w.BasketsEmptied); // getippt: Wolke, kein Ballen
+        Assert.Equal(0, w.BalesPressed);
         Assert.Equal(flavor, w.Flavor); // keine Sorten beim Traktor
         w.Customers.Spawn(new Vector2(0f, -5f), IceFlavor.Strawberry);
         for (int i = 0; i < 30; i++) w.Tick(Still(), new Vector2(0f, -5f), true, Dt);
@@ -165,16 +169,131 @@ public class TractorTests
         for (int i = 0; i < Full / 3; i++) w.OnEnemyDied(new EnemyDeath(Vector2.Zero, false, DamageSource.Ram));
         w.Tick(Still(), new Vector2(0f, -8f), false, Dt);
         Assert.True(w.Basket >= CombatWorld.BasketMinEmpty); // halb voll, kein Gärtner: bleibt
+        // Gärtner mit viel Geduld: Zeit für eine Lieferung, die Automatik wartet.
         w.Customers.Spawn(new Vector2(8f, 0f), IceFlavor.Pistachio);
+        w.Tick(Still(), new Vector2(0f, -8f), false, Dt);
+        Assert.True(w.Basket > 0f);
+        // Er will bald gehen: jetzt fliegt die Wolke.
+        w.Customers[0].Patience = CombatWorld.AutoMulchPatience - 1f;
         w.Tick(Still(), new Vector2(0f, -8f), false, Dt);
         Assert.Equal(0f, w.Basket);
         Assert.Equal(CustomerState.Happy, w.Customers[0].State);
 
+        // Fast voller Korb, großer Pulk: Heuballen statt Wolke.
         for (int i = 0; i < Full * 9 / 10; i++) w.OnEnemyDied(new EnemyDeath(Vector2.Zero, false, DamageSource.Ram));
         for (int i = 0; i < 6; i++) w.Enemies.Spawn(new Vector2(6f + i * 0.3f, 6f));
         w.Tick(Still(), new Vector2(0f, -8f), false, Dt);
         Assert.Equal(0f, w.Basket);
-        Assert.Equal(2, w.BasketsEmptied);
+        Assert.Equal(1, w.BasketsEmptied);
+        Assert.Equal(1, w.BalesPressed);
+    }
+
+    /// <summary>Taste so viele Ticks halten, dann loslassen.</summary>
+    private static void Hold(CombatWorld w, Vector2 aim, float seconds)
+    {
+        for (float t = 0f; t < seconds; t += Dt) w.Tick(Still(), aim, false, Dt, flavor: true);
+        w.Tick(Still(), aim, false, Dt, flavor: false);
+    }
+
+    [Fact]
+    public void Halten_presst_einen_Heuballen_der_eine_Gasse_walzt()
+    {
+        var w = World();
+        for (int i = 0; i < Full; i++) w.OnEnemyDied(new EnemyDeath(Vector2.Zero, false, DamageSource.Ram));
+        for (int i = 0; i < 4; i++)
+        {
+            w.Enemies.Spawn(new Vector2(0f, -6f - i * 4f));
+            w.Enemies[i].Speed = 0f;
+            w.Enemies[i].Hp = w.Enemies[i].MaxHp = 50f;
+        }
+        w.Enemies.Spawn(new Vector2(8f, -10f)); // neben der Bahn
+        w.Enemies[4].Speed = 0f;
+        for (float t = 0f; t < CombatWorld.BaleHoldSeconds + 0.05f; t += Dt) w.Tick(Still(), new Vector2(0f, -20f), false, Dt, flavor: true);
+        Assert.True(w.BalePressing);
+        Assert.True(w.Basket > 0.9f); // noch nichts geworfen
+        w.Tick(Still(), new Vector2(0f, -20f), false, Dt, flavor: false);
+        Assert.False(w.BalePressing);
+        Assert.Equal(1, w.BalesPressed);
+        Assert.Equal(0, w.BasketsEmptied);
+        Assert.Equal(0f, w.Basket);
+        Assert.Equal(RollKind.Bale, w.PressLaunches[0].Kind);
+        Assert.Equal(CombatWorld.HayChargePerFullBasket, w.SpecialCharge, 2);
+        for (int i = 0; i < 120; i++) w.Tick(Still(), new Vector2(0f, -20f), false, Dt);
+        Assert.True(w.Report.KillsBy(DamageSource.Bale) >= 4, $"Ballen {w.Report.KillsBy(DamageSource.Bale)}");
+        Assert.Equal(1, w.Enemies.Count);
+        Assert.Contains(w.Blasts, b => b.Kind == BlastKind.Bale);
+        Assert.False(CombatWorld.IsSpecialSource(DamageSource.Bale)); // kein Sonderwaffen-Treffer
+    }
+
+    [Fact]
+    public void Zu_wenig_im_Korb_fuer_einen_Ballen_gibt_die_Wolke()
+    {
+        var w = World();
+        for (int i = 0; i < Full / 3; i++) w.OnEnemyDied(new EnemyDeath(Vector2.Zero, false, DamageSource.Ram));
+        Assert.InRange(w.Basket, CombatWorld.BasketMinEmpty, CombatWorld.BaleMinBasket);
+        Hold(w, new Vector2(0f, -8f), 1f);
+        Assert.Equal(0, w.BalesPressed);
+        Assert.Equal(1, w.BasketsEmptied);
+        Assert.False(w.PressBale(Vector2.Zero, new Vector2(0f, -8f)));
+    }
+
+    [Fact]
+    public void Halber_Ballen_schadet_halb_so_viel()
+    {
+        float Damage(float fill)
+        {
+            var w = World();
+            for (int i = 0; i * CombatWorld.BasketPerKill < fill - 1e-4f; i++) w.OnEnemyDied(new EnemyDeath(Vector2.Zero, false, DamageSource.Ram));
+            w.Enemies.Spawn(new Vector2(0f, -6f));
+            w.Enemies[0].Speed = 0f;
+            w.Enemies[0].Hp = w.Enemies[0].MaxHp = 1000f;
+            Assert.True(w.PressBale(Vector2.Zero, new Vector2(0f, -10f)));
+            for (int i = 0; i < 20; i++) w.Tick(Still(), new Vector2(0f, -10f), false, Dt);
+            return 1000f - w.Enemies[0].Hp;
+        }
+        Assert.InRange(Damage(0.51f) / Damage(1f), 0.45f, 0.6f);
+    }
+
+    [Fact]
+    public void Lieferung_im_Vorbeifahren_mit_Trinkgeld()
+    {
+        var w = World();
+        int tips = 0;
+        w.CustomerServed += t => tips += t;
+        for (int i = 0; i < Full; i++) w.OnEnemyDied(new EnemyDeath(Vector2.Zero, false, DamageSource.Ram));
+        w.Customers.Spawn(new Vector2(0f, -20f), IceFlavor.Pistachio);
+        w.Customers.Spawn(new Vector2(3f, 0f), IceFlavor.Strawberry);
+        w.Tick(Still(), new Vector2(0f, -8f), false, Dt);
+        // nur der nahe bekommt eine Portion
+        Assert.Equal(CustomerState.Waiting, w.Customers[0].State);
+        Assert.Equal(CustomerState.Happy, w.Customers[1].State);
+        Assert.Equal(1, w.MulchDeliveries);
+        Assert.Equal(1f - CombatWorld.DeliveryCost, w.Basket, 3);
+        Assert.Equal(CombatWorld.CustomerTips + CombatWorld.DeliveryTips, tips);
+        Assert.Equal(CombatWorld.SpecialChargePerOrder + CombatWorld.DeliveryCharge, w.SpecialCharge, 3);
+        // Die Wolke bedient auch, aber ohne Bonus.
+        tips = 0;
+        Assert.True(w.EmptyBasket(Vector2.Zero, new Vector2(0f, -16f)));
+        Assert.Equal(CustomerState.Happy, w.Customers[0].State);
+        Assert.Equal(CombatWorld.CustomerTips, tips);
+        // Leerer Korb: keine Lieferung.
+        w.Customers.Spawn(new Vector2(0f, 3f), IceFlavor.Blueberry);
+        w.Tick(Still(), new Vector2(0f, -8f), false, Dt);
+        Assert.Equal(1, w.MulchDeliveries);
+    }
+
+    [Fact]
+    public void Pressen_kommt_beim_Gast_an()
+    {
+        var host = World();
+        for (int i = 0; i < Full; i++) host.OnEnemyDied(new EnemyDeath(Vector2.Zero, false, DamageSource.Ram));
+        for (float t = 0f; t < CombatWorld.BaleHoldSeconds + 0.05f; t += Dt) host.Tick(Still(), new Vector2(0f, -20f), false, Dt, flavor: true);
+        var guest = new CombatWorld { Vehicle = VehicleKind.LawnTractor };
+        var w = new ByteWriter();
+        SessionSnapshot.Write(w, 10, 9, 0, new VehicleNetState(), Parts(host));
+        SessionSnapshot.Read(w.Written, out _, Parts(guest), new CombatReplica());
+        Assert.True(host.BalePressing);
+        Assert.True(guest.BalePressing);
     }
 
     [Fact]

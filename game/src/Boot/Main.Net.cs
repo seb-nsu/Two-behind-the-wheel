@@ -306,7 +306,7 @@ public partial class Main
 
     private void QueuePressEvent(PressLaunch p)
     {
-        _events.Byte((byte)(p.Kind == RollKind.HayBale ? NetEvent.HayBaleLaunch : NetEvent.PressLaunch));
+        _events.Byte((byte)(p.Kind switch { RollKind.HayBale => NetEvent.HayBaleLaunch, RollKind.Bale => NetEvent.BaleLaunch, _ => NetEvent.PressLaunch }));
         _events.Pos(p.From);
         _events.Half(p.Dir.X);
         _events.Half(p.Dir.Y);
@@ -520,9 +520,11 @@ public partial class Main
                     break;
                 case NetEvent.PressLaunch:
                 case NetEvent.HayBaleLaunch:
+                case NetEvent.BaleLaunch:
                     var pf = r.Pos();
                     float dx = r.Half();
-                    SpawnPressBlock(new PressLaunch(pf, new System.Numerics.Vector2(dx, r.Half()), ev == NetEvent.HayBaleLaunch ? RollKind.HayBale : RollKind.Press));
+                    var roll = ev switch { NetEvent.HayBaleLaunch => RollKind.HayBale, NetEvent.BaleLaunch => RollKind.Bale, _ => RollKind.Press };
+                    SpawnPressBlock(new PressLaunch(pf, new System.Numerics.Vector2(dx, r.Half()), roll));
                     break;
                 case NetEvent.BouquetLaunch:
                     SpawnBouquetFlight(r.Pos());

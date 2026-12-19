@@ -48,6 +48,8 @@ public enum NetEvent : byte
     FoamLaunch = 11,
     /// <summary>Ping eines Spielers: Spieler, Art, Ziel (seit Version 29, Lesbarkeit 11.12.2026).</summary>
     Ping = 12,
+    /// <summary>Kleiner Heuballen aus dem Grasfangkorb: Start und Richtung wie <see cref="PressLaunch"/> (seit Version 33).</summary>
+    BaleLaunch = 13,
 }
 
 /// <summary>Spielmodus der Online-Runde, steht im Welcome (seit Version 27).</summary>
@@ -75,7 +77,8 @@ public static class Protocol
     /// <summary>30: Lieferstopp-Arten (Durchfahrt, Wahl) im Snapshot des Rundenablaufs (11.12.2026).</summary>
     /// <summary>31: Einstiegsstufe des Hosts im Welcome und im Snapshot des Rundenablaufs (18.12.2026, Gutachten Punkt 5).</summary>
     /// <summary>32: Schichtereignisse (19.12.2026): laufendes Ereignis im Snapshot, VIP-Kunden mit Gängen (31 belegt der Online-Einstieg, PR 75).</summary>
-    public const ushort Version = 32;
+    /// <summary>33: Düse der Feuerwehr und Pressen des Traktors im Snapshot, kleiner Heuballen als Ereignis (19.12.2026; 31 belegt PR 75, 32 PR 77).</summary>
+    public const ushort Version = 33;
     /// <summary>GDD 15.2: Snapshots mit 30 Hz (jeder zweite 60-Hz-Tick).</summary>
     public const int SnapshotEveryTicks = 2;
     /// <summary>So viele der letzten Eingaben schickt der Gast in jedem Paket mit.</summary>

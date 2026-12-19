@@ -60,6 +60,7 @@ public sealed partial class CombatWorld
     private void TickOrders(in VehicleSnapshot v, Vector2 aim, bool flavorButton, float dt)
     {
         bool pressed = flavorButton && !_flavorWasDown;
+        bool released = !flavorButton && _flavorWasDown;
         _flavorWasDown = flavorButton;
         if (IsDrivingSchool)
         {
@@ -67,10 +68,10 @@ public sealed partial class CombatWorld
             if (pressed) RaiseSign();
             TickInstructor(v, dt);
         }
-        else if (pressed && IsTractor)
+        else if (IsTractor && (flavorButton || released))
         {
-            // Traktor: die Taste leert den Grasfangkorb auf den Zielpunkt statt die Sorte zu wechseln.
-            EmptyBasket(v.Pos, aim);
+            // Traktor: tippen wirft den Korb als Mulch-Wolke auf den Zielpunkt, halten presst einen Heuballen.
+            BasketButton(v.Pos, aim, flavorButton, released, dt);
             if (AutoFlavor) ManualFlavorTimer = ManualFlavorHold;
         }
         else if (pressed && IsPizza)
@@ -81,8 +82,8 @@ public sealed partial class CombatWorld
         }
         else if (pressed && IsFireEngine)
         {
-            // Feuerwehr: die Taste pumpt Wasserdruck, im Takt am meisten.
-            Pump();
+            // Feuerwehr: die Taste wechselt die Düse (breit, gebündelt, Stoß).
+            CycleNozzle();
             if (AutoFlavor) ManualFlavorTimer = ManualFlavorHold;
         }
         else if (pressed)
@@ -99,7 +100,7 @@ public sealed partial class CombatWorld
             {
                 if (IsTractor) AutoEmptyBasket(v.Pos, aim);
                 if (IsPizza) AutoThrowPizza(v);
-                if (IsFireEngine) AutoPump(dt);
+                if (IsFireEngine) AutoNozzle(v, dt);
                 var want = IsTractor || IsPizza || IsFireEngine ? IceFlavor.None : IsGarbageTruck ? AutoBinFor(v.Pos, aim) : IsLimo ? AutoGiftFor(v.Pos, aim) : AutoFlavorFor(v.Pos, aim);
                 if (want != IceFlavor.None && want != Flavor)
                 {
@@ -238,7 +239,7 @@ public sealed partial class CombatWorld
     private void Serve(int i, Projectile p)
     {
         if (IsPizza) { DeliverPizza(i, p.Heat); return; }
-        if (IsFireEngine) { Douse(i, p.Push / WaterPush); return; }
+        if (IsFireEngine) { Douse(i, p.Heat); return; }
         Serve(i, p.Flavor);
     }
 

@@ -63,10 +63,10 @@ Jeder Wagen hat ein eigenes Schussfeld, eine eigene Aufgabe für den Schützen u
 | :--- | :--- | :--- | :--- |
 | Eiswagen (Start), ausgewogen | rundum, Bonus aus der Klappe | Eissorten gegen Mützenfarben, Kunden bedienen | Eiskugel: Flächenschaden, friert ein |
 | Müllwagen, panzerhaft und langsam | nur vorn | Müll vom Förderband in die richtige Tonne sortieren | Pressladung: Müllblock rollt durch die Reihe |
-| Rasenmäher-Traktor, langsam und wendig, mäht beim Überfahren | rundum, kurze Reichweite | Grasfangkorb gezielt als Schnittgut-Wolke leeren | Heuballen-Walze |
+| Rasenmäher-Traktor, langsam und wendig, mäht beim Überfahren | rundum, kurze Reichweite | Grasfangkorb: Mulch-Wolke sofort (tippen), Heuballen pressen (halten) oder für eine Lieferung aufheben | Heuballen-Walze |
 | Hochzeitslimousine, lang und schwer zu lenken | nur hinten (Schiebedach) | Rosen, Reis, Konfetti an Hochzeitsgäste werfen | Brautstrauß: Gegner balgen sich darum |
 | Pizza-Roller mit Beiwagen, schnell und kippelig | nur rechts (Beiwagen) | Pizzen backen und als Frisbee heiß an die Haustür liefern | Familienpizza, die von Gegner zu Gegner prallt |
-| Feuerwehr-Oldtimer, starke Bremse, Wasserwerfer schiebt statt zu treffen | ±120° nach vorn | Wasserdruck im Takt pumpen, brennende Lauben löschen | Löschschaum-Flut |
+| Feuerwehr-Oldtimer, starke Bremse, Wasserwerfer schiebt statt zu treffen | ±120° nach vorn | Düse wählen (breit, gebündelt, Druckstoß), brennende Lauben löschen | Löschschaum-Flut |
 | Fahrschulwagen, brav und präzise, Doppelpedal für den Schützen | vorn und rechts (±120°) | Fahrlehrer: Schild „Links/Rechts/Stopp“ hochhalten, der Fahrer muss folgen | Pylonen-Parcours als Sperre |
 
 ## 7. Biome

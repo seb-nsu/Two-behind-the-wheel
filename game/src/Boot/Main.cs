@@ -1091,13 +1091,25 @@ public partial class Main : Node3D
         _sfx.Play(SfxId.Special);
     }
 
-    /// <summary>Pressladung (Müllblock) oder Heuballen-Walze rollt vom Wagen los (nur Optik; Treffer rechnet der Kampf).</summary>
+    /// <summary>
+    /// Pressladung (Müllblock), Heuballen-Walze oder kleiner Heuballen aus dem Korb rollt vom Wagen los (nur Optik;
+    /// Treffer rechnet der Kampf).
+    /// </summary>
     private void SpawnPressBlock(PressLaunch p)
     {
-        bool hay = p.Kind == RollKind.HayBale;
-        var block = new Node3D { Name = hay ? "Heuballen" : "Pressblock" };
+        bool small = p.Kind == RollKind.Bale;
+        bool hay = p.Kind == RollKind.HayBale || small;
+        var block = new Node3D { Name = small ? "Heuballen_klein" : hay ? "Heuballen" : "Pressblock" };
         AddChild(block);
-        if (hay)
+        if (small)
+        {
+            // Kleiner Ballen: halb so groß wie die Walze, eine Schnur.
+            var bale = Greybox.Cylinder(0.85f, 1.9f, new Color(0.9f, 0.8f, 0.4f), Vector3.Zero);
+            bale.RotationDegrees = new Vector3(0, 0, 90);
+            block.AddChild(bale);
+            block.AddChild(Greybox.Box(new Vector3(0.1f, 1.75f, 1.75f), new Color(0.55f, 0.36f, 0.24f), Vector3.Zero));
+        }
+        else if (hay)
         {
             // Runder Heuballen: liegender Zylinder mit Schnur.
             var bale = Greybox.Cylinder(1.5f, 3.2f, new Color(0.96f, 0.84f, 0.42f), Vector3.Zero);
@@ -1114,9 +1126,9 @@ public partial class Main : Node3D
             block.AddChild(Greybox.Box(new Vector3(0.6f, 0.6f, 2.05f), new Color(0.3f, 0.75f, 0.3f), new Vector3(0.6f, -0.3f, 0f)));
             block.AddChild(Greybox.Box(new Vector3(2.0f, 0.3f, 2.05f), new Color(0.3f, 0.45f, 1f), new Vector3(0.2f, 0.75f, 0f)));
         }
-        float range = hay ? CombatWorld.HayBaleRange : CombatWorld.PressRange;
-        float speed = hay ? CombatWorld.HayBaleSpeed : CombatWorld.PressSpeed;
-        var from = new Vector3(p.From.X, 1f, p.From.Y);
+        float range = small ? CombatWorld.BaleRange : hay ? CombatWorld.HayBaleRange : CombatWorld.PressRange;
+        float speed = small ? CombatWorld.BaleSpeed : hay ? CombatWorld.HayBaleSpeed : CombatWorld.PressSpeed;
+        var from = new Vector3(p.From.X, small ? 0.6f : 1f, p.From.Y);
         var dir = new Vector3(p.Dir.X, 0f, p.Dir.Y);
         float seconds = range / speed;
         block.GlobalPosition = from;
@@ -1152,13 +1164,15 @@ public partial class Main : Node3D
             BlastKind.Fire => new Color(1f, 0.45f, 0.08f, 0.85f),
             BlastKind.Extinguish => new Color(0.8f, 0.85f, 0.9f, 0.6f),
             BlastKind.Cones => new Color(1f, 0.5f, 0.1f, 0.7f),
+            BlastKind.WaterSurge => new Color(0.45f, 0.75f, 1f, 0.7f),
+            BlastKind.Bale => new Color(0.9f, 0.8f, 0.4f, 0.8f),
             _ => new Color(1f, 1f, 1f, 0.7f),
         };
         // Familienpizza: jeder Abpraller lenkt die fliegende Pizza zur Trefferstelle.
         if (kind == BlastKind.Pizza) MoveFamilyPizza(new Vector3(p.X, 1.2f, p.Y), 0.08f);
         SpawnExplosion(new Vector3(p.X, 0.3f, p.Y), r, c);
         if (kind is BlastKind.Mortar or BlastKind.GreaseFire or BlastKind.IceBall or BlastKind.Press or BlastKind.HayBale) _sfx.Play(SfxId.Explosion);
-        else if (kind is BlastKind.Clippings or BlastKind.Bouquet or BlastKind.Pizza or BlastKind.Extinguish or BlastKind.Cones) _sfx.Play(SfxId.Pop);
+        else if (kind is BlastKind.Clippings or BlastKind.Bouquet or BlastKind.Pizza or BlastKind.Extinguish or BlastKind.Cones or BlastKind.Bale or BlastKind.WaterSurge) _sfx.Play(SfxId.Pop);
         else if (kind == BlastKind.Fire) _sfx.Play(SfxId.Explosion);
     }
 

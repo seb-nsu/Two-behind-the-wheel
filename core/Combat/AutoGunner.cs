@@ -23,7 +23,8 @@ public sealed class AutoGunner
     private Vector2 _pos, _fwd, _vel;
     private float _heading;
     private ushort _aimTargetId;
-    private float _pumpTimer;
+    private float _baleHold;
+    private Vector2 _baleAim;
 
     /// <summary>Im letzten Aufruf ein neues Ziel genommen (die Simulation zählt das als Schützen-Aktion).</summary>
     public bool TargetChanged { get; private set; }
@@ -165,8 +166,17 @@ public sealed class AutoGunner
                 {
                     aim = n > 0 ? cluster : aim;
                     flavor = true;
+                    // Großer Pulk: Taste halten, der Korb wird zum Heuballen gepresst.
+                    if (n >= CombatWorld.AutoBaleCrowd) { _baleHold = CombatWorld.BaleHoldSeconds + 0.05f; _baleAim = aim; }
                 }
             }
+        }
+        // Traktor: Taste halten, bis der Ballen gepresst ist; dann loslassen (rollt auf den Zielpunkt).
+        if (_w.IsTractor && _baleHold > 0f && lastFlavorBtn)
+        {
+            _baleHold -= dt;
+            flavor = _baleHold > 0f;
+            aim = _baleAim;
         }
 
         // Pizza-Roller: Pizza zum Besteller rechts; ist der Ofen voll und die älteste kalt, fliegt sie in den Pulk.
@@ -183,15 +193,11 @@ public sealed class AutoGunner
             if (!flavor && _w.OvenCount >= CombatWorld.OvenCapacity && _w.OvenHeat < CombatWorld.PizzaHotThreshold && target >= 0)
                 flavor = true;
         }
-        // Feuerwehr: im Takt pumpen (alle 0,5 s), solange der Druck nicht voll ist.
-        if (_w.IsFireEngine && useFlavors)
+        // Feuerwehr: Düse passend zur Lage (Laube: gebündelt, Pulk: Stoß oder breit), die Taste schaltet weiter.
+        if (_w.IsFireEngine && useFlavors && !lastFlavorBtn)
         {
-            _pumpTimer -= dt;
-            if (_pumpTimer <= 0f && _w.WaterPressure < 0.9f && !lastFlavorBtn)
-            {
-                _pumpTimer = 0.5f;
-                flavor = true;
-            }
+            bool elite = target >= 0 && (enemies[target].Elite || enemies[target].Boss);
+            if (_w.SuggestNozzle(_pos, _heading, elite) != _w.Nozzle) flavor = true;
         }
         // Fahrschulwagen: Schild hoch, sobald der Prüfungsbogen eine Ansage nennt (solo macht das die Automatik).
         if (_w.IsDrivingSchool) flavor = useFlavors && _w.SignPhase == SignPhase.Pending && !lastFlavorBtn;

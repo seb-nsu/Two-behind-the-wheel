@@ -167,6 +167,7 @@ public sealed partial class CombatWorld
         TickEnemyAttacks(v, dt);
         TickVolcano(v, dt);
         TickMower(v, dt); // vor dem Rammen: Gemähtes fliegt nicht erst weg
+        TickDelivery(v);
         TickOven(dt);
         TickFires(dt);
         Ram(v);
@@ -223,6 +224,8 @@ public sealed partial class CombatWorld
     {
         bool pressed = flavorButton && !_flavorWasDown;
         _flavorWasDown = flavorButton;
+        // Feuerwehr: im Hof schon die Düsen ausprobieren (keine Bestellung, aber derselbe Werfer).
+        if (pressed && IsFireEngine) CycleNozzle();
         if (!HasPracticeOrder) return;
         if (pressed)
         {
@@ -261,6 +264,7 @@ public sealed partial class CombatWorld
     {
         // Softeis-Werfer
         _softCooldown -= dt;
+        if (IsFireEngine) RefillWater(dt);
         bool canFire = UpdateHeat(fire, dt);
         if (fire && canFire && _softCooldown <= 0f)
         {
@@ -274,27 +278,32 @@ public sealed partial class CombatWorld
                     LastSoftServeMultiplier = Arc.DamageMultiplier(rel);
                     float damage = SoftServeDamage * LastSoftServeMultiplier * Stats[StatId.SoftServeDamage]
                         * (HotStreak > 0f ? PerfectReloadDamage : 1f);
-                    // Feuerwehr: der Strahl hängt am Wasserdruck, den der Schütze pumpt.
-                    float jet = IsFireEngine ? TakeWaterPressure() : 1f;
-                    damage *= jet;
                     if (Rng.NextFloat() < Stats[StatId.CritChance])
                     {
                         damage *= Stats[StatId.CritDamage] + (v.Drifting ? Stats[StatId.DriftCritDamage] : 0f);
                         Crits++;
                     }
-                    Projectiles.Fire(new Projectile
+                    // Feuerwehr: der Strahl hängt an Düse und Wasserdruck (Stoß ohne genug Druck: nichts).
+                    bool shot = true;
+                    if (IsFireEngine) shot = FireWater(v, dir, damage);
+                    else
                     {
-                        Pos = v.Pos + dir * 1.5f,
-                        Vel = dir * SoftServeSpeed + v.Velocity * 0.5f,
-                        Life = 0.8f * ShotRangeFactor,
-                        Damage = damage,
-                        Radius = 0.35f,
-                        Kind = IsFireEngine ? ProjectileKind.Water : ProjectileKind.SoftServe,
-                        Flavor = Flavor,
-                        Push = IsFireEngine ? WaterPush * jet : 0f,
-                    });
-                    AddShotHeat();
-                    SoftServeShots++;
+                        Projectiles.Fire(new Projectile
+                        {
+                            Pos = v.Pos + dir * 1.5f,
+                            Vel = dir * SoftServeSpeed + v.Velocity * 0.5f,
+                            Life = 0.8f * ShotRangeFactor,
+                            Damage = damage,
+                            Radius = 0.35f,
+                            Kind = ProjectileKind.SoftServe,
+                            Flavor = Flavor,
+                        });
+                    }
+                    if (shot)
+                    {
+                        AddShotHeat();
+                        SoftServeShots++;
+                    }
                 }
                 else
                 {
