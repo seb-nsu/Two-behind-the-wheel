@@ -24,11 +24,13 @@ public sealed partial class CombatWorld
     public event Action? CratePicked;
     public event Action<int>? BossDefeated;
 
-    /// <summary>Boss Nummer <paramref name="number"/> (1 = Minute 7 Krabbe, 2 = Minute 14 Abschlussboss) erscheint vor dem Fahrzeug.</summary>
+    /// <summary>Boss Nummer <paramref name="number"/> (1 = Minute 7 Zwischenboss, 2 = Minute 14 Abschlussboss) erscheint vor dem Fahrzeug.</summary>
     public void SpawnBoss(int number, in VehicleSnapshot v)
     {
         // Ab Minute 14 kommt der Abschlussboss des Bioms (08.12.2026), vorher die Krabbe.
         if (number >= 2 && FinalBosses && SpawnFinalBoss(FinalBossFor(Biome), v)) return;
+        // Minute 7: Zwischenboss des Bioms (19.12.2026), am Strand die Krabbe.
+        if (number == 1 && MidBosses && SpawnMidBoss(MidBossFor(Biome), v)) return;
         var p = v.Pos + v.Forward * 40f;
         p = Vector2.Clamp(p, new Vector2(-ArenaHalfExtent + 10f), new Vector2(ArenaHalfExtent - 10f));
         Vector2 to = v.Pos - p;
@@ -51,6 +53,8 @@ public sealed partial class CombatWorld
 
     private void OnBossDied(EnemyDeath d)
     {
+        // Fällt nur einer der Fischhändler, ist der Kampf nicht vorbei (der andere belebt ihn wieder).
+        if (d.Type == EnemyArchetype.Fishmonger && FishmongerFell(d)) return;
         if (d.Type != EnemyArchetype.CrabBoss) OnFinalBossDied(d);
         BossesDefeated++;
         Report.BossesDefeated++;

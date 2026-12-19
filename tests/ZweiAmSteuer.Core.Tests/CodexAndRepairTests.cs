@@ -36,7 +36,7 @@ public class CodexAndRepairTests
         // Im Vulkan steht der Finalboss „Der Kunde“ ganz am Ende, hinter dem Biom-Boss.
         int last = CombatWorld.HasCustomerBoss(biome) ? 2 : 1;
         if (last == 2) Assert.Equal(EnemyArchetype.Customer, list[^1].Type);
-        Assert.Equal(EnemyArchetype.CrabBoss, list[^(last + 1)].Type);
+        Assert.Equal(CombatWorld.MidBossFor(biome), list[^(last + 1)].Type);
         Assert.Equal(CombatWorld.FinalBossFor(biome), list[^last].Type);
         Assert.True(list[^last].Boss && list[^(last + 1)].Boss);
         Assert.Equal(list.Count, list.Select(e => e.Type).Distinct().Count());

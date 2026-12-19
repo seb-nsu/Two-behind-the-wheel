@@ -46,6 +46,10 @@ public partial class CombatRenderer
         EnemyArchetype.GnomeKing => "boss_zwergenkoenig",
         EnemyArchetype.Kraken => "boss_hafenkrake",
         EnemyArchetype.Customer => "boss_kunde",
+        EnemyArchetype.Raccoon => "boss_waschbaer",
+        EnemyArchetype.Mower => "boss_maehroboter",
+        EnemyArchetype.Fishmonger => "boss_fischhaendler",
+        EnemyArchetype.Ghost => "boss_gespenst",
         _ => "boss_vulki",
     };
 
@@ -113,6 +117,11 @@ public partial class CombatRenderer
                 v.Light = new OmniLight3D { LightColor = new Color(1f, 0.45f, 0.1f), OmniRange = 9f, LightEnergy = 1.5f, Position = new Vector3(0f, 5.8f, 0f) };
                 root.AddChild(v.Light);
                 break;
+            case EnemyArchetype.Ghost:
+                // Geisterbahn-Laterne in der linken Hand.
+                v.Light = new OmniLight3D { LightColor = new Color(1f, 0.9f, 0.5f), OmniRange = 6f, LightEnergy = 1f, Position = new Vector3(-21.5f / 16f, 15f / 16f, -2.5f / 16f) };
+                root.AddChild(v.Light);
+                break;
             case EnemyArchetype.Customer:
                 // Teile 0/1 Arme, 2 Unterkiefer, 3 Krone; dazu die Wunschblase über dem Kopf (Kugel in der Sortenfarbe).
                 for (int k = 0; k < 2; k++)
@@ -138,6 +147,10 @@ public partial class CombatRenderer
         EnemyArchetype.GnomeKing => new Color(0.4f, 0.2f, 0.55f),
         EnemyArchetype.Kraken => KrakenViolet,
         EnemyArchetype.Customer => new Color(0.42f, 0.77f, 0.94f),
+        EnemyArchetype.Raccoon => new Color(0.55f, 0.55f, 0.6f),
+        EnemyArchetype.Mower => new Color(0.43f, 0.68f, 0.23f),
+        EnemyArchetype.Fishmonger => new Color(1f, 0.48f, 0.18f),
+        EnemyArchetype.Ghost => new Color(1f, 0.98f, 0.94f),
         _ => FireOrange,
     };
 
@@ -205,6 +218,12 @@ public partial class CombatRenderer
             case EnemyArchetype.Customer:
                 ShowCustomer(e, v, t, dt, ref targetHeight, ref pitch, ref roll, ref scale, ref tint);
                 break;
+            case EnemyArchetype.Raccoon:
+            case EnemyArchetype.Mower:
+            case EnemyArchetype.Fishmonger:
+            case EnemyArchetype.Ghost:
+                ShowMidBoss(e, v, t, ref targetHeight, ref pitch, ref roll, ref scale, ref tint);
+                break;
             case EnemyArchetype.MagmaMascot:
                 float glow = e.Gauge;
                 tint = e.Move == BossMove.Cooled ? new Color(0.5f, 0.55f, 0.65f) : new Color(1f + 0.4f * glow, 1f + 0.1f * glow, 1f - 0.2f * glow);
@@ -218,7 +237,7 @@ public partial class CombatRenderer
         if (e.HitFlash > 0f) tint = new Color(1.8f, 1.8f, 1.8f);
         if (e.Type != EnemyArchetype.Kraken)
         {
-            v.Height = Mathf.Lerp(v.Height, targetHeight, Mathf.Min(1f, dt * (e.Type == EnemyArchetype.GullKing ? 4f : 14f)));
+            v.Height = Mathf.Lerp(v.Height, targetHeight, Mathf.Min(1f, dt * (e.Type is EnemyArchetype.GullKing or EnemyArchetype.Ghost ? 4f : 14f)));
             var basis = new Basis(Vector3.Up, e.Heading) * new Basis(Vector3.Right, -pitch) * new Basis(Vector3.Forward, roll);
             v.Root.Transform = new Transform3D(basis.Scaled(Vector3.One * scale), new Vector3(e.Pos.X, v.Height, e.Pos.Y));
         }
@@ -327,6 +346,65 @@ public partial class CombatRenderer
         }
     }
 
+    /// <summary>
+    /// Zwischenbosse (19.12.2026): Waschbär hoppelt, duckt sich vor dem Anlauf und liegt beim Stolpern auf der Seite;
+    /// Mähroboter rüttelt beim Mähen, blinkt beim Laden grün und ist mit leerem Akku grau; Hein und Fiete knien beim
+    /// Wiederbeleben und zappeln im Netz (Fiete etwas bläulicher); das Gespenst schwebt, wird mit dem Bann heller und
+    /// schrumpft beim Verschwinden.
+    /// </summary>
+    private static void ShowMidBoss(in Enemy e, BossView v, float t, ref float height, ref float pitch, ref float roll, ref float scale, ref Color tint)
+    {
+        switch (e.Type)
+        {
+            case EnemyArchetype.Raccoon:
+                switch (e.Move)
+                {
+                    case BossMove.Prowling: height = Mathf.Abs(Mathf.Sin(t * 7f)) * 0.3f; break;
+                    case BossMove.DashAim: pitch = -0.15f; scale = 1f - 0.06f * Mathf.Abs(Mathf.Sin(t * 18f)); break;
+                    case BossMove.Dashing: pitch = 0.2f; height = 0.4f; break;
+                    case BossMove.Fleeing: height = Mathf.Abs(Mathf.Sin(t * 12f)) * 0.45f; roll = 0.1f * Mathf.Sin(t * 12f); break;
+                    case BossMove.Stumbled: roll = 1.35f; tint = new Color(1.15f, 1.05f, 0.9f); break;
+                    case BossMove.Feasting: pitch = 0.3f + 0.1f * Mathf.Sin(t * 14f); tint = new Color(1f, 1.1f, 1f); break;
+                }
+                break;
+            case EnemyArchetype.Mower:
+                switch (e.Move)
+                {
+                    case BossMove.Mowing: height = 0.03f * Mathf.Abs(Mathf.Sin(t * 40f)); break;
+                    case BossMove.MowAim: pitch = -0.08f; height = 0.06f * Mathf.Abs(Mathf.Sin(t * 50f)); break;
+                    case BossMove.Homing: tint = new Color(1.1f, 0.9f, 0.8f); break;
+                    case BossMove.Docked: tint = new Color(0.85f, 1.1f + 0.2f * Mathf.Abs(Mathf.Sin(t * 5f)), 0.85f); break;
+                    case BossMove.Drained: tint = new Color(0.55f, 0.55f, 0.6f); roll = 0.06f; break;
+                }
+                // Akku fast leer: rotes Blinken.
+                if (e.Move == BossMove.Mowing && e.Gauge < 0.3f && Mathf.Sin(t * 10f) > 0f) tint *= new Color(1.3f, 0.8f, 0.8f);
+                break;
+            case EnemyArchetype.Fishmonger:
+                if (e.Id % 2 == 1) tint = new Color(0.85f, 0.95f, 1.15f); // Fiete
+                switch (e.Move)
+                {
+                    case BossMove.Flanking: height = Mathf.Abs(Mathf.Sin(t * 6f)) * 0.15f; break;
+                    case BossMove.NetAim: pitch = -0.2f; scale = 1.04f; break;
+                    case BossMove.Tangled: roll = 0.25f * Mathf.Sin(t * 9f); tint *= new Color(1.15f, 1.1f, 0.85f); break;
+                    case BossMove.Mourning: pitch = 0.55f; height = -0.3f; break;
+                }
+                break;
+            case EnemyArchetype.Ghost:
+                float bright = 0.6f + 0.6f * e.Gauge;
+                tint = new Color(bright, bright, bright * 1.08f);
+                height = 1.2f + 0.4f * Mathf.Sin(t * 2.2f);
+                switch (e.Move)
+                {
+                    case BossMove.BooAim: scale = 1.1f + 0.05f * Mathf.Sin(t * 20f); break;
+                    case BossMove.Booing: pitch = 0.35f; height = 0.8f; break;
+                    case BossMove.Vanishing: scale = 0.25f; tint = new Color(0.4f, 0.4f, 0.5f); break;
+                    case BossMove.Banished: height = 0.2f; roll = 0.12f * Mathf.Sin(t * 8f); tint = new Color(1.5f, 1.45f, 1.2f); break;
+                }
+                if (v.Light != null) v.Light.LightEnergy = e.Move == BossMove.Vanishing ? 0f : 0.8f + 0.3f * Mathf.Sin(t * 6f);
+                break;
+        }
+    }
+
     // Schwäche am Boss zeigen (Lesbarkeit 11.12.2026, statt langer Texte): Fadenkreuz pocht dort, wo es gerade wirkt,
     // ein Schild steht über ihm, solange er gepanzert ist, ein Symbol sagt, was ihn öffnet (Kälte, Bimmel).
     private readonly Dictionary<ushort, Sprite3D> _weakMarks = new();
@@ -357,6 +435,19 @@ public partial class CombatRenderer
                 return e.Move is BossMove.Up or BossMove.GrabWindUp or BossMove.Grabbing ? (Mark.Weak, center + new Vector3(0f, 5f, 0f)) : (Mark.None, center);
             case EnemyArchetype.MagmaMascot:
                 return (e.Move == BossMove.Cooled ? Mark.Weak : Mark.Cool, center + new Vector3(0f, 5.2f, 0f));
+            case EnemyArchetype.Raccoon:
+                return e.Move is BossMove.Stumbled or BossMove.Fleeing or BossMove.Feasting ? (Mark.Weak, center + new Vector3(0f, 4f, 0f)) : (Mark.None, center);
+            case EnemyArchetype.Mower:
+                return e.Move switch
+                {
+                    BossMove.Drained => (Mark.Weak, center + new Vector3(0f, 3.5f, 0f)),
+                    BossMove.Homing => (Mark.None, center),
+                    _ => (Mark.Armored, center + new Vector3(0f, 3.5f, 0f)),
+                };
+            case EnemyArchetype.Fishmonger:
+                return e.Move is BossMove.Tangled or BossMove.Mourning ? (Mark.Weak, center + new Vector3(0f, 4.5f, 0f)) : (Mark.None, center);
+            case EnemyArchetype.Ghost:
+                return e.Move == BossMove.Banished ? (Mark.Weak, center + new Vector3(0f, 5.5f, 0f)) : (Mark.None, center);
             case EnemyArchetype.Customer:
                 return e.Move switch
                 {
@@ -424,6 +515,9 @@ public partial class CombatRenderer
             case HazardKind.Embers: color = EmberRed * new Color(1f, 0.8f + 0.2f * Mathf.Sin(_time * 18f + i), 1f, 1f); height = 4f; y = 0.08f; return true;
             case HazardKind.Thorns: color = ThornGreen; height = 22f; y = 0.4f; return true;
             case HazardKind.Ink: color = InkViolet; height = 45f + 5f * Mathf.Sin(_time * 2f + i); y = 0.9f; return true;
+            // Fischernetz: helles Seilgeflecht knapp über dem Boden; Ladestation: grün pulsierende Platte.
+            case HazardKind.Net: color = new Color(0.9f, 0.8f, 0.55f, 0.75f); height = 3f; y = 0.12f; return true;
+            case HazardKind.Dock: color = new Color(0.35f, 0.95f, 0.45f, 0.35f + 0.2f * Mathf.Abs(Mathf.Sin(_time * 3f))); y = 0.04f; return true;
             case HazardKind.Magma: color = MagmaGlow * new Color(1f, 0.85f + 0.15f * Mathf.Sin(_time * 6f + i), 1f, 1f); y = 0.05f; return true;
         }
         return false;

@@ -63,6 +63,9 @@ public static class Program
         var vehicle = Vehicles.Parse(args.FirstOrDefault(a => a.StartsWith("--wagen="))?[8..]);
         // --boss-ab=SEKUNDEN: der Abschlussboss des Bioms kommt schon zu dieser Zeit (Messung Kampfdauer, z. B. mit --unverwundbar).
         Run.FinalBossAt = Arg(args, "--boss-ab", 0);
+        // --zwischenboss-ab=SEKUNDEN: dasselbe für den Zwischenboss des Bioms (19.12.2026).
+        Run.MidBossAt = Arg(args, "--zwischenboss-ab", 0);
+        if (Run.MidBossAt > 0) Run.FinalBossAt = Run.MidBossAt;
         // --ohne-finalboss: Im Vulkan bleibt die Schlussbestellung ein normaler Schlusskunde (Vergleich zum Finalboss „Der Kunde“).
         Run.CustomerBossEnabled = !args.Contains("--ohne-finalboss");
         // --modus=zombiemeister: Solo-Fahrer (automatische Sorte) gegen den Computer-Meister (GDD 12.1); feste Bosse aus,
@@ -87,7 +90,7 @@ public static class Program
             if (Run.FinalBossAt > 0)
             {
                 var killed = batch.Where(r => r.BossKill >= 0f).ToArray();
-                Console.Error.WriteLine($"  Abschlussboss {CombatWorld.FinalBossFor(biome)}: besiegt {killed.Length}/{batch.Length}, " +
+                Console.Error.WriteLine($"  {(Run.MidBossAt > 0 ? "Zwischenboss " + CombatWorld.MidBossFor(biome) : "Abschlussboss " + CombatWorld.FinalBossFor(biome))}: besiegt {killed.Length}/{batch.Length}, " +
                     $"Dauer Ø {(killed.Length > 0 ? killed.Average(r => r.BossKill) : 0f):0} s, Treffer Zielkreise Ø {batch.Average(r => r.BossStrikeHits):0.0}, ausgewichen Ø {batch.Average(r => r.BossDodged):0.0}, Rest-HP {string.Join(" ", batch.Select(r => r.BossHpLeft.ToString("0.00")))}, Abstand {string.Join(" ", batch.Select(r => r.BossDist.ToString("0")))}, Zeit {string.Join(" ", batch.Select(r => r.BossWindow.ToString("0")))}");
             }
             var met = batch.Where(r => r.CustomerAt >= 0f).ToArray();
@@ -246,6 +249,8 @@ public sealed class Run
 
     private readonly ZweiAmSteuer.Core.World.BiomeId _biome;
     public static int FinalBossAt;
+    /// <summary>--zwischenboss-ab: misst statt des Abschlussbosses den Zwischenboss (FinalBossAt trägt dieselbe Zeit).</summary>
+    public static int MidBossAt;
     public static bool CustomerBossEnabled = true;
     public static bool ZombieMasterMode;
     private readonly ZombieMaster? _zm;
@@ -420,7 +425,8 @@ public sealed class Run
         if (_bossSpawnedAt < 0f)
         {
             if (_director.Time < FinalBossAt) return;
-            _combat.SpawnFinalBoss(CombatWorld.FinalBossFor(_biome), Snap(0f));
+            if (MidBossAt > 0) _combat.SpawnBoss(1, Snap(0f));
+            else _combat.SpawnFinalBoss(CombatWorld.FinalBossFor(_biome), Snap(0f));
             _bossSpawnedAt = _director.Time;
             return;
         }
@@ -428,7 +434,7 @@ public sealed class Run
         _r.BossWindow = _director.Time - _bossSpawnedAt;
         _r.BossStrikeHits = _combat.BossStrikeHits;
         _r.BossDodged = _combat.BossStrikesDodged;
-        var type = CombatWorld.FinalBossFor(_biome);
+        var type = MidBossAt > 0 ? CombatWorld.MidBossFor(_biome) : CombatWorld.FinalBossFor(_biome);
         foreach (var e in _combat.Enemies.Items) if (e.Type == type) { _r.BossHpLeft = e.Hp / e.MaxHp; _r.BossDist = Vector2.Distance(e.Pos, _pos); }
         if (!_combat.Enemies.Items.ToArray().Any(e => e.Type == type && e.Hp > 0f)) _r.BossKill = _director.Time - _bossSpawnedAt;
     }
@@ -614,6 +620,8 @@ public sealed class Run
             Vector2 tangent = new(-toFinal.Y, toFinal.X);
             return _director.FinalPos + Vector2.Normalize(tangent + new Vector2(1e-3f)) * 6f;
         }
+        // Zwischenboss mit Ablauf (Beute, Ladestation, Scheinwerfer) geht vor Kunden; Zielkreisen weicht er trotzdem aus.
+        if (MidBossTarget(out bool park) is { } mid && !InStrike()) { careful = park; return mid; }
         // Kunden: den Schützen in Wurfweite bringen.
         if (res.Fuel >= 0.25f)
         {
@@ -672,7 +680,40 @@ public sealed class Run
     }
 
     private static bool BossOpen(in Enemy e) => e.Move is BossMove.Grounded or BossMove.Overheated or BossMove.Gagging
-        or BossMove.Exposed or BossMove.Guarded or BossMove.Cooled or BossMove.Up or BossMove.Gobbling or BossMove.Tripped;
+        or BossMove.Exposed or BossMove.Guarded or BossMove.Cooled or BossMove.Up or BossMove.Gobbling or BossMove.Tripped
+        or BossMove.Stumbled or BossMove.Feasting or BossMove.Drained or BossMove.Tangled or BossMove.Banished;
+
+    /// <summary>
+    /// Zwischenbosse (19.12.2026) wie ein Mensch: dem Waschbären mit Beute hinterher, beim Mähroboter auf dem Weg zur
+    /// Station die Station besetzen, das Gespenst mit der Nase anfahren (Scheinwerfer). Zielkreise weicht der Bot vorher aus.
+    /// </summary>
+    private bool InStrike()
+    {
+        foreach (var st in _combat.Strikes) if (Vector2.Distance(_pos, st.Pos) <= st.Radius + 3f) return true;
+        return false;
+    }
+
+    private Vector2? MidBossTarget(out bool park)
+    {
+        park = false;
+        foreach (var e in _combat.Enemies.Items)
+        {
+            if (Vector2.Distance(e.Pos, _pos) > 70f) continue;
+            switch (e.Type)
+            {
+                case EnemyArchetype.Raccoon when e.Move == BossMove.Fleeing:
+                    return e.Pos;
+                case EnemyArchetype.Mower when e.Move is BossMove.Homing or BossMove.Docked or BossMove.Drained:
+                    // Auf der Station parken (bremsen statt durchfahren), solange er heim will, lädt oder leer daliegt.
+                    park = true;
+                    foreach (var h in _combat.Hazards.Items) if (h.Kind == HazardKind.Dock) return h.Pos;
+                    break;
+                case EnemyArchetype.Ghost when e.Move is BossMove.Haunting or BossMove.Vanishing:
+                    return e.Pos;
+            }
+        }
+        return null;
+    }
 
     private Vector2? Sulking()
     {

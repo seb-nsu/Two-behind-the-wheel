@@ -22,10 +22,18 @@ public enum BossMove : byte
     Hot, Throwing, StompWindUp, Cooled,
     // Der Kunde (Finalboss Vulkan, 10.12.2026)
     Arriving, Chasing, Snatching, Sulking, Gobbling, Tripped,
+    // Zwischenbosse (19.12.2026): Waschbär
+    Prowling, DashAim, Dashing, Fleeing, Feasting, Stumbled,
+    // Mähroboter
+    Mowing, MowAim, Homing, Docked, Drained,
+    // Hein und Fiete
+    Flanking, NetAim, Tangled, Mourning,
+    // Geisterbahn-Gespenst
+    Haunting, BooAim, Booing, Vanishing, Banished,
 }
 
 /// <summary>Angriff mit Vorwarnung: ein Zielkreis am Boden (<see cref="HazardKind.BossWarning"/>), der nach Ablauf zuschlägt.</summary>
-public enum BossStrikeKind : byte { Guano, GasBottle, Thorns, GnomeShell, Tentacle, Surface, Magma, Stomp, Snatch, Return, Tantrum }
+public enum BossStrikeKind : byte { Guano, GasBottle, Thorns, GnomeShell, Tentacle, Surface, Magma, Stomp, Snatch, Return, Tantrum, Trash, Blade, Stones, Net, Fish, Boo }
 
 public struct BossStrike
 {
@@ -118,6 +126,11 @@ public sealed partial class CombatWorld
         public float Spin;
         public int Volley;
         public readonly List<ushort> Guards = new();
+        // Zwischenbosse: zweites Ziel (Ausfallschritt, Teleport), Beute des Waschbären, Partner der Fischhändler.
+        public Vector2 Target2;
+        public float Loot;
+        public ushort Partner;
+        public float Side = 1f, FallenSide = 1f;
     }
 
     private readonly Dictionary<ushort, BossBrain> _brains = new();
@@ -174,16 +187,22 @@ public sealed partial class CombatWorld
     /// <summary>Abschlussboss erscheint (Minute 14 oder vom Zombiemeister gekauft). <paramref name="at"/> = fester Ort.</summary>
     public bool SpawnFinalBoss(EnemyArchetype type, in VehicleSnapshot v, Vector2? at = null)
     {
-        if (!EnemyArchetypes.Get(type).IsBoss || type == EnemyArchetype.CrabBoss) return false;
-        var p = ClampToArena(at ?? v.Pos + v.Forward * 36f, 10f);
+        if (!EnemyArchetypes.Get(type).IsBoss || IsMidBoss(type)) return false;
+        return SpawnBrainBoss(type, v, ClampToArena(at ?? v.Pos + v.Forward * 36f, 10f), out _);
+    }
+
+    /// <summary>Boss mit eigenem Ablauf erscheint an <paramref name="p"/> (Abschluss- und Zwischenbosse).</summary>
+    private bool SpawnBrainBoss(EnemyArchetype type, in VehicleSnapshot v, Vector2 p, out ushort id, bool count = true)
+    {
+        id = 0;
         // Volles Feld in Minute 14: die fernsten Kleingegner weichen (Boss plus Leibgarde des Zwergenkönigs).
         MakeRoom(type == EnemyArchetype.GnomeKing ? 1 + GnomeKingGuards : 1, v.Pos);
         if (!Enemies.Spawn(p, type)) return false;
         int i = Enemies.Count - 1;
         var b = new BossBrain { LastHp = Enemies[i].Hp };
-        ushort id = Enemies[i].Id;
+        id = Enemies[i].Id;
         _brains[id] = b;
-        BossesSpawned++;
+        if (count) BossesSpawned++;
         ref var e = ref Enemies[i];
         Vector2 to = v.Pos - p;
         e.Heading = MathF.Atan2(-to.X, -to.Y);
@@ -217,6 +236,9 @@ public sealed partial class CombatWorld
             case EnemyArchetype.Customer:
                 InitCustomer(ref e, b);
                 break;
+            default:
+                InitMidBoss(ref e, b, p);
+                break;
         }
         b.LastScale = Enemies[IndexOfBoss(id)].DamageScale;
         return true;
@@ -229,6 +251,7 @@ public sealed partial class CombatWorld
     {
         ref var e = ref Enemies[index];
         if (!_brains.TryGetValue(e.Id, out var b)) return false;
+        if (IsMidBoss(e.Type)) return HookMidBoss(index, b);
         switch (e.Type)
         {
             case EnemyArchetype.GullKing when e.Move is BossMove.Circling or BossMove.DiveAim or BossMove.Calling:
@@ -264,6 +287,7 @@ public sealed partial class CombatWorld
     public float BossSpeedFactor(Vector2 pos)
     {
         float f = Hazards.Contains(pos, HazardKind.Thorns) ? ThornSpeedFactor : 1f;
+        if (Hazards.Contains(pos, HazardKind.Net)) f *= NetSpeedFactor;
         foreach (ref readonly var e in Enemies.Items)
             if (e.Type == EnemyArchetype.Kraken && e.Move == BossMove.Grabbing) { f *= KrakenGrabSpeedFactor; break; }
         return f;
@@ -284,7 +308,7 @@ public sealed partial class CombatWorld
         }
         return best;
 
-        static int Rank(in Enemy e) => e.Type == EnemyArchetype.Customer ? 2 : e.CrabBoss ? 0 : 1;
+        static int Rank(in Enemy e) => e.Type == EnemyArchetype.Customer ? 2 : IsMidBoss(e.Type) ? 0 : 1;
     }
 
     /// <summary>Vor der Gegner-Bewegung: Abläufe, Angriffe, Phasen.</summary>
@@ -314,6 +338,7 @@ public sealed partial class CombatWorld
                 case EnemyArchetype.Kraken: TickKraken(ref e, b, v, dt, lost); break;
                 case EnemyArchetype.MagmaMascot: TickMascot(ref e, b, v, dt, raw, lost); break;
                 case EnemyArchetype.Customer: TickCustomer(ref e, b, v, dt, lost); break;
+                default: TickMidBoss(i, b, v, dt, raw); break;
             }
             ref var after = ref Enemies[i];
             if (after.Drive.LengthSquared() > 0.01f && after.Move != BossMove.Submerged)
@@ -825,7 +850,7 @@ public sealed partial class CombatWorld
     {
         // Wer springt, kommt über Schockwelle, Tentakel und auftauchende Krake hinweg; von oben Fallendes trifft trotzdem.
         bool jumpable = s.Kind is BossStrikeKind.Stomp or BossStrikeKind.Tentacle or BossStrikeKind.Surface or BossStrikeKind.Thorns
-            or BossStrikeKind.Tantrum or BossStrikeKind.Snatch;
+            or BossStrikeKind.Tantrum or BossStrikeKind.Snatch or BossStrikeKind.Blade or BossStrikeKind.Net or BossStrikeKind.Boo;
         float dist = Vector2.Distance(v.Pos, s.Pos);
         bool hit = dist <= s.Radius + VehicleRadius * 0.5f && !(jumpable && v.Airborne);
         Vector2 away = dist > 0.1f ? (v.Pos - s.Pos) / dist : v.Forward;
@@ -882,6 +907,36 @@ public sealed partial class CombatWorld
                 BossBlast(s.Pos, s.Radius, 50f, 12f);
                 Blasts.Add(new BlastEvent(s.Pos, s.Radius, BlastKind.Speaker));
                 if (hit) { BossHit(20f); VehicleKick += away * 12f; }
+                break;
+            case BossStrikeKind.Trash:
+                Hazards.Spawn(s.Pos, HazardKind.Slick, s.Radius, 8f);
+                Blasts.Add(new BlastEvent(s.Pos, s.Radius, BlastKind.Mortar));
+                if (hit) BossHit(6f);
+                break;
+            case BossStrikeKind.Blade:
+                BossBlast(s.Pos, s.Radius, 60f, 6f);
+                Blasts.Add(new BlastEvent(s.Pos, s.Radius, BlastKind.Press));
+                if (hit) { BossHit(MowerBladeDamage / 3f); VehicleKick += away * 4f; }
+                break;
+            case BossStrikeKind.Stones:
+                BossBlast(s.Pos, s.Radius, 20f, 3f);
+                Blasts.Add(new BlastEvent(s.Pos, s.Radius, BlastKind.Mortar));
+                if (hit) BossHit(6f);
+                break;
+            case BossStrikeKind.Net:
+                if (hit && !_netHit)
+                {
+                    _netHit = true;
+                    Hazards.Spawn(v.Pos, HazardKind.Net, 4.5f, 3.5f);
+                    BossHit(8f);
+                }
+                break;
+            case BossStrikeKind.Fish:
+                Hazards.Spawn(s.Pos, HazardKind.FishBait, s.Radius, 6f);
+                if (hit) BossHit(8f);
+                break;
+            case BossStrikeKind.Boo:
+                if (hit) { BossHit(3f); CreamSplat = MathF.Max(CreamSplat, 1.4f); } // Schreck: Scheibe beschlagen
                 break;
         }
         if (hit) BossStrikeHits++;
@@ -941,6 +996,7 @@ public sealed partial class CombatWorld
         }
         foreach (var id in gone) _brains.Remove(id);
         if (_brains.Count == 0) _strikes.Clear();
+        if (d.Type == EnemyArchetype.Mower) Hazards.RemoveKind(HazardKind.Dock);
         if (d.Type == EnemyArchetype.Customer) CustomerSatisfied?.Invoke();
     }
 }

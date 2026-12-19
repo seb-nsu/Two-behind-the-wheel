@@ -20,6 +20,7 @@ public static class Bestiary
         EnemyArchetype.Gnome, EnemyArchetype.Elite, EnemyArchetype.Bucket, EnemyArchetype.Gull, EnemyArchetype.Kamikaze,
         EnemyArchetype.Crab, EnemyArchetype.Spitter, EnemyArchetype.Mole, EnemyArchetype.Lifeguard, EnemyArchetype.Jelly,
         EnemyArchetype.Octopus, EnemyArchetype.Inspector, EnemyArchetype.CrabBoss,
+        EnemyArchetype.Raccoon, EnemyArchetype.Mower, EnemyArchetype.Fishmonger, EnemyArchetype.Ghost,
         EnemyArchetype.GullKing, EnemyArchetype.GrillKing, EnemyArchetype.GnomeKing, EnemyArchetype.Kraken, EnemyArchetype.MagmaMascot,
         EnemyArchetype.Customer,
     };
@@ -49,7 +50,7 @@ public static class Bestiary
         }
         // Der Inspektor kommt nur nach einem verpassten Lieferstopp; im Briefing steht er deshalb ohne Zeit.
         list.Add(new BestiaryEntry(EnemyArchetype.Inspector, -1f));
-        list.Add(new BestiaryEntry(EnemyArchetype.CrabBoss, FirstBossAt, Boss: true));
+        list.Add(new BestiaryEntry(CombatWorld.MidBossFor(biome), FirstBossAt, Boss: true));
         list.Add(new BestiaryEntry(CombatWorld.FinalBossFor(biome), FinalBossAt, Boss: true));
         // Finalboss „Der Kunde“ (10.12.2026): erscheint im Vulkan an der Schlussbestellung, frühestens ab Minute 14.
         if (CombatWorld.HasCustomerBoss(biome)) list.Add(new BestiaryEntry(EnemyArchetype.Customer, FinalBossAt, Boss: true));

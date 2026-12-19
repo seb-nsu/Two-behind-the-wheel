@@ -59,6 +59,8 @@ public sealed partial class CombatWorld
             case MasterOrder.Boss:
                 // Der zweite gekaufte Boss ist der Abschlussboss des Bioms.
                 if (BossesSpawned >= 1 && FinalBosses && SpawnFinalBoss(FinalBossFor(Biome), v, pos)) { n = 1; break; }
+                // Der erste ist der Zwischenboss des Bioms (am Strand die Krabbe).
+                if (BossesSpawned == 0 && MidBosses && SpawnMidBoss(MidBossFor(Biome), v, pos)) { n = 1; break; }
                 Vector2 to = v.Pos - pos;
                 float heading = MathF.Atan2(-to.X, -to.Y);
                 if (Enemies.SpawnBoss(pos, BossesSpawned >= 1 ? Boss2Hp : Boss1Hp, heading))
