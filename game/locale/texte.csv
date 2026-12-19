@@ -863,6 +863,31 @@ SHIFT_NEXT_OPENS,"{0} öffnet, wenn ihr in der {1} die Schlussbestellung auslief
 SHIFT_ONLINE,Online gilt die Schicht des Gastgebers.,Online the host's shift applies.
 SHIFT_START,{0}! {1},{0}! {1}
 BRIEF_SHIFT,{0} (Schichtzulage +{1} % Trinkgeld):,{0} (shift bonus +{1}% tips):
+EVENT_1,Baustelle,Roadworks
+EVENT_2,VIP-Kunde,VIP customer
+EVENT_3,Feierabendwelle,After-work rush
+EVENT_4,Kühlungsdefekt,Cooling fault
+EVENT_DESC_1,Eine Absperrung steht quer auf eurem Weg und zieht zweimal um. Drumherum geht es schneller als durch.,A barrier blocks your route and moves twice. Going around is faster than going through.
+EVENT_DESC_2,Will {0} Gänge in wechselnden Sorten. Zum Schluss +{1} Trinkgeld.,Wants {0} courses in changing flavours. +{1} tips at the end.
+EVENT_DESC_3,"{0} Sekunden lang Kunden im Sekundentakt, bis zu vier auf einmal. +{1} Trinkgeld je Kunde.","For {0} seconds customers keep coming, up to four at once. +{1} tips each."
+EVENT_DESC_4,Die Kette schmilzt doppelt so schnell. Ein Werkzeugkasten in der Nähe repariert die Kühlung.,Your chain melts twice as fast. A toolbox nearby fixes the cooling.
+EVENT_START_1,"Baustelle voraus! Fahrt drumherum, durch die Baken geht es nur im Schritttempo.","Roadworks ahead! Go around, through the barriers you'll crawl."
+EVENT_START_2,"VIP-Kundschaft! Drei Gänge, und keiner geht schief, verstanden?","VIP on the line! Three courses, and none of them goes wrong, understood?"
+EVENT_START_3,Feierabend! Gleich stehen überall Leute an der Straße.,Clocking-off time! People are about to line every street.
+EVENT_START_4,"Die Kühlung spinnt! Holt den Werkzeugkasten, sonst schmilzt euch die Kette weg.",The cooling's acting up! Grab the toolbox or your chain melts away.
+EVENT_END_OK_1,Baustelle geräumt.,Roadworks cleared.
+EVENT_END_FAIL_1,Baustelle geräumt.,Roadworks cleared.
+EVENT_END_OK_2,VIP zufrieden! +{0} Trinkgeld,VIP happy! +{0} tips
+EVENT_END_FAIL_2,Der VIP ist gegangen. Die Chefin tobt.,The VIP left. The boss is fuming.
+EVENT_END_OK_3,Feierabendwelle vorbei: {0} Kunden bedient,Rush is over: {0} customers served
+EVENT_END_FAIL_3,"Feierabendwelle vorbei, keiner bedient.","Rush is over, nobody served."
+EVENT_END_OK_4,Kühlung repariert!,Cooling fixed!
+EVENT_END_FAIL_4,Die Kühlung läuft wieder von allein.,The cooling recovered on its own.
+HUD_EVENT,{0}: noch {1} s,{0}: {1} s left
+HUD_EVENT_VIP,"VIP-Kunde: {0} Gänge, noch {1} s","VIP customer: {0} courses, {1} s left"
+BRIEF_EVENTS,Heute auf dem Plan:,On today's schedule:
+SHIFT_EVENTS,Schichtereignisse je Runde: {0},Shift events per run: {0}
+REPORT_EVENTS,Schichtereignisse: {0} von {1} gut ausgegangen,Shift events: {0} of {1} went well
 REPORT_SHIFT_BONUS,(mit Schichtzulage {0} +{1} %),(incl. {0} bonus +{1}%)
 REPORT_SHIFT_UNLOCKED,Neue Schicht frei: {0}! (Hauptmenü: „Schicht fahren …“),"New shift unlocked: {0}! (main menu: ""Start a shift …"")"
 REPORT_VEHICLE_GIFT,"Die Chefin ist zufrieden: Der Müllwagen gehört jetzt euch (Fuhrpark in der Firmenzentrale).","The boss is pleased: the garbage truck is yours now (fleet in the head office)."

@@ -538,6 +538,21 @@ Hauptmenü → „Schicht fahren …“ → „Schicht: …“ schaltet mit Ente
 - Zulage: Trinkgeld der Runde × (1 + 0,15 × Stufe), aufgerundet; der Endbildschirm nennt sie und eine neu geöffnete Schicht. Briefing und Ansage beim Verlassen des Hofs nennen die Schicht.
 - Online gilt die Schicht des Gastgebers (Welcome, Protokoll Version 25). Zombiemeister und Demo laufen immer als Frühschicht (die Demo zeigt den Eintrag nicht), Rennen und Duell kennen keine Schichten.
 - Bestenliste: Einträge merken sich die Schicht (Spalte 12 im Textformat, 13. Wert der Steam-Details); alte Einträge gelten als Frühschicht.
+
+#### Schichtereignisse (19.12.2026, ChatGPT-Gutachten Punkt 27)
+
+Ab der Spätschicht passiert in jeder Runde etwas, das Weg oder Aufgabe ändert, nicht nur Zahlen: Spät und Nacht ein Ereignis, Doppel und Wochenende zwei, Feiertag drei (nie dasselbe zweimal). Welche und wann, legt der Seed fest (gleich auf Host und Gast); die Startzeiten liegen um 1:35, 4:30, 8:20 und 12:15 (±15 s, vor den Lieferstopps und weg von den Bossen). Es läuft höchstens eins zugleich, das nächste wartet. Briefing („Heute auf dem Plan“ mit Uhrzeit) und Schicht-Erklärtext nennen sie, die Chefin funkt beim Start, über den Tagesaufträgen steht die Restzeit, beim Ende kommt ein Banner, der Endbildschirm zählt „x von y gut ausgegangen“. Code: `core/Run/ShiftEvents.cs`, `core/Combat/CombatWorld.ShiftEvents.cs`, `game/src/Boot/Main.ShiftEvents.cs`.
+
+| Ereignis | Was passiert | Werte |
+|---|---|---|
+| Baustelle | Sieben rot-weiße Baken (Warnleuchten blinken, auf der Minikarte orange) quer auf dem Weg zum offenen Lieferstopp bzw. Schlusskunden, sonst voraus. Darin fährt der Wagen 30 % Tempo. Zieht nach 30 s um, insgesamt 90 s. | 28–40 m voraus, 24 m breit |
+| VIP-Kunde | Großer Kunde mit goldenem Schild „VIP ×3“ (goldener Ring auf der Minikarte) will drei Gänge in wechselnden Sorten. Jeder Gang zählt als Kunde (Kette, Trinkgeld) und gibt 12 s Geduld zurück; der letzte bringt +20 Trinkgeld. Geht er leer aus, zählt er als verpasster Kunde. | Geduld 40 s (Wochenende ×0,65) |
+| Feierabendwelle | 40 s lang kommen Kunden alle 2,5–4 s einzeln, bis zu vier warten gleichzeitig, Geduld höchstens 18 s, +2 Trinkgeld je Kunde. | |
+| Kühlungsdefekt | Die Kette schmilzt doppelt so schnell, der Softeis-Werfer kühlt nur mit 60 %. 25–40 m entfernt liegt ein Werkzeugkasten; jeder aufgesammelte Werkzeugkasten repariert sofort. Sonst vorbei nach 60 s. | |
+
+Fahrschulwagen (keine Kunden): nur Baustelle und Kühlungsdefekt. Zombiemeister, Demo, Rennen und Duell: keine Ereignisse (dort gibt es keine Schicht). Online: Protokoll 31 (laufendes Ereignis und VIP-Gänge im Snapshot). Test: `--schicht-test --schicht=5` löst eine Baustelle aus; Bot-Vergleich mit `--ohne-ereignisse`.
+
+Nicht gebaut: **Abschleppauftrag** mit Anhänger (aus dem Gutachten). Braucht ein zweites Physik-Gelenk im Jolt-Fahrzeug und ein Gefühl fürs Fahren, das sich nur am echten Spiel prüfen lässt; Kandidat für später.
 - Testen: `--schicht=N` überschreibt die Wahl (auch ohne Freischaltung), `--schicht-test --schicht=5`. Bilder der Nacht: `xvfb-run godot --path game --rendering-driver opengl3 -- --schicht-test --schicht=5 --capture=ordner`.
 
 Bot-Messung (48 Runden je Stufe, Werkstatt Stufe 3, Strand, Eiswagen; die Nacht merken Bots nicht, sie läuft wie die Spätschicht), Überlebenszeit und Trinkgeld je Runde mit Zulage:

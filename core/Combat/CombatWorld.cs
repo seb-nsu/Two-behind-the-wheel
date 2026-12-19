@@ -59,7 +59,12 @@ public sealed partial class CombatWorld
     public CombatWorld(uint seed = 2026)
     {
         Rng = new DeterministicRandom(seed);
+        Seed = seed;
+        _eventRng = new DeterministicRandom(seed ^ 0xE7E47u);
     }
+
+    /// <summary>Seed der Runde (für Pläne, die eigene Zufallsfolgen brauchen, ohne <see cref="Rng"/> zu verschieben).</summary>
+    public uint Seed { get; }
 
     public EnemyField Enemies { get; } = new();
     public ProjectilePool Projectiles { get; } = new();
@@ -153,6 +158,7 @@ public sealed partial class CombatWorld
         Enemies.RebuildGrid();
 
         TickOrders(v, aimWorldXZ, flavor, dt);
+        TickShiftEvents(v, dt);
         FireWeapons(v, aimWorldXZ, fire, dt);
         Projectiles.Update(Enemies, dt, 1f, ProjectilePool.SoftServeSlowSeconds * Stats[StatId.SoftServeSlowTime],
             Stats[StatId.BrainFreeze] >= 0.5f ? BrainFreezeSeconds : 0f, ShotsServe ? Customers : null, _serve ??= Serve, CapsMatter, SlipGift, ServeKind);
@@ -565,7 +571,7 @@ public sealed partial class CombatWorld
         {
             case DropKind.Fuel: Resources.AddFuel(0.30f); break;
             case DropKind.ReserveFuel: Resources.AddFuel(0.10f); break;
-            case DropKind.RepairKit: Resources.Repair(RepairKitFraction * RepairKitBaseHp / Resources.MaxHp); RepairKitsPicked++; break;
+            case DropKind.RepairKit: Resources.Repair(RepairKitFraction * RepairKitBaseHp / Resources.MaxHp); RepairKitsPicked++; RepairKitForEvents(); break;
             case DropKind.EvolutionCrate: CratesPicked++; CratePicked?.Invoke(); break;
             default:
                 // XP-Faktor aus Karten (Lockvogel-Bimmel): Bruchteile sammeln, damit +50 % auch bei 1-XP-Würfeln wirkt.

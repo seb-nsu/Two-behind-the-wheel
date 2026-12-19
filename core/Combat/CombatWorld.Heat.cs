@@ -59,7 +59,7 @@ public sealed partial class CombatWorld
         bool edge = fire && !_fireWasDown;
         _fireWasDown = fire;
         if (HotStreak > 0f) HotStreak = Math.Max(0f, HotStreak - dt);
-        float cooling = Stats[StatId.SoftServeCooling];
+        float cooling = Stats[StatId.SoftServeCooling] * (CoolingFault ? CoolingFaultHeatFactor : 1f);
 
         if (Overheated)
         {

@@ -66,6 +66,7 @@ public partial class Main
     internal string ShiftMenuTextForTest() => ShiftMenuText();
     internal string ShiftDetailForTest() => ShiftDetail();
     internal string ShiftBriefingForTest() => ShiftBriefingText();
+    internal string EventHudLineForTest() => EventHudLine();
     internal void ApplyShiftLevelForTest() => ApplyShiftLevel();
     internal int TipsWithShiftBonusForTest() => TipsWithShiftBonus();
     internal void ChooseNextShiftForTest() => ChooseNextShift();

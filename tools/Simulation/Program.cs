@@ -71,6 +71,7 @@ public static class Program
         if (Run.ZombieMasterMode) scenarios = scenarios.Where(s => s.Name == "solo-auto-sorte").ToArray();
         // --schicht=N: Schwierigkeitsstufe (Plan 7.3). Die Nachtschicht wirkt nur auf die Darstellung, Bots merken sie nicht.
         Run.Shift = ZweiAmSteuer.Core.Run.ShiftRules.Clamp(Arg(args, "--schicht", 0));
+        Run.NoEvents = args.Contains("--ohne-ereignisse");
         var results = new List<RunResult>();
         foreach (var sc in scenarios)
         {
@@ -90,6 +91,10 @@ public static class Program
                 Console.Error.WriteLine($"  Abschlussboss {CombatWorld.FinalBossFor(biome)}: besiegt {killed.Length}/{batch.Length}, " +
                     $"Dauer Ø {(killed.Length > 0 ? killed.Average(r => r.BossKill) : 0f):0} s, Treffer Zielkreise Ø {batch.Average(r => r.BossStrikeHits):0.0}, ausgewichen Ø {batch.Average(r => r.BossDodged):0.0}, Rest-HP {string.Join(" ", batch.Select(r => r.BossHpLeft.ToString("0.00")))}, Abstand {string.Join(" ", batch.Select(r => r.BossDist.ToString("0")))}, Zeit {string.Join(" ", batch.Select(r => r.BossWindow.ToString("0")))}");
             }
+            if (batch.Any(r => r.EventsStarted > 0))
+                Console.Error.WriteLine(string.Create(CultureInfo.InvariantCulture,
+                    $"  Schichtereignisse: gestartet Ø {batch.Average(r => r.EventsStarted):0.0}, Baustellen Ø {batch.Average(r => r.RoadworksPlaced):0.0} (in den Baken Ø {batch.Average(r => r.RoadworksTime):0.0} s), " +
+                    $"VIP satt {batch.Sum(r => r.VipsServed)}/verloren {batch.Sum(r => r.VipsLost)}, Feierabendwelle bedient Ø {batch.Average(r => r.RushServed):0.0}, Kühlung repariert {batch.Sum(r => r.CoolingRepairs)}"));
             var met = batch.Where(r => r.CustomerAt >= 0f).ToArray();
             if (met.Length > 0)
             {
@@ -106,7 +111,7 @@ public static class Program
         // --out=ORDNER: z. B. für CI-Artefakte. Ohne Angabe der eingecheckte Referenzbericht unter tools/Simulation/out.
         string outDir = args.FirstOrDefault(a => a.StartsWith("--out="))?[6..] ?? Path.Combine(root, "tools/Simulation/out");
         Directory.CreateDirectory(outDir);
-        string suffix = (Run.ZombieMasterMode ? "-zombiemeister" : "") + (vehicle == VehicleKind.IceCreamTruck ? "" : "-" + Vehicles.Slug(vehicle)) + (god ? "-unverwundbar" : "") + (workshop > 0 ? $"-werkstatt{workshop}" : "") + (Run.ChimeEnabled ? "" : "-ohne-bimmel") + (Run.HeatEnabled ? "" : "-ohne-hitze") + (Run.Before ? "-wie-vorher" : "") + (startPool ? "-startpool" : "") + (Run.Shift > 0 ? $"-schicht{(int)Run.Shift}" : "");
+        string suffix = (Run.ZombieMasterMode ? "-zombiemeister" : "") + (vehicle == VehicleKind.IceCreamTruck ? "" : "-" + Vehicles.Slug(vehicle)) + (god ? "-unverwundbar" : "") + (workshop > 0 ? $"-werkstatt{workshop}" : "") + (Run.ChimeEnabled ? "" : "-ohne-bimmel") + (Run.HeatEnabled ? "" : "-ohne-hitze") + (Run.Before ? "-wie-vorher" : "") + (startPool ? "-startpool" : "") + (Run.Shift > 0 ? $"-schicht{(int)Run.Shift}" : "") + (Run.NoEvents ? "-ohne-ereignisse" : "");
         File.WriteAllText(Path.Combine(outDir, $"bericht{suffix}.md"), report);
         File.WriteAllText(Path.Combine(outDir, $"runs{suffix}.csv"), Report.Csv(results));
         return 0;
@@ -182,6 +187,9 @@ public sealed class RunResult
     /// <summary>Zombiemeister (--modus=zombiemeister): Käufe, ausgegeben, über dem Deckel verfallen, gekaufte Bosse, gesetzte Gegner.</summary>
     public int MasterPurchases, MasterBosses, MasterSpawned;
     public float MasterSpent, MasterWasted;
+    /// <summary>Schichtereignisse (Gutachten 18.12.2026, Punkt 27).</summary>
+    public int EventsStarted, RoadworksPlaced, VipsServed, VipsLost, RushServed, CoolingRepairs;
+    public float RoadworksTime;
     public int Kills, Level, Delivered, Missed, Bosses, Specials, MortarShots, IceBallShots, Overheats, PerfectReloads, Served, Lost, FlavorSwitches;
     /// <summary>Bimmel geläutet / Bimmel-Kunden bedient / Bimmel ohne Verkauf.</summary>
     public int Chimes, ChimeServes, ChimesWasted;
@@ -251,6 +259,9 @@ public sealed class Run
     private readonly ZombieMaster? _zm;
     private readonly MasterBot? _zmBot;
     public static ZweiAmSteuer.Core.Run.ShiftLevel Shift;
+    /// <summary>--ohne-ereignisse: Schicht ohne Schichtereignisse (Vergleich, wie die Schichten vor dem 19.12.2026 waren).</summary>
+    public static bool NoEvents;
+    private float _roadworksTime;
     private readonly ZweiAmSteuer.Core.Run.ShiftRules _rules = new(Shift);
     private float _bossSpawnedAt = -1f;
 
@@ -335,6 +346,7 @@ public sealed class Run
             _shift.WindowBonus = profile.CoolingBonus;
         }
         _rules.Apply(_combat);
+        if (NoEvents) _combat.EventPlan = ShiftEventPlan.Empty;
     }
 
     private VehicleSnapshot Snap(float throttle) =>
@@ -349,6 +361,7 @@ public sealed class Run
             bool reserve = _combat.Resources.IsReserve;
             _model.ExternalSpeedMultiplier = (reserve ? 0.5f : 1f) * _combat.ClingSpeedFactor * _combat.TrapSpeedFactor(_pos);
             _model.ExternalGripMultiplier = _combat.VehicleGripFactor(_pos) * _combat.TrapGripFactor(_pos);
+            if (_combat.Hazards.Contains(_pos, HazardKind.Roadworks)) _roadworksTime += Dt;
             _model.DriftTurboEnabled = !reserve;
 
             var drive = DriverControls();
@@ -358,6 +371,7 @@ public sealed class Run
 
             var (aim, fire, mortar, flavor) = GunnerControls();
             var snap = Snap(drive.Throttle);
+            _combat.RouteGoal = _director.RouteGoal;
             float hpBefore = _combat.Resources.Hp;
             _combat.Tick(snap, aim, fire, Dt, mortar, flavor);
             if (_zm != null && _zmBot != null)
@@ -386,6 +400,7 @@ public sealed class Run
             _director.Tick(Dt, _pos, _rng, _combat.ArenaHalfExtent);
             if (_model.IsTurbo && !_wasTurbo) _turbos++;
             _wasTurbo = _model.IsTurbo;
+            _shift.MeltFactor = _combat.ChainMeltFactor;
             _shift.Tick(Dt, new ShiftSignals
             {
                 Served = _combat.Report.OrdersServed, RamKills = _combat.Report.KillsBy(DamageSource.Ram), DriftTurbos = _turbos,
@@ -942,6 +957,13 @@ public sealed class Run
         _r.Overheats = _combat.Overheats;
         _r.PerfectReloads = _combat.PerfectReloads;
         _r.Served = rep.OrdersServed;
+        _r.EventsStarted = _combat.EventsStarted;
+        _r.RoadworksPlaced = _combat.RoadworksPlaced;
+        _r.VipsServed = _combat.VipsServed;
+        _r.VipsLost = _combat.VipsLost;
+        _r.RushServed = _combat.RushServed;
+        _r.CoolingRepairs = _combat.CoolingRepairs;
+        _r.RoadworksTime = _roadworksTime;
         _r.Chimes = rep.Chimes;
         _r.ChimeServes = rep.ChimeServes;
         _r.ChimesWasted = rep.ChimesWasted;

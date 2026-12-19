@@ -73,7 +73,8 @@ public static class Protocol
     /// <summary>28: Duell 2:2 online (Zusatzwert im Welcome trägt das Format, Gast meldet Computer-Schützen).</summary>
     /// <summary>29: Pings (11.12.2026): Ereignis mit Spieler, Art und Ziel; Ping-Tasten im Eingabepaket.</summary>
     /// <summary>30: Lieferstopp-Arten (Durchfahrt, Wahl) im Snapshot des Rundenablaufs (11.12.2026).</summary>
-    public const ushort Version = 30;
+    /// <summary>31: Schichtereignisse (19.12.2026): laufendes Ereignis im Snapshot, VIP-Kunden mit Gängen.</summary>
+    public const ushort Version = 31;
     /// <summary>GDD 15.2: Snapshots mit 30 Hz (jeder zweite 60-Hz-Tick).</summary>
     public const int SnapshotEveryTicks = 2;
     /// <summary>So viele der letzten Eingaben schickt der Gast in jedem Paket mit.</summary>

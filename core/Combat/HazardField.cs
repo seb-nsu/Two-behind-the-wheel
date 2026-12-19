@@ -38,6 +38,8 @@ public enum HazardKind : byte
     Ink,
     /// <summary>Lava-Pfütze des Magma-Maskottchens: wie Lava, entzündet die Stoßstange.</summary>
     Magma,
+    /// <summary>Baken einer Baustelle (Schichtereignis): der Wagen fährt darin Schritttempo.</summary>
+    Roadworks,
 }
 
 public struct Hazard

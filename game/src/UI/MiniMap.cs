@@ -27,6 +27,8 @@ public partial class MiniMap : Control
     private static readonly Color GrassC = new(0.42f, 0.62f, 0.3f);
     private static readonly Color GravelC = new(0.62f, 0.6f, 0.54f);
     private static readonly Color EnemyC = new(0.95f, 0.15f, 0.15f);
+    private static readonly Color RoadworksC = new(1f, 0.5f, 0.1f);
+    private static readonly Color VipC = new(1f, 0.82f, 0.2f);
     private static readonly Color VehicleC = new(1f, 0.45f, 0.75f);
 
     private CombatWorld? _combat;
@@ -130,11 +132,19 @@ public partial class MiniMap : Control
             DrawRect(new Rect2(p - new Vector2(r, r), new Vector2(r * 2f, r * 2f)), EnemyC);
         }
 
+        // Baustelle (Schichtereignis): Baken als rot-weiße Punkte, damit man drumherum planen kann.
+        foreach (ref readonly var h in _combat.Hazards.Items)
+        {
+            if (h.Kind != ZweiAmSteuer.Core.Combat.HazardKind.Roadworks) continue;
+            DrawCircle(M(h.Pos.X, h.Pos.Y), 2.6f, RoadworksC);
+        }
+
         // Wartende Kunden in ihrer Eissorte, mit weißem Rand.
         foreach (ref readonly var c in _combat.Customers.Items)
         {
             if (c.State != CustomerState.Waiting) continue;
             var p = M(c.Pos.X, c.Pos.Y);
+            if (c.Vip) DrawArc(p, 7.5f, 0, Mathf.Tau, 16, VipC, 2f); // VIP-Kunde: goldener Ring
             if (ZweiAmSteuer.Combat.CombatRenderer.FlavorShapes)
             {
                 // Form und Farbe der Wunschsorte wie über dem Kunden (Lesbarkeit 11.12.2026).

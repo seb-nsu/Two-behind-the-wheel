@@ -48,6 +48,7 @@ public partial class Main
 
     private void TickShift(float dt)
     {
+        _shift.MeltFactor = _combat.ChainMeltFactor;
         _shift.Tick(dt, ShiftSignalsNow());
         // Extra-Trinkgeld der Kunden, die während einer Kette bedient wurden.
         if (_shift.BonusTips > _shiftTipsBooked)
@@ -98,7 +99,8 @@ public partial class Main
         }
         _wChain = chain;
         float cool = _shift.CoolingMax > 0f ? _shift.Cooling / _shift.CoolingMax : 0f;
-        _hud.SetChain(chain, _shift.Multiplier, cool, _shift.Score, GoalsText());
+        string eventLine = EventHudLine(), goals = GoalsText();
+        _hud.SetChain(chain, _shift.Multiplier, cool, _shift.Score, eventLine.Length == 0 ? goals : goals.Length == 0 ? eventLine : eventLine + "\n\n" + goals);
     }
 
     private static string TrophyName(TruckTrophy t) => Loc.T($"TROPHY_{(int)t}");
