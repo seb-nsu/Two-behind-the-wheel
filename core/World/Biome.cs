@@ -54,7 +54,7 @@ public static class Biomes
     };
 
     /// <summary>Freie Stelle für einen Nachschub-Abwurf im Biom.</summary>
-    public static bool FreeForDrop(BiomeId b, System.Numerics.Vector2 p) => b switch
+    public static bool FreeForDrop(BiomeId b, System.Numerics.Vector2 p) => !HookPosts.InClearing(b, p) && b switch
     {
         BiomeId.Camping => CampingLayout.FreeForDrop(p),
         BiomeId.Garden => GardenLayout.FreeForDrop(p),
@@ -62,6 +62,9 @@ public static class Biomes
         BiomeId.Volcano => VolcanoLayout.FreeForDrop(p),
         _ => BeachLayout.FreeForDrop(p),
     };
+
+    /// <summary>Wo die Runde nach dem Hof beginnt (Blick nach −Z). Strand an der Wasserkante, sonst die Mitte.</summary>
+    public static System.Numerics.Vector2 ArenaStart(BiomeId b) => b == BiomeId.Beach ? BeachLayout.ArenaStart : System.Numerics.Vector2.Zero;
 
     /// <summary>Lagerplätze des Bioms.</summary>
     public static Depot[] Depots(BiomeId b) => b switch

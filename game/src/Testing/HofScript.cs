@@ -154,7 +154,7 @@ internal sealed class HofScript : RunScript
         if (t == 20) _gateClosedOk = !hof.GateOpen && hof.Active && v.GlobalPosition.Z > Courtyard.GateZ;
         if (hof.Active && Main.Combat.Projectiles.Count > 0) _shotOk = true;
         if (hof.Active) _timeStoodOk = Main.Director.Time == 0f && Main.Combat.Enemies.Count == 0;
-        if (!hof.Active && t > 1 && _leftTick == 0) { _leftTick = t; _leftOk = v.GlobalPosition.Length() < 30f; }
+        if (!hof.Active && t > 1 && _leftTick == 0) { _leftTick = t; _leftOk = (new Vector2(v.GlobalPosition.X, v.GlobalPosition.Z) - StartOf()).Length() < 30f; }
         bool done = _leftTick > 0 && t >= _leftTick + 90;
         if (!done && t < End) return;
         bool clockOk = Main.Director.Time > 1f;
@@ -165,5 +165,12 @@ internal sealed class HofScript : RunScript
         if (ok) GD.Print($"HOF-TEST OK: {report}");
         else GD.PrintErr($"HOF-TEST FEHLER: {report}");
         Main.GetTree().Quit(ok ? 0 : 1);
+    }
+
+    /// <summary>Start der Arena im gebauten Biom (Strand an der Wasserkante).</summary>
+    private static Vector2 StartOf()
+    {
+        var p = ZweiAmSteuer.Core.World.Biomes.ArenaStart(ZweiAmSteuer.Net.NetSession.Biome);
+        return new Vector2(p.X, p.Y);
     }
 }

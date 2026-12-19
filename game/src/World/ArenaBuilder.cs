@@ -76,6 +76,7 @@ public partial class ArenaBuilder : Node3D
             BuildProps(rng);
         }
         BuildTestCourse();
+        BuildHookPosts();
 
         // Grafikplan Schritt 2 (09.12.2026): Pixelmuster auf flachen Flächen, Licht und Umland je Biom.
         SurfaceLook.Apply(this, SurfaceFor);
@@ -149,8 +150,14 @@ public partial class ArenaBuilder : Node3D
         return prop;
     }
 
-    private void Place(Node3D node, Vector3 pos)
+    /// <summary>Stellt <paramref name="node"/> in die Arena. False, wenn dort ein Greif-Poller Platz braucht (dann ist es verworfen).</summary>
+    private bool Place(Node3D node, Vector3 pos)
     {
+        if (BlockedByHookPost(node, pos))
+        {
+            node.Free();
+            return false;
+        }
         AddChild(node);
         node.Position = pos;
         if (node is BreakableProp prop)
@@ -158,6 +165,7 @@ public partial class ArenaBuilder : Node3D
             prop.PropId = Props.Count;
             Props.Add(prop);
         }
+        return true;
     }
 
     private static Vector3 RandomPos(RandomNumberGenerator rng, float extent)

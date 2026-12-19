@@ -293,7 +293,7 @@ public partial class Main : Node3D
         hof.Left += () =>
         {
             // Durchs Tor: an den Start der Arena, mit dem Tempo von eben.
-            _vehicle.Teleport(new Vector3(0f, 0.3f, 0f), 0f, Mathf.Max(0f, _vehicle.Model.ForwardSpeed));
+            _vehicle.Teleport(ArenaStart, 0f, Mathf.Max(0f, _vehicle.Model.ForwardSpeed));
             _rig.Snap();
             _sfx.Play(SfxId.StopOpen);
             _combat.Customers.Clear();
@@ -311,6 +311,16 @@ public partial class Main : Node3D
             && new Vector2(p.X - Courtyard.SwitchPos.X, p.Z - Courtyard.SwitchPos.Y).Length() < Courtyard.SwitchRadius;
     }
 
+    /// <summary>Start der Arena nach dem Hof (Strand an der Wasserkante, Gutachten 18.12.2026, Punkt 25).</summary>
+    private static Vector3 ArenaStart
+    {
+        get
+        {
+            var p = ZweiAmSteuer.Core.World.Biomes.ArenaStart(NetSession.Biome);
+            return new Vector3(p.X, 0.3f, p.Y);
+        }
+    }
+
     /// <summary>Hof überspringen (Enter): direkt an den Start der Arena, die Runde beginnt.</summary>
     private void SkipHof()
     {
@@ -318,7 +328,7 @@ public partial class Main : Node3D
         if (!hof.Active) return;
         hof.Skip();
         _combat.Customers.Clear();
-        _vehicle.Teleport(new Vector3(0f, 0.3f, 0f), 0f, 0f);
+        _vehicle.Teleport(ArenaStart, 0f, 0f);
         _rig.Snap();
         _sfx.Play(SfxId.StopOpen);
         AnnounceOnboarding();

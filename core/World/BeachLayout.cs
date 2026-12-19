@@ -45,6 +45,16 @@ public static class BeachLayout
     /// <summary>Seebrücke ins Wasser.</summary>
     public const float PierZ = -100f;
     public const float PierHalfWidth = 3.5f;
+    /// <summary>
+    /// Start der Runde am Strand (Gutachten 18.12.2026, Punkt 25): an der Wasserkante statt mitten im leeren Sand,
+    /// damit das erste Bild nach Urlaub aussieht (Meer rechts, Schirme und Strandkiosk links, Rettungsstation voraus).
+    /// Die anderen Biome starten in der Mitte. Rund um den Start bleibt <see cref="StartBayRadius"/> frei von Strandlagern.
+    /// </summary>
+    public static readonly Vector2 ArenaStart = new(117f, 28f);
+    public const float StartBayRadius = 13f;
+    /// <summary>Strandkiosk am Start (links hinter dem Wagen).</summary>
+    public static readonly Vector2 StartKiosk = new(105f, 34f);
+
     /// <summary>Volleyballfeld und Strandbar.</summary>
     public static readonly Vector2 VolleyballCourt = new(-10f, 100f);
     public static readonly Vector2 BeachBar = new(55f, 105f);
@@ -179,6 +189,7 @@ public static class BeachLayout
     public static bool FreeBeach(Vector2 pos)
     {
         if (IsReserved(pos) || OnPath(pos) || pos.X <= DuneMaxX + 2f || pos.X >= WetSandX - 2f) return false;
+        if (Vector2.Distance(pos, ArenaStart) < StartBayRadius) return false;
         if (Vector2.Distance(pos, LifeguardStation) < 12f || Vector2.Distance(pos, VolleyballCourt) < 14f || Vector2.Distance(pos, BeachBar) < 12f) return false;
         foreach (float z in LifeguardTowerZ)
             if (Vector2.Distance(pos, new Vector2(LifeguardTowerX, z)) < 6f) return false;

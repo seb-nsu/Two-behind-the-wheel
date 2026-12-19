@@ -51,7 +51,7 @@ internal sealed class EinstiegScript : RunScript
             m.SkipHofForTest();
             _killsAtSkip = m.Combat.Report.TotalKills;
             m.Combat.SpawningEnabled = false;
-            m.Combat.Enemies.Spawn(new System.Numerics.Vector2(0f, -10f));
+            m.Combat.Enemies.Spawn(ZweiAmSteuer.Core.World.Biomes.ArenaStart(ZweiAmSteuer.Net.NetSession.Biome) + new System.Numerics.Vector2(0f, -10f)); // vor dem Wagen am Start
         }
         // Der Spieler fährt nicht, zielt nicht und feuert nicht: alles macht der Automat.
         packets[0] = new PlayerInputPacket { Tick = t };

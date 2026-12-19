@@ -84,6 +84,14 @@ public partial class MiniMap : Control
         else if (_biome == BiomeId.Volcano) DrawVolcano();
         else DrawBeach();
 
+        // Greif-Poller (Gutachten 18.12.2026, Punkt 21): gelbe Punkte mit dunklem Rand.
+        foreach (var hp in HookPosts.For(_biome))
+        {
+            var q = M(hp.X, hp.Y);
+            DrawCircle(q, 2.6f, new Color(0.1f, 0.1f, 0.12f));
+            DrawCircle(q, 1.7f, new Color(1f, 0.82f, 0.1f));
+        }
+
         // Lieferzone.
         if (_director.Phase == StopPhase.Open)
         {
@@ -281,6 +289,24 @@ public partial class MiniMap : Control
             DrawRect(new Rect2(a, b - a), GravelC);
         }
         Ellipse(GardenLayout.PondCenter, GardenLayout.PondRadius, ShallowC);
+        // Wahrzeichen-Parzellen (Gutachten 18.12.2026, Punkt 26): Riesenzwerg rot, Gartenparty rosa, Wildnis gelbgrün.
+        foreach (var (kind, pc) in GardenLayout.LandmarkParcels())
+        {
+            var a = M(pc.Area.Min.X, pc.Area.Min.Y);
+            var b = M(pc.Area.Max.X, pc.Area.Max.Y);
+            var col = kind switch
+            {
+                GardenLayout.LandmarkKind.GiantGnome => new Color(0.85f, 0.2f, 0.2f),
+                GardenLayout.LandmarkKind.GardenParty => new Color(1f, 0.45f, 0.7f),
+                _ => new Color(0.7f, 0.72f, 0.3f),
+            };
+            DrawRect(new Rect2(a, b - a), col);
+            if (kind == GardenLayout.LandmarkKind.GiantGnome)
+            {
+                var q = M(pc.Area.Center.X, pc.Area.Center.Y);
+                DrawColoredPolygon(new[] { q + new Vector2(0, -4f), q + new Vector2(3f, 3f), q + new Vector2(-3f, 3f) }, new Color(1f, 0.95f, 0.9f));
+            }
+        }
         var houseC = new Color(0.95f, 0.92f, 0.85f);
         foreach (var h in new[] { GardenLayout.Clubhouse, GardenLayout.FestTent })
             DrawRect(new Rect2(M(h.X, h.Y) - new Vector2(3f, 2f), new Vector2(6f, 4f)), houseC);
