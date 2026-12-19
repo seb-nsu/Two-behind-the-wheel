@@ -62,7 +62,7 @@ public sealed partial class CombatWorld
                 if (BossesSpawned >= 1 && FinalBosses && SpawnFinalBoss(FinalBossFor(Biome), v, pos)) { n = 1; break; }
                 Vector2 to = v.Pos - pos;
                 float heading = MathF.Atan2(-to.X, -to.Y);
-                if (Enemies.SpawnBoss(pos, BossesSpawned >= 1 ? Boss2Hp : Boss1Hp, heading))
+                if (Enemies.SpawnBoss(pos, BossesSpawned >= 1 ? Boss2Hp : MasterCrabHp, heading))
                 {
                     BossesSpawned++;
                     n = 1;

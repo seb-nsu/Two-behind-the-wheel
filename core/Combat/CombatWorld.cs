@@ -105,7 +105,20 @@ public sealed partial class CombatWorld
 
     public int TargetEnemyCount => StressTest
         ? MaxEnemiesTarget
-        : Math.Min(EnemyField.Capacity - 10, (int)(Math.Min(NormalEnemyCap * Rush, SpawnBase + (int)(Time * SpawnPerSecond)) * Stats[StatId.EnemySpawnRate] * CrowdFactor(Biome) * AmbientSpawnFactor * (RoutTimer > 0f ? RoutSpawnFactor : 1f)));
+        : Math.Min(EnemyField.Capacity - 10, (int)(Math.Min(NormalEnemyCap * Rush, SpawnBase + (int)(Time * SpawnPerSecond)) * Stats[StatId.EnemySpawnRate] * CrowdFactor(Biome) * AmbientSpawnFactor * (CrabAlive ? CrabStageCrowd : 1f) * (RoutTimer > 0f ? RoutSpawnFactor : 1f)));
+
+    /// <summary>
+    /// Bühne für die Krabbe in Minute 7 (zweites ChatGPT-Gutachten 18.12.2026, Punkt 14): Solange sie lebt, kommen nur so
+    /// viele normale Gegner wie sonst zur Hälfte nach. Bots scheiterten gehäuft genau dort, weil das Gedränge um Minute 6
+    /// seine Obergrenze erreicht und der Boss den Wagen dann hineinschiebt.
+    /// </summary>
+    public const float CrabStageCrowd = 0.5f;
+
+    /// <summary>Lebt gerade die Riesen-Strandkorb-Krabbe (nicht ein Abschlussboss)?</summary>
+    public bool CrabAlive
+    {
+        get { foreach (ref readonly var e in Enemies.Items) if (e.CrabBoss) return true; return false; }
+    }
 
     /// <summary>Final-Sprint: hebt die Obergrenze der Gegner an (1 = normal). Nur Host/lokal, der Gast sieht die Folgen.</summary>
     public float Rush { get; set; } = 1f;

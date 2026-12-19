@@ -16,7 +16,7 @@ public class CourtyardFireTests
         for (int i = 0; i < 30; i++) c.PracticeTick(v, aim, fire: true, 1f / 60f);
 
         Assert.True(c.Projectiles.Count > 0);
-        Assert.True(c.Heat > 0f);           // Überhitzung übt man gleich mit
+        Assert.Equal(0f, c.Heat);           // ohne Überdruck-Ventil keine Überhitzung (Gutachten 18.12.2026, Punkt 10)
         Assert.Equal(0f, c.Time);           // Uhr steht
         Assert.Equal(0, c.Enemies.Count);   // keine Gegner
         Assert.Equal(1f, c.Resources.Fuel); // kein Sprit verbraucht

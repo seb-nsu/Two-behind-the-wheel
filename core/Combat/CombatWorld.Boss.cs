@@ -6,7 +6,10 @@ namespace ZweiAmSteuer.Core.Combat;
 /// <summary>Phase 3, Aufgabe 3.10: Boss Riesen-Strandkorb-Krabbe und Evolutions-Kiste (GDD 7.1, 10.3).</summary>
 public sealed partial class CombatWorld
 {
-    public const float Boss1Hp = 2500f;
+    /// <summary>Krabbe in Minute 7: 1600 statt 2500 HP (Gutachten 18.12.2026, Punkt 14, per Bot gemessen).</summary>
+    public const float Boss1Hp = 1600f;
+    /// <summary>Krabbe, die der Zombiemeister kauft (unverändert, sein Ausgleich ist darauf gemessen).</summary>
+    public const float MasterCrabHp = 2500f;
     public const float Boss2Hp = 4000f;
     public const float BossPushSpeed = 9f;
 

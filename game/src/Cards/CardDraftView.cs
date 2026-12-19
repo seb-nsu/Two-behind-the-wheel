@@ -76,6 +76,9 @@ public partial class CardDraftView : CanvasLayer
         _info.Text = draft.Solo
             ? Loc.T("DRAFT_SOLO")
             : $"{Loc.F("DRAFT_CAPTAIN", draft.Captain + 1)}   ·   {Loc.F("DRAFT_VETOS", YesNo(draft.VetoAvailable(0)), YesNo(draft.VetoAvailable(1)))}";
+        // Doppel-Aufwertung (Gutachten 18.12.2026, Punkt 17): seltener wählen, dafür zählt die Karte zweimal.
+        if (draft.Multiplier >= 2) _info.Text = $"{Loc.T("DRAFT_DOUBLE")}   ·   {_info.Text}";
+        _info.Modulate = draft.Multiplier >= 2 ? HudStyle.Gold : Colors.White;
         float w = Mathf.Min(900f, _info.GetMinimumSize().X + 28f);
         _infoPlate.Position = new Vector2(480f - w / 2f, 100);
         _infoPlate.Size = new Vector2(w, 22);

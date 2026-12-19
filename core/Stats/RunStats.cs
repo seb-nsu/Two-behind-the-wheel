@@ -66,6 +66,11 @@ public enum StatId : byte
     BrainFreeze,
     /// <summary>Abkühltempo des Softeis-Werfers (Faktor; Kühlbox).</summary>
     SoftServeCooling,
+    /// <summary>
+    /// 1 = Softeis-Werfer überhitzt bei Dauerfeuer, mit aktivem Nachladen (Kompromiss-Karte Überdruck-Ventil).
+    /// Seit dem Gutachten vom 18.12.2026 (Punkt 10) ist die Überhitzung sonst aus.
+    /// </summary>
+    SoftServeOverheat,
 }
 
 /// <summary>Alle <see cref="StatId"/>-Werte einer Runde als <see cref="ModifiableStat"/>.</summary>
@@ -108,7 +113,7 @@ public sealed class RunStats
         StatId.SprinkleFuelCost => 0f,
         StatId.MaxHp => 100f,
         StatId.MortarMounted or StatId.MortarFuelCost or StatId.SpeakerMounted or StatId.OilTrail
-            or StatId.RamReload or StatId.FlameWaffle or StatId.BrainFreeze => 0f,
+            or StatId.RamReload or StatId.FlameWaffle or StatId.BrainFreeze or StatId.SoftServeOverheat => 0f,
         _ => 1f,
     };
 }

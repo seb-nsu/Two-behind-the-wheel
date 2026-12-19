@@ -82,7 +82,10 @@ public partial class Main : Node3D
     private SessionParts _parts = null!;
     private DriveTuning _baseTuning = null!;
     private int _statsVersion = -1;
-    private int _pendingLevelUps;
+    /// <summary>Gesammelte Aufwertungen und Takt der Kartenwahl (Gutachten 18.12.2026, Punkt 17).</summary>
+    private readonly DraftPacer _drafts = new();
+    /// <summary>Wie oft die Karte der laufenden Wahl zählt (Doppel-Aufwertung).</summary>
+    private int _draftTimes = 1;
     private int _pendingCrates;
     private bool _crateDraft;
 
@@ -146,8 +149,9 @@ public partial class Main : Node3D
 
         // Woche 2: Kampf (Gegner, Waffen, Drops) und Greifhaken
         _combat = new CombatWorld(NetSession.Seed) { Biome = NetSession.Biome, Vehicle = NetSession.Vehicle };
-        // Duo-Test (Gutachten 11.12.2026, Punkt 6): --ohne-hitze spielt den Softeis-Werfer ohne Überhitzung (Host rechnet).
-        _combat.HeatEnabled = !args.Contains("--ohne-hitze");
+        // Überhitzung ist seit dem Gutachten vom 18.12.2026 (Punkt 10) aus und kommt nur mit dem Überdruck-Ventil.
+        // Duo-Vergleich: --mit-hitze spielt den Softeis-Werfer wie früher immer mit Überhitzung (Host rechnet).
+        _combat.HeatAlways = args.Contains("--mit-hitze");
         Vehicles.Apply(NetSession.Vehicle, _combat.Stats);
         _combat.Resources.SetMaxHp(_combat.Stats[StatId.MaxHp]);
         _combat.ScatterFuelCanisters(25);
@@ -785,6 +789,7 @@ public partial class Main : Node3D
         if (_draft.Active) DraftTick(realDt);
         _timeScale = TickTimeScale();
         float dt = realDt * _timeScale;
+        _drafts.Tick(dt);
 
         HandleHorns(dt);
         HandlePings();

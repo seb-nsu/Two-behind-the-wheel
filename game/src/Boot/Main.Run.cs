@@ -16,14 +16,14 @@ public partial class Main
     /// <summary>Nur wo gerechnet wird (lokal, Host). Der Gast sieht die Folgen über den Snapshot.</summary>
     private void HookRunEvents()
     {
-        _combat.Resources.LevelUp += _ => _pendingLevelUps++;
+        _combat.Resources.LevelUp += _ => _drafts.Add();
         HookShiftEvents();
         HookCustomerBoss();
         _chef.OrderCompleted += _ =>
         {
             // Belohnung (GDD 11.2): Trinkgeld und eine Bonus-Kartenwahl.
             _director.Tips += ChefRadio.TipsPerOrder;
-            _pendingLevelUps++;
+            _drafts.Add();
         };
         _special.Fired += e => { if (e == SpecialEffect.GhostTow) _chef.OnGhostTow(_seats.DriverPeer); };
         // Im Zombiemeister kauft der Meister die Bosse selbst.
@@ -47,7 +47,7 @@ public partial class Main
             _combat.Report.Delivered++;
             _combat.AddSpecialCharge(CombatWorld.SpecialChargePerDelivery);
             _chef.OnDelivered();
-            _pendingLevelUps += ShiftRules.DraftsFor(reward); // Gratis-Upgrade-Kiste: zusätzliche Kartenwahl
+            _drafts.Add(ShiftRules.DraftsFor(reward)); // Gratis-Upgrade-Kiste: zusätzliche Kartenwahl
             _bus.RaiseDeliveryCompleted(stop);
         };
         // Final-Sprint (07.12.2026): Solange der Schlusskunde wartet, drängen mehr Gegner nach.
@@ -85,13 +85,14 @@ public partial class Main
                 _swapHeld[0] = _swapHeld[1] = true;
                 return;
             }
-            _pendingLevelUps++; // alle Evolutionen schon da: normale Kartenwahl
+            _drafts.Add(); // alle Evolutionen schon da: normale Kartenwahl
         }
-        if (_pendingLevelUps <= 0 || _pool.Count == 0) return;
-        _pendingLevelUps--;
+        // Takt (Gutachten 18.12.2026, Punkt 17): höchstens eine Wahl je DraftPacer.MinGap Sekunden, Gesammeltes zählt doppelt.
+        if (!_drafts.Ready || _pool.Count == 0) return;
         var offer = _pool.DrawOffer(_runRng);
         if (offer.Length == 0) return;
-        _draft.Begin(offer, _seats.IsSolo);
+        _draftTimes = _drafts.Take();
+        _draft.Begin(offer, _seats.IsSolo, _draftTimes);
         _swapHeld[0] = _swapHeld[1] = true; // Tausch-Taste erst nach der Wahl wieder als Druck werten
     }
 
@@ -120,11 +121,16 @@ public partial class Main
         {
             _pool.Take(r.CardIndex, _combat.Stats);
             _special.Load(r.CardIndex, card.Special);
+            _drafts.Refund(_draftTimes - 1); // Sonderkarte zählt nur einmal
         }
         else
         {
-            _pool.Take(r.CardIndex, _combat.Stats);
+            // Doppel-Aufwertung: Karte zweimal nehmen, soweit sie noch Stufen frei hat; der Rest wartet auf die nächste Wahl.
+            int n = DraftPacer.Times(card, _pool.TakenCount(r.CardIndex), _draftTimes);
+            _drafts.Refund(_draftTimes - n);
+            for (int k = 0; k < n; k++) _pool.Take(r.CardIndex, _combat.Stats);
         }
+        _draftTimes = 1;
         if (r.Resolution == DraftResolution.TeamSpirit) { _combat.Report.TeamSpirit++; _chef.OnTeamSpirit(); }
         if (r.Resolution == DraftResolution.Captain) { _combat.Report.CaptainDecisions++; _chef.OnCaptainOverride(r.DecidedBy + 1); }
         if (r.Resolution == DraftResolution.TeamSpirit)

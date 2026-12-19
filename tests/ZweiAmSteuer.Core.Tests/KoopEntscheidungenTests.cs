@@ -66,7 +66,7 @@ public class KoopEntscheidungenTests
     [Fact]
     public void Ohne_Ueberhitzung_feuert_der_Werfer_durch()
     {
-        var w = new CombatWorld { SpawningEnabled = false, HeatEnabled = false };
+        var w = new CombatWorld { SpawningEnabled = false };
         for (int i = 0; i < 60 * 10; i++) w.Tick(Still, new Vector2(0f, -10f), true, Dt);
         Assert.False(w.Overheated);
         Assert.Equal(0f, w.Heat);

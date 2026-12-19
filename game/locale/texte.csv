@@ -19,6 +19,8 @@ CARD_OFFENES_VERDECK_NAME,Offenes Verdeck,Open Roof
 CARD_OFFENES_VERDECK_TEXT,Schütze: +50 % Krit-Chance. RISIKO: +25 % Kollisionsschaden,Gunner: +50% crit chance. RISK: +25% collision damage
 CARD_KONDENSATOR_NAME,Überladener Kondensator,Overcharged Capacitor
 CARD_KONDENSATOR_TEXT,Sahne-Mörser und Eiskugel laden doppelt so schnell. RISIKO: 4 % Treibstoff pro Mörser-Schuss,Cream mortar and ice ball charge twice as fast. RISK: 4% fuel per mortar shot
+CARD_UEBERDRUCK_VENTIL_NAME,Überdruck-Ventil,Pressure Valve
+CARD_UEBERDRUCK_VENTIL_TEXT,"Softeis +40 % Feuerrate. RISIKO: Der Werfer überhitzt bei Dauerfeuer. Im grünen Bereich Feuer drücken: sofort kalt, kurz +30 % Schaden","Soft serve +40% fire rate. RISK: the launcher overheats under sustained fire. Fire in the green zone: instantly cool, briefly +30% damage"
 CARD_ZWEITER_TANK_NAME,Zweiter Tank,Second Tank
 CARD_ZWEITER_TANK_TEXT,Doppelte Reichweite. RISIKO: Streuselkanone muss für den Tank weichen,Double range. RISK: the sprinkle cannon makes room for the tank
 CARD_SCHWERER_UNTERBODEN_NAME,Schwerer Unterboden,Heavy Underbody
@@ -35,6 +37,7 @@ KIND_2,Duo-Synergie,Duo Synergy
 KIND_3,Chaotische Sonderkarte,Chaotic Special Card
 DRAFT_TITLE,KARTENWAHL  {0} s,CARD PICK  {0} s
 DRAFT_TITLE_UNTIMED,KARTENWAHL  ohne Uhr,CARD PICK  no timer
+DRAFT_DOUBLE,"Doppel-Aufwertung: Die gewählte Karte zählt zweimal","Double upgrade: the chosen card counts twice"
 CARD_EVOLUTION_HINT,→ {0},→ {0}
 CARD_EVOLUTION_RECIPE,{0} ({1}),{0} ({1})
 DRAFT_HELP,Links/rechts: Karte · A/Leertaste: wählen · Y/Q: Veto (1× pro Runde),Left/right: card · A/Space: pick · Y/Q: veto (once per run)
@@ -135,7 +138,7 @@ REPORT_TIME,"Zeit {0}:{1} · Level {2}","Time {0}:{1} · level {2}"
 CARD_TURBO_MODUL_NAME,Turbo-Modul,Turbo Module
 CARD_TURBO_MODUL_TEXT,"Passiv: +40 % Turbo-Dauer, +5 % Tempo","Passive: +40% turbo duration, +5% speed"
 CARD_KUEHLBOX_NAME,Kühlbox,Cooler Box
-CARD_KUEHLBOX_TEXT,"Passiv: Softeis verlangsamt 60 % länger, Werfer kühlt 50 % schneller ab","Passive: soft serve slows 60% longer, launcher cools 50% faster"
+CARD_KUEHLBOX_TEXT,"Passiv: Softeis verlangsamt 60 % länger, mit Überdruck-Ventil kühlt der Werfer 50 % schneller","Passive: soft serve slows 60% longer, with Pressure Valve the launcher cools 50% faster"
 CARD_SAHNE_MOERSER_NAME,Sahne-Mörser,Cream Mortar
 CARD_SAHNE_MOERSER_TEXT,"Sonderwaffe des Schützen: Y/Q schießt eine große Sahne-Explosion an die Zielstelle. Lädt 8 s","Gunner special weapon: Y/Q fires a big cream explosion at the aim point. Recharges in 8 s"
 CARD_MOERSER_STUFE_NAME,Sahne-Mörser +,Cream Mortar +

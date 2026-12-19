@@ -4,7 +4,9 @@ using ZweiAmSteuer.Core.Stats;
 namespace ZweiAmSteuer.Core.Combat;
 
 /// <summary>
-/// Überhitzung des Softeis-Werfers mit aktivem Nachladen (Entscheidung nach Bot-Test 03.12.2026):
+/// Überhitzung des Softeis-Werfers mit aktivem Nachladen (Entscheidung nach Bot-Test 03.12.2026). Seit dem zweiten
+/// ChatGPT-Gutachten (18.12.2026, Punkt 10: Schütze überladen) ist sie standardmäßig aus und kommt nur mit der
+/// Kompromiss-Karte Überdruck-Ventil (<see cref="StatId.SoftServeOverheat"/>), die dafür mehr Feuerrate gibt:
 /// Dauerfeuer heizt die Maschine auf. Wer rechtzeitig loslässt, kühlt sie ab. Wer sie überhitzt, muss warten,
 /// kann aber im grünen Bereich einmal abdrücken: dann ist sie sofort kalt und trifft kurz härter.
 /// Daneben gedrückt klemmt sie, und das Abkühlen dauert doppelt so lang.
@@ -26,10 +28,15 @@ public sealed partial class CombatWorld
     private bool _fireWasDown, _reloadTried;
 
     /// <summary>
-    /// Überhitzung an (Standard). Aus nur für den Bot-Vergleich (Gutachten 11.12.2026, Punkt 6: Schütze überladen,
-    /// Überhitzung ist erster Streichkandidat). Aus bleibt der Werfer kalt und feuert ohne Pause.
+    /// Überhitzung immer an, auch ohne Karte (wie bis 18.12.2026). Nur für den Duo-Vergleich (<c>--mit-hitze</c>) und Tests.
     /// </summary>
-    public bool HeatEnabled { get; set; } = true;
+    public bool HeatAlways { get; set; }
+
+    /// <summary>
+    /// Überhitzt der Werfer gerade bei Dauerfeuer? Nur mit dem Überdruck-Ventil oder <see cref="HeatAlways"/>;
+    /// sonst bleibt er kalt und feuert ohne Pause (Gutachten 18.12.2026, Punkt 10).
+    /// </summary>
+    public bool HeatEnabled => HeatAlways || Stats[StatId.SoftServeOverheat] >= 0.5f;
 
     /// <summary>0 = kalt, 1 = überhitzt.</summary>
     public float Heat { get; private set; }

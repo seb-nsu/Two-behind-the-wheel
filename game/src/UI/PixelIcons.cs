@@ -599,7 +599,7 @@ public static class PixelIcons
         ["kuehlbox"] = "snow", ["sahne_moerser"] = "mortar", ["moerser_stufe"] = "mortar", ["lautsprecher"] = "speaker",
         ["lautsprecher_stufe"] = "speaker", ["frontschild"] = "shield", ["rammbock_nachlader"] = "ram",
         ["greifhaken_katapult"] = "hook", ["geister_abschlepper"] = "ghost", ["finanzamt_luftschlag"] = "letter",
-        ["flammenwaffel"] = "flame", ["hirnfrost_kanone"] = "snow", ["pannendienst"] = "wrench",
+        ["flammenwaffel"] = "flame", ["hirnfrost_kanone"] = "snow", ["pannendienst"] = "wrench", ["ueberdruck_ventil"] = "bolt",
     };
 
     private static readonly Dictionary<string, ImageTexture> Cache = new();
