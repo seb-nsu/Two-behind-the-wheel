@@ -103,6 +103,9 @@ public partial class Main
             lines.Add(Loc.F("SHIFT_TIP_BONUS", rules.TipBonusPercent));
             lines.Add("");
             lines.AddRange(rules.ActiveRules().Select(r => $"• {ShiftName(r)}: {ShiftRuleText(r)}"));
+            lines.Add("");
+            lines.Add(EventMenuLine(rules));
+            lines.Add(Loc.List(AllEvents.Select(EventName).ToList()));
         }
         lines.Add("");
         var max = Profile.MaxShiftUnlocked;
@@ -119,7 +122,7 @@ public partial class Main
         var rules = ShiftRules;
         if (rules.Level == ShiftLevel.Early) return "";
         return "\n\n" + Loc.F("BRIEF_SHIFT", ShiftName(rules.Level), rules.TipBonusPercent) + "\n"
-            + string.Join("\n", rules.ActiveRules().Select(r => "• " + ShiftRuleText(r)));
+            + string.Join("\n", rules.ActiveRules().Select(r => "• " + ShiftRuleText(r))) + EventBriefingText();
     }
 
     /// <summary>Beim Verlassen des Hofs bzw. Start in der Arena einmal ansagen, welche Schicht läuft.</summary>
@@ -140,6 +143,6 @@ public partial class Main
         string text = rules.Level > ShiftLevel.Early ? " " + Loc.F("REPORT_SHIFT_BONUS", ShiftName(rules.Level), rules.TipBonusPercent) : "";
         if (p.ShiftUnlockedByLastRun) text += "\n" + Loc.F("REPORT_SHIFT_UNLOCKED", ShiftName(p.MaxShiftUnlocked));
         if (p.VehicleGiftedByLastRun) text += "\n" + Loc.T("REPORT_VEHICLE_GIFT");
-        return text;
+        return text + EventReportText();
     }
 }

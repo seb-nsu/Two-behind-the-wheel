@@ -129,12 +129,14 @@ public sealed partial class CombatWorld
         if (!CustomersEnabled || !SpawningEnabled || IsDrivingSchool) return;
         _customerTimer -= dt;
         if (_customerTimer > 0f) return;
-        _customerTimer = Rng.Range(CustomerIntervalMin, CustomerIntervalMax);
+        // Feierabendwelle: eigener Zufall, damit die übrige Runde mit und ohne Ereignis gleich verläuft.
+        _customerTimer = RushActive ? _eventRng.Range(RushIntervalMin, RushIntervalMax) : Rng.Range(CustomerIntervalMin, CustomerIntervalMax);
         // Von der Bimmel gerufen: näher am Wagen und hat sie schon gehört.
         bool called = TakeChimeCall(out float callMin, out float callMax);
         int waiting = Customers.Waiting;
-        if (waiting >= MaxWaitingCustomers) return;
+        if (waiting >= MaxWaitingNow) return;
         float patience = IsFireEngine ? FirePatience : CustomerField.Patience; // Feuerwehr: Lauben brennen länger
+        if (RushActive) patience = MathF.Min(patience, RushPatience);
         var flavor = IceFlavors.FromIndex((int)Rng.Range(0f, IceFlavors.Count));
         if (called)
         {
@@ -146,7 +148,7 @@ public sealed partial class CombatWorld
         // und damit, wohin der Fahrer lenkt. Wartet schon einer, kommt der neue auf die andere Seite.
         float side = waiting == 1 ? -WaitingSide(v) : Rng.NextFloat() < 0.5f ? -1f : 1f;
         SpawnCustomerAt(SidePos(v, side), flavor, patience, false);
-        if (waiting == 0 && PairedCustomers)
+        if (waiting == 0 && PairedCustomers && !RushActive)
         {
             // Index der Sorte ist (int)flavor − 1; +1 oder +2 ergibt immer eine andere Sorte.
             var other = IceFlavors.FromIndex((int)flavor + Math.Min(1, (int)Rng.Range(0f, 2f)));
@@ -268,7 +270,8 @@ public sealed partial class CombatWorld
         _xpRemainder -= whole;
         if (whole > 0) Resources.AddXp(whole);
         if (c.Heard) OnChimeCustomerServed();
-        CustomerServed?.Invoke(CustomerTips + (c.Heard ? ChimeBonusTips : 0) + _serveBonusTips);
+        int eventTips = ServedForEvents(ref c);
+        CustomerServed?.Invoke(CustomerTips + (c.Heard ? ChimeBonusTips : 0) + _serveBonusTips + eventTips);
     }
 
 }

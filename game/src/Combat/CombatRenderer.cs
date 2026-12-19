@@ -189,6 +189,13 @@ public partial class CombatRenderer : Node3D
                 Name = "Noten", Text = "♪♫", FontSize = 72, PixelSize = 0.02f, OutlineSize = 12, Visible = false,
                 Modulate = new Color(1f, 0.92f, 0.45f), Position = new Vector3(0f, 5.1f, 0f), Billboard = BaseMaterial3D.BillboardModeEnum.Enabled,
             });
+            // VIP-Kunde (Schichtereignis): goldenes Schild mit den offenen Gängen.
+            c.AddChild(new Label3D
+            {
+                Name = "Vip", Text = "VIP", FontSize = 48, PixelSize = 0.014f, OutlineSize = 10, Visible = false,
+                Modulate = new Color(1f, 0.82f, 0.2f), Position = new Vector3(0f, 6.6f, 0f), Billboard = BaseMaterial3D.BillboardModeEnum.Enabled,
+                NoDepthTest = true, RenderPriority = 3,
+            });
             AddChild(c);
             _customers[k] = c;
         }
@@ -627,6 +634,10 @@ public partial class CombatRenderer : Node3D
             notes.Visible = c.Heard && c.State != CustomerState.Gone;
             notes.Position = new Vector3(1.4f + MathF.Sin(_time * 3f + k) * 0.3f, 5.1f + MathF.Sin(_time * 4f + k) * 0.15f, 0f);
             node.Position = new Vector3(c.Pos.X, bob, c.Pos.Y);
+            var vip = node.GetNode<Label3D>("Vip");
+            vip.Visible = c.Vip && c.State != CustomerState.Gone;
+            if (vip.Visible) vip.Text = c.State == CustomerState.Waiting ? $"VIP ×{c.Courses}" : "VIP";
+            node.Scale = Vector3.One * (c.Vip ? 1.3f : 1f);
             var scoop = node.GetNode<MeshInstance3D>("Kugel");
             bool fire = w.IsFireEngine;
             node.GetNode<Node3D>("Laube").Visible = fire;
@@ -886,7 +897,9 @@ public partial class CombatRenderer : Node3D
             float radius = h.Radius * (spray ? 0.85f + 0.15f * Mathf.Sin(_time * 7f + i) : flicker);
             if (BossHazardLook(h, i, out var bc, out float bh, out float by))
             {
-                _hazards.SetInstanceTransform(i, new Transform3D(Basis.Identity.Scaled(new Vector3(h.Radius, bh, h.Radius)), new Vector3(h.Pos.X, by, h.Pos.Y)));
+                // Baken der Baustelle als schmale Pfosten (die Bremswirkung reicht bis zum Nachbarn), sonst Fläche in voller Größe.
+                float br = h.Kind == HazardKind.Roadworks ? h.Radius * 0.4f : h.Radius;
+                _hazards.SetInstanceTransform(i, new Transform3D(Basis.Identity.Scaled(new Vector3(br, bh, br)), new Vector3(h.Pos.X, by, h.Pos.Y)));
                 _hazards.SetInstanceColor(i, bc);
                 continue;
             }

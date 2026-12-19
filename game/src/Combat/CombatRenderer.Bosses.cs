@@ -406,6 +406,9 @@ public partial class CombatRenderer
     }
 
     /// <summary>Farbe und Höhe der Boss-Flächen. Gibt false zurück, wenn die Fläche keine Boss-Fläche ist.</summary>
+    private static readonly Color RoadworksRed = new(0.92f, 0.22f, 0.12f);
+    private static readonly Color RoadworksLamp = new(1f, 0.75f, 0.1f);
+
     private bool BossHazardLook(in Hazard h, int i, out Color color, out float height, out float y)
     {
         color = default;
@@ -424,6 +427,13 @@ public partial class CombatRenderer
             case HazardKind.Embers: color = EmberRed * new Color(1f, 0.8f + 0.2f * Mathf.Sin(_time * 18f + i), 1f, 1f); height = 4f; y = 0.08f; return true;
             case HazardKind.Thorns: color = ThornGreen; height = 22f; y = 0.4f; return true;
             case HazardKind.Ink: color = InkViolet; height = 45f + 5f * Mathf.Sin(_time * 2f + i); y = 0.9f; return true;
+            case HazardKind.Roadworks:
+                // Baken der Baustelle (Schichtereignis): rot-weiß im Wechsel, 1,2 m hoch, die Warnleuchten blinken.
+                bool lamp = Mathf.Sin(_time * 7f + i * 1.3f) > 0.6f;
+                color = lamp ? RoadworksLamp : i % 2 == 0 ? RoadworksRed : Colors.White;
+                height = 30f;
+                y = 0.6f;
+                return true;
             case HazardKind.Magma: color = MagmaGlow * new Color(1f, 0.85f + 0.15f * Mathf.Sin(_time * 6f + i), 1f, 1f); y = 0.05f; return true;
         }
         return false;

@@ -26,7 +26,8 @@ public sealed partial class CombatWorld
     public int MasterSpawned { get; private set; }
 
     /// <summary>Tempo-Faktor aus Fallen des Meisters (Gartenschlauch-Sperre).</summary>
-    public float TrapSpeedFactor(Vector2 pos) => (Hazards.Contains(pos, HazardKind.Hose) ? HoseSpeedFactor : 1f) * BossSpeedFactor(pos);
+    public float TrapSpeedFactor(Vector2 pos) => (Hazards.Contains(pos, HazardKind.Hose) ? HoseSpeedFactor : 1f)
+        * (Hazards.Contains(pos, HazardKind.Roadworks) ? RoadworksSpeedFactor : 1f) * BossSpeedFactor(pos);
 
     /// <summary>Haftung aus Fallen des Meisters (Ölfleck).</summary>
     public float TrapGripFactor(Vector2 pos) => (Hazards.Contains(pos, HazardKind.Slick) ? SlickGripFactor : 1f) * BossGripFactor(pos);

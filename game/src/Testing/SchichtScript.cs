@@ -21,6 +21,7 @@ internal sealed class SchichtScript : RunScript
 {
     private string _error = "";
     private float _hpDouble;
+    private string _eventLine = "";
 
     private readonly string? _capture = OS.GetCmdlineUserArgs().FirstOrDefault(a => a.StartsWith("--capture="))?["--capture=".Length..];
 
@@ -64,12 +65,35 @@ internal sealed class SchichtScript : RunScript
             foreach (var l in new ShiftRules(ShiftLevel.Holiday).ActiveRules())
                 if (!detail.Contains(Main.ShiftName(l))) Fail($"Erklärtext nennt {l} nicht");
             if (!m.ShiftBriefingForTest().Contains("Werkstatt zu")) Fail("Briefing nennt die Regeln nicht");
+            // Schichtereignisse (Gutachten 18.12.2026, Punkt 27): drei in der Feiertagsschicht, Briefing und Menü nennen sie.
+            if (c.EventPlan.Count != 3) Fail($"{c.EventPlan.Count} Schichtereignisse statt 3");
+            string brief = m.ShiftBriefingForTest();
+            if (!brief.Contains("Heute auf dem Plan")) Fail("Briefing nennt die Schichtereignisse nicht");
+            foreach (var pe in c.EventPlan.Items)
+                if (!brief.Contains(Main.EventName(pe.Event))) Fail($"Briefing nennt {pe.Event} nicht");
+            if (!detail.Contains("Schichtereignisse je Runde: 3")) Fail("Erklärtext nennt die Zahl der Ereignisse nicht");
+            for (int k = 1; k <= 4; k++)
+                if (!Loc.Has("EVENT_" + k) || !Loc.Has("EVENT_START_" + k) || !Loc.Has("EVENT_DESC_" + k)) Fail($"Texte zu Ereignis {k} fehlen (Import?)");
+            // Baustelle sofort auslösen und einen VIP danebenstellen (beides muss sich anzeigen lassen).
+            c.EventPlan = ShiftEventPlan.Of(new PlannedShiftEvent(ShiftEvent.Roadworks, c.Time));
             m.Director.Tips = 100;
             if (m.TipsWithShiftBonusForTest() != 175) Fail($"Schichtzulage: {m.TipsWithShiftBonusForTest()} statt 175");
             m.Director.Tips = 0;
             c.Enemies.Spawn(new System.Numerics.Vector2(30f, 30f), EnemyArchetype.Gnome);
             _hpDouble = c.Enemies.Items[c.Enemies.Count - 1].MaxHp;
         }
+        if (t == 30)
+        {
+            if (c.ActiveEvent != ShiftEvent.Roadworks) Fail($"Baustelle läuft nicht ({c.ActiveEvent})");
+            int works = c.Hazards.Items.ToArray().Count(h => h.Kind == HazardKind.Roadworks);
+            if (works != CombatWorld.RoadworksSegments) Fail($"{works} Baken statt {CombatWorld.RoadworksSegments}");
+            string line = m.EventHudLineForTest();
+            if (!line.Contains("Baustelle")) Fail($"HUD-Zeile '{line}'");
+            _eventLine = line;
+            var car = new System.Numerics.Vector2(m.Vehicle.GlobalPosition.X, m.Vehicle.GlobalPosition.Z);
+            c.Customers.Spawn(car + new System.Numerics.Vector2(8f, -14f), IceFlavor.Pistachio, CombatWorld.VipPatience, false, CombatWorld.VipCourses);
+        }
+        if (t == 40 && !c.Customers.Items.ToArray().Any(k => k.Vip)) Fail("VIP-Kunde fehlt");
         if (_capture != null && t is 90 or 180)
             m.GetViewport().GetTexture().GetImage().SavePng($"{_capture}/nachtschicht_{t:000}.png");
         if (t == 200)
@@ -100,7 +124,7 @@ internal sealed class SchichtScript : RunScript
             if (NetSession.Shift != ShiftLevel.Early) Fail("Auswahl springt nicht im Kreis zurück");
         }
         if (t < 210) return;
-        string report = $"hp-faktor={ShiftRules.DoubleEnemyHpFactor} gnom={_hpDouble:0} zulage=+{new ShiftRules(ShiftLevel.Holiday).TipBonusPercent} %";
+        string report = $"hp-faktor={ShiftRules.DoubleEnemyHpFactor} gnom={_hpDouble:0} zulage=+{new ShiftRules(ShiftLevel.Holiday).TipBonusPercent} % ereignis='{_eventLine}'";
         if (_error.Length == 0) GD.Print($"SCHICHT-TEST OK: {report}");
         else GD.PrintErr($"SCHICHT-TEST FEHLER: {_error}. {report}");
         m.GetTree().Quit(_error.Length == 0 ? 0 : 1);

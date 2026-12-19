@@ -74,7 +74,8 @@ public static class Protocol
     /// <summary>29: Pings (11.12.2026): Ereignis mit Spieler, Art und Ziel; Ping-Tasten im Eingabepaket.</summary>
     /// <summary>30: Lieferstopp-Arten (Durchfahrt, Wahl) im Snapshot des Rundenablaufs (11.12.2026).</summary>
     /// <summary>31: Einstiegsstufe des Hosts im Welcome und im Snapshot des Rundenablaufs (18.12.2026, Gutachten Punkt 5).</summary>
-    public const ushort Version = 31;
+    /// <summary>32: Schichtereignisse (19.12.2026): laufendes Ereignis im Snapshot, VIP-Kunden mit Gängen (31 belegt der Online-Einstieg, PR 75).</summary>
+    public const ushort Version = 32;
     /// <summary>GDD 15.2: Snapshots mit 30 Hz (jeder zweite 60-Hz-Tick).</summary>
     public const int SnapshotEveryTicks = 2;
     /// <summary>So viele der letzten Eingaben schickt der Gast in jedem Paket mit.</summary>

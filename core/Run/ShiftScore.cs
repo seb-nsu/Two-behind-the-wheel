@@ -260,6 +260,9 @@ public sealed class ShiftScore
         _ => 0,
     };
 
+    /// <summary>So schnell schmilzt die Kette (Schichtereignis Kühlungsdefekt: doppelt). 1 = normal.</summary>
+    public float MeltFactor { get; set; } = 1f;
+
     public void Tick(float dt, in ShiftSignals s)
     {
         if (!_hasLast) { _last = s; _hasLast = true; }
@@ -267,7 +270,7 @@ public sealed class ShiftScore
         float damage = s.DamageTaken - _last.DamageTaken;
         if (Chain > 0)
         {
-            Cooling -= dt + MathF.Max(0f, damage) * MeltPerDamage;
+            Cooling -= dt * MeltFactor + MathF.Max(0f, damage) * MeltPerDamage;
             if (Cooling <= 0f) Break();
         }
 

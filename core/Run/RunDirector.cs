@@ -150,6 +150,9 @@ public sealed class RunDirector
 
     public FinalPhase Final { get; private set; }
     public Vector2 FinalPos { get; private set; }
+
+    /// <summary>Wohin der Wagen gerade soll (offener Stopp oder wartender Schlusskunde), sonst null. Für die Baustelle.</summary>
+    public Vector2? RouteGoal => Phase == StopPhase.Open ? ZonePos : Final == FinalPhase.Open ? FinalPos : null;
     public float FinalHold { get; private set; }
     public bool InsideFinal { get; private set; }
     /// <summary>Rundenzeit beim Ausliefern (für die Schlusswertung), sonst 0.</summary>
