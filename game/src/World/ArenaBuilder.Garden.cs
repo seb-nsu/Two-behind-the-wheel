@@ -171,6 +171,11 @@ public partial class ArenaBuilder
         var deco = new RandomNumberGenerator { Seed = Seed + 7 };
         foreach (var pc in GardenLayout.Parcels())
         {
+            if (GardenLayout.LandmarkOf(pc) is { } landmark)
+            {
+                BuildLandmarkParcel(landmark, pc);
+                continue;
+            }
             var r = pc.Area;
             var c = new Vector3(r.Center.X, 0, r.Center.Y);
             var gate = new Vector3(pc.Gate.X, 0, pc.Gate.Y);

@@ -631,6 +631,13 @@ Ohne den Erfahrungs-Ausgleich hielten die Bots in der Spätschicht länger durch
 - Technik-Zeile (Projektile, FPS, Rechenzeit, Kamerawinkel) nur noch in Entwickler-Builds.
 - Code: `game/src/UI/HudStyle.cs` (Tafeln, Balken), `PixelIcons.cs` (Symbole als Zeichenraster, Vorschau `python3 tools/ui/pixel_icons.py bogen.png`), `VehicleGauges.cs`, `CardLook.cs` (CardFace). Bilder: `xvfb-run godot --path game --rendering-driver opengl3 -- --hud-bilder=ordner`.
 
+### Greif-Poller, Strand-Start und Garten-Wahrzeichen (19.12.2026, Gutachten 18.12., Punkte 21, 25, 26)
+
+- **Greif-Poller:** je Biom drei gelb-schwarz geringelte Poller mit Ring und gelbem Bodenkreis an Kurven und Einmündungen (`core/World/HookPosts.cs`, Bau `game/src/World/ArenaBuilder.HookPosts.cs`). Schwer, also Greifhaken-Anker; im Kreis von 2,6 m entsteht kein anderes Prop und kein Abwurf. Minikarte: gelbe Punkte.
+- **Strand-Start:** Nach dem Hof beginnt die Runde am Strand an der Wasserkante (`BeachLayout.ArenaStart`, 117/28) statt mitten im Sand: Meer rechts, Strandkiosk, Schirme und Liegen links, Rettungsstation voraus. Die anderen Biome starten weiter in der Mitte (`Biomes.ArenaStart`). Tests, die den Hof überspringen, starten wie bisher bei 0/0.
+- **Garten-Wahrzeichen:** drei Parzellen an den Kreuzungen der Gartenwege (`GardenLayout.LandmarkParcels`): Riesenzwerg in der Alten Kolonie (7-facher Gartenzwerg, über alle Hecken sichtbar, Anker), Gartenparty bei den Laubenpiepern (Pavillons, Lichterkette, Luftballons, Grill mit Gasflaschen) und verwilderter Rasen bei den Gemüsebeeten (hohes Gras, Wildblumen, Badewanne, schiefe Laube). Bau `game/src/World/ArenaBuilder.GardenLandmarks.cs`, auf der Minikarte farbig.
+- Bilder: `--bilder=ORDNER` zeigt jetzt auch die Greif-Poller (`greifpoller_1..3`) und im Garten die drei Wahrzeichen.
+
 ## Starten
 
 Godot 4.7.2 .NET öffnen → `game/project.godot` → einmal **Build** → **F5**. Die Arena wird beim Start aus Code

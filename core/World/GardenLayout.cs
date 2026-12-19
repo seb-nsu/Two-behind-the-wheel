@@ -281,6 +281,61 @@ public static class GardenLayout
         return false;
     }
 
+    // ---------- Wahrzeichen-Parzellen ----------
+
+    /// <summary>
+    /// Wahrzeichen-Parzellen (Gutachten 18.12.2026, Punkt 26): Die Kolonie sah überall gleich aus. Drei Parzellen an den
+    /// Kreuzungen der Gartenwege bekommen etwas, das man über die Hecken hinweg erkennt und an dem man sich merkt,
+    /// wo man ist. Im Südosten übernehmen Teich und Festwiese diese Rolle.
+    /// </summary>
+    public enum LandmarkKind : byte
+    {
+        /// <summary>Alte Kolonie: ein sieben Meter hoher Gartenzwerg, über alle Hecken sichtbar (schwer, Greifhaken-Anker).</summary>
+        GiantGnome,
+        /// <summary>Laubenpieper: Gartenparty mit Pavillons, Lichterkette, Luftballons, Grill und Gasflaschen.</summary>
+        GardenParty,
+        /// <summary>Gemüsebeete: verwilderte Parzelle, hohes Gras und Wildblumen statt Beeten, Badewanne und Schrott.</summary>
+        Wilderness,
+    }
+
+    /// <summary>Wo die Wahrzeichen hinsollen: die Parzelle, deren Mitte am nächsten liegt.</summary>
+    private static readonly (LandmarkKind Kind, Vector2 Near)[] LandmarkTargets =
+    {
+        (LandmarkKind.GiantGnome, new Vector2(-79.5f, -79.5f)),
+        (LandmarkKind.GardenParty, new Vector2(-79.5f, 79.5f)),
+        (LandmarkKind.Wilderness, new Vector2(79.5f, -79.5f)),
+    };
+
+    private static (LandmarkKind Kind, Parcel Parcel)[]? _landmarkParcels;
+
+    /// <summary>Die drei Wahrzeichen-Parzellen.</summary>
+    public static IReadOnlyList<(LandmarkKind Kind, Parcel Parcel)> LandmarkParcels()
+    {
+        if (_landmarkParcels != null) return _landmarkParcels;
+        var list = new List<(LandmarkKind, Parcel)>();
+        foreach (var (kind, near) in LandmarkTargets)
+        {
+            Parcel best = default;
+            float bd = float.MaxValue;
+            foreach (var pc in Parcels())
+            {
+                float d = Vector2.DistanceSquared(pc.Area.Center, near);
+                if (d < bd) { bd = d; best = pc; }
+            }
+            list.Add((kind, best));
+        }
+        _landmarkParcels = list.ToArray();
+        return _landmarkParcels;
+    }
+
+    /// <summary>Wahrzeichen dieser Parzelle, sonst null.</summary>
+    public static LandmarkKind? LandmarkOf(Parcel parcel)
+    {
+        foreach (var (kind, pc) in LandmarkParcels())
+            if (pc.Area.Center == parcel.Area.Center) return kind;
+        return null;
+    }
+
     // ---------- Beete ----------
 
     private static Rect[]? _beds;
@@ -295,6 +350,7 @@ public static class GardenLayout
         var list = new List<Rect>();
         foreach (var pc in Parcels())
         {
+            if (LandmarkOf(pc) != null) continue; // Wahrzeichen-Parzellen haben eigene Böden
             var r = pc.Area;
             if (pc.Quarter == Quarter.Vegetables)
             {
