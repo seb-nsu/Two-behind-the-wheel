@@ -192,7 +192,7 @@ public partial class CombatRenderer : Node3D
             // VIP-Kunde (Schichtereignis): goldenes Schild mit den offenen Gängen.
             c.AddChild(new Label3D
             {
-                Name = "Vip", Text = "VIP", FontSize = 80, PixelSize = 0.022f, OutlineSize = 14, Visible = false,
+                Name = "Vip", Text = "VIP", FontSize = 48, PixelSize = 0.014f, OutlineSize = 10, Visible = false,
                 Modulate = new Color(1f, 0.82f, 0.2f), Position = new Vector3(0f, 6.6f, 0f), Billboard = BaseMaterial3D.BillboardModeEnum.Enabled,
                 NoDepthTest = true, RenderPriority = 3,
             });
@@ -897,7 +897,9 @@ public partial class CombatRenderer : Node3D
             float radius = h.Radius * (spray ? 0.85f + 0.15f * Mathf.Sin(_time * 7f + i) : flicker);
             if (BossHazardLook(h, i, out var bc, out float bh, out float by))
             {
-                _hazards.SetInstanceTransform(i, new Transform3D(Basis.Identity.Scaled(new Vector3(h.Radius, bh, h.Radius)), new Vector3(h.Pos.X, by, h.Pos.Y)));
+                // Baken der Baustelle als schmale Pfosten (die Bremswirkung reicht bis zum Nachbarn), sonst Fläche in voller Größe.
+                float br = h.Kind == HazardKind.Roadworks ? h.Radius * 0.4f : h.Radius;
+                _hazards.SetInstanceTransform(i, new Transform3D(Basis.Identity.Scaled(new Vector3(br, bh, br)), new Vector3(h.Pos.X, by, h.Pos.Y)));
                 _hazards.SetInstanceColor(i, bc);
                 continue;
             }
