@@ -14,6 +14,10 @@ on:
         type: boolean
         default: true
 
+# Alle Jobs lesen nur. Wer mehr braucht, bekommt es am einzelnen Job.
+permissions:
+  contents: read
+
 env:
   DOTNET_NOLOGO: "true"
   DOTNET_CLI_TELEMETRY_OPTOUT: "true"
@@ -23,16 +27,43 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  geheimnisse:
+    name: Gitleaks (ganze Historie)
+    runs-on: ubuntu-24.04
+    env:
+      GITLEAKS_VERSION: "8.30.1"
+      GITLEAKS_SHA256: "551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb"
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Gitleaks laden und Prüfsumme vergleichen
+        run: |
+          curl -fsSL -o /tmp/gitleaks.tar.gz "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+          echo "${GITLEAKS_SHA256}  /tmp/gitleaks.tar.gz" | sha256sum --check --strict
+          mkdir -p /tmp/gitleaks && tar -xzf /tmp/gitleaks.tar.gz -C /tmp/gitleaks gitleaks
+      - name: Alle Zweige und die ganze Historie prüfen
+        # Der Fund selbst wird nie ausgegeben, nur Regel, Datei und Commit. Danach den Schlüssel beim Anbieter
+        # tauschen; die Historie bleibt, wie sie ist.
+        run: |
+          status=0
+          /tmp/gitleaks/gitleaks git --log-opts="--all" --redact=100 --no-banner --log-level=error \
+            --report-format=json --report-path=/tmp/gitleaks.json . > /dev/null || status=$?
+          git log --all --oneline | wc -l | xargs echo "Geprüfte Commits:"
+          jq -r '.[] | "::error title=Möglicher Schlüssel::Regel \(.RuleID), Datei \(.File), Commit \(.Commit)"' /tmp/gitleaks.json
+          exit "$status"
+
   test:
     name: Core-Tests
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-dotnet@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9 # v4.3.1
         with:
           dotnet-version: "8.0.x"
       - name: NuGet-Pakete aus dem Cache
-        uses: actions/cache@v4
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
         with:
           # NuGet-Pakete aller Projekte (Kern, Tests, Spiel, Simulation) zwischen Läufen behalten
           path: ~/.nuget/packages
@@ -50,12 +81,12 @@ jobs:
     runs-on: ubuntu-24.04
     if: github.event_name != 'schedule'
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-dotnet@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9 # v4.3.1
         with:
           dotnet-version: "8.0.x"
       - name: NuGet-Pakete aus dem Cache
-        uses: actions/cache@v4
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
         with:
           # NuGet-Pakete aller Projekte (Kern, Tests, Spiel, Simulation) zwischen Läufen behalten
           path: ~/.nuget/packages
@@ -68,7 +99,7 @@ jobs:
           dotnet run -c Release -- --runs=4 --unverwundbar --out="$GITHUB_WORKSPACE/sim-out" > /dev/null
           cat "$GITHUB_WORKSPACE/sim-out/bericht.md" >> "$GITHUB_STEP_SUMMARY"
           cat "$GITHUB_WORKSPACE/sim-out/bericht-unverwundbar.md" >> "$GITHUB_STEP_SUMMARY"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: simulation-${{ github.sha }}
           path: sim-out
@@ -79,14 +110,14 @@ jobs:
     runs-on: ubuntu-24.04
     if: github.event_name != 'schedule'
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
           lfs: true
-      - uses: actions/setup-dotnet@v4
+      - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9 # v4.3.1
         with:
           dotnet-version: "8.0.x"
       - name: NuGet-Pakete aus dem Cache
-        uses: actions/cache@v4
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
         with:
           # NuGet-Pakete aller Projekte (Kern, Tests, Spiel, Simulation) zwischen Läufen behalten
           path: ~/.nuget/packages
@@ -100,7 +131,7 @@ jobs:
 
       - name: Godot aus dem Cache
         id: cache-godot
-        uses: actions/cache@v4
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
         with:
           path: ~/godot
           key: godot-${{ env.GODOT_VERSION }}-mono-linux
@@ -134,7 +165,7 @@ jobs:
       - name: Export-Vorlagen aus dem Cache
         if: github.event_name == 'push' || inputs.export
         id: cache-templates
-        uses: actions/cache@v4
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
         with:
           path: ~/.local/share/godot/export_templates/${{ env.GODOT_VERSION }}.stable.mono
           key: godot-templates-${{ env.GODOT_VERSION }}-mono
@@ -164,7 +195,7 @@ jobs:
 
       - name: Windows-Build hochladen
         if: github.event_name == 'push' || inputs.export
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: ZweiAmSteuer-windows-${{ github.sha }}
           path: build/windows
@@ -172,7 +203,7 @@ jobs:
 
       - name: Linux-Build hochladen
         if: github.event_name == 'push' || inputs.export
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: ZweiAmSteuer-linux-${{ github.sha }}
           path: build/linux
@@ -180,7 +211,7 @@ jobs:
 
       - name: Spieltest-Logs bei Fehler hochladen
         if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: spieltest-logs-${{ github.sha }}
           path: |
@@ -198,12 +229,12 @@ jobs:
       run:
         shell: bash
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-dotnet@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-dotnet@67a3573c9a986a3f9c594539f4ab511d57bb3ce9 # v4.3.1
         with:
           dotnet-version: "8.0.x"
       - name: NuGet-Pakete aus dem Cache
-        uses: actions/cache@v4
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4.3.0
         with:
           # NuGet-Pakete aller Projekte (Kern, Tests, Spiel, Simulation) zwischen Läufen behalten
           path: ~/.nuget/packages
@@ -233,7 +264,7 @@ jobs:
           exe=build/windows/ZweiAmSteuer.console.exe
           [ -f "$exe" ] || exe=build/windows/ZweiAmSteuer.exe
           SPIELTEST_LOGS=spieltest-logs bash tools/spieltests.sh --exe "$exe" smoke hof hof-ramme ende ende-wrack ende-kunde menue texte musik replay camping garten hafen vulkan boss muell traktor limo pizza feuerwehr fahrschule gamepad renn
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: ZweiAmSteuer-windows-wochenlauf-${{ github.sha }}
           path: build/windows
