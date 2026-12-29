@@ -161,6 +161,8 @@ foreach ($t in $Tests) {
         'netz'         { Netz 'netz' 24690 @() }
         'netz-abbruch' { Netz 'netz-abbruch' 24691 @('--net-drop=300') }
         'netz-einstieg' { Netz 'netz-einstieg' 24695 @('--einstieg=1') }
+        # Nicht in der Standardliste: zeigt einen bekannten Fehler (docs/KOOP-TESTS.md).
+        'netz-neustart' { Netz 'netz-neustart' 24696 @('--net-neustart=300') }
         'netz-zm'      { NetzZm 'netz-zm' 24692 }
         'netz-duell'   { NetzDuell 'netz-duell' 24693 }
         'netz-duell-2v2' { NetzDuell 'netz-duell-2v2' 24694 @('--zwei-gegen-zwei') }

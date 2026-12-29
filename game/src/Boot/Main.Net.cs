@@ -34,7 +34,7 @@ public partial class Main
     private readonly DriverControls[] _replay = new DriverControls[ClientPrediction.HistorySize];
     private readonly List<PlayerInputPacket> _sent = new();
     private byte[]? _latestSnapshot;
-    private uint _latestHostTick;
+    private readonly SnapshotOrder _order = new();
     private bool _haveSnapshot;
     private VehicleNetState _remoteState;
     private float _remoteAge;
@@ -248,6 +248,7 @@ public partial class Main
         SessionSnapshot.Write(_writer, _tick, _remote.LastConsumedTick, _remote.RepeatsSinceConsume, vs, _parts);
         _hookSystem.CaptureView().Write(_writer);
         WriteMasterBlock(_writer);
+        _script?.SnapshotSent(_tick, vs);
         t.Send(_writer.Written, reliable: false);
         _meter.Stats.Sent(_writer.Length);
         _meter.Stats.SnapshotSent(_writer.Length);
@@ -421,14 +422,10 @@ public partial class Main
             {
                 case NetMessage.Snapshot when m.Length >= 5:
                     uint hostTick = System.BitConverter.ToUInt32(m, 1);
-                    bool restarted = hostTick + RemoteInputBuffer.RestartThreshold < _latestHostTick;
+                    bool take = _order.Accept(hostTick, out bool restarted);
                     if (restarted) _meter.Stats.ResetSequence();
                     _meter.Stats.SnapshotReceived(hostTick, m.Length, Protocol.SnapshotEveryTicks);
-                    if (hostTick > _latestHostTick || restarted)
-                    {
-                        _latestHostTick = hostTick;
-                        _latestSnapshot = m;
-                    }
+                    if (take) _latestSnapshot = m;
                     break;
                 case NetMessage.Events:
                     ApplyEvents(m);
@@ -458,6 +455,7 @@ public partial class Main
         _snapshotsReceived++;
         _haveSnapshot = true;
         SyncGuestOnboarding();
+        _script?.SnapshotApplied(header.HostTick, vs);
         _remoteState = vs;
         _remoteAge = 0f;
         if (_sendTimeUsec.TryGetValue(header.AckGuestTick, out var sentAt))

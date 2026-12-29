@@ -19,6 +19,20 @@ namespace ZweiAmSteuer.Boot;
 public partial class Main
 {
     internal CombatWorld Combat => _combat;
+    /// <summary>Zustand für den Vergleich Host gegen Gast in den Netztests.</summary>
+    internal SyncState SyncStateForTest(in VehicleNetState vehicle)
+    {
+        var s = SyncState.Of(_parts, vehicle, _mode == SessionMode.Guest ? _replica : null);
+        s.Add("einstieg/stufe", Onboarding.Stage);
+        if (_zm != null)
+        {
+            s.Add("meister/runde", _zmRunRound);
+            s.Add("meister/kaeufe", _zm.Purchases);
+            s.Add("meister/auswahl", _zm.Selected);
+            s.Add("meister/budget", _zm.Budget, System.Math.Max(0.02, _zm.Budget / 1000.0));
+        }
+        return s;
+    }
     internal CardDraft Draft => _draft;
     internal CardPool Pool => _pool;
     internal SpecialSlot Special => _special;

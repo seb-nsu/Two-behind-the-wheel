@@ -31,7 +31,7 @@ public partial class DuelMain
     private NetRole _net;
     private bool _hosting;
     private uint _netTick;
-    private uint _lastHostTick;
+    private SnapshotOrder _order = new();
     private byte[]? _latestState;
     private readonly RemoteInputBuffer _remote = new();
     private readonly ByteWriter _netWriter = new(4096);
@@ -113,7 +113,7 @@ public partial class DuelMain
                     break;
                 case NetMessage.Snapshot when _net == NetRole.Guest && m.Length >= 5:
                     uint tick = System.BitConverter.ToUInt32(m, 1);
-                    if (tick > _lastHostTick || tick + 600 < _lastHostTick) { _lastHostTick = tick; _latestState = m; }
+                    if (_order.Accept(tick, out _)) _latestState = m;
                     break;
                 case NetMessage.Events when _net == NetRole.Guest:
                     var er = new ByteReader(m);
@@ -149,7 +149,7 @@ public partial class DuelMain
         _netTick++;
         var (controls, autoFlavor) = GuestControls(sim);
         var packet = DuelSimulation.Pack(controls, _netTick, autoFlavor);
-        packet.ViewTick = _lastHostTick;
+        packet.ViewTick = _order.Latest;
         _netSent.Add(packet);
         if (_netSent.Count > Protocol.InputRedundancy) _netSent.RemoveAt(0);
         for (int i = 0; i < _netSent.Count; i++) _netScratch[i] = _netSent[i];
@@ -164,6 +164,7 @@ public partial class DuelMain
             sim.ReadState(ref r);
             _latestState = null;
             StatesReceived++;
+            NetTestApplied(sim);
         }
         else sim.ExtrapolateCars(dt);
 
@@ -219,6 +220,7 @@ public partial class DuelMain
         _netWriter.Byte((byte)NetMessage.Snapshot);
         _netWriter.UInt(_netTick);
         _sim.WriteState(_netWriter);
+        NetTestSent(_sim);
         t.Send(_netWriter.Written, reliable: false);
     }
 
@@ -231,7 +233,7 @@ public partial class DuelMain
         _netBot = null;
         _netSent.Clear();
         _latestState = null;
-        _lastHostTick = 0;
+        _order = new SnapshotOrder();
         _netTick = 0;
         StartDuel();
     }
@@ -270,6 +272,33 @@ public partial class DuelMain
     private const uint NetTestTicks = 60 * 20;
     private DuelFormat _netTestFormat;
 
+#if TESTSKRIPTE
+    /// <summary>Vergleich Host gegen Gast nach jedem Snapshot, nur im Netztest.</summary>
+    private Testing.NetCompare? _compare;
+
+    private void NetTestSent(DuelSimulation sim)
+    {
+        if (_netTest) _compare?.Write(_netTick.ToString(), Core.Net.SyncState.Of(sim));
+    }
+
+    private void NetTestApplied(DuelSimulation sim)
+    {
+        if (!_netTest || _compare == null) return;
+        _compare.Step(sim.Phase.ToString());
+        _compare.Compare(_order.Latest.ToString(), Core.Net.SyncState.Of(sim));
+    }
+
+    private void NetTestWatch() => _compare?.Watch();
+    private bool NetTestSame() => _compare == null || _compare.Finish(atLeast: 250);
+    private string NetTestSummary() => NetHost || _compare == null ? "" : " " + _compare.Summary;
+#else
+    private void NetTestSent(DuelSimulation sim) { }
+    private void NetTestApplied(DuelSimulation sim) { }
+    private void NetTestWatch() { }
+    private bool NetTestSame() => true;
+    private string NetTestSummary() => "";
+#endif
+
     /// <summary>
     /// Zwei Prozesse über ENet: Host wählt online und lauscht, der Gast verbindet. Beide Wagen fährt ein Bot. Mit
     /// <c>--zwei-gegen-zwei</c> läuft 2:2: Der Host wählt es, der Gast erwartet es und muss es aus dem Welcome übernehmen.
@@ -280,6 +309,9 @@ public partial class DuelMain
         int port = portArg != null && int.TryParse(portArg["--port=".Length..], out int p) ? p : EnetTransport.DefaultPort;
         string? lat = System.Linq.Enumerable.FirstOrDefault(args, a => a.StartsWith("--net-latency="));
         if (lat != null && double.TryParse(lat["--net-latency=".Length..], out double ms)) NetSession.SimulatedLatencyMs = ms;
+#if TESTSKRIPTE
+        _compare = new Testing.NetCompare(System.Linq.Enumerable.Contains(args, "--duell-netz-host"), port);
+#endif
         _netTestFormat = System.Linq.Enumerable.Contains(args, "--zwei-gegen-zwei") ? DuelFormat.TwoVsTwo : DuelFormat.OneVsOne;
         if (System.Linq.Enumerable.Contains(args, "--duell-netz-host"))
         {
@@ -305,6 +337,7 @@ public partial class DuelMain
     private void NetTestCheck(DuelSimulation? sim, bool gone = false)
     {
         if (!_netTest || _netTestDone || sim == null) return;
+        NetTestWatch();
         var b = sim.Cars[1].Position;
         if (_netTick == 30) _netStartB = b;
         if (_netTick > 30) _netMovedB = Mathf.Max(_netMovedB, (b - _netStartB).Length());
@@ -325,6 +358,8 @@ public partial class DuelMain
     {
         string side = NetHost ? "Host" : "Gast";
         _netTestDone = true;
+        ok &= NetTestSame();
+        report += NetTestSummary();
         if (ok) GD.Print($"DUELL-NETZ OK [{side}] {report}");
         else GD.PrintErr($"DUELL-NETZ FEHLER [{side}] {report}");
         NetSession.Close(silent: true);

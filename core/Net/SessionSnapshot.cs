@@ -241,6 +241,9 @@ public sealed class CombatReplica
     public uint ViewTick { get; private set; }
     private uint _snapshotTick;
 
+    /// <summary>Wohin Gegner <paramref name="i"/> laut letztem Snapshot gehört (die Anzeige gleitet noch dorthin).</summary>
+    public Vector2 TargetOf(int i) => _target[i];
+
     public void Apply(ref ByteReader r, CombatWorld w, uint hostTick)
     {
         w.SetReplicaWheelAngle(r.Half());

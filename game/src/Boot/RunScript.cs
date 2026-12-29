@@ -50,6 +50,12 @@ public abstract class RunScript
     /// <summary>Gast vor dem Empfang: Test für Verbindungsabbruch und Wiederverbinden.</summary>
     public virtual void BeforeGuestReceive(uint tick) { }
 
+    /// <summary>Host, bevor ein Snapshot rausgeht: Der Netztest hält den Zustand für den Vergleich fest.</summary>
+    public virtual void SnapshotSent(uint hostTick, in Core.Net.VehicleNetState vehicle) { }
+
+    /// <summary>Gast, gleich nach dem Übernehmen eines Snapshots und vor der eigenen Vorhersage.</summary>
+    public virtual void SnapshotApplied(uint hostTick, in Core.Net.VehicleNetState vehicle) { }
+
     /// <summary>Die Gegenseite ist weg oder hat beendet.</summary>
     public virtual void PeerGone(string why) { }
 }

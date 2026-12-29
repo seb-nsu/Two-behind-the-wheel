@@ -168,6 +168,8 @@ for t in "${tests[@]}"; do
     netz)         netz netz 24690 ;;
     netz-abbruch) netz netz-abbruch 24691 --net-drop=300 ;;
     netz-einstieg) netz netz-einstieg 24695 --einstieg=1 ;;
+    # Nicht in der Standardliste: zeigt einen bekannten Fehler (Neustart in den ersten 10 s friert den Gast ein, docs/KOOP-TESTS.md).
+    netz-neustart) netz netz-neustart 24696 --net-neustart=300 ;;
     netz-zm)      netz_zm netz-zm 24692 ;;
     netz-duell)   netz_duell netz-duell 24693 ;;
     netz-duell-2v2) netz_duell netz-duell-2v2 24694 --zwei-gegen-zwei ;;
