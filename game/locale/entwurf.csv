@@ -837,3 +837,6 @@ CONTROLS_PING,"Avisos sobre el camión y en el minimapa: cruceta izquierda «Por
 PING_HERE,¡Por aquí!,Por aqui!,Сюда!,こっちだ！,这边走！,52d2de96,
 PING_DANGER,¡Cuidado!,Cuidado!,Осторожно!,気をつけて！,小心！,44e393cb,
 PING_FUEL,¡Repostar!,Abastecer!,Заправка!,給油！,加油！,baa74016,
+MENU_FLASHES_NORMAL,Menos destellos: no,Menos clarões: não,Меньше вспышек: выкл.,フラッシュ軽減：オフ,减少强光：关,ae70d7be,
+MENU_FLASHES_FEWER,Menos destellos: sí,Menos clarões: sim,Меньше вспышек: вкл.,フラッシュ軽減：オン,减少强光：开,d2bd973a,
+MENU_FLASHES_DETAIL,"Sí: las explosiones grandes no muestran el destello, solo el anillo y el humo. Para quien sea sensible a los destellos.","Sim: as grandes explosões não mostram o clarão, só o anel e a fumaça. Para quem é sensível a clarões.","Вкл.: у больших взрывов нет яркой вспышки, только кольцо и дым. Для тех, кто чувствителен к вспышкам света.",オン：大きな爆発の強い光を消し、輪とけむりだけにします。強い光が苦手な人向けです。,开：大爆炸不再出现强光，只有光环和烟。适合对强光不适的人。,4ef5e055,
