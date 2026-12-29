@@ -244,7 +244,7 @@ jobs:
           kennung="$(tr -d '[:space:]' < .godot-version)"
           v="${kennung%%-*}"
           curl -sSL -o godot.zip "https://github.com/godotengine/godot/releases/download/${v}-stable/Godot_v${v}-stable_mono_win64.zip"
-          # Das Windows-Image hat kein unzip mehr (seit 21.12.2026). Das tar von Windows selbst entpackt auch ZIP, das der Git Bash nicht.
+          # Das Windows-Image hat kein unzip. Das tar von Windows selbst entpackt auch ZIP, das der Git Bash nicht.
           entpacken() { mkdir -p "$2"; /c/Windows/System32/tar.exe -xf "$1" -C "$2"; }
           entpacken godot.zip "$HOME/godot"
           echo "GODOT=$HOME/godot/Godot_v${v}-stable_mono_win64/Godot_v${v}-stable_mono_win64_console.exe" >> "$GITHUB_ENV"
