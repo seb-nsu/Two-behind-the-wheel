@@ -43,6 +43,7 @@ namespace ZweiAmSteuer.Testing;
 /// <item><c>--foto-bilder=ordner</c>: Fotomodus, je Kamerafahrt ein Foto mitten in der Horde (braucht ein Fenster)</item>
 /// <item><c>--replay-clip=ordner</c>: Bot fährt 18 s, Replay-Taste, echter Beispiel-Clip hoch und quer (braucht ein Fenster)</item>
 /// <item><c>--bewegung-test</c>: alle Gegner und Bosse auf Rutschen, starre Haltung, Schweben und Zittern prüfen, Ergebnis als Liste</item>
+/// <item><c>--versuch-bilder=ordner</c>: feste Bilder für die Bildversuche (mit <c>--versuch=…</c>, <c>--biom=…</c>, <c>--schicht=…</c>)</item>
 /// <item><c>--net-smoke-host</c> / <c>--net-smoke-guest</c>: zwei Prozesse über ENet (mit <c>--net-drop=T</c>)</item>
 /// </list>
 /// </summary>
@@ -72,6 +73,7 @@ public static class RunScripts
         if (args.Contains("--vulkan-test")) return new VolcanoScript(main);
         if (args.Contains("--boss-test")) return new BossScript(main);
         if (args.Contains("--bewegung-test")) return new MovementScript(main);
+        if (args.FirstOrDefault(a => a.StartsWith("--versuch-bilder=")) is { } trial) return new TrialScript(main, trial["--versuch-bilder=".Length..]);
         if (args.Contains("--schicht-test")) return new SchichtScript(main);
         if (args.Contains("--tipps-test")) return new TippsScript(main);
         if (args.Contains("--einstieg-test")) return new EinstiegScript(main);

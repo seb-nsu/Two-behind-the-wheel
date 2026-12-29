@@ -1210,6 +1210,7 @@ public partial class Main : Node3D
         var tween = ring.CreateTween();
         tween.TweenProperty(ring, "scale", new Vector3(r, 1f, r), 0.25).From(new Vector3(0.5f, 1f, 0.5f));
         tween.TweenCallback(Callable.From(ring.QueueFree));
+        World.LookTrials.AddPunch(this, center, r, color);
     }
 
     private void UpdateHud()

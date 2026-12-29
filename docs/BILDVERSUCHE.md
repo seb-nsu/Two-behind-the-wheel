@@ -1,0 +1,137 @@
+# Bildversuche und Bildbewertung
+
+**Stand:** 29. Dezember 2026. Alles hier ist **standardmäßig aus**. Ob etwas bleibt, entscheidet Sebastian.
+
+Einschalten, auch kombiniert: `godot --path game -- --versuch=glow,tonwert,kaustik,wucht`. Code: `game/src/World/LookTrials.cs`.
+Vergleichsbilder neu erzeugen: `--versuch-bilder=ORDNER`, dazu `--biom=hafen` oder `--schicht=3`.
+
+## 1. Ergebnis
+
+Zeit der Grafikkarte bei 960×540 im Hafen am Wasser, 300 Gegner. „Prozessor-Grafik“ ist die eingebaute AMD-Grafik desselben
+Rechners und steht hier für schwache Geräte. Ein Steam Deck wurde nicht gemessen.
+
+| Versuch | Radeon RX 7900 XT | Prozessor-Grafik | Empfehlung |
+| --- | --- | --- | --- |
+| `glow` | 0,02 ms | rund 0,9 ms | übernehmen: Turbo und Scheinwerfer werden klarer, sonst leuchtet nichts |
+| `wucht` | nicht gemessen | 0,02 ms (mit und ohne: 6,18 und 6,16 ms) | übernehmen: Eine Explosion war bisher nur ein Ring |
+| `kaustik` | 0,10 ms | nicht messbar | Geschmackssache: passt nur mit 8 Pixeln je Meter, das Wasser wird unruhiger und der See grüner |
+| `tonwert` (Filmic) | 0,04 ms | nicht messbar | eher nicht: Farben werden etwas matter, der Look lebt von kräftigen Farben |
+
+Schwankung zwischen zwei gleichen Läufen: 0,005 ms (RX 7900 XT) und rund 0,2 ms (Prozessor-Grafik).
+
+**Verworfen und nicht im Code:** Regenringe (verbiegen nur die Spiegelung, aus der Spielkamera bleibt eine glatte, leere
+Fläche) und die Tonwertkurve AgX (graut die Palette aus). **Nicht versucht**, weil sie sich mit dem PS1-Look beißen: Normal
+Maps, SSAO, weiche Schatten.
+
+![Glow](bildversuche/glow.jpg)
+![Wucht](bildversuche/wucht.jpg)
+![Wasser](bildversuche/wasser.jpg)
+![Tonwertkurve](bildversuche/tonwert.jpg)
+
+Der Blitz bei `wucht` dauert 0,13 s und kommt nur bei Radien ab 2,5 m. Vor einer Übernahme gehört er an einen Schalter für
+weniger Blitze (Annahme: Viele Explosionen kurz nacheinander können Menschen mit Lichtempfindlichkeit stören).
+
+## 2. Große Effekte: Ankündigung, Einschlag, Nachwirkung
+
+Geprüft am Code und an Bildern. Maßstab: bei Gefahr mindestens 0,3 s Ankündigung, der Einschlag ist die hellste und
+größte Form mit Ton, danach Spuren.
+
+| Effekt | Ankündigung | Einschlag | Nachwirkung |
+| --- | --- | --- | --- |
+| Bossangriffe mit Zielkreis | gut: 0,7 bis 1,8 s, Kreis wird kräftiger | Ring, Wackeln. **Ohne eigenen Ton** bei Gasflasche, auftauchender Krake, Stampfer und Wutanfall. Bei Dornen, Magma, Netz, Fisch, Schreck und Guano gibt es gar keinen Einschlag-Effekt | gut, wo eine Fläche liegen bleibt, sonst keine |
+| Explosionen (Böller-Zwerg, Gasflasche) | Böller-Zwerg läuft auf den Wagen zu; Bossangriff mit Kreis | nur ein dünner Ring über 0,25 s, **kein eigener Ton** | keine |
+| Boss besiegt | nicht nötig | gut: Anhalten, starkes Wackeln, Ton | nicht im Detail geprüft |
+| Boss wird wütend | nicht nötig | kurzes Anhalten | gut: rötlicher, etwas größer |
+
+Ursache des fehlenden Tons: `SpawnBlast` in `game/src/Boot/Main.cs` spielt für `BlastKind.Explosion`, `Speaker`,
+`Shatter` und `Foam` keinen. Annahme: ein Versehen, denn Mörser und Fettbrand haben einen. Nicht geändert.
+
+## 3. Bildbewertung dreier Szenen
+
+0 = Platzhalter, 1 = einfach, 2 = gut und eigenständig, 3 = Vorzeigestück. Bestanden, wenn nichts unter 2 liegt und kein
+Durchfaller zutrifft. Bilder aus dem laufenden Spiel (Spieltests), bewertet von Claude, also eine Einschätzung.
+
+### Meute am Strand
+
+![Meute](bildversuche/szene-meute.jpg)
+
+| Kategorie | Zahl | Begründung |
+| --- | --- | --- |
+| Stil | 2 | Eiswagen, Zwerge und Pixelboden gehören sichtbar zusammen |
+| Hauptfigur | 3 | roter Wagen mit Eiskugel ist auch im Gedränge sofort zu finden |
+| Gegner und Hindernisse | 2 | Elite ist deutlich größer, die Meute liest sich als Masse |
+| Belohnung und Bedienbares | 2 | Fadenkreuz und Drops heben sich ab |
+| Umgebung | 1 | große leere Sandfläche, kaum Größenbezug in der Mitte der Arena |
+| Material und Textur | 2 | ein Raster, Windrippel und Kiesel wiederholen sich passend |
+| Licht und Bild | 2 | klare Sonne, gute Schatten |
+| Effekte und Bewegung | 1 | weggerammte Gegner fliegen als glatte graue Kapseln davon |
+| Oberfläche | 2 | lesbar; die abgeschnittene Tastenzeile unten gibt es nur im Entwicklungs-Build |
+| Leistung | 2 | 0,29 ms, auf der Prozessor-Grafik 6,4 ms, 397 Zeichenaufrufe |
+
+**Nicht bestanden.** Durchfaller: Die Kapseln wirken wie Platzhalter.
+
+### Abschlussboss Grillkönig
+
+![Boss](bildversuche/szene-boss.jpg)
+
+| Kategorie | Zahl | Begründung |
+| --- | --- | --- |
+| Stil | 3 | ein wütender Grill als Boss trägt das Thema |
+| Hauptfigur | 3 | Wagen klar im Mittelpunkt |
+| Gegner und Hindernisse | 2 | Zustand „Deckel offen“ ist an Form und Marke erkennbar |
+| Belohnung und Bedienbares | 2 | Hinweis sagt, was zu tun ist |
+| Umgebung | 1 | leerer Sand rund um den Kampf |
+| Material und Textur | 2 | Boss im gleichen Pixelraster |
+| Licht und Bild | 2 | Glut leuchtet von innen |
+| Effekte und Bewegung | 2 | Glutfläche zeigt die Gefahr, der Einschlag ist schwach (Abschnitt 2) |
+| Oberfläche | 1 | Lebensbalken und Meldung liegen über dem Boss |
+| Leistung | 2 | gleiche Arena wie oben, der Boss selbst wurde nicht einzeln gemessen |
+
+**Nicht bestanden.** Durchfaller: Die Oberfläche verdeckt das Geschehen. Der Test hält den Boss für das Bild vor dem Wagen
+fest; im Spiel steht er oft, aber nicht immer dort.
+
+### Nachtschicht im Vulkan-Freizeitpark
+
+![Nacht](bildversuche/szene-nacht.jpg)
+
+| Kategorie | Zahl | Begründung |
+| --- | --- | --- |
+| Stil | 2 | Stimmung kippt deutlich, der Look bleibt |
+| Hauptfigur | 3 | der Lichtkegel führt den Blick zum Wagen |
+| Gegner und Hindernisse | 2 | im Licht gut, am Rand absichtlich nur als Schemen |
+| Belohnung und Bedienbares | 1 | Fadenkreuz und Drops versinken außerhalb des Kegels |
+| Umgebung | 1 | vom Freizeitpark ist nichts zu sehen, die Szene könnte überall sein |
+| Material und Textur | 2 | Boden im Kegel lebt |
+| Licht und Bild | 2 | klare Lichtrichtung, starker Kontrast |
+| Effekte und Bewegung | 1 | wieder graue Kapseln, Scheinwerfer ohne sichtbare Lichtquelle |
+| Oberfläche | 2 | bleibt hell und lesbar |
+| Leistung | 2 | Tagfassung 0,30 ms und 5,2 ms; die Nacht wurde nicht einzeln gemessen |
+
+**Nicht bestanden.** Durchfaller: Die Dunkelheit verdeckt die Gestaltung des Parks.
+
+### Vorschläge zu allem unter 2 (nichts davon ist geändert)
+
+1. Weggerammte Gegner als ihr eigenes Modell fliegen lassen statt als Kapsel. Wirkt in zwei Szenen, kleiner Eingriff.
+2. Lebensbalken des Bosses schmaler und ganz nach oben, die Meldung unter die Bildmitte.
+3. Strandmitte mit flachen Dingen füllen, die nicht bremsen: Handtücher, Spuren, Sandburgen.
+4. Nachts eigene Lichter je Biom, zum Beispiel Lampions, Lava und Buden.
+5. Fadenkreuz und Drops nachts über der Abdunklung zeichnen.
+6. Für die Scheinwerfer den Versuch `glow` übernehmen, er bringt die sichtbare Lichtquelle mit.
+
+## 4. Leistung je Biom
+
+`bash tools/leistung.sh --sekunden=6`, 29.12.2026, ohne Versuche, 300 Gegner. Alle liegen unter den 12 ms, die die Basis
+als Startwert für das schwächste Zielgerät nennt, und unter 500 Zeichenaufrufen.
+
+| Biom | RX 7900 XT | Prozessor-Grafik | Zeichenaufrufe | Dreiecke |
+| --- | --- | --- | --- | --- |
+| Strand | 0,29 ms | 6,4 ms | 397 | 114.000 |
+| Campingplatz | 0,30 ms | 4,7 ms | 476 | 106.000 |
+| Kleingarten | 0,31 ms | 7,9 ms | 441 | 383.000 |
+| Hafen | 0,31 ms | 6,7 ms | 445 | 108.000 |
+| Vulkan | 0,30 ms | 5,2 ms | 441 | 95.000 |
+
+Teuerster Posten sind die Schatten: im Hafen 0,15 ms und 1,5 ms.
+**Offen:** Auf der Prozessor-Grafik lag die ganze Bildzeit am Strand (14 ms), im Hafen (19 ms) und im Kleingarten (55 ms) weit
+über der Zeit der Grafikkarte. Der Grund ist nicht geklärt (Annahme: Das Bild muss zum Monitor an der anderen Karte kopiert
+werden). Auf einem echten schwachen Gerät nachmessen.

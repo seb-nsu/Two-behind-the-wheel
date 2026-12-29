@@ -147,6 +147,8 @@ for t in "${tests[@]}"; do
     hafen)        einzeln hafen 120 "HAFEN-TEST OK" --hafen-test --biom=hafen ;;
     vulkan)       einzeln vulkan 120 "VULKAN-TEST OK" --vulkan-test --biom=vulkan ;;
     boss)         einzeln boss 120 "BOSS-TEST OK" --boss-test ;;
+    # Nicht in der Standardliste: gibt eine Liste zum Ansehen aus, kein Urteil (docs/KOOP-TESTS.md).
+    bewegung)     einzeln bewegung 150 "BEWEGUNG-TEST OK" --bewegung-test; grep -aE "^BEWEGUNG \[|^  .* · " "$logs/bewegung.log" ;;
     schicht)      einzeln schicht 120 "SCHICHT-TEST OK" --schicht-test --schicht=5 ;;
     tipps)        einzeln tipps 150 "TIPPS-TEST OK" --tipps-test ;;
     einstieg)     einzeln einstieg 120 "EINSTIEG-TEST OK" --einstieg-test --einstieg=1 ;;

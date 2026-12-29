@@ -140,6 +140,8 @@ foreach ($t in $Tests) {
         'hafen'        { Einzeln 'hafen' 120 'HAFEN-TEST OK' @('--hafen-test', '--biom=hafen') }
         'vulkan'       { Einzeln 'vulkan' 120 'VULKAN-TEST OK' @('--vulkan-test', '--biom=vulkan') }
         'boss'         { Einzeln 'boss' 120 'BOSS-TEST OK' @('--boss-test') }
+        # Nicht in der Standardliste: gibt eine Liste zum Ansehen aus, kein Urteil (docs/KOOP-TESTS.md).
+        'bewegung'     { Einzeln 'bewegung' 150 'BEWEGUNG-TEST OK' @('--bewegung-test') }
         'schicht'      { Einzeln 'schicht' 120 'SCHICHT-TEST OK' @('--schicht-test', '--schicht=5') }
         'tipps'        { Einzeln 'tipps' 150 'TIPPS-TEST OK' @('--tipps-test') }
         'einstieg'     { Einzeln 'einstieg' 120 'EINSTIEG-TEST OK' @('--einstieg-test', '--einstieg=1') }

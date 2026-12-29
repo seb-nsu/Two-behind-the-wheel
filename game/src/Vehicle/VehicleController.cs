@@ -140,7 +140,7 @@ public partial class VehicleController : CharacterBody3D
         // blau sobald der Turbo geladen ist (Loslassen lohnt sich).
         _turboGlow = new MeshInstance3D
         {
-            Mesh = new CylinderMesh { TopRadius = 0.05f, BottomRadius = 0.55f, Height = 2.4f, RadialSegments = 12, Rings = 1, Material = Greybox.Mat(new Color(0.3f, 0.85f, 1f, 0.85f), unshaded: true) },
+            Mesh = new CylinderMesh { TopRadius = 0.05f, BottomRadius = 0.55f, Height = 2.4f, RadialSegments = 12, Rings = 1, Material = Greybox.Mat(LookTrials.Bright(new Color(0.3f, 0.85f, 1f, 0.85f), 1.8f), unshaded: true) },
             Position = new Vector3(0, -0.2f, 3.3f),
             RotationDegrees = new Vector3(-90, 0, 0),
             Visible = false,

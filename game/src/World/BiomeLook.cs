@@ -65,6 +65,7 @@ public static class BiomeLook
             env.AdjustmentEnabled = true;
             env.AdjustmentSaturation = mood.Saturation;
             env.AdjustmentContrast = 1.04f;
+            LookTrials.ApplyEnvironment(env); // Bildversuche, standardmäßig aus
             we.Environment = env;
         }
         if (main.GetNodeOrNull<DirectionalLight3D>("Sun") is { } sun)
