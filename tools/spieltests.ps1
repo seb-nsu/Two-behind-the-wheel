@@ -6,7 +6,7 @@
 #   powershell -ExecutionPolicy Bypass -File tools\spieltests.ps1 smoke menue         # nur einzelne Tests
 #   powershell -ExecutionPolicy Bypass -File tools\spieltests.ps1 -Exe build\windows\ZweiAmSteuer.console.exe
 #
-# Tests: smoke, hof, hof-ramme, ende, ende-wrack, ende-kunde, ende-finalboss, menue, texte, musik, replay, camping, garten, hafen, vulkan, boss, schicht, tipps, einstieg, foto, demo, friendspass, vollversion, muell, traktor, limo, pizza, feuerwehr, fahrschule, gamepad, renn, zombiemeister, duell, duell-2v2, netz, netz-abbruch, netz-einstieg, netz-zm, netz-duell, netz-duell-2v2.
+# Tests: smoke, hof, hof-ramme, ende, ende-wrack, ende-kunde, ende-finalboss, menue, texte, musik, replay, camping, garten, hafen, vulkan, boss, schicht, tipps, einstieg, foto, demo, beenden, friendspass, vollversion, muell, traktor, limo, pizza, feuerwehr, fahrschule, gamepad, renn, zombiemeister, duell, duell-2v2, netz, netz-abbruch, netz-einstieg, netz-neustart, netz-neustart-host, beenden-netz, netz-zm, netz-duell, netz-duell-2v2.
 # Godot findet tools\godot-finden.ps1: GODOT_MONO_BIN oder GODOT_BIN (nur .NET-Fassung) oder die Fassung laut .godot-version in der Spiele-Basis.
 # Logs landen in $env:SPIELTEST_LOGS (Standard spieltest-logs\).
 # Voraussetzung mit Editor: einmal "--import" und "dotnet build game\ZweiAmSteuer.sln".
@@ -22,7 +22,7 @@ $ErrorActionPreference = 'Stop'
 try { [Console]::OutputEncoding = [System.Text.Encoding]::UTF8 } catch { }
 $root = Split-Path -Parent $PSScriptRoot
 if (-not $Tests -or $Tests.Count -eq 0) {
-    $Tests = @('smoke', 'hof', 'hof-ramme', 'ende', 'ende-wrack', 'ende-kunde', 'ende-finalboss', 'menue', 'texte', 'musik', 'replay', 'camping', 'garten', 'hafen', 'vulkan', 'boss', 'schicht', 'tipps', 'einstieg', 'foto', 'demo', 'friendspass', 'vollversion', 'muell', 'traktor', 'limo', 'pizza', 'feuerwehr', 'fahrschule', 'gamepad', 'renn', 'zombiemeister', 'duell', 'duell-2v2', 'netz', 'netz-abbruch', 'netz-einstieg', 'netz-neustart', 'netz-neustart-host', 'netz-zm', 'netz-duell', 'netz-duell-2v2')
+    $Tests = @('smoke', 'hof', 'hof-ramme', 'ende', 'ende-wrack', 'ende-kunde', 'ende-finalboss', 'menue', 'texte', 'musik', 'replay', 'camping', 'garten', 'hafen', 'vulkan', 'boss', 'schicht', 'tipps', 'einstieg', 'foto', 'demo', 'beenden', 'friendspass', 'vollversion', 'muell', 'traktor', 'limo', 'pizza', 'feuerwehr', 'fahrschule', 'gamepad', 'renn', 'zombiemeister', 'duell', 'duell-2v2', 'netz', 'netz-abbruch', 'netz-einstieg', 'netz-neustart', 'netz-neustart-host', 'beenden-netz', 'netz-zm', 'netz-duell', 'netz-duell-2v2')
 }
 
 if ($Exe) {
@@ -42,12 +42,19 @@ $fehler = New-Object System.Collections.Generic.List[string]
 # Startet einen Prozess mit Zeitlimit; stdout und stderr landen in $log.
 function Start-Lauf([string[]]$argumente, [string]$log) {
     $alle = $basis + @('--') + $argumente
-    return Start-Process -FilePath $prog -ArgumentList $alle -NoNewWindow -PassThru `
+    $p = Start-Process -FilePath $prog -ArgumentList $alle -NoNewWindow -PassThru `
         -RedirectStandardOutput $log -RedirectStandardError "$log.err"
+    $null = $p.Handle # ohne diesen Zugriff liefert Windows PowerShell 5.1 später keinen ExitCode
+    return $p
 }
 
-function Warte([System.Diagnostics.Process]$p, [int]$sekunden) {
-    if (-not $p.WaitForExit($sekunden * 1000)) { $p.Kill(); Write-Host "   Zeitlimit $sekunden s überschritten" }
+# Die Testskripte enden mit 0 oder 1. Alles andere ist ein Absturz (z. B. 0xC0000005), auch nach der OK-Zeile.
+function Warte([System.Diagnostics.Process]$p, [int]$sekunden, [string]$name) {
+    if (-not $p.WaitForExit($sekunden * 1000)) { $p.Kill(); Write-Host "   Zeitlimit $sekunden s überschritten"; return }
+    if ($p.ExitCode -notin 0, 1) {
+        Write-Host ('   Absturz (Rückgabewert 0x{0:X8})' -f $p.ExitCode)
+        $fehler.Add($name)
+    }
 }
 
 function Log-Text([string]$log) {
@@ -60,7 +67,7 @@ function Einzeln([string]$name, [int]$limit, [string]$muster, [string[]]$argumen
     Write-Host ">> $name"
     $log = Join-Path $logs "$name.log"
     $p = Start-Lauf $argumente $log
-    Warte $p $limit
+    Warte $p $limit $name
     $text = Log-Text $log
     $zeile = ($text -split "`n") | Where-Object { $_ -match $muster } | Select-Object -Last 1
     if ($zeile) {
@@ -79,8 +86,8 @@ function Netz([string]$name, [int]$port, [string[]]$extra) {
     $h = Start-Lauf (@('--net-smoke-host', '--host', "--port=$port", '--net-latency=100') + $extra) $logHost
     Start-Sleep -Seconds 2
     $g = Start-Lauf (@('--net-smoke-guest', '--join=127.0.0.1', "--port=$port", '--net-latency=100') + $extra) $logGast
-    Warte $g 150
-    Warte $h 150
+    Warte $g 150 $name
+    Warte $h 150 $name
     $mh = 'NET-SMOKE OK \[Host\]'
     $mg = 'NET-SMOKE OK \[Gast\]'
     if ($extra -match '^--net-drop=') { $mh += '.*wiederverbunden=1'; $mg += '.*wiederverbunden=1' }
@@ -98,8 +105,8 @@ function NetzZm([string]$name, [int]$port) {
     $h = Start-Lauf @('--zm-netz-host', '--zombiemeister', '--host', "--port=$port", '--net-latency=80') $logHost
     Start-Sleep -Seconds 2
     $g = Start-Lauf @('--zm-netz-gast', '--join=127.0.0.1', "--port=$port", '--net-latency=80') $logGast
-    Warte $g 150
-    Warte $h 150
+    Warte $g 150 $name
+    Warte $h 150 $name
     $th = Log-Text $logHost
     $tg = Log-Text $logGast
     (($th + "`n" + $tg) -split "`n") | Where-Object { $_ -match 'NET-ZM' } | Write-Host
@@ -114,12 +121,19 @@ function NetzDuell([string]$name, [int]$port, [string[]]$extra = @()) {
     $h = Start-Lauf (@('--duell-netz-host', "--port=$port", '--net-latency=80') + $extra) $logHost
     Start-Sleep -Seconds 2
     $g = Start-Lauf (@('--duell-netz-gast', '--join=127.0.0.1', "--port=$port", '--net-latency=80') + $extra) $logGast
-    Warte $g 120
-    Warte $h 120
+    Warte $g 120 $name
+    Warte $h 120 $name
     $th = Log-Text $logHost
     $tg = Log-Text $logGast
     (($th + "`n" + $tg) -split "`n") | Where-Object { $_ -match 'DUELL-NETZ' } | Write-Host
     if (-not ($th -match 'DUELL-NETZ OK \[Host\]' -and $tg -match 'DUELL-NETZ OK \[Gast\]')) { $fehler.Add($name) }
+}
+
+# .NET räumt mit 256 MB Vorrat bis zum Schluss nicht auf (siehe "beenden" in spieltests.sh).
+function Mit-Vorrat([scriptblock]$test) {
+    $vorher = $env:DOTNET_GCgen0size
+    $env:DOTNET_GCgen0size = '0x10000000'
+    try { & $test } finally { $env:DOTNET_GCgen0size = $vorher }
 }
 
 foreach ($t in $Tests) {
@@ -147,6 +161,9 @@ foreach ($t in $Tests) {
         'einstieg'     { Einzeln 'einstieg' 120 'EINSTIEG-TEST OK' @('--einstieg-test', '--einstieg=1') }
         'foto'         { Einzeln 'foto' 120 'FOTO-TEST OK' @('--foto-test') }
         'demo'         { Einzeln 'demo' 120 'VARIANTEN-TEST OK' @('--varianten-test', '--variante=demo', '--biom=vulkan', '--wagen=muell') }
+        # Absturz beim Beenden erzwingen, Erklärung in spieltests.sh.
+        'beenden'      { Mit-Vorrat { Einzeln 'beenden' 120 'VARIANTEN-TEST OK' @('--varianten-test', '--variante=demo', '--biom=vulkan', '--wagen=muell') } }
+        'beenden-netz' { Mit-Vorrat { Netz 'beenden-netz' 24698 @() } }
         'friendspass'  { Einzeln 'friendspass' 120 'VARIANTEN-TEST OK' @('--varianten-test', '--variante=friendspass') }
         'vollversion'  { Einzeln 'vollversion' 120 'VARIANTEN-TEST OK' @('--varianten-test') }
         'muell'        { Einzeln 'muell' 120 'MUELL-TEST OK' @('--muell-test', '--wagen=muell') }

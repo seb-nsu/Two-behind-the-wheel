@@ -88,3 +88,23 @@ Vorbild: `tools/mutants`, dort mit Schaltern im Spielcode, hier ohne.
 
 Unbemerkt waren: Snapshots ohne Reihenfolge, Karte wirkt beim Gast mehrfach (beide jetzt in `KoopFehlerTests`) und
 Rewind über 500 statt 150 ms (jetzt `Rewind_reicht_hoechstens_150_ms_zurueck`).
+
+## 5. Absturz beim Beenden (Linux, behoben 29.12.2026)
+
+Seit dem 06.12.2026 brachen Tests in der Linux-CI mit `malloc_consolidate(): unaligned fastbin chunk detected` oder
+einem Segfault ab. Es sah nach einem Absturz beim Start aus, weil im exportierten Build die letzten Zeilen noch im Puffer
+standen und im Log fehlten. Tatsächlich war der Test da schon bestanden.
+
+- **Ursache:** Beim Beenden waren noch viele C#-Verweise auf Godot-Objekte offen. Der Finalizer-Thread von .NET gab sie
+  frei, während die Engine ihre C#-Schicht abbaute. Betroffen waren vor allem Rechner mit sehr großem L3-Cache (Intel
+  Xeon 6973P/6975P/8573C), weil .NET dort bis zum Schluss kaum aufräumt.
+- **Behebung:** `Game._ExitTree` räumt vor dem Abbau auf (lokal gemessen 12 bis 25 ms).
+- **Beleg** auf GitHub-Rechnern mit 256 MB Vorrat (`DOTNET_GCgen0size`), damit der Fehler überall auftritt:
+
+  | Fassung | Test | ohne Aufräumen | mit Aufräumen |
+  |---|---|---|---|
+  | Godot | Demo und Müllwagen | 40 von 40 abgestürzt | 0 von 40 |
+  | Export | Netz-Host | 12 von 12 abgestürzt | 0 von 12 |
+
+- **Tests:** `beenden` und `beenden-netz`. Die Spieltests prüfen jetzt außerdem den Rückgabewert. Vorher galt ein Lauf,
+  der nach seiner OK-Zeile abstürzte, als bestanden. Der zweite Versuch nach einem Absturz ist entfallen.

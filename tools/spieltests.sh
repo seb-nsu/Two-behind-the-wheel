@@ -8,7 +8,7 @@
 #   bash tools/spieltests.sh --exe build/linux/ZweiAmSteuer.x86_64  # gegen den exportierten Build
 #   bash tools/spieltests.sh --exe build/linux/ZweiAmSteuer.x86_64 smoke
 #
-# Tests: smoke, hof, hof-ramme, ende, ende-wrack, ende-kunde, ende-finalboss, menue, texte, musik, replay, camping, garten, hafen, vulkan, boss, schicht, tipps, einstieg, foto, demo, friendspass, vollversion, muell, traktor, limo, pizza, feuerwehr, fahrschule, gamepad, renn, zombiemeister, duell, duell-2v2, netz, netz-abbruch, netz-einstieg, netz-neustart, netz-neustart-host, netz-zm, netz-duell, netz-duell-2v2.
+# Tests: smoke, hof, hof-ramme, ende, ende-wrack, ende-kunde, ende-finalboss, menue, texte, musik, replay, camping, garten, hafen, vulkan, boss, schicht, tipps, einstieg, foto, demo, beenden, friendspass, vollversion, muell, traktor, limo, pizza, feuerwehr, fahrschule, gamepad, renn, zombiemeister, duell, duell-2v2, netz, netz-abbruch, netz-einstieg, netz-neustart, netz-neustart-host, beenden-netz, netz-zm, netz-duell, netz-duell-2v2.
 # Godot findet tools/godot-finden.sh (GODOT_BIN, GODOT wie in der CI, sonst "godot" im PATH). Logs landen in $SPIELTEST_LOGS (Standard spieltest-logs/).
 # Voraussetzung mit Editor: einmal "godot --headless --path game --import" und "dotnet build game/ZweiAmSteuer.sln".
 # Ein Build mit Testskripte=false enthält die Skripte nicht; dort schlägt jeder Test fehl.
@@ -25,7 +25,7 @@ while [ $# -gt 0 ]; do
     *) tests+=("$1"); shift ;;
   esac
 done
-[ ${#tests[@]} -eq 0 ] && tests=(smoke hof hof-ramme ende ende-wrack ende-kunde ende-finalboss menue texte musik replay camping garten hafen vulkan boss schicht tipps einstieg foto demo friendspass vollversion muell traktor limo pizza feuerwehr fahrschule gamepad renn zombiemeister duell duell-2v2 netz netz-abbruch netz-einstieg netz-neustart netz-neustart-host netz-zm netz-duell netz-duell-2v2)
+[ ${#tests[@]} -eq 0 ] && tests=(smoke hof hof-ramme ende ende-wrack ende-kunde ende-finalboss menue texte musik replay camping garten hafen vulkan boss schicht tipps einstieg foto demo beenden friendspass vollversion muell traktor limo pizza feuerwehr fahrschule gamepad renn zombiemeister duell duell-2v2 netz netz-abbruch netz-einstieg netz-neustart netz-neustart-host beenden-netz netz-zm netz-duell netz-duell-2v2)
 
 if [ -n "$exe" ]; then
   [ -x "$exe" ] || { echo "Build nicht gefunden oder nicht ausführbar: $exe" >&2; exit 1; }
@@ -41,18 +41,17 @@ mkdir -p "$logs"
 fehler=()
 abstuerze=()
 
-# Seit 06.12.2026 stürzt der Linux-Export in der CI gelegentlich gleich nach dem Start ab
-# ("malloc_consolidate(): unaligned fastbin chunk detected", Core-Dump), bei wechselnden Tests (hof, netz-abbruch-Host).
-# Lokal und im nächsten Lauf nicht nachzustellen. Ein Absturz ohne OK-Zeile bekommt deshalb genau einen zweiten Versuch;
-# er bleibt als Warnung sichtbar (GitHub-Annotation und Zeile am Ende), damit er nicht untergeht.
-abgestuerzt() {  # abgestuerzt <log…>: true, wenn einer der Logs einen Absturz zeigt
-  grep -aqE "dumped core|malloc_consolidate|malloc\(\)|free\(\): |double free|corrupted|Segmentation fault|Aborted" "$@" 2>/dev/null
-}
-absturz_melden() {
-  abstuerze+=("$1")
-  echo "   Absturz beim Start, zweiter Versuch (Log des ersten: $2.absturz)"
-  [ -n "${GITHUB_ACTIONS:-}" ] && echo "::warning title=Spieltest-Absturz::$1 ist abgestürzt und wurde wiederholt (Log $2.absturz)"
-  return 0
+# absturz_pruefen <name> <rückgabewert…>: Ein Prozess, der nach seiner OK-Zeile abstürzt, ist kein bestandener Test.
+# Ab 128 hat ein Signal den Prozess beendet (134 Abort, 139 Segfault); 124 ist das Zeitlimit.
+# Im Export fehlen dann oft die letzten Zeilen im Log, weil sie noch im Puffer standen.
+absturz_pruefen() {
+  local name="$1" rc; shift
+  for rc in "$@"; do
+    [ "$rc" -ge 128 ] || continue
+    echo "   Absturz (Rückgabewert $rc)"
+    [ -n "${GITHUB_ACTIONS:-}" ] && echo "::error title=Spieltest-Absturz::$name ist mit Rückgabewert $rc abgestürzt"
+    abstuerze+=("$name")
+  done
 }
 
 # einzeln <name> <sekunden> <muster> <argumente…>: ein Prozess, OK-Zeile muss im Log stehen.
@@ -62,10 +61,7 @@ einzeln() {
   echo ">> $name"
   # Zeitlimit: Ohne gebaute C#-Assembly läuft kein Skript und Godot beendet sich nie.
   timeout "$limit" "${run[@]}" -- "$@" > "$log" 2>&1
-  if ! grep -aq "$muster" "$log" && abgestuerzt "$log"; then
-    mv "$log" "$log.absturz"; absturz_melden "$name" "$log"
-    timeout "$limit" "${run[@]}" -- "$@" > "$log" 2>&1
-  fi
+  absturz_pruefen "$name" $?
   if grep -aq "$muster" "$log"; then
     grep -a "$muster" "$log" | tail -1
     # Das godot-ai-Addon streicht seinen Autoload beim Export selbst (Codex-Prüfung T1). Fehlt das, steht es hier.
@@ -83,10 +79,10 @@ netz_zm() {
   local host="$logs/$name-host.log" gast="$logs/$name-gast.log"
   echo ">> $name"
   timeout 150 "${run[@]}" -- --zm-netz-host --zombiemeister --host --port="$port" --net-latency=80 > "$host" 2>&1 &
-  local pid=$!
+  local pid=$! rc
   sleep 2
   timeout 150 "${run[@]}" -- --zm-netz-gast --join=127.0.0.1 --port="$port" --net-latency=80 > "$gast" 2>&1
-  wait "$pid"
+  rc=$?; wait "$pid"; absturz_pruefen "$name" $? $rc
   grep -a "NET-ZM" "$host" "$gast"
   grep -aq "NET-ZM OK \[Host\]" "$host" && grep -aq "NET-ZM OK \[Gast\]" "$gast" || fehler+=("$name")
 }
@@ -98,10 +94,10 @@ netz_duell() {
   local host="$logs/$name-host.log" gast="$logs/$name-gast.log"
   echo ">> $name"
   timeout 120 "${run[@]}" -- --duell-netz-host --port="$port" --net-latency=80 "$@" > "$host" 2>&1 &
-  local pid=$!
+  local pid=$! rc
   sleep 2
   timeout 120 "${run[@]}" -- --duell-netz-gast --join=127.0.0.1 --port="$port" --net-latency=80 "$@" > "$gast" 2>&1
-  wait "$pid"
+  rc=$?; wait "$pid"; absturz_pruefen "$name" $? $rc
   grep -a "DUELL-NETZ" "$host" "$gast"
   grep -aq "DUELL-NETZ OK \[Host\]" "$host" && grep -aq "DUELL-NETZ OK \[Gast\]" "$gast" || fehler+=("$name")
 }
@@ -112,19 +108,11 @@ netz() {
   local host="$logs/$name-host.log" gast="$logs/$name-gast.log" muster_host="NET-SMOKE OK \[Host\]" muster_gast="NET-SMOKE OK \[Gast\]"
   echo ">> $name"
   if [[ " $* " == *" --net-drop="* ]]; then muster_host+=".*wiederverbunden=1"; muster_gast+=".*wiederverbunden=1"; fi
-  local versuch
-  for versuch in 1 2; do
-    timeout 150 "${run[@]}" -- --net-smoke-host --host --port="$port" --net-latency=100 "$@" > "$host" 2>&1 &
-    local pid=$!
-    sleep 2
-    timeout 150 "${run[@]}" -- --net-smoke-guest --join=127.0.0.1 --port="$port" --net-latency=100 "$@" > "$gast" 2>&1
-    wait "$pid"
-    if [ "$versuch" = 1 ] && ! { grep -aq "$muster_host" "$host" && grep -aq "$muster_gast" "$gast"; } && abgestuerzt "$host" "$gast"; then
-      mv "$host" "$host.absturz"; mv "$gast" "$gast.absturz"; absturz_melden "$name" "$host"
-      continue
-    fi
-    break
-  done
+  timeout 150 "${run[@]}" -- --net-smoke-host --host --port="$port" --net-latency=100 "$@" > "$host" 2>&1 &
+  local pid=$! rc
+  sleep 2
+  timeout 150 "${run[@]}" -- --net-smoke-guest --join=127.0.0.1 --port="$port" --net-latency=100 "$@" > "$gast" 2>&1
+  rc=$?; wait "$pid"; absturz_pruefen "$name" $? $rc
   grep -a "NET-SMOKE" "$host" "$gast"
   grep -aq "$muster_host" "$host" && grep -aq "$muster_gast" "$gast" || fehler+=("$name")
 }
@@ -154,6 +142,10 @@ for t in "${tests[@]}"; do
     einstieg)     einzeln einstieg 120 "EINSTIEG-TEST OK" --einstieg-test --einstieg=1 ;;
     foto)         einzeln foto 120 "FOTO-TEST OK" --foto-test ;;
     demo)         einzeln demo 120 "VARIANTEN-TEST OK" --varianten-test --variante=demo --biom=vulkan --wagen=muell ;;
+    # Absturz beim Beenden erzwingen: Mit 256 MB Vorrat räumt .NET bis zum Schluss nicht auf, dann ist beim Beenden
+    # am meisten offen. Ohne das Aufräumen in Game._ExitTree endet unter Linux "beenden" mit Godot und "beenden-netz"
+    # im exportierten Build mit Rückgabewert 134 oder 139 (docs/KOOP-TESTS.md, Abschnitt 5).
+    beenden)      DOTNET_GCgen0size=0x10000000 einzeln beenden 120 "VARIANTEN-TEST OK" --varianten-test --variante=demo --biom=vulkan --wagen=muell ;;
     friendspass)  einzeln friendspass 120 "VARIANTEN-TEST OK" --varianten-test --variante=friendspass ;;
     vollversion)  einzeln vollversion 120 "VARIANTEN-TEST OK" --varianten-test ;;
     muell)        einzeln muell 120 "MUELL-TEST OK" --muell-test --wagen=muell ;;
@@ -173,6 +165,7 @@ for t in "${tests[@]}"; do
     # Neustart in den ersten 10 s, einmal durch den Gast, einmal durch den Host (docs/KOOP-TESTS.md, Fehler 1).
     netz-neustart) netz netz-neustart 24696 --net-neustart=300 ;;
     netz-neustart-host) netz netz-neustart-host 24697 --net-neustart=300 --net-neustart-host ;;
+    beenden-netz) DOTNET_GCgen0size=0x10000000 netz beenden-netz 24698 ;;
     netz-zm)      netz_zm netz-zm 24692 ;;
     netz-duell)   netz_duell netz-duell 24693 ;;
     netz-duell-2v2) netz_duell netz-duell-2v2 24694 --zwei-gegen-zwei ;;
@@ -180,7 +173,10 @@ for t in "${tests[@]}"; do
   esac
 done
 
-[ ${#abstuerze[@]} -gt 0 ] && echo "SPIELTESTS ABSTURZ (wiederholt): ${abstuerze[*]}" >&2
+if [ ${#abstuerze[@]} -gt 0 ]; then
+  echo "SPIELTESTS ABSTURZ: ${abstuerze[*]}" >&2
+  fehler+=("${abstuerze[@]}")
+fi
 if [ ${#fehler[@]} -gt 0 ]; then
   echo "SPIELTESTS FEHLER: ${fehler[*]} (Logs in $logs/)" >&2
   exit 1
