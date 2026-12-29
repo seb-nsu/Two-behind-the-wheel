@@ -197,6 +197,26 @@ public class NetworkTests
         Assert.Equal(new Vector2(50f, 50f), lag.CompensateAim(new Vector2(50f, 50f), 24, 30, field));
     }
 
+    /// <summary>Gegenprobe 29.12.2026: Ohne diesen Test fiel ein Rewind über 500 ms statt 150 ms niemandem auf.</summary>
+    [Fact]
+    public void Rewind_reicht_hoechstens_150_ms_zurueck()
+    {
+        var field = new EnemyField();
+        var lag = new LagCompensation();
+        field.Spawn(Vector2.Zero);
+        var seen = new Dictionary<uint, Vector2>();
+        for (uint t = 1; t <= 60; t++)
+        {
+            field[0].Pos += new Vector2(0f, 6f * Dt);
+            lag.Record(t, field);
+            seen[t] = field[0].Pos;
+        }
+        // Der Gast sah Tick 40, 20 Ticks (333 ms) her. Geholfen wird ihm nur mit dem Weg der letzten 9 Ticks.
+        var aim = lag.CompensateAim(seen[40], 40, 60, field);
+        Assert.Equal(9 * 6f * Dt, aim.Y - seen[40].Y, 3);
+        Assert.True(field[0].Pos.Y - aim.Y > 1f, "zu alter Schuss trifft trotzdem");
+    }
+
     /// <summary>
     /// Aufgabe 1.15: Gast fährt, Host rechnet autoritativ, beide über eine Leitung mit künstlicher Latenz
     /// (Rundlaufzeit 50/100/200 ms, ±15 % Schwankung, 2 % Verlust). Der Host bremst einmal unerwartet (Aufprall),
