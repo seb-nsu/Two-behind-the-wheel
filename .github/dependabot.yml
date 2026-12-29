@@ -1,0 +1,30 @@
+# Einmal im Monat, je Bereich höchstens ein gebündelter Pull Request.
+version: 2
+updates:
+  # Hebt den festen Commit an und schreibt die neue Version in den Kommentar dahinter.
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly
+    groups:
+      actions:
+        patterns: ["*"]
+
+  - package-ecosystem: nuget
+    directories:
+      - /core
+      - /game
+      - /tests/ZweiAmSteuer.Core.Tests
+      - /tools/Leitmotiv
+      - /tools/Simulation
+    schedule:
+      interval: monthly
+    groups:
+      nuget:
+        patterns: ["*"]
+    ignore:
+      # Muss zur Godot-Fassung in .godot-version passen, wird mit der Engine zusammen gehoben.
+      - dependency-name: "Godot.NET.Sdk"
+      - dependency-name: "GodotSharp*"
+      # Version und Prüfsumme der nativen Bibliothek stehen zusätzlich in game/ZweiAmSteuer.csproj, nur gemeinsam heben.
+      - dependency-name: "Steamworks.NET"
