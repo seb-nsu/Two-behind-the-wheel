@@ -49,6 +49,23 @@ public partial class Game : Node
     public override void _ExitTree()
     {
         if (Current == this) Current = null;
+        ReleaseManagedReferences();
+    }
+
+    /// <summary>
+    /// Vor dem Beenden alles freigeben, was C# nicht mehr braucht (Szenen, Netze, Physik-Abfragen). Bleibt das liegen,
+    /// gibt der Finalizer-Thread es frei, während die Engine ihre C#-Schicht abbaut, und der Prozess stürzt nach dem
+    /// Beenden ab (Linux: „malloc_consolidate“, Segfault). Das trifft Rechner mit sehr großem L3-Cache, weil .NET dort
+    /// bis zum Schluss kaum aufräumt. Tests: <c>beenden</c> und <c>beenden-netz</c> in tools/spieltests.
+    /// </summary>
+    private static void ReleaseManagedReferences()
+    {
+        // Zweimal: Finalizer geben weitere Objekte frei, die erst der zweite Durchlauf einsammelt.
+        for (int i = 0; i < 2; i++)
+        {
+            System.GC.Collect();
+            System.GC.WaitForPendingFinalizers();
+        }
     }
 
     public override void _Ready()
