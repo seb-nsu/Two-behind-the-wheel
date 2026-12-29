@@ -262,7 +262,7 @@ internal sealed class MenuScript : RunScript
                     s_langAfterToggle = TranslationServer.GetLocale();
                     if (s_langAfterToggle == _langBefore) Fail("Sprache nicht umgeschaltet");
                     if (m.Tick != 0) Fail($"Simulation lief im Menü ({m.Tick} Ticks)");
-                    for (int i = 0; i < 5; i++) Ui("ui_down"); // Sprache → Retro → Schatten → Musik → Effekte → Steuerung
+                    for (int i = 0; i < 6; i++) Ui("ui_down"); // Sprache → Retro → Schatten → Blitze → Musik → Effekte → Steuerung
                     break;
                 case 78:
                     if (m.Menu?.Focused != MainMenu.Controls) Fail($"Fokus {m.Menu?.Focused} statt Steuerung");

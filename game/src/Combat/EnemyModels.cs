@@ -71,6 +71,15 @@ public sealed class EnemyModels
     /// <summary>MultiMesh für einen Gegner oder null (dann Kapsel).</summary>
     public MultiMesh? For(in Enemy e) => FileFor(e) is { } f && _byFile.TryGetValue(f, out var mm) ? mm : null;
 
+    private static readonly Dictionary<Mesh, Aabb> s_bounds = new();
+
+    /// <summary>Hülle des Modells ohne Lage (für den Bewegungsprüfer: Unterkante über dem Boden).</summary>
+    public static Aabb BoundsOf(MultiMesh mm)
+    {
+        if (!s_bounds.TryGetValue(mm.Mesh, out var box)) s_bounds[mm.Mesh] = box = mm.Mesh.GetAabb();
+        return box;
+    }
+
     public void Begin()
     {
         foreach (var mm in _byFile.Values) _count[mm] = 0;

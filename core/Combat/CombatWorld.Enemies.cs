@@ -161,7 +161,6 @@ public sealed partial class CombatWorld
     private void KamikazeBlast(Vector2 pos)
     {
         KamikazeBlasts++;
-        Enemies.RebuildGrid(); // nach RemoveDead stimmen die Indizes im Gitter nicht mehr
         Enemies.QueryRadius(pos, KamikazeBlastRadius, _blastQuery);
         foreach (int i in _blastQuery)
         {

@@ -18,6 +18,7 @@ namespace ZweiAmSteuer.Testing;
 /// <c>godot --headless --path game -- --net-smoke-guest --join=127.0.0.1 --port=24690</c>, optional mit
 /// <c>--net-latency=100</c>. Ablauf: Host fährt, Gast schießt; Gast fragt Tausch an, Host bestätigt; Gast fährt
 /// (Vorhersage); erzwungenes Level-up, beide wählen dieselbe Karte (Teamgeist über das Netz).
+/// Nach jedem Snapshot vergleicht der Gast seinen Zustand mit dem des Hosts (<see cref="NetCompare"/>).
 /// Mit <c>--einstieg=N</c> (nur beim Host wirksam) muss der Gast die Stufe N im Welcome und im Spiel haben (Protokoll 31).
 /// Jeder Prozess prüft seine Seite und endet mit 0 (OK) oder 1.
 /// </summary>
@@ -37,11 +38,54 @@ internal sealed class NetSmoke : RunScript
     private readonly uint _dropAt;
     private bool _dropped;
 
+    /// <summary><c>--net-neustart=T</c>: der Gast (mit <c>--net-neustart-host</c> der Host) startet die Runde bei Tick T neu,
+    /// danach läuft der ganze Test noch einmal.</summary>
+    private readonly uint _restartAt;
+    private readonly bool _iRestart;
+    private static bool s_restarted;
+
+    /// <summary>Statisch, weil der Gast beim Wiederverbinden die Szene neu lädt.</summary>
+    private static NetCompare? s_compare;
+    private NetCompare Compare => s_compare ??= new NetCompare(_host, PortArg());
+
+    /// <summary><c>--bewegung</c>: beim Gast die gezeichneten Gegner auf Rutschen und Zittern prüfen, Liste am Ende.</summary>
+    private readonly MovementTrace? _movement = OS.GetCmdlineUserArgs().Contains("--bewegung") ? new MovementTrace() : null;
+
+    public override void Prepare() => _movement?.Attach(Main);
+
+    public override void SnapshotSent(uint t, in VehicleNetState v)
+    {
+        var s = Main.SyncStateForTest(v);
+        NetCompare.AddProps(s);
+        Compare.Write(t.ToString(), s);
+    }
+
+    public override void SnapshotApplied(uint t, in VehicleNetState v)
+    {
+        Compare.Step(StepName(t));
+        var s = Main.SyncStateForTest(v);
+        NetCompare.AddProps(s);
+        Compare.Compare(t.ToString(), s);
+    }
+
+    /// <summary>Abschnitte des Ablaufs nach Host-Tick, für die Ausgabe des Vergleichs.</summary>
+    private static string StepName(uint t) => t switch
+    {
+        < 140 => "Host fährt, Gast schießt",
+        < 230 => "Sitztausch",
+        < 440 => "Gast fährt, Host schießt",
+        < 480 => "Level-up und Kartenwahl",
+        _ => "Karte wirkt",
+    };
+
     private NetSmoke(Main main, bool host) : base(main)
     {
         _host = host;
         string? a = OS.GetCmdlineUserArgs().FirstOrDefault(x => x.StartsWith("--net-drop="));
         if (a != null) uint.TryParse(a["--net-drop=".Length..], out _dropAt);
+        a = OS.GetCmdlineUserArgs().FirstOrDefault(x => x.StartsWith("--net-neustart="));
+        if (a != null) uint.TryParse(a["--net-neustart=".Length..], out _restartAt);
+        _iRestart = _host == OS.GetCmdlineUserArgs().Contains("--net-neustart-host");
     }
 
     public override void BeforeGuestReceive(uint t)
@@ -103,6 +147,14 @@ internal sealed class NetSmoke : RunScript
     {
         if (_finished || Main.Mode == SessionMode.Local) return;
         var m = Main;
+        Compare.Watch();
+        if (_iRestart && _restartAt > 0 && !s_restarted && t >= _restartAt)
+        {
+            s_restarted = true;
+            GD.Print($"  [{(_host ? "Host" : "Gast")}] t={t} startet die Runde neu");
+            m.RestartOnlineForTest();
+            return;
+        }
         if (m.Seats.DriverPeer == 2)
         {
             if (!_sawGuestDriver) _posAtGuestStart = m.Vehicle.GlobalPosition;
@@ -138,14 +190,16 @@ internal sealed class NetSmoke : RunScript
         bool drove = _sawGuestDriver && _guestDriveDistance > 10f;
         bool predictionOk = _host || m.CorrectionAvg < 1.0f;
         bool reconnectOk = _dropAt == 0 || m.Reconnects == 1;
+        _movement?.Print(_host ? "Host" : "Gast");
+        bool syncOk = Compare.Finish(atLeast: 200);
         int stage = ExpectedStage();
         bool onboardingOk = m.Onboarding.Stage == stage
             && (_host || OnboardingRules.FromByte(NetSession.Onboarding).Stage == stage);
-        bool ok = receivedOk && drove && _sawDraft && _teamSpirit && predictionOk && reconnectOk && onboardingOk;
+        bool ok = receivedOk && drove && _sawDraft && _teamSpirit && predictionOk && reconnectOk && onboardingOk && syncOk;
         string report = $"[{(_host ? "Host" : "Gast")}] grund={why} empfangen={_maxReceived} gast-faehrt={_sawGuestDriver} " +
                         $"strecke-gast={_guestDriveDistance:0.0} m kartenwahl={_sawDraft} teamgeist={_teamSpirit} " +
                         $"korrektur-schnitt={m.CorrectionAvg:0.000} m rewind={m.LagCompensated} wiederverbunden={m.Reconnects} " +
-                        $"einstieg={m.Onboarding.Stage} welcome={(_host ? "-" : OnboardingRules.FromByte(NetSession.Onboarding).Stage.ToString())} erwartet={stage}";
+                        $"einstieg={m.Onboarding.Stage} welcome={(_host ? "-" : OnboardingRules.FromByte(NetSession.Onboarding).Stage.ToString())} erwartet={stage} {(_host ? "" : Compare.Summary)}";
         if (ok) GD.Print($"NET-SMOKE OK {report}");
         else GD.PrintErr($"NET-SMOKE FEHLER {report}");
         NetSession.Close(silent: true);

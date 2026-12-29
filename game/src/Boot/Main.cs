@@ -684,8 +684,7 @@ public partial class Main : Node3D
     {
         if (notifyPeer && _mode != SessionMode.Local && NetSession.Transport is { } t)
         {
-            t.Send(new[] { (byte)NetMessage.Restart }, reliable: true);
-            if (t is LatencyTransport lt) lt.Flush(all: true);
+            NetSession.SendRestart(t, _order);
         }
         ReloadRun();
     }
@@ -1210,6 +1209,7 @@ public partial class Main : Node3D
         var tween = ring.CreateTween();
         tween.TweenProperty(ring, "scale", new Vector3(r, 1f, r), 0.25).From(new Vector3(0.5f, 1f, 0.5f));
         tween.TweenCallback(Callable.From(ring.QueueFree));
+        World.LightEffects.AddPunch(this, center, r, color);
     }
 
     private void UpdateHud()

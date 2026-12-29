@@ -26,6 +26,9 @@ public static class GraphicsSettings
 
     public static ShadowQuality Shadows { get; private set; } = ShadowQuality.High;
 
+    /// <summary>„Weniger Blitze“: große Explosionen ohne den hellen Kern (für lichtempfindliche Menschen).</summary>
+    public static bool FewerFlashes { get; private set; }
+
     public const float HighDistance = 80f;
     public const float LowDistance = 50f;
     public const float HighMinSize = 0.7f;
@@ -39,6 +42,13 @@ public static class GraphicsSettings
         if (cfg.Load(File) != Error.Ok) return;
         int v = (int)cfg.GetValue("grafik", "schatten", (int)Shadows);
         Shadows = v is >= 0 and <= 2 ? (ShadowQuality)v : ShadowQuality.High;
+        FewerFlashes = (bool)cfg.GetValue("grafik", "weniger_blitze", FewerFlashes);
+    }
+
+    public static void ToggleFewerFlashes()
+    {
+        FewerFlashes = !FewerFlashes;
+        Save();
     }
 
     /// <summary>Hoch → niedrig → aus → hoch.</summary>
@@ -50,6 +60,7 @@ public static class GraphicsSettings
 
     /// <summary>Nur für Tests: setzen, ohne zu speichern.</summary>
     internal static void SetForTest(ShadowQuality q) => Shadows = q;
+    internal static void SetFewerFlashesForTest(bool on) => FewerFlashes = on;
 
     private static void Save()
     {
@@ -57,6 +68,7 @@ public static class GraphicsSettings
         var cfg = new ConfigFile();
         cfg.Load(File);
         cfg.SetValue("grafik", "schatten", (int)Shadows);
+        cfg.SetValue("grafik", "weniger_blitze", FewerFlashes);
         cfg.Save(File);
     }
 

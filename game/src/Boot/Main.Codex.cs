@@ -82,6 +82,7 @@ public partial class Main
         if (id == MainMenu.Hints) return Loc.T("MENU_HINTS_DETAIL");
         if (id == MainMenu.CardTime) return Loc.T("MENU_CARDTIME_DETAIL");
         if (id == MainMenu.StopSwap) return Loc.T("MENU_STOPSWAP_DETAIL");
+        if (id == MainMenu.Flashes) return Loc.T("MENU_FLASHES_DETAIL");
         if (id == MainMenu.Shadows) return Loc.T("MENU_SHADOWS_DETAIL");
         if (CodexType(id) is not { } t) return null;
         bool briefing = _menu?.Page == MenuPage.Briefing;

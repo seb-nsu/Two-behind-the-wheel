@@ -108,6 +108,8 @@ public partial class CombatRenderer : Node3D
     private MultiMesh _hazards = null!;
     private readonly MeshInstance3D[] _wheels = new MeshInstance3D[6];
     private float _time;
+    /// <summary>Bewegungsprüfer (Testskripte): jede gezeichnete Lage mit Höhe der Unterkante und Boss-Knoten. Im Spiel leer.</summary>
+    internal Action<Enemy, Transform3D, float, Node3D?>? Trace { get; set; }
 
     // Gerammte Gegner fliegen im Bogen weg, statt zu verschwinden (nur Optik, auf Host und Gast gleich).
     private const int MaxFlyers = 96;
@@ -728,6 +730,7 @@ public partial class CombatRenderer : Node3D
             {
                 if (e.CrabBoss) ShowBoss(e);
                 else ShowFinalBoss(e, vehiclePos, dt);
+                Trace?.Invoke(e, _bosses[e.Id].Transform, _bosses[e.Id].Position.Y, _bosses[e.Id]);
                 continue;
             }
             float s = e.Radius / 0.45f;
@@ -753,6 +756,7 @@ public partial class CombatRenderer : Node3D
                 ModelPose(e, s, heading, held, ref basis, ref pos, ref tint);
                 capOffset = new Vector3(0f, 1.8f, 0f);
                 _models.Add(model, new Transform3D(basis, pos), StatusTint(e, tint));
+                Trace?.Invoke(e, new Transform3D(basis, pos), (new Transform3D(basis, pos) * EnemyModels.BoundsOf(model)).Position.Y, null);
             }
             else
             {

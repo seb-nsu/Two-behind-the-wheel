@@ -84,6 +84,9 @@ Regeln:
   schaukeln (`Bobber`). Lagerfeuer rauchen und sprühen Funken, der Vulkan raucht, über dem Lavasee fliegen Funken
   (CPU-Partikel als kleine Würfel, `game/src/World/Ambience.cs`). Keine `instance uniform` im PS1-Shader: Die Arenen
   haben Tausende Meshes, der Puffer für Instanz-Werte (4096) läuft sofort über.
+- **Leuchten und Explosionen (29.12.2026):** Glow nur für Turbo, Scheinwerfer und den Kern großer Explosionen (Farben über 1,
+  Schwelle 1,6). Explosionen ab 2,5 m Radius: Ring, heller Kern, dann Rauchwürfel und dunkler Fleck. „Weniger Blitze“ lässt den
+  Kern weg (`game/src/World/LightEffects.cs`).
 - **Treffer und Zustände (Prüfbericht 09.12.2026):** Treffer blitzen getaktet (2 Ticks hell, 2 normal, 2 hell).
   Unverwundbarkeit (Dachsprung, Heilige Granate, Boxencrew) zeigt ein hell-kühler Überzug mit 50 % Dither, ohne
   Blinken. Möwe, Klammer-Krake und Spucker kündigen ihren Angriff 0,3 s vorher an (Flattern und Rot, Ducken,

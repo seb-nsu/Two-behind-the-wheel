@@ -1,0 +1,22 @@
+# Absichtlich falscher Code je Regel, für tools/gegenprobe.sh. Format: Name ::: Datei ::: richtig ::: falsch
+# Die richtige Stelle muss genau einmal in der Datei vorkommen, sonst bricht das Skript ab.
+#
+# Regel 1: Dachsprung mit Rollentausch (GDD 5.2)
+tausch-allein ::: core/Vehicle/RoofJumpController.cs ::: case RoofJumpState.Requested when Requester != seat: ::: case RoofJumpState.Requested:
+sprung-ganz-unverwundbar ::: core/Vehicle/RoofJumpController.cs ::: IsJumping && JumpTime < InvulnerableDuration ::: IsJumping
+anfrage-laeuft-nie-ab ::: core/Vehicle/RoofJumpController.cs ::: RequestTimeLeft -= dt; ::: RequestTimeLeft -= 0f;
+#
+# Regel 2: Kartenwahl zu zweit (GDD 7.3)
+partner-statt-kapitaen ::: core/Cards/CardDraft.cs ::: var r = Finish(_vote[cap], ::: var r = Finish(_vote[partner],
+kapitaen-ohne-uhr-bleibt ::: core/Cards/CardDraft.cs ::: var u = Finish(_vote[cap], DraftResolution.Captain, cap);@@            Captain = partner; ::: var u = Finish(_vote[cap], DraftResolution.Captain, cap);
+veto-unbegrenzt ::: core/Cards/CardDraft.cs ::: _vetoAvailable[player] = false; ::: _vetoAvailable[player] = true;
+#
+# Regel 3: Der Host entscheidet, nichts zählt doppelt (GDD 15.2)
+snapshot-ohne-reihenfolge ::: core/Net/SnapshotOrder.cs ::: if (hostTick <= Latest && !restarted) return false; ::: 
+eingabe-doppelt ::: core/Net/RemoteInputBuffer.cs ::: if (HasReceived && p.Tick <= LastConsumedTick) return; ::: 
+rewind-zu-weit ::: core/Net/LagCompensation.cs ::: public const int MaxRewindTicks = 9; ::: public const int MaxRewindTicks = 30;
+gast-karte-mehrfach ::: core/Net/SessionSnapshot.cs ::: while (s.Pool.TakenCount(i) < taken) s.Pool.Take(i, s.Combat.Stats); ::: if (taken > 0) s.Pool.Take(i, s.Combat.Stats);
+rammen-ohne-pause ::: core/Combat/CombatWorld.cs ::: e.RamCooldown = RamCooldown; ::: 
+kontakt-ohne-pause ::: core/Combat/CombatWorld.cs ::: float damage = ContactDamage(e);@@            e.ContactCooldown = 1f; ::: float damage = ContactDamage(e);
+alte-runde-zaehlt-mit ::: core/Net/SnapshotOrder.cs ::: if (newer < 0) return false; ::: 
+gitter-nach-tod-veraltet ::: core/Combat/EnemyField.cs ::: if (_gridStale) RebuildGrid(); ::: if (_gridStale) _gridStale = false;

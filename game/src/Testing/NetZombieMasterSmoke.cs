@@ -29,6 +29,25 @@ internal sealed class NetZombieMasterSmoke : RunScript
     private float _distance;
     private bool _restartSent;
 
+    /// <summary>Statisch: überlebt den Neustart zwischen den Runden.</summary>
+    private static NetCompare? s_compare;
+    private NetCompare Compare => s_compare ??= new NetCompare(_host, int.TryParse(Arg("--port="), out int p) ? p : EnetTransport.DefaultPort);
+
+    public override void SnapshotSent(uint t, in VehicleNetState v)
+    {
+        var s = Main.SyncStateForTest(v);
+        NetCompare.AddProps(s);
+        Compare.Write($"{Round}.{t}", s);
+    }
+
+    public override void SnapshotApplied(uint t, in VehicleNetState v)
+    {
+        Compare.Step($"Runde {Round}, {(t <= RoundEnd ? "Fahren und Kaufen" : "Endbildschirm")}");
+        var s = Main.SyncStateForTest(v);
+        NetCompare.AddProps(s);
+        Compare.Compare($"{Round}.{t}", s);
+    }
+
     private NetZombieMasterSmoke(Main main, bool host) : base(main) => _host = host;
 
     public static NetZombieMasterSmoke? Create(Main main, string[] args)
@@ -77,6 +96,7 @@ internal sealed class NetZombieMasterSmoke : RunScript
     {
         if (_finished || Main.Mode == SessionMode.Local) return;
         var m = Main;
+        Compare.Watch();
         m.Combat.GodMode = !m.EndAnnounced && t < RoundEnd; // Runde nicht vorzeitig verlieren
         if (m.Master != null)
         {
@@ -118,6 +138,8 @@ internal sealed class NetZombieMasterSmoke : RunScript
     {
         if (_finished) return;
         _finished = true;
+        ok &= Compare.Finish(atLeast: 300);
+        if (!_host) state += " " + Compare.Summary;
         string report = $"[{(_host ? "Host" : "Gast")}] grund={why} runde1=({s_round1}) runde2=({state})";
         if (ok) GD.Print($"NET-ZM OK {report}");
         else GD.PrintErr($"NET-ZM FEHLER {report}");

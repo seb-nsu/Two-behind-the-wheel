@@ -44,7 +44,7 @@ internal sealed class TippsScript : RunScript
     public override void Check(uint t)
     {
         var m = Main;
-        if (t == 2) CheckShadows();
+        if (t == 2) { CheckShadows(); CheckFlashes(); }
         string hint = m.Hud.HintText;
         if (_rolesAt == 0 && m.Hints.Current == HintId.Roles)
         {
@@ -72,6 +72,21 @@ internal sealed class TippsScript : RunScript
         foreach (var key in ShiftHints.AllKeys().Append("MENU_HINTS_ON").Append("MENU_SHADOWS_LOW"))
             if (!Loc.Has(key)) Fail($"Text {key} fehlt (Import?)");
         Finish();
+    }
+
+    /// <summary>„Weniger Blitze“: große Explosion mit hellem Kern, mit der Einstellung ohne.</summary>
+    private void CheckFlashes()
+    {
+        int Cores() => Main.GetChildren().Count(n => n.Name.ToString().Contains(LightEffects.CoreName));
+        var at = Main.Vehicle.GlobalPosition + new Vector3(30f, 0f, 0f);
+        bool before = GraphicsSettings.FewerFlashes;
+        GraphicsSettings.SetFewerFlashesForTest(true);
+        Main.ExplosionForTest(at, 6f);
+        if (Cores() != 0) Fail("Weniger Blitze an, der helle Kern kommt trotzdem");
+        GraphicsSettings.SetFewerFlashesForTest(false);
+        Main.ExplosionForTest(at, 6f);
+        if (Cores() != 1) Fail($"Große Explosion mit {Cores()} hellen Kernen statt einem");
+        GraphicsSettings.SetFewerFlashesForTest(before);
     }
 
     private void CheckShadows()

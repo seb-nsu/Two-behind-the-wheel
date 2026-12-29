@@ -7,11 +7,17 @@
 #
 #   bash tools/leistung.sh                 # alle fünf Biome
 #   bash tools/leistung.sh garten vulkan   # nur einzelne
+#   bash tools/leistung.sh hafen --gpu-index=1   # andere Grafikkarte (z. B. die im Prozessor), Reihenfolge wie Godot sie nennt
+#   bash tools/leistung.sh hafen --effekte=alle [--sekunden=8]   # Kosten einzelner Effekte (Grafikkarte)
+# Alles mit -- geht an das Spiel weiter. Ohne VSync, sonst misst man nur die Bildwiederholrate; --vsync lässt ihn an.
 set -uo pipefail
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 source "$root/tools/godot-finden.sh"
 GODOT_BIN="$(godot_finden)" || exit 1
-biome=("$@")
+biome=(); weiter=(); vsync=(--disable-vsync); karte=()
+for a in "$@"; do
+  case "$a" in --vsync) vsync=() ;; --gpu-index=*) karte=(--gpu-index "${a#*=}") ;; --*) weiter+=("$a") ;; *) biome+=("$a") ;; esac
+done
 [ ${#biome[@]} -eq 0 ] && biome=(strand camping garten hafen vulkan)
 csv="$root/leistung-$(date +%Y-%m-%d_%H%M).csv"
 vor=()
@@ -22,7 +28,7 @@ if [ -z "${DISPLAY:-}" ] && command -v xvfb-run >/dev/null; then
 fi
 for b in "${biome[@]}"; do
   echo ">> $b"
-  "${vor[@]}" "$GODOT_BIN" --path "$root/game" -- --benchmark "--biom=$b" "--csv=$csv" 2>&1 | grep -E "^(BENCHMARK|LEISTUNG)"
+  ${vor[@]+"${vor[@]}"} "$GODOT_BIN" --path "$root/game" ${vsync[@]+"${vsync[@]}"} ${karte[@]+"${karte[@]}"} -- --benchmark "--biom=$b" "--csv=$csv" ${weiter[@]+"${weiter[@]}"} 2>&1 | grep -E "^(BENCHMARK|LEISTUNG)"
 done
 echo "Tabelle: $csv"
 command -v column >/dev/null && column -s ';' -t "$csv"
