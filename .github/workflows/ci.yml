@@ -48,9 +48,8 @@ jobs:
         # tauschen; die Historie bleibt, wie sie ist.
         run: |
           status=0
-          /tmp/gitleaks/gitleaks git --log-opts="--all" --redact=100 --no-banner --log-level=error \
+          /tmp/gitleaks/gitleaks git --log-opts="--all" --redact=100 --no-banner --log-level=info \
             --report-format=json --report-path=/tmp/gitleaks.json . > /dev/null || status=$?
-          git log --all --oneline | wc -l | xargs echo "Geprüfte Commits:"
           jq -r '.[] | "::error title=Möglicher Schlüssel::Regel \(.RuleID), Datei \(.File), Commit \(.Commit)"' /tmp/gitleaks.json
           exit "$status"
 
