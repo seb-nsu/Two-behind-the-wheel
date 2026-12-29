@@ -7,4 +7,4 @@ einen im Code erzeugten Platzhalter im richtigen Tempo.
 
 Seit 10.12.2026 liegen hier die zwölf Demo-Loops (Fassung A), lokal mit ACE-Step erzeugt (`tools/musik/demo.py`) und
 automatisch geschnitten (`tools/musik/loop.py`), Herkunft in [musik_log.csv](../../../docs/musik_log.csv). Ohne LFS, damit
-Cloud und CI sie auch haben. Die B-Fassungen und Rohdateien bleiben in `Spiele-Basis\assets\two\generiert\ace-step\demo\`.
+Cloud und CI sie auch haben. Die B-Fassungen und Rohdateien bleiben in `Spiele-Basis\assets\two-behind-the-wheel\generiert\ace-step\demo\`.

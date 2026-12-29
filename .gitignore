@@ -22,7 +22,7 @@ steam_appid.txt
 *.vdf.local
 .env
 
-# Testexporte aus Blockbench/MCP (Quell- und Testdateien gehören nach Spiele-Basis\assets\two\)
+# Testexporte aus Blockbench/MCP (Quell- und Testdateien gehören nach Spiele-Basis\assets\two-behind-the-wheel\)
 game/assets/test/
 
 # Native Steam-Bibliotheken: lädt der Build automatisch (siehe game/ZweiAmSteuer.csproj)

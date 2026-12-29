@@ -24,8 +24,8 @@ Ablauf auf Sebastians Rechner (Stimme „Two-Chefin“, Fish-ID 88d6add38a27435b
 
     py tools/funk/skript.py --fish de
     py E:\Claude\Spiele-Basis\werkzeuge\skripte\fish_tts.py --stimme 88d6add38a27435ba382858521b966de ^
-        --zeilen tools/funk/chefin_de_fish.csv --ordner E:\Claude\Spiele-Basis\assets\two\generiert\funk\de
-    bash tools/sfx/funkfilter.sh E:/Claude/Spiele-Basis/assets/two/generiert/funk/de game/audio/voice/de
+        --zeilen tools/funk/chefin_de_fish.csv --ordner E:\Claude\Spiele-Basis\assets\two-behind-the-wheel\generiert\funk\de
+    bash tools/sfx/funkfilter.sh E:/Claude/Spiele-Basis/assets/two-behind-the-wheel/generiert/funk/de game/audio/voice/de
 """
 from __future__ import annotations
 

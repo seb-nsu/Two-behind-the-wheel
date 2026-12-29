@@ -98,7 +98,7 @@ Regeln:
 1. Blockout in Blockbench (gern per MCP durch Claude), Maßstab 1 Einheit = 1 Meter / 16 Pixel.
 2. Feinschliff von Hand in Blockbench, Textur in Aseprite mit dieser Palette.
 3. Export `.glb`, dann `gltfpack -noq` (nie `-c` oder `-cc`, Godot kann das nicht importieren).
-4. Quelldateien (`.bbmodel`, `.aseprite`) nach `Spiele-Basis\assets\two\quelle\`, fertige `.glb` und PNG ins Repo unter `game/assets/modelle/`. Die `.bbmodel` und die Roh-Exporte zusätzlich unter `art/blockbench/` im Repo (klein, damit gesichert).
+4. Quelldateien (`.bbmodel`, `.aseprite`) nach `Spiele-Basis\assets\two-behind-the-wheel\quelle\`, fertige `.glb` und PNG ins Repo unter `game/assets/modelle/`. Die `.bbmodel` und die Roh-Exporte zusätzlich unter `art/blockbench/` im Repo (klein, damit gesichert).
 5. Dateinamen: `fahrzeug_eiswagen.glb`, `gegner_zwerg.glb`, `prop_strandschirm.glb`, Texturen gleich benannt mit `.png`.
 
 ## 7. Offen für Sebastian

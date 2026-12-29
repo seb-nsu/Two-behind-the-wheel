@@ -2,7 +2,7 @@
 """Musik-Demo-Paket (MUSIKLISTE Kapitel 8, Aufgabe 3.14) mit ACE-Step 1.5 erzeugen und zu Loops schneiden.
 
 Je Track zwei Fassungen (Seed A und B) per Spiele-Basis-Skript ace_step.py (ComfyUI, startet bei Bedarf selbst),
-Rohdateien als FLAC mit .json nach Spiele-Basis/assets/two/generiert/ace-step/demo/. Danach schneidet tools/musik/loop.py
+Rohdateien als FLAC mit .json nach Spiele-Basis/assets/two-behind-the-wheel/generiert/ace-step/demo/. Danach schneidet tools/musik/loop.py
 beide Fassungen zu Loops (demo/loops/<id>_A.ogg, _B.ogg). Weicht das Tempo von A mehr als 1 % ab, wird A mit neuem Seed
 neu erzeugt (höchstens 2 weitere Versuche); was danach noch abweicht, streckt loop.py auf das Soll-Tempo. Fassung A kommt nach game/audio/music/<id>.ogg (per .gitignore lokal),
 eine Zeile je Track nach docs/musik_log.csv.
@@ -150,7 +150,7 @@ def main():
             schritte += "; " + "; ".join(hinweis)
         zeilen.append([tid, "acestep_v1.5_turbo (8 Schritte)", ia["seed"], f"{caption} + gemeinsamer Klang", bpm, tonart,
                        sek, datetime.date.today().isoformat(), "A", schritte,
-                       rf"Spiele-Basis\assets\two\generiert\ace-step\demo\{tid}_{ia['seed']}.flac"])
+                       rf"Spiele-Basis\assets\two-behind-the-wheel\generiert\ace-step\demo\{tid}_{ia['seed']}.flac"])
 
     if zeilen and not a.ohne_log:
         with open(LOG, "a", encoding="utf-8", newline="") as f:
