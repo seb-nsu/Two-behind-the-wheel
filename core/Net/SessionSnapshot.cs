@@ -33,11 +33,9 @@ public static class SessionSnapshot
     /// <summary>Drops weiter weg sind nicht im Bild und gehen nicht mit.</summary>
     public const float DropCullRadius = 70f;
 
-    public static void Write(ByteWriter w, uint hostTick, uint ackGuestTick, int hostRepeats, in VehicleNetState vehicle, SessionParts s)
+    public static void Write(ByteWriter w, uint hostTick, uint ackGuestTick, int hostRepeats, in VehicleNetState vehicle, SessionParts s, byte round = 0)
     {
-        w.Clear();
-        w.Byte((byte)NetMessage.Snapshot);
-        w.UInt(hostTick);
+        Protocol.WriteSnapshotHead(w, hostTick, round);
         w.UInt(ackGuestTick);
         w.Byte((byte)Math.Min(hostRepeats, 255));
         vehicle.Write(w);
@@ -189,8 +187,8 @@ public static class SessionSnapshot
     public static Header Read(ReadOnlySpan<byte> message, out VehicleNetState vehicle, SessionParts s, CombatReplica replica, out int extraOffset)
     {
         var r = new ByteReader(message);
-        if ((NetMessage)r.Byte() != NetMessage.Snapshot) throw new FormatException("Kein Snapshot");
-        var header = new Header(r.UInt(), r.UInt(), r.Byte());
+        var (tick, _) = Protocol.ReadSnapshotHead(ref r);
+        var header = new Header(tick, r.UInt(), r.Byte());
         vehicle = VehicleNetState.Read(ref r);
         int driver = r.Byte(), gunner = r.Byte();
         if (driver != s.Seats.DriverPeer || gunner != s.Seats.GunnerPeer) s.Seats.Set(driver, gunner);

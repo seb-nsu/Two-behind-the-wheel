@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
 using Xunit;
@@ -78,7 +79,8 @@ public class KoopFehlerTests
         Assert.Equal(1, k.Guest.Combat.Report.TotalKills);
     }
 
-    [Fact(Skip = "Bekannter Fehler, nur gemeldet (29.12.2026): Explosionen außerhalb von CombatWorld.Tick (Fass, Wurf, Dachsprung) nutzen nach RemoveDead ein altes Gitter")]
+    /// <summary>Fass, Wurf und Dachsprung laufen außerhalb von CombatWorld.Tick, also nach dem Aufräumen der Toten.</summary>
+    [Fact]
     public void Explosion_nach_einem_Tod_trifft_den_nachgerueckten_Gegner()
     {
         var c = new CombatWorld { SpawningEnabled = false };
@@ -146,26 +148,55 @@ public class KoopFehlerTests
     public void Gast_nimmt_nach_spaetem_Neustart_sofort_wieder_Snapshots()
     {
         var o = new SnapshotOrder();
-        Assert.True(o.Accept(5000, out bool restarted));
+        Assert.True(o.Accept(5000, 0, out bool restarted));
         Assert.False(restarted);
-        Assert.False(o.Accept(4998, out _)); // überholt
-        Assert.False(o.Accept(5000, out _)); // doppelt
-        Assert.True(o.Accept(2, out restarted));
+        Assert.False(o.Accept(4998, 0, out _)); // überholt
+        Assert.False(o.Accept(5000, 0, out _)); // doppelt
+        Assert.True(o.Accept(2, 0, out restarted));
         Assert.True(restarted);
         Assert.Equal(2u, o.Latest);
-        Assert.True(o.Accept(4, out restarted));
+        Assert.True(o.Accept(4, 0, out restarted));
         Assert.False(restarted);
     }
 
-    [Fact(Skip = "Bekannter Fehler, nur gemeldet (29.12.2026): Nach einem Neustart in den ersten 10 s sperrt ein Nachzügler der alten Runde den Gast")]
-    public void Nachzuegler_der_alten_Runde_friert_den_Gast_nach_fruehem_Neustart_nicht_ein()
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void Nachzuegler_der_alten_Runde_friert_den_Gast_nach_fruehem_Neustart_nicht_ein(bool byGuest)
     {
         var k = new KoopLeitung(oneWayMs: 60, jitterMs: 0, lossPercent: 0);
         k.Schritt("alte Runde", 400);
         byte[] late = k.SendSnapshot();
-        k.Restart();
+        k.Restart(byGuest);
         k.SendRaw(late);
         k.Schritt("neue Runde", 60);
+    }
+
+    [Fact]
+    public void Neuere_Runde_gilt_sofort_auch_ohne_Neustart_Nachricht_und_ueber_255_hinaus()
+    {
+        var o = new SnapshotOrder(255);
+        Assert.False(o.Accept(400, 254, out _)); // Nachzügler der alten Runde
+        Assert.True(o.Accept(300, 255, out _));
+        Assert.True(o.Accept(2, 0, out bool restarted));
+        Assert.True(restarted);
+        Assert.False(o.Accept(302, 255, out _));
+        Assert.True(o.Accept(4, 0, out restarted));
+        Assert.False(restarted);
+        Assert.Equal((byte)1, o.NextRound);
+    }
+
+    [Fact]
+    public void Weggegriffener_Gegner_laesst_die_Explosion_den_nachgerueckten_treffen()
+    {
+        var f = new EnemyField();
+        f.Spawn(new Vector2(60f, 0f));
+        f.Spawn(new Vector2(30f, 0f));
+        f.RebuildGrid();
+        f.Take(0); // Greifhaken, Gegner 1 rückt auf Platz 0
+        var hit = new List<int>();
+        f.QueryRadius(new Vector2(30f, 0f), 2f, hit);
+        Assert.Equal(new[] { 0 }, hit);
     }
 
     // ---------- Gegenproben: Der Vergleich muss diese Fehler finden ----------

@@ -21,9 +21,9 @@ Aufwand ist grob geschätzt.
 
 | Werkzeug | Urteil | Grund | Aufwand |
 | --- | --- | --- | --- |
-| Glow (Notiz 3D-Licht) | **Versuch**, Empfehlung ja | nur Turbo, Scheinwerfer und Explosionskern leuchten | eingebaut, aus |
-| Tonwertkurve | **Versuch**, Empfehlung eher nein | Filmic macht matter, AgX graut aus | Filmic eingebaut, aus |
-| `spatial_kaustik` | **Versuch**, Geschmackssache | nur mit Pixelraster passend | eingebaut, aus |
+| Glow (Notiz 3D-Licht) | **übernommen** | nur Turbo, Scheinwerfer und Explosionskern leuchten | erledigt |
+| Tonwertkurve | passt nicht, versucht | Filmic macht matter, AgX graut aus | – |
+| `spatial_kaustik` | passt nicht, versucht | nur mit Pixelraster erträglich, das Wasser wird unruhig | – |
 | `spatial_regenringe` | passt nicht, versucht | lebt von Spiegelungen, die es im PS1-Look nicht gibt | – |
 | `spatial_beschlagene_scheibe` | passt nicht | Kamera von oben, keine Innenansicht | – |
 | Einfacher Nebel | schon da | je Biom in `BiomeLook.cs` | – |

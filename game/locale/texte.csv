@@ -1060,3 +1060,6 @@ BOSS_FISH_MOURN,Einer liegt! Den anderen schnell umhauen!,One is down! Take the 
 BOSS_FISH_REVIVED,Zu spät: wieder auf den Beinen!,Too late: back on his feet!
 BOSS_GHOST_BANISHED,Gebannt! Draufhalten und rammen!,Banished! Let it have it and ram it!
 BOSS_GHOST_BOO,Buh! Raus aus der Linie!,Boo! Get out of the line!
+MENU_FLASHES_NORMAL,Weniger Blitze: aus,Fewer flashes: off
+MENU_FLASHES_FEWER,Weniger Blitze: an,Fewer flashes: on
+MENU_FLASHES_DETAIL,"An: Große Explosionen kommen ohne den hellen Blitz, nur mit Ring und Rauch. Für alle, die empfindlich auf Lichtblitze reagieren.","On: big explosions skip the bright flash and show only the ring and smoke. For anyone sensitive to flashing lights."

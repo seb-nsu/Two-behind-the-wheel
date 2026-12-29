@@ -99,7 +99,7 @@ void fragment() {
                 SpotAngle = 32f,
                 ShadowEnabled = false,
             });
-        foreach (float x in new[] { -0.7f, 0.7f }) LookTrials.AddLens(_lamps, new Vector3(x, 0f, -2.35f));
+        foreach (float x in new[] { -0.7f, 0.7f }) LightEffects.AddLens(_lamps, new Vector3(x, 0f, -2.35f));
         // Lampe über der Theke: der Wagen und sein Nahbereich bleiben lesbar.
         _lamps.AddChild(new OmniLight3D
         {

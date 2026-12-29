@@ -1,25 +1,27 @@
 # Bildversuche und Bildbewertung
 
-**Stand:** 29. Dezember 2026. Alles hier ist **standardmäßig aus**. Ob etwas bleibt, entscheidet Sebastian.
+**Stand:** 29. Dezember 2026. **Entschieden von Sebastian am 29.12.2026:** Glow und die stärkeren Explosionen sind fest
+eingebaut (`game/src/World/LightEffects.cs`). Lichtnetz und Tonwertkurve sind wieder ausgebaut. Neu ist die Einstellung
+**Weniger Blitze**: Große Explosionen kommen dann ohne den hellen Kern.
 
-Einschalten, auch kombiniert: `godot --path game -- --versuch=glow,tonwert,kaustik,wucht`. Code: `game/src/World/LookTrials.cs`.
-Vergleichsbilder neu erzeugen: `--versuch-bilder=ORDNER`, dazu `--biom=hafen` oder `--schicht=3`.
+Vergleichsbilder von Turbo und Explosion neu erzeugen: `godot --path game -- --effekt-bilder=ORDNER`, dazu `--biom=hafen` oder
+`--schicht=3`.
 
 ## 1. Ergebnis
 
 Zeit der Grafikkarte bei 960×540 im Hafen am Wasser, 300 Gegner. „Prozessor-Grafik“ ist die eingebaute AMD-Grafik desselben
 Rechners und steht hier für schwache Geräte. Ein Steam Deck wurde nicht gemessen.
 
-| Versuch | Radeon RX 7900 XT | Prozessor-Grafik | Empfehlung |
+| Versuch | Radeon RX 7900 XT | Prozessor-Grafik | Urteil |
 | --- | --- | --- | --- |
-| `glow` | 0,02 ms | rund 0,9 ms | übernehmen: Turbo und Scheinwerfer werden klarer, sonst leuchtet nichts |
-| `wucht` | nicht gemessen | 0,02 ms (mit und ohne: 6,18 und 6,16 ms) | übernehmen: Eine Explosion war bisher nur ein Ring |
-| `kaustik` | 0,10 ms | nicht messbar | Geschmackssache: passt nur mit 8 Pixeln je Meter, das Wasser wird unruhiger und der See grüner |
-| `tonwert` (Filmic) | 0,04 ms | nicht messbar | eher nicht: Farben werden etwas matter, der Look lebt von kräftigen Farben |
+| `glow` | 0,02 ms | rund 0,9 ms | **eingebaut:** Turbo und Scheinwerfer werden klarer, sonst leuchtet nichts |
+| `wucht` | nicht gemessen | 0,02 ms (mit und ohne: 6,18 und 6,16 ms) | **eingebaut:** Eine Explosion war bisher nur ein Ring |
+| `kaustik` | 0,10 ms | nicht messbar | ausgebaut: passt nur mit 8 Pixeln je Meter, das Wasser wird unruhiger und der See grüner |
+| `tonwert` (Filmic) | 0,04 ms | nicht messbar | ausgebaut: Farben werden etwas matter, der Look lebt von kräftigen Farben |
 
 Schwankung zwischen zwei gleichen Läufen: 0,005 ms (RX 7900 XT) und rund 0,2 ms (Prozessor-Grafik).
 
-**Verworfen und nicht im Code:** Regenringe (verbiegen nur die Spiegelung, aus der Spielkamera bleibt eine glatte, leere
+**Schon vorher verworfen:** Regenringe (verbiegen nur die Spiegelung, aus der Spielkamera bleibt eine glatte, leere
 Fläche) und die Tonwertkurve AgX (graut die Palette aus). **Nicht versucht**, weil sie sich mit dem PS1-Look beißen: Normal
 Maps, SSAO, weiche Schatten.
 
@@ -28,8 +30,8 @@ Maps, SSAO, weiche Schatten.
 ![Wasser](bildversuche/wasser.jpg)
 ![Tonwertkurve](bildversuche/tonwert.jpg)
 
-Der Blitz bei `wucht` dauert 0,13 s und kommt nur bei Radien ab 2,5 m. Vor einer Übernahme gehört er an einen Schalter für
-weniger Blitze (Annahme: Viele Explosionen kurz nacheinander können Menschen mit Lichtempfindlichkeit stören).
+Der helle Kern dauert 0,13 s und kommt nur bei Radien ab 2,5 m. Viele Explosionen kurz nacheinander können Menschen mit
+Lichtempfindlichkeit stören (Annahme), dafür gibt es **Weniger Blitze** (Einstellungen, Standard aus).
 
 ## 2. Große Effekte: Ankündigung, Einschlag, Nachwirkung
 
@@ -39,7 +41,7 @@ größte Form mit Ton, danach Spuren.
 | Effekt | Ankündigung | Einschlag | Nachwirkung |
 | --- | --- | --- | --- |
 | Bossangriffe mit Zielkreis | gut: 0,7 bis 1,8 s, Kreis wird kräftiger | Ring, Wackeln. **Ohne eigenen Ton** bei Gasflasche, auftauchender Krake, Stampfer und Wutanfall. Bei Dornen, Magma, Netz, Fisch, Schreck und Guano gibt es gar keinen Einschlag-Effekt | gut, wo eine Fläche liegen bleibt, sonst keine |
-| Explosionen (Böller-Zwerg, Gasflasche) | Böller-Zwerg läuft auf den Wagen zu; Bossangriff mit Kreis | nur ein dünner Ring über 0,25 s, **kein eigener Ton** | keine |
+| Explosionen (Böller-Zwerg, Gasflasche) | Böller-Zwerg läuft auf den Wagen zu; Bossangriff mit Kreis | Ring, dazu jetzt ein heller Kern. **Kein eigener Ton** | jetzt Rauch und ein dunkler Fleck, vorher keine |
 | Boss besiegt | nicht nötig | gut: Anhalten, starkes Wackeln, Ton | nicht im Detail geprüft |
 | Boss wird wütend | nicht nötig | kurzes Anhalten | gut: rötlicher, etwas größer |
 
@@ -116,11 +118,11 @@ fest; im Spiel steht er oft, aber nicht immer dort.
 3. Strandmitte mit flachen Dingen füllen, die nicht bremsen: Handtücher, Spuren, Sandburgen.
 4. Nachts eigene Lichter je Biom, zum Beispiel Lampions, Lava und Buden.
 5. Fadenkreuz und Drops nachts über der Abdunklung zeichnen.
-6. Für die Scheinwerfer den Versuch `glow` übernehmen, er bringt die sichtbare Lichtquelle mit.
+6. Erledigt am 29.12.2026: Glow gibt den Scheinwerfern eine sichtbare Lichtquelle. Die Bilder oben zeigen den Stand davor.
 
 ## 4. Leistung je Biom
 
-`bash tools/leistung.sh --sekunden=6`, 29.12.2026, ohne Versuche, 300 Gegner. Alle liegen unter den 12 ms, die die Basis
+`bash tools/leistung.sh --sekunden=6`, 29.12.2026, noch ohne Glow und stärkere Explosionen, 300 Gegner. Alle liegen unter den 12 ms, die die Basis
 als Startwert für das schwächste Zielgerät nennt, und unter 500 Zeichenaufrufen.
 
 | Biom | RX 7900 XT | Prozessor-Grafik | Zeichenaufrufe | Dreiecke |

@@ -18,7 +18,7 @@ gegner/12/leben: Host 0.5 | Gast 1
 Ein leerer Vergleich oder zu wenige verglichene Stände gelten als Fehler. Bleibt der Gast mehr als 45 Snapshots zurück,
 meldet der Vergleich ihn als eingefroren. Vorbild: `tools/bots/coopbots/core.py`.
 
-Eingebaut in `netz`, `netz-abbruch`, `netz-einstieg`, `netz-zm`, `netz-duell` und `netz-duell-2v2`.
+Eingebaut in `netz`, `netz-abbruch`, `netz-einstieg`, `netz-neustart`, `netz-neustart-host`, `netz-zm`, `netz-duell` und `netz-duell-2v2`.
 
 **Grenze:** Zerbrochene Kisten kommen als eigenes Ereignis und dürfen deshalb bis zu 30 Stände nachhinken.
 
@@ -31,24 +31,25 @@ Fehler absichtlich herstellt und prüft, dass der Vergleich ihn meldet.
 | Fall | Ergebnis |
 | --- | --- |
 | doppelt aufgehoben (Drop, Karte, Tastendruck) | kein Fehler gefunden |
-| doppelt getroffen | **Fehler 2** (falsches Ziel nach einem Tod) |
+| doppelt getroffen | **Fehler 2** (falsches Ziel nach einem Tod), behoben |
 | wiederbelebter Gegner | kein Fehler gefunden |
-| eingefrorener Gast | **Fehler 1** (früher Neustart) |
+| eingefrorener Gast | **Fehler 1** (früher Neustart), behoben |
 
-### Gefundene Fehler (nur gemeldet, nicht behoben)
+### Gefundene Fehler
 
-1. **Der Gast friert ein, wenn die Runde in den ersten 10 Sekunden neu startet.** Der Host zählt wieder ab null, ein
-   Nachzügler der alten Runde hebt den Filter des Gasts aber wieder an. Danach verwirft er alles, bis der Host den alten
-   Zähler überholt. Nachgestellt im Kern-Test und mit zwei echten Prozessen: Neustart bei Tick 300, danach rund 6 s
-   Stillstand. Das Duell nutzt denselben Filter. Stelle: `core/Net/SnapshotOrder.cs`. Vorführen:
-   `bash tools/spieltests.sh netz-neustart` (schlägt bis zur Behebung fehl, darum nicht in der Standardliste).
-2. **Explosionen außerhalb des Kampf-Ticks können ihr Ziel verfehlen.** Stirbt ein Gegner, rückt der letzte der Liste
-   auf seinen Platz, das Suchgitter bleibt bis zum nächsten Tick alt. Fass, Wurf und Dachsprung-Druckwelle treffen den
-   nachgerückten Gegner dann nicht. Stelle: `EnemyField` (`RemoveDead` ohne neues Gitter).
-3. **Nur gelesen, nicht nachgestellt:** Bricht die Verbindung ab, könnten Ereignisse über zerbrochene Kisten verloren
+Fehler 1 und 2 sind seit dem 29.12.2026 behoben, die Tests dazu laufen mit.
+
+1. **Behoben: Der Gast fror ein, wenn die Runde in den ersten 10 Sekunden neu startete.** Der Host zählt nach dem Neustart
+   wieder ab null, ein Nachzügler der alten Runde hob den Filter des Gasts aber wieder an. Danach verwarf er rund 6 s lang
+   alles, im Duell genauso. Jetzt steht die Nummer der Runde in jedem Snapshot (Protokoll 35): Eine ältere Runde fällt weg,
+   eine neuere gilt sofort, auch wenn die Neustart-Nachricht verloren ging. Stelle: `core/Net/SnapshotOrder.cs`. Mit zwei
+   echten Prozessen prüfen das `netz-neustart` (Gast startet neu) und `netz-neustart-host` (Host startet neu).
+2. **Behoben: Explosionen außerhalb des Kampf-Ticks konnten ihr Ziel verfehlen.** Stirbt ein Gegner oder packt ihn der
+   Greifhaken, rückt der letzte der Liste auf seinen Platz. Das Suchgitter blieb bis zum nächsten Tick alt, Fass, Wurf und
+   Dachsprung-Druckwelle trafen den nachgerückten Gegner nicht. Jetzt baut der nächste Zugriff das Gitter neu auf. Stelle:
+   `core/Combat/EnemyField.cs`.
+3. **Offen, nur gelesen, nicht nachgestellt:** Bricht die Verbindung ab, könnten Ereignisse über zerbrochene Kisten verloren
    gehen. Ein Gast mit neu gestartetem Programm sähe dann alle Kisten heil.
-
-Zu 1 und 2 gibt es je einen fertigen Test, der mit `Skip` und Begründung ausgesetzt ist. Nach der Behebung nur `Skip` entfernen.
 
 ## 3. Bewegungsprüfer
 
@@ -83,7 +84,7 @@ Vorbild: `tools/mutants`, dort mit Schaltern im Spielcode, hier ohne.
 | --- | --- | --- | --- |
 | Dachsprung mit Rollentausch | Tausch ohne Partner, ganz unverwundbar, Anfrage läuft nie ab | 3 von 3 | 3 von 3 |
 | Kartenwahl zu zweit | Partner statt Kapitän, Kapitän wechselt nicht, Veto unbegrenzt | 3 von 3 | 3 von 3 |
-| Host entscheidet, nichts zählt doppelt | Snapshots ohne Reihenfolge, Eingabe doppelt, Rewind zu weit, Karte mehrfach, Rammen und Kontakt ohne Pause | 3 von 6 | 6 von 6 |
+| Host entscheidet, nichts zählt doppelt | Snapshots ohne Reihenfolge, Eingabe doppelt, Rewind zu weit, Karte mehrfach, Rammen und Kontakt ohne Pause; seit der Behebung auch: alte Runde zählt mit, Suchgitter bleibt alt | 3 von 6 | 8 von 8 |
 
 Unbemerkt waren: Snapshots ohne Reihenfolge, Karte wirkt beim Gast mehrfach (beide jetzt in `KoopFehlerTests`) und
 Rewind über 500 statt 150 ms (jetzt `Rewind_reicht_hoechstens_150_ms_zurueck`).

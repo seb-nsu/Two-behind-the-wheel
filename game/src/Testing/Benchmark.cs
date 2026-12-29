@@ -50,7 +50,7 @@ internal sealed class Benchmark : RunScript
 
     /// <summary>Wagen steht am Wasser (Campingplatz, Hafen), damit die Wasserfläche groß im Bild ist.</summary>
     private readonly bool _atWater = OS.GetCmdlineUserArgs().Contains("--am-wasser");
-    /// <summary>Drei große Explosionen je Sekunde, nur Optik (Kosten des Versuchs „wucht“).</summary>
+    /// <summary>Drei große Explosionen je Sekunde, nur Optik (Kosten von Kern und Rauch).</summary>
     private readonly bool _blasts = OS.GetCmdlineUserArgs().Contains("--explosionen");
 
     private static string? Arg(string prefix) => OS.GetCmdlineUserArgs().FirstOrDefault(a => a.StartsWith(prefix))?[prefix.Length..];

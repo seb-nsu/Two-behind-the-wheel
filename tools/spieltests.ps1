@@ -22,7 +22,7 @@ $ErrorActionPreference = 'Stop'
 try { [Console]::OutputEncoding = [System.Text.Encoding]::UTF8 } catch { }
 $root = Split-Path -Parent $PSScriptRoot
 if (-not $Tests -or $Tests.Count -eq 0) {
-    $Tests = @('smoke', 'hof', 'hof-ramme', 'ende', 'ende-wrack', 'ende-kunde', 'ende-finalboss', 'menue', 'texte', 'musik', 'replay', 'camping', 'garten', 'hafen', 'vulkan', 'boss', 'schicht', 'tipps', 'einstieg', 'foto', 'demo', 'friendspass', 'vollversion', 'muell', 'traktor', 'limo', 'pizza', 'feuerwehr', 'fahrschule', 'gamepad', 'renn', 'zombiemeister', 'duell', 'duell-2v2', 'netz', 'netz-abbruch', 'netz-einstieg', 'netz-zm', 'netz-duell', 'netz-duell-2v2')
+    $Tests = @('smoke', 'hof', 'hof-ramme', 'ende', 'ende-wrack', 'ende-kunde', 'ende-finalboss', 'menue', 'texte', 'musik', 'replay', 'camping', 'garten', 'hafen', 'vulkan', 'boss', 'schicht', 'tipps', 'einstieg', 'foto', 'demo', 'friendspass', 'vollversion', 'muell', 'traktor', 'limo', 'pizza', 'feuerwehr', 'fahrschule', 'gamepad', 'renn', 'zombiemeister', 'duell', 'duell-2v2', 'netz', 'netz-abbruch', 'netz-einstieg', 'netz-neustart', 'netz-neustart-host', 'netz-zm', 'netz-duell', 'netz-duell-2v2')
 }
 
 if ($Exe) {
@@ -163,8 +163,9 @@ foreach ($t in $Tests) {
         'netz'         { Netz 'netz' 24690 @() }
         'netz-abbruch' { Netz 'netz-abbruch' 24691 @('--net-drop=300') }
         'netz-einstieg' { Netz 'netz-einstieg' 24695 @('--einstieg=1') }
-        # Nicht in der Standardliste: zeigt einen bekannten Fehler (docs/KOOP-TESTS.md).
+        # Neustart in den ersten 10 s, einmal durch den Gast, einmal durch den Host (docs/KOOP-TESTS.md, Fehler 1).
         'netz-neustart' { Netz 'netz-neustart' 24696 @('--net-neustart=300') }
+        'netz-neustart-host' { Netz 'netz-neustart-host' 24697 @('--net-neustart=300', '--net-neustart-host') }
         'netz-zm'      { NetzZm 'netz-zm' 24692 }
         'netz-duell'   { NetzDuell 'netz-duell' 24693 }
         'netz-duell-2v2' { NetzDuell 'netz-duell-2v2' 24694 @('--zwei-gegen-zwei') }

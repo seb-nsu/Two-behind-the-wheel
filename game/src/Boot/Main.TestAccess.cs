@@ -65,7 +65,7 @@ public partial class Main
     internal string OrderHudTextForTest() => OrderHudText();
     internal string NetHudTextForTest() => NetHudText();
     internal VehicleSnapshot VehicleSnapForTest() => VehicleSnap(0f);
-    /// <summary>Explosion nur als Optik (Bildversuche).</summary>
+    /// <summary>Explosion nur als Optik (Vergleichsbilder, Messung).</summary>
     internal void ExplosionForTest(Godot.Vector3 center, float r) => SpawnExplosion(center, r);
     internal void AssignDevicesForTest() => AssignDevices();
     internal void JoyChangedForTest(long device, bool connected) => OnJoyConnectionChanged(device, connected);

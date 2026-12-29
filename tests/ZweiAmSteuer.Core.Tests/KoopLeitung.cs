@@ -67,15 +67,19 @@ internal sealed class KoopLeitung
         return p;
     }
 
-    /// <summary>Host beginnt eine neue Runde (Tick 0, neuer Kampf). Der Gast lädt neu, wie im Spiel nach „Restart“.</summary>
-    public void Restart()
+    public byte Round { get; private set; }
+
+    /// <summary>Neue Runde (Tick 0, neuer Kampf), der Gast lädt neu wie im Spiel nach „Restart“. Startet der Host neu, nennt
+    /// er dem Gast die Runde; startet der Gast neu, wartet er auf eine neuere als die letzte.</summary>
+    public void Restart(bool byGuest = false)
     {
+        unchecked { Round++; }
         Host = NewParts();
         HostTick = 0;
         _hostStates.Clear();
         Guest = NewParts();
         Replica = new CombatReplica();
-        _order = new SnapshotOrder();
+        _order = new SnapshotOrder(byGuest ? _order.NextRound : Round);
         _gone.Clear();
         _seen.Clear();
         Applied = 0;
@@ -85,7 +89,7 @@ internal sealed class KoopLeitung
     public byte[] SendSnapshot()
     {
         var v = VehicleNetState.From(new Vector3(Car.Pos.X, 0f, Car.Pos.Y), 0f, default);
-        SessionSnapshot.Write(_w, HostTick, Remote.LastConsumedTick, Remote.RepeatsSinceConsume, v, Host);
+        SessionSnapshot.Write(_w, HostTick, Remote.LastConsumedTick, Remote.RepeatsSinceConsume, v, Host, Round);
         _hostStates[HostTick] = SyncState.Of(Host, v);
         _hostNet.Send(_w.Written, reliable: false);
         return _w.Written.ToArray();
@@ -103,7 +107,11 @@ internal sealed class KoopLeitung
         _guestNet.Poll(_inbox);
         byte[]? latest = null;
         foreach (var m in _inbox)
-            if (_order.Accept(BitConverter.ToUInt32(m, 1), out _)) latest = m;
+        {
+            var head = new ByteReader(m);
+            var (tick, round) = Protocol.ReadSnapshotHead(ref head);
+            if (_order.Accept(tick, round, out _)) latest = m;
+        }
         if (latest != null && !FreezeGuest) ApplyOnGuest(latest);
         else Replica.Advance(Guest.Combat, Dt);
         input.Tick = ++GuestTick;

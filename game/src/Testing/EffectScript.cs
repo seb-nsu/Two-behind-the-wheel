@@ -8,15 +8,15 @@ using ZweiAmSteuer.Net;
 namespace ZweiAmSteuer.Testing;
 
 /// <summary>
-/// Vergleichsbilder für die Bildversuche (<c>--versuch-bilder=ordner</c>, mit und ohne <c>--versuch=…</c>): Meute mit Turbo,
+/// Vergleichsbilder der Effekte (<c>--effekt-bilder=ordner</c>): Meute mit Turbo,
 /// Explosion in drei Phasen (Einschlag, Ring, Nachwirkung) und am Campingplatz und im Hafen das Wasser.
 /// Der Ablauf hängt nur am Tick, zwei Läufe zeigen also dieselbe Szene.
 /// </summary>
-internal sealed class TrialScript : RunScript
+internal sealed class EffectScript : RunScript
 {
     private readonly string _dir;
 
-    public TrialScript(Main main, string dir) : base(main) => _dir = dir;
+    public EffectScript(Main main, string dir) : base(main) => _dir = dir;
 
     public override string? DefaultLanguage => "de";
 
@@ -60,7 +60,7 @@ internal sealed class TrialScript : RunScript
                 break;
             case 320:
                 if (NetSession.Biome is BiomeId.Camping or BiomeId.Harbour) Shot("wasser");
-                GD.Print($"VERSUCH-BILDER OK: {_dir}");
+                GD.Print($"EFFEKT-BILDER OK: {_dir}");
                 Main.GetTree().Quit(0);
                 break;
         }

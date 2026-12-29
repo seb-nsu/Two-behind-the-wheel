@@ -8,7 +8,7 @@
 #   bash tools/spieltests.sh --exe build/linux/ZweiAmSteuer.x86_64  # gegen den exportierten Build
 #   bash tools/spieltests.sh --exe build/linux/ZweiAmSteuer.x86_64 smoke
 #
-# Tests: smoke, hof, hof-ramme, ende, ende-wrack, ende-kunde, ende-finalboss, menue, texte, musik, replay, camping, garten, hafen, vulkan, boss, schicht, tipps, einstieg, foto, demo, friendspass, vollversion, muell, traktor, limo, pizza, feuerwehr, fahrschule, gamepad, renn, zombiemeister, duell, duell-2v2, netz, netz-abbruch, netz-einstieg, netz-zm, netz-duell, netz-duell-2v2.
+# Tests: smoke, hof, hof-ramme, ende, ende-wrack, ende-kunde, ende-finalboss, menue, texte, musik, replay, camping, garten, hafen, vulkan, boss, schicht, tipps, einstieg, foto, demo, friendspass, vollversion, muell, traktor, limo, pizza, feuerwehr, fahrschule, gamepad, renn, zombiemeister, duell, duell-2v2, netz, netz-abbruch, netz-einstieg, netz-neustart, netz-neustart-host, netz-zm, netz-duell, netz-duell-2v2.
 # Godot findet tools/godot-finden.sh (GODOT_BIN, GODOT wie in der CI, sonst "godot" im PATH). Logs landen in $SPIELTEST_LOGS (Standard spieltest-logs/).
 # Voraussetzung mit Editor: einmal "godot --headless --path game --import" und "dotnet build game/ZweiAmSteuer.sln".
 # Ein Build mit Testskripte=false enthält die Skripte nicht; dort schlägt jeder Test fehl.
@@ -25,7 +25,7 @@ while [ $# -gt 0 ]; do
     *) tests+=("$1"); shift ;;
   esac
 done
-[ ${#tests[@]} -eq 0 ] && tests=(smoke hof hof-ramme ende ende-wrack ende-kunde ende-finalboss menue texte musik replay camping garten hafen vulkan boss schicht tipps einstieg foto demo friendspass vollversion muell traktor limo pizza feuerwehr fahrschule gamepad renn zombiemeister duell duell-2v2 netz netz-abbruch netz-einstieg netz-zm netz-duell netz-duell-2v2)
+[ ${#tests[@]} -eq 0 ] && tests=(smoke hof hof-ramme ende ende-wrack ende-kunde ende-finalboss menue texte musik replay camping garten hafen vulkan boss schicht tipps einstieg foto demo friendspass vollversion muell traktor limo pizza feuerwehr fahrschule gamepad renn zombiemeister duell duell-2v2 netz netz-abbruch netz-einstieg netz-neustart netz-neustart-host netz-zm netz-duell netz-duell-2v2)
 
 if [ -n "$exe" ]; then
   [ -x "$exe" ] || { echo "Build nicht gefunden oder nicht ausführbar: $exe" >&2; exit 1; }
@@ -170,8 +170,9 @@ for t in "${tests[@]}"; do
     netz)         netz netz 24690 ;;
     netz-abbruch) netz netz-abbruch 24691 --net-drop=300 ;;
     netz-einstieg) netz netz-einstieg 24695 --einstieg=1 ;;
-    # Nicht in der Standardliste: zeigt einen bekannten Fehler (Neustart in den ersten 10 s friert den Gast ein, docs/KOOP-TESTS.md).
+    # Neustart in den ersten 10 s, einmal durch den Gast, einmal durch den Host (docs/KOOP-TESTS.md, Fehler 1).
     netz-neustart) netz netz-neustart 24696 --net-neustart=300 ;;
+    netz-neustart-host) netz netz-neustart-host 24697 --net-neustart=300 --net-neustart-host ;;
     netz-zm)      netz_zm netz-zm 24692 ;;
     netz-duell)   netz_duell netz-duell 24693 ;;
     netz-duell-2v2) netz_duell netz-duell-2v2 24694 --zwei-gegen-zwei ;;

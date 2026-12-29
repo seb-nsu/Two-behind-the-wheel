@@ -8,7 +8,7 @@
 #   bash tools/leistung.sh                 # alle fünf Biome
 #   bash tools/leistung.sh garten vulkan   # nur einzelne
 #   bash tools/leistung.sh hafen --gpu-index=1   # andere Grafikkarte (z. B. die im Prozessor), Reihenfolge wie Godot sie nennt
-#   bash tools/leistung.sh hafen --effekte=alle [--sekunden=8] [--versuch=glow]   # Kosten einzelner Effekte (Grafikkarte)
+#   bash tools/leistung.sh hafen --effekte=alle [--sekunden=8]   # Kosten einzelner Effekte (Grafikkarte)
 # Alles mit -- geht an das Spiel weiter. Ohne VSync, sonst misst man nur die Bildwiederholrate; --vsync lässt ihn an.
 set -uo pipefail
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"

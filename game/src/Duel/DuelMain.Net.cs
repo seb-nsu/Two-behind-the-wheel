@@ -111,9 +111,10 @@ public partial class DuelMain
                     for (int i = 0; i < n; i++)
                         if (_netScratch[i].ViewTick <= _netTick + 30) _remote.Add(_netScratch[i]); // Nachzügler der alten Runde
                     break;
-                case NetMessage.Snapshot when _net == NetRole.Guest && m.Length >= 5:
-                    uint tick = System.BitConverter.ToUInt32(m, 1);
-                    if (_order.Accept(tick, out _)) _latestState = m;
+                case NetMessage.Snapshot when _net == NetRole.Guest && m.Length >= Protocol.SnapshotHeadSize:
+                    var head = new ByteReader(m);
+                    var (tick, round) = Protocol.ReadSnapshotHead(ref head);
+                    if (_order.Accept(tick, round, out _)) _latestState = m;
                     break;
                 case NetMessage.Events when _net == NetRole.Guest:
                     var er = new ByteReader(m);
@@ -123,6 +124,7 @@ public partial class DuelMain
                     foreach (var e in _eventScratch) OnDuelEvent(e);
                     break;
                 case NetMessage.Restart:
+                    NetSession.ReceiveRestart(m);
                     if (_net == NetRole.Host) StartDuel(); else StartGuestDuel();
                     return true;
                 case NetMessage.Bye:
@@ -159,8 +161,7 @@ public partial class DuelMain
         if (_latestState != null)
         {
             var r = new ByteReader(_latestState);
-            r.Byte();
-            r.UInt();
+            Protocol.ReadSnapshotHead(ref r);
             sim.ReadState(ref r);
             _latestState = null;
             StatesReceived++;
@@ -216,9 +217,7 @@ public partial class DuelMain
             _netEvents.Clear();
         }
         if (_netTick % Protocol.SnapshotEveryTicks != 0) return;
-        _netWriter.Clear();
-        _netWriter.Byte((byte)NetMessage.Snapshot);
-        _netWriter.UInt(_netTick);
+        Protocol.WriteSnapshotHead(_netWriter, _netTick, NetSession.Round);
         _sim.WriteState(_netWriter);
         NetTestSent(_sim);
         t.Send(_netWriter.Written, reliable: false);
@@ -233,7 +232,7 @@ public partial class DuelMain
         _netBot = null;
         _netSent.Clear();
         _latestState = null;
-        _order = new SnapshotOrder();
+        _order = new SnapshotOrder(NetSession.FirstRound);
         _netTick = 0;
         StartDuel();
     }
@@ -241,7 +240,7 @@ public partial class DuelMain
     /// <summary>„Nochmal“ online: beide Seiten starten neu, die Gegenseite per Restart-Nachricht.</summary>
     private void NetRematch()
     {
-        if (NetSession.Transport is { } t) t.Send(new[] { (byte)NetMessage.Restart }, reliable: true);
+        if (NetSession.Transport is { } t) NetSession.SendRestart(t, _order);
         if (_net == NetRole.Host) StartDuel(); else StartGuestDuel();
     }
 

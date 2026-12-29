@@ -38,8 +38,10 @@ internal sealed class NetSmoke : RunScript
     private readonly uint _dropAt;
     private bool _dropped;
 
-    /// <summary><c>--net-neustart=T</c>: der Gast startet die Runde bei Tick T neu, danach läuft der ganze Test noch einmal.</summary>
+    /// <summary><c>--net-neustart=T</c>: der Gast (mit <c>--net-neustart-host</c> der Host) startet die Runde bei Tick T neu,
+    /// danach läuft der ganze Test noch einmal.</summary>
     private readonly uint _restartAt;
+    private readonly bool _iRestart;
     private static bool s_restarted;
 
     /// <summary>Statisch, weil der Gast beim Wiederverbinden die Szene neu lädt.</summary>
@@ -83,6 +85,7 @@ internal sealed class NetSmoke : RunScript
         if (a != null) uint.TryParse(a["--net-drop=".Length..], out _dropAt);
         a = OS.GetCmdlineUserArgs().FirstOrDefault(x => x.StartsWith("--net-neustart="));
         if (a != null) uint.TryParse(a["--net-neustart=".Length..], out _restartAt);
+        _iRestart = _host == OS.GetCmdlineUserArgs().Contains("--net-neustart-host");
     }
 
     public override void BeforeGuestReceive(uint t)
@@ -145,10 +148,10 @@ internal sealed class NetSmoke : RunScript
         if (_finished || Main.Mode == SessionMode.Local) return;
         var m = Main;
         Compare.Watch();
-        if (!_host && _restartAt > 0 && !s_restarted && t >= _restartAt)
+        if (_iRestart && _restartAt > 0 && !s_restarted && t >= _restartAt)
         {
             s_restarted = true;
-            GD.Print($"  [Gast] t={t} startet die Runde neu");
+            GD.Print($"  [{(_host ? "Host" : "Gast")}] t={t} startet die Runde neu");
             m.RestartOnlineForTest();
             return;
         }

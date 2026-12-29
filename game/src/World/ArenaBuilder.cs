@@ -83,7 +83,6 @@ public partial class ArenaBuilder : Node3D
         AddChild(BiomeLook.BuildSurroundings(Biome, Half, Seed));
         if (GetParent() is { } main)
             BiomeLook.ApplyLight(main, Biome);
-        if (Biome is BiomeId.Camping or BiomeId.Harbour) LookTrials.ApplyWater(this);
     }
 
     private void BuildEdges()

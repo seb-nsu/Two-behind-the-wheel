@@ -7,7 +7,7 @@ Koop-Survivors-like für genau zwei Spieler in einem Fahrzeug (Godot 4.7.2 mit C
 - `docs/GDD.md`: Gesamtstand des Designs. **Kapitel 17.1 sind getroffene Entscheidungen**, 17.2 offene Punkte. Vor Vorschlägen prüfen, ob etwas schon entschieden ist.
 - `docs/UMSETZUNGSPLAN.md`: Phasen, Meilensteine, offene Pakete. `docs/review/ARBEITSPAKETE-*.md`: Pakete C-xx (Claude) und S-xx (Sebastian) mit Status.
 - `docs/PROTOTYP.md`: was gebaut ist, Tasten, Testparameter. `docs/SOLO-PRUEFUNG.md`: Solo-Entscheidung.
-- `docs/KOOP-TESTS.md`: Vergleich von Host und Gast, bekannte Koop-Fehler, Bewegungsprüfer, Gegenprobe. `docs/BILDVERSUCHE.md`: schaltbare Bildversuche (`--versuch=…`, standardmäßig aus) und Bildbewertung.
+- `docs/KOOP-TESTS.md`: Vergleich von Host und Gast, gefundene Koop-Fehler, Bewegungsprüfer, Gegenprobe. `docs/BILDVERSUCHE.md`: Entscheidung zu Glow, Explosionen, Lichtnetz und Tonwertkurve, dazu die Bildbewertung.
 - `docs/ASSETS.md`: Herkunft jedes Assets, vor dem Einbinden eintragen.
 - `docs/steam/`: Store-Texte, Capsule-Maße (Prüfskript `tools/steam-bilder.sh`), Fotomodus und Trailer-Drehbuch; `presskit/` ist die Presseseite.
 - Code: `core/` ist enginefrei (Fahren, Kampf, Runde, Netz), `game/src/` verbindet es mit Godot. Arena und Hof entstehen aus Code. Hauptszene ist `game/scenes/Game.tscn` (bleibt bestehen, hält Retro-Look); sie hängt je Run eine `Main.tscn` darunter und tauscht sie beim Neustart aus.

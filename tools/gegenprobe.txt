@@ -18,3 +18,5 @@ rewind-zu-weit ::: core/Net/LagCompensation.cs ::: public const int MaxRewindTic
 gast-karte-mehrfach ::: core/Net/SessionSnapshot.cs ::: while (s.Pool.TakenCount(i) < taken) s.Pool.Take(i, s.Combat.Stats); ::: if (taken > 0) s.Pool.Take(i, s.Combat.Stats);
 rammen-ohne-pause ::: core/Combat/CombatWorld.cs ::: e.RamCooldown = RamCooldown; ::: 
 kontakt-ohne-pause ::: core/Combat/CombatWorld.cs ::: float damage = ContactDamage(e);@@            e.ContactCooldown = 1f; ::: float damage = ContactDamage(e);
+alte-runde-zaehlt-mit ::: core/Net/SnapshotOrder.cs ::: if (newer < 0) return false; ::: 
+gitter-nach-tod-veraltet ::: core/Combat/EnemyField.cs ::: if (_gridStale) RebuildGrid(); ::: 

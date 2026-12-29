@@ -71,6 +71,7 @@ public partial class MainMenu : CanvasLayer
     /// <summary>Einsteiger-Tipps an/aus (Tutorial-Runde 10.12.2026) und Schattenqualität (Leistungsrunde 10.12.2026).</summary>
     public const string Hints = "hints";
     public const string Shadows = "shadows";
+    public const string Flashes = "flashes";
     /// <summary>Bedenkzeit der Kartenwahl (KI-Gutachten 11.12.2026).</summary>
     public const string CardTime = "card_time";
     public const string StopSwap = "stop_swap";
@@ -128,7 +129,7 @@ public partial class MainMenu : CanvasLayer
         [MenuPage.Play] = new[] { Single, Couch, Online, Vehicle, Biome, Shift, SoloStyle, Back },
         [MenuPage.Modes] = new[] { Race, ZombieMaster, Duel, Back },
         [MenuPage.Online] = new[] { HostSteam, HostLan, JoinLan, Back },
-        [MenuPage.Settings] = new[] { Language, Retro, Shadows, Music, Sfx, Controls, Hints, CardTime, StopSwap, Replay, Streamer, Back },
+        [MenuPage.Settings] = new[] { Language, Retro, Shadows, Flashes, Music, Sfx, Controls, Hints, CardTime, StopSwap, Replay, Streamer, Back },
         [MenuPage.Workshop] = BuildWorkshopPage(),
         [MenuPage.Controls] = new[] { ControlsDriver, ControlsGunner, ControlsBoth, ControlsGame, Back },
         [MenuPage.Pause] = new[] { Resume, Controls, CodexPage, RestartRun, ToMainMenu },

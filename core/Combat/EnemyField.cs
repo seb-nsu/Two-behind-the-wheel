@@ -99,7 +99,7 @@ public sealed class EnemyField
     private readonly Enemy[] _items = new Enemy[Capacity];
     private readonly List<int> _neighbors = new(64);
 
-    public EnemyField() => Grid = new SpatialHashGrid(Capacity);
+    public EnemyField() => _grid = new SpatialHashGrid(Capacity);
 
     public int Count { get; private set; }
     /// <summary>Treffer, die vom Boss-Panzer abgeprallt sind (Anzeige „Klonk!“).</summary>
@@ -114,7 +114,19 @@ public sealed class EnemyField
         _items[i].Armor = 0f;
         ArmorPopped++;
     }
-    public SpatialHashGrid Grid { get; }
+    /// <summary>Suchgitter. Rücken Gegner nach (Tod, Greifhaken), stimmen die Plätze nicht mehr; dann baut der nächste
+    /// Zugriff es neu auf. So treffen auch Explosionen außerhalb des Kampf-Ticks den richtigen Gegner.</summary>
+    public SpatialHashGrid Grid
+    {
+        get
+        {
+            if (_gridStale) RebuildGrid();
+            return _grid;
+        }
+    }
+
+    private readonly SpatialHashGrid _grid;
+    private bool _gridStale;
     public ref Enemy this[int i] => ref _items[i];
     public ReadOnlySpan<Enemy> Items => _items.AsSpan(0, Count);
 
@@ -248,8 +260,9 @@ public sealed class EnemyField
 
     public void RebuildGrid()
     {
-        Grid.Clear();
-        for (int i = 0; i < Count; i++) Grid.Insert(i, _items[i].Pos);
+        _gridStale = false;
+        _grid.Clear();
+        for (int i = 0; i < Count; i++) _grid.Insert(i, _items[i].Pos);
     }
 
     /// <summary>Tempo-Faktor für Gegner im <see cref="LureRadius"/> um das Ziel (Bimmel des Eiswagens), 1 = aus.</summary>
@@ -558,6 +571,7 @@ public sealed class EnemyField
             if (_items[i].Hp > 0f) continue;
             deaths.Add(new EnemyDeath(_items[i].Pos, _items[i].Elite, _items[i].LastHit, _items[i].Boss, _items[i].Type, _items[i].Cap));
             _items[i] = _items[--Count];
+            _gridStale = true;
         }
     }
 
@@ -566,8 +580,14 @@ public sealed class EnemyField
     {
         var e = _items[i];
         _items[i] = _items[--Count];
+        _gridStale = true;
         return e;
     }
 
-    public void Clear() => Count = 0;
+    public void Clear()
+    {
+        Count = 0;
+        _grid.Clear();
+        _gridStale = false;
+    }
 }

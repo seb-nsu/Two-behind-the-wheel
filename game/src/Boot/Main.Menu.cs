@@ -182,6 +182,9 @@ public partial class Main
                 _hints.Enabled = !Profile.HintsOff && _zm == null;
                 if (_script == null) ProfileStore.Save(Profile);
                 break;
+            case MainMenu.Flashes:
+                World.GraphicsSettings.ToggleFewerFlashes();
+                break;
             case MainMenu.Shadows:
                 World.GraphicsSettings.CycleShadows();
                 World.GraphicsSettings.ApplyShadows(this);
@@ -240,6 +243,7 @@ public partial class Main
         MainMenu.SoloStyle => Loc.T(Profile.SoloDualControl ? "MENU_SOLO_DUAL" : "MENU_SOLO_RELAXED"),
         MainMenu.CardTime => Loc.T("MENU_CARDTIME_" + Profile.CardTime),
         MainMenu.StopSwap => Loc.T(Profile.StopSwapOff ? "MENU_STOPSWAP_OFF" : "MENU_STOPSWAP_ON"),
+        MainMenu.Flashes => Loc.T(World.GraphicsSettings.FewerFlashes ? "MENU_FLASHES_FEWER" : "MENU_FLASHES_NORMAL"),
         MainMenu.Shadows => Loc.T("MENU_SHADOWS_" + World.GraphicsSettings.Shadows.ToString().ToUpperInvariant()),
         MainMenu.Workshop => Loc.F("MENU_WORKSHOP", Profile.Tips),
         MainMenu.WorkshopHeader => WorkshopHeaderText(),

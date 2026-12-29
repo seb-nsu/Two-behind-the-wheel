@@ -89,11 +89,10 @@ internal sealed class GraphicsCost
         yield return Switch("tonwert", envs, e => e.TonemapMode, (e, v) => e.TonemapMode = v, Godot.Environment.ToneMapper.Linear);
         yield return Switch("schatten", lights, l => l.ShadowEnabled, (l, v) => l.ShadowEnabled = v, false);
         yield return Switch("msaa", All<Viewport>().ToList(), v => v.Msaa3D, (v, m) => v.Msaa3D = m, Viewport.Msaa.Disabled);
-        // Eigene: Farbtiefe mit Dithering (Bildschirm-Shader), Boden-Muster und das Lichtnetz auf dem Wasser.
+        // Eigene: Farbtiefe mit Dithering (Bildschirm-Shader), Boden-Muster.
         yield return Switch("ps1", All<Ps1Look>().SelectMany(p => p.GetChildren().OfType<ColorRect>()).ToList(), r => r.Visible, (r, v) => r.Visible = v, false);
         var meshes = All<MeshInstance3D>().ToList();
         yield return Shader("boden", meshes, "spatial_welt_boden");
-        yield return Shader("kaustik", meshes, "spatial_kaustik");
     }
 
     /// <summary>Flächen mit einem bestimmten Shader zum Vergleich einfarbig zeichnen (PS1-Material gleicher Farbe).</summary>

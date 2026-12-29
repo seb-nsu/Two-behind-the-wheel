@@ -97,6 +97,30 @@ public static class NetSession
     private static INetTransport Wrap(INetTransport t) =>
         SimulatedLatencyMs > 0 ? new LatencyTransport(t, Now, SimulatedLatencyMs / 2.0, SimulatedLatencyMs * 0.1) : t;
 
+    // ---------- Neustart der Runde ----------
+
+    /// <summary>Host: Nummer der laufenden Runde, geht mit jedem Snapshot mit.</summary>
+    public static byte Round { get; private set; }
+
+    /// <summary>Gast: Älteste Runde, deren Snapshots zählen; null = die erste, die ankommt (frisch verbunden).</summary>
+    public static byte? FirstRound { get; private set; }
+
+    /// <summary>Runde neu starten und der Gegenseite Bescheid geben. <paramref name="order"/>: nur beim Gast wichtig.</summary>
+    public static void SendRestart(INetTransport t, SnapshotOrder order)
+    {
+        if (Mode == SessionMode.Host) unchecked { Round++; }
+        else FirstRound = order.NextRound;
+        t.Send(new[] { (byte)NetMessage.Restart, Round }, reliable: true);
+        if (t is LatencyTransport lt) lt.Flush(all: true);
+    }
+
+    /// <summary>Die Gegenseite hat neu gestartet. Nur der Host zählt; seine Nachricht nennt dem Gast die neue Runde.</summary>
+    public static void ReceiveRestart(byte[] message)
+    {
+        if (Mode == SessionMode.Host) unchecked { Round++; }
+        else FirstRound = message.Length > 1 ? message[1] : null;
+    }
+
     /// <summary>Einmal pro Programmstart: Steam versuchen, Kommandozeile auswerten.</summary>
     public static void Boot()
     {
@@ -220,6 +244,7 @@ public static class NetSession
             r.Byte();
             if (r.UShort() != Protocol.Version) return RejoinResult.WrongVersion;
             var (seed, biome, vehicle, shift, mode, arg, onboarding) = Protocol.ReadWelcome(ref r);
+            FirstRound = null;
             Onboarding = onboarding;
             var kind = ZweiAmSteuer.Core.Vehicle.Vehicles.FromByte(vehicle);
             var level = ZweiAmSteuer.Core.Run.ShiftRules.Clamp(shift);
@@ -308,6 +333,7 @@ public static class NetSession
             {
                 var (seed, biome, vehicle, shift, mode, arg, onboarding) = Protocol.ReadWelcome(ref r);
                 Seed = seed;
+                FirstRound = null;
                 Onboarding = onboarding;
                 Shift = ZweiAmSteuer.Core.Run.ShiftRules.Clamp(shift);
                 Biome = Biomes.FromByte(biome);
