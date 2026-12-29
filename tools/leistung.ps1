@@ -7,6 +7,7 @@
 #   ... -VSync                                                                   # mit VSync (Standard: aus, sonst misst man nur die Bildwiederholrate)
 #   ... hafen -Effekte alle -Sekunden 8                                          # Kosten einzelner Effekte (Grafikkarte)
 #   ... hafen -Grafikkarte 1                                                     # andere Grafikkarte, z. B. die im Prozessor
+[CmdletBinding(PositionalBinding = $false)]
 param([switch]$VSync, [string[]]$Effekte, [int]$Sekunden, [int]$Grafikkarte = -1, [Parameter(ValueFromRemainingArguments = $true)][string[]]$Biome)
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
