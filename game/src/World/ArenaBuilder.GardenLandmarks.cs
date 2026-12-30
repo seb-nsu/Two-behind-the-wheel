@@ -82,6 +82,7 @@ public partial class ArenaBuilder
             .With(Greybox.Box(new Vector3(1.5f, 0.1f, 0.9f), new Color(0.5f, 0.5f, 0.52f), new Vector3(0, 1.05f, 0))), grill);
         for (int k = 0; k < 2; k++) Place(Propane(), grill + side * -1.6f + inward * (k * 1f));
         Place(Cooler(), c - inward * (depth - 4f) - side * (across - 4f));
+        Glow(c + new Vector3(0, 3f, 0), PartyLight, 13f);
         // Lichterkette: Masten an den Ecken der Tanzfläche, bunte Lampions dazwischen.
         var corners = new Vector3[4];
         for (int k = 0; k < 4; k++)

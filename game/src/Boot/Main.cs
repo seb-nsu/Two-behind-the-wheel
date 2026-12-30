@@ -1185,19 +1185,53 @@ public partial class Main : Node3D
             BlastKind.Cones => new Color(1f, 0.5f, 0.1f, 0.7f),
             BlastKind.WaterSurge => new Color(0.45f, 0.75f, 1f, 0.7f),
             BlastKind.Bale => new Color(0.9f, 0.8f, 0.4f, 0.8f),
+            BlastKind.Splat => new Color(0.93f, 0.95f, 0.85f, 0.8f),
+            BlastKind.Thorns => new Color(0.35f, 0.6f, 0.2f, 0.8f),
+            BlastKind.Magma => new Color(1f, 0.4f, 0.05f, 0.9f),
+            BlastKind.Net => new Color(0.75f, 0.65f, 0.45f, 0.7f),
+            BlastKind.Boo => new Color(0.7f, 0.85f, 1f, 0.6f),
             _ => new Color(1f, 1f, 1f, 0.7f),
         };
         // Familienpizza: jeder Abpraller lenkt die fliegende Pizza zur Trefferstelle.
         if (kind == BlastKind.Pizza) MoveFamilyPizza(new Vector3(p.X, 1.2f, p.Y), 0.08f);
-        SpawnExplosion(new Vector3(p.X, 0.3f, p.Y), r, c);
-        if (kind is BlastKind.Mortar or BlastKind.GreaseFire or BlastKind.IceBall or BlastKind.Press or BlastKind.HayBale) _sfx.Play(SfxId.Explosion);
-        else if (kind is BlastKind.Clippings or BlastKind.Bouquet or BlastKind.Pizza or BlastKind.Extinguish or BlastKind.Cones or BlastKind.Bale or BlastKind.WaterSurge) _sfx.Play(SfxId.Pop);
-        else if (kind == BlastKind.Fire) _sfx.Play(SfxId.Explosion);
+        var at = new Vector3(p.X, 0.3f, p.Y);
+        // Boss-Angriffe ohne Feuer (Kot, Fisch, Dornen, Netz, Schreck): Brocken in ihrer Farbe statt Blitz und Rauch.
+        bool debris = kind is BlastKind.Splat or BlastKind.Thorns or BlastKind.Net or BlastKind.Boo;
+        SpawnExplosion(at, r, c, punch: !debris);
+        if (debris || kind == BlastKind.Magma) World.LightEffects.AddDebris(this, at, r, c, spikes: kind == BlastKind.Thorns);
+        PlayBlast(SoundOf(kind));
     }
 
-    private void SpawnExplosion(Vector3 center, float r) => SpawnExplosion(center, r, new Color(1f, 1f, 1f, 0.7f));
+    /// <summary>Ton je Einschlag. Jede Art hat einen (30.12.2026); vorher blieben einfache Explosion, Schockwelle, Splittern und Schaum stumm.</summary>
+    internal static SfxId SoundOf(BlastKind kind) => kind switch
+    {
+        BlastKind.Speaker or BlastKind.Boo => SfxId.Shockwave,
+        BlastKind.Shatter => SfxId.Shatter,
+        BlastKind.Foam or BlastKind.Splat or BlastKind.WaterSurge => SfxId.Splash,
+        BlastKind.Clippings or BlastKind.Bouquet or BlastKind.Pizza or BlastKind.Extinguish or BlastKind.Cones or BlastKind.Bale
+            or BlastKind.Thorns or BlastKind.Net => SfxId.Pop,
+        _ => SfxId.Explosion,
+    };
 
-    private void SpawnExplosion(Vector3 center, float r, Color color)
+    private readonly Dictionary<SfxId, ulong> _blastSoundAt = new();
+
+    /// <summary>Gleiche Einschläge kurz hintereinander (Kettenreaktion, acht Dornen auf einmal) klingen wie einer.</summary>
+    private void PlayBlast(SfxId id)
+    {
+        ulong now = Time.GetTicksMsec();
+        if (_blastSoundAt.TryGetValue(id, out ulong last) && now - last < 90) return;
+        _blastSoundAt[id] = now;
+        _sfx.Play(id);
+    }
+
+    /// <summary>Fass, Granate oder geworfene Beute: weißer Ring mit Ton.</summary>
+    private void SpawnExplosion(Vector3 center, float r)
+    {
+        SpawnExplosion(center, r, new Color(1f, 1f, 1f, 0.7f));
+        PlayBlast(SfxId.Explosion);
+    }
+
+    private void SpawnExplosion(Vector3 center, float r, Color color, bool punch = true)
     {
         FeelExplosion(center, r);
         var ring = new MeshInstance3D
@@ -1209,7 +1243,7 @@ public partial class Main : Node3D
         var tween = ring.CreateTween();
         tween.TweenProperty(ring, "scale", new Vector3(r, 1f, r), 0.25).From(new Vector3(0.5f, 1f, 0.5f));
         tween.TweenCallback(Callable.From(ring.QueueFree));
-        World.LightEffects.AddPunch(this, center, r, color);
+        if (punch) World.LightEffects.AddPunch(this, center, r, color);
     }
 
     private void UpdateHud()

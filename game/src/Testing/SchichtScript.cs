@@ -93,6 +93,14 @@ internal sealed class SchichtScript : RunScript
             var car = new System.Numerics.Vector2(m.Vehicle.GlobalPosition.X, m.Vehicle.GlobalPosition.Z);
             c.Customers.Spawn(car + new System.Numerics.Vector2(8f, -14f), IceFlavor.Pistachio, CombatWorld.VipPatience, false, CombatWorld.VipCourses);
         }
+        if (t == 40)
+        {
+            // Grafikrunde 30.12.2026: Lichtinseln leuchten, Beute im Dunkeln bleibt über der Dunkelheit sichtbar.
+            var night = m.GetNodeOrNull<ZweiAmSteuer.World.NightShade>("Nachtschicht");
+            if (ZweiAmSteuer.World.ArenaBuilder.LightSpots.Count < 10) Fail($"nur {ZweiAmSteuer.World.ArenaBuilder.LightSpots.Count} Leuchtstellen in der Arena");
+            if (night is not { LitSpots: > 0 }) Fail($"keine Lichtinsel am Start (Wagen bei {m.Vehicle.GlobalPosition}, {ZweiAmSteuer.World.ArenaBuilder.LightSpots.Count} Stellen)");
+            if (night?.Aim == null || night.Drops == null) Fail("Fadenkreuz oder Beute fehlt über der Dunkelheit");
+        }
         if (t == 40 && !c.Customers.Items.ToArray().Any(k => k.Vip)) Fail("VIP-Kunde fehlt");
         if (_capture != null && t is 90 or 180)
             m.GetViewport().GetTexture().GetImage().SavePng($"{_capture}/nachtschicht_{t:000}.png");

@@ -1,4 +1,6 @@
+using System.Collections.Generic;
 using Godot;
+using ZweiAmSteuer.Core.Combat;
 using ZweiAmSteuer.Core.World;
 
 namespace ZweiAmSteuer.World;
@@ -28,9 +30,16 @@ uniform float radius = 0.27;
 uniform float fade = 0.2;
 uniform float darkness = 0.82;
 uniform float aspect = 1.7778;
+uniform vec4 spots[8]; // Mitte (Bild 0 bis 1), Radius (Anteil der Bildhöhe), Stärke
 void fragment() {
     vec2 d = (SCREEN_UV - center) * vec2(aspect, 1.0);
     float k = smoothstep(radius, radius + fade, length(d));
+    float open = 0.0;
+    for (int i = 0; i < 8; i++) {
+        vec2 s = (SCREEN_UV - spots[i].xy) * vec2(aspect, 1.0);
+        open = max(open, spots[i].w * (1.0 - smoothstep(0.25, 1.0, length(s) / max(spots[i].z, 0.001))));
+    }
+    k *= 1.0 - open;
     COLOR = vec4(0.01, 0.02, 0.06, k * darkness);
 }";
 
@@ -38,6 +47,25 @@ void fragment() {
     private ShaderMaterial _mat = null!;
     private Node3D? _target;
     private Node3D? _lamps;
+
+    // Lichtinseln (30.12.2026): die nächsten Leuchtstellen der Arena bekommen ein Licht ohne Schatten und ein Loch in
+    // der Dunkelheit. Das Loch deckt nur teilweise auf (SpotOpening), Gegner dort sind zu ahnen, nicht sicher zu sehen.
+    private const int MaxSpots = 8;
+    private const float SpotReach = 60f, SpotOpening = 0.7f, SpotFadePerSecond = 2.5f, SpotEnergy = 3.6f;
+    private readonly SpotLightSlot[] _slots = new SpotLightSlot[MaxSpots];
+    private readonly Vector4[] _holes = new Vector4[MaxSpots];
+    private readonly List<(float Dist, int Index)> _near = new();
+    private float _pickIn;
+    private struct SpotLightSlot { public OmniLight3D Light; public int Index; public float Level; public bool Wanted; }
+
+    private NightMarks _marks = null!;
+
+    /// <summary>Fadenkreuz des Schützen: wird außerhalb des hellen Kreises über der Dunkelheit nachgezeichnet.</summary>
+    public Node3D? Aim { get; set; }
+    /// <summary>Beute am Boden: ebenso.</summary>
+    public DropField? Drops { get; set; }
+    /// <summary>Wie viele Lichtinseln gerade leuchten (Tests).</summary>
+    public int LitSpots { get; private set; }
 
     /// <summary>Wagen, um den der helle Kreis liegt; bekommt die Scheinwerfer.</summary>
     public Node3D? Target
@@ -60,6 +88,15 @@ void fragment() {
         _rect = new ColorRect { Name = "Dunkelheit", MouseFilter = Control.MouseFilterEnum.Ignore, Material = _mat };
         _rect.SetAnchorsPreset(Control.LayoutPreset.FullRect);
         AddChild(_rect);
+        _marks = new NightMarks { Name = "Nachtmarken", Shade = this, MouseFilter = Control.MouseFilterEnum.Ignore };
+        _marks.SetAnchorsPreset(Control.LayoutPreset.FullRect);
+        AddChild(_marks);
+        for (int i = 0; i < MaxSpots; i++)
+        {
+            var light = new OmniLight3D { Name = $"Lichtinsel{i}", ShadowEnabled = false, Visible = false };
+            AddChild(light);
+            _slots[i] = new SpotLightSlot { Light = light, Index = -1 };
+        }
         AttachLamps();
     }
 
@@ -80,7 +117,69 @@ void fragment() {
         var screen = cam.IsPositionBehind(pos) ? size / 2f : cam.UnprojectPosition(pos);
         _mat.SetShaderParameter("center", screen / size);
         _mat.SetShaderParameter("aspect", size.X / size.Y);
+        UpdateSpots(cam, size, _target.GlobalPosition, (float)delta);
+        _marks.Center = screen;
+        _marks.QueueRedraw();
     }
+
+    /// <summary>Alle Viertelsekunde die nächsten Stellen wählen; Wechsel blenden, statt zu springen.</summary>
+    private void UpdateSpots(Camera3D cam, Vector2 size, Vector3 at, float dt)
+    {
+        var spots = ArenaBuilder.LightSpots;
+        _pickIn -= dt;
+        if (_pickIn <= 0f)
+        {
+            _pickIn = 0.25f;
+            _near.Clear();
+            for (int i = 0; i < spots.Count; i++)
+            {
+                float d = new Vector2(spots[i].Pos.X - at.X, spots[i].Pos.Z - at.Z).Length();
+                if (d < SpotReach && spots[i].IsLit) _near.Add((d, i));
+            }
+            _near.Sort((a, b) => a.Dist.CompareTo(b.Dist));
+            if (_near.Count > MaxSpots) _near.RemoveRange(MaxSpots, _near.Count - MaxSpots);
+            for (int s = 0; s < MaxSpots; s++)
+            {
+                int index = _slots[s].Index;
+                int found = index < 0 ? -1 : _near.FindIndex(n => n.Index == index);
+                _slots[s].Wanted = found >= 0;
+                if (found >= 0) _near.RemoveAt(found);
+            }
+            // Übrige Stellen in ausgeblendete Plätze.
+            for (int s = 0; s < MaxSpots && _near.Count > 0; s++)
+            {
+                if (_slots[s].Wanted || _slots[s].Level > 0f) continue;
+                var spot = spots[_near[0].Index];
+                _slots[s].Index = _near[0].Index;
+                _slots[s].Wanted = true;
+                _slots[s].Light.Position = spot.Pos;
+                _slots[s].Light.LightColor = spot.Color;
+                _slots[s].Light.OmniRange = spot.Range;
+                _near.RemoveAt(0);
+            }
+        }
+        LitSpots = 0;
+        for (int s = 0; s < MaxSpots; s++)
+        {
+            ref var slot = ref _slots[s];
+            slot.Level = Mathf.MoveToward(slot.Level, slot.Wanted ? 1f : 0f, dt * SpotFadePerSecond);
+            slot.Light.Visible = slot.Level > 0f;
+            slot.Light.LightEnergy = SpotEnergy * slot.Level;
+            _holes[s] = Vector4.Zero;
+            if (slot.Level <= 0f) continue;
+            LitSpots++;
+            var ground = slot.Light.Position with { Y = 0.5f };
+            if (cam.IsPositionBehind(ground)) continue;
+            var mid = cam.UnprojectPosition(ground);
+            var rim = cam.UnprojectPosition(ground + cam.GlobalBasis.X * slot.Light.OmniRange);
+            _holes[s] = new Vector4(mid.X / size.X, mid.Y / size.Y, mid.DistanceTo(rim) / size.Y, SpotOpening * slot.Level);
+        }
+        _mat.SetShaderParameter("spots", _holes);
+    }
+
+    /// <summary>Wie dunkel eine Bildstelle ohne Lichtinseln ist (0 im hellen Kreis, 1 ganz draußen).</summary>
+    internal static float ShadeAt(Vector2 screen, Vector2 center, float height) =>
+        Mathf.SmoothStep(ClearRadius, ClearRadius + FadeWidth, (screen - center).Length() / height);
 
     private void AttachLamps()
     {

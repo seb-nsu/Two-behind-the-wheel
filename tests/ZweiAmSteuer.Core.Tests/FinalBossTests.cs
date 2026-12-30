@@ -1,3 +1,5 @@
+using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Numerics;
 using Xunit;
@@ -254,6 +256,35 @@ public class FinalBossTests
         Assert.Equal(8, thorns.Length);
         Assert.Equal(CombatWorld.ThornSpeedFactor, w.BossSpeedFactor(thorns[0].Pos), 3);
         Assert.Equal(1f, w.BossSpeedFactor(Vector2.Zero), 3);
+    }
+
+    [Fact]
+    public void Jeder_Boss_Einschlag_meldet_der_Optik_ein_Ereignis()
+    {
+        // Grafikrunde 30.12.2026: Kot, Dornen, Magma, Netz, Fisch und Schreck schlugen ohne Effekt und Ton ein.
+        var seen = new HashSet<BossStrikeKind>();
+        foreach (var biome in Enum.GetValues<BiomeId>())
+            for (int which = 1; which <= 2; which++)
+            {
+                var w = new CombatWorld { SpawningEnabled = false, Biome = biome, GodMode = true };
+                w.SpawnBoss(which, At(Vector2.Zero));
+                for (int k = 0; k < 45 * 60; k++)
+                {
+                    // Ab der Hälfte in die zweite Phase: Kot und Fisch gibt es nur dort.
+                    if (k == 20 * 60)
+                        for (int i = 0; i < w.Enemies.Count; i++)
+                            if (w.Enemies[i].Boss) w.Enemies[i].Hp = w.Enemies[i].MaxHp * 0.4f;
+                    w.Blasts.Clear();
+                    var due = w.Strikes.Where(s => s.Timer <= Dt).ToArray();
+                    w.Tick(At(Vector2.Zero), new Vector2(0f, -10f), false, Dt);
+                    foreach (var s in due)
+                    {
+                        seen.Add(s.Kind);
+                        Assert.True(w.Blasts.Any(b => Vector2.Distance(b.Pos, s.Pos) < 0.01f), $"{s.Kind} ohne Ereignis");
+                    }
+                }
+            }
+        Assert.Empty(new[] { BossStrikeKind.Guano, BossStrikeKind.Thorns, BossStrikeKind.Magma, BossStrikeKind.Net, BossStrikeKind.Fish, BossStrikeKind.Boo }.Except(seen));
     }
 
     [Fact]

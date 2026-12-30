@@ -292,7 +292,8 @@ public partial class ArenaBuilder
                     var p = l.AlongZ ? new CVec2(across, t) : new CVec2(t, across);
                     if (!VolcanoLayout.FreeForDecor(p, 2.5f)) continue;
                     float yaw = l.AlongZ ? (s < 0 ? -90f : 90f) : (s < 0 ? 180f : 0f);
-                    Place(WithModel(BreakableProp.Create(CollisionTier.Medium, new Vector3(3f, 2.8f, 3f), StallStripe), "vulkan_bude", yaw), new Vector3(p.X, 0, p.Y));
+                    var stall = WithModel(BreakableProp.Create(CollisionTier.Medium, new Vector3(3f, 2.8f, 3f), StallStripe), "vulkan_bude", yaw);
+                    if (Place(stall, new Vector3(p.X, 0, p.Y))) Glow(new Vector3(p.X, 3.5f, p.Y), PartyLight, 8f, stall);
                 }
 
         // Laternen und Bänke am Wegrand (leicht).
@@ -307,7 +308,8 @@ public partial class ArenaBuilder
                 var bulb = Greybox.Box(new Vector3(0.6f, 0.6f, 0.6f), LanternLight, new Vector3(0, 3.4f, 0));
                 bulb.MaterialOverride = Greybox.Mat(LanternLight, unshaded: true);
                 lamp.AddChild(bulb);
-                Place(lamp, new Vector3(p.X, 0, p.Y));
+                // Nur jede zweite Lampe wirft nachts Licht: Inseln statt einer beleuchteten Allee.
+                if (Place(lamp, new Vector3(p.X, 0, p.Y)) && s > 0) Glow(new Vector3(p.X, 3.2f, p.Y), WarmLight, 9f, lamp);
             }
 
         // Warteschlangen-Gitter vor Karussell, Riesenrad und Achterbahn (leicht, zickzack).

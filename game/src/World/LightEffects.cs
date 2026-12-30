@@ -63,6 +63,41 @@ public static class LightEffects
         }
     }
 
+    /// <summary>Brocken in der Farbe des Angriffs: spritzen hoch und fallen; Dornen (<paramref name="spikes"/>) stoßen aus dem Boden.</summary>
+    public static void AddDebris(Node parent, Vector3 center, float radius, Color color, bool spikes)
+    {
+        int count = spikes ? 5 : 8;
+        float size = Mathf.Clamp(radius * 0.14f, 0.25f, 0.7f);
+        Mesh mesh = spikes
+            ? new CylinderMesh { TopRadius = 0f, BottomRadius = size * 0.6f, Height = size * 4f, RadialSegments = 5, Rings = 1, Material = Greybox.Mat(color with { A = 1f }) }
+            : new BoxMesh { Size = Vector3.One * size, Material = Greybox.Mat(color with { A = 1f }) };
+        for (int i = 0; i < count; i++)
+        {
+            float a = i * Mathf.Tau / count + center.X;
+            var dir = new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a));
+            var piece = new MeshInstance3D { Mesh = mesh, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off };
+            parent.AddChild(piece);
+            var from = center + dir * radius * (spikes ? 0.6f : 0.15f) + (spikes ? Vector3.Down * size * 2f : Vector3.Zero);
+            piece.GlobalPosition = from;
+            var move = piece.CreateTween();
+            if (spikes)
+            {
+                piece.Rotation = new Vector3(dir.Z, 0f, -dir.X) * 0.35f;
+                move.TweenProperty(piece, "position:y", piece.Position.Y + size * 3f, 0.12);
+                move.TweenInterval(0.35);
+                move.TweenProperty(piece, "position:y", piece.Position.Y, 0.25);
+            }
+            else
+            {
+                var top = piece.Position + dir * radius * 0.45f + Vector3.Up * (1.6f + i % 3 * 0.6f);
+                move.TweenProperty(piece, "position", top, 0.2).SetEase(Tween.EaseType.Out).SetTrans(Tween.TransitionType.Quad);
+                move.TweenProperty(piece, "position", piece.Position + dir * radius * 0.85f, 0.25).SetEase(Tween.EaseType.In).SetTrans(Tween.TransitionType.Quad);
+                move.TweenProperty(piece, "scale", Vector3.One * 0.05f, 0.15);
+            }
+            move.TweenCallback(Callable.From(piece.QueueFree));
+        }
+    }
+
     internal const string CoreName = "Blitzkern";
 
     private static void AddCore(Node parent, Vector3 center, float radius)

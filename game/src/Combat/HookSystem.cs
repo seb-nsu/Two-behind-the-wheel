@@ -269,7 +269,7 @@ public partial class HookSystem : Node3D
                 break;
             case HookTargetKind.Enemy:
                 var e = _combat.Enemies.Take(enemyIndex);
-                c = new Carried { Kind = ThrowableKind.Enemy, Elite = e.Elite, Type = e.Type, Pos = new Vector3(e.Pos.X, 0.8f, e.Pos.Y), Visual = MakeEnemyVisual(e.Elite) };
+                c = new Carried { Kind = ThrowableKind.Enemy, Elite = e.Elite, Type = e.Type, Pos = new Vector3(e.Pos.X, 0.8f, e.Pos.Y), Visual = MakeEnemyVisual(e.Type, e.Elite) };
                 // Tank anzapfen (GDD 6/8.1): unter 15 % gibt ein gepackter Elite-Gegner +15 %.
                 if (e.Elite && _combat.Resources.IsLowFuel)
                 {
@@ -649,9 +649,11 @@ public partial class HookSystem : Node3D
         return root;
     }
 
-    private static Node3D MakeEnemyVisual(bool elite)
+    /// <summary>Gepackter Gegner als dasselbe Modell wie auf dem Boden (Elite größer und violett); ohne Modell eine Kapsel.</summary>
+    private static Node3D MakeEnemyVisual(EnemyArchetype type, bool elite)
     {
         float s = elite ? 0.8f / 0.45f : 1f;
+        if (EnemyModels.MakeNode(type, s, elite ? CombatRenderer.EliteViolet.Lerp(Colors.White, 0.3f) : Colors.White) is { } model) return model;
         return new MeshInstance3D
         {
             Mesh = new CapsuleMesh { Radius = 0.45f * s, Height = 1.5f * s, RadialSegments = 12, Rings = 2, Material = Greybox.Mat(elite ? new Color(0.55f, 0.2f, 0.8f) : new Color(0.25f, 0.45f, 0.85f)) },

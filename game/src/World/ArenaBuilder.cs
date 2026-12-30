@@ -43,6 +43,7 @@ public partial class ArenaBuilder : Node3D
     public override void _Ready()
     {
         Props.Clear();
+        LightSpots.Clear();
         Biome = NetSession.Biome;
         var rng = new RandomNumberGenerator { Seed = Seed };
         if (Biome == BiomeId.Camping)
@@ -77,6 +78,7 @@ public partial class ArenaBuilder : Node3D
         }
         BuildTestCourse();
         BuildHookPosts();
+        AddLayoutLights();
 
         // Grafikplan Schritt 2 (09.12.2026): Pixelmuster auf flachen Flächen, Licht und Umland je Biom.
         SurfaceLook.Apply(this, SurfaceFor);
