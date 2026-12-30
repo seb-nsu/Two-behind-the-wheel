@@ -244,6 +244,7 @@ public partial class RaceTrackView : Node3D
         }
         SyncTraps();
         SyncShots(time);
+        SyncBullets();
         SyncDecor(time);
         SyncFun(time);
     }
@@ -305,6 +306,36 @@ public partial class RaceTrackView : Node3D
             if (p.Kind is ProjectileKind.HayRoller or ProjectileKind.PressBlock && p.Velocity.LengthSquared() > 0.1f)
                 n.Rotation = new Vector3(0, Mathf.Atan2(-p.Velocity.X, -p.Velocity.Y), 0);
         }
+    }
+
+    private MultiMesh? _bullets;
+    private const int MaxBullets = 96;
+
+    /// <summary>Softeis-Kleckse der Türme, in der Farbe des Wagens. Ein MultiMesh, weil jedes Bild andere fliegen.</summary>
+    private void SyncBullets()
+    {
+        if (!_sim.ShotsEnabled) return;
+        if (_bullets == null)
+        {
+            _bullets = new MultiMesh
+            {
+                TransformFormat = MultiMesh.TransformFormatEnum.Transform3D,
+                UseColors = true,
+                Mesh = new SphereMesh { Radius = 0.3f, Height = 0.85f, RadialSegments = 6, Rings = 3, Material = Greybox.Mat(LightEffects.Bright(Colors.White, 1.15f), unshaded: true, vertexColor: true) },
+                InstanceCount = MaxBullets,
+            };
+            AddChild(new MultiMeshInstance3D { Name = "Schuesse", Multimesh = _bullets, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off, CustomAabb = new Aabb(new Vector3(-500, -10, -500), new Vector3(1000, 60, 1000)) });
+        }
+        int n = Mathf.Min(_sim.Shots.Count, MaxBullets);
+        for (int i = 0; i < n; i++)
+        {
+            var s = _sim.Shots[i];
+            var dir = new Vector3(s.Velocity.X, 0, s.Velocity.Y);
+            var basis = dir.LengthSquared() > 1f ? Basis.LookingAt(dir, Vector3.Up) * new Basis(Vector3.Right, Mathf.Pi / 2f) : Basis.Identity;
+            _bullets.SetInstanceTransform(i, new Transform3D(basis, new Vector3(s.Position.X, s.Height, s.Position.Y)));
+            _bullets.SetInstanceColor(i, RaceCarView.ColorOf(_sim.Racers[s.Owner].Spec.Id).Lerp(Colors.White, 0.25f));
+        }
+        _bullets.VisibleInstanceCount = n;
     }
 
     private static Node3D ShotView(RaceProjectile p)

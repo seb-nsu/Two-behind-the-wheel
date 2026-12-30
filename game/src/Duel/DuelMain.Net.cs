@@ -89,8 +89,9 @@ public partial class DuelMain
             _hosting = false;
             if (NetSession.Mode == SessionMode.Host) { _net = NetRole.Host; _wasHost = true; StartDuel(); return true; }
             if (NetSession.GameMode == NetGameMode.Duel) { StartGuestDuel(); return true; }
-            // Der Host spielt Koop oder Zombiemeister: zurück in die Schicht, dort startet der Gast.
+            // Der Host spielt etwas anderes: dorthin wechseln, der Gast startet dort.
             Game.DuelMode = false;
+            Game.RaceMode = NetSession.GameMode == NetGameMode.Race;
             Game.Restart(this);
             return true;
         }
@@ -318,11 +319,12 @@ public partial class DuelMain
             s_carA = VehicleKind.FireEngine;
             s_carB = VehicleKind.LawnTractor;
             s_format = _netTestFormat;
-            string? error = NetSession.HostEnet(port);
-            if (error != null) { GD.PrintErr("DUELL-NETZ FEHLER [Host] " + error); GetTree().Quit(1); return; }
+            // Reihenfolge wie in StartHosting: erst der Modus, dann lauschen.
             NetSession.GameMode = NetGameMode.Duel;
             NetSession.ModeArg = DuelSimulation.NetArg(s_format, s_carB);
             NetSession.Vehicle = s_carA;
+            string? error = NetSession.HostEnet(port);
+            if (error != null) { GD.PrintErr("DUELL-NETZ FEHLER [Host] " + error); GetTree().Quit(1); return; }
             _hosting = true;
         }
         else

@@ -1,5 +1,7 @@
 using Godot;
 using ZweiAmSteuer.Core.Race;
+using ZweiAmSteuer.Core.World;
+using ZweiAmSteuer.World;
 
 namespace ZweiAmSteuer.Race;
 
@@ -33,4 +35,42 @@ public sealed record RaceTheme(Color Ground, Color[] Curbs, Color CurbLight, Col
             Colors.White, new Color(1f, 0.62f, 0.72f), new Color(1f, 0.95f, 0.85f), new Color(1f, 0.92f, 0.35f),
             new Color(0.35f, 0.65f, 0.95f), new Color(0.75f, 0.88f, 0.98f), 1),
     };
+
+    /// <summary>Stimmung des Bioms aus dem Hauptspiel; die Standesamt-Allee ist kein Biom und bekommt einen eigenen Sommertag.</summary>
+    private static BiomeLook.Mood MoodOf(RaceTrackId id) => id == RaceTrackId.WeddingAvenue
+        ? new BiomeLook.Mood(new Color(0.38f, 0.62f, 0.95f), new Color(0.96f, 0.88f, 0.9f), new Color(1f, 0.93f, 0.84f), 1.0f,
+            new Color(0.78f, 0.74f, 0.86f), 0.55f, new Color(0.93f, 0.88f, 0.93f), 240f, 600f, new Color(0.4f, 0.56f, 0.3f), SurfacePattern.Grass, 1.08f)
+        : BiomeLook.For((BiomeId)For(id).MusicBiome);
+
+    /// <summary>
+    /// Himmel, Sonne, Umgebungslicht und Nebel. Der Nebel beginnt früher als in der Schicht: Die Verfolgerkamera schaut
+    /// flach bis zum Horizont, dort soll die Strecke im Dunst enden statt an einer harten Kante.
+    /// </summary>
+    public static void ApplyLight(Godot.Environment env, DirectionalLight3D sun, RaceTrackId id)
+    {
+        var mood = MoodOf(id);
+        if (env.Sky?.SkyMaterial is ProceduralSkyMaterial sky)
+        {
+            sky.SkyTopColor = mood.SkyTop;
+            sky.SkyHorizonColor = mood.Fog;
+            sky.GroundHorizonColor = mood.Fog;
+            sky.GroundBottomColor = mood.Fog;
+            sky.SkyCurve = 0.12f;
+        }
+        env.AmbientLightColor = mood.Ambient;
+        env.AmbientLightEnergy = mood.AmbientEnergy;
+        env.FogEnabled = true;
+        env.FogMode = Godot.Environment.FogModeEnum.Depth;
+        env.FogLightColor = mood.Fog;
+        env.FogDensity = 1f;
+        env.FogDepthBegin = 70f;
+        env.FogDepthEnd = 420f;
+        env.FogDepthCurve = 1.5f;
+        env.FogSkyAffect = 0f;
+        env.AdjustmentEnabled = true;
+        env.AdjustmentSaturation = mood.Saturation;
+        env.AdjustmentContrast = 1.04f;
+        sun.LightColor = mood.SunColor;
+        sun.LightEnergy = mood.SunEnergy;
+    }
 }

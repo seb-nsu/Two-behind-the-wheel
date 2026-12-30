@@ -756,6 +756,8 @@ public partial class Main : Node3D
         {
             // Der Host hat ein Duell gewählt: der Gast wechselt in die Duell-Szene (Protokoll 27).
             if (NetSession.Mode == SessionMode.Guest && NetSession.GameMode == Core.Net.NetGameMode.Duel) Game.DuelMode = true;
+            // Ebenso ins Rennen (Protokoll 36).
+            if (NetSession.Mode == SessionMode.Guest && NetSession.GameMode == Core.Net.NetGameMode.Race) Game.RaceMode = true;
             ReloadRun();
             return;
         }

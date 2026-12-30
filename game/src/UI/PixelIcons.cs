@@ -28,6 +28,66 @@ public static class PixelIcons
     // ICONS-BEGIN (tools/ui/pixel_icons.py liest diesen Block)
     private static readonly Dictionary<string, string[]> Art = new()
     {
+        ["espresso"] = new[]
+        {
+            "....w..w....",
+            "...w..w.....",
+            "....w..w....",
+            ".kkkkkkkk...",
+            "kwNNNNNNwkk.",
+            "kwwNNNNwwksk",
+            "kwwwwwwwsksk",
+            "kwwwwwwwskk.",
+            ".kwwwwwsk...",
+            "..kkkkkk....",
+            "kssssssssk..",
+            ".kkkkkkkk...",
+        },
+        ["gull"] = new[]
+        {
+            "............",
+            ".kkk....kkk.",
+            "kwwwk..kwwwk",
+            "kswwwkkwwwsk",
+            ".kkswwwwskk.",
+            "..kkwwwwkoo.",
+            "...kwwkwkook",
+            "...kwwwwkkk.",
+            "...kswwsk...",
+            "....kwwk....",
+            "....kook....",
+            "............",
+        },
+        ["gnome"] = new[]
+        {
+            ".....kk.....",
+            "....krrk....",
+            "....krrk....",
+            "...krrrrk...",
+            "..krrrrrRk..",
+            ".kkkkkkkkkk.",
+            "..keekeek...",
+            "..kewwwek...",
+            "..kwwwwwk...",
+            ".kbwwwwbbk..",
+            ".kbbwwbbbk..",
+            ".kkkkkkkkk..",
+        },
+        ["flag"] = new[]
+        {
+            "kk..........",
+            "kSkkkkkkkk..",
+            "kSkkwwkkwwk.",
+            "kSkkwwkkwwk.",
+            "kSwwkkwwkkk.",
+            "kSwwkkwwkkk.",
+            "kSkkwwkkwwk.",
+            "kSkkwwkkwwk.",
+            "kSkkkkkkkkk.",
+            "kSk.........",
+            "kSk.........",
+            "kkk.........",
+        },
         ["heart"] = new[]
         {
             "............",

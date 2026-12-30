@@ -270,9 +270,11 @@ public static class NetSession
 
     private static void Start(INetTransport t, bool host)
     {
+        // Vor Close: Der Host behält seinen gewählten Modus. Danach gesetzt, warf Close ihn beim ersten Lauschen auf
+        // Koop zurück, und der Gast eines Duells oder Rennens landete in der Koop-Schicht (Befund 30.12.2026).
+        s_isHost = host;
         Close(silent: true);
         s_raw = t;
-        s_isHost = host;
         Transport = Wrap(t);
         s_helloSent = false;
         Status = t.Description;
