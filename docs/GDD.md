@@ -657,7 +657,7 @@ Fremde Böden bremsen: Sand auf 82 %, Rasen 80 %, Bohlen 78 %, Wasser 70 %, Lava
 - **Großer Preis:** alle sechs Strecken nacheinander, Punkte 10/8/6/4/2/1, am Ende Pokal und Gesamtstand.
 - **Trinkgeld und Bestzeiten:** 15 bis 1 Trinkgeld je Platz, 60/35/20 für das Podest im Großen Preis, 5 für eine neue Bestzeit. Beste Renn- und Rundenzeit je Strecke werden gespeichert und in der Auswahl gezeigt.
 - **Darstellung:** alle sechs Wagen mit ihren Modellen, Wagenwahl mit Drehteller und Streckenkarte, neue Anzeige mit Zwischenstand, Kartenfeld und Minikarte, Ergebnistafel. Strecken mit den Pixelmustern des Hauptspiels, Fahrbahnlinien, Spurrillen, Kulisse am Horizont, Dunst und Licht in den Tunneln.
-- **Bot-Rennen (je Strecke 24, mit und ohne Schüsse):** Alle Wagen können gewinnen, der Heimwagen bleibt vorn.
+- **Bot-Rennen (120 je Strecke, mit und ohne Schüsse):** Der Heimwagen gewinnt meist am häufigsten (24–45 %). Im Kleingarten lag der Müllwagen mit 39 % weit vor dem Mäher (11 %): Der Mäher ist auf seinem Rasen jetzt 8 % schneller, der Müllwagen lädt durch weggepresste Hindernisse nur noch im Hafen voll. Danach liegen beide dort gleichauf bei 25 bis 32 %. Weiter schwach: die Feuerwehr im Hafen und auf der Allee (3–7 %).
 
 **Noch offen:** eigene Töne für die Sonderkarten, 2:2 mit zwei Wagen und vier Spielern, Abgleich mit Menschen.
 

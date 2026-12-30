@@ -29,6 +29,8 @@ public sealed partial class RaceSimulation
     /// <summary>Limousine auf Asphalt: etwas schneller, auf ihrer Heimstrecke deutlich (Bot-Tests 07.12.2026: vorher überall +4 %).</summary>
     public const float BoulevardAsphaltBonus = 1.015f;
     public const float BoulevardHomeTrackBonus = 1.03f;
+    /// <summary>Tempo des Mähers auf Rasen seiner Heimstrecke.</summary>
+    public const float GrassHomeTrackBonus = 1.08f;
     /// <summary>Nach dem Zieleinlauf des letzten Menschen bekommen die Bots noch so lange Zeit.</summary>
     public const float FinishGrace = 12f;
 
@@ -280,6 +282,8 @@ public sealed partial class RaceSimulation
     {
         float f = home ? 1f : SurfaceFactor(r.Surface);
         if (home && r.Spec.Perk == HomePerk.Boulevard) f *= Track.Id == r.Spec.HomeTrack ? BoulevardHomeTrackBonus : BoulevardAsphaltBonus;
+        // Der Mäher im eigenen Kleingarten: Rasen ist sein Revier (Bot-Rennen 30.12.2026: Er gewann dort nur 11 %).
+        if (home && r.Spec.Perk == HomePerk.GrassCatcher && Track.Id == r.Spec.HomeTrack) f *= GrassHomeTrackBonus;
         f *= r.SlowFactor;
         if (r.ShieldTime > 0f) f *= 1.12f;
         f *= Slipstream(r);

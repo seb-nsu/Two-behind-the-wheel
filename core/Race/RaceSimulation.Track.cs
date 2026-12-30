@@ -174,7 +174,8 @@ public sealed partial class RaceSimulation
             case TrackFeatureKind.SandCastle:
                 o.Cooldown = CastleRespawn;
                 Raise(RaceEventKind.CastleBroken, r.Index, pos: o.Position);
-                if (r.Spec.Perk == HomePerk.ScrapCrusher) { AddCharge(r, 0.15f); return; }
+                // Volle Ladung nur im Hafen: Mit 0,15 überall war er auch im Kleingarten Favorit (39 %, Bot-Rennen 30.12.2026).
+                if (r.Spec.Perk == HomePerk.ScrapCrusher) { AddCharge(r, Track.Id == r.Spec.HomeTrack ? 0.15f : 0.06f); return; }
                 if (r.Model.IsTurbo || r.ShieldTime > 0f) return;
                 r.Model.Velocity *= 0.4f;
                 r.Model.CancelDrift();
