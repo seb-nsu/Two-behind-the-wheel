@@ -91,7 +91,7 @@ public partial class RaceResults : Control
             pl.Text = $"{i + 1}.";
             swatch.Color = RaceCarView.ColorOf(r.Spec.Id);
             name.Text = Loc.T(r.Spec.NameKey) + (tags[r.Index].Length > 0 ? $" ({tags[r.Index]})" : "");
-            time.Text = RaceHud.FormatTime(r.FinishTime);
+            time.Text = r.Finished ? RaceHud.FormatTime(r.FinishTime) : "–"; // noch unterwegs
             lap.Text = r.BestLap > 0f ? RaceHud.FormatTime(r.BestLap) : "–";
             points.Text = cup == null ? "" : "+" + cup.LastOf(r.Index);
             total.Text = cup == null ? "" : cup.TotalOf(r.Index).ToString();

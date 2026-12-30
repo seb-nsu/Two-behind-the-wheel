@@ -64,10 +64,20 @@ public partial class MasterPanel : Control
 
     public string PickText => _pick.Text;
 
+    /// <summary>Lange Zeilen („Buhuu, das Geisterbahn-Gespenst (220) · ab 6:00“) kleiner statt abgeschnitten: Hinten steht, ab wann.</summary>
+    private void SetPick(string text)
+    {
+        if (_pick.Text == text) return;
+        _pick.Text = text;
+        int size = 12;
+        while (size > 8 && _pick.GetThemeFont("font").GetStringSize(text, HorizontalAlignment.Left, -1, size).X > _pick.Size.X - 2) size--;
+        _pick.AddThemeFontSizeOverride("font_size", size);
+    }
+
     public void Show(ZombieMaster m, string head, string pick, bool can, string message)
     {
         _head.Text = head;
-        _pick.Text = pick;
+        SetPick(pick);
         _pick.Modulate = can ? Colors.White : new Color(1f, 0.7f, 0.65f);
         _message.Text = message;
         _budget.SetValue(m.Budget / ZombieMaster.MaxBudget);

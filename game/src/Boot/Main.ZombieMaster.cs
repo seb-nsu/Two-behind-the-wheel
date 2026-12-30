@@ -83,7 +83,7 @@ public partial class Main
         AddChild(_zmCursor);
         _zmCursorLabel = new Label3D
         {
-            FontSize = 40, PixelSize = 0.028f, OutlineSize = 10, Modulate = new Color(0.9f, 0.75f, 1f),
+            FontSize = 40, PixelSize = 0.028f, OutlineSize = 14, Modulate = new Color(0.9f, 0.75f, 1f),
             Billboard = BaseMaterial3D.BillboardModeEnum.Enabled, Position = new Vector3(0, 3f, 0), NoDepthTest = true,
         };
         _zmCursor.AddChild(_zmCursorLabel);
@@ -239,7 +239,7 @@ public partial class Main
         _rig.MasterCursor = _zmCursor.GlobalPosition;
         ApplyMasterView();
         _zmCursorLabel.Text = $"{pick}  {offer.Cost}";
-        _zmCursorLabel.Modulate = can ? new Color(0.9f, 0.75f, 1f) : new Color(0.6f, 0.55f, 0.65f);
+        _zmCursorLabel.Modulate = can ? new Color(0.9f, 0.75f, 1f) : new Color(0.86f, 0.82f, 0.88f);
         string cap = offer.Order is MasterOrder.Squad or MasterOrder.Buckets or MasterOrder.Elite
             ? "  ·  " + Loc.F("ZM_CAP", Loc.T(FlavorKey(_zm.Cap))) : "";
         string state = can ? "" : "  ·  " + (why == "ZM_LOCKED" ? Loc.F("ZM_LOCKED", (int)(offer.UnlockAt / 60f), ((int)offer.UnlockAt % 60).ToString("00")) : Loc.T(why!));

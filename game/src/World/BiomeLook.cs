@@ -104,16 +104,30 @@ public static class BiomeLook
         else
             root.AddChild(Plane("UmlandOst", band, rim * 2f, ground, new Vector3(rim + band / 2f, y, 0)));
 
-        var rng = new RandomNumberGenerator { Seed = seed + 99 };
+        AddSilhouettes(root, biome, Vector3.Zero, arenaHalf + 120f, arenaHalf + 330f, 70, seed + 99, _ => true, arenaHalf);
+        return root;
+    }
+
+    /// <summary>
+    /// Silhouetten in einem Ring um <paramref name="center"/>; auch für die Rennstrecken (dort sagt <paramref name="free"/>,
+    /// wo Platz ist, weil die Strecke nicht im Ursprung liegt und das Meer woanders ist).
+    /// </summary>
+    public static void AddSilhouettes(Node3D root, BiomeId biome, Vector3 center, float from, float to, int count, ulong seed, System.Func<Vector3, bool> free, float arenaHalf = 0f)
+    {
+        var mood = For(biome);
+        bool arena = arenaHalf > 0f;
+        if (!arena) arenaHalf = from;
+        var rng = new RandomNumberGenerator { Seed = seed };
         Color fade(Color c, float k) => c.Lerp(mood.Fog, k);
-        for (int i = 0; i < 70; i++)
+        for (int i = 0; i < count; i++)
         {
             float a = rng.RandfRange(0f, Mathf.Tau);
             var dir = new Vector3(Mathf.Cos(a), 0, Mathf.Sin(a));
             // Kein Land im Meer.
-            if (biome is BiomeId.Beach or BiomeId.Harbour && dir.X > 0.2f) continue;
-            float r = rng.RandfRange(arenaHalf + 120f, arenaHalf + 330f);
-            var at = dir * r;
+            if (arena && biome is BiomeId.Beach or BiomeId.Harbour && dir.X > 0.2f) continue;
+            float r = rng.RandfRange(from, to);
+            var at = center + dir * r;
+            if (!free(at)) continue;
             float k = (r - arenaHalf) / 900f; // leicht zum Nebel hin, den Rest macht der Nebel
             switch (biome)
             {
@@ -149,7 +163,6 @@ public static class BiomeLook
                     break;
             }
         }
-        return root;
     }
 
     private static MeshInstance3D Plane(string name, float w, float d, Material m, Vector3 pos) => new()

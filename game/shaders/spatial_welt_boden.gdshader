@@ -23,6 +23,12 @@ uniform int plank_axis : hint_range(0, 1) = 0;
 uniform bool unshaded = false;
 /// Jede Farbe auf die nächste Palettenfarbe ziehen (Art-Bible: nur 32 Farben).
 uniform bool palette_snap = false;
+/// Helligkeit je Ecke (Grau in den Eckfarben), z. B. dunkler im Tunnel (Rennstrecken).
+uniform bool vertex_shade = false;
+/// UV = Meter quer und längs der Fahrbahn: Randlinien und Mittelstriche auf Asphalt, Spurrillen auf losem Boden,
+/// Bretter quer zur Fahrt.
+uniform bool track_uv = false;
+uniform float lane_half_width = 8.0;
 group_uniforms ps1;
 /// Rastergröße fürs Einrasten wie in ps1.gdshaderinc.
 uniform vec2 snap_grid = vec2(480.0, 270.0);
@@ -142,6 +148,8 @@ void fragment() {
 	float n = hash(t, 1);
 	float patch = blob(pc / 4.0, 2);          // Flecken mit rund 4 m
 	vec3 base = albedo.rgb;
+	if (vertex_shade) base *= COLOR.r * COLOR.r; // Eckfarbe ungefähr in sRGB gemeint
+	vec2 road = (floor(UV * texels_per_meter) + 0.5) / texels_per_meter;
 	vec3 c = base;
 	float a = albedo.a;
 	float tm = TIME;
@@ -171,7 +179,8 @@ void fragment() {
 		// Asphalt: feiner Splitt, Flickstellen, selten Risse.
 		c = n < 0.18 ? shade(base, 1.1) : n > 0.86 ? shade(base, 0.9) : base;
 		if (blob(pc / 6.0, 6) > 0.78) c = shade(c, 0.88);
-		if (cell_edge(pc / 5.0, 8) < 0.03) c = shade(base, 0.75);
+		// Aus der Verfolgerkamera der Rennen wären dieselben Risse ein Spinnennetz: dort dünner und blasser.
+		if (cell_edge(pc / 5.0, 8) < (track_uv ? 0.012 : 0.03)) c = shade(base, track_uv ? 0.88 : 0.75);
 	} else if (pattern == 4) {
 		// Pflaster: Platten 2 m, dunkle Fugen, jede Platte eigener Ton (1-m-Platten wirkten aus der Ferne kariert).
 		vec2 g = pc / 2.0;
@@ -183,7 +192,7 @@ void fragment() {
 		if (f.x < edge || f.y < edge) c = shade(base, 0.88);
 	} else if (pattern == 5) {
 		// Planken: Bretter 0,25 m breit, versetzte Stöße, Maserung, Nägel.
-		vec2 g = plank_axis == 0 ? pc.yx : pc;
+		vec2 g = track_uv ? road : plank_axis == 0 ? pc.yx : pc;
 		float row = floor(g.y * 4.0);
 		float along = g.x + hash(ivec2(int(row), 0), 10) * 3.0;
 		float seg = floor(along / 3.0);
@@ -229,11 +238,30 @@ void fragment() {
 		else if (leaf < 0.05) c = shade(base, 1.3);
 	}
 
+	// Fahrbahn: Linien und Spuren folgen der Strecke, nicht der Welt.
+	vec3 mark = c;
+	bool marked = false;
+	if (track_uv) {
+		float side = abs(road.x);
+		if (pattern == 3) {
+			bool edge = abs(side - (lane_half_width - 0.75)) < 0.16;
+			bool dash = side < 0.15 && mod(road.y, 9.0) < 3.5;
+			if ((edge || dash) && hash(t, 21) > 0.12) { mark = lin(vec3(0.9, 0.88, 0.82)) * (vertex_shade ? COLOR.r : 1.0); marked = true; }
+			// Reifenabrieb auf der Ideallinie
+			else if (abs(side - lane_half_width * 0.42) < 0.5) c = shade(c, 0.9);
+		} else if (pattern == 1 || pattern == 9 || pattern == 2) {
+			float rut = abs(side - lane_half_width * 0.42);
+			if (rut < 0.55) c = shade(c, rut < 0.3 ? 0.84 : 0.91);
+			else if (rut < 0.75) c = shade(c, 1.06);
+		}
+	}
+
 	// Ferne: Wird ein Musterpixel kleiner als ein Bildpunkt, flimmert es als Salz und Pfeffer. Dann zur Grundfarbe
 	// ausblenden (Fläche bleibt gleich hell, nur das Muster verschwindet). fwidth misst Meter je Bildpunkt.
 	float texel_on_screen = 1.0 / max(length(fwidth(w)) * texels_per_meter, 1e-4);
 	float keep = smoothstep(0.7, 1.6, texel_on_screen);
 	if (pattern != 7 && pattern != 8) c = mix(base * (0.96 + patch * 0.08), c, keep);
+	if (marked) c = mix(base, mark, max(keep, 0.55));
 
 	// Dither-Transparenz wie in ps1.gdshaderinc (Wasser bleibt halb durchsichtig ohne Sortierfehler).
 	if (a < 0.999) {

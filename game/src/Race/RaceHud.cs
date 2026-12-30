@@ -130,7 +130,7 @@ public partial class RaceHud : Control
         _banner.AutowrapMode = TextServer.AutowrapMode.WordSmart;
         _banner.Visible = false;
 
-        float helpWidth = Mathf.Min(_width - 24, 660);
+        float helpWidth = Mathf.Min(_width - 24, 612);
         _helpPlate = HudStyle.Panel(this, new Vector2((_width - helpWidth) / 2f, HelpTop), new Vector2(helpWidth, HelpHeight), HudStyle.PlateBox(HudStyle.Dim, border: 1, shadow: 2));
         _help = HudStyle.Label(_helpPlate, new Vector2(8, 2), new Vector2(helpWidth - 16, HelpHeight - 4), 11, HudStyle.Cream, HorizontalAlignment.Center, 3);
         _help.AutowrapMode = TextServer.AutowrapMode.WordSmart;
@@ -139,6 +139,16 @@ public partial class RaceHud : Control
     internal const float ItemWidth = 96f;
     internal const float BarWidth = 186f;
     internal float PlateWidth => _compact ? 170f : 186f;
+    /// <summary>Countdown groß, Einblendungen normal.</summary>
+    private void SetBannerSize(int size)
+    {
+        if (_bannerSize == size) return;
+        _bannerSize = size;
+        _banner.AddThemeFontSizeOverride("font_size", size);
+    }
+
+    private int _bannerSize;
+
     /// <summary>Lange Wagennamen (Portugiesisch, Spanisch) kleiner statt abgeschnitten.</summary>
     private static void SetName(Label l, string text)
     {
@@ -171,6 +181,7 @@ public partial class RaceHud : Control
     public void Flash(string text, double seconds = 1.4)
     {
         _banner.Text = text;
+        SetBannerSize(_compact ? 22 : 30);
         _bannerTime = seconds;
         _banner.Visible = true;
     }
@@ -190,6 +201,7 @@ public partial class RaceHud : Control
             _banner.Text = n > 0 ? n.ToString() : Loc.T("RACE_GO");
             _banner.Visible = true;
             _bannerTime = 0.3;
+            SetBannerSize(_compact ? 56 : 76);
         }
         _helpPlate.Visible = HelpAlways || sim.Phase == RacePhase.Countdown || sim.Time < HelpSeconds;
 

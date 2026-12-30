@@ -141,7 +141,7 @@ public partial class RaceMain
             Banner(v.PerkKey + "_FULL", Loc.T(v.PerkKey + "_FULL"));
         }
         foreach (var help in new[] { "SOLO", "DUO", "DRIVER", "GUNNER" })
-            s.Fit("RACE_HELP_" + help, Loc.T("RACE_HELP_" + help), 644, 11, 38);
+            s.Fit("RACE_HELP_" + help, Loc.T("RACE_HELP_" + help), 596, 11, 38);
         s.Fit("RACE_HELP_SOLO halb", Loc.T("RACE_HELP_SOLO"), 440, 11, 58);
     }
 }
