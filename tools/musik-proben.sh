@@ -6,7 +6,7 @@
 # Ziel: game/audio/music/<track-id>.ogg (nicht im Repo, siehe game/audio/music/.gitignore).
 set -euo pipefail
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-src="${1:-${SPIELE_BASIS:-}/assets/two/generiert/ace-step}"
+src="${1:-${SPIELE_BASIS:-}/assets/two-behind-the-wheel/generiert/ace-step}"
 dst="$root/game/audio/music"
 mkdir -p "$dst"
 n=0

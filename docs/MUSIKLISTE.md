@@ -57,7 +57,7 @@ Geprüft am 04.12.2026 per Websuche. Keine Rechtsberatung; vor dem Online-Gang d
 ACE-Step 1.5 läuft über ComfyUI (`E:\Comfy\ComfyUI_windows_portable`, ROCm auf der RX 7900 XT, Modell `acestep_v1.5_turbo`). Aufruf mit dem Skript der Spiele-Basis, das ComfyUI bei Bedarf selbst startet und neben jede Datei eine `.json` mit Seed und Prompt legt:
 
 ```powershell
-E:\Comfy\ComfyUI_windows_portable\python_embeded\python.exe E:\Claude\Spiele-Basis\werkzeuge\skripte\ace_step.py --tags "[Instrumental] <caption>, <gemeinsamer Klang>" --bpm 168 --tonart "E minor" --sekunden 60 --seed 1002 --aus E:\Claude\Spiele-Basis\assets\two\generiert\ace-step\<id>.ogg
+E:\Comfy\ComfyUI_windows_portable\python_embeded\python.exe E:\Claude\Spiele-Basis\werkzeuge\skripte\ace_step.py --tags "[Instrumental] <caption>, <gemeinsamer Klang>" --bpm 168 --tonart "E minor" --sekunden 60 --seed 1002 --aus E:\Claude\Spiele-Basis\assets\two-behind-the-wheel\generiert\ace-step\<id>.ogg
 ```
 
 60 s Musik brauchen 19 bis 35 s. Die drei Proben vom 05.12.2026 (`probe_menu_titel`, `probe_b1_strand_stufe1`, `probe_boss_krabbe`) stehen in [musik_log.csv](musik_log.csv).
@@ -108,7 +108,7 @@ GDD 3 verlangt Musik, die „mit der Gefahr lauter wird“. Jedes Biom bekommt d
 
 ### 3.4 Ablage und Nachweis
 
-- Rohdateien (FLAC) und Projektdateien nicht ins Spiel-Repo, sondern in einen Ordner auf Sebastians Rechner, `E:\Claude\Spiele-Basis\assets\two\quelle\` (Ausgaben von ACE-Step nach `assets\two\generiert\`).
+- Rohdateien (FLAC) und Projektdateien nicht ins Spiel-Repo, sondern in einen Ordner auf Sebastians Rechner, `E:\Claude\Spiele-Basis\assets\two-behind-the-wheel\quelle\` (Ausgaben von ACE-Step nach `assets\two-behind-the-wheel\generiert\`).
 - Pro Track eine Zeile in [`docs/musik_log.csv`](musik_log.csv): Track-ID, Modell, Seed, Caption, BPM, Tonart, Datum, gewählte Variante, Bearbeitungsschritte. Das dient als Herkunftsnachweis (Kapitel 2) und macht Neuerzeugung möglich.
 - Ins Repo kommen nur die fertigen OGGs unter `game/audio/music/` mit der Track-ID als Dateiname, z. B. `b1_strand_stufe1.ogg`.
 

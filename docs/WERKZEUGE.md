@@ -50,7 +50,7 @@ Nützliche Optionen:
 
 1. **Blockout in Blockbench** (Format „Generic Model“, 16 Einheiten = 1 Meter, Boden bei y = 0, Front nach −Z, Ausgabe-Klappe nach +X). Je Material eine 16-px-Textur in einer Palettenfarbe (`docs/art/two-palette-32.hex`). Gruppen: `karosserie`, `raeder`, `tuete` (Drehpunkt 0, 45, 6).
 2. **Zwei Exporte**, weil sich die Tüte als Turm dreht: einmal ohne Gruppe `tuete` → `fahrzeug_eiswagen_roh.glb`, einmal nur `tuete` → `fahrzeug_eiswagen_tuete_roh.glb` (glTF binär, Texturen eingebettet, Maßstab 16). Per MCP: Gruppe entfernen, `export_model` mit `codec_id: gltf`, rückgängig machen.
-3. Quelle und Roh-Exporte nach `art/blockbench/` (klein, im Repo gesichert), Kopie der `.bbmodel` in `Spiele-Basis\assets\two\quelle\`.
+3. Quelle und Roh-Exporte nach `art/blockbench/` (klein, im Repo gesichert), Kopie der `.bbmodel` in `Spiele-Basis\assets\two-behind-the-wheel\quelle\`.
 4. **gltfpack** ohne `-kn`, damit die Würfel je Material zu wenigen Meshes verschmelzen (Karosserie: 30 Draw-Calls → 13, 440 → 272 Dreiecke durch entfernte verdeckte Duplikate; die Räder bleiben eigene Nodes):
    ```powershell
    powershell -ExecutionPolicy Bypass -File tools\gltfpack.ps1 art\blockbench\fahrzeug_eiswagen_roh.glb game\assets\modelle\fahrzeug_eiswagen.glb -v
@@ -71,7 +71,7 @@ python3 tools/blockbench/gegner_blockouts.py art/blockbench --glb=game/assets/mo
 
 - Eine Textur für alle: die 32-Farben-Palette (32 × 1 Pixel), jede Würfelfläche zeigt auf ein Palettenpixel. Deshalb hat jedes Modell nur ein Material, und das Spiel zeichnet es per MultiMesh hundertfach (`game/src/Combat/EnemyModels.cs`).
 - Maßstab wie beim Eiswagen (16 Einheiten = 1 m, Boden bei y = 0, Front nach −Z). Die Mütze des Zwergs fehlt absichtlich: Das Spiel setzt sie in der Eissorten-Farbe auf.
-- **Feinschliff von Hand:** `.bbmodel` aus `art/blockbench/` (Kopie in `Spiele-Basis\assets\two\quelle\gegner\`) in Blockbench öffnen, ändern, als glTF exportieren, mit `tools/gltfpack.sh` bzw. `.ps1` nach `game/assets/modelle/` schreiben. Das Spiel verschmilzt beim Laden alle Meshes einer Datei, ein Export mit einem Mesh je Würfel geht also auch. Danach das Skript nicht mehr über die Datei laufen lassen, sonst ist die Handarbeit weg.
+- **Feinschliff von Hand:** `.bbmodel` aus `art/blockbench/` (Kopie in `Spiele-Basis\assets\two-behind-the-wheel\quelle\gegner\`) in Blockbench öffnen, ändern, als glTF exportieren, mit `tools/gltfpack.sh` bzw. `.ps1` nach `game/assets/modelle/` schreiben. Das Spiel verschmilzt beim Laden alle Meshes einer Datei, ein Export mit einem Mesh je Würfel geht also auch. Danach das Skript nicht mehr über die Datei laufen lassen, sonst ist die Handarbeit weg.
 - **Prüfen:** `godot --path game -- --gegner-galerie=<ordner>` stellt alle Gegner in eine Reihe vor den Wagen und speichert `gegner_galerie.png` (braucht ein Fenster, in der Cloud `xvfb-run … --rendering-driver opengl3`).
 
 ## Steam-Grafiken prüfen (Plan 3.22)
