@@ -119,6 +119,8 @@ public sealed partial class RaceSimulation
                 });
             }
         }
+        // Schon im Countdown an der richtigen Stelle.
+        foreach (var o in _objects) PoseObject(o);
     }
 
     private void StepTrackObjects(float dt)
@@ -127,11 +129,7 @@ public sealed partial class RaceSimulation
         {
             if (o.Cooldown > 0f) o.Cooldown = MathF.Max(0f, o.Cooldown - dt);
             if (o.Kind == TrackFeatureKind.Crab && o.Active)
-            {
-                // Krabbe läuft seitwärts quer über die Strecke hin und her.
-                float lat = MathF.Sin(Time * 0.9f + o.Phase) * Track.HalfWidth * 0.8f;
-                o.Position = Track.ToWorld(o.S, lat);
-            }
+                PoseObject(o);
             else if (o.Kind is TrackFeatureKind.Bumper or TrackFeatureKind.Geyser or TrackFeatureKind.Sweeper or TrackFeatureKind.Drawbridge)
             {
                 StepFunObject(o, dt);

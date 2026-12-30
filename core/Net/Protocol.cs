@@ -61,6 +61,8 @@ public enum NetGameMode : byte
     ZombieMaster = 1,
     /// <summary>Duell 1:1, jeder in seinem Wagen.</summary>
     Duel = 2,
+    /// <summary>Rennen, zwei Wagen oder beide in einem (seit Version 36).</summary>
+    Race = 3,
 }
 
 public static class Protocol

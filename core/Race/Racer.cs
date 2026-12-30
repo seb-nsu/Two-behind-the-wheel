@@ -9,7 +9,7 @@ namespace ZweiAmSteuer.Core.Race;
 /// null = nach vorn, nach hinten gezielt legt Fallen hinter den Wagen. Tasten werden gehalten übergeben, die Simulation
 /// erkennt das Drücken selbst.
 /// </summary>
-public readonly record struct RaceControls(DriverControls Drive, Vector2 Aim, bool UseItem, bool FireSpecial, bool Perk);
+public readonly record struct RaceControls(DriverControls Drive, Vector2 Aim, bool UseItem, bool FireSpecial, bool Perk, bool Fire = false);
 
 /// <summary>Ein Wagen im Rennen. Zustand für Anzeige und Tests; ändern darf ihn nur <see cref="RaceSimulation"/>.</summary>
 public sealed class Racer
@@ -98,6 +98,17 @@ public sealed class Racer
     public float SpeedFactor { get; internal set; } = 1f;
 
     public bool Disabled => SpinTime > 0f || FreezeTime > 0f || StopTime > 0f;
+
+    /// <summary>Schüsse im Magazin des Turms (nur wenn <see cref="RaceSimulation.ShotsEnabled"/>).</summary>
+    public int Ammo { get; internal set; } = RaceSimulation.ShotMagazine;
+    /// <summary>Restzeit des Nachladens (0 = schussbereit).</summary>
+    public float ReloadTime { get; internal set; }
+    /// <summary>Schlingern durch Schusstreffer 0..1, bei 1 dreht sich der Wagen.</summary>
+    public float Wobble { get; internal set; }
+    /// <summary>Treffer, die der Schütze dieses Wagens gelandet hat (Ergebnis).</summary>
+    public int ShotHits { get; internal set; }
+    internal float ShotCooldown { get; set; }
+    internal float WobbleGrace { get; set; }
 
     internal float ThrottleHeld { get; set; }
     internal float BoostPadCooldown { get; set; }

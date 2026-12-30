@@ -52,6 +52,12 @@ public enum RaceEventKind : byte
     BridgeOpening,
     /// <summary>Ins Hafenbecken gefallen und herausgefischt.</summary>
     Splash,
+    /// <summary>Schütze hat geschossen (30.12.2026).</summary>
+    ShotFired,
+    /// <summary>Schuss hat einen Wagen getroffen; <see cref="RaceEvent.Other"/> ist der Schütze.</summary>
+    ShotHit,
+    /// <summary>Falle weggeschossen.</summary>
+    TrapShot,
 }
 
 /// <summary>Was im Rennen passiert ist, für Anzeige, Töne und Tests.</summary>
