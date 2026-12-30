@@ -145,4 +145,22 @@ public static class RaceVehicles
     };
 
     public static RaceVehicleSpec Get(RaceVehicleId id) => All[(int)id];
+
+    /// <summary>Derselbe Wagen in der Schicht (Modelle, Wagen-Byte im Welcome).</summary>
+    public static VehicleKind KindOf(RaceVehicleId id) => id switch
+    {
+        RaceVehicleId.Mower => VehicleKind.LawnTractor,
+        RaceVehicleId.PizzaScooter => VehicleKind.PizzaScooter,
+        RaceVehicleId.Limousine => VehicleKind.WeddingLimo,
+        RaceVehicleId.GarbageTruck => VehicleKind.GarbageTruck,
+        RaceVehicleId.FireEngine => VehicleKind.FireEngine,
+        _ => VehicleKind.IceCreamTruck,
+    };
+
+    /// <summary>Umkehrung von <see cref="KindOf"/>; der Fahrschulwagen fährt keine Rennen und wird zum Eiswagen.</summary>
+    public static RaceVehicleId IdOf(VehicleKind kind)
+    {
+        foreach (var v in All) if (KindOf(v.Id) == kind) return v.Id;
+        return RaceVehicleId.IceCream;
+    }
 }

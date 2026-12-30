@@ -13,6 +13,8 @@ public enum MenuPage
     Play,
     /// <summary>Rennen, Zombiemeister, Duell.</summary>
     Modes,
+    /// <summary>Zombiemeister: an diesem Rechner oder online hosten.</summary>
+    ZombieMaster,
     Online,
     /// <summary>Sprache, Retro-Look, Lautstärken, Steuerung, Replay-Taste, Streamer-Modus.</summary>
     Settings,
@@ -49,6 +51,10 @@ public partial class MainMenu : CanvasLayer
     public const string Online = "online";
     public const string Race = "race";
     public const string ZombieMaster = "zombiemaster";
+    /// <summary>Unterseite des Zombiemeisters: an diesem Rechner, online hosten (Steam/LAN).</summary>
+    public const string ZmLocal = "zm_local";
+    public const string ZmHostSteam = "zm_host_steam";
+    public const string ZmHostLan = "zm_host_lan";
     public const string Duel = "duel";
     public const string HostSteam = "host_steam";
     public const string HostLan = "host_lan";
@@ -128,6 +134,7 @@ public partial class MainMenu : CanvasLayer
         [MenuPage.Main] = new[] { Play, Modes, Workshop, Settings, Wishlist, Quit },
         [MenuPage.Play] = new[] { Single, Couch, Online, Vehicle, Biome, Shift, SoloStyle, Back },
         [MenuPage.Modes] = new[] { Race, ZombieMaster, Duel, Back },
+        [MenuPage.ZombieMaster] = new[] { ZmLocal, ZmHostSteam, ZmHostLan, Back },
         [MenuPage.Online] = new[] { HostSteam, HostLan, JoinLan, Back },
         [MenuPage.Settings] = new[] { Language, Retro, Shadows, Flashes, Music, Sfx, Controls, Hints, CardTime, StopSwap, Replay, Streamer, Back },
         [MenuPage.Workshop] = BuildWorkshopPage(),
@@ -143,6 +150,7 @@ public partial class MainMenu : CanvasLayer
         [Settings] = MenuPage.Settings,
         [Workshop] = MenuPage.Workshop,
         [Online] = MenuPage.Online,
+        [ZombieMaster] = MenuPage.ZombieMaster,
         [CardsPage] = MenuPage.Cards,
         [CodexPage] = MenuPage.Codex,
         [Controls] = MenuPage.Controls,
@@ -484,6 +492,8 @@ public partial class MainMenu : CanvasLayer
         Shift => "clock",
         Race => "speed",
         ZombieMaster => "zombie",
+        ZmLocal => "heart",
+        ZmHostSteam or ZmHostLan => "radio",
         Duel => "crosshair",
         _ => null,
     };

@@ -456,25 +456,21 @@ RACE_STALLED,Abgewürgt!,Stalled!
 RACE_TICKET_FOR,Knöllchen für {0}!,Parking ticket for {0}!
 RACE_YOU_HIT,Treffer: {0},Hit: {0}
 RACE_BLOCKED,Abgeprallt!,Bounced off!
-RACE_HELP_SOLO,Fahren W/S/A/D bzw. Stick+Trigger · Drift Leertaste/A (in der Luft: Trick) · Karte E/Linksklick bzw. RB (Rechtsklick: nach hinten) · Sonderwaffe Q/Y · Hupe H/X · Pause Esc,Drive W/S/A/D or stick+triggers · Drift Space/A (in the air: trick) · Card E/left click or RB (right click: backwards) · Special Q/Y · Horn H/X · Pause Esc
-RACE_HELP_DUO,"Fahrer: Stick+Trigger, Drift A (in der Luft: Trick), Hupe X · Schütze: Karte RT/Linksklick (Stick oder Maus zielt, nach hinten = Falle hinter euch), Sonderwaffe Y/Q · Pause Esc/Start","Driver: stick+triggers, drift A (in the air: trick), horn X · Gunner: card RT/left click (stick or mouse aims, backwards = trap behind you), special Y/Q · Pause Esc/Start"
-RACE_SELECT_TITLE,Wagenwahl,Choose your vehicle
-RACE_SELECT_TRACK,Strecke: {0} · 3 Runden · 6 Wagen,Track: {0} · 3 laps · 6 vehicles
+RACE_HELP_SOLO,"Fahren W/S/A/D bzw. Stick+Trigger · Drift Leertaste/A (in der Luft: Trick) · Karte E/Linksklick bzw. RB, nach hinten Rechtsklick bzw. rechter Stick · Sonderwaffe Q/Y · Hupe H/X","Drive W/S/A/D or stick+triggers · Drift Space/A (in the air: trick) · Card E/left click or RB, backwards right click or right stick · Special Q/Y · Horn H/X"
+RACE_HELP_DUO,"Fahrer: Stick+Trigger, Drift A (in der Luft: Trick), Hupe X · Schütze: zielen Maus/Stick, schießen Linksklick/RT, Karte E/RB (hinten: Rechtsklick), Sonderwaffe Q/Y","Driver: stick+triggers, drift A (in the air: trick), horn X · Gunner: aim mouse/stick, shoot left click/RT, card E/RB (backwards: right click), special Q/Y"
+RACE_SELECT_TITLE,Rennen,Race
 RACE_HOME_HERE,Heimstrecke,home track
 RACE_LABEL_PERK,Heimvorteil: ,Home advantage: 
 RACE_LABEL_SPECIAL,Sonderwaffe: ,Special weapon: 
 RACE_LABEL_HOME,Heimstrecke: ,Home track: 
-RACE_SOON,(kommt noch),(coming later)
 RACE_HOME_OPEN,noch offen,not decided yet
-RACE_SEATS_SOLO,"Allein: du fährst und wirfst. (F2: zu zweit, wenn zwei Geräte da sind)","Solo: you drive and throw. (F2: two players, if two devices are connected)"
-RACE_SEATS_DUO,"Zu zweit in einem Wagen: Spieler 1 fährt, Spieler 2 wirft Sonderkarten und feuert die Sonderwaffe.","Two in one vehicle: player 1 drives, player 2 throws cards and fires the special weapon."
-RACE_SELECT_KEYS,Links/Rechts: Wagen · Hoch/Runter: Strecke · Enter/A: Los · Esc/B: Hauptmenü,Left/Right: vehicle · Up/Down: track · Enter/A: start · Esc/B: main menu
+RACE_SEATS_SOLO,Du fährst und wirfst gegen fünf Computer-Wagen.,You drive and throw against five computer vehicles.
+RACE_SELECT_KEYS,Hoch/Runter: Zeile · Links/Rechts: ändern · Enter/A: Los · Esc/B: Hauptmenü,Up/Down: row · Left/Right: change · Enter/A: start · Esc/B: main menu
 RACE_TAG_YOU,Du,You
 RACE_TAG_YOU_TWO,Ihr,You two
 RACE_RESULT_TITLE,Platz {0}!,Place {0}!
-RACE_BEST_LAP,beste Runde {0},best lap {0}
-RACE_RESULT_KEYS,Enter/A: nochmal · Esc/B: Wagenwahl · M/Y: Hauptmenü,Enter/A: again · Esc/B: vehicle select · M/Y: main menu
-RACE_PAUSE,"Pause\n\nEsc/Start: weiter · Rücktaste/Select: neu starten · B: Wagenwahl · M/Y: Hauptmenü","Paused\n\nEsc/Start: resume · Backspace/Select: restart · B: vehicle select · M/Y: main menu"
+RACE_RESULT_KEYS,Enter/A: nochmal · Esc/B: Auswahl · M/Y: Hauptmenü,Enter/A: again · Esc/B: selection · M/Y: main menu
+RACE_PAUSE,Pause\n\nEsc/Start: weiter\nRücktaste/Select: neu starten\nB: Auswahl\nM/Y: Hauptmenü,Paused\n\nEsc/Start: resume\nBackspace/Select: restart\nB: selection\nM/Y: main menu
 RACE_TRACK_WEDDINGAVENUE,Standesamt-Allee,Registry Office Avenue
 RACE_TRACK_PROMENADE_TEXT,"Strandsand, Dünen mit Kamm zum Abheben, Furt, Wasserbälle und Surfbrett-Schanze. Heimstrecke des Eiswagens.","Beach sand, dunes with a crest to take off from, a ford, beach balls and a surfboard ramp. Home of the ice cream van."
 RACE_TRACK_CAMPING_TEXT,"Schotter, Zeltwiese auf dem Hügel, Holzbrücke, Hüpfburgen und die Schranke. Abkürzungen: Wohnwagen-Gasse (nur schmale Wagen) und Badesee. Heimstrecke des Pizza-Rollers.","Gravel, a hilltop tent meadow, a wooden bridge, bouncy castles and the barrier. Shortcuts: caravan alley (slim vehicles only) and the lake. Home of the pizza scooter."
@@ -609,17 +605,17 @@ ZM_ORDER_ELITE,Elite-Zwerge,Elite gnomes
 ZM_ORDER_INSPECTOR,Ordnungsamt,Inspector
 ZM_ORDER_OIL,Ölfleck,Oil slick
 ZM_ORDER_HOSE,Gartenschlauch-Sperre,Garden hose barrier
-ZM_ORDER_BOSS,Riesen-Strandkorb-Krabbe,Giant beach-chair crab
+ZM_ORDER_BOSS,Boss,Boss
 ZM_LOCKED,ab {0}:{1},from {0}:{1}
 ZM_BOSS_LIMIT,Boss schon unterwegs,Boss already sent
 ZM_TOO_EXPENSIVE,zu teuer,too expensive
 ZM_COOLDOWN,kurz warten,wait a moment
 ZM_SENT,Der Meister schickt: {0},The master sends: {0}
-ZM_BOSS_SENT,DER MEISTER SCHICKT DEN BOSS!,THE MASTER UNLEASHES THE BOSS!
+ZM_BOSS_SENT,DER MEISTER SCHICKT: {0}!,THE MASTER UNLEASHES: {0}!
 ZM_CAP,Mütze {0},cap {0}
-ZM_PANEL,ZOMBIEMEISTER · Runde {0} · Spieler {1} schickt,ZOMBIE MASTER · round {0} · player {1} sends
-ZM_PANEL_BOT,ZOMBIEMEISTER (Computer),ZOMBIE MASTER (computer)
-ZM_BUDGET,"Budget {0} (+{1}/s) · Klick/RT kaufen · E/Steuerkreuz rechts weiter · Tab/B zurück · Q/Y Mütze","Budget {0} (+{1}/s) · click/RT buy · E/D-pad right next · Tab/B back · Q/Y cap"
+ZM_PANEL,MEISTER · Runde {0} · Spieler {1},MASTER · round {0} · player {1}
+ZM_PANEL_BOT,MEISTER: Computer,MASTER: computer
+ZM_BUDGET,{0} (+{1}/s),{0} (+{1}/s)
 ZM_DRIVER_WINS,FAHRER GEWINNT: Spieler {0} hält {1} durch!,DRIVER WINS: player {0} survives {1}!
 ZM_MASTER_WINS,MEISTER GEWINNT: Spieler {0} legt den Wagen nach {1} lahm!,MASTER WINS: player {0} wrecks the truck after {1}!
 ZM_SPENT,Der Meister gab {0} aus ({1} Käufe).,The master spent {0} ({1} purchases).
@@ -627,7 +623,6 @@ ZM_SWAP_NEXT,Start/Esc: Seiten tauschen – jetzt fährt der Meister.,Start/Esc:
 ZM_MATCH,"Spieler {0} hielt {1} durch, Spieler {2} hielt {3} durch.","Player {0} lasted {1}, player {2} lasted {3}."
 ZM_MATCH_DRAW,Gleichstand!,It's a draw!
 ZM_MATCH_WINNER,SIEG IM ZOMBIEMEISTER: Spieler {0}!,ZOMBIE MASTER WINNER: player {0}!
-ZM_START,"Zombiemeister: Gerät 1 fährt solo, Gerät 2 ist der Meister.","Zombie master: device 1 drives solo, device 2 is the master."
 DUEL_SELECT_TITLE,DUELL AUF DEM STRANDPARKPLATZ,DUEL ON THE BEACH CAR PARK
 DUEL_ROW_FORMAT,Format: {0},Format: {0}
 DUEL_FORMAT_1V1,1:1 (jeder fährt und schießt selbst),1v1 (everyone drives and shoots)
@@ -1063,3 +1058,61 @@ BOSS_GHOST_BOO,Buh! Raus aus der Linie!,Boo! Get out of the line!
 MENU_FLASHES_NORMAL,Weniger Blitze: aus,Fewer flashes: off
 MENU_FLASHES_FEWER,Weniger Blitze: an,Fewer flashes: on
 MENU_FLASHES_DETAIL,"An: Große Explosionen kommen ohne den hellen Blitz, nur mit Ring und Rauch. Für alle, die empfindlich auf Lichtblitze reagieren.","On: big explosions skip the bright flash and show only the ring and smoke. For anyone sensitive to flashing lights."
+ZM_KEYS,Klick/RT kaufen · Mausrad/E/Steuerkreuz rechts weiter · Tab/B zurück · Q/Y Mützenfarbe,Click/RT buy · wheel/E/D-pad right next · Tab/B back · Q/Y cap colour
+ZM_ORDER_FRENZY,Anpeitschen,Whip them up
+ZM_FRENZY,Der Meister peitscht sie an!,The master whips them up!
+ZM_REWARD,Schadenfreude: Budget +,Gloating: budget +
+ZM_REPORT,Erledigt: {0} · Level {1} · Schaden eingesteckt {2},Defeated: {0} · level {1} · damage taken {2}
+MENU_ZOMBIEMASTER_TITLE,Zombiemeister,Zombie master
+MENU_ZOMBIEMASTER_SUBTITLE,"Einer fährt, einer schickt die Zombies · danach tauschen","One drives, one sends the zombies · then swap"
+MENU_ZM_LOCAL,An diesem Rechner,On this computer
+MENU_ZM_HOST_STEAM,Online über Steam hosten,Host online via Steam
+MENU_ZM_HOST_LAN,Im LAN hosten,Host on LAN
+ZM_RULES,"Der Fahrer lenkt und schießt allein. Der Meister kauft Trupps, Fallen und Bosse und setzt sie mit dem Zeiger in die Arena. Schaden am Wagen bringt ihm zusätzliches Budget. Nach der ersten Runde werden die Seiten getauscht. Wer als Fahrer länger durchhält, gewinnt.","The driver steers and shoots alone. The master buys squads, traps and bosses and drops them into the arena with the cursor. Damage to the truck earns extra budget. After the first round you swap sides. Whoever lasts longer as the driver wins."
+ZM_RULES_LOCAL,"Gerät 1 fährt, Gerät 2 ist der Meister. Mit nur einem Gerät übernimmt der Computer den Meister.","Device 1 drives, device 2 is the master. With only one device the computer plays the master."
+ZM_RULES_ONLINE,"Der Meister bekommt den Blick von oben. Runde 1 fährt der Gastgeber. Der Mitspieler tritt über „Schicht fahren“, „Online zu zweit“ bei. Bis er da ist, spielst du gegen den Computer.","The master gets the view from above. The host drives in round 1. Your friend joins via “Start a shift”, “Online with two”. Until then you play against the computer."
+RACE_ROW_MODE,Modus,Mode
+RACE_ROW_PARTY,Besetzung,Players
+RACE_ROW_TRACK,Strecke,Track
+RACE_ROW_FIRST_TRACK,Erste Strecke,First track
+RACE_ROW_CAR,Wagen,Vehicle
+RACE_ROW_CAR_A,Wagen 1,Vehicle 1
+RACE_ROW_CAR_B,Wagen 2,Vehicle 2
+RACE_ROW_START,Rennen starten,Start race
+RACE_ROW_HOST,Online öffnen,Open online
+RACE_MODE_SINGLE,Einzelrennen,Single race
+RACE_MODE_CUP,Großer Preis (6 Rennen),Grand Prix (6 races)
+RACE_PARTY_SOLO,Allein,Solo
+RACE_PARTY_SHAREDCAR,"Zu zweit, ein Wagen","Two players, one vehicle"
+RACE_PARTY_TWOCARS,"Zu zweit, zwei Wagen","Two players, two vehicles"
+RACE_PARTY_ONLINESHARED,"Online, ein Wagen","Online, one vehicle"
+RACE_PARTY_ONLINETWOCARS,"Online, zwei Wagen","Online, two vehicles"
+RACE_SEATS_SHAREDCAR,"Spieler 1 fährt, Spieler 2 schießt, wirft Sonderkarten und feuert die Sonderwaffe. Die Computer schießen zurück.","Player 1 drives, player 2 shoots, throws cards and fires the special weapon. The computers shoot back."
+RACE_SEATS_TWOCARS,"Jeder fährt und wirft selbst, das Bild ist geteilt. Dazu vier Computer-Wagen.","Everyone drives and throws for themselves in split screen, plus four computer vehicles."
+RACE_SEATS_ONLINESHARED,"Du fährst, dein Gast schießt und wirft. Der Gast tritt über „Online zu zweit“ im Hauptmenü bei.","You drive, your guest shoots and throws. Your guest joins via “Online with two” in the main menu."
+RACE_SEATS_ONLINETWOCARS,"Du fährst Wagen 1, dein Gast Wagen 2. Der Gast tritt über „Online zu zweit“ im Hauptmenü bei.","You drive vehicle 1, your guest vehicle 2. Your guest joins via “Online with two” in the main menu."
+RACE_NEEDS_DEVICE,"Dafür braucht ihr zwei Eingabegeräte. Schließt ein Gamepad an, der andere spielt mit Tastatur und Maus.","You need two input devices for this. Connect a gamepad, the other one plays with keyboard and mouse."
+RACE_ONLINE_CANCEL,Esc/B: abbrechen,Esc/B: cancel
+RACE_NO_RECORD,Noch keine Bestzeit auf dieser Strecke.,No best time on this track yet.
+RACE_RECORD_RACE,Bestzeit {0} ({1}),Best time {0} ({1})
+RACE_RECORD_LAP,Beste Runde {0} ({1}),Best lap {0} ({1})
+RACE_CUPS,Große Preise gewonnen: {0},Grand Prix won: {0}
+RACE_RELOAD,lädt nach,reloading
+RACE_WRONG_WAY,Falsche Richtung!,Wrong way!
+RACE_TRAP_SHOT,Falle weggeputzt!,Trap cleared!
+RACE_COL_TIME,Zeit,Time
+RACE_COL_LAP,Beste Runde,Best lap
+RACE_COL_POINTS,Punkte,Points
+RACE_COL_TOTAL,Gesamt,Total
+RACE_CUP_RACE,Rennen {0} von {1},Race {0} of {1}
+RACE_CUP_NEXT,Nächste Strecke: {0},Next track: {0}
+RACE_CUP_WON,Großer Preis gewonnen!,Grand Prix won!
+RACE_CUP_PLACE,Großer Preis: Platz {0},Grand Prix: place {0}
+RACE_NEW_RECORD,Neue Bestzeit!,New best time!
+RACE_NEW_LAP_RECORD,Neue beste Runde!,New best lap!
+RACE_TIPS,+{0} Trinkgeld (Konto: {1}),+{0} tips (account: {1})
+RACE_RESULT_KEYS_CUP,Enter/A: nächstes Rennen · Esc/B: Großen Preis abbrechen · M/Y: Hauptmenü,Enter/A: next race · Esc/B: leave the Grand Prix · M/Y: main menu
+RACE_PAUSE_ONLINE,"Das Rennen läuft weiter!\n\nEsc/Start: zurück ins Rennen\nB: Verbindung beenden, Auswahl\nM/Y: Verbindung beenden, Hauptmenü","The race keeps going!\n\nEsc/Start: back to the race\nB: disconnect, selection\nM/Y: disconnect, main menu"
+RACE_TAG_PARTNER,Mitspieler,Partner
+RACE_HELP_DRIVER,Du fährst: W/S/A/D bzw. Stick+Trigger · Drift Leertaste/A (in der Luft: Trick) · Hupe H/X · Dein Mitspieler schießt und wirft,You drive: W/S/A/D or stick+triggers · Drift Space/A (in the air: trick) · Horn H/X · Your partner shoots and throws
+RACE_HELP_GUNNER,"Du sitzt am Turm: zielen Maus/Stick · schießen Linksklick/RT · Karte E/RB, nach hinten Rechtsklick · Sonderwaffe Q/Y","You are on the turret: aim mouse/stick · shoot left click/RT · card E/RB, backwards right click · special Q/Y"

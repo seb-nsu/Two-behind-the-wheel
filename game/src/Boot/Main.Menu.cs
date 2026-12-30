@@ -112,9 +112,13 @@ public partial class Main
                 Game.RaceMode = true;
                 ReloadRun();
                 return;
-            case MainMenu.ZombieMaster:
+            case MainMenu.ZmLocal:
                 // Zombiemeister (GDD 12.1): neuer Run, Gerät 1 fährt solo, Gerät 2 ist der Meister.
                 StartZombieMaster();
+                return;
+            case MainMenu.ZmHostSteam:
+            case MainMenu.ZmHostLan:
+                HostZombieMaster(steam: id == MainMenu.ZmHostSteam);
                 return;
             case MainMenu.Duel:
                 // Duell (GDD 12.1): Game tauscht den Run gegen die Duell-Arena; das Menü kommt danach wieder.

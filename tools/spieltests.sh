@@ -8,7 +8,7 @@
 #   bash tools/spieltests.sh --exe build/linux/ZweiAmSteuer.x86_64  # gegen den exportierten Build
 #   bash tools/spieltests.sh --exe build/linux/ZweiAmSteuer.x86_64 smoke
 #
-# Tests: smoke, hof, hof-ramme, ende, ende-wrack, ende-kunde, ende-finalboss, menue, texte, musik, replay, camping, garten, hafen, vulkan, boss, schicht, tipps, einstieg, foto, demo, beenden, friendspass, vollversion, muell, traktor, limo, pizza, feuerwehr, fahrschule, gamepad, renn, zombiemeister, duell, duell-2v2, netz, netz-abbruch, netz-einstieg, netz-neustart, netz-neustart-host, beenden-netz, netz-zm, netz-duell, netz-duell-2v2.
+# Tests: smoke, hof, hof-ramme, ende, ende-wrack, ende-kunde, ende-finalboss, menue, texte, musik, replay, camping, garten, hafen, vulkan, boss, schicht, tipps, einstieg, foto, demo, beenden, friendspass, vollversion, muell, traktor, limo, pizza, feuerwehr, fahrschule, gamepad, renn, renn-koop, renn-split, zombiemeister, duell, duell-2v2, netz, netz-abbruch, netz-einstieg, netz-neustart, netz-neustart-host, beenden-netz, netz-zm, netz-duell, netz-duell-2v2, netz-renn, netz-renn-koop.
 # Godot findet tools/godot-finden.sh (GODOT_BIN, GODOT wie in der CI, sonst "godot" im PATH). Logs landen in $SPIELTEST_LOGS (Standard spieltest-logs/).
 # Voraussetzung mit Editor: einmal "godot --headless --path game --import" und "dotnet build game/ZweiAmSteuer.sln".
 # Ein Build mit Testskripte=false enthält die Skripte nicht; dort schlägt jeder Test fehl.
@@ -25,7 +25,7 @@ while [ $# -gt 0 ]; do
     *) tests+=("$1"); shift ;;
   esac
 done
-[ ${#tests[@]} -eq 0 ] && tests=(smoke hof hof-ramme ende ende-wrack ende-kunde ende-finalboss menue texte musik replay camping garten hafen vulkan boss schicht tipps einstieg foto demo beenden friendspass vollversion muell traktor limo pizza feuerwehr fahrschule gamepad renn zombiemeister duell duell-2v2 netz netz-abbruch netz-einstieg netz-neustart netz-neustart-host beenden-netz netz-zm netz-duell netz-duell-2v2)
+[ ${#tests[@]} -eq 0 ] && tests=(smoke hof hof-ramme ende ende-wrack ende-kunde ende-finalboss menue texte musik replay camping garten hafen vulkan boss schicht tipps einstieg foto demo beenden friendspass vollversion muell traktor limo pizza feuerwehr fahrschule gamepad renn renn-koop renn-split zombiemeister duell duell-2v2 netz netz-abbruch netz-einstieg netz-neustart netz-neustart-host beenden-netz netz-zm netz-duell netz-duell-2v2 netz-renn netz-renn-koop)
 
 if [ -n "$exe" ]; then
   [ -x "$exe" ] || { echo "Build nicht gefunden oder nicht ausführbar: $exe" >&2; exit 1; }
@@ -102,6 +102,20 @@ netz_duell() {
   grep -aq "DUELL-NETZ OK \[Host\]" "$host" && grep -aq "DUELL-NETZ OK \[Gast\]" "$gast" || fehler+=("$name")
 }
 
+# netz_renn <name> <port> <extra…>: Rennen online (Großer Preis), Bots an beiden Steuern; mit --ein-wagen sitzt der Gast am Turm.
+netz_renn() {
+  local name="$1" port="$2"; shift 2
+  local host="$logs/$name-host.log" gast="$logs/$name-gast.log"
+  echo ">> $name"
+  timeout 120 "${run[@]}" -- --renn-netz-host --port="$port" --net-latency=80 "$@" > "$host" 2>&1 &
+  local pid=$! rc
+  sleep 2
+  timeout 120 "${run[@]}" -- --renn-netz-gast --join=127.0.0.1 --port="$port" --net-latency=80 "$@" > "$gast" 2>&1
+  rc=$?; wait "$pid"; absturz_pruefen "$name" $? $rc
+  grep -a "RENN-NETZ" "$host" "$gast"
+  grep -aq "RENN-NETZ OK \[Host\]" "$host" && grep -aq "RENN-NETZ OK \[Gast\]" "$gast" || fehler+=("$name")
+}
+
 # netz <name> <port> <extra…>: Host und Gast als zwei Prozesse über ENet mit 100 ms simulierter Latenz.
 netz() {
   local name="$1" port="$2"; shift 2
@@ -156,6 +170,9 @@ for t in "${tests[@]}"; do
     fahrschule)   einzeln fahrschule 120 "FAHRSCHULE-TEST OK" --fahrschule-test --wagen=fahrschule ;;
     gamepad)      einzeln gamepad 120 "GAMEPAD-TEST OK" --gamepad-test ;;
     renn)         einzeln renn 240 "RENN-TEST OK" --renn-test --texte ;;
+    # Zu zweit in einem Wagen (mit Schüssen) und in zwei Wagen am geteilten Bildschirm (Großer Preis, zwei Rennen).
+    renn-koop)    einzeln renn-koop 180 "RENN-TEST OK" --renn-test --zu-zweit --strecke=Harbour ;;
+    renn-split)   einzeln renn-split 240 "RENN-TEST OK" --renn-test --zwei-wagen --grosser-preis --strecke=Camping ;;
     zombiemeister) einzeln zombiemeister 120 "ZOMBIEMEISTER-TEST OK" --zombiemeister-test ;;
     duell)        einzeln duell 240 "DUELL-TEST OK" --duell-test --texte ;;
     duell-2v2)    einzeln duell-2v2 180 "DUELL-TEST OK" --duell-test --zwei-gegen-zwei --wagen=limo --wagen-b=fahrschule ;;
@@ -169,6 +186,8 @@ for t in "${tests[@]}"; do
     netz-zm)      netz_zm netz-zm 24692 ;;
     netz-duell)   netz_duell netz-duell 24693 ;;
     netz-duell-2v2) netz_duell netz-duell-2v2 24694 --zwei-gegen-zwei ;;
+    netz-renn)    netz_renn netz-renn 24699 ;;
+    netz-renn-koop) netz_renn netz-renn-koop 24700 --ein-wagen ;;
     *) echo "Unbekannter Test: $t" >&2; fehler+=("$t") ;;
   esac
 done

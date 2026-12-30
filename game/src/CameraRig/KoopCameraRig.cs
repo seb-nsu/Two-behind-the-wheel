@@ -2,6 +2,9 @@ using Godot;
 
 namespace ZweiAmSteuer.CameraRig;
 
+/// <summary>Kamera im Zombiemeister: aus, gemeinsamer Bildschirm oder eigener Bildschirm des Meisters.</summary>
+public enum MasterCamera { Off, Shared, Overview }
+
 /// <summary>
 /// Koop-Kamera nach GDD 5.5 und Anhang B (Referenz-Code). Abweichungen von der Referenz:
 /// Tempo kommt auch von einem <see cref="CharacterBody3D"/>, Ziele setzt <see cref="Attach"/> aus Code,
@@ -31,6 +34,18 @@ public partial class KoopCameraRig : Node3D
 
     /// <summary>Vom Host gesetzt: Turbo aktiv.</summary>
     public bool TurboActive { get; set; }
+
+    /// <summary>
+    /// Blick des Zombiemeisters (30.12.2026). <see cref="MasterCamera.Shared"/>: beide an einem Bildschirm, höher und
+    /// steiler, der Wagen bleibt groß genug zum Fahren. <see cref="MasterCamera.Overview"/>: der Meister hat seinen
+    /// eigenen Bildschirm, Blick von oben, die Kamera wandert zum Zeiger mit.
+    /// </summary>
+    public MasterCamera Master { get; set; }
+    /// <summary>Zeiger des Meisters in der Welt (nur für <see cref="MasterCamera.Overview"/>).</summary>
+    public Vector3 MasterCursor { get; set; }
+    private const float SharedPitch = -62f, SharedDistance = 38f, OverviewPitch = -72f, OverviewDistance = 50f, OverviewShift = 0.45f;
+    /// <summary>Sichtbarer Bereich um den Wagen bei <see cref="MasterCamera.Shared"/> (X, Z in Metern), HUD-Ränder abgezogen.</summary>
+    public static readonly Vector2 SharedViewMin = new(-23f, -18f), SharedViewMax = new(23f, 12.5f);
 
     private bool _useSteepAngle;
     private float _currentPitchDeg;
@@ -99,6 +114,12 @@ public partial class KoopCameraRig : Node3D
         float targetPitch = _useSteepAngle ? AngleSteepDeg : Angle34Deg;
         float targetBaseDist = _useSteepAngle ? DistanceSteep : Distance34;
 
+        if (Master != MasterCamera.Off)
+        {
+            targetPitch = Master == MasterCamera.Shared ? SharedPitch : OverviewPitch;
+            targetBaseDist = Master == MasterCamera.Shared ? SharedDistance : OverviewDistance;
+        }
+
         Vector3 velocity = VehicleTarget switch
         {
             RigidBody3D rb => rb.LinearVelocity,
@@ -109,7 +130,7 @@ public partial class KoopCameraRig : Node3D
         float speedFactor = Mathf.Clamp(velocity.Length() / 25.0f, 0.0f, 1.0f);
 
         _currentPitchDeg = Mathf.Lerp(_currentPitchDeg, targetPitch, dt * 6.0f);
-        _currentDistance = Mathf.Lerp(_currentDistance, targetBaseDist + (speedFactor * MaxSpeedZoomOut), dt * 4.0f);
+        _currentDistance = Mathf.Lerp(_currentDistance, targetBaseDist + (Master == MasterCamera.Off ? speedFactor * MaxSpeedZoomOut : 0f), dt * 4.0f);
         Camera.Fov = Mathf.Lerp(Camera.Fov, 45.0f + (TurboActive ? TurboFovKick : 0f), dt * (TurboActive ? 8.0f : 3.0f));
 
         Vector3 forwardXZ = -VehicleTarget.GlobalTransform.Basis.Z;
@@ -121,6 +142,9 @@ public partial class KoopCameraRig : Node3D
         Vector3 desiredFocus = focus
                                + (forwardXZ * LookAheadDriver)
                                + (_gunnerAimDirXZ * LookAheadGunner);
+
+        // Der Meister schaut auf Wagen und Zeiger zugleich, nicht in Fahrtrichtung.
+        if (Master == MasterCamera.Overview) desiredFocus = focus.Lerp(MasterCursor with { Y = 0f }, OverviewShift);
 
         GlobalPosition = GlobalPosition.Lerp(desiredFocus, dt * FollowLerpSpeed);
         RotationDegrees = new Vector3(_currentPitchDeg, 0.0f, 0.0f);

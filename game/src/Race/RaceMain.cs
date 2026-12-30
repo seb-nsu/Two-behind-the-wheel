@@ -1,7 +1,6 @@
 using System.Collections.Generic;
 using System.Linq;
 using Godot;
-using ZweiAmSteuer.Audio;
 using ZweiAmSteuer.Boot;
 using ZweiAmSteuer.Controls;
 using ZweiAmSteuer.Core.Audio;
@@ -9,250 +8,391 @@ using ZweiAmSteuer.Core.Input;
 using ZweiAmSteuer.Core.Race;
 using ZweiAmSteuer.Run;
 using ZweiAmSteuer.UI;
-using ZweiAmSteuer.World;
 using NVec2 = System.Numerics.Vector2;
 
 namespace ZweiAmSteuer.Race;
 
 /// <summary>
-/// Rennmodus (GDD 12.2): Wagenwahl, Rennen gegen fünf Computer-Wagen, Ergebnis. Die ganze Spiellogik steckt in
-/// <see cref="RaceSimulation"/> (core); dieser Knoten liest die Geräte, treibt Bots und Simulation mit 60 Hz und zeigt
-/// alles an. Zu zweit sitzen beide im selben Wagen wie im Koop: Spieler 1 fährt, Spieler 2 wirft Sonderkarten und
-/// feuert die Sonderwaffe. Allein macht einer beides. <see cref="Game"/> hängt diesen Knoten statt <c>Main.tscn</c> ein.
+/// Rennmodus (GDD 12.2): Auswahl, Rennen mit sechs Wagen, Ergebnis; einzeln oder als Großer Preis über alle Strecken.
+/// Die ganze Spiellogik steckt in <see cref="RaceSimulation"/> (core); dieser Knoten liest die Geräte, treibt Computer
+/// und Simulation mit 60 Hz und zeigt alles an. Besetzung (<see cref="RaceParty"/>): allein, zu zweit in einem Wagen
+/// (Spieler 2 schießt und wirft), zu zweit in zwei Wagen (geteilter Bildschirm), beides auch online
+/// (<c>RaceMain.Net.cs</c>). <see cref="Game"/> hängt diesen Knoten statt <c>Main.tscn</c> ein.
 /// </summary>
 public partial class RaceMain : Node3D
 {
     private const float Dt = 1f / 60f;
+    private const int Cars = 6;
 
     private enum Screen { Select, Race, Results }
 
     // Statisch: Die Wahl übersteht „Nochmal“ und den Weg über das Hauptmenü.
-    private static RaceVehicleId s_vehicle = RaceVehicleId.IceCream;
+    private static RaceVehicleId s_carA = RaceVehicleId.IceCream;
+    private static RaceVehicleId s_carB = RaceVehicleId.PizzaScooter;
     private static RaceTrackId s_track = RaceTrackId.Promenade;
+    private static RaceParty? s_party;
+    private static bool s_cup;
 
     private Screen _screen = Screen.Select;
+    private RaceRow _row = RaceRow.Start;
     private bool _paused;
-    private bool _solo;
-    private readonly InputDevice[] _devices = new InputDevice[2];
-    private RaceHud _hud = null!;
+    private readonly List<InputDevice> _devices = new();
     private Sfx _sfx = null!;
-    private Camera3D _camera = null!;
-    private ProceduralSkyMaterial _sky = null!;
+    private Godot.Environment _env = null!;
+    private DirectionalLight3D _sun = null!;
+    private CanvasLayer _back = null!, _front = null!;
+    private RaceSelect _select = null!;
+    private RaceResults _results = null!;
+    private Panel _pausePlate = null!;
+    private Label _pauseText = null!;
     private Node3D? _world;
     private RaceSimulation? _sim;
     private RaceTrackView? _trackView;
+    private GrandPrix? _cup;
     private readonly List<RaceCarView> _cars = new();
+    private readonly List<RaceView> _views = new();
     private RaceBot[] _bots = System.Array.Empty<RaceBot>();
-    private readonly RaceControls[] _controls = new RaceControls[6];
-    private float _shake;
-    private float _camYaw;
-    private float _camHeight;
-    private float _camTunnel;
-    private bool _resultShown;
+    private readonly RaceControls[] _controls = new RaceControls[Cars];
+    private readonly Vector3[] _offsets = new Vector3[Cars];
+    private RaceParty _party;
+    private int _humans;
+    private bool _finishBooked;
+    private RaceOutcome _outcome;
 
-    // Testlauf (--renn-test): Autopilot, mehrere Schritte je Bild.
-    private bool _test;
-    private int _stepsPerFrame = 1;
-    private int _testHits;
-    private int _testItems;
-    private int _testSpecials;
-    private int _testShortcuts;
-    // Bilder (--renn-bilder=ordner): Wagenwahl und Szenen aus dem Rennen speichern (braucht ein Fenster).
-    private string? _shotDir;
-    private int _shotFrame;
-    private int _shotIndex;
-    private int _overviewFrames;
-    private static readonly float[] ShotTimes = { 0.5f, 9f, 24f, 41f, 63f };
-
-    public static RaceVehicleId SelectedVehicle => s_vehicle;
+    public static RaceVehicleId SelectedVehicle => s_carA;
     public RaceSimulation? Simulation => _sim;
+
+    private bool Shared => _party is RaceParty.SharedCar or RaceParty.OnlineShared;
+    /// <summary>Tests und Bilder: alle Wagen fährt der Computer.</summary>
+    private bool Autopilot => _test || _netTest || _shotDir != null;
 
     public override void _Ready()
     {
         var args = OS.GetCmdlineUserArgs();
         InputActions.Register(args.Contains("--testtasten"));
-        _test = args.Contains("--renn-test");
-        _texte = _test && args.Contains("--texte");
-        if (_test)
-        {
-            Loc.Init(args.FirstOrDefault(a => a.StartsWith("--lang="))?.Substring("--lang=".Length) ?? "de");
-            _stepsPerFrame = 8;
-            if (args.FirstOrDefault(a => a.StartsWith("--wagen=")) is { } w && int.TryParse(w["--wagen=".Length..], out int id) && id is >= 0 and < 6)
-                s_vehicle = (RaceVehicleId)id;
-        }
-        // --strecke=NAME (z. B. Harbour, WeddingAvenue) für Spieltest und Bilder.
-        if (args.FirstOrDefault(a => a.StartsWith("--strecke=")) is { } tr && System.Enum.TryParse<RaceTrackId>(tr["--strecke=".Length..], true, out var tid) && RaceTracks.IsPlayable(tid))
-            s_track = tid;
+        ReadTestArgs(args);
 
-        _sky = new ProceduralSkyMaterial { SkyTopColor = new Color(0.35f, 0.65f, 0.95f), SkyHorizonColor = new Color(0.75f, 0.88f, 0.98f), GroundHorizonColor = new Color(0.75f, 0.88f, 0.98f) };
-        var env = new Godot.Environment
+        _env = new Godot.Environment
         {
             BackgroundMode = Godot.Environment.BGMode.Sky,
-            Sky = new Sky { SkyMaterial = _sky },
+            Sky = new Sky { SkyMaterial = new ProceduralSkyMaterial { SunAngleMax = 20f } },
             AmbientLightSource = Godot.Environment.AmbientSource.Color,
-            AmbientLightColor = new Color(0.7f, 0.75f, 0.85f),
-            AmbientLightEnergy = 0.6f,
         };
-        AddChild(new WorldEnvironment { Environment = env });
-        AddChild(new DirectionalLight3D { RotationDegrees = new Vector3(-50, 30, 0), LightEnergy = 0.95f, ShadowEnabled = true, DirectionalShadowMaxDistance = 120f });
-        _camera = new Camera3D { Name = "Kamera", Fov = 62f, Far = 900f, Current = true, Position = new Vector3(0, 40, 40) };
-        AddChild(_camera);
-        _camera.LookAt(Vector3.Zero);
+        World.LightEffects.ApplyEnvironment(_env);
+        AddChild(new WorldEnvironment { Environment = _env });
+        _sun = new DirectionalLight3D { RotationDegrees = new Vector3(-50, 30, 0), ShadowEnabled = true, DirectionalShadowMaxDistance = 110f };
+        AddChild(_sun);
 
-        _hud = new RaceHud { Name = "RennHud" };
-        AddChild(_hud);
+        // Teilbilder liegen unter dem PS1-Filter (Ebene 0), Anzeigen darüber.
+        _back = new CanvasLayer { Name = "Bilder", Layer = -1 };
+        AddChild(_back);
+        _front = new CanvasLayer { Name = "RennHud", Layer = 5 };
+        AddChild(_front);
+        var top = new CanvasLayer { Name = "Schirme", Layer = 6 };
+        AddChild(top);
+        _select = new RaceSelect { Name = "Auswahl", Visible = false };
+        top.AddChild(_select);
+        _results = new RaceResults { Name = "Ergebnis", Visible = false };
+        top.AddChild(_results);
+        _pausePlate = new Panel { Name = "Pause", Position = new Vector2(220, 170), Size = new Vector2(520, 200), Visible = false, MouseFilter = Control.MouseFilterEnum.Ignore };
+        _pausePlate.AddThemeStyleboxOverride("panel", HudStyle.PlateBox());
+        top.AddChild(_pausePlate);
+        _pauseText = HudStyle.Label(_pausePlate, new Vector2(16, 10), new Vector2(488, 180), 15, HudStyle.Cream, HorizontalAlignment.Center);
+        _pauseText.AutowrapMode = TextServer.AutowrapMode.WordSmart;
         _sfx = new Sfx { Name = "Sfx" };
         AddChild(_sfx);
 
         AssignDevices();
+        s_party ??= Main.SoloForced || _devices.Count < 2 ? RaceParty.Solo : RaceParty.SharedCar;
         Input.JoyConnectionChanged += OnJoyChanged;
-        if (Game.Current?.Music is { } music)
-        {
-            music.Biome = MusicCatalog.ForBiome(1);
-            music.Source = MusicNow;
-        }
+        if (Game.Current?.Music is { } music) music.Source = MusicNow;
 
-        if (args.FirstOrDefault(a => a.StartsWith("--renn-bilder")) is { } b)
-        {
-            _shotDir = ProjectSettings.GlobalizePath(b.Contains('=') ? b[(b.IndexOf('=') + 1)..] : "user://renn-bilder");
-            DirAccess.MakeDirRecursiveAbsolute(_shotDir);
-            _test = false;
-            _stepsPerFrame = 2;
-        }
-        UpdateTrackMood();
+        ApplyMood(s_track);
         if (_test) StartRace();
-        else ShowSelect();
+        else if (!NetReady())
+        {
+            ShowSelect();
+            if (_netTest) StartNetTest(args);
+        }
     }
 
     public override void _ExitTree()
     {
         Input.JoyConnectionChanged -= OnJoyChanged;
+        GetViewport().Disable3D = false;
         if (Game.Current?.Music is { } music && music.Source == MusicNow) music.Source = null;
     }
 
-    private MusicState MusicNow() => new(
-        InMenu: _screen == Screen.Select,
-        Stage: _sim == null ? 1 : Mathf.Clamp(_sim.Racers[0].Lap, 1, 3),
-        FinalSprint: _sim != null && _sim.Racers[0].Lap >= _sim.Laps && !_sim.Racers[0].Finished,
-        Finished: _screen == Screen.Results,
-        Paused: _paused);
+    /// <summary>Der eigene Wagen, bei zwei an einem Rechner der bessere (Musik, Ton).</summary>
+    private Racer? Lead
+    {
+        get
+        {
+            Racer? best = null;
+            foreach (var v in _views)
+            {
+                var r = _sim?.Racers[v.Car];
+                if (r != null && (best == null || r.Place < best.Place)) best = r;
+            }
+            return best;
+        }
+    }
+
+    private MusicState MusicNow()
+    {
+        var me = Lead;
+        return new MusicState(
+            InMenu: _screen == Screen.Select,
+            Stage: me == null ? 1 : Mathf.Clamp(me.Lap, 1, 3),
+            FinalSprint: me != null && me.Lap >= _sim!.Laps && !me.Finished,
+            Finished: _screen == Screen.Results,
+            Paused: _paused && _net == NetRole.None);
+    }
 
     // ---------- Geräte ----------
 
     private void AssignDevices()
     {
-        var pads = Pads.Source.Connected();
-        if (pads.Length >= 2) { _devices[0] = InputDevice.Pad(pads[0]); _devices[1] = InputDevice.Pad(pads[1]); }
-        else if (pads.Length == 1) { _devices[0] = InputDevice.Pad(pads[0]); _devices[1] = InputDevice.KeyboardMouse; }
-        else { _devices[0] = InputDevice.KeyboardMouse; _devices[1] = InputDevice.KeyboardMouse; }
-        _solo = Main.SoloForced || _devices[0] == _devices[1];
-        _hud?.SetHelp(HelpText());
+        _devices.Clear();
+        foreach (int pad in Pads.Source.Connected()) _devices.Add(InputDevice.Pad(pad));
+        _devices.Add(InputDevice.KeyboardMouse);
+        if (_screen == Screen.Select) RefreshSelect();
     }
 
     private void OnJoyChanged(long device, bool connected) => AssignDevices();
 
-    private string HelpText() => Loc.T(_solo ? "RACE_HELP_SOLO" : "RACE_HELP_DUO");
+    // ---------- Auswahl ----------
 
-    // ---------- Bildschirme ----------
+    private RaceChoice Choice => new(s_cup, s_party ?? RaceParty.Solo, s_track, s_carA, s_carB, _row, _devices.Count);
 
     private void ShowSelect()
     {
         _screen = Screen.Select;
+        _cup = null;
         ClearWorld();
-        _hud.ShowScreen(SelectText());
+        ApplyMood(s_track);
+        ShowScreen(_select);
+        _select.Notice(null);
+        RefreshSelect();
     }
 
-    private string SelectText()
+    private void RefreshSelect()
     {
-        var sb = new System.Text.StringBuilder();
-        sb.Append(Loc.T("RACE_SELECT_TITLE")).Append("\n");
-        sb.Append(Loc.F("RACE_SELECT_TRACK", Loc.T(RaceTracks.NameKey(s_track)))).Append('\n');
-        sb.Append(Loc.T(RaceTracks.NameKey(s_track) + "_TEXT")).Append("\n\n");
-        foreach (var v in RaceVehicles.All)
-        {
-            bool sel = v.Id == s_vehicle;
-            sb.Append(sel ? "▶  " : "     ").Append(Loc.T(v.NameKey));
-            if (v.HomeTrack == s_track) sb.Append("  ★ ").Append(Loc.T("RACE_HOME_HERE"));
-            sb.Append('\n');
-        }
-        var spec = RaceVehicles.Get(s_vehicle);
-        sb.Append('\n').Append(Loc.T("RACE_FEEL_" + spec.Key)).Append('\n');
-        sb.Append(Loc.T("RACE_LABEL_PERK")).Append(Loc.T(spec.PerkKey)).Append(" – ").Append(Loc.T(spec.PerkKey + "_TEXT")).Append('\n');
-        sb.Append(Loc.T("RACE_LABEL_SPECIAL")).Append(Loc.T(spec.SpecialKey)).Append(" – ").Append(Loc.T(spec.SpecialKey + "_TEXT")).Append('\n');
-        string home = spec.HomeTrack is { } h ? Loc.T(RaceTracks.NameKey(h)) + (RaceTracks.IsPlayable(h) ? "" : " " + Loc.T("RACE_SOON")) : Loc.T("RACE_HOME_OPEN");
-        sb.Append(Loc.T("RACE_LABEL_HOME")).Append(home).Append("\n\n");
-        sb.Append(Loc.T(_solo ? "RACE_SEATS_SOLO" : "RACE_SEATS_DUO")).Append('\n');
-        sb.Append(Loc.T("RACE_SELECT_KEYS"));
-        return sb.ToString();
+        if (_select != null && _select.IsNodeReady()) _select.Refresh(Choice);
     }
 
-    private void StartRace()
+    private void ShowScreen(Control? screen)
+    {
+        _select.Visible = screen == _select;
+        _results.Visible = screen == _results;
+        _pausePlate.Visible = screen == _pausePlate;
+        foreach (var v in _views) v.Hud.Visible = screen == null || screen == _pausePlate;
+    }
+
+    private void ChangeRow(int dir)
+    {
+        switch (_row)
+        {
+            case RaceRow.Mode: s_cup = !s_cup; break;
+            case RaceRow.Party:
+                int n = System.Enum.GetValues<RaceParty>().Length;
+                s_party = (RaceParty)(((int)Choice.Party + dir + n) % n);
+                if (Choice.TwoCars) s_carB = Skip(s_carB, s_carA, 1);
+                break;
+            case RaceRow.Track: s_track = RaceTracks.Next(s_track, dir); ApplyMood(s_track); break;
+            case RaceRow.CarA: s_carA = NextCar(s_carA, dir); if (Choice.TwoCars) s_carA = Skip(s_carA, s_carB, dir); break;
+            case RaceRow.CarB: s_carB = Skip(NextCar(s_carB, dir), s_carA, dir); break;
+        }
+        _select.Notice(null);
+        _sfx.Play(SfxId.CardLock);
+        RefreshSelect();
+    }
+
+    private static RaceVehicleId NextCar(RaceVehicleId id, int dir) => (RaceVehicleId)(((int)id + dir + Cars) % Cars);
+    /// <summary>Jeder Wagen fährt nur einmal mit: vergebenen überspringen.</summary>
+    private static RaceVehicleId Skip(RaceVehicleId id, RaceVehicleId taken, int dir) => id == taken ? NextCar(id, dir) : id;
+
+    private void MoveRow(int dir)
+    {
+        int n = System.Enum.GetValues<RaceRow>().Length;
+        do _row = (RaceRow)(((int)_row + dir + n) % n); while (_row == RaceRow.CarB && !Choice.TwoCars);
+        _sfx.Play(SfxId.Swap);
+        RefreshSelect();
+    }
+
+    private void StartOrHost()
+    {
+        var c = Choice;
+        if (c.NeedsDevice) { _select.Notice(Loc.T("RACE_NEEDS_DEVICE")); _sfx.Play(SfxId.Jam); return; }
+        _cup = null;
+        if (c.Online) StartHosting();
+        else StartRace();
+    }
+
+    // ---------- Rennen aufbauen ----------
+
+    /// <summary>Startliste: die gewählten Wagen zuerst, dann der Rest in fester Reihenfolge (im Großen Preis immer gleich).</summary>
+    private static List<RaceVehicleId> Lineup(RaceVehicleId a, RaceVehicleId? b)
+    {
+        var ids = new List<RaceVehicleId> { a };
+        if (b is { } second) ids.Add(second);
+        ids.AddRange(RaceVehicles.All.Select(v => v.Id).Where(id => !ids.Contains(id)));
+        return ids;
+    }
+
+    /// <param name="track">Strecke vorgeben (Gast, wenn der Host schon weiter ist), sonst nach Auswahl oder Großem Preis.</param>
+    private void StartRace(RaceTrackId? track = null)
     {
         ClearWorld();
         _screen = Screen.Race;
-        _resultShown = false;
+        _finishBooked = false;
+        _outcome = default;
         _paused = false;
         _testShortcuts = 0;
-        UpdateTrackMood();
-        var ids = new List<RaceVehicleId> { s_vehicle };
-        ids.AddRange(RaceVehicles.All.Select(v => v.Id).Where(id => id != s_vehicle));
-        uint seed = (uint)(Time.GetTicksUsec() & 0xFFFFFF) | 1u;
-        if (_test) seed = 42;
-        var sim = new RaceSimulation(RaceTracks.Create(s_track), ids, humans: 1, laps: 3, seed: seed);
+        _party = Choice.Party;
+        bool two = Choice.TwoCars;
+        _humans = two ? 2 : 1;
+        if (!s_cup) _cup = null;
+        else if (_cup == null || _cup.Finished) _cup = GrandPrix.StartingAt(s_track, Cars);
+        var trackId = track ?? _cup?.Current ?? s_track;
+        ApplyMood(trackId);
+
+        var ids = Lineup(s_carA, two ? s_carB : null);
+        uint seed = Autopilot ? 42u : (uint)(Time.GetTicksUsec() & 0xFFFFFF) | 1u;
+        var sim = new RaceSimulation(RaceTracks.Create(trackId), ids, humans: _humans, laps: 3, seed: seed) { ShotsEnabled = Shared };
         _sim = sim;
-        sim.Event += OnRaceEvent;
-        _bots = ids.Select((_, i) => new RaceBot(seed * 31u + (uint)i, i == 0 ? 1f : 0.85f + 0.05f * (i % 3))).ToArray();
+        sim.Event += OnSimEvent;
+        _bots = ids.Select((_, i) => new RaceBot(seed * 31u + (uint)i, i < _humans ? 1f : 0.85f + 0.05f * (i % 3))).ToArray();
 
         _world = new Node3D { Name = "Welt" };
         AddChild(_world);
         _trackView = new RaceTrackView { Name = "Strecke" };
         _world.AddChild(_trackView);
         _trackView.Build(sim);
-        _cars.Clear();
         for (int i = 0; i < sim.Racers.Count; i++)
         {
-            var r = sim.Racers[i];
-            var view = RaceCarView.Create(r.Spec, i == 0 ? Loc.T(_solo ? "RACE_TAG_YOU" : "RACE_TAG_YOU_TWO") : Loc.T(r.Spec.NameKey),
-                i == 0 ? new Color(1f, 0.95f, 0.3f) : RaceCarView.ColorOf(r.Spec.Id).Lightened(0.3f));
+            var spec = sim.Racers[i].Spec;
+            // Der eigene Wagen braucht im ganzen Bild kein Schild; mit zwei Wagen steht der Spieler dran.
+            string tag = i >= _humans ? Loc.T(spec.NameKey) : TagOf(i);
+            var view = RaceCarView.Create(spec, tag, i >= _humans ? RaceCarView.ColorOf(spec.Id).Lightened(0.35f) : i == 0 ? HudStyle.Gold : HudStyle.P2);
             _world.AddChild(view);
             _cars.Add(view);
         }
-        _hud.InitMap(sim);
-        _hud.ShowScreen(null);
-        _hud.SetHelp(HelpText());
-        _camYaw = sim.Racers[0].Heading;
+        BuildViews();
+        foreach (var v in _views)
+        {
+            v.Hud.InitMap(sim);
+            v.Hud.SetHelp(HelpText(v));
+        }
+        ShowScreen(null);
+        NetRaceStarted();
         SyncViews(0f, snap: true);
     }
 
+    /// <summary>Name am Wagen und im Ergebnis; leer, wenn klar ist, wer das ist.</summary>
+    private string TagOf(int car)
+    {
+        if (car >= _humans) return "";
+        if (_humans == 2)
+            return _net == NetRole.None ? Loc.F("PLAYER_N", car + 1) : Loc.T((car == 0) == (_net == NetRole.Host) ? "RACE_TAG_YOU" : "RACE_TAG_PARTNER");
+        return "";
+    }
+
+    /// <summary>Zusatz im Ergebnis: dort steht der eigene Wagen immer dabei.</summary>
+    private string ResultTag(int car) => car >= _humans ? "" : _humans == 2 ? TagOf(car) : Loc.T(Shared ? "RACE_TAG_YOU_TWO" : "RACE_TAG_YOU");
+
+    private void BuildViews()
+    {
+        InputDevice? Dev(int i) => Autopilot || i >= _devices.Count ? null : _devices[i];
+        void Add(int car, InputDevice? driver, InputDevice? gunner, int slot = -1) =>
+            _views.Add(new RaceView(_world!, _back, _front, car, driver, gunner, slot, Shared));
+        switch (_party)
+        {
+            case RaceParty.Solo: Add(0, Dev(0), Dev(0)); break;
+            case RaceParty.SharedCar: Add(0, Dev(0), Dev(1)); break;
+            case RaceParty.TwoCars: Add(0, Dev(0), Dev(0), 0); Add(1, Dev(1), Dev(1), 1); break;
+            case RaceParty.OnlineShared: Add(0, _net == NetRole.Guest ? null : Dev(0), _net == NetRole.Guest ? Dev(0) : null); break;
+            default: Add(_net == NetRole.Guest ? 1 : 0, Dev(0), Dev(0)); break;
+        }
+        // Zwei Teilbilder zeigen die Welt schon, das Hauptbild dahinter muss sie nicht noch einmal rechnen.
+        GetViewport().Disable3D = _views.Count > 1;
+    }
+
+    private string HelpText(RaceView v) => Loc.T(
+        v.Alone || Autopilot && !Shared ? "RACE_HELP_SOLO" : v.Driver == null && _net == NetRole.Guest ? "RACE_HELP_GUNNER" : v.Gunner == null && _net == NetRole.Host ? "RACE_HELP_DRIVER" : "RACE_HELP_DUO");
+
     private void ClearWorld()
     {
-        if (_sim != null) _sim.Event -= OnRaceEvent;
+        if (_sim != null) _sim.Event -= OnSimEvent;
         _sim = null;
         _cars.Clear();
+        foreach (var v in _views) v.Free();
+        _views.Clear();
+        System.Array.Clear(_offsets);
         _trackView = null;
+        GetViewport().Disable3D = false;
         if (_world == null) return;
         RemoveChild(_world);
         _world.QueueFree();
         _world = null;
     }
 
+    /// <summary>Himmel, Licht, Nebel und Musik zur Strecke.</summary>
+    private void ApplyMood(RaceTrackId track)
+    {
+        RaceTheme.ApplyLight(_env, _sun, track);
+        if (Game.Current?.Music is { } music) music.Biome = MusicCatalog.ForBiome(RaceTheme.For(track).MusicBiome);
+    }
+
+    // ---------- Ende ----------
+
+    /// <summary>Alle im Ziel: Punkte, Bestzeiten und Trinkgeld einmal verbuchen.</summary>
+    private void BookFinish()
+    {
+        if (_finishBooked || _sim == null) return;
+        _finishBooked = true;
+        var sim = _sim;
+        if (_cup != null && _net != NetRole.Guest) _cup.Add(sim.Order.Select(r => r.Index).ToArray());
+        if (Autopilot) return;
+        bool race = false, lap = false;
+        int place = Cars;
+        foreach (var v in _views)
+        {
+            var r = sim.Racers[v.Car];
+            place = System.Math.Min(place, r.Place);
+            var (better, betterLap) = RaceRecordStore.Records.Submit(sim.Track.Id, r.Spec.Id, r.FinishTime, r.BestLap);
+            race |= better;
+            lap |= betterLap;
+        }
+        int tips = RaceTips.ForRace(place) + (race ? RaceTips.Record : 0) + (lap ? RaceTips.Record : 0);
+        if (_cup is { } cup && (_net != NetRole.Guest ? cup.Finished : cup.Done >= cup.Tracks.Count - 1 && sim.Track.Id == cup.Tracks[^1]))
+        {
+            // Der Gast zählt den Pokal erst, wenn der Stand des Hosts da ist (ShowResults).
+            if (_net != NetRole.Guest) tips += CupTips(cup);
+        }
+        _outcome = new RaceOutcome(tips, tips > 0 ? Main.BookRaceTips(tips) : 0, race, lap);
+        RaceRecordStore.Save();
+    }
+
+    private int CupTips(GrandPrix cup)
+    {
+        int place = _views.Min(v => cup.PlaceOf(v.Car));
+        if (place == 1) RaceRecordStore.Records.AddCup();
+        return RaceTips.ForGrandPrix(place);
+    }
+
     private void ShowResults()
     {
-        _screen = Screen.Results;
         var sim = _sim!;
-        var sb = new System.Text.StringBuilder();
-        var me = sim.Racers[0];
-        sb.Append(Loc.F("RACE_RESULT_TITLE", me.Place)).Append("\n\n");
-        foreach (var r in sim.Order)
+        if (_net == NetRole.Guest && _cup is { Finished: true } cup && !Autopilot && _screen != Screen.Results)
         {
-            sb.Append(r.Place).Append(".  ").Append(Loc.T(r.Spec.NameKey));
-            if (r == me) sb.Append("  ◀");
-            sb.Append("   ").Append(RaceHud.FormatTime(r.FinishTime));
-            if (r.BestLap > 0f) sb.Append("   ").Append(Loc.F("RACE_BEST_LAP", RaceHud.FormatTime(r.BestLap)));
-            sb.Append('\n');
+            int extra = CupTips(cup);
+            RaceRecordStore.Save();
+            if (extra > 0) _outcome = _outcome with { Tips = _outcome.Tips + extra, Account = Main.BookRaceTips(extra) };
         }
-        sb.Append('\n').Append(Loc.T("RACE_RESULT_KEYS"));
-        _hud.ShowScreen(sb.ToString());
+        _screen = Screen.Results;
+        ShowScreen(_results);
+        _results.Show(sim, _views.Select(v => v.Car).ToArray(), Enumerable.Range(0, Cars).Select(ResultTag).ToArray(), _cup, _outcome, false);
         _sfx.Play(SfxId.RunDone);
     }
 
@@ -266,147 +406,127 @@ public partial class RaceMain : Node3D
 
     public override void _UnhandledInput(InputEvent e)
     {
-        if (e is InputEventKey { Pressed: true, PhysicalKeycode: Godot.Key.F2 } && _screen == Screen.Select)
-        {
-            Main.SoloForced = !Main.SoloForced;
-            AssignDevices();
-            _hud.ShowScreen(SelectText());
-            return;
-        }
         switch (_screen)
         {
             case Screen.Select:
-                if (e.IsActionPressed("ui_left")) { Cycle(-1); Handled(); }
-                else if (e.IsActionPressed("ui_right")) { Cycle(1); Handled(); }
-                else if (e.IsActionPressed("ui_up")) { CycleTrack(-1); Handled(); }
-                else if (e.IsActionPressed("ui_down")) { CycleTrack(1); Handled(); }
-                else if (e.IsActionPressed("ui_accept")) { Handled(); StartRace(); }
+                // Beim Warten auf die Gegenseite steht die Wahl fest (das Welcome ist schon gepackt).
+                if (_hosting) { if (e.IsActionPressed("ui_cancel")) { Handled(); NetLeave(); ShowSelect(); } break; }
+                if (e.IsActionPressed("ui_up")) { Handled(); MoveRow(-1); }
+                else if (e.IsActionPressed("ui_down")) { Handled(); MoveRow(1); }
+                else if (e.IsActionPressed("ui_left")) { Handled(); ChangeRow(-1); }
+                else if (e.IsActionPressed("ui_right")) { Handled(); ChangeRow(1); }
+                else if (e.IsActionPressed("ui_accept")) { Handled(); if (_row == RaceRow.Start) StartOrHost(); else ChangeRow(1); }
                 else if (e.IsActionPressed("ui_cancel")) { Handled(); BackToMenu(); }
                 break;
             case Screen.Results:
-                if (e.IsActionPressed("ui_accept")) { Handled(); StartRace(); }
-                else if (InputActions.Pressed(e, InputActions.ToMenu)) { Handled(); BackToMenu(); }
-                else if (e.IsActionPressed("ui_cancel")) { Handled(); ShowSelect(); }
+                if (e.IsActionPressed("ui_accept")) { Handled(); if (_net != NetRole.None) NetRematch(); else StartRace(); }
+                else if (InputActions.Pressed(e, InputActions.ToMenu)) { Handled(); NetLeave(); BackToMenu(); }
+                else if (e.IsActionPressed("ui_cancel")) { Handled(); NetLeave(); ShowSelect(); }
                 break;
             case Screen.Race:
-                if (InputActions.Pressed(e, InputActions.Pause))
-                {
-                    Handled();
-                    _paused = !_paused;
-                    _hud.ShowScreen(_paused ? Loc.T("RACE_PAUSE") : null);
-                }
-                else if (_paused && InputActions.Pressed(e, InputActions.ToMenu)) { Handled(); BackToMenu(); }
-                else if (_paused && InputActions.Pressed(e, InputActions.Restart)) { Handled(); StartRace(); }
-                else if (_paused && e.IsActionPressed("ui_cancel")) { Handled(); ShowSelect(); }
+                if (InputActions.Pressed(e, InputActions.Pause)) { Handled(); SetPause(!_paused); }
+                else if (_paused && InputActions.Pressed(e, InputActions.ToMenu)) { Handled(); NetLeave(); BackToMenu(); }
+                else if (_paused && _net == NetRole.None && InputActions.Pressed(e, InputActions.Restart)) { Handled(); StartRace(); }
+                else if (_paused && e.IsActionPressed("ui_cancel")) { Handled(); NetLeave(); ShowSelect(); }
                 break;
         }
+    }
+
+    /// <summary>Pause; online läuft das Rennen dahinter weiter, die Tafel bietet nur das Verlassen an.</summary>
+    private void SetPause(bool on)
+    {
+        _paused = on;
+        _pauseText.Text = Loc.T(_net == NetRole.None ? "RACE_PAUSE" : "RACE_PAUSE_ONLINE");
+        ShowScreen(on ? _pausePlate : null);
     }
 
     private void Handled() => GetViewport().SetInputAsHandled();
 
-    private void Cycle(int dir)
-    {
-        int n = RaceVehicles.All.Length;
-        s_vehicle = (RaceVehicleId)(((int)s_vehicle + dir + n) % n);
-        _sfx.Play(SfxId.CardLock);
-        _hud.ShowScreen(SelectText());
-    }
-
-    private void CycleTrack(int dir)
-    {
-        s_track = RaceTracks.Next(s_track, dir);
-        _sfx.Play(SfxId.CardLock);
-        _hud.ShowScreen(SelectText());
-        UpdateTrackMood();
-    }
-
-    /// <summary>Himmel und Musik zur gewählten Strecke.</summary>
-    private void UpdateTrackMood()
-    {
-        var theme = RaceTheme.For(s_track);
-        _sky.SkyTopColor = theme.SkyTop;
-        _sky.SkyHorizonColor = theme.SkyHorizon;
-        _sky.GroundHorizonColor = theme.SkyHorizon;
-        if (Game.Current?.Music is { } music) music.Biome = MusicCatalog.ForBiome(theme.MusicBiome);
-    }
-
-    // ---------- Rennen ----------
+    // ---------- Ablauf ----------
 
     public override void _PhysicsProcess(double delta)
     {
         if (_shotDir != null) Shots();
         if (_sweep != null) SweepFrame();
+        if (NetFrame((float)delta)) return;
         if (_screen == Screen.Select || _sim == null) return;
         var sim = _sim;
-        if (!_paused && _screen == Screen.Race)
+        if ((!_paused || _net != NetRole.None) && _screen == Screen.Race)
         {
             for (int k = 0; k < _stepsPerFrame && sim.Phase != RacePhase.Finished; k++)
             {
-                for (int i = 0; i < sim.Racers.Count; i++)
-                {
-                    bool autopilot = i > 0 || _test || _shotDir != null || sim.Racers[0].Finished;
-                    _controls[i] = autopilot ? _bots[i].Decide(sim, i, Dt) : ReadPlayer(sim.Racers[0]);
-                }
+                TakeRemoteControls();
+                for (int i = 0; i < sim.Racers.Count; i++) _controls[i] = ControlsFor(sim, i);
                 sim.Step(new System.ReadOnlySpan<RaceControls>(_controls, 0, sim.Racers.Count), Dt);
             }
-            if (sim.Phase == RacePhase.Finished && !_resultShown)
-            {
-                _resultShown = true;
-                GetTree().CreateTimer(_test ? 0.1 : 2.5).Timeout += () => { if (IsInsideTree() && _sim == sim) ShowResults(); };
-            }
+            if (sim.Phase == RacePhase.Finished) FinishSoon(sim);
         }
+        AimTurrets(sim);
         SyncViews((float)delta, snap: false);
-        _hud.Update(sim, sim.Racers[0], delta);
+        foreach (var v in _views) v.Hud.Update(sim, sim.Racers[v.Car], delta);
+        if (_net == NetRole.Host) { _netTick++; HostSend(); if (_netTest) NetTestCheck(sim); }
         if (_test) TestCheck(sim);
+    }
+
+    /// <summary>Verbuchen und nach einer kurzen Zielrunde das Ergebnis zeigen.</summary>
+    private void FinishSoon(RaceSimulation sim)
+    {
+        if (_finishBooked) return;
+        BookFinish();
+        GetTree().CreateTimer(_test ? 0.1 : 2.5).Timeout += () => { if (IsInsideTree() && _sim == sim) ShowResults(); };
     }
 
     private void SyncViews(float delta, bool snap)
     {
         if (_sim == null || _trackView == null) return;
-        if (_overviewFrames > 0) { _trackView.Sync(_sim.Time); return; }
         float t = _sim.Time;
-        for (int i = 0; i < _cars.Count; i++) _cars[i].Sync(_sim.Racers[i], t);
         _trackView.Sync(t);
-
-        // Verfolgerkamera hinter dem eigenen Wagen, dreht weich mit; Dreher drehen die Kamera nicht mit.
-        var me = _sim.Racers[0];
-        float target = me.Heading;
-        _camYaw = snap ? target : Mathf.LerpAngle(_camYaw, target, 1f - Mathf.Exp(-5f * delta));
-        var fwd = new Vector3(-Mathf.Sin(_camYaw), 0, -Mathf.Cos(_camYaw));
-        // Kamera folgt der Höhe (Hügel, Brücken, Sprünge) etwas gedämpft; im Tunnel tiefer und näher, damit sie unter der Decke bleibt.
-        _camHeight = snap ? me.Height : Mathf.Lerp(_camHeight, me.Height, 1f - Mathf.Exp(-6f * delta));
-        var pos = new Vector3(me.Position.X, _camHeight, me.Position.Y);
-        float speedPull = Mathf.Clamp(me.Model.Speed / 30f, 0f, 1f);
-        bool tunnel = !me.OnShortcut && _sim.Track.IsTunnel(me.S);
-        _camTunnel = Mathf.Lerp(_camTunnel, tunnel ? 1f : 0f, 1f - Mathf.Exp(-6f * delta));
-        float back = Mathf.Lerp(11f + 3f * speedPull, 7.5f, _camTunnel);
-        float up = Mathf.Lerp(6.5f + speedPull, 3.2f, _camTunnel);
-        var want = pos - fwd * back + Vector3.Up * up;
-        _camera.Position = snap ? want : _camera.Position.Lerp(want, 1f - Mathf.Exp(-8f * delta));
-        _shake = Mathf.Max(0f, _shake - delta * 2f);
-        var jitter = new Vector3((float)GD.RandRange(-1, 1), (float)GD.RandRange(-1, 1), 0) * _shake * 0.4f;
-        _camera.LookAt(pos + fwd * 8f + Vector3.Up * 1.5f + jitter, Vector3.Up);
-        _camera.Fov = Mathf.Lerp(_camera.Fov, me.Model.IsTurbo ? 72f : 62f, 1f - Mathf.Exp(-6f * delta));
+        for (int i = 0; i < _cars.Count; i++)
+        {
+            _cars[i].Offset = _offsets[i];
+            _cars[i].Sync(_sim.Racers[i], t);
+        }
+        if (_overviewFrames > 0) return;
+        foreach (var v in _views) v.Sync(_sim, _offsets[v.Car], _controls[v.Car].Aim, delta, snap);
     }
 
-    /// <summary>Fahrer von Gerät 1; Sonderkarte, Sonderwaffe und Zielen vom Schützen (Gerät 2), solo alles von Gerät 1.</summary>
-    private RaceControls ReadPlayer(Racer me)
+    /// <summary>Türme drehen: eigener Wagen nach der Eingabe, fremde nach ihrem letzten Schuss.</summary>
+    private void AimTurrets(RaceSimulation sim)
     {
-        var driverDev = _devices[0];
-        var gunnerDev = _solo ? _devices[0] : _devices[1];
-        var drive = ReadDriver(driverDev);
-        var (item, special, aim) = ReadGunner(gunnerDev, me, _solo);
-        return new RaceControls(drive, aim, item, special, drive.Horn);
+        if (!sim.ShotsEnabled) return;
+        foreach (var s in sim.Shots) if (s.Owner < _cars.Count) _cars[s.Owner].Aim(s.Velocity - sim.Racers[s.Owner].Velocity);
+        foreach (var v in _views) _cars[v.Car].Aim(_controls[v.Car].Aim);
     }
 
-    private static DriverControls ReadDriver(InputDevice d)
+    // ---------- Steuerung ----------
+
+    private RaceControls ControlsFor(RaceSimulation sim, int i)
+    {
+        var me = sim.Racers[i];
+        if (i >= _humans || me.Finished) return _bots[i].Decide(sim, i, Dt);
+        if (_net == NetRole.Host && i == 1) return _remoteControls;
+        RaceControls own;
+        if (Autopilot) own = _bots[i].Decide(sim, i, Dt);
+        else
+        {
+            var view = _views[0];
+            foreach (var v in _views) if (v.Car == i) view = v;
+            var drive = ReadDriver(view.Driver!.Value, view.Alone);
+            own = view.Gunner is { } g ? ReadGunner(g, view, me) with { Drive = drive, Perk = drive.Horn } : new RaceControls(drive, default, false, false, drive.Horn);
+        }
+        // Online in einem Wagen: Der Host fährt, alles andere macht der Gast am Turm.
+        if (_net == NetRole.Host && Shared) own = _remoteControls with { Drive = own.Drive, Perk = own.Perk };
+        return own;
+    }
+
+    private static DriverControls ReadDriver(InputDevice d, bool alone)
     {
         if (d.Kind == InputDeviceKind.Gamepad)
         {
             int id = d.JoyId;
             float steer = Pads.Source.Axis(id, JoyAxis.LeftX);
             if (Mathf.Abs(steer) < 0.15f) steer = 0f;
-            bool drift = Pads.Source.Button(id, JoyButton.A) || Pads.Source.Button(id, JoyButton.LeftShoulder);
+            bool drift = Pads.Source.Button(id, JoyButton.A) || Pads.Source.Button(id, JoyButton.LeftShoulder) || (!alone && Pads.Source.Button(id, JoyButton.RightShoulder));
             return new DriverControls(steer, Pads.Source.Axis(id, JoyAxis.TriggerRight), Pads.Source.Axis(id, JoyAxis.TriggerLeft), drift,
                 Pads.Source.Button(id, JoyButton.X));
         }
@@ -415,7 +535,12 @@ public partial class RaceMain : Node3D
         return new DriverControls(x, Key(Godot.Key.W), Key(Godot.Key.S), kDrift, Input.IsPhysicalKeyPressed(Godot.Key.H));
     }
 
-    private (bool Item, bool Special, NVec2 Aim) ReadGunner(InputDevice d, Racer me, bool solo)
+    /// <summary>
+    /// Schützenplatz: zielen, schießen (nur zu zweit in einem Wagen), Sonderkarte, Sonderwaffe. Gamepad: rechter Stick
+    /// zielt (als reiner Schütze auch der linke), RT schießt, RB wirft, Y Sonderwaffe. Maus: links schießt, E wirft zum
+    /// Zeiger, rechts wirft nach hinten; ohne Schüsse wirft auch die linke Taste.
+    /// </summary>
+    private RaceControls ReadGunner(InputDevice d, RaceView view, Racer me)
     {
         var fwd = me.Forward;
         var right = new NVec2(-fwd.Y, fwd.X);
@@ -423,257 +548,38 @@ public partial class RaceMain : Node3D
         {
             int id = d.JoyId;
             var stick = new Vector2(Pads.Source.Axis(id, JoyAxis.RightX), Pads.Source.Axis(id, JoyAxis.RightY));
-            if (!solo && stick.Length() < 0.3f)
+            if (!view.Alone && stick.Length() < 0.3f)
                 stick = new Vector2(Pads.Source.Axis(id, JoyAxis.LeftX), Pads.Source.Axis(id, JoyAxis.LeftY));
             var aim = stick.Length() < 0.3f ? NVec2.Zero : fwd * -stick.Y + right * stick.X;
-            bool item = solo ? Pads.Source.Button(id, JoyButton.RightShoulder) : Pads.Source.Axis(id, JoyAxis.TriggerRight) > 0.5f || Pads.Source.Button(id, JoyButton.RightShoulder);
-            return (item, Pads.Source.Button(id, JoyButton.Y), aim);
+            bool fire = Shared && Pads.Source.Axis(id, JoyAxis.TriggerRight) > 0.5f;
+            return new RaceControls(default, aim, Pads.Source.Button(id, JoyButton.RightShoulder), Pads.Source.Button(id, JoyButton.Y), false, fire);
         }
-        // Maus zielt auf den Boden; ohne Bewegung nach vorn.
+        bool item = Input.IsPhysicalKeyPressed(Godot.Key.E), back = Input.IsMouseButtonPressed(MouseButton.Right), left = Input.IsMouseButtonPressed(MouseButton.Left);
+        bool special = Input.IsPhysicalKeyPressed(Godot.Key.Q);
+        // Im geteilten Bild gibt es kein Zielen mit der Maus: nach vorn, rechte Taste nach hinten.
+        var mAim = view.Container != null ? NVec2.Zero : MouseAim(view.Camera, me, fwd, right);
+        if (back) mAim = -fwd;
+        return new RaceControls(default, mAim, item || back || (left && !Shared), special, false, left && Shared && !back);
+    }
+
+    /// <summary>Punkt unter dem Mauszeiger auf Höhe des Wagens, als Richtung.</summary>
+    private NVec2 MouseAim(Camera3D camera, Racer me, NVec2 fwd, NVec2 right)
+    {
         var mouse = GetViewport().GetMousePosition();
-        var origin = _camera.ProjectRayOrigin(mouse);
-        var dir = _camera.ProjectRayNormal(mouse);
-        NVec2 mAim = NVec2.Zero;
-        if (dir.Y < -0.01f)
+        var origin = camera.ProjectRayOrigin(mouse);
+        var dir = camera.ProjectRayNormal(mouse);
+        if (dir.Y >= -0.01f)
         {
-            var hit = origin + dir * (-origin.Y / dir.Y);
-            mAim = new NVec2(hit.X, hit.Z) - me.Position;
-            // Klick vor dem Wagen zählt als „nach vorn“, damit Würfe nicht in die Bande gehen.
-            if (NVec2.Dot(mAim, fwd) > 0f) mAim = fwd * mAim.Length() + right * NVec2.Dot(mAim, right) * 0.3f;
+            // Über dem Horizont: Richtung des Strahls genügt.
+            var flat = new NVec2(dir.X, dir.Z);
+            return flat.LengthSquared() > 1e-4f ? NVec2.Normalize(flat) : NVec2.Zero;
         }
-        bool kItem = Input.IsMouseButtonPressed(MouseButton.Left) || Input.IsPhysicalKeyPressed(Godot.Key.E);
-        bool kBack = Input.IsMouseButtonPressed(MouseButton.Right);
-        if (kBack) { kItem = true; mAim = -fwd; }
-        return (kItem, Input.IsPhysicalKeyPressed(Godot.Key.Q), mAim);
+        var hit = origin + dir * ((me.Height + 1.2f - origin.Y) / dir.Y);
+        var aim = new NVec2(hit.X, hit.Z) - me.Position;
+        // Ohne Schüsse zählt ein Klick vor dem Wagen als „nach vorn“, damit Würfe nicht in die Bande gehen.
+        if (!Shared && NVec2.Dot(aim, fwd) > 0f) aim = fwd * aim.Length() + right * NVec2.Dot(aim, right) * 0.3f;
+        return aim;
     }
 
     private static float Key(Godot.Key k) => Input.IsPhysicalKeyPressed(k) ? 1f : 0f;
-
-    private void OnRaceEvent(RaceEvent e)
-    {
-        var sim = _sim;
-        if (sim == null) return;
-        bool me = e.Racer == 0;
-        string Name(int i) => i >= 0 && i < sim.Racers.Count ? Loc.T(sim.Racers[i].Spec.NameKey) : "";
-        switch (e.Kind)
-        {
-            case RaceEventKind.CountdownTick: _sfx.Play(SfxId.TimerTick); break;
-            case RaceEventKind.Go: _sfx.Play(SfxId.Horn); break;
-            case RaceEventKind.StartBoost when me: _hud.Flash(Loc.T("RACE_START_BOOST")); _sfx.Play(SfxId.PerfectReload); break;
-            case RaceEventKind.Stalled when me: _hud.Flash(Loc.T("RACE_STALLED")); _sfx.Play(SfxId.Jam); break;
-            case RaceEventKind.ItemGot when me: _sfx.Play(SfxId.CardLock); break;
-            case RaceEventKind.ItemUsed:
-                _testItems++;
-                if (me) _sfx.Play(SfxId.SoftServe);
-                if (e.Item == RaceItem.Ticket) _hud.Flash(Loc.F("RACE_TICKET_FOR", Name(sim.Order[0].Index)));
-                break;
-            case RaceEventKind.Hit:
-                _testHits++;
-                if (me)
-                {
-                    _hud.Flash(Loc.T("RACE_HIT_" + e.Hit.ToString().ToUpperInvariant()));
-                    _shake = 1f;
-                    _sfx.Play(SfxId.RamHit);
-                }
-                else if (e.Other == 0)
-                {
-                    _hud.Flash(Loc.F("RACE_YOU_HIT", Name(e.Racer)), 1.0);
-                    _sfx.Play(SfxId.Pop);
-                }
-                break;
-            case RaceEventKind.Blocked when me || e.Other == 0: _hud.Flash(Loc.T("RACE_BLOCKED"), 1.0); break;
-            case RaceEventKind.LapDone when me: _hud.Flash(Loc.F("RACE_LAP", sim.Racers[0].Lap, sim.Laps)); _sfx.Play(SfxId.LevelUp); break;
-            case RaceEventKind.FinalLap when me: _hud.Flash(Loc.T("RACE_FINAL_LAP"), 2.0); break;
-            case RaceEventKind.Finished when me: _hud.Flash(Loc.F("RACE_FINISHED", sim.Racers[0].Place), 3.0); _sfx.Play(SfxId.Delivered); break;
-            case RaceEventKind.PerkFull when me: _hud.Flash(Loc.T(sim.Racers[0].Spec.PerkKey + "_FULL")); _sfx.Play(SfxId.TeamSpirit); break;
-            case RaceEventKind.PerkUsed when me: _sfx.Play(SfxId.Swap); break;
-            case RaceEventKind.SpecialReady when me: _hud.Flash(Loc.T("RACE_SPECIAL_READY"), 1.0); _sfx.Play(SfxId.Special); break;
-            case RaceEventKind.SpecialFired:
-                _testSpecials++;
-                if (me) _sfx.Play(SfxId.Explosion);
-                break;
-            case RaceEventKind.AreaLanded:
-            case RaceEventKind.Foam:
-                if (_sim != null && (new NVec2(e.Position.X, e.Position.Y) - _sim.Racers[0].Position).Length() < 30f) _shake = Mathf.Max(_shake, 0.5f);
-                break;
-            case RaceEventKind.BoostPad when me: _sfx.Play(SfxId.Swap); break;
-            case RaceEventKind.CastleBroken when me: _sfx.Play(SfxId.Pop); _shake = Mathf.Max(_shake, 0.4f); break;
-            case RaceEventKind.DriftTurbo when me: _hud.Flash(Loc.T("DRIFT_TURBO"), 0.8); break;
-            case RaceEventKind.Shortcut:
-                _testShortcuts++;
-                if (me) { _hud.Flash(Loc.T("RACE_SHORTCUT_" + sim.Track.Shortcuts[sim.Racers[0].Shortcut].Key), 1.2); _sfx.Play(SfxId.Swap); }
-                break;
-            // Strecken mit Höhe und lustige Streckendinge (10.12.2026)
-            case RaceEventKind.Trick when me: _hud.Flash(Loc.T("RACE_TRICK"), 0.6); _sfx.Play(SfxId.Swap); break;
-            case RaceEventKind.TrickLanded when me: _hud.Flash(Loc.T("RACE_TRICK_LANDED"), 0.8); _sfx.Play(SfxId.PerfectReload); break;
-            case RaceEventKind.Landed when me: _shake = Mathf.Max(_shake, 0.35f); break;
-            case RaceEventKind.Launched:
-                if (me) { _hud.Flash(Loc.T("RACE_LAUNCHED"), 0.9); _shake = Mathf.Max(_shake, 0.5f); }
-                break;
-            case RaceEventKind.Bounce when me: _hud.Flash(Loc.T("RACE_BOUNCE"), 0.6); _sfx.Play(SfxId.Pop); break;
-            case RaceEventKind.Splash when me: _hud.Flash(Loc.T("RACE_SPLASH"), 1.4); _sfx.Play(SfxId.Missed); _shake = Mathf.Max(_shake, 0.6f); break;
-            case RaceEventKind.GeyserBurst:
-                if ((new NVec2(e.Position.X, e.Position.Y) - sim.Racers[0].Position).Length() < 40f) _sfx.Play(SfxId.Explosion);
-                break;
-            case RaceEventKind.BridgeOpening:
-                // Nur warnen, wer gerade auf die Klappbrücke zufährt.
-                foreach (var o in sim.Objects)
-                {
-                    if (o.Kind != TrackFeatureKind.Drawbridge) continue;
-                    float ahead = sim.Track.Delta(sim.Racers[0].S, o.S);
-                    if (ahead > 0f && ahead < 120f) { _hud.Flash(Loc.T("RACE_BRIDGE_OPENING"), 1.2); _sfx.Play(SfxId.Chime); }
-                }
-                break;
-        }
-    }
-
-    // ---------- Testlauf ----------
-
-    private void TestCheck(RaceSimulation sim)
-    {
-        if (_screen != Screen.Results) return;
-        var missing = TextKeys().Where(k => !Loc.Has(k)).ToList();
-        var errors = new List<string>();
-        if (missing.Count > 0) errors.Add("Texte fehlen: " + string.Join(", ", missing));
-        if (_cars.Count != 6) errors.Add($"{_cars.Count} Wagen statt 6");
-        if (!sim.Racers.All(r => r.Finished)) errors.Add("nicht alle im Ziel");
-        if (_testItems == 0) errors.Add("keine Sonderkarte benutzt");
-        if (_testHits == 0) errors.Add("keine Treffer");
-        if (sim.Track.Shortcuts.Count > 0 && _testShortcuts == 0) errors.Add("niemand hat eine Abkürzung genommen");
-        string summary = $"Wagen {Loc.T(sim.Racers[0].Spec.NameKey)}, Platz {sim.Racers[0].Place}, Zeit {RaceHud.FormatTime(sim.Racers[0].FinishTime)}, " +
-                         $"Karten {_testItems}, Treffer {_testHits}, Sonderwaffen {_testSpecials}, Abkürzungen {_testShortcuts}, Strecke {sim.Track.Id}";
-        if (errors.Count == 0 && _texte) { _test = false; StartTextSweep(summary); return; }
-        if (errors.Count == 0) GD.Print("RENN-TEST OK: " + summary);
-        else GD.PrintErr("RENN-TEST FEHLER: " + string.Join("; ", errors) + " (" + summary + ")");
-        GetTree().Quit(errors.Count == 0 ? 0 : 1);
-        _test = false;
-    }
-
-    private void Shots()
-    {
-        _shotFrame++;
-        void Save(string name) => GetViewport().GetTexture().GetImage().SavePng($"{_shotDir}/{_shotIndex++:00}_{name}.png");
-        if (_screen == Screen.Select)
-        {
-            if (_shotFrame == 20) Save("wagenwahl");
-            if (_shotFrame == 22) { Cycle(1); }
-            if (_shotFrame == 30) { StartRace(); }
-            return;
-        }
-        if (_sim == null) return;
-        // Bilder vom Autopiloten: Rennen fährt der Bot, damit es reproduzierbar bleibt.
-        if (_shotIndex - 1 < ShotTimes.Length && _sim.Time >= ShotTimes[_shotIndex - 1] && _screen == Screen.Race)
-            Save($"rennen_{_sim.Time:00}s");
-        if (_shotIndex - 1 < ShotTimes.Length) return;
-        if (SpotShots()) return;
-        // Zum Schluss die ganze Strecke von schräg oben.
-        if (_overviewFrames == 0)
-        {
-            var t = _sim.Track;
-            float minX = float.MaxValue, maxX = float.MinValue, minZ = float.MaxValue, maxZ = float.MinValue;
-            for (int i = 0; i < t.SampleCount; i++)
-            {
-                var p = t.Sample(i);
-                minX = Mathf.Min(minX, p.X); maxX = Mathf.Max(maxX, p.X); minZ = Mathf.Min(minZ, p.Y); maxZ = Mathf.Max(maxZ, p.Y);
-            }
-            var c = new Vector3((minX + maxX) / 2f, 0f, (minZ + maxZ) / 2f);
-            float size = Mathf.Max(maxX - minX, maxZ - minZ);
-            _camera.Fov = 60f;
-            _camera.Position = c + new Vector3(0f, size * 0.6f, size * 0.55f);
-            _camera.LookAt(c, Vector3.Up);
-            _paused = true;
-            _hud.Visible = false;
-        }
-        if (++_overviewFrames < 20) return;
-        Save("uebersicht");
-        GetTree().Quit();
-        _shotDir = null;
-    }
-
-    // Bilder der Bauwerke und Streckendinge (Brücke, Tunnel, Schanze, Klappbrücke …): Wagen davor setzen und durchfahren lassen.
-    private List<(string Name, float S, bool WaitBridge)>? _spots;
-    private int _spot;
-    private float _spotStart = -1f;
-
-    private bool SpotShots()
-    {
-        var t = _sim!.Track;
-        if (_spots == null)
-        {
-            _spots = new();
-            foreach (var st in t.Structures)
-                _spots.Add((st.Kind == TrackStructureKind.Bridge ? "bruecke" : "tunnel", st.From * t.Length - 30f, false));
-            foreach (var o in _sim.Objects)
-            {
-                if (_spots.Exists(x => x.Name == o.Kind.ToString().ToLowerInvariant())) continue;
-                if (o.Kind is TrackFeatureKind.Ramp or TrackFeatureKind.Bumper or TrackFeatureKind.Geyser or TrackFeatureKind.Sweeper or TrackFeatureKind.Drawbridge)
-                    _spots.Add((o.Kind.ToString().ToLowerInvariant(), o.S - (o.Kind == TrackFeatureKind.Drawbridge ? 62f : 26f), o.Kind == TrackFeatureKind.Drawbridge));
-            }
-        }
-        if (_spot >= _spots.Count) return false;
-        var (name, s, wait) = _spots[_spot];
-        if (_spotStart < 0f)
-        {
-            if (wait)
-            {
-                // Klappbrücke: warten, bis sie sich gerade hebt.
-                bool rising = false;
-                foreach (var o in _sim.Objects) if (o.Kind == TrackFeatureKind.Drawbridge && o.Warning > 0f) rising = true;
-                if (!rising) return true;
-            }
-            _sim.Teleport(0, s, name == "ramp" ? NearestRampLateral(s + 26f) : 0f);
-            _sim.Racers[0].Model.Velocity = _sim.Racers[0].Forward * 24f;
-            _spotStart = _sim.Time;
-            SyncViews(0f, snap: true);
-            return true;
-        }
-        if (_sim.Time - _spotStart < (name is "tunnel" ? 2.2f : name is "bruecke" ? 2.4f : name is "drawbridge" ? 2.4f : 1.15f)) return true;
-        var me = _sim.Racers[0];
-        GD.Print($"Bild {name}: S {me.S:0} m, seitlich {me.Lateral:0.0}, Höhe {me.Height:0.0} m, Luft {me.Airborne}, Tempo {me.Model.Speed:0}");
-        GetViewport().GetTexture().GetImage().SavePng($"{_shotDir}/{_shotIndex++:00}_{name}.png");
-        _spot++;
-        _spotStart = -1f;
-        return true;
-    }
-
-    private float NearestRampLateral(float s)
-    {
-        foreach (var o in _sim!.Objects)
-            if (o.Kind == TrackFeatureKind.Ramp && Mathf.Abs(_sim.Track.Delta(o.S, s)) < 2f) return o.Lateral;
-        return 0f;
-    }
-
-    /// <summary>Alle Textschlüssel des Rennmodus (für den Test und <c>TextTests</c>).</summary>
-    public static IEnumerable<string> TextKeys()
-    {
-        foreach (var v in RaceVehicles.All)
-        {
-            yield return v.NameKey;
-            yield return v.PerkKey;
-            yield return v.PerkKey + "_TEXT";
-            yield return v.SpecialKey;
-            yield return v.SpecialKey + "_TEXT";
-            yield return "RACE_FEEL_" + v.Key;
-        }
-        foreach (var it in System.Enum.GetValues<RaceItem>())
-            if (it != RaceItem.None) yield return ItemRoulette.NameKey(it);
-        foreach (var t in System.Enum.GetValues<RaceTrackId>()) yield return RaceTracks.NameKey(t);
-        foreach (var t in RaceTracks.Playable)
-        {
-            yield return RaceTracks.NameKey(t) + "_TEXT";
-            foreach (var sc in RaceTracks.Create(t).Shortcuts) yield return "RACE_SHORTCUT_" + sc.Key;
-        }
-        foreach (var h in System.Enum.GetValues<RaceHit>()) yield return "RACE_HIT_" + h.ToString().ToUpperInvariant();
-        foreach (var k in new[]
-                 {
-                     "RACE_GO", "RACE_LAP", "RACE_ITEM_EMPTY", "RACE_SPECIAL_READY", "RACE_HELP_SOLO", "RACE_HELP_DUO",
-                     "RACE_SELECT_TITLE", "RACE_SELECT_TRACK", "RACE_HOME_HERE", "RACE_LABEL_PERK", "RACE_LABEL_SPECIAL",
-                     "RACE_LABEL_HOME", "RACE_SOON", "RACE_HOME_OPEN", "RACE_SEATS_SOLO", "RACE_SEATS_DUO", "RACE_SELECT_KEYS",
-                     "RACE_TAG_YOU", "RACE_TAG_YOU_TWO", "RACE_RESULT_TITLE", "RACE_BEST_LAP", "RACE_RESULT_KEYS", "RACE_PAUSE",
-                     "RACE_START_BOOST", "RACE_STALLED", "RACE_TICKET_FOR", "RACE_YOU_HIT", "RACE_BLOCKED", "RACE_FINAL_LAP",
-                     "RACE_FINISHED", "RACE_PERK_MOWER_FULL", "MENU_RACE",
-                     "RACE_TRICK", "RACE_TRICK_LANDED", "RACE_LAUNCHED", "RACE_BOUNCE", "RACE_SPLASH", "RACE_BRIDGE_OPENING",
-                 })
-            yield return k;
-    }
 }

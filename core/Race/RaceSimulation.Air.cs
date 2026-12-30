@@ -225,11 +225,15 @@ public sealed partial class RaceSimulation
         r.StopTime = MathF.Max(r.StopTime, SplashStop);
     }
 
-    /// <summary>Gummidinge, Geysire, Schwenkarme und Klappbrücken bewegen sich und wirken auf die Wagen.</summary>
-    private void StepFunObject(TrackObject o, float dt)
+    /// <summary>Stellung eines beweglichen Streckendings; hängt nur von der Rennzeit ab, also rechnet der Gast sie selbst aus.</summary>
+    private void PoseObject(TrackObject o)
     {
         switch (o.Kind)
         {
+            case TrackFeatureKind.Crab when o.Active:
+                // Krabbe läuft seitwärts quer über die Strecke hin und her.
+                o.Position = Track.ToWorld(o.S, MathF.Sin(Time * 0.9f + o.Phase) * Track.HalfWidth * 0.8f);
+                break;
             case TrackFeatureKind.Bumper:
             {
                 // Rollt gemächlich quer über die Strecke.
@@ -237,16 +241,53 @@ public sealed partial class RaceSimulation
                 // Zum Rand bleibt immer eine Lücke, in die auch die Feuerwehr passt (sonst klemmt der Ball Wagen an der Bande fest; Bot-Rennen 10.12.2026).
                 float half = MathF.Max(0f, Track.HalfWidth - o.Radius - 6.5f);
                 o.Position = Track.ToWorld(o.S, Math.Clamp(lat, -half, half));
-                foreach (var r in _racers) Bounce(o, r);
                 break;
             }
             case TrackFeatureKind.Geyser:
             {
                 float t = ((Time + o.Phase) % GeyserPeriod + GeyserPeriod) % GeyserPeriod;
                 float burstAt = GeyserPeriod - GeyserBurst;
-                bool was = o.Erupting;
                 o.Erupting = t >= burstAt;
                 o.Warning = t >= burstAt - GeyserWarn && t < burstAt ? (t - (burstAt - GeyserWarn)) / GeyserWarn : 0f;
+                break;
+            }
+            case TrackFeatureKind.Sweeper:
+            {
+                // Arm zeigt im Mittel quer in die Strecke (vom Drehpunkt zur Mitte) und schwenkt nach vorn und hinten.
+                float inward = ArcadeAngle(Track.RightAt(o.S) * -o.Side);
+                o.Angle = inward + MathF.Sin(Time * MathF.Tau / SweeperPeriod + o.Phase) * SweeperSwing;
+                break;
+            }
+            case TrackFeatureKind.Drawbridge:
+            {
+                float t = ((Time % DrawbridgeCycle) + DrawbridgeCycle) % DrawbridgeCycle;
+                float up;
+                if (t < DrawbridgeClosed) up = 0f;
+                else if (t < DrawbridgeClosed + DrawbridgeMove) up = (t - DrawbridgeClosed) / DrawbridgeMove;
+                else if (t < DrawbridgeClosed + DrawbridgeMove + DrawbridgeOpen) up = 1f;
+                else up = 1f - (t - DrawbridgeClosed - DrawbridgeMove - DrawbridgeOpen) / DrawbridgeMove;
+                o.Angle = DrawbridgeMaxAngle * (1f - MathF.Cos(MathF.PI * up)) / 2f;
+                o.Warning = t >= DrawbridgeClosed - DrawbridgeWarn && t < DrawbridgeClosed ? 1f : 0f;
+                break;
+            }
+        }
+    }
+
+    /// <summary>Gummidinge, Geysire, Schwenkarme und Klappbrücken bewegen sich und wirken auf die Wagen.</summary>
+    private void StepFunObject(TrackObject o, float dt)
+    {
+        switch (o.Kind)
+        {
+            case TrackFeatureKind.Bumper:
+            {
+                PoseObject(o);
+                foreach (var r in _racers) Bounce(o, r);
+                break;
+            }
+            case TrackFeatureKind.Geyser:
+            {
+                bool was = o.Erupting;
+                PoseObject(o);
                 if (o.Erupting && !was) Raise(RaceEventKind.GeyserBurst, -1, pos: o.Position);
                 if (!o.Erupting) break;
                 foreach (var r in _racers)
@@ -266,9 +307,7 @@ public sealed partial class RaceSimulation
             }
             case TrackFeatureKind.Sweeper:
             {
-                // Arm zeigt im Mittel quer in die Strecke (vom Drehpunkt zur Mitte) und schwenkt nach vorn und hinten.
-                float inward = ArcadeAngle(Track.RightAt(o.S) * -o.Side);
-                o.Angle = inward + MathF.Sin(Time * MathF.Tau / SweeperPeriod + o.Phase) * SweeperSwing;
+                PoseObject(o);
                 var tip = o.Position + ArcadeDir(o.Angle) * o.Reach;
                 foreach (var r in _racers)
                 {
@@ -280,15 +319,8 @@ public sealed partial class RaceSimulation
             }
             case TrackFeatureKind.Drawbridge:
             {
-                float t = ((Time % DrawbridgeCycle) + DrawbridgeCycle) % DrawbridgeCycle;
-                float up;
-                if (t < DrawbridgeClosed) up = 0f;
-                else if (t < DrawbridgeClosed + DrawbridgeMove) up = (t - DrawbridgeClosed) / DrawbridgeMove;
-                else if (t < DrawbridgeClosed + DrawbridgeMove + DrawbridgeOpen) up = 1f;
-                else up = 1f - (t - DrawbridgeClosed - DrawbridgeMove - DrawbridgeOpen) / DrawbridgeMove;
                 float before = o.Angle;
-                o.Angle = DrawbridgeMaxAngle * (1f - MathF.Cos(MathF.PI * up)) / 2f;
-                o.Warning = t >= DrawbridgeClosed - DrawbridgeWarn && t < DrawbridgeClosed ? 1f : 0f;
+                PoseObject(o);
                 if (before <= 0f && o.Angle > 0f) Raise(RaceEventKind.BridgeOpening, -1, pos: o.Position);
                 break;
             }

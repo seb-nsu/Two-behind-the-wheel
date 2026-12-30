@@ -23,6 +23,7 @@ public static class Program
         if (args.Contains("--modus=rennen"))
         {
             // Bot-Rennen statt Kampagnen-Runden (siehe RaceBatch).
+            RaceBatch.Shots = args.Contains("--schuesse");
             var text = RaceBatch.Vergleich(runs, Arg(args, "--runden", 3), args.FirstOrDefault(a => a.StartsWith("--strecke="))?[10..]);
             Console.WriteLine(text);
             var dir = args.FirstOrDefault(a => a.StartsWith("--out="))?[6..] ?? Path.Combine(FindRepoRoot(), "tools/Simulation/out");
@@ -415,6 +416,7 @@ public sealed class Run
             {
                 _zm.Advance(Dt);
                 _zmBot.Tick(_zm, _pos, _model.Velocity, Dt);
+                _zm.RewardDamage(_combat.Report.DamageTaken);
                 foreach (var p in _zm.Pending) _combat.ExecuteMasterOrder(p, snap);
                 _zm.Pending.Clear();
             }

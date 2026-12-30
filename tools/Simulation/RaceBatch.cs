@@ -12,6 +12,8 @@ namespace ZweiAmSteuer.Sim;
 public static class RaceBatch
 {
     private const float Dt = 1f / 60f;
+    /// <summary>Mit Schüssen fahren (<c>--schuesse</c>, wie im Koop-Rennen).</summary>
+    public static bool Shots;
 
     private sealed class Result
     {
@@ -148,7 +150,7 @@ public static class RaceBatch
 
     private static Result One(Func<RaceTrack> makeTrack, RaceVehicleId[] cars, uint seed, bool rubber, int laps, float skill, int humans, float humanSkill = 1f)
     {
-        var sim = new RaceSimulation(makeTrack(), cars, humans, laps, seed) { RubberBand = rubber };
+        var sim = new RaceSimulation(makeTrack(), cars, humans, laps, seed) { RubberBand = rubber, ShotsEnabled = Shots };
         int n = cars.Length;
         var bots = Enumerable.Range(0, n).Select(i => new RaceBot((uint)(seed * 7 + i), i < humans ? humanSkill : skill)).ToArray();
         var r = new Result

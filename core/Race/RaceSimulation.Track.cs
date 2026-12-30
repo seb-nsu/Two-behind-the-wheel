@@ -119,6 +119,8 @@ public sealed partial class RaceSimulation
                 });
             }
         }
+        // Schon im Countdown an der richtigen Stelle.
+        foreach (var o in _objects) PoseObject(o);
     }
 
     private void StepTrackObjects(float dt)
@@ -127,11 +129,7 @@ public sealed partial class RaceSimulation
         {
             if (o.Cooldown > 0f) o.Cooldown = MathF.Max(0f, o.Cooldown - dt);
             if (o.Kind == TrackFeatureKind.Crab && o.Active)
-            {
-                // Krabbe läuft seitwärts quer über die Strecke hin und her.
-                float lat = MathF.Sin(Time * 0.9f + o.Phase) * Track.HalfWidth * 0.8f;
-                o.Position = Track.ToWorld(o.S, lat);
-            }
+                PoseObject(o);
             else if (o.Kind is TrackFeatureKind.Bumper or TrackFeatureKind.Geyser or TrackFeatureKind.Sweeper or TrackFeatureKind.Drawbridge)
             {
                 StepFunObject(o, dt);
@@ -176,7 +174,8 @@ public sealed partial class RaceSimulation
             case TrackFeatureKind.SandCastle:
                 o.Cooldown = CastleRespawn;
                 Raise(RaceEventKind.CastleBroken, r.Index, pos: o.Position);
-                if (r.Spec.Perk == HomePerk.ScrapCrusher) { AddCharge(r, 0.15f); return; }
+                // Volle Ladung nur im Hafen: Mit 0,15 überall war er auch im Kleingarten Favorit (39 %, Bot-Rennen 30.12.2026).
+                if (r.Spec.Perk == HomePerk.ScrapCrusher) { AddCharge(r, Track.Id == r.Spec.HomeTrack ? 0.15f : 0.06f); return; }
                 if (r.Model.IsTurbo || r.ShieldTime > 0f) return;
                 r.Model.Velocity *= 0.4f;
                 r.Model.CancelDrift();

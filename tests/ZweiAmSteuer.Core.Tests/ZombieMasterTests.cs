@@ -110,6 +110,61 @@ public class ZombieMasterTests
     }
 
     [Fact]
+    public void View_KeepsCursorOnTheSharedScreen()
+    {
+        var m = new ZombieMaster { View = (new Vector2(-23f, -18f), new Vector2(23f, 12.5f)) };
+        foreach (var aim in new[] { new Vector2(60f, 60f), new Vector2(-60f, 1f), new Vector2(0f, -60f), new Vector2(0.5f, 60f), Vector2.Zero })
+        {
+            m.Control(Mouse(aim), Vector2.Zero, 0f, Dt);
+            Assert.InRange(m.Cursor.X, -23.01f, 23.01f);
+            Assert.InRange(m.Cursor.Y, -18.01f, 12.51f);
+            Assert.True(m.Cursor.Length() >= ZombieMaster.MinDistance - 0.01f);
+        }
+    }
+
+    [Fact]
+    public void Damage_FillsTheBudget_OnlyOnce()
+    {
+        var m = new ZombieMaster();
+        Assert.Equal(20f * ZombieMaster.RewardPerHp, m.RewardDamage(20f));
+        Assert.Equal(0f, m.RewardDamage(20f));
+        Assert.Equal(ZombieMaster.StartBudget + 20f * ZombieMaster.RewardPerHp, m.Budget);
+        m.RewardDamage(10_000f);
+        Assert.Equal(ZombieMaster.MaxBudget, m.Budget);
+    }
+
+    [Fact]
+    public void Frenzy_SpeedsUpEnemies_ThenEnds_AndHasItsOwnCooldown()
+    {
+        var m = new ZombieMaster();
+        m.Select(MasterOrder.Frenzy);
+        for (int i = 0; i < 60 * 130; i++) m.Advance(Dt);
+        Assert.True(m.TryBuy(new Vector2(20f, 0f), Vector2.Zero));
+        m.Advance(1f);
+        Assert.False(m.CanBuy(m.Selected, out var why));
+        Assert.Equal("ZM_COOLDOWN", why);
+        for (int i = 0; i < 60 * 25; i++) m.Advance(Dt);
+        Assert.True(m.CanBuy(m.Selected));
+
+        var w = new CombatWorld(7) { SpawningEnabled = false };
+        w.ExecuteMasterOrder(m.Pending[0], Car(Vector2.Zero));
+        w.Tick(Car(Vector2.Zero), new Vector2(0f, -10f), false, Dt);
+        Assert.Equal(CombatWorld.FrenzySpeedFactor, w.Enemies.SpeedBoost);
+        for (int i = 0; i < 60 * 7; i++) w.Tick(Car(Vector2.Zero), new Vector2(0f, -10f), false, Dt);
+        Assert.Equal(1f, w.Enemies.SpeedBoost);
+    }
+
+    [Fact]
+    public void BossNames_FollowTheBiome()
+    {
+        foreach (var b in ZweiAmSteuer.Core.World.Biomes.Playable)
+        {
+            Assert.Equal(CombatWorld.MidBossFor(b), CombatWorld.MasterBossFor(b, 0));
+            Assert.Equal(CombatWorld.FinalBossFor(b), CombatWorld.MasterBossFor(b, 1));
+        }
+    }
+
+    [Fact]
     public void Executing_SpawnsSquadsTrapsAndBoss()
     {
         var w = new CombatWorld(7) { SpawningEnabled = false };

@@ -59,14 +59,14 @@ public partial class RaceTrackView
         st.Begin(Mesh.PrimitiveType.Triangles);
         int n = track.SampleCount;
         float step = track.Length / n;
-        var baseCol = _theme.Ground.Darkened(0.12f);
         int quads = 0;
         for (int i = 0; i < n; i++)
         {
             float s0 = i * step, s1 = (i + 1) * step;
             float h0 = track.HeightAt(s0), h1 = track.HeightAt(s1);
             if (MathF.Max(h0, h1) < 0.05f || track.IsBridge((s0 + s1) / 2f)) continue;
-            var col = baseCol.Darkened(Hash(i, 7) * 0.08f);
+            float shade = 0.93f - Hash(i, 7) * 0.03f;
+            var col = new Color(shade, shade, shade);
             foreach (float side in new[] { -1f, 1f })
             {
                 float e = track.HalfWidth + 0.8f;
@@ -94,7 +94,7 @@ public partial class RaceTrackView
         }
         if (quads == 0) return null;
         var mesh = st.Commit();
-        mesh.SurfaceSetMaterial(0, Greybox.Mat(Colors.White, vertexColor: true));
+        mesh.SurfaceSetMaterial(0, GroundMat());
         return new MeshInstance3D { Name = "Boeschungen", Mesh = mesh };
     }
 
@@ -190,8 +190,15 @@ public partial class RaceTrackView
             if (k % 3 == 0)
             {
                 var lamp = Greybox.Box(new Vector3(track.HalfWidth * 1.2f, 0.15f, 0.6f), new Color(1f, 0.9f, 0.55f), V(track.PointAt(s), h + TunnelHeight - 0.1f));
+                lamp.Mesh.SurfaceSetMaterial(0, Greybox.Mat(LightEffects.Bright(new Color(1f, 0.92f, 0.66f), 1.5f), unshaded: true));
                 lamp.Rotation = new Vector3(0, yaw, 0);
                 root.AddChild(lamp);
+                // Echtes Licht dazu: Unter der Decke kommt sonst nur das Umgebungslicht an, Wagen und Hindernisse waren kaum zu sehen.
+                root.AddChild(new OmniLight3D
+                {
+                    Position = V(track.PointAt(s), h + TunnelHeight - 1.2f), OmniRange = 13f, OmniAttenuation = 0.8f,
+                    LightEnergy = 1.3f, LightColor = new Color(1f, 0.88f, 0.68f), ShadowEnabled = false,
+                });
             }
         }
         // Portale an beiden Enden
@@ -289,9 +296,13 @@ public partial class RaceTrackView
         n.AddChild(new MeshInstance3D { Mesh = mesh });
         // Pfeile auf der Schanze
         var dir = track.DirectionAt(o.S);
-        var arrow = Greybox.Box(new Vector3(o.Radius * 1.2f, 0.08f, 0.8f), Colors.White, P(o.S + 3.5f, o.Lateral, RaceTrack.RampRise / 2f + 0.06f));
-        arrow.Rotation = new Vector3(Mathf.Atan(RaceTrack.RampRise / RaceTrack.RampLength), Mathf.Atan2(-dir.X, -dir.Y), 0);
-        n.AddChild(arrow);
+        for (int k = 0; k < 2; k++)
+        {
+            float at = RaceTrack.RampLength * (0.35f + 0.35f * k);
+            var arrow = Chevron(o.Radius * 1.1f, 0.7f, Colors.White, P(o.S + at, o.Lateral, RaceTrack.RampRise * at / RaceTrack.RampLength + 0.05f));
+            arrow.Rotation = new Vector3(Mathf.Atan(RaceTrack.RampRise / RaceTrack.RampLength), Mathf.Atan2(-dir.X, -dir.Y), 0);
+            n.AddChild(arrow);
+        }
         return n;
     }
 

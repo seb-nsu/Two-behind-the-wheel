@@ -257,6 +257,11 @@ public partial class Main : Node3D
 
         HookMusic();
 
+        if (NetSession.PendingText is { } text)
+        {
+            _hud.Flash(text, 5.0, MessagePriority.System);
+            NetSession.PendingText = null;
+        }
         if (NetSession.PendingBanner is { } banner)
         {
             var parts = banner.Split('|');
@@ -751,6 +756,8 @@ public partial class Main : Node3D
         {
             // Der Host hat ein Duell gewählt: der Gast wechselt in die Duell-Szene (Protokoll 27).
             if (NetSession.Mode == SessionMode.Guest && NetSession.GameMode == Core.Net.NetGameMode.Duel) Game.DuelMode = true;
+            // Ebenso ins Rennen (Protokoll 36).
+            if (NetSession.Mode == SessionMode.Guest && NetSession.GameMode == Core.Net.NetGameMode.Race) Game.RaceMode = true;
             ReloadRun();
             return;
         }
@@ -770,7 +777,7 @@ public partial class Main : Node3D
             if (!_endAnnounced)
             {
                 MarkEnd();
-                _hud.ShowEnd(_zm != null ? ZombieMasterEnd() + "\n\n" + EndText() : EndText());
+                _hud.ShowEnd(_zm != null ? ZombieMasterEnd() : EndText());
                 if (_director.Finished) _sfx.Play(SfxId.MotifVictory);
             }
             _endAnnounced = true;

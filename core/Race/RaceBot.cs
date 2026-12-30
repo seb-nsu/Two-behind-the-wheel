@@ -92,7 +92,48 @@ public sealed class RaceBot
         bool special = r.SpecialCharge >= 1f && WantsSpecial(sim, r);
         bool perk = r.Spec.Perk == HomePerk.GrassCatcher && r.PerkMeter >= 1f && turn < 0.4f;
         if (r.Finished) { useItem = false; special = false; }
-        return new RaceControls(new DriverControls(steer, throttle, brake, drift, false), aim, useItem, special, perk);
+        // Beim Werfen zielt der Bot mit der Karte, sonst mit dem Turm.
+        bool fire = false;
+        if (!useItem && !special) (fire, aim) = DecideShot(sim, r, dt);
+        return new RaceControls(new DriverControls(steer, throttle, brake, drift, false), aim, useItem, special, perk, fire);
+    }
+
+    private float _aimError;
+    private float _aimTimer;
+    private float _burst;
+
+    /// <summary>
+    /// Computer-Schütze: nur auf Ziele voraus oder knapp dahinter, in kurzen Salven und mit Streuung, damit er lästig
+    /// ist, aber keine Maschine. Auch allein nutzbar, wenn der Beifahrer ein Computer ist.
+    /// </summary>
+    public (bool Fire, Vector2 Aim) DecideShot(RaceSimulation sim, Racer r, float dt)
+    {
+        if (!sim.ShotsEnabled || r.Finished || sim.Phase != RacePhase.Running) return (false, default);
+        _aimTimer -= dt;
+        _burst -= dt;
+        if (_aimTimer <= 0f)
+        {
+            _aimTimer = _rng.Range(0.4f, 0.9f);
+            _aimError = _rng.Range(-0.28f, 0.28f) / Skill;
+        }
+        if (_burst < -1.6f) _burst = _rng.Range(0.6f, 1.2f);
+        Racer? best = null;
+        float bestScore = 32f;
+        foreach (var o in sim.Racers)
+        {
+            if (o == r || o.Finished || o.Disabled || !RaceSimulation.SameLevel(o.Height, r.Height, 3f)) continue;
+            var d = o.Position - r.Position;
+            float len = d.Length();
+            // Nach hinten wird nur geschossen, wer direkt am Heck klebt.
+            float score = Vector2.Dot(d, r.Forward) >= 0f ? len : len * 2.5f;
+            if (score < bestScore) { bestScore = score; best = o; }
+        }
+        if (best == null) return (false, default);
+        var to = best.Position - r.Position;
+        float t = to.Length() / RaceSimulation.ShotSpeed;
+        to += (best.Velocity - r.Velocity) * t;
+        float c = MathF.Cos(_aimError), s = MathF.Sin(_aimError);
+        return (_burst > 0f, new Vector2(to.X * c - to.Y * s, to.X * s + to.Y * c));
     }
 
     /// <summary>Spur: eigene Grundspur, Heimboden suchen, Hindernissen und Fallen ausweichen.</summary>

@@ -1,6 +1,7 @@
 using System;
 using System.Numerics;
 using ZweiAmSteuer.Core.Run;
+using ZweiAmSteuer.Core.World;
 
 namespace ZweiAmSteuer.Core.Combat;
 
@@ -22,6 +23,19 @@ public sealed partial class CombatWorld
     /// <summary>Anteil des normalen Gegnerstroms (1 = normal, Zombiemeister: <see cref="ZombieMaster.AmbientSpawnFactor"/>).</summary>
     public float AmbientSpawnFactor { get; set; } = 1f;
 
+    /// <summary>Anpeitschen: so viel schneller laufen die Gegner und so lange hält es an.</summary>
+    public const float FrenzySpeedFactor = 1.4f;
+    public const float FrenzySeconds = 6f;
+
+    /// <summary>Restzeit des Anpeitschens (0 = aus).</summary>
+    public float FrenzyTime { get; private set; }
+
+    private void TickFrenzy(float dt)
+    {
+        FrenzyTime = MathF.Max(0f, FrenzyTime - dt);
+        Enemies.SpeedBoost = FrenzyTime > 0f ? FrenzySpeedFactor : 1f;
+    }
+
     /// <summary>Gegner und Fallen, die der Meister bisher gesetzt hat.</summary>
     public int MasterSpawned { get; private set; }
 
@@ -31,6 +45,10 @@ public sealed partial class CombatWorld
 
     /// <summary>Haftung aus Fallen des Meisters (Ölfleck).</summary>
     public float TrapGripFactor(Vector2 pos) => (Hazards.Contains(pos, HazardKind.Slick) ? SlickGripFactor : 1f) * BossGripFactor(pos);
+
+    /// <summary>Welchen Boss der Meister als Nächstes bekommt (erster Kauf Zwischenboss, zweiter Abschlussboss des Bioms).</summary>
+    public static EnemyArchetype MasterBossFor(BiomeId biome, int bossesBought) =>
+        bossesBought == 0 ? MidBossFor(biome) : FinalBossFor(biome);
 
     /// <summary>Kauf des Meisters ausführen. Gibt die Zahl der Gegner zurück (Fallen zählen 0).</summary>
     public int ExecuteMasterOrder(in MasterPurchase p, in VehicleSnapshot v)
@@ -46,6 +64,7 @@ public sealed partial class CombatWorld
             case MasterOrder.Crabs: n = Ring(pos, EnemyArchetype.Crab, 2, 2.2f, IceFlavor.None); break;
             case MasterOrder.Elite: n = Ring(pos, EnemyArchetype.Elite, 2, 1.8f, p.Cap); break;
             case MasterOrder.Inspector: n = Enemies.SpawnInspector(pos) ? 1 : 0; break;
+            case MasterOrder.Frenzy: FrenzyTime = FrenzySeconds; break;
             case MasterOrder.Oil:
                 Hazards.Spawn(pos, HazardKind.Slick, MasterOilRadius, MasterOilLife);
                 break;

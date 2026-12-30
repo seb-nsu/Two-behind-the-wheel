@@ -52,9 +52,8 @@ public partial class RaceTrackView
     {
         foreach (var sc in track.Shortcuts)
         {
-            var st = new SurfaceTool();
-            st.Begin(Mesh.PrimitiveType.Triangles);
-            var col = SurfaceColor(sc.Surface);
+            var meshes = new SurfaceMeshes();
+            float along = 0f;
             for (int i = 0; i < sc.SampleCount - 1; i++)
             {
                 var a0 = sc.Sample(i);
@@ -63,18 +62,15 @@ public partial class RaceTrackView
                 if (d.LengthSquared() < 1e-6f) continue;
                 d = NVec2.Normalize(d);
                 var r = new NVec2(-d.Y, d.X) * sc.HalfWidth;
-                var c = col.Darkened(Hash(i, 3) * 0.08f + (i % 5 == 0 ? 0.05f : 0f));
+                float shade = 1f - Hash(i, 3) * 0.03f;
+                float next = along + (a1 - a0).Length();
+                float w = sc.HalfWidth;
                 float y0 = sc.HeightAt(sc.Project(a0).Along) + 0.015f, y1 = sc.HeightAt(sc.Project(a1).Along) + 0.015f;
-                foreach (var (p, y) in new[] { (a0 - r, y0), (a1 + r, y1), (a0 + r, y0), (a0 - r, y0), (a1 - r, y1), (a1 + r, y1) })
-                {
-                    st.SetColor(c);
-                    st.SetNormal(Vector3.Up);
-                    st.AddVertex(V(p, y));
-                }
+                foreach (var (p, y, uv) in new[] { (a0 - r, y0, new Vector2(-w, along)), (a1 + r, y1, new Vector2(w, next)), (a0 + r, y0, new Vector2(w, along)), (a0 - r, y0, new Vector2(-w, along)), (a1 - r, y1, new Vector2(-w, next)), (a1 + r, y1, new Vector2(w, next)) })
+                    meshes.Vertex(sc.Surface, V(p, y), Vector3.Up, uv, shade);
+                along = next;
             }
-            var mesh = st.Commit();
-            mesh.SurfaceSetMaterial(0, Greybox.Mat(Colors.White, vertexColor: true));
-            AddChild(new MeshInstance3D { Name = "Abkuerzung_" + sc.Key, Mesh = mesh });
+            AddChild(new MeshInstance3D { Name = "Abkuerzung_" + sc.Key, Mesh = meshes.Commit(sc.HalfWidth) });
 
             // Banden der Abkürzung, nur wo sie neben der Hauptstrecke liegt.
             var posts = new List<Transform3D>();

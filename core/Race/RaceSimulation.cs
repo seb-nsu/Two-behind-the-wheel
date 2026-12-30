@@ -29,6 +29,8 @@ public sealed partial class RaceSimulation
     /// <summary>Limousine auf Asphalt: etwas schneller, auf ihrer Heimstrecke deutlich (Bot-Tests 07.12.2026: vorher überall +4 %).</summary>
     public const float BoulevardAsphaltBonus = 1.015f;
     public const float BoulevardHomeTrackBonus = 1.03f;
+    /// <summary>Tempo des Mähers auf Rasen seiner Heimstrecke.</summary>
+    public const float GrassHomeTrackBonus = 1.08f;
     /// <summary>Nach dem Zieleinlauf des letzten Menschen bekommen die Bots noch so lange Zeit.</summary>
     public const float FinishGrace = 12f;
 
@@ -76,7 +78,10 @@ public sealed partial class RaceSimulation
     public event Action<RaceEvent>? Event;
 
     private void Raise(RaceEventKind kind, int racer, int other = -1, RaceItem item = RaceItem.None, Vector2 pos = default, RaceHit hit = RaceHit.Spin)
-        => Event?.Invoke(new RaceEvent(kind, racer, other, item, pos, hit));
+    {
+        // Beim Nachrechnen des eigenen Wagens (Gast) keine Ereignisse, die kommen verlässlich vom Host.
+        if (!_silent) Event?.Invoke(new RaceEvent(kind, racer, other, item, pos, hit));
+    }
 
     /// <summary>Startaufstellung: zwei Spalten hinter der Linie, Menschen hinten (Kart-Racer-Brauch: von hinten aufholen).</summary>
     private void PlaceOnGrid()
@@ -127,6 +132,7 @@ public sealed partial class RaceSimulation
             StepRacer(_racers[i], i < controls.Length ? controls[i] : default, dt);
         ResolveRacerContacts();
         StepProjectiles(dt);
+        StepShots(dt);
         StepTraps(dt);
         StepTrackObjects(dt);
         UpdateStandings(initial: false);
@@ -173,6 +179,7 @@ public sealed partial class RaceSimulation
     private void StepRacer(Racer r, RaceControls c, float dt)
     {
         TickTimers(r, dt);
+        StepGun(r, c, dt);
 
         var drive = c.Drive;
         if (r.Disabled) drive = new DriverControls(0f, 0f, r.StopTime > 0f ? 1f : 0f, false, false);
@@ -275,6 +282,8 @@ public sealed partial class RaceSimulation
     {
         float f = home ? 1f : SurfaceFactor(r.Surface);
         if (home && r.Spec.Perk == HomePerk.Boulevard) f *= Track.Id == r.Spec.HomeTrack ? BoulevardHomeTrackBonus : BoulevardAsphaltBonus;
+        // Der Mäher im eigenen Kleingarten: Rasen ist sein Revier (Bot-Rennen 30.12.2026: Er gewann dort nur 11 %).
+        if (home && r.Spec.Perk == HomePerk.GrassCatcher && Track.Id == r.Spec.HomeTrack) f *= GrassHomeTrackBonus;
         f *= r.SlowFactor;
         if (r.ShieldTime > 0f) f *= 1.12f;
         f *= Slipstream(r);
@@ -517,7 +526,7 @@ public sealed partial class RaceSimulation
     }
 
     /// <summary>Treffer anwenden. Lichtschutzfaktor wehrt alles ab. Der Verursacher lädt seine Sonderwaffe.</summary>
-    internal bool Hit(Racer target, RaceHit kind, float duration, Racer? by)
+    internal bool Hit(Racer target, RaceHit kind, float duration, Racer? by, float charge = ChargeHit)
     {
         if (target.Finished && target.IsHuman) return false;
         // Wer sich schon dreht oder festsitzt, wird nicht erneut getroffen (kein Dauer-Treffer beim Remplern).
@@ -551,7 +560,7 @@ public sealed partial class RaceSimulation
                 target.SlowFactor = MathF.Min(target.SlowFactor, 0.55f);
                 break;
         }
-        if (by != null && by != target) AddCharge(by, ChargeHit);
+        if (by != null && by != target) AddCharge(by, charge);
         Raise(RaceEventKind.Hit, target.Index, by?.Index ?? -1, pos: target.Position, hit: kind);
         return true;
     }

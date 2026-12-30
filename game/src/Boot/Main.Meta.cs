@@ -27,6 +27,15 @@ public partial class Main
     internal MetaProfile Profile => _script != null ? (_testProfile ??= new MetaProfile()) : (s_profile ??= ProfileStore.Load());
     private MetaProfile? _testProfile;
 
+    /// <summary>Trinkgeld aus dem Rennmodus aufs Konto buchen; gibt den neuen Kontostand zurück.</summary>
+    internal static int BookRaceTips(int tips)
+    {
+        var p = s_profile ??= ProfileStore.Load();
+        p.EarnTips(tips);
+        ProfileStore.Save(p);
+        return p.Tips;
+    }
+
     /// <summary>Werkstatt-Stufen auf die Runde legen (Host und lokal, nach dem Aufbau des Kampfes).</summary>
     private void ApplyProfile()
     {

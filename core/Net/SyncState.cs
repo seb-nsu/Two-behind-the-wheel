@@ -222,6 +222,49 @@ public sealed class SyncState
         return d;
     }
 
+    /// <summary>Rennen (Protokoll 36): verglichen wird direkt nach dem Snapshot, vor dem Nachrechnen des eigenen Wagens.</summary>
+    public static SyncState Of(Race.RaceSimulation sim)
+    {
+        var d = new SyncState();
+        d.Add("rennen/zeit", sim.Time, 0.001);
+        d.Add("rennen/phase", (int)sim.Phase);
+        foreach (var c in sim.Racers)
+        {
+            string p = $"wagen{c.Index}";
+            d.AddPos(p + "/ort", c.Position);
+            d.Add(p + "/richtung", c.Heading, 0.001);
+            d.AddHalf(p + "/hoehe", c.Height);
+            d.Add(p + "/luft", c.Airborne);
+            d.Add(p + "/drift", c.Model.IsDrifting);
+            d.Add(p + "/runde", c.Lap);
+            d.Add(p + "/platz", c.Place);
+            d.Add(p + "/ziel", c.Finished);
+            d.Add(p + "/abkuerzung", c.Shortcut);
+            d.Add(p + "/karte", (int)c.Item);
+            d.Add(p + "/ladungen", c.ItemCharges);
+            d.AddHalf(p + "/sonderladung", c.SpecialCharge);
+            d.AddHalf(p + "/vorteil", c.PerkMeter);
+            d.AddHalf(p + "/dreher", c.SpinTime);
+            d.AddHalf(p + "/frost", c.FreezeTime);
+            d.AddHalf(p + "/halt", c.StopTime);
+            d.AddHalf(p + "/schutz", c.ShieldTime);
+            d.Add(p + "/magazin", c.Ammo);
+            d.AddHalf(p + "/schlingern", c.Wobble);
+        }
+        for (int i = 0; i < sim.Objects.Count; i++)
+        {
+            d.Add($"strecke/{i}/da", sim.Objects[i].Active);
+            // Betäubte Krabben und Gummidinge bleiben kurz, wo sie waren; sonst folgt alles aus der Zeit.
+            if (sim.Objects[i].Active) d.AddPos($"strecke/{i}/ort", sim.Objects[i].Position);
+        }
+        d.Add("wuerfe/anzahl", sim.Projectiles.Count);
+        for (int i = 0; i < sim.Projectiles.Count; i++) { d.Add($"wuerfe/{i}/art", (int)sim.Projectiles[i].Kind); d.AddPos($"wuerfe/{i}/ort", sim.Projectiles[i].Position); }
+        d.Add("fallen/anzahl", sim.Traps.Count);
+        for (int i = 0; i < sim.Traps.Count; i++) { d.Add($"fallen/{i}/art", (int)sim.Traps[i].Kind); d.AddPos($"fallen/{i}/ort", sim.Traps[i].Position); }
+        d.Add("schuesse/anzahl", sim.Shots.Count);
+        return d;
+    }
+
     /// <summary>
     /// Alle Abweichungen, eine Zeile je Pfad: <c>gegner/12/leben: Host 0.5 | Gast 1</c>. Leer = gleich. Zwei leere
     /// Zustände sind ein Fehler, denn ein Vergleich ohne Inhalt beweist nichts.

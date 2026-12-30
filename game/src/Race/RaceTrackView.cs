@@ -23,10 +23,10 @@ public partial class RaceTrackView : Node3D
 
     public static Color SurfaceColor(TrackSurface s) => s switch
     {
-        TrackSurface.Sand => new Color(0.76f, 0.6f, 0.36f),
-        TrackSurface.PackedSand => new Color(0.84f, 0.72f, 0.5f),
+        TrackSurface.Sand => new Color(0.7f, 0.52f, 0.29f),
+        TrackSurface.PackedSand => new Color(0.79f, 0.64f, 0.41f),
         TrackSurface.Gravel => new Color(0.68f, 0.64f, 0.58f),
-        TrackSurface.Grass => new Color(0.42f, 0.72f, 0.3f),
+        TrackSurface.Grass => new Color(0.35f, 0.6f, 0.24f),
         TrackSurface.Water => new Color(0.3f, 0.62f, 0.92f),
         TrackSurface.Boards => new Color(0.62f, 0.43f, 0.26f),
         TrackSurface.Lava => new Color(1f, 0.35f, 0.08f),
@@ -38,7 +38,7 @@ public partial class RaceTrackView : Node3D
         _sim = sim;
         var track = sim.Track;
         _theme = RaceTheme.For(track.Id);
-        AddChild(Ground(_theme.Ground));
+        AddChild(Ground(GroundMat()));
         AddChild(Road(track));
         if (Embankments(track) is { } bank) AddChild(bank);
         AddChild(Curbs(track, _theme));
@@ -49,6 +49,7 @@ public partial class RaceTrackView : Node3D
         if (track.Id == RaceTrackId.Promenade) AddDecor(track);
         else AddBiomeDecor(track);
         LiftDecor(decorFrom);
+        AddHorizon(track);
         foreach (var o in sim.Objects)
         {
             var v = o.Kind is TrackFeatureKind.Ramp or TrackFeatureKind.Bumper or TrackFeatureKind.Geyser or TrackFeatureKind.Sweeper or TrackFeatureKind.Drawbridge
@@ -56,20 +57,21 @@ public partial class RaceTrackView : Node3D
             AddChild(v);
             _objectViews.Add(v);
         }
+        SurfaceLook.Apply(this, DecorPattern);
     }
 
-    private static MeshInstance3D Ground(Color c)
+    private static MeshInstance3D Ground(Material m)
     {
-        var g = new MeshInstance3D { Name = "Boden", Mesh = new PlaneMesh { Size = new Vector2(900, 900), Material = Greybox.Mat(c) } };
+        // So groß, dass die Kante im Nebel liegt; unterteilt wie das Umland der Arenen (Tiefenwerte beim Einrasten).
+        var g = new MeshInstance3D { Name = "Boden", Mesh = new PlaneMesh { Size = new Vector2(1600, 1600), SubdivideWidth = 26, SubdivideDepth = 26, Material = m }, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off };
         g.Position = new Vector3(0, -0.05f, -110f);
         return g;
     }
 
-    /// <summary>Fahrbahn als ein Netz mit Vertex-Farben; jede Querbahn bekommt die Farbe ihres Bodens.</summary>
+    /// <summary>Fahrbahn als ein Netz; jede Querbahn bekommt das Muster ihres Bodens.</summary>
     private static MeshInstance3D Road(RaceTrack track)
     {
-        var st = new SurfaceTool();
-        st.Begin(Mesh.PrimitiveType.Triangles);
+        var meshes = new SurfaceMeshes();
         int n = track.SampleCount;
         float step = track.Length / n;
         for (int i = 0; i < n; i++)
@@ -80,14 +82,10 @@ public partial class RaceTrackView : Node3D
             {
                 float l0 = -track.HalfWidth + 2f * track.HalfWidth * b / Bands;
                 float l1 = -track.HalfWidth + 2f * track.HalfWidth * (b + 1) / Bands;
-                var col = SurfaceColor(track.SurfaceAt((s0 + s1) / 2f, (l0 + l1) / 2f));
-                // Im Tunnel dunkler, auf Brücken etwas heller.
-                if (track.IsTunnel((s0 + s1) / 2f)) col = col.Darkened(0.35f);
-                // Sand wirkt körnig: jede Kachel leicht anders hell, dazu Rippel quer zur Fahrtrichtung, damit man Tempo sieht.
-                float noise = Hash(i, b) * 0.09f;
-                if (i % 6 == 0) noise += 0.06f;
-                if (b is 2 or 7) noise += 0.07f; // ausgefahrene Spurrillen
-                col = col.Darkened(noise);
+                var surface = track.SurfaceAt((s0 + s1) / 2f, (l0 + l1) / 2f);
+                float shade = track.IsTunnel((s0 + s1) / 2f) ? 0.85f : 1f;
+                // Quer leichte Wellen, damit man auch auf gleichförmigem Belag Tempo sieht.
+                if (i % 6 == 0) shade -= 0.03f;
                 float y0 = track.HeightAt(s0) + 0.02f, y1 = track.HeightAt(s1) + 0.02f;
                 var a = V(track.ToWorld(s0, l0), y0);
                 var bq = V(track.ToWorld(s0, l1), y0);
@@ -97,17 +95,11 @@ public partial class RaceTrackView : Node3D
                 var fwd = (d - a).Normalized();
                 var nrm = (bq - a).Normalized().Cross(fwd);
                 if (nrm.Y < 0f) nrm = -nrm;
-                foreach (var p in new[] { a, c, bq, a, d, c })
-                {
-                    st.SetColor(col);
-                    st.SetNormal(nrm);
-                    st.AddVertex(p);
-                }
+                foreach (var (p, uv) in new[] { (a, new Vector2(l0, s0)), (c, new Vector2(l1, s1)), (bq, new Vector2(l1, s0)), (a, new Vector2(l0, s0)), (d, new Vector2(l0, s1)), (c, new Vector2(l1, s1)) })
+                    meshes.Vertex(surface, p, nrm, uv, shade);
             }
         }
-        var mesh = st.Commit();
-        mesh.SurfaceSetMaterial(0, Greybox.Mat(Colors.White, vertexColor: true));
-        return new MeshInstance3D { Name = "Fahrbahn", Mesh = mesh };
+        return new MeshInstance3D { Name = "Fahrbahn", Mesh = meshes.Commit(track.HalfWidth) };
     }
 
     private static Vector3 V(System.Numerics.Vector2 p, float y = 0.02f) => new(p.X, y, p.Y);
@@ -212,7 +204,7 @@ public partial class RaceTrackView : Node3D
                 var dir = track.DirectionAt(track.Project(o.Position).S);
                 n.Rotation = new Vector3(0, Mathf.Atan2(-dir.X, -dir.Y), 0);
                 for (int k = 0; k < 3; k++)
-                    n.AddChild(Greybox.Box(new Vector3(o.Radius * 2f, 0.06f, 1.2f), _theme.Boost, new Vector3(0, 0.06f, 3f - k * 3f)));
+                    n.AddChild(Chevron(o.Radius * 2f, 1.1f, _theme.Boost, new Vector3(0, 0.08f, 3f - k * 2.6f)));
                 break;
             }
         }
@@ -244,6 +236,7 @@ public partial class RaceTrackView : Node3D
         }
         SyncTraps();
         SyncShots(time);
+        SyncBullets();
         SyncDecor(time);
         SyncFun(time);
     }
@@ -307,6 +300,36 @@ public partial class RaceTrackView : Node3D
         }
     }
 
+    private MultiMesh? _bullets;
+    private const int MaxBullets = 96;
+
+    /// <summary>Softeis-Kleckse der Türme, in der Farbe des Wagens. Ein MultiMesh, weil jedes Bild andere fliegen.</summary>
+    private void SyncBullets()
+    {
+        if (!_sim.ShotsEnabled) return;
+        if (_bullets == null)
+        {
+            _bullets = new MultiMesh
+            {
+                TransformFormat = MultiMesh.TransformFormatEnum.Transform3D,
+                UseColors = true,
+                Mesh = new SphereMesh { Radius = 0.3f, Height = 0.85f, RadialSegments = 6, Rings = 3, Material = Greybox.Mat(LightEffects.Bright(Colors.White, 1.15f), unshaded: true, vertexColor: true) },
+                InstanceCount = MaxBullets,
+            };
+            AddChild(new MultiMeshInstance3D { Name = "Schuesse", Multimesh = _bullets, CastShadow = GeometryInstance3D.ShadowCastingSetting.Off, CustomAabb = new Aabb(new Vector3(-500, -10, -500), new Vector3(1000, 60, 1000)) });
+        }
+        int n = Mathf.Min(_sim.Shots.Count, MaxBullets);
+        for (int i = 0; i < n; i++)
+        {
+            var s = _sim.Shots[i];
+            var dir = new Vector3(s.Velocity.X, 0, s.Velocity.Y);
+            var basis = dir.LengthSquared() > 1f ? Basis.LookingAt(dir, Vector3.Up) * new Basis(Vector3.Right, Mathf.Pi / 2f) : Basis.Identity;
+            _bullets.SetInstanceTransform(i, new Transform3D(basis, new Vector3(s.Position.X, s.Height, s.Position.Y)));
+            _bullets.SetInstanceColor(i, RaceCarView.ColorOf(_sim.Racers[s.Owner].Spec.Id).Lerp(Colors.White, 0.25f));
+        }
+        _bullets.VisibleInstanceCount = n;
+    }
+
     private static Node3D ShotView(RaceProjectile p)
     {
         var n = new Node3D();
@@ -337,6 +360,11 @@ public partial class RaceTrackView : Node3D
             }
             case ProjectileKind.PressBlock:
                 n.AddChild(Greybox.Box(new Vector3(2.4f, 2.0f, 2.4f), new Color(0.45f, 0.4f, 0.3f), new Vector3(0, 0.4f, 0)));
+                // Gepresster Müll: bunte Schichten und zwei Stahlbänder, sonst nur ein brauner Würfel.
+                foreach (var (y, c) in new[] { (-0.2f, new Color(0.3f, 0.5f, 0.75f)), (0.35f, new Color(0.8f, 0.45f, 0.25f)), (0.9f, new Color(0.4f, 0.6f, 0.35f)) })
+                    n.AddChild(Greybox.Box(new Vector3(2.46f, 0.22f, 2.46f), c, new Vector3(0, y, 0)));
+                foreach (float x in new[] { -0.6f, 0.6f })
+                    n.AddChild(Greybox.Box(new Vector3(0.16f, 2.08f, 2.52f), new Color(0.75f, 0.77f, 0.82f), new Vector3(x, 0.4f, 0)));
                 break;
             case ProjectileKind.Frisbee:
                 n.AddChild(Greybox.Cylinder(1.6f, 0.2f, new Color(0.95f, 0.7f, 0.3f)));

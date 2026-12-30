@@ -61,6 +61,8 @@ public enum NetGameMode : byte
     ZombieMaster = 1,
     /// <summary>Duell 1:1, jeder in seinem Wagen.</summary>
     Duel = 2,
+    /// <summary>Rennen, zwei Wagen oder beide in einem (seit Version 36).</summary>
+    Race = 3,
 }
 
 public static class Protocol
@@ -80,7 +82,8 @@ public static class Protocol
     /// <summary>33: Düse der Feuerwehr und Pressen des Traktors im Snapshot, kleiner Heuballen als Ereignis (19.12.2026; 31 belegt PR 75, 32 PR 77).</summary>
     /// <summary>34: Zwischenbosse je Biom (19.12.2026): neue Gegnertypen, Boss-Abläufe, Netz und Ladestation als Flächen. 31–33 belegen parallele PRs (75, 77, 78).</summary>
     /// <summary>35: Rundennummer im Snapshot (Koop und Duell) und in der Neustart-Nachricht des Hosts (29.12.2026).</summary>
-    public const ushort Version = 35;
+    /// <summary>36: Rennen online (zwei Wagen), Zombiemeister mit Anpeitschen (30.12.2026).</summary>
+    public const ushort Version = 36;
     /// <summary>Ein Snapshot beginnt mit Typ (1 Byte), Host-Tick (4) und Runde (1), im Koop wie im Duell.</summary>
     public const int SnapshotHeadSize = 6;
     /// <summary>GDD 15.2: Snapshots mit 30 Hz (jeder zweite 60-Hz-Tick).</summary>

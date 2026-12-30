@@ -49,6 +49,14 @@ public sealed partial class MetaProfile
     /// <summary>Trinkgeld auf dem Konto (verdient minus ausgegeben).</summary>
     public int Tips { get; set; }
     public int TipsEarned { get; private set; }
+
+    /// <summary>Trinkgeld außerhalb einer Schicht (Rennmodus, 30.12.2026).</summary>
+    public void EarnTips(int tips)
+    {
+        Tips += Math.Max(0, tips);
+        TipsEarned += Math.Max(0, tips);
+    }
+
     public int RunsSolo { get; private set; }
     public int RunsDuo { get; private set; }
     public int Stops { get; private set; }

@@ -19,6 +19,8 @@ public enum ProjectileKind : byte
 /// <summary>Fliegendes Ding im Rennen (Sonderkarte oder Sonderwaffe).</summary>
 public sealed class RaceProjectile
 {
+    /// <summary>Nummer im Netz (0 = noch nicht verschickt).</summary>
+    internal ushort NetId { get; set; }
     public ProjectileKind Kind { get; internal init; }
     public Vector2 Position { get; internal set; }
     public Vector2 Velocity { get; internal set; }
@@ -50,6 +52,8 @@ public enum TrapKind : byte
 /// <summary>Falle auf der Strecke (Sahne-Klecks, Zwergen-Baustelle).</summary>
 public sealed class RaceTrap
 {
+    /// <summary>Nummer im Netz (0 = noch nicht verschickt).</summary>
+    internal ushort NetId { get; set; }
     public TrapKind Kind { get; internal init; }
     public Vector2 Position { get; internal init; }
     public float Radius { get; internal init; }
@@ -62,6 +66,8 @@ public sealed class RaceTrap
 
 public sealed partial class RaceSimulation
 {
+    public const float CreamRadius = 1.6f, GnomeCrewRadius = 3.2f;
+
     private readonly List<RaceProjectile> _projectiles = new();
     private readonly List<RaceTrap> _traps = new();
 
@@ -90,14 +96,14 @@ public sealed partial class RaceSimulation
             case RaceItem.Cream:
                 _traps.Add(new RaceTrap
                 {
-                    Kind = TrapKind.Cream, Radius = 1.6f, Life = 45f, Owner = r.Index,
+                    Kind = TrapKind.Cream, Radius = CreamRadius, Life = 45f, Owner = r.Index,
                     Position = back || aim.LengthSquared() <= 0.01f ? r.Position - r.Forward * (r.Radius + 2.5f) : r.Position + dir * 16f,
                 });
                 break;
             case RaceItem.GnomeCrew:
                 _traps.Add(new RaceTrap
                 {
-                    Kind = TrapKind.Gnomes, Radius = 3.2f, Life = 16f, Owner = r.Index,
+                    Kind = TrapKind.Gnomes, Radius = GnomeCrewRadius, Life = 16f, Owner = r.Index,
                     Position = back || aim.LengthSquared() <= 0.01f ? r.Position - r.Forward * (r.Radius + 4f) : r.Position + dir * 18f,
                 });
                 break;

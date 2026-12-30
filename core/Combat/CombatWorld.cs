@@ -166,6 +166,7 @@ public sealed partial class CombatWorld
 
         TickChime(v, dt);
         TickBosses(v, dt);
+        TickFrenzy(dt);
         Enemies.Move(v.Pos, dt, v.Velocity);
         TickBossesLate(dt);
         TickSeaCreatures(v, dt);

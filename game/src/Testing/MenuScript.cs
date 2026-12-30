@@ -108,6 +108,14 @@ internal sealed class MenuScript : RunScript
                 case 28:
                     if (m.Menu is not { Page: MenuPage.Modes } || m.Menu.Focused != MainMenu.Race) Fail($"Spielmodi-Seite nicht offen (Fokus {m.Menu?.Focused})");
                     // Zombiemeister und Duell (GDD 12.1) prüfen eigene Tests, das Rennen --renn-test.
+                    m.Menu?.Open(MenuPage.ZombieMaster);
+                    if (m.Menu is { } zmMenu)
+                    {
+                        // Online-Hosten steht seit 30.12.2026 im Menü, vorher ging es nur über F9/F10.
+                        foreach (var id in new[] { MainMenu.ZmLocal, MainMenu.ZmHostSteam, MainMenu.ZmHostLan })
+                            if (zmMenu.ButtonText(id) is not { Length: > 0 }) Fail($"Zombiemeister-Seite ohne {id}");
+                        zmMenu.GoBack();
+                    }
                     if (m.Menu?.ButtonText(MainMenu.ZombieMaster) is not { Length: > 0 } || m.Menu?.ButtonText(MainMenu.Duel) is not { Length: > 0 })
                         Fail("Zombiemeister oder Duell fehlt im Menü");
                     Ui("ui_cancel");
