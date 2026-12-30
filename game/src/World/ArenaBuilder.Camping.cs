@@ -328,6 +328,7 @@ public partial class ArenaBuilder
                 if (CampingLayout.IsReserved(q) || CampingLayout.OnLane(q) || CampingLayout.AtLake(q)) continue;
                 Place(BreakableProp.Create(CollisionTier.Heavy, new Vector3(0.3f, 3.6f, 0.3f), Lantern, cylinder: true)
                     .With(Greybox.Cylinder(0.4f, 0.45f, LanternLight, new Vector3(0, 3.7f, 0))), p);
+                Glow(p + new Vector3(0, 3.6f, 0), WarmLight, 12f);
             }
     }
 
@@ -341,6 +342,7 @@ public partial class ArenaBuilder
 
     private void CampFire(Vector3 at)
     {
+        Glow(at + new Vector3(0, 1.2f, 0), FireLight, 10f);
         AddChild(Ambience.Smoke(at + new Vector3(0, 0.8f, 0)));
         AddChild(Ambience.Embers(at + new Vector3(0, 0.4f, 0), new Vector3(0.4f, 0.1f, 0.4f), 6));
         if (Decor("camping_lagerfeuer", at, 0f)) return;

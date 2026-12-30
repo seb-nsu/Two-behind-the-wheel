@@ -116,6 +116,7 @@ public partial class ArenaBuilder
         BuildLandmarks(rng);
         BuildStartBay();
         BuildDepots(rng, BeachLayout.Depots);
+        BuildSandLife();
     }
 
     /// <summary>
@@ -227,6 +228,7 @@ public partial class ArenaBuilder
             if (rng.Randf() < 0.75f) Place(Booth(rng), new Vector3(x + side * (w - 2.2f), 0, z));
             Place(WithModel(BreakableProp.Create(CollisionTier.Heavy, new Vector3(0.35f, 4f, 0.35f), Lantern, cylinder: true)
                 .With(Greybox.Cylinder(0.45f, 0.5f, LanternLight, new Vector3(0, 4.1f, 0))), "strand_laterne"), new Vector3(x - side * 3.5f, 0, z + 8f));
+            Glow(new Vector3(x - side * 3.5f, 4f, z + 8f), WarmLight, 10f);
             if (rng.Randf() < 0.7f) Place(Bench(), new Vector3(x - side * (w - 1.5f), 0, z + 4f));
             if (rng.Randf() < 0.6f)
                 Place(WithModel(BreakableProp.Create(CollisionTier.Light, new Vector3(0.8f, 1.1f, 0.8f), BinGreen, cylinder: true), "strand_muelleimer"), new Vector3(x + side * 2.5f, 0, z + 4f));

@@ -51,7 +51,7 @@ public partial class CombatRenderer : Node3D
         _ => "shape_circle",
     };
 
-    private static readonly Color EliteViolet = new(0.55f, 0.2f, 0.8f);
+    internal static readonly Color EliteViolet = new(0.55f, 0.2f, 0.8f);
     private static readonly Color GullWhite = new(0.95f, 0.95f, 0.92f);
     /// <summary>
     /// Mutanten-Möwe (Testrunde 07.12.2026: „müsste klar als Feind erkennbar sein“): rot getönt statt strandweiß,
@@ -115,10 +115,23 @@ public partial class CombatRenderer : Node3D
     private const int MaxFlyers = 96;
     private const float FlyRange = 4.8f;      // so nah am Fahrzeug gilt ein verschwundener Gegner als gerammt
     private const float FlyMinSpeed = 4f;     // wie in CombatWorld.Ram
-    private struct Flyer { public Vector3 Pos, Vel, Axis; public float Angle, Spin, Life, Scale; public Color Color; }
+    private struct Flyer { public Vector3 Pos, Vel, Axis; public float Angle, Spin, Life, ModelScale; public Basis Facing; public MultiMesh? Model; public Look Look; }
+    /// <summary>Letztes Aussehen eines Gegners: Damit fliegt nach dem Rammen dasselbe Modell samt Mütze weg.</summary>
+    private struct Look
+    {
+        public Vector3 Pos;          // Körpermitte
+        public Basis Body;           // Haltung samt Skalierung und Stauchung
+        public float Scale, Squash;
+        public EnemyArchetype Type;
+        public Color Color, Accent, Tint;
+        public bool Elite, Bucket, Cap;
+        public IceFlavor Flavor;
+        public bool HasModel;        // sonst Kapsel
+    }
     private readonly List<Flyer> _flyers = new(MaxFlyers);
     private MultiMesh _flying = null!;
-    private Dictionary<ushort, (Vector3 Pos, float Scale, Color Color, Color Accent, bool Elite)> _seen = new(), _seenNext = new();
+    private Dictionary<ushort, Look> _seen = new(), _seenNext = new();
+    private int _capCount, _capBoxCount, _capBallCount, _capFlatCount;
 
     // Treffer-Gefühl: Abschüsse platzen in Splitter in Körper- und Mützenfarbe, statt einfach zu verschwinden.
     private const int MaxShards = 480;
@@ -152,16 +165,15 @@ public partial class CombatRenderer : Node3D
     {
         // Wenige Segmente: 300 Zwerge à Standard-Kapsel (64 Segmente) wären über 1 Mio. Dreiecke (Codex-Prüfung T3).
         _enemies = AddMulti("Gegner", new CapsuleMesh { Radius = 0.45f, Height = 1.5f, RadialSegments = 12, Rings = 2 }, EnemyField.Capacity);
-        _models.Load(this, EnemyField.Capacity);
-        _caps = AddMulti("Muetzen", new CylinderMesh { TopRadius = 0f, BottomRadius = 0.42f, Height = 0.7f, RadialSegments = 8, Rings = 1 }, EnemyField.Capacity);
-        _capBox = AddMulti("Muetzen_Wuerfel", new BoxMesh { Size = new Vector3(0.62f, 0.62f, 0.62f) }, EnemyField.Capacity);
-        _capBall = AddMulti("Muetzen_Kugel", new SphereMesh { Radius = 0.38f, Height = 0.76f, RadialSegments = 8, Rings = 4 }, EnemyField.Capacity);
-        _capFlat = AddMulti("Muetzen_flach", new CylinderMesh { TopRadius = 0.38f, BottomRadius = 0.46f, Height = 0.22f, RadialSegments = 8, Rings = 1 }, EnemyField.Capacity);
+        _models.Load(this, EnemyField.Capacity + MaxFlyers);
+        _caps = AddMulti("Muetzen", new CylinderMesh { TopRadius = 0f, BottomRadius = 0.42f, Height = 0.7f, RadialSegments = 8, Rings = 1 }, EnemyField.Capacity + MaxFlyers);
+        _capBox = AddMulti("Muetzen_Wuerfel", new BoxMesh { Size = new Vector3(0.62f, 0.62f, 0.62f) }, EnemyField.Capacity + MaxFlyers);
+        _capBall = AddMulti("Muetzen_Kugel", new SphereMesh { Radius = 0.38f, Height = 0.76f, RadialSegments = 8, Rings = 4 }, EnemyField.Capacity + MaxFlyers);
+        _capFlat = AddMulti("Muetzen_flach", new CylinderMesh { TopRadius = 0.38f, BottomRadius = 0.46f, Height = 0.22f, RadialSegments = 8, Rings = 1 }, EnemyField.Capacity + MaxFlyers);
         for (int k = 0; k < _customers.Length; k++)
         {
             var c = new Node3D { Name = $"Kunde{k}", Visible = false };
-            var person = Greybox.Cylinder(0.45f, 1.7f, new Color(0.95f, 0.85f, 0.7f), new Vector3(0f, 0.85f, 0f));
-            person.Name = "Person";
+            var person = new MeshInstance3D { Name = "Person", Mesh = PersonFigure.Get(k) };
             c.AddChild(person);
             // Feuerwehr: statt Kunden brennende Gartenlauben (Holzhütte mit Dach, die Kugel wird zur Flamme).
             var shed = new Node3D { Name = "Laube", Visible = false };
@@ -534,27 +546,60 @@ public partial class CombatRenderer : Node3D
         }
     }
 
-    private void LaunchFlyer(Vector3 pos, float scale, Color color, Vector3 away, Vector3 vehVel)
+    private void LaunchFlyer(in Look look, Vector3 away, Vector3 vehVel)
     {
         if (_flyers.Count >= MaxFlyers) _flyers.RemoveAt(0);
         float speed = vehVel.Length();
         Vector3 side = away.Length() > 0.1f ? away.Normalized() : vehVel.Normalized();
         // Mischung aus Fahrtrichtung und seitlich weg; schwere Gegner fliegen weniger weit.
         Vector3 dir = (vehVel.Normalized() * 0.6f + side * 0.8f).Normalized();
-        float weight = 1f / Mathf.Max(1f, scale);
+        float weight = 1f / Mathf.Max(1f, look.Scale);
         var vel = dir * speed * (0.9f + _rng.Randf() * 0.4f) * weight;
         vel.Y = (7f + speed * 0.35f + _rng.Randf() * 2f) * weight;
         _flyers.Add(new Flyer
         {
-            Pos = pos, Vel = vel, Scale = scale, Color = color, Life = 0f,
+            Pos = look.Pos, Vel = vel, Look = look, Life = 0f,
+            // Erst hier zerlegen: Die meisten Gegner fliegen nie, und bei 300 kostet das jedes Bild messbar Zeit.
+            Facing = look.Body.Orthonormalized(), ModelScale = look.Body.Scale.X / (1f + look.Squash * 0.6f),
+            Model = look.HasModel ? _models.InFlight(look.Type) : null,
             Axis = new Vector3(_rng.Randf() - 0.5f, 0.2f, _rng.Randf() - 0.5f).Normalized(),
             Spin = 10f + _rng.Randf() * 8f,
         });
     }
 
+    private static readonly Vector3 ModelCapOffset = new(0f, 1.8f, 0f);
+
+    /// <summary>Sandeimer oder Mütze auf einen Körper setzen (lebend oder im Flug).</summary>
+    private void AddHeadgear(bool bucket, bool cap, IceFlavor flavor, in Transform3D body, Vector3 offset)
+    {
+        if (bucket)
+        {
+            // Sandeimer: umgedrehter Kegel als Eimer, deutlich größer als eine Mütze.
+            var turned = body.Basis * new Basis(Vector3.Right, Mathf.Pi).Scaled(new Vector3(1.25f, 0.9f, 1.25f));
+            Put(_caps, ref _capCount, new Transform3D(turned, body * (offset - new Vector3(0f, 0.05f, 0f))), BucketBlue);
+            return;
+        }
+        if (!cap) return;
+        var at = new Transform3D(body.Basis, body * offset);
+        switch (flavor)
+        {
+            case IceFlavor.Strawberry: Put(_caps, ref _capCount, at, FlavorColor(flavor)); break;
+            case IceFlavor.Pistachio: Put(_capBox, ref _capBoxCount, at.TranslatedLocal(new Vector3(0f, -0.02f, 0f)), FlavorColor(flavor)); break;
+            case IceFlavor.Blueberry: Put(_capBall, ref _capBallCount, at, FlavorColor(flavor)); break;
+            default: Put(_capFlat, ref _capFlatCount, at.TranslatedLocal(new Vector3(0f, -0.22f, 0f)), CapGrey); break;
+        }
+    }
+
+    private static void Put(MultiMesh mm, ref int count, in Transform3D t, Color c)
+    {
+        if (count >= mm.InstanceCount) return;
+        mm.SetInstanceTransform(count, t);
+        mm.SetInstanceColor(count++, c);
+    }
+
     private void UpdateFlyers(float dt)
     {
-        int n = 0;
+        int n = 0, capsules = 0;
         for (int k = 0; k < _flyers.Count; k++)
         {
             var f = _flyers[k];
@@ -562,16 +607,27 @@ public partial class CombatRenderer : Node3D
             f.Vel.Y -= 22f * dt;
             f.Pos += f.Vel * dt;
             f.Angle += f.Spin * dt;
-            if (f.Pos.Y < 0.4f * f.Scale && f.Vel.Y < 0f) { f.Pos.Y = 0.4f * f.Scale; f.Vel *= 0.35f; f.Vel.Y = -f.Vel.Y * 0.5f; f.Spin *= 0.5f; }
+            if (f.Pos.Y < 0.4f * f.Look.Scale && f.Vel.Y < 0f) { f.Pos.Y = 0.4f * f.Look.Scale; f.Vel *= 0.35f; f.Vel.Y = -f.Vel.Y * 0.5f; f.Spin *= 0.5f; }
             if (f.Life > 1.6f) continue;
             _flyers[n++] = f;
             float shrink = f.Life > 1.2f ? 1f - (f.Life - 1.2f) / 0.4f : 1f;
-            var basis = new Basis(f.Axis, f.Angle).Scaled(Vector3.One * f.Scale * Mathf.Max(0.05f, shrink));
-            _flying.SetInstanceTransform(n - 1, new Transform3D(basis, f.Pos));
-            _flying.SetInstanceColor(n - 1, f.Color.Lerp(Colors.White, 0.25f));
+            ref readonly var look = ref f.Look;
+            shrink = Mathf.Max(0.05f, shrink);
+            var spin = new Basis(f.Axis, f.Angle);
+            if (f.Model == null)
+            {
+                _flying.SetInstanceTransform(capsules, new Transform3D(spin.Scaled(Vector3.One * look.Scale * shrink), f.Pos));
+                _flying.SetInstanceColor(capsules++, look.Color.Lerp(Colors.White, 0.25f));
+                continue;
+            }
+            // Um die Körpermitte drehen: Der Ursprung der Modelle liegt am Boden.
+            var basis = (spin * f.Facing).Scaled(Vector3.One * f.ModelScale * shrink);
+            var body = new Transform3D(basis, f.Pos - basis * new Vector3(0f, EnemyModels.BoundsOf(f.Model).GetCenter().Y, 0f));
+            _models.Add(f.Model, body, look.Tint);
+            AddHeadgear(look.Bucket, look.Cap, look.Flavor, body, ModelCapOffset);
         }
         _flyers.RemoveRange(n, _flyers.Count - n);
-        _flying.VisibleInstanceCount = n;
+        _flying.VisibleInstanceCount = capsules;
     }
 
     /// <summary>Splitter-Wolke: kurz nach oben und außen, fällt, hüpft einmal und schrumpft weg.</summary>
@@ -709,6 +765,18 @@ public partial class CombatRenderer : Node3D
         return mm;
     }
 
+    /// <summary>Farbe der Beute, auch für die Nachtmarken (<see cref="NightMarks"/>).</summary>
+    public static Color DropColor(DropKind kind, float blink) => kind switch
+    {
+        DropKind.XpBlue => new Color(0.4f, 0.7f, 1f),
+        DropKind.XpGreen => new Color(0.3f, 0.95f, 0.4f),
+        DropKind.XpGold => new Color(1f, 0.8f, 0.1f),
+        DropKind.Fuel => new Color(0.9f, 0.1f, 0.1f),
+        // Werkzeugkasten: weiß-grün blinkend, damit er sich von XP und Kanistern abhebt.
+        DropKind.RepairKit => Colors.White.Lerp(new Color(0.2f, 1f, 0.45f), 0.5f + 0.5f * Mathf.Sin(blink)),
+        _ => new Color(1f, 0.5f, 0.1f),
+    };
+
     public void Render(CombatWorld w, Vector3 vehiclePos, double delta)
     {
         PopsThisFrame = 0;
@@ -722,7 +790,8 @@ public partial class CombatRenderer : Node3D
         var enemies = w.Enemies.Items;
         _seenNext.Clear();
         _models.Begin();
-        int capsules = 0, caps = 0, capBox = 0, capBall = 0, capFlat = 0;
+        int capsules = 0;
+        _capCount = _capBoxCount = _capBallCount = _capFlatCount = 0;
         for (int i = 0; i < enemies.Length; i++)
         {
             ref readonly var e = ref enemies[i];
@@ -745,6 +814,7 @@ public partial class CombatRenderer : Node3D
             Basis basis;
             Vector3 pos;
             Vector3 capOffset;
+            Color bodyTint = Colors.White;
             var model = _models.For(e);
             if (model != null)
             {
@@ -754,7 +824,8 @@ public partial class CombatRenderer : Node3D
                 pos = new Vector3(e.Pos.X, hop, e.Pos.Y);
                 Color tint = e.Inspector ? InspectorOrange.Lerp(Colors.White, 0.35f) : e.Elite ? EliteViolet.Lerp(Colors.White, 0.3f) : Colors.White;
                 ModelPose(e, s, heading, held, ref basis, ref pos, ref tint);
-                capOffset = new Vector3(0f, 1.8f, 0f);
+                bodyTint = tint;
+                capOffset = ModelCapOffset;
                 _models.Add(model, new Transform3D(basis, pos), StatusTint(e, tint));
                 Trace?.Invoke(e, new Transform3D(basis, pos), (new Transform3D(basis, pos) * EnemyModels.BoundsOf(model)).Position.Y, null);
             }
@@ -769,46 +840,18 @@ public partial class CombatRenderer : Node3D
                 _enemies.SetInstanceColor(capsules, StatusTint(e, baseColor));
                 capsules++;
             }
-            if (e.Armor > 0f)
-            {
-                // Sandeimer: umgedrehter Kegel als Eimer, deutlich größer als eine Mütze.
-                var bucket = basis * new Basis(Vector3.Right, Mathf.Pi).Scaled(new Vector3(1.25f, 0.9f, 1.25f));
-                _caps.SetInstanceTransform(caps, new Transform3D(bucket, pos + basis * (capOffset - new Vector3(0f, 0.05f, 0f))));
-                _caps.SetInstanceColor(caps++, BucketBlue);
-            }
-            else if (e.Has(EnemyTraits.Cap))
-            {
-                var at = new Transform3D(basis, pos + basis * capOffset);
-                switch (e.Cap)
-                {
-                    case IceFlavor.Strawberry:
-                        _caps.SetInstanceTransform(caps, at);
-                        _caps.SetInstanceColor(caps++, FlavorColor(e.Cap));
-                        break;
-                    case IceFlavor.Pistachio:
-                        _capBox.SetInstanceTransform(capBox, at.TranslatedLocal(new Vector3(0f, -0.02f, 0f)));
-                        _capBox.SetInstanceColor(capBox++, FlavorColor(e.Cap));
-                        break;
-                    case IceFlavor.Blueberry:
-                        _capBall.SetInstanceTransform(capBall, at);
-                        _capBall.SetInstanceColor(capBall++, FlavorColor(e.Cap));
-                        break;
-                    default:
-                        _capFlat.SetInstanceTransform(capFlat, at.TranslatedLocal(new Vector3(0f, -0.22f, 0f)));
-                        _capFlat.SetInstanceColor(capFlat++, CapGrey);
-                        break;
-                }
-            }
+            AddHeadgear(e.Armor > 0f, e.Has(EnemyTraits.Cap), e.Cap, new Transform3D(basis, pos), capOffset);
             Color accent = e.Armor > 0f ? BucketBlue : e.Has(EnemyTraits.Cap) && e.Cap != IceFlavor.None ? FlavorColor(e.Cap) : Colors.White;
-            _seenNext[e.Id] = (pos + new Vector3(0f, model != null ? 0.75f * s : 0f, 0f), s, baseColor, accent, e.Elite);
+            _seenNext[e.Id] = new Look
+            {
+                Pos = pos + new Vector3(0f, model != null ? 0.75f * s : 0f, 0f), Body = basis,
+                Scale = s, Squash = squash, Type = e.Type, Color = baseColor, Accent = accent, Tint = bodyTint,
+                Elite = e.Elite, Bucket = e.Armor > 0f, Cap = e.Has(EnemyTraits.Cap), Flavor = e.Cap,
+                HasModel = model != null,
+            };
         }
         _enemies.VisibleInstanceCount = capsules;
-        _caps.VisibleInstanceCount = caps;
-        _capBox.VisibleInstanceCount = capBox;
-        _capBall.VisibleInstanceCount = capBall;
-        _capFlat.VisibleInstanceCount = capFlat;
         RenderGullMarks(enemies);
-        _models.End();
         RenderCustomers(w);
         foreach (var id in new List<ushort>(_bosses.Keys))
         {
@@ -836,7 +879,7 @@ public partial class CombatRenderer : Node3D
             float dist = away.Length();
             if (ramming && dist <= FlyRange)
             {
-                LaunchFlyer(old.Pos, old.Scale, old.Color, away, vehVel);
+                LaunchFlyer(old, away, vehVel);
                 RamFlyersThisFrame++;
                 if (old.Elite) ElitePopsThisFrame++;
             }
@@ -850,6 +893,12 @@ public partial class CombatRenderer : Node3D
         }
         (_seen, _seenNext) = (_seenNext, _seen);
         UpdateFlyers(dt);
+        // Erst jetzt sind alle Körper und Mützen gezählt: Weggeflogene nutzen dieselben Modelle wie die lebenden Gegner.
+        _models.End();
+        _caps.VisibleInstanceCount = _capCount;
+        _capBox.VisibleInstanceCount = _capBoxCount;
+        _capBall.VisibleInstanceCount = _capBallCount;
+        _capFlat.VisibleInstanceCount = _capFlatCount;
         UpdateShards(dt);
 
         var shots = w.Projectiles.Items;
@@ -924,16 +973,7 @@ public partial class CombatRenderer : Node3D
             float bob = 0.5f + 0.15f * Mathf.Sin(_time * 4f + i);
             var basis = new Basis(Vector3.Up, _time * 2f + i).Scaled(new Vector3(s, fuel ? s * 1.3f : s, s));
             _drops.SetInstanceTransform(i, new Transform3D(basis, new Vector3(d.Pos.X, bob, d.Pos.Y)));
-            _drops.SetInstanceColor(i, d.Kind switch
-            {
-                DropKind.XpBlue => new Color(0.4f, 0.7f, 1f),
-                DropKind.XpGreen => new Color(0.3f, 0.95f, 0.4f),
-                DropKind.XpGold => new Color(1f, 0.8f, 0.1f),
-                DropKind.Fuel => new Color(0.9f, 0.1f, 0.1f),
-                // Werkzeugkasten: weiß-grün blinkend, damit er sich von XP und Kanistern abhebt.
-                DropKind.RepairKit => Colors.White.Lerp(new Color(0.2f, 1f, 0.45f), 0.5f + 0.5f * Mathf.Sin(_time * 8f + i)),
-                _ => new Color(1f, 0.5f, 0.1f),
-            });
+            _drops.SetInstanceColor(i, DropColor(d.Kind, _time * 8f + i));
         }
         _drops.VisibleInstanceCount = drops.Length;
 

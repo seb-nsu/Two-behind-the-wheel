@@ -858,6 +858,7 @@ public sealed partial class CombatWorld
         {
             case BossStrikeKind.Guano:
                 Hazards.Spawn(s.Pos, HazardKind.Guano, s.Radius, 10f);
+                Blasts.Add(new BlastEvent(s.Pos, s.Radius, BlastKind.Splat));
                 if (hit) { BossHit(4f); CreamSplat = CreamSplatSeconds; }
                 break;
             case BossStrikeKind.GasBottle:
@@ -867,6 +868,7 @@ public sealed partial class CombatWorld
                 break;
             case BossStrikeKind.Thorns:
                 Hazards.Spawn(s.Pos, HazardKind.Thorns, s.Radius, 8f);
+                Blasts.Add(new BlastEvent(s.Pos, s.Radius, BlastKind.Thorns));
                 if (hit) BossHit(6f);
                 break;
             case BossStrikeKind.GnomeShell:
@@ -887,6 +889,7 @@ public sealed partial class CombatWorld
             case BossStrikeKind.Magma:
                 Hazards.Spawn(s.Pos, HazardKind.Magma, s.Radius, 9f);
                 BossBlast(s.Pos, s.Radius, 20f, 4f);
+                Blasts.Add(new BlastEvent(s.Pos, s.Radius, BlastKind.Magma));
                 if (hit) BossHit(8f);
                 break;
             case BossStrikeKind.Stomp:
@@ -924,6 +927,7 @@ public sealed partial class CombatWorld
                 if (hit) BossHit(6f);
                 break;
             case BossStrikeKind.Net:
+                Blasts.Add(new BlastEvent(s.Pos, s.Radius, BlastKind.Net));
                 if (hit && !_netHit)
                 {
                     _netHit = true;
@@ -933,9 +937,11 @@ public sealed partial class CombatWorld
                 break;
             case BossStrikeKind.Fish:
                 Hazards.Spawn(s.Pos, HazardKind.FishBait, s.Radius, 6f);
+                Blasts.Add(new BlastEvent(s.Pos, s.Radius, BlastKind.Splat));
                 if (hit) BossHit(8f);
                 break;
             case BossStrikeKind.Boo:
+                Blasts.Add(new BlastEvent(s.Pos, s.Radius, BlastKind.Boo));
                 if (hit) { BossHit(3f); CreamSplat = MathF.Max(CreamSplat, 1.4f); } // Schreck: Scheibe beschlagen
                 break;
         }

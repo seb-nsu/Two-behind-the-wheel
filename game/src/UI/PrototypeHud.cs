@@ -224,7 +224,7 @@ public partial class PrototypeHud : CanvasLayer
         // Unter Förderband und Boss-Tafel rücken, damit nichts übereinanderliegt.
         float y = 76f;
         if (_band is { Visible: true }) y = 128f;
-        if (_boss is { Visible: true }) y = _boss.Position.Y + 58f * TopScale + 4f;
+        if (_boss is { Visible: true }) y = _boss.Position.Y + BossPlateHeight * TopScale + 4f;
         _hintBox.Position = new Vector2(338, y);
         _hintBox.Modulate = new Color(1f, 1f, 1f, Mathf.Clamp(timeLeft, 0f, 1f));
     }
@@ -245,10 +245,11 @@ public partial class PrototypeHud : CanvasLayer
         if (!visible) { if (_boss != null) _boss.Visible = false; return; }
         if (_boss == null) BuildBoss();
         _boss!.Visible = true;
-        _boss.Position = new Vector2(BossX, belowBand ? 130 : 60);
+        // Direkt unter der Uhr; eine laufende Bestellung oder das Förderband schiebt die Tafel darunter.
+        _boss.Position = new Vector2(480f - _boss.Size.X / 2f, belowBand ? 130f : _order.Text.Length > 0 ? 68f : 45f);
         _bossName.Text = name;
         _bossName.Modulate = enraged ? new Color(1f, 0.45f, 0.35f) : new Color(1f, 0.9f, 0.6f);
-        _bossFill.Size = new Vector2((BossBar - 4f) * Mathf.Clamp(hp01, 0f, 1f), 10f);
+        _bossFill.Size = new Vector2((BossBar - 4f) * Mathf.Clamp(hp01, 0f, 1f), 12f);
         _bossFill.Color = enraged ? new Color(1f, 0.2f + 0.15f * Mathf.Sin((float)_pulse * 8f), 0.15f) : new Color(0.95f, 0.3f, 0.25f);
         _bossGauge.Visible = gauge >= 0f;
         _bossGauge.Size = new Vector2((BossBar - 4f) * Mathf.Clamp(gauge, 0f, 1f), 4f);
@@ -259,18 +260,19 @@ public partial class PrototypeHud : CanvasLayer
     /// <summary>Für Tests: Name im Boss-Balken, leer wenn keiner zu sehen ist.</summary>
     public string BossBarText => _boss is { Visible: true } ? _bossName.Text : "";
 
-    private const float BossBar = 404f;
+    private const float BossBar = 320f, BossPlateHeight = 43f;
 
     private void BuildBoss()
     {
         // Gestaltet 10.12.2026: eine Tafel mit Totenkopf, Name, Balken mit Glanzkante, Zweitbalken und Hinweis.
-        _boss = new Control { Position = new Vector2(BossX, 78), Size = new Vector2(BossBar + 40, 52), MouseFilter = Control.MouseFilterEnum.Ignore };
+        // Schmaler und flacher seit 30.12.2026 (der Hinweis steht im Balken), damit der Boss selbst zu sehen ist.
+        _boss = new Control { Size = new Vector2(BossBar + 40, BossPlateHeight), MouseFilter = Control.MouseFilterEnum.Ignore };
         _boss.PivotOffset = new Vector2(_boss.Size.X / 2f, 0f);
         _boss.Scale = Vector2.One * TopScale;
         _boss.TextureFilter = CanvasItem.TextureFilterEnum.Linear;
         AddChild(_boss);
-        HudStyle.Panel(_boss, new Vector2(0, -4), new Vector2(BossBar + 40, 58), HudStyle.PlateBox(HudStyle.Red, shadow: 3));
-        _boss.AddChild(PixelIcons.Rect("skull", 2, new Vector2(6, 10)));
+        HudStyle.Panel(_boss, new Vector2(0, -4), new Vector2(BossBar + 40, BossPlateHeight), HudStyle.PlateBox(HudStyle.Red, shadow: 3));
+        _boss.AddChild(PixelIcons.Rect("skull", 2, new Vector2(6, 5)));
         _bossName = new Label { Position = new Vector2(34, -3), Size = new Vector2(BossBar, 18), HorizontalAlignment = HorizontalAlignment.Center };
         _bossName.AddThemeFontSizeOverride("font_size", 14);
         _bossName.AddThemeColorOverride("font_outline_color", HudStyle.Ink);
@@ -278,23 +280,20 @@ public partial class PrototypeHud : CanvasLayer
         _boss.AddChild(_bossName);
         var frame = new StyleBoxFlat { BgColor = new Color(0.05f, 0.02f, 0.05f, 0.9f), BorderColor = HudStyle.Ink, AntiAliasing = false };
         frame.SetBorderWidthAll(2);
-        var back = new Panel { Position = new Vector2(34, 16), Size = new Vector2(BossBar, 14), MouseFilter = Control.MouseFilterEnum.Ignore };
+        var back = new Panel { Position = new Vector2(34, 15), Size = new Vector2(BossBar, 16), MouseFilter = Control.MouseFilterEnum.Ignore };
         back.AddThemeStyleboxOverride("panel", frame);
         _boss.AddChild(back);
-        _bossFill = new ColorRect { Position = new Vector2(2, 2), Size = new Vector2(BossBar - 4, 10), MouseFilter = Control.MouseFilterEnum.Ignore };
+        _bossFill = new ColorRect { Position = new Vector2(2, 2), Size = new Vector2(BossBar - 4, 12), MouseFilter = Control.MouseFilterEnum.Ignore };
         back.AddChild(_bossFill);
         back.AddChild(new ColorRect { Position = new Vector2(2, 2), Size = new Vector2(BossBar - 4, 3), Color = new Color(1f, 1f, 1f, 0.25f), MouseFilter = Control.MouseFilterEnum.Ignore });
         _bossGauge = new ColorRect { Position = new Vector2(36, 32), Size = new Vector2(BossBar - 4, 4), MouseFilter = Control.MouseFilterEnum.Ignore };
         _boss.AddChild(_bossGauge);
-        _bossNote = new Label { Position = new Vector2(34, 35), Size = new Vector2(BossBar, 16), HorizontalAlignment = HorizontalAlignment.Center };
+        _bossNote = new Label { Position = new Vector2(34, 15), Size = new Vector2(BossBar, 16), VerticalAlignment = VerticalAlignment.Center, HorizontalAlignment = HorizontalAlignment.Center };
         _bossNote.AddThemeFontSizeOverride("font_size", 11);
         _bossNote.AddThemeColorOverride("font_outline_color", HudStyle.Ink);
-        _bossNote.AddThemeConstantOverride("outline_size", 3);
+        _bossNote.AddThemeConstantOverride("outline_size", 5);
         _boss.AddChild(_bossNote);
     }
-
-    /// <summary>Links neben der Wagen-Tafel, rechts vor den Tafeln der Sonderwaffe.</summary>
-    private const float BossX = 264f;
 
     /// <summary>Ladebalken der eingebauten Sonderwaffe. Voll: Balken und Text pulsieren.</summary>
     public void SetSpecialCharge(bool visible, float charge, string text, string icon = "snow")
@@ -530,17 +529,31 @@ public partial class PrototypeHud : CanvasLayer
         _chainIcon.Position = new Vector2(750, 90);
     }
 
-    /// <summary>Meldung unter die Boss-Tafel rücken, wenn die bis in die Mitte reicht (Schlusskunde unter dem Förderband).</summary>
+    private const int BannerFont = 22, BannerFontBoss = 18;
+    /// <summary>Unterkante der Meldung während eines Bosskampfs: knapp über der Sortenwahl.</summary>
+    private const float BossBannerBottom = 426f;
+    private bool _bannerLow;
+
+    /// <summary>
+    /// Während eines Bosskampfs steht die Meldung unter der Bildmitte, kleiner und zwischen Funk und Minikarte
+    /// (30.12.2026): Oben verdeckte sie den Boss. Sonst bleibt sie im oberen Drittel.
+    /// </summary>
     private void PlaceBanner()
     {
         if (EndShown) return;
+        bool low = _boss is { Visible: true };
+        if (low != _bannerLow) SetBannerLow(low);
         float screenY = 138f;
-        if (_boss is { Visible: true }) screenY = Mathf.Max(screenY, _boss.Position.Y + 58f * TopScale + 6f);
+        if (low)
+        {
+            float height = _roleCard.Visible ? _roleCard.Size.Y : _banner.GetLineCount() * _banner.GetLineHeight() + 8f;
+            screenY = BossBannerBottom - height * TopScale;
+        }
         // Das Banner hängt in einer um (480, 138) verkleinerten Gruppe: Bildschirm-Y in Gruppen-Y umrechnen.
         float y = 138f + (screenY - 138f) / TopScale;
         if (Mathf.IsEqualApprox(y, _bannerY)) return;
         _bannerY = y;
-        _banner.Position = new Vector2(30, y);
+        _banner.Position = new Vector2(480f - _banner.Size.X / 2f, y);
         _roleCard.Position = new Vector2(480f - RoleCardW / 2f, y);
     }
 
@@ -612,6 +625,18 @@ public partial class PrototypeHud : CanvasLayer
 
     /// <summary>Meldung zurückziehen, wenn sie sich erledigt hat (die nächste wartende rückt nach).</summary>
     public void Withdraw(string text) => _messages.Withdraw(Clips.ClipSettings.Clean(text));
+
+    private void SetBannerLow(bool low)
+    {
+        _bannerLow = low;
+        _banner.AddThemeFontSizeOverride("font_size", low ? BannerFontBoss : BannerFont);
+        _banner.Size = new Vector2(low ? 710f : 900f, 80f);
+        _bannerY = float.NaN; // Lage neu setzen
+    }
+
+    /// <summary>Für Tests: Fläche von Boss-Tafel und großer Meldung auf dem Bildschirm (960 × 540).</summary>
+    public (Rect2 Boss, Rect2 Message) BossAndMessageRects =>
+        (_boss is { Visible: true } ? _boss.GetGlobalRect() : default, _bannerPlate.Visible ? _bannerPlate.GetGlobalRect() : default);
 
     private void ShowMessage(CenterMessage? msg)
     {
@@ -715,6 +740,7 @@ public partial class PrototypeHud : CanvasLayer
         _banner.Text = text;
         _banner.Modulate = BannerColor(MessagePriority.Order);
         _bannerPlate.AddThemeStyleboxOverride("panel", BannerBox(MessagePriority.Info));
+        SetBannerLow(false);
         _banner.Position = new Vector2(30, 138);
     }
 

@@ -216,6 +216,31 @@ def s_pop():
     return crush(blip * 0.6 + fizz, bits=5)
 
 
+def s_shockwave():
+    # Druckwelle ohne Feuer (30.12.2026): tiefer Stoß, der nach unten wegrutscht, mit etwas Luft.
+    boom = exp_decay(osc("sine", sweep(150, 42, 0.45, 0.5), 0.45), 0.15)
+    air = exp_decay(lowpass(noise(0.45, 4), 700), 0.1) * 0.6
+    return crush(boom + air, bits=6)
+
+
+def s_shatter():
+    # Eis oder Keramik zerspringt: heller Knacks, dann fallende Splitter.
+    crack = exp_decay(noise(0.3, 1), 0.02) * 0.8
+    bits_ = np.zeros(int(0.3 * RATE))
+    for start, freq in [(0.02, 3100), (0.06, 2500), (0.1, 3600), (0.15, 2800), (0.19, 3300)]:
+        ping = exp_decay(osc("triangle", freq, 0.08), 0.02) * 0.45
+        i = int(start * RATE)
+        bits_[i:i + len(ping)] += ping[:len(bits_) - i]
+    return crush(crack + bits_, bits=6)
+
+
+def s_splash():
+    # Etwas Nasses klatscht auf: dumpfer Schlag und auslaufendes Rauschen.
+    slap = exp_decay(osc("sine", sweep(420, 110, 0.3, 0.4), 0.3), 0.05)
+    wet = exp_decay(lowpass(noise(0.3, 2), 2600), 0.08) * 0.8
+    return crush(slap * 0.7 + wet, bits=6)
+
+
 # Die Bimmel (chime) kommt seit 19.12.2026 aus dem Leitmotiv im Code (core/Audio/Leitmotiv.cs), nicht mehr von hier.
 
 
@@ -270,6 +295,10 @@ RECIPES = {
     "gull_screech": s_gull_screech,
     "fanfare": s_fanfare,
     "evolution": s_evolution,
+    # Neue Töne hinten anfügen: Der Zufall läuft durch, sonst ändern sich die älteren.
+    "shockwave": s_shockwave,
+    "shatter": s_shatter,
+    "splash": s_splash,
 }
 
 

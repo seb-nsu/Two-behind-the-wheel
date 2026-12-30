@@ -30,6 +30,12 @@ public enum SfxId
     SoftServe,
     /// <summary>Gegner platzt (Schuss, Explosion, Haken).</summary>
     Pop,
+    /// <summary>Druckwelle ohne Feuer: Lautsprecher, Stampfer, Schreck (30.12.2026).</summary>
+    Shockwave,
+    /// <summary>Eis oder Keramik zerspringt.</summary>
+    Shatter,
+    /// <summary>Etwas Nasses klatscht auf: Schaum, Schwall, Fisch, Möwenkot.</summary>
+    Splash,
     /// <summary>Bimmel-Melodie des Eiswagens (eigenes Motiv, lockt Kunden und Gegner).</summary>
     Chime,
     /// <summary>Mutanten-Möwe setzt zum Sturzflug an: schrilles, abfallendes Kreischen (Testrunde 07.12.2026).</summary>
@@ -89,6 +95,9 @@ public partial class Sfx : Node
         _streams[SfxId.RamHit] = Tones((120, 0.06f));
         _streams[SfxId.SoftServe] = Tones((700, 0.03f));
         _streams[SfxId.Pop] = Tones((1300, 0.018f), (1900, 0.03f));
+        _streams[SfxId.Shockwave] = Tones((150, 0.05f), (90, 0.08f), (55, 0.16f));
+        _streams[SfxId.Shatter] = Tones((2600, 0.03f), (3300, 0.03f), (2100, 0.05f));
+        _streams[SfxId.Splash] = Tones((500, 0.04f), (260, 0.06f), (140, 0.08f));
         // Bimmel und ihre Varianten kommen aus dem Leitmotiv (core/Audio/Leitmotiv.cs), nicht aus Dateien.
         if (!_motifKeySet) SetMotifKey(null);
         _streams[SfxId.GullScreech] = Tones((2400, 0.04f), (2100, 0.04f), (2600, 0.05f), (1900, 0.06f), (1500, 0.08f));

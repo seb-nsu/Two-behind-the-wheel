@@ -72,6 +72,10 @@ internal sealed class BossScript : RunScript
             if (e.Type != type) Fail($"falscher Boss {e.Type} statt {type}");
             if (m.Renderer.GetChildren().Any(n => n.Name.ToString().StartsWith($"Boss_{type}_"))) _node.Add(type);
             if (m.Hud.BossBarText.StartsWith(Loc.T(e.Def.NameKey))) _bar.Add(type);
+            // Grafikrunde 30.12.2026: Boss-Tafel bleibt oben, die Meldung unter der Bildmitte.
+            var (plate, message) = m.Hud.BossAndMessageRects;
+            if (local > 3 && plate.HasArea() && plate.End.Y > 170f) Fail($"Boss-Tafel reicht bis {plate.End.Y:0}");
+            if (local > 3 && plate.HasArea() && message.HasArea() && message.Position.Y < 270f) Fail($"Meldung beginnt bei {message.Position.Y:0} und verdeckt den Boss");
             // Schwäche am Boss (11.12.2026): Fadenkreuz, Schild, Kälte oder Bimmel über ihm.
             if (m.Renderer.BossMarkIcon.Length > 0) _marked.Add(type);
             if (c.Hazards.Items.ToArray().Any(h => h.Kind == HazardKind.BossWarning) || c.Strikes.Count > 0) _warned.Add(type);

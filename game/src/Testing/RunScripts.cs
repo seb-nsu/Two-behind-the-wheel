@@ -44,6 +44,7 @@ namespace ZweiAmSteuer.Testing;
 /// <item><c>--replay-clip=ordner</c>: Bot fährt 18 s, Replay-Taste, echter Beispiel-Clip hoch und quer (braucht ein Fenster)</item>
 /// <item><c>--bewegung-test</c>: alle Gegner und Bosse auf Rutschen, starre Haltung, Schweben und Zittern prüfen, Ergebnis als Liste</item>
 /// <item><c>--effekt-bilder=ordner</c>: feste Vergleichsbilder von Turbo und Explosion (mit <c>--biom=…</c>, <c>--schicht=…</c>)</item>
+/// <item><c>--szenen-bilder=ordner</c>: Meute, Arenamitte und Boss, mit <c>--schicht=3</c> zwei Orte bei Nacht (braucht ein Fenster)</item>
 /// <item><c>--net-smoke-host</c> / <c>--net-smoke-guest</c>: zwei Prozesse über ENet (mit <c>--net-drop=T</c>)</item>
 /// </list>
 /// </summary>
@@ -74,6 +75,7 @@ public static class RunScripts
         if (args.Contains("--boss-test")) return new BossScript(main);
         if (args.Contains("--bewegung-test")) return new MovementScript(main);
         if (args.FirstOrDefault(a => a.StartsWith("--effekt-bilder=")) is { } effects) return new EffectScript(main, effects["--effekt-bilder=".Length..]);
+        if (args.FirstOrDefault(a => a.StartsWith("--szenen-bilder=")) is { } scenes) return new SzenenScript(main, scenes["--szenen-bilder=".Length..]);
         if (args.Contains("--schicht-test")) return new SchichtScript(main);
         if (args.Contains("--tipps-test")) return new TippsScript(main);
         if (args.Contains("--einstieg-test")) return new EinstiegScript(main);

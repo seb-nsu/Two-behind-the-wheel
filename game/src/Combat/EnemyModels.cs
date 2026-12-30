@@ -71,6 +71,24 @@ public sealed class EnemyModels
     /// <summary>MultiMesh für einen Gegner oder null (dann Kapsel).</summary>
     public MultiMesh? For(in Enemy e) => FileFor(e) is { } f && _byFile.TryGetValue(f, out var mm) ? mm : null;
 
+    /// <summary>MultiMesh für einen gerammten Gegner: wie <see cref="For"/>, der Maulwurf aber immer als Tier statt als Erdhügel.</summary>
+    public MultiMesh? InFlight(EnemyArchetype type) => FileFor(type) is { } f && _byFile.TryGetValue(f, out var mm) ? mm : null;
+
+    /// <summary>Einzelnes Modell zum Anhängen (Beute am Haken), Körpermitte im Ursprung; null, wenn die Datei fehlt.</summary>
+    public static Node3D? MakeNode(EnemyArchetype type, float scale, Color tint)
+    {
+        if (FileFor(type) is not { } file || LoadMesh(file) is not { } mesh) return null;
+        var mat = Greybox.Mat(tint);
+        if (mesh.SurfaceGetMaterial(0) is ShaderMaterial src) mat.SetShaderParameter("albedo_texture", src.GetShaderParameter("albedo_texture"));
+        var root = new Node3D();
+        root.AddChild(new MeshInstance3D
+        {
+            Mesh = mesh, MaterialOverride = mat, Scale = Vector3.One * scale,
+            Position = new Vector3(0f, -mesh.GetAabb().GetCenter().Y * scale, 0f),
+        });
+        return root;
+    }
+
     private static readonly Dictionary<Mesh, Aabb> s_bounds = new();
 
     /// <summary>Hülle des Modells ohne Lage (für den Bewegungsprüfer: Unterkante über dem Boden).</summary>

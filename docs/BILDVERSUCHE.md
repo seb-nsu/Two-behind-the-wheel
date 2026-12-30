@@ -1,6 +1,7 @@
 # Bildversuche und Bildbewertung
 
-**Stand:** 29. Dezember 2026. **Entschieden von Sebastian am 29.12.2026:** Glow und die stärkeren Explosionen sind fest
+**Stand:** 30. Dezember 2026. Abschnitt 5 zeigt die fünf Grafikpunkte, die Sebastian am 30.12.2026 freigegeben hat; die Abschnitte
+2 und 3 beschreiben den Stand davor. **Entschieden von Sebastian am 29.12.2026:** Glow und die stärkeren Explosionen sind fest
 eingebaut (`game/src/World/LightEffects.cs`). Lichtnetz und Tonwertkurve sind wieder ausgebaut. Neu ist die Einstellung
 **Weniger Blitze**: Große Explosionen kommen dann ohne den hellen Kern.
 
@@ -46,7 +47,7 @@ größte Form mit Ton, danach Spuren.
 | Boss wird wütend | nicht nötig | kurzes Anhalten | gut: rötlicher, etwas größer |
 
 Ursache des fehlenden Tons: `SpawnBlast` in `game/src/Boot/Main.cs` spielt für `BlastKind.Explosion`, `Speaker`,
-`Shatter` und `Foam` keinen. Annahme: ein Versehen, denn Mörser und Fettbrand haben einen. Nicht geändert.
+`Shatter` und `Foam` keinen. Annahme: ein Versehen, denn Mörser und Fettbrand haben einen. Behoben am 30.12.2026.
 
 ## 3. Bildbewertung dreier Szenen
 
@@ -111,7 +112,7 @@ fest; im Spiel steht er oft, aber nicht immer dort.
 
 **Nicht bestanden.** Durchfaller: Die Dunkelheit verdeckt die Gestaltung des Parks.
 
-### Vorschläge zu allem unter 2 (nichts davon ist geändert)
+### Vorschläge zu allem unter 2 (umgesetzt am 30.12.2026, siehe Abschnitt 5)
 
 1. Weggerammte Gegner als ihr eigenes Modell fliegen lassen statt als Kapsel. Wirkt in zwei Szenen, kleiner Eingriff.
 2. Lebensbalken des Bosses schmaler und ganz nach oben, die Meldung unter die Bildmitte.
@@ -137,3 +138,34 @@ Teuerster Posten sind die Schatten: im Hafen 0,15 ms und 1,5 ms.
 **Offen:** Auf der Prozessor-Grafik lag die ganze Bildzeit am Strand (14 ms), im Hafen (19 ms) und im Kleingarten (55 ms) weit
 über der Zeit der Grafikkarte. Der Grund ist nicht geklärt (Annahme: Das Bild muss zum Monitor an der anderen Karte kopiert
 werden). Auf einem echten schwachen Gerät nachmessen.
+
+## 5. Fünf Grafikpunkte (30.12.2026)
+
+Links vorher, rechts nachher. Bilder neu erzeugen: `godot --path game -- --szenen-bilder=ORDNER`, dazu `--biom=vulkan` oder
+`--schicht=3`.
+
+1. **Weggerammte Gegner** fliegen als ihr eigenes Modell mit Mütze oder Eimer statt als Kapsel. Gegner am Haken sowie Zwerge und
+   Kunden im Duell haben ebenfalls echte Figuren (`PersonFigure.cs`).
+2. **Boss-Anzeige:** schmalerer Balken direkt unter der Uhr, der Hinweis steht im Balken, die Meldung unter der Bildmitte. Steht der
+   Boss ganz oben im Bild, verdeckt der Balken ihn noch zum Teil.
+3. **Einschläge:** Explosion, Stampfer, Gasflasche und Schaum haben einen Ton. Kot, Fisch, Dornen, Magma, Netz und Schreck haben
+   Effekt und Ton. Drei neue Töne: `shockwave`, `shatter`, `splash`.
+4. **Lichtinseln bei Nacht** (`ArenaBuilder.Lights.cs`, `NightShade.cs`): Lava, Buden, Laternen und Lagerfeuer leuchten, höchstens acht
+   gleichzeitig und ohne Schatten. Fadenkreuz und Beute liegen über der Dunkelheit.
+5. **Strandmitte** (`ArenaBuilder.SandLife.cs`): Farbflächen, Reifen- und Fußspuren, Handtücher, Zeichnungen im Sand und kleine
+   Windlichter. Nichts davon bremst.
+
+![Rammen](bildversuche/grafik5-rammen.jpg)
+![Boss](bildversuche/grafik5-boss.jpg)
+![Nacht](bildversuche/grafik5-nacht.jpg)
+![Strandmitte](bildversuche/grafik5-strandmitte.jpg)
+
+Leistung vorher und nachher, 300 Gegner, je ein Lauf von 4 Sekunden:
+
+| Szene | RX 7900 XT | Prozessor-Grafik | Zeichenaufrufe |
+| --- | --- | --- | --- |
+| Strand, Tag | 0,33 → 0,33 ms | 5,7 → 6,0 ms | 389 → 393 |
+| Vulkan, Nacht | 0,36 → 0,37 ms | 7,1 → 7,2 ms | 360 → 361 |
+
+Das Zeichnen der Gegner kostet den Prozessor am Strand 0,41 → 0,43 ms (Mittel aus zwei Läufen). Alles bleibt unter 12 ms und
+500 Zeichenaufrufen. Die Töne wurden nicht angehört, nur erzeugt und im Spieltest abgespielt.

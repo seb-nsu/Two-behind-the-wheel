@@ -16,6 +16,7 @@ public partial class ArenaBuilder
     {
         // Strand
         (BeachSand, SurfacePattern.Sand), (SandLight, SurfacePattern.Sand), (SandDark, SurfacePattern.Sand),
+        (SandShade, SurfacePattern.Sand), (SandBleached, SurfacePattern.Sand),
         (WetSand, SurfacePattern.WetSand), (DuneGrass, SurfacePattern.Grass),
         (Shallow, SurfacePattern.Water), (Deep, SurfacePattern.Water),
         (Plank, SurfacePattern.Planks), (PlankDark, SurfacePattern.Planks),

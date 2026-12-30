@@ -1,4 +1,5 @@
 using Godot;
+using ZweiAmSteuer.Combat;
 using ZweiAmSteuer.Core.Combat;
 using ZweiAmSteuer.Core.Duel;
 using ZweiAmSteuer.World;
@@ -24,6 +25,9 @@ public partial class DuelArenaView : Node3D
     private MeshInstance3D _zone = null!;
     private Label3D _zoneLabel = null!;
     private float _time;
+    private bool _gnomeModel;
+    private readonly Vector2[] _gnomeAt = new Vector2[DuelSimulation.MaxGnomes];
+    private readonly float[] _gnomeHeading = new float[DuelSimulation.MaxGnomes];
 
     public static readonly Color TeamA = new(1f, 0.55f, 0.7f);
     public static readonly Color TeamB = new(0.4f, 0.75f, 1f);
@@ -88,9 +92,12 @@ public partial class DuelArenaView : Node3D
 
         var unshaded = new StandardMaterial3D { VertexColorUseAsAlbedo = true, ShadingMode = BaseMaterial3D.ShadingModeEnum.Unshaded };
         var shaded = new StandardMaterial3D { VertexColorUseAsAlbedo = true };
-        _gnomes = Multi("Zwerge", new CapsuleMesh { Radius = 0.4f, Height = 1.2f, Material = shaded }, DuelSimulation.MaxGnomes);
+        // Dieselben Modelle wie in der Arena (Grafikrunde 30.12.2026); ohne Datei bleibt die Kapsel.
+        var gnome = EnemyModels.LoadMesh("gegner_zwerg");
+        _gnomeModel = gnome != null;
+        _gnomes = Multi("Zwerge", (Mesh?)gnome ?? new CapsuleMesh { Radius = 0.4f, Height = 1.2f, Material = shaded }, DuelSimulation.MaxGnomes);
         _caps = Multi("Muetzen", new CylinderMesh { TopRadius = 0f, BottomRadius = 0.42f, Height = 0.7f, RadialSegments = 8, Material = shaded }, DuelSimulation.MaxGnomes);
-        _customers = Multi("Kunden", new CapsuleMesh { Radius = 0.45f, Height = 1.7f, Material = shaded }, DuelSimulation.MaxCustomers);
+        _customers = Multi("Kunden", PersonFigure.Get(0), DuelSimulation.MaxCustomers);
         _wishes = Multi("Wuensche", new SphereMesh { Radius = 0.45f, Height = 0.9f, Material = unshaded }, DuelSimulation.MaxCustomers);
         _canisters = Multi("Kanister", new BoxMesh { Size = new Vector3(0.7f, 0.9f, 0.45f), Material = shaded }, DuelSimulation.MaxCanisters + 8);
         _shots = Multi("Schuesse", new SphereMesh { Radius = 0.3f, Height = 0.6f, RadialSegments = 6, Rings = 3, Material = unshaded }, 256);
@@ -131,9 +138,14 @@ public partial class DuelArenaView : Node3D
         {
             var e = g[i];
             float hop = Mathf.Abs(Mathf.Sin(_time * 9f + i)) * 0.15f;
-            _gnomes.Multimesh.SetInstanceTransform(i, new Transform3D(Basis.Identity, new Vector3(e.Pos.X, 0.6f + hop, e.Pos.Y)));
-            _gnomes.Multimesh.SetInstanceColor(i, e.LureTeam >= 0 ? new Color(1f, 0.95f, 0.5f) : new Color(0.85f, 0.75f, 0.6f));
-            _caps.Multimesh.SetInstanceTransform(i, new Transform3D(Basis.Identity, new Vector3(e.Pos.X, 1.5f + hop, e.Pos.Y)));
+            // Blick in Laufrichtung, aus der Bewegung seit dem letzten Bild. Ein großer Sprung heißt: Platz neu vergeben.
+            var step = new Vector2(e.Pos.X, e.Pos.Y) - _gnomeAt[i];
+            if (step.LengthSquared() is > 1e-6f and < 1f) _gnomeHeading[i] = Mathf.LerpAngle(_gnomeHeading[i], Mathf.Atan2(-step.X, -step.Y), 0.25f);
+            _gnomeAt[i] = new Vector2(e.Pos.X, e.Pos.Y);
+            var facing = new Basis(Vector3.Up, _gnomeHeading[i]);
+            _gnomes.Multimesh.SetInstanceTransform(i, new Transform3D(facing, new Vector3(e.Pos.X, _gnomeModel ? hop : 0.6f + hop, e.Pos.Y)));
+            _gnomes.Multimesh.SetInstanceColor(i, e.LureTeam >= 0 ? new Color(1f, 0.95f, 0.5f) : _gnomeModel ? Colors.White : new Color(0.85f, 0.75f, 0.6f));
+            _caps.Multimesh.SetInstanceTransform(i, new Transform3D(facing, new Vector3(e.Pos.X, (_gnomeModel ? 1.8f : 1.5f) + hop, e.Pos.Y)));
             _caps.Multimesh.SetInstanceColor(i, FlavorColor(e.Cap));
         }
         _gnomes.Multimesh.VisibleInstanceCount = n;
@@ -143,8 +155,8 @@ public partial class DuelArenaView : Node3D
         for (int i = 0; i < c.Count; i++)
         {
             float urgent = c[i].Patience < 8f ? 0.2f * Mathf.Sin(_time * 12f) : 0f;
-            _customers.Multimesh.SetInstanceTransform(i, new Transform3D(Basis.Identity, new Vector3(c[i].Pos.X, 0.85f, c[i].Pos.Y)));
-            _customers.Multimesh.SetInstanceColor(i, new Color(1f, 0.9f, 0.8f));
+            _customers.Multimesh.SetInstanceTransform(i, new Transform3D(new Basis(Vector3.Up, i * 1.7f), new Vector3(c[i].Pos.X, 0f, c[i].Pos.Y)));
+            _customers.Multimesh.SetInstanceColor(i, Colors.White);
             _wishes.Multimesh.SetInstanceTransform(i, new Transform3D(Basis.Identity.Scaled(Vector3.One * (1f + urgent)), new Vector3(c[i].Pos.X, 2.6f, c[i].Pos.Y)));
             _wishes.Multimesh.SetInstanceColor(i, FlavorColor(c[i].Wants));
         }

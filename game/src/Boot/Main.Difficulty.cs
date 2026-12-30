@@ -47,6 +47,8 @@ public partial class Main
             _night = new NightShade { Name = "Nachtschicht" };
             AddChild(_night);
             _night.Target = _vehicle;
+            _night.Aim = _aimMarker;
+            _night.Drops = _combat.Drops;
         }
         else if (!rules.Dark && _night != null)
         {
