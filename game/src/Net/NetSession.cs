@@ -82,6 +82,8 @@ public static class NetSession
     public static string Status { get; private set; } = "";
     /// <summary>Wurde gerade verbunden bzw. getrennt: Main zeigt das einmal an.</summary>
     public static string? PendingBanner { get; set; }
+    /// <summary>Fertiger Hinweistext für den nächsten Run (Hosten aus dem Menü eines Spielmodus).</summary>
+    public static string? PendingText { get; set; }
     public static SteamTransport.InviteListener? Invites { get; private set; }
     public static double SimulatedLatencyMs { get; set; }
 

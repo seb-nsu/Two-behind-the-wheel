@@ -77,6 +77,9 @@ public partial class Main
         if (id == MainMenu.Replay)
             return Loc.F("MENU_REPLAY_DETAIL", Clips.ClipSettings.Clean(Clips.ReplayRecorder.OutputDir()),
                 Loc.T(Clips.ReplayRecorder.FindFfmpeg() != null ? "MENU_REPLAY_MP4" : "MENU_REPLAY_AVI"));
+        if (id is MainMenu.ZombieMaster) return Loc.T("ZM_RULES");
+        if (id is MainMenu.ZmLocal) return $"{Loc.T("ZM_RULES")}\n\n{Loc.T("ZM_RULES_LOCAL")}";
+        if (id is MainMenu.ZmHostSteam or MainMenu.ZmHostLan) return $"{Loc.T("ZM_RULES")}\n\n{Loc.T("ZM_RULES_ONLINE")}";
         if (id == MainMenu.Wishlist) return WishlistDetail();
         if (id == MainMenu.Streamer) return Loc.F("MENU_STREAMER_DETAIL", Clips.StreamOverlay.GlobalDir);
         if (id == MainMenu.Hints) return Loc.T("MENU_HINTS_DETAIL");

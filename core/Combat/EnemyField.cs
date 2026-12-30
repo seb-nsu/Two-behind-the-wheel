@@ -269,10 +269,13 @@ public sealed class EnemyField
     public float LureFactor { get; set; } = 1f;
     public float LureRadius { get; set; }
 
-    /// <summary>Bewegt alle Gegner auf das Ziel zu, mit Abstoßung untereinander. Die Ziel-Geschwindigkeit nutzt die Quallen-Pfütze.</summary>
     /// <summary>Wegfindung um Hindernisse (setzt das Spiel aus den Props der Arena); null = alle laufen Luftlinie.</summary>
     public FlowField? Flow { get; set; }
 
+    /// <summary>Tempo-Faktor für alle Gegner außer Bossen (Zombiemeister: Anpeitschen).</summary>
+    public float SpeedBoost { get; set; } = 1f;
+
+    /// <summary>Bewegt alle Gegner auf das Ziel zu, mit Abstoßung untereinander. Die Ziel-Geschwindigkeit nutzt die Quallen-Pfütze.</summary>
     public void Move(Vector2 target, float dt, Vector2 targetVelocity = default)
     {
         RebuildGrid();
@@ -284,6 +287,7 @@ public sealed class EnemyField
             Vector2 to = target - e.Pos;
             float dist = to.Length();
             float speed = e.Speed * (e.SlowTimer > 0f ? SlowFactor : 1f);
+            if (!e.Boss) speed *= SpeedBoost;
             if (LureFactor != 1f && dist <= LureRadius) speed *= LureFactor;
             bool held = e.FrozenTimer > 0f || e.StunTimer > 0f || e.FlipTimer > 0f;
             // Laufende Gegner folgen dem Flow-Field (um Hecken, Container, Buden herum); Flieger, Quallen, Maulwürfe

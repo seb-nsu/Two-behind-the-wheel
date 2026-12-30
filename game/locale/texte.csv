@@ -609,17 +609,17 @@ ZM_ORDER_ELITE,Elite-Zwerge,Elite gnomes
 ZM_ORDER_INSPECTOR,Ordnungsamt,Inspector
 ZM_ORDER_OIL,Ölfleck,Oil slick
 ZM_ORDER_HOSE,Gartenschlauch-Sperre,Garden hose barrier
-ZM_ORDER_BOSS,Riesen-Strandkorb-Krabbe,Giant beach-chair crab
+ZM_ORDER_BOSS,Boss,Boss
 ZM_LOCKED,ab {0}:{1},from {0}:{1}
 ZM_BOSS_LIMIT,Boss schon unterwegs,Boss already sent
 ZM_TOO_EXPENSIVE,zu teuer,too expensive
 ZM_COOLDOWN,kurz warten,wait a moment
 ZM_SENT,Der Meister schickt: {0},The master sends: {0}
-ZM_BOSS_SENT,DER MEISTER SCHICKT DEN BOSS!,THE MASTER UNLEASHES THE BOSS!
+ZM_BOSS_SENT,DER MEISTER SCHICKT: {0}!,THE MASTER UNLEASHES: {0}!
 ZM_CAP,Mütze {0},cap {0}
-ZM_PANEL,ZOMBIEMEISTER · Runde {0} · Spieler {1} schickt,ZOMBIE MASTER · round {0} · player {1} sends
-ZM_PANEL_BOT,ZOMBIEMEISTER (Computer),ZOMBIE MASTER (computer)
-ZM_BUDGET,"Budget {0} (+{1}/s) · Klick/RT kaufen · E/Steuerkreuz rechts weiter · Tab/B zurück · Q/Y Mütze","Budget {0} (+{1}/s) · click/RT buy · E/D-pad right next · Tab/B back · Q/Y cap"
+ZM_PANEL,MEISTER · Runde {0} · Spieler {1},MASTER · round {0} · player {1}
+ZM_PANEL_BOT,MEISTER: Computer,MASTER: computer
+ZM_BUDGET,{0} (+{1}/s),{0} (+{1}/s)
 ZM_DRIVER_WINS,FAHRER GEWINNT: Spieler {0} hält {1} durch!,DRIVER WINS: player {0} survives {1}!
 ZM_MASTER_WINS,MEISTER GEWINNT: Spieler {0} legt den Wagen nach {1} lahm!,MASTER WINS: player {0} wrecks the truck after {1}!
 ZM_SPENT,Der Meister gab {0} aus ({1} Käufe).,The master spent {0} ({1} purchases).
@@ -627,7 +627,6 @@ ZM_SWAP_NEXT,Start/Esc: Seiten tauschen – jetzt fährt der Meister.,Start/Esc:
 ZM_MATCH,"Spieler {0} hielt {1} durch, Spieler {2} hielt {3} durch.","Player {0} lasted {1}, player {2} lasted {3}."
 ZM_MATCH_DRAW,Gleichstand!,It's a draw!
 ZM_MATCH_WINNER,SIEG IM ZOMBIEMEISTER: Spieler {0}!,ZOMBIE MASTER WINNER: player {0}!
-ZM_START,"Zombiemeister: Gerät 1 fährt solo, Gerät 2 ist der Meister.","Zombie master: device 1 drives solo, device 2 is the master."
 DUEL_SELECT_TITLE,DUELL AUF DEM STRANDPARKPLATZ,DUEL ON THE BEACH CAR PARK
 DUEL_ROW_FORMAT,Format: {0},Format: {0}
 DUEL_FORMAT_1V1,1:1 (jeder fährt und schießt selbst),1v1 (everyone drives and shoots)
@@ -1063,3 +1062,16 @@ BOSS_GHOST_BOO,Buh! Raus aus der Linie!,Boo! Get out of the line!
 MENU_FLASHES_NORMAL,Weniger Blitze: aus,Fewer flashes: off
 MENU_FLASHES_FEWER,Weniger Blitze: an,Fewer flashes: on
 MENU_FLASHES_DETAIL,"An: Große Explosionen kommen ohne den hellen Blitz, nur mit Ring und Rauch. Für alle, die empfindlich auf Lichtblitze reagieren.","On: big explosions skip the bright flash and show only the ring and smoke. For anyone sensitive to flashing lights."
+ZM_KEYS,Klick/RT kaufen · Mausrad/E/Steuerkreuz rechts weiter · Tab/B zurück · Q/Y Mützenfarbe,Click/RT buy · wheel/E/D-pad right next · Tab/B back · Q/Y cap colour
+ZM_ORDER_FRENZY,Anpeitschen,Whip them up
+ZM_FRENZY,Der Meister peitscht sie an!,The master whips them up!
+ZM_REWARD,Schadenfreude: Budget +,Gloating: budget +
+ZM_REPORT,Erledigt: {0} · Level {1} · Schaden eingesteckt {2},Defeated: {0} · level {1} · damage taken {2}
+MENU_ZOMBIEMASTER_TITLE,Zombiemeister,Zombie master
+MENU_ZOMBIEMASTER_SUBTITLE,"Einer fährt, einer schickt die Zombies · danach tauschen","One drives, one sends the zombies · then swap"
+MENU_ZM_LOCAL,An diesem Rechner,On this computer
+MENU_ZM_HOST_STEAM,Online über Steam hosten,Host online via Steam
+MENU_ZM_HOST_LAN,Im LAN hosten,Host on LAN
+ZM_RULES,"Der Fahrer lenkt und schießt allein. Der Meister kauft Trupps, Fallen und Bosse und setzt sie mit dem Zeiger in die Arena. Schaden am Wagen bringt ihm zusätzliches Budget. Nach der ersten Runde werden die Seiten getauscht. Wer als Fahrer länger durchhält, gewinnt.","The driver steers and shoots alone. The master buys squads, traps and bosses and drops them into the arena with the cursor. Damage to the truck earns extra budget. After the first round you swap sides. Whoever lasts longer as the driver wins."
+ZM_RULES_LOCAL,"Gerät 1 fährt, Gerät 2 ist der Meister. Mit nur einem Gerät übernimmt der Computer den Meister.","Device 1 drives, device 2 is the master. With only one device the computer plays the master."
+ZM_RULES_ONLINE,"Der Meister bekommt den Blick von oben. Runde 1 fährt der Gastgeber. Der Mitspieler tritt über „Schicht fahren“, „Online zu zweit“ bei. Bis er da ist, spielst du gegen den Computer.","The master gets the view from above. The host drives in round 1. Your friend joins via “Start a shift”, “Online with two”. Until then you play against the computer."

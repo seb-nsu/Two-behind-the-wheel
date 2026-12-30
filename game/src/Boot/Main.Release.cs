@@ -92,7 +92,7 @@ public partial class Main
             MainMenu.Single => BuildInfo.Allows(PlayMode.Single),
             MainMenu.Couch => BuildInfo.Allows(PlayMode.Couch),
             MainMenu.Online => BuildInfo.Allows(PlayMode.OnlineHost) || BuildInfo.Allows(PlayMode.OnlineJoin),
-            MainMenu.HostSteam or MainMenu.HostLan => BuildInfo.Allows(PlayMode.OnlineHost),
+            MainMenu.HostSteam or MainMenu.HostLan or MainMenu.ZmHostSteam or MainMenu.ZmHostLan => BuildInfo.Allows(PlayMode.OnlineHost),
             MainMenu.JoinLan => BuildInfo.Allows(PlayMode.OnlineJoin),
             MainMenu.Race => BuildInfo.Allows(PlayMode.Race),
             MainMenu.ZombieMaster => BuildInfo.Allows(PlayMode.ZombieMaster),

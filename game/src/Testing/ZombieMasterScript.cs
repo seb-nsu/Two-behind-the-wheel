@@ -18,6 +18,7 @@ internal sealed class ZombieMasterScript : RunScript
 {
     private string _error = "";
     private int _enemiesBefore;
+    private float _budget;
     private System.Numerics.Vector2 _target;
 
     public override string? DefaultLanguage => "de";
@@ -83,8 +84,33 @@ internal sealed class ZombieMasterScript : RunScript
             foreach (ref readonly var h in c.Hazards.Items) if (h.Kind == HazardKind.Slick) slick = true;
             if (!slick) Fail("kein Ölfleck");
             if (c.BossesSpawned != 0) Fail("Boss ohne Kauf");
+            // Zeiger bleibt am gemeinsamen Bildschirm im Bild (30.12.2026).
+            var cam = m.GetViewport().GetCamera3D();
+            var screen = cam.UnprojectPosition(new Vector3(zm.Cursor.X, 0f, zm.Cursor.Y));
+            var size = m.GetViewport().GetVisibleRect().Size;
+            if (screen.X < 0 || screen.Y < 0 || screen.X > size.X || screen.Y > size.Y) Fail($"Zeiger außerhalb des Bilds ({screen} von {size})");
         }
-        if (_capture != null && t is 90 or 115 or 210 or 258)
+        if (t == 205)
+        {
+            // Der Boss im Katalog heißt wie der Boss, der im Biom wirklich kommt.
+            zm.Select(MasterOrder.Boss);
+        }
+        if (t == 207)
+        {
+            string boss = Loc.T(EnemyArchetypes.Get(CombatWorld.MidBossFor(ZweiAmSteuer.Net.NetSession.Biome)).NameKey);
+            if (m.MasterPanelForTest is not { } panel || !panel.PickText.StartsWith(boss)) Fail($"Katalog nennt '{m.MasterPanelForTest?.PickText}' statt '{boss}'");
+            // Anpeitschen macht die Gegner schneller, Schaden am Wagen füllt das Budget.
+            c.ExecuteMasterOrder(new MasterPurchase(MasterOrder.Frenzy, _target, default, default), default);
+            _budget = zm.Budget;
+            c.Report.DamageTaken += 20f;
+        }
+        if (t == 209)
+        {
+            if (c.Enemies.SpeedBoost <= 1f) Fail("Anpeitschen wirkt nicht");
+            if (zm.Budget < _budget + 20f * ZombieMaster.RewardPerHp - 0.1f) Fail("Schaden am Wagen bringt kein Budget");
+            if (_capture != null) m.ZmCameraForTest = ZweiAmSteuer.CameraRig.MasterCamera.Overview;
+        }
+        if (_capture != null && t is 90 or 115 or 204 or 238 or 258)
             m.GetViewport().GetTexture().GetImage().SavePng($"{_capture}/zombiemeister_{t:000}.png");
         if (t == 240) c.Resources.TakeDamage(10000f);
         if (t < 260) return;
@@ -92,6 +118,8 @@ internal sealed class ZombieMasterScript : RunScript
         string end = m.Hud.BannerText;
         if (!end.Contains(Loc.F("ZM_MASTER_WINS", 2, "").Split(' ')[0])) Fail($"Endtext ohne Meister-Sieg: '{end.Split('\n')[0]}'");
         if (Main.ZombieMasterRound != 2) Fail($"nächste Runde ist {Main.ZombieMasterRound} statt 2");
+        if (m.MasterPanelForTest is { Visible: true }) Fail("Meister-Tafel liegt über dem Endbildschirm");
+        if (end.Split('\n').Length > 5) Fail($"Endtext hat {end.Split('\n').Length} Zeilen");
         Finish();
     }
 

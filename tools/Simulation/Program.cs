@@ -415,6 +415,7 @@ public sealed class Run
             {
                 _zm.Advance(Dt);
                 _zmBot.Tick(_zm, _pos, _model.Velocity, Dt);
+                _zm.RewardDamage(_combat.Report.DamageTaken);
                 foreach (var p in _zm.Pending) _combat.ExecuteMasterOrder(p, snap);
                 _zm.Pending.Clear();
             }

@@ -1,4 +1,5 @@
 using Godot;
+using ZweiAmSteuer.CameraRig;
 using ZweiAmSteuer.Controls;
 using ZweiAmSteuer.Core.Combat;
 using ZweiAmSteuer.Core.Input;
@@ -30,7 +31,7 @@ public partial class Main
     private PlayerInputPacket _masterPacket;
     private MeshInstance3D? _zmCursor;
     private Label3D? _zmCursorLabel;
-    private Label? _zmPanel;
+    private MasterPanel? _zmPanel;
     private string _zmMessage = "";
     /// <summary>Runde dieses Runs (bleibt stehen, auch wenn das Rundenende <see cref="s_zmRound"/> schon weiterzählt).</summary>
     private int _zmRunRound = 1;
@@ -50,6 +51,16 @@ public partial class Main
         s_menuDone = true;
         NetSession.GameMode = NetGameMode.ZombieMaster;
         ReloadRun();
+    }
+
+    /// <summary>
+    /// Menü: Zombiemeister online hosten. Der Raum geht sofort auf, bis zum Mitspieler läuft eine Runde gegen den
+    /// Computer-Meister (oder das zweite Gerät); kommt er dazu, lädt die Szene als Host neu.
+    /// </summary>
+    private void HostZombieMaster(bool steam)
+    {
+        NetSession.PendingText = steam ? HostSteamMessage() : HostLanMessage();
+        StartZombieMaster();
     }
 
     private void InitZombieMaster(bool forced)
@@ -72,17 +83,40 @@ public partial class Main
         AddChild(_zmCursor);
         _zmCursorLabel = new Label3D
         {
-            FontSize = 40, PixelSize = 0.012f, OutlineSize = 10, Modulate = new Color(0.9f, 0.75f, 1f),
-            Billboard = BaseMaterial3D.BillboardModeEnum.Enabled, Position = new Vector3(0, 2.2f, 0), NoDepthTest = true,
+            FontSize = 40, PixelSize = 0.028f, OutlineSize = 10, Modulate = new Color(0.9f, 0.75f, 1f),
+            Billboard = BaseMaterial3D.BillboardModeEnum.Enabled, Position = new Vector3(0, 3f, 0), NoDepthTest = true,
         };
         _zmCursor.AddChild(_zmCursorLabel);
-        _zmPanel = new Label { Name = "Meister", Position = new Vector2(14, 150), Size = new Vector2(440, 80), HorizontalAlignment = HorizontalAlignment.Left };
-        _zmPanel.AddThemeFontSizeOverride("font_size", 13);
-        _zmPanel.AddThemeColorOverride("font_color", new Color(0.88f, 0.72f, 1f));
-        _zmPanel.AddThemeColorOverride("font_outline_color", new Color(0.1f, 0.05f, 0.15f));
-        _zmPanel.AddThemeConstantOverride("outline_size", 5);
+        _zmPanel = new MasterPanel();
         _hud.AddChild(_zmPanel);
+        _hud.HelpShown = false; // Dort liegt der Katalog des Meisters.
         UpdateZombieMasterSeats();
+        ApplyMasterView();
+        _rig.Snap();
+    }
+
+    /// <summary>Für Bilder: Kamera festlegen, ohne eine Online-Runde aufzubauen.</summary>
+    internal MasterCamera? ZmCameraForTest;
+    internal MasterPanel? MasterPanelForTest => _zmPanel;
+
+    /// <summary>Hat dieser Rechner den Meister ganz für sich (online), oder teilen sich beide den Bildschirm?</summary>
+    private bool ZmLocalIsMaster => _mode == SessionMode.Host ? !ZmHostDrives : _mode == SessionMode.Guest && ZmHostDrives;
+
+    /// <summary>
+    /// Kamera und Anzeige nach Rolle: Online sieht der Meister von oben und der Fahrer wie immer, ohne Zeiger und
+    /// Budget des Meisters. Am selben Bildschirm gibt es einen weiteren Blick, der Zeiger bleibt im Bild.
+    /// </summary>
+    private void ApplyMasterView()
+    {
+        if (_zm == null || _zmPanel == null || _zmCursor == null) return;
+        bool shared = _mode == SessionMode.Local && _zmBot == null;
+        _rig.Master = ZmCameraForTest is { } cam ? cam : shared ? MasterCamera.Shared : ZmLocalIsMaster ? MasterCamera.Overview : MasterCamera.Off;
+        _zm.View = shared
+            ? (new System.Numerics.Vector2(KoopCameraRig.SharedViewMin.X, KoopCameraRig.SharedViewMin.Y), new System.Numerics.Vector2(KoopCameraRig.SharedViewMax.X, KoopCameraRig.SharedViewMax.Y))
+            : null;
+        bool master = shared || ZmLocalIsMaster;
+        _zmPanel.DriverView = !master;
+        _zmCursor.Visible = master;
     }
 
     /// <summary>Fahrer ist immer solo; ohne zweites Gerät (oder im Test) übernimmt der Computer-Meister.</summary>
@@ -166,17 +200,27 @@ public partial class Main
         _zm.Advance(dt);
         if (_zmBot != null) _zmBot.Tick(_zm, v.Pos, v.Velocity, dt);
         else _zm.Control(_masterPacket, v.Pos, v.Heading, dt);
+        if (_zm.RewardDamage(_combat.Report.DamageTaken) >= 1f) ZmSay(Loc.T("ZM_REWARD"), 1.0);
         foreach (var p in _zm.Pending)
         {
             int n = _combat.ExecuteMasterOrder(p, v);
-            string name = Loc.T(ZombieMaster.Catalog[System.Array.FindIndex(ZombieMaster.Catalog, o => o.Order == p.Order)].NameKey);
-            if (p.Order == MasterOrder.Boss) { _hud.Flash(Loc.T("ZM_BOSS_SENT"), 3.0, MessagePriority.Danger); _sfx.Play(SfxId.Missed); }
+            string name = p.Order == MasterOrder.Boss ? ZmBossName(_zm.BossesBought - 1) : ZmOrderName(p.Order);
+            if (p.Order == MasterOrder.Boss) { _hud.Flash(Loc.F("ZM_BOSS_SENT", name), 3.0, MessagePriority.Danger); _sfx.Play(SfxId.Missed); }
+            else if (p.Order == MasterOrder.Frenzy) { ZmSay(Loc.T("ZM_FRENZY"), CombatWorld.FrenzySeconds); _sfx.Play(SfxId.Missed); }
             else ZmSay(Loc.F("ZM_SENT", name), 1.5);
             if (n > 0 || p.Order is MasterOrder.Oil or MasterOrder.Hose) _sfx.Play(SfxId.TimerTick);
         }
         _zm.Pending.Clear();
         UpdateZombieMasterView(v);
     }
+
+    /// <summary>Name im Katalog; der Boss heißt so, wie er im Biom wirklich kommt.</summary>
+    private string ZmOrderName(MasterOrder order) => order == MasterOrder.Boss
+        ? ZmBossName(_zm?.BossesBought ?? 0)
+        : Loc.T(ZombieMaster.Catalog[System.Array.FindIndex(ZombieMaster.Catalog, o => o.Order == order)].NameKey);
+
+    private static string ZmBossName(int bought) =>
+        Loc.T(EnemyArchetypes.Get(CombatWorld.MasterBossFor(NetSession.Biome, bought)).NameKey);
 
     private void ZmSay(string text, double seconds)
     {
@@ -191,16 +235,18 @@ public partial class Main
         _zmCursor.GlobalPosition = new Vector3(c.X, 0.15f, c.Y);
         bool can = _zm.CanBuy(_zm.Selected, out string? why);
         var offer = _zm.Current;
-        _zmCursorLabel.Text = $"{Loc.T(offer.NameKey)}  {offer.Cost}";
+        string pick = ZmOrderName(offer.Order);
+        _rig.MasterCursor = _zmCursor.GlobalPosition;
+        ApplyMasterView();
+        _zmCursorLabel.Text = $"{pick}  {offer.Cost}";
         _zmCursorLabel.Modulate = can ? new Color(0.9f, 0.75f, 1f) : new Color(0.6f, 0.55f, 0.65f);
-        _zmCursor.Visible = _zmBot == null;
         string cap = offer.Order is MasterOrder.Squad or MasterOrder.Buckets or MasterOrder.Elite
             ? "  ·  " + Loc.F("ZM_CAP", Loc.T(FlavorKey(_zm.Cap))) : "";
         string state = can ? "" : "  ·  " + (why == "ZM_LOCKED" ? Loc.F("ZM_LOCKED", (int)(offer.UnlockAt / 60f), ((int)offer.UnlockAt % 60).ToString("00")) : Loc.T(why!));
         _zmMessageTime -= 1.0 / 60.0;
         string who = Loc.F(_zmBot != null ? "ZM_PANEL_BOT" : "ZM_PANEL", s_zmRound, ZmMasterPlayer);
-        _zmPanel.Text = $"{who}\n{Loc.F("ZM_BUDGET", (int)_zm.Budget, ZombieMaster.IncomeAt(_zm.Time).ToString("0.0"))}\n▶ {Loc.T(offer.NameKey)} ({offer.Cost}){cap}{state}"
-                        + (_zmMessageTime > 0 ? "\n" + _zmMessage : "");
+        _zmPanel.HintVisible = _zm.Time < 45f;
+        _zmPanel.Show(_zm, who, $"{pick} ({offer.Cost}){cap}{state}", can, _zmMessageTime > 0 ? _zmMessage : "");
     }
 
     /// <summary>Spieler-Nummer des Fahrers bzw. Meisters in dieser Runde (Runde 2: getauscht).</summary>
@@ -211,12 +257,21 @@ public partial class Main
     private string ZombieMasterEnd()
     {
         if (_zm == null) return "";
+        if (_zmPanel != null) _zmPanel.Visible = false;
+        if (_zmCursor != null) _zmCursor.Visible = false;
+        var rep = _combat.Report;
+        return string.Format(ZombieMasterVerdict(), "\n" + Loc.F("ZM_REPORT", rep.TotalKills, _combat.Resources.Level, (int)rep.DamageTaken));
+    }
+
+    private string ZombieMasterVerdict()
+    {
+        if (_zm == null) return "";
         bool survived = !_combat.Resources.IsWrecked;
         var round = new MasterRound(ZmDriverPlayer, _combat.Report.Seconds, survived, _shift.Score);
         int sec = (int)round.Seconds;
         string time = $"{sec / 60}:{sec % 60:00}";
         string head = survived ? Loc.F("ZM_DRIVER_WINS", round.DriverPlayer, time) : Loc.F("ZM_MASTER_WINS", ZmMasterPlayer, time);
-        string spent = Loc.F("ZM_SPENT", (int)_zm.Spent, _zm.Purchases);
+        string spent = Loc.F("ZM_SPENT", (int)_zm.Spent, _zm.Purchases) + "{0}"; // {0}: Bilanz des Fahrers
         if (_zmRunRound == 1 && _zmBot == null)
         {
             s_zmFirst = round;
@@ -242,7 +297,7 @@ public partial class Main
                  {
                      "MENU_ZOMBIEMASTER", "ZM_LOCKED", "ZM_BOSS_LIMIT", "ZM_TOO_EXPENSIVE", "ZM_COOLDOWN", "ZM_SENT", "ZM_BOSS_SENT",
                      "ZM_CAP", "ZM_PANEL", "ZM_PANEL_BOT", "ZM_BUDGET", "ZM_DRIVER_WINS", "ZM_MASTER_WINS", "ZM_SPENT",
-                     "ZM_SWAP_NEXT", "ZM_MATCH", "ZM_MATCH_DRAW", "ZM_MATCH_WINNER", "ZM_START",
+                     "ZM_SWAP_NEXT", "ZM_KEYS", "ZM_REWARD", "ZM_FRENZY", "ZM_REPORT", "ZM_MATCH", "ZM_MATCH_DRAW", "ZM_MATCH_WINNER", "ZM_RULES", "ZM_RULES_LOCAL", "ZM_RULES_ONLINE",
                  })
             yield return k;
     }

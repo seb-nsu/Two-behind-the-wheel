@@ -28,8 +28,10 @@ public enum MasterOrder : byte
     Oil,
     /// <summary>Gartenschlauch-Sperre: Wasserwand quer zur Fahrt, bremst den Wagen.</summary>
     Hose,
-    /// <summary>Riesen-Strandkorb-Krabbe, höchstens zwei je Runde.</summary>
+    /// <summary>Erster Kauf: Zwischenboss des Bioms, zweiter: Abschlussboss; höchstens zwei je Runde.</summary>
     Boss,
+    /// <summary>Anpeitschen: alle Gegner (außer Bossen) laufen einige Sekunden schneller.</summary>
+    Frenzy,
 }
 
 /// <summary>Ein Eintrag im Katalog des Zombiemeisters: Preis und ab welcher Rundenzeit er freigeschaltet ist.</summary>
@@ -73,6 +75,11 @@ public sealed class ZombieMaster
     /// <summary>Der zweite Boss ist erst ab dieser Rundenzeit zu haben.</summary>
     public const float SecondBossAt = 12f * 60f;
 
+    /// <summary>Schadenfreude: So viel Budget bringt jeder Lebenspunkt, den der Wagen verliert.</summary>
+    public const float RewardPerHp = 0.5f;
+    /// <summary>Pause nach dem Anpeitschen, bevor es wieder geht.</summary>
+    public const float FrenzyCooldown = 25f;
+
     public static readonly MasterOffer[] Catalog =
     {
         new(MasterOrder.Squad, 18, 0f),
@@ -82,12 +89,15 @@ public sealed class ZombieMaster
         new(MasterOrder.Hose, 24, 120f),
         new(MasterOrder.Kamikaze, 34, 150f),
         new(MasterOrder.Crabs, 38, 150f),
+        new(MasterOrder.Frenzy, 32, 120f),
         new(MasterOrder.Elite, 40, 180f),
         new(MasterOrder.Inspector, 60, 240f),
         new(MasterOrder.Boss, 220, 6f * 60f),
     };
 
     private float _cooldown;
+    private float _frenzyCooldown;
+    private float _damageSeen;
     private Vector2 _cursorOffset = new(0f, -30f);
     private InputButtons _prevButtons;
     private bool _prevFire;
@@ -126,6 +136,7 @@ public sealed class ZombieMaster
             return false;
         }
         if (Budget < o.Cost) { reasonKey = "ZM_TOO_EXPENSIVE"; return false; }
+        if (o.Order == MasterOrder.Frenzy && _frenzyCooldown > 0f) { reasonKey = "ZM_COOLDOWN"; return false; }
         if (_cooldown > 0f) { reasonKey = "ZM_COOLDOWN"; return false; }
         return true;
     }
@@ -149,13 +160,35 @@ public sealed class ZombieMaster
         if (dt <= 0f) return;
         Time += dt;
         if (_cooldown > 0f) _cooldown = Math.Max(0f, _cooldown - dt);
-        Budget += IncomeAt(Time) * dt;
-        if (Budget > MaxBudget)
-        {
-            Wasted += Budget - MaxBudget;
-            Budget = MaxBudget;
-        }
+        if (_frenzyCooldown > 0f) _frenzyCooldown = Math.Max(0f, _frenzyCooldown - dt);
+        Earn(IncomeAt(Time) * dt);
     }
+
+    /// <summary>
+    /// Schadenfreude (30.12.2026): Schaden am Wagen füllt das Budget, damit Angreifen mehr bringt als Abwarten.
+    /// Bekommt den gesamten bisher eingesteckten Schaden der Runde und zahlt nur den Zuwachs aus.
+    /// </summary>
+    public float RewardDamage(float totalDamage)
+    {
+        float earned = Math.Max(0f, totalDamage - _damageSeen) * RewardPerHp;
+        _damageSeen = Math.Max(_damageSeen, totalDamage);
+        Earn(earned);
+        return earned;
+    }
+
+    private void Earn(float amount)
+    {
+        Budget += amount;
+        if (Budget <= MaxBudget) return;
+        Wasted += Budget - MaxBudget;
+        Budget = MaxBudget;
+    }
+
+    /// <summary>
+    /// Bildausschnitt um den Wagen (X, Z in Metern, null = unbegrenzt): Teilen sich beide einen Bildschirm, bleibt der
+    /// Zeiger im sichtbaren Bereich. Beide Ecken müssen den Mindestabstand zulassen.
+    /// </summary>
+    public (Vector2 Min, Vector2 Max)? View { get; set; }
 
     /// <summary>
     /// Eine Eingabe des Meisters auswerten: Zeiger bewegen, blättern, Mützenfarbe wechseln, kaufen. Maus + Tastatur
@@ -177,6 +210,7 @@ public sealed class ZombieMaster
         if (p.Has(InputButtons.KeyboardMouse)) _cursorOffset = p.AimWorldXZ - vehiclePos;
         else _cursorOffset += new Vector2(p.StickLeft.X, p.StickLeft.Y) * CursorSpeed * dt;
         _cursorOffset = ClampOffset(_cursorOffset);
+        if (View is { } view) _cursorOffset = ClampOffset(Vector2.Clamp(_cursorOffset, view.Min, view.Max));
         Cursor = vehiclePos + _cursorOffset;
 
         return firePressed && TryBuy(Cursor, vehiclePos);
@@ -197,6 +231,7 @@ public sealed class ZombieMaster
         Purchases++;
         _cooldown = BuyCooldown;
         if (o.Order == MasterOrder.Boss) BossesBought++;
+        if (o.Order == MasterOrder.Frenzy) _frenzyCooldown = FrenzyCooldown;
         Pending.Add(new MasterPurchase(o.Order, pos, Cap, across));
         return true;
     }
@@ -216,6 +251,7 @@ public sealed class ZombieMaster
         w.UShort((ushort)Math.Min(Purchases, ushort.MaxValue));
         w.Float(Spent);
         w.Half(_cooldown);
+        w.Half(_frenzyCooldown);
     }
 
     public void ReadView(ref ByteReader r)
@@ -229,6 +265,7 @@ public sealed class ZombieMaster
         Purchases = r.UShort();
         Spent = r.Float();
         _cooldown = r.Half();
+        _frenzyCooldown = r.Half();
     }
 
     /// <summary>Abstand zum Wagen auf [Min, Max] begrenzen; genau auf dem Wagen gilt „vor dem Wagen“.</summary>

@@ -257,6 +257,11 @@ public partial class Main : Node3D
 
         HookMusic();
 
+        if (NetSession.PendingText is { } text)
+        {
+            _hud.Flash(text, 5.0, MessagePriority.System);
+            NetSession.PendingText = null;
+        }
         if (NetSession.PendingBanner is { } banner)
         {
             var parts = banner.Split('|');
@@ -770,7 +775,7 @@ public partial class Main : Node3D
             if (!_endAnnounced)
             {
                 MarkEnd();
-                _hud.ShowEnd(_zm != null ? ZombieMasterEnd() + "\n\n" + EndText() : EndText());
+                _hud.ShowEnd(_zm != null ? ZombieMasterEnd() : EndText());
                 if (_director.Finished) _sfx.Play(SfxId.MotifVictory);
             }
             _endAnnounced = true;

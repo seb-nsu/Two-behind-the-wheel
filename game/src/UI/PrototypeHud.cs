@@ -569,6 +569,9 @@ public partial class PrototypeHud : CanvasLayer
     }
 
     /// <summary>Unten nur noch der Hinweis auf Pause und Hilfe plus Funktionstasten; die volle Steuerung steht auf der Hilfe-Seite (F1).</summary>
+    /// <summary>Tastenzeile unten zeigen (im Zombiemeister liegt dort der Katalog).</summary>
+    public bool HelpShown { set => _help.Visible = value; }
+
     public void RefreshHelp() => _help.Text = $"\n{Loc.T("HELP_SHORT")}\n{Loc.T("HELP_3")}";
 
     public void SetTimer(string time, string stage, bool urgent)
