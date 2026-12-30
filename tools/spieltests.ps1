@@ -22,7 +22,7 @@ $ErrorActionPreference = 'Stop'
 try { [Console]::OutputEncoding = [System.Text.Encoding]::UTF8 } catch { }
 $root = Split-Path -Parent $PSScriptRoot
 if (-not $Tests -or $Tests.Count -eq 0) {
-    $Tests = @('smoke', 'hof', 'hof-ramme', 'ende', 'ende-wrack', 'ende-kunde', 'ende-finalboss', 'menue', 'texte', 'musik', 'replay', 'camping', 'garten', 'hafen', 'vulkan', 'boss', 'schicht', 'tipps', 'einstieg', 'foto', 'demo', 'beenden', 'friendspass', 'vollversion', 'muell', 'traktor', 'limo', 'pizza', 'feuerwehr', 'fahrschule', 'gamepad', 'renn', 'renn-koop', 'renn-split', 'zombiemeister', 'duell', 'duell-2v2', 'netz', 'netz-abbruch', 'netz-einstieg', 'netz-neustart', 'netz-neustart-host', 'beenden-netz', 'netz-zm', 'netz-duell', 'netz-duell-2v2')
+    $Tests = @('smoke', 'hof', 'hof-ramme', 'ende', 'ende-wrack', 'ende-kunde', 'ende-finalboss', 'menue', 'texte', 'musik', 'replay', 'camping', 'garten', 'hafen', 'vulkan', 'boss', 'schicht', 'tipps', 'einstieg', 'foto', 'demo', 'beenden', 'friendspass', 'vollversion', 'muell', 'traktor', 'limo', 'pizza', 'feuerwehr', 'fahrschule', 'gamepad', 'renn', 'renn-koop', 'renn-split', 'zombiemeister', 'duell', 'duell-2v2', 'netz', 'netz-abbruch', 'netz-einstieg', 'netz-neustart', 'netz-neustart-host', 'beenden-netz', 'netz-zm', 'netz-duell', 'netz-duell-2v2', 'netz-renn', 'netz-renn-koop')
 }
 
 if ($Exe) {
@@ -190,6 +190,8 @@ foreach ($t in $Tests) {
         'fahrschule'   { Einzeln 'fahrschule' 120 'FAHRSCHULE-TEST OK' @('--fahrschule-test', '--wagen=fahrschule') }
         'gamepad'      { Einzeln 'gamepad' 120 'GAMEPAD-TEST OK' @('--gamepad-test') }
         'renn'         { Einzeln 'renn' 240 'RENN-TEST OK' @('--renn-test', '--texte') }
+        'renn-koop'    { Einzeln 'renn-koop' 180 'RENN-TEST OK' @('--renn-test', '--zu-zweit', '--strecke=Harbour') }
+        'renn-split'   { Einzeln 'renn-split' 240 'RENN-TEST OK' @('--renn-test', '--zwei-wagen', '--grosser-preis', '--strecke=Camping') }
         'zombiemeister' { Einzeln 'zombiemeister' 120 'ZOMBIEMEISTER-TEST OK' @('--zombiemeister-test') }
         'duell'        { Einzeln 'duell' 240 'DUELL-TEST OK' @('--duell-test', '--texte') }
         'duell-2v2'    { Einzeln 'duell-2v2' 180 'DUELL-TEST OK' @('--duell-test', '--zwei-gegen-zwei', '--wagen=limo', '--wagen-b=fahrschule') }
@@ -202,6 +204,8 @@ foreach ($t in $Tests) {
         'netz-zm'      { NetzZm 'netz-zm' 24692 }
         'netz-duell'   { NetzDuell 'netz-duell' 24693 }
         'netz-duell-2v2' { NetzDuell 'netz-duell-2v2' 24694 @('--zwei-gegen-zwei') }
+        'netz-renn'    { NetzRenn 'netz-renn' 24699 }
+        'netz-renn-koop' { NetzRenn 'netz-renn-koop' 24700 @('--ein-wagen') }
         default        { Write-Host "Unbekannter Test: $t"; $fehler.Add($t) }
     }
 }
